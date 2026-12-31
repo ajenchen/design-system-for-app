@@ -39,7 +39,7 @@ Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtens
 - 在 `ItemRow` 裡，圖片到標題跟「聯絡人」一樣遠；實測：photo-row-name、photo-row-lines。
 - 在清單裡自己一組時加 [`.listRowInsets(EdgeInsets())`](https://developer.apple.com/documentation/swiftui/view/listrowinsets(_:))：iOS 會把它裁成那一組的圓角（`sharelink-toolbar`）。
 - 要打開東西時，整張放進 `Button` 或 `NavigationLink`，[不加手勢](https://developer.apple.com/design/human-interface-guidelines/image-views)。裡面的圖片加 `.photoInButton()`，沒載到時才不會出現按鈕裡的按鈕。
-- 靠圖片認的東西，用[一般的格子](https://developer.apple.com/design/human-interface-guidelines/collections)：`LazyVGrid` 裡放正方形的 `Photo`，給 `name:`，名稱就寫在圖片上，跟「照片」的「相簿」一樣。每一張中間的距離不寫，iOS 自己留的就跟「相簿」一樣；實測：photo-grid-width。
+- 靠圖片認的東西，用[一般的格子](https://developer.apple.com/design/human-interface-guidelines/collections)：`LazyVGrid` 裡放正方形的 `Photo`，給 `name:`，名稱就寫在圖片上，跟「照片」的「相簿」一樣。每一張中間的距離不寫，iOS 自己留的就跟「相簿」一樣；實測：photo-grid-width、photo-name-left。
 - 要登入才看得到的圖片：在外層加 [`.asyncImageURLSession(session)`](https://developer.apple.com/documentation/swiftui/view/asyncimageurlsession(_:))，iOS 27 才有。iOS 26 沒有這個，`AsyncImage` 只用共用的 `URLSession`，所以要給不用登入就打得開的網址，不然就是「無法載入照片」。
 
 ## 在 iOS 哪裡做同一件事

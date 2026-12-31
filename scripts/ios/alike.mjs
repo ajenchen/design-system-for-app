@@ -110,7 +110,9 @@ const kind = '換了樣子'
 /** The first thing that a dark page says otherwise or has elsewhere. What follows is only moved by it. */
 function inTheDark(light, dark) {
   const [a, b] = [shown(light), shown(dark)]
-  const says = (one) => one && [one.type, nameOf(one), one.value ?? ''].join(' ')
+  // What a button with a name holds is not read out, and iOS gives the symbol in it a name only now and then.
+  const isInButton = ({ up }) => up && ((up.type === 'Button' && up.label) || isInButton(up))
+  const says = (one) => one && [one.type, isInButton(one) ? '' : nameOf(one), one.value ?? ''].join(' ')
   const index = b.concat(a.slice(b.length)).findIndex((_, at) => says(a[at]) !== says(b[at]) || sides.some((side) => !isNear(a[at][side], b[at][side])))
   if (index < 0) return []
   const [one, other] = [b[index] ?? { type: '沒有' }, a[index] ?? { type: '沒有' }]
@@ -143,7 +145,10 @@ function onEachOther(page) {
   const isIn = (one, other) => one && (one === other || isIn(one.up, other))
   // What is ours is not in the tree of iOS. It scrolls below the bars.
   const isPart = (a, b) => (a.isOwn || b.isOwn ? holds(a, b) || holds(b, a) || a.bar || b.bar : isIn(a, b) || isIn(b, a))
-  const mayMeet = (a, b) => isPart(a, b) || a.overlay !== b.overlay || (a.label && a.label === b.label) || (a.bar !== b.bar && a.bar?.type === b.bar?.type)
+  // The button that takes a photo away stands on its corner, and the photos of a field scroll out of it at its side.
+  const isOfPhoto = (a, b) => b.type === 'AttachmentThumbnail' && (a.type === 'Button' ? a.label.includes(b.label) : a.type === 'CommentComposer' && a.y < b.y && a.bottom > b.bottom)
+  const removes = (a, b) => a.type === 'CommentComposer' && b.type === 'Button' && page.ours.some((photo) => isOfPhoto(b, photo) && isOfPhoto(a, photo))
+  const mayMeet = (a, b) => isPart(a, b) || [[a, b], [b, a]].some((pair) => isOfPhoto(...pair) || removes(...pair)) || a.overlay !== b.overlay || (a.label && a.label === b.label) || (a.bar !== b.bar && a.bar?.type === b.bar?.type)
     || (a.width === b.width && a.height === b.height && (a.x === b.x || a.y === b.y))
   const lies = (a, b) => gapX(a, b) < -2 && gapY(a, b) < -2
   // What stands in a bar of iOS stays below the keyboard, and so does what scrolls. The rest is there to be used while somebody types.
@@ -323,6 +328,9 @@ export function selftest() {
     node('Cell', '', [16, 130 + index * 60, 370, height], node('Text', `場地 ${index}`, [36, 140 + index * 60, 80, 20]), node('Switch', '', [index === 1 ? x : 303, 140 + index * 60, 63, 28]))
   )))
   const page = (...children) => ({ page: read({ screen: [0, 0, 402, 874], system: node('Application', '', [0, 0, 402, 874], ...children) }) })
+  const withOurs = (own, ...children) => ({ page: read({ screen: [0, 0, 402, 874], system: node('Application', '', [0, 0, 402, 874], ...children), own: own.map(([name, label, frame]) => ({ facts: { name, label }, frame })) }) })
+  const named = (words) => node('Button', '留言選項', [335, 159, 44, 44], node('Text', words, [335, 159, 44, 44]))
+  const field = [['CommentComposer', '留言', [67, 215, 319, 310]], ['AttachmentThumbnail', '樓梯', [290, 222, 206, 155]]]
   const kinds = (given) => unlike({ phone: [], ...given }).map((one) => one.kind)
   const [rows, save] = [list([52, 52, 52], 303), node('Button', '儲存', [346, 66, 36, 36])]
   const [light, typing] = [{ state: 'standard', ...page(bar(20, save), rows) }, [node('Keyboard', '', [0, 585, 402, 231])]]
@@ -334,12 +342,15 @@ export function selftest() {
     'iPad 上沒有': [{ pages: [{ state: 'standard', ...page(bar(20), rows) }], phone: [light] }, kind],
     '一個開關不在一條線': [{ pages: [{ state: 'standard', ...page(bar(20), list([52, 52, 52], 280)) }] }, '不在一條線'],
     '兩顆疊在一起': [{ pages: [{ state: 'standard', ...page(bar(20), node('Button', '借用', [100, 700, 80, 44]), node('TextField', '', [150, 700, 200, 40])) }] }, '疊在一起'],
+    '叉叉壓在別的照片上': [{ pages: [{ state: 'standard', ...withOurs(field, bar(20), node('Button', '移除壞掉的燈', [270, 230, 44, 44])) }] }, '疊在一起'],
     '鍵盤蓋住': [{ pages: [{ state: 'typing', ...page(bar(20), node('Button', '傳送', [342, 600, 38, 28]), ...typing) }] }, '疊在一起'],
     '取消在後面': [{ pages: [{ state: 'standard', ...page(bar(346)) }] }, '出去的路'],
     '旁邊的返回不在最上面': [{ pages: [{ state: 'standard', ...page(node('Toolbar', '', [0, 0, 402, 874], node('Button', '分享', [350, 80, 38, 38]), { ...node('Button', '', [350, 140, 38, 38]), identifier: 'BackButton' })) }] }, '出去的路'],
   }
   const right = {
     '深色一樣': { pages: [light, { ...light, state: 'dark' }] },
+    '按鈕裡的符號沒有名字': { pages: [{ state: 'standard', ...page(bar(20), named('更多')) }, { state: 'dark', ...page(bar(20), named('')) }] },
+    '捲到旁邊的照片和它的叉叉': { pages: [{ state: 'standard', ...withOurs(field, bar(20), node('Button', '移除樓梯', [368, 206, 44, 44])) }] },
     '捲過，標題變小': { pages: [light, { state: 'scrolled', ...page(bar(20, save), list([52, 52, 52], 303, '30%')) }] },
     '收進「⋯」': { pages: [{ state: 'standard', ...page(bar(20, { ...node('Button', '更多', [346, 66, 36, 36]), identifier: 'BottomOverflowBarButtonItem' }), rows) }], phone: [light, { state: 'other', ...page(node('Button', '更多', [346, 66, 36, 36])) }] },
     '鍵盤自己的鍵': { pages: [{ state: 'typing', ...page(bar(20), node('Button', '下一個鍵盤', [20, 800, 60, 60]), ...typing) }] },

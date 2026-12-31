@@ -40,7 +40,8 @@ export function wrongGaps({ example, ours, cells, cards, tops }) {
     // Nor is a row that somebody swipes to the side a distance.
     if (between.length > 2 || between.some(({ x }) => Math.abs(x - card.x) > 1.5)) return
     const by = card.y - above.bottom
-    if (copy && Math.abs(by - sum(between) - copy.gap) <= slack) return
+    // The photos keep that distance on both sides.
+    if (copy && [1, 2].some((sides) => Math.abs(by - sum(between) - sides * copy.gap) <= slack)) return
     // What is between two cards can also be a row without a ground, or a card that a keyboard covers. Each of them
     // brings one half or two.
     const halves = Math.round((by - sum(between)) / half)
@@ -82,6 +83,7 @@ function provesGaps() {
   assert.deepEqual([top(card(195)), top(card(160)), top(at(160, 40.3))], [[], [], []])
   assert.deepEqual([top(card(185), control), top(at(160, 40.3), control)], [[], []])
   assert.deepEqual(page([card(151), card(218.3)], [], [], [{ type: 'AttachmentGrid' }]), [])
+  assert.deepEqual(page([card(156.3), card(596)], [at(223.7, 317), at(555.7, 40.3)], [], [{ type: 'AttachmentGrid' }]), [])
   // A row of controls that keeps its own 10 on top of the 35 of the list, or alone.
   assert.deepEqual([top(card(195), control), top(card(160), control)], [['45 35'], ['10 35']])
   assert.deepEqual([top(card(178)), top(at(178, 40.3))], [['18 35'], ['18 0']])
