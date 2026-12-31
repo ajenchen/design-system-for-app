@@ -93,7 +93,8 @@ final class ExampleTests: XCTestCase {
             }
         }
         try recorder.finish()
-        answerRatingWindow(in: recorder.app)
+        // Asking for a button that is not there took the app of an iPhone Duo with the largest text more than a minute.
+        if component == "Rating" { answerRatingWindow(in: recorder.app) }
     }
 
     /// A list makes a row only when it comes near the screen. With the largest text the last rows do not exist before

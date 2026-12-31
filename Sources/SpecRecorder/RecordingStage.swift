@@ -66,6 +66,9 @@ private final class RecordingRemote {
 
     func listen() async {
         guard let file else { return }
+        // For every element that XCTest asks about, iOS writes notes into the log and the same again here, where nobody
+        // reads them. With a full page on an iPad the main thread waited for that 60 % of the time.
+        dup2(open("/dev/null", O_WRONLY), STDERR_FILENO)
         HangWatch.start()
         while !Task.isCancelled {
             // Again and again, because every list is new when it appears.

@@ -120,8 +120,9 @@ final class ItemRowTests: XCTestCase {
             }
             title(name, in: app).tap()
         }
-        let count = app.staticTexts["已選取\(rows.count)件"].firstMatch
-        XCTAssertTrue(count.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
+        // Scrolled and with four buttons, the bar of the list on an iPhone Duo has no room for its title. It keeps the name.
+        let bar = app.navigationBars["已選取\(rows.count)件"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
         try recorder.shoot("chosen")
         try checkWords(rows, in: recorder)
     }
