@@ -104,11 +104,11 @@ private struct LayersBehind: View {
         Label("音響", systemImage: "hifispeaker")
             .with(has) { $0.onFloatingPlaceChange { _ in } }
         Label("帳篷", systemImage: "tent")
-            .with(has) { $0.background { SheetPull {} } }
+            .with(has) { $0.background { SheetPull(hasChanges: { false }, title: "", discard: {}, ask: {}) } }
         Label("望遠鏡", systemImage: "binoculars")
             .with(has) { $0.background { ShakeListener(hasUndo: true) { _ in } } }
         TextField("備註", text: .constant("週六下午還回來，少一條電源線"), axis: .vertical)
-            .with(has) { $0.background { StaysInSight() } }
+            .with(has) { $0.staysInSight() }
         TextField("名稱", text: .constant("相機腳架"))
             .with(has) { $0.clearButton() }
         Label("延長線", systemImage: "powerplug")
