@@ -112,21 +112,21 @@ const column = 84
 /** What iOS keeps free on both sides of the fold where a page lies on one half. */
 const fold = 40
 
-/** Where that column stands: beside the camera. Somebody can turn the iPhone Duo, and open and upright it has none. */
-function sideOfColumn({ width, height }) {
-  if (height > width && width > 600) return
-  return width > height && height < 500 ? 'x' : 'right'
+/** Where that column can stand: beside the camera. Folded, people turn the iPhone Duo to either side, and open and upright it has none. */
+function sidesOfColumn({ width, height }) {
+  if (height > width && width > 600) return [undefined]
+  return width > height && height < 500 ? ['x', 'right'] : ['right']
 }
 const isNear = (a, b) => Math.abs(a - b) <= slack
 
 /** What iOS keeps free on one side of a list that begins or ends at `edge`. */
-function wantedAt(edge, side, { example, screen }) {
+function wantedAt(edge, side, { example, screen, atColumn }) {
   const isAtScreen = Math.abs(edge - screen[side]) < 1
   if (screen.width === phone.width && screen.height === phone.height && isAtScreen) return [phone.room + margins[0]]
   if (!/-duo(?:-folded|-half)?$/.test(example)) return margins
   if (Math.abs(edge - screen.width / 2) < 2) return [...margins, fold]
   // A sheet leaves a part of that column free itself.
-  if (side === sideOfColumn(screen) && Math.abs(edge - screen[side]) < 16) return [column - Math.abs(edge - screen[side])]
+  if (side === atColumn && Math.abs(edge - screen[side]) < 16) return [column - Math.abs(edge - screen[side])]
   return margins
 }
 
@@ -147,8 +147,9 @@ export function wrongSides({ example, screen, lists, cards }) {
     const { card, left, right } = places.toSorted((a, b) => same(b) - same(a))[0]
     // The only row there is.
     if (Math.min(left, right) < -slack) return []
-    return [['左', left, wantedAt(begins, 'x', { example, screen })], ['右', right, wantedAt(list.right, 'right', { example, screen })]]
+    const wrongWith = (atColumn) => [['左', left, wantedAt(begins, 'x', { example, screen, atColumn })], ['右', right, wantedAt(list.right, 'right', { example, screen, atColumn })]]
       .filter(([, by, wanted]) => !wanted.some((one) => isNear(by, one)))
+    return sidesOfColumn(screen).map(wrongWith).reduce((best, one) => (one.length < best.length ? one : best))
       .map(([side, by, wanted]) => ({ card, list, side, by: round(by), wanted: wanted.map(round).join('或') }))
   })
 }
@@ -169,6 +170,7 @@ function provesSides() {
   }
   // The iPhone Duo folded, folded and turned, open and turned: team-work-fold.
   assert.deepEqual([alone(box(0, 0, 466, 678), 20, 382), alone(box(0, 0, 678, 466), 84, 658), alone(box(0, 0, 669, 951), 20, 649)], [[], [], []])
+  assert.deepEqual([alone(box(0, 0, 678, 466), 20, 594), alone(box(0, 0, 678, 466), 84, 594)], [[], ['右 84']])
   assert.deepEqual([alone(box(0, 0, 678, 466), 20, 658), alone(box(0, 0, 669, 951), 20, 585)], [['左 20'], ['右 84']])
   assert.deepEqual(page('x', upright, [16, 386]), [])
   assert.deepEqual(page('x', turned, [78, 796]), [])
