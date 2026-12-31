@@ -137,9 +137,9 @@
     },
     {
       "id": "small-button",
-      "title": "字壓在圖示上",
-      "detail": "清單的一列裡有兩顆按鈕，最大字級。",
-      "native": "`Button(…, systemImage:) {}.buttonStyle(.bordered)` 放在 `List` 裡",
+      "title": "轉圈旁邊的字被切掉",
+      "detail": "清單的一列裡有兩顆按鈕，最大字級。第二顆的圖示是轉圈，「更新中⋯」被切開。",
+      "native": "`Label { Text(…) } icon: { ProgressView() }` 放在 `List` 裡有底色的按鈕上",
       "instead": "加 `.labelStyle(.titleAndIcon)`。",
       "usedBy": [
         "Button"
@@ -149,8 +149,8 @@
     },
     {
       "id": "small-button-ours",
-      "title": "圖示貼著字",
-      "detail": "加 `.labelStyle(.titleAndIcon)`，圖示不再佔一整欄。",
+      "title": "字排在轉圈後面",
+      "detail": "加 `.labelStyle(.titleAndIcon)`，轉圈不再佔一整欄。",
       "look": "largest"
     },
     {
@@ -200,6 +200,31 @@
       "swipe": "投影機",
       "waitFor": "刪除",
       "thenTap": "刪除"
+    },
+    {
+      "id": "tip-in-toolbar",
+      "title": "標題列按鈕的提示不出現",
+      "detail": "提示掛在標題列只有圖示的按鈕上，iPhone、iPad 和打開的 iPhone Duo 都沒有出現。",
+      "native": "`ToolbarItem { Button(…, systemImage:) {}.popoverTip(…) }`",
+      "instead": "提示放在內容裡。",
+      "usedBy": [
+        "Tip"
+      ],
+      "seen": "27.2",
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "tip-in-toolbar-ours",
+      "title": "提示在內容的最上面",
+      "detail": "`TipView` 自己一個 `Section`，不蓋住東西。",
+      "waitFor": "只看附近的器材",
+      "devices": [
+        "ipad",
+        "duo"
+      ]
     },
     {
       "id": "search-scopes",

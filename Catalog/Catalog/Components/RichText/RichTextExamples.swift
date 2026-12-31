@@ -14,8 +14,6 @@ enum RichTextExamples: ExampleSet {
         case "long-prompt": LongPrompt()
         case "lists-ios": ListsOfSystem()
         case "lists-swiftui": ListsInSwiftUI()
-        case "trial-links": LinkTrial()
-        case "trial-shake": ShakeTrial()
         default: MissingExample(id: id)
         }
     }

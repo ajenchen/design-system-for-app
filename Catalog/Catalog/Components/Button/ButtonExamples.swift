@@ -150,6 +150,8 @@ private struct ButtonStates: View {
                         )
                     Button("更新中⋯", systemImage: "arrow.clockwise", isWorking: true) {}
                         .buttonStyle(.bordered)
+                        // In a list the end of the text would be cut: iosfaults-small-button.
+                        .labelStyle(.titleAndIcon)
                         .spec(
                             "Button", label: "更新中⋯",
                             usage: "Button(\"更新中⋯\", systemImage: \"arrow.clockwise\", isWorking: isUpdating) { … }"

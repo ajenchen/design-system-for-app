@@ -9,9 +9,6 @@ enum TipExamples: ExampleSet {
         case "inline": InlineTip()
         case "popover": PopoverTip()
         case "always": AlwaysAvailableHelp()
-        case "trial-toolbar": ToolbarTip(way: 0)
-        case "trial-toolbar-label": ToolbarTip(way: 1)
-        case "trial-toolbar-words": ToolbarTip(way: 2)
         default: MissingExample(id: id)
         }
     }
@@ -90,32 +87,5 @@ private struct AlwaysAvailableHelp: View {
                 Text("歸還時櫃台檢查過沒有損壞，當場退還。逾期每天扣50元。")
             }
         }
-    }
-}
-
-/// Temporary: a tip on a button in the title bar, with nothing of ours: on the button, on what is in it, on words.
-private struct ToolbarTip: View {
-    let way: Int
-    @State private var tip = FilterTip()
-
-    init(way: Int) {
-        self.way = way
-        _ = TipStore.isReady
-    }
-
-    var body: some View {
-        List { ForEach(SampleData.equipment.prefix(5)) { Text($0.name) } }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    switch way {
-                    case 0: Button("選取件地點", systemImage: "mappin.and.ellipse") {}.popoverTip(tip)
-                    case 1:
-                        Button {} label: {
-                            Label("選取件地點", systemImage: "mappin.and.ellipse").popoverTip(tip)
-                        }
-                    default: Button("選取件地點") {}.popoverTip(tip)
-                    }
-                }
-            }
     }
 }

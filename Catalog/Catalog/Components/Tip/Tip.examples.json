@@ -24,24 +24,6 @@
       "title": "隨時看得到",
       "detail": "每次都可能需要的說明不是 Tip，寫在那一區下面，關不掉也不會消失。",
       "proof": true
-    },
-    {
-      "id": "trial-toolbar",
-      "title": "試驗標題列的提示",
-      "detail": "只有 iOS 的按鈕和提示，掛在標題列。量完就拿掉。",
-      "proof": true
-    },
-    {
-      "id": "trial-toolbar-label",
-      "title": "試驗標題列的提示：接在圖示上",
-      "detail": "只有 iOS 的按鈕和提示，掛在標題列。量完就拿掉。",
-      "proof": true
-    },
-    {
-      "id": "trial-toolbar-words",
-      "title": "試驗標題列的提示：只有字",
-      "detail": "只有 iOS 的按鈕和提示，掛在標題列。量完就拿掉。",
-      "proof": true
     }
   ]
 }

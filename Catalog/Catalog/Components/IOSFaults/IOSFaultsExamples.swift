@@ -40,6 +40,7 @@ enum IOSFaultsExamples: ExampleSet {
     private static func screens(_ id: String) -> some View {
         switch id {
         case "search-scopes": ScopesInColumn()
+        case "tip-in-toolbar": TipOnTitleBarButton()
         case "tab-accessory": AccessoryOfTabs()
         case "apple-button": AppleButtonInDark()
         default: margins(id)
