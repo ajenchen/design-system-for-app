@@ -1,0 +1,23 @@
+# Starter
+
+用 `@qijenchen/app-design-system` 做的 iOS app，支援 iPhone、iPad、iPhone Duo，最低 iOS 26。
+
+| 想做的事 | 看哪裡 |
+|---|---|
+| 操作 app | 用 Xcode 27 開 `apps/starter/Starter.xcodeproj`，在模擬器或手機上執行 |
+| 看流程、每個元件的樣子和設計規格（Dev Mode） | iOS app 自己的 Storybook，下面的指令就能開 |
+| 改畫面、加流程、升級 | `node_modules/@qijenchen/app-design-system/ios-workflow.md` |
+| 哪些規則一定要守 | [governance/overlay.md](governance/overlay.md)，AI 開啟這個 repo 就會讀到 |
+| 找元件和它的規格 | `node_modules/@qijenchen/app-design-system/llms.txt` |
+
+```text
+npm run setup:all         # 第一次才需要
+npm run ios:check         # 檢查程式和計畫
+npm run ios:storybook     # 看流程、元件和 Dev Mode
+npm run ios:handoff       # 把 app 裝成一個檔案，帶去有 Xcode 27 的 Mac 錄影
+```
+
+都可以在 Linux 上做，不需要 GitHub。只有錄影和上傳需要 Mac，每一步寫在 `ios-workflow.md`。
+
+以下是設計系統的產品範本，規則、GitHub 設定和檢查都適用。
+

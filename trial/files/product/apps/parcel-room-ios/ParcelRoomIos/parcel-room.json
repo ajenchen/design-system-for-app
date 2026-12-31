@@ -1,0 +1,246 @@
+{
+  "flats": {
+    "A-3F": {
+      "name": "許芷晴",
+      "phoneTail": "218"
+    },
+    "A-7F": {
+      "name": "高柏翰",
+      "phoneTail": "604"
+    },
+    "A-12F": {
+      "name": "范書瑋",
+      "phoneTail": "937"
+    },
+    "B-2F": {
+      "name": "游雅筑",
+      "phoneTail": "450"
+    },
+    "B-5F": {
+      "name": "簡明哲",
+      "phoneTail": "172"
+    },
+    "B-9F": {
+      "name": "阮沛珊",
+      "phoneTail": "883"
+    },
+    "C-4F": {
+      "name": "溫子齊",
+      "phoneTail": "029"
+    },
+    "C-8F": {
+      "name": "龔婉寧",
+      "phoneTail": "765"
+    },
+    "C-11F": {
+      "name": "藍宗憲",
+      "phoneTail": "341"
+    }
+  },
+  "me": "B-5F",
+  "carriers": [
+    "山風快遞",
+    "青鳥物流",
+    "日日宅配",
+    "海灣貨運",
+    "自行送達"
+  ],
+  "states": [
+    {
+      "id": "waiting",
+      "label": "待領取",
+      "hue": "blue"
+    },
+    {
+      "id": "notified",
+      "label": "已通知",
+      "hue": "indigo"
+    },
+    {
+      "id": "collected",
+      "label": "已領取",
+      "hue": "green"
+    },
+    {
+      "id": "overdue",
+      "label": "逾期",
+      "hue": "red"
+    },
+    {
+      "id": "returned",
+      "label": "退回",
+      "hue": null
+    }
+  ],
+  "rules": {
+    "overdueDays": 7,
+    "open": "08:00",
+    "close": "22:00"
+  },
+  "noteLimit": 120,
+  "patterns": {
+    "trackingNo": "^\\d{10,14}$",
+    "shelf": "^[A-F]-([1-9]|1\\d|20)$",
+    "phoneTail": "^\\d{3}$",
+    "largeShelfPrefix": "F"
+  },
+  "words": {
+    "unknownFlat": "本棟沒有這個戶號",
+    "noCarrier": "請選擇配送業者",
+    "badTrackingNo": "單號須為 10 到 14 位數字",
+    "badShelf": "貨架格式為 A–F 加 1–20,例:B-12",
+    "largeShelf": "大型包裹只能放在 F 架",
+    "large": "大型包裹(任一邊超過 60 公分)",
+    "badTail": "請輸入 3 位數字",
+    "wrongTail": "末三碼與這一戶登記的電話不符",
+    "tailHint": "請領件人口述,核對這一戶登記的電話。",
+    "noteHidden": "住戶看不到這段備註。",
+    "noteExample": "例:外箱破損、需冷藏",
+    "noPhoto": "尚未拍攝包裹照片",
+    "remindOnce": "同一件包裹一天只能提醒一次。",
+    "registered": "櫃台登記到件,放置於 {shelf}",
+    "noteSaved": "櫃台更新備註",
+    "reminded": "已傳送領取提醒給住戶",
+    "collected": "住戶簽收(已核對電話末三碼)"
+  },
+  "parcels": [
+    {
+      "n": 1,
+      "flat": "B-5F",
+      "carrier": "山風快遞",
+      "daysAgo": 0,
+      "hour": 10,
+      "minute": 7,
+      "shelf": "A-3",
+      "trackingNo": "730000048611",
+      "status": "waiting",
+      "note": ""
+    },
+    {
+      "n": 2,
+      "flat": "B-5F",
+      "carrier": "青鳥物流",
+      "daysAgo": 9,
+      "hour": 11,
+      "minute": 14,
+      "shelf": "C-12",
+      "trackingNo": "730000097222",
+      "status": "waiting",
+      "note": "外箱一角凹陷,到件時已拍照。"
+    },
+    {
+      "n": 3,
+      "flat": "A-3F",
+      "carrier": "日日宅配",
+      "daysAgo": 1,
+      "hour": 12,
+      "minute": 21,
+      "shelf": "B-4",
+      "trackingNo": "730000145833",
+      "status": "waiting",
+      "note": "",
+      "remindedDaysAgo": 0,
+      "remindedHour": 8,
+      "remindedMinute": 30
+    },
+    {
+      "n": 4,
+      "flat": "A-7F",
+      "carrier": "海灣貨運",
+      "daysAgo": 3,
+      "hour": 13,
+      "minute": 28,
+      "shelf": "F-2",
+      "trackingNo": "730000194444",
+      "status": "waiting",
+      "note": ""
+    },
+    {
+      "n": 5,
+      "flat": "C-4F",
+      "carrier": "自行送達",
+      "daysAgo": 12,
+      "hour": 14,
+      "minute": 35,
+      "shelf": "D-7",
+      "trackingNo": "730000243055",
+      "status": "waiting",
+      "note": ""
+    },
+    {
+      "n": 6,
+      "flat": "B-9F",
+      "carrier": "山風快遞",
+      "daysAgo": 2,
+      "hour": 15,
+      "minute": 42,
+      "shelf": "A-18",
+      "trackingNo": "730000291666",
+      "status": "collected",
+      "note": ""
+    },
+    {
+      "n": 7,
+      "flat": "C-11F",
+      "carrier": "青鳥物流",
+      "daysAgo": 20,
+      "hour": 16,
+      "minute": 49,
+      "shelf": "E-1",
+      "trackingNo": "730000340277",
+      "status": "returned",
+      "note": "住戶出國,退回寄件人。"
+    },
+    {
+      "n": 8,
+      "flat": "A-12F",
+      "carrier": "日日宅配",
+      "daysAgo": 0,
+      "hour": 17,
+      "minute": 56,
+      "shelf": "C-9",
+      "trackingNo": "730000388888",
+      "status": "waiting",
+      "note": ""
+    },
+    {
+      "n": 9,
+      "flat": "C-8F",
+      "carrier": "海灣貨運",
+      "daysAgo": 5,
+      "hour": 9,
+      "minute": 3,
+      "shelf": "F-11",
+      "trackingNo": "730000437499",
+      "status": "waiting",
+      "note": "",
+      "remindedDaysAgo": 2,
+      "remindedHour": 10,
+      "remindedMinute": 0
+    },
+    {
+      "n": 10,
+      "flat": "B-2F",
+      "carrier": "山風快遞",
+      "daysAgo": 8,
+      "hour": 10,
+      "minute": 10,
+      "shelf": "D-15",
+      "trackingNo": "730000486110",
+      "status": "waiting",
+      "note": ""
+    },
+    {
+      "n": 11,
+      "flat": "B-5F",
+      "carrier": "日日宅配",
+      "daysAgo": 15,
+      "hour": 11,
+      "minute": 17,
+      "shelf": "B-2",
+      "trackingNo": "730000534721",
+      "status": "collected",
+      "note": ""
+    }
+  ]
+}

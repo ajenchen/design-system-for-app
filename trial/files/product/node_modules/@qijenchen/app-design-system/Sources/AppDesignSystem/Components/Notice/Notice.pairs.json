@@ -1,0 +1,158 @@
+{
+  "pairs": [
+    {
+      "state": "知道有一件事不對勁，和下一步",
+      "ours": {
+        "example": "notice-kinds",
+        "in": [
+          "底(借用紀錄)"
+        ]
+      },
+      "ios": {
+        "picture": "https://cdsassets.apple.com/live/7WUAS350/images/ios/locale/zh-tw/ios-18-iphone-16-pro-battery-unknown-health.png",
+        "from": "https://support.apple.com/zh-tw/101575",
+        "sha": "4b3fc18410de439f8fe3d263942d9319a0a23d6a40212831406067883cef6342",
+        "pixels": 589,
+        "region": [
+          58.4,
+          171,
+          402,
+          136
+        ],
+        "ground": "#f2f2f7",
+        "parts": [
+          {
+            "name": "卡片",
+            "kind": "底",
+            "at": [
+              15,
+              1,
+              371.7,
+              134
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "電池健康度",
+            "kind": "字",
+            "at": [
+              31.7,
+              15.3,
+              83.3,
+              16.4
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "尚未驗證",
+            "kind": "字",
+            "at": [
+              304,
+              15.3,
+              65.5,
+              15.7
+            ],
+            "colour": "#5a5a5f"
+          },
+          {
+            "name": "無法驗證",
+            "kind": "字",
+            "at": [
+              31.7,
+              43.3,
+              302.4,
+              34.8
+            ],
+            "colour": "#000000",
+            "lines": 2
+          },
+          {
+            "name": "線",
+            "kind": "線",
+            "at": [
+              31,
+              89.7,
+              354.2,
+              1.4
+            ],
+            "colour": "#e7e7e8"
+          },
+          {
+            "name": "更多內容",
+            "kind": "字",
+            "at": [
+              31.7,
+              105.4,
+              66.2,
+              15.7
+            ],
+            "colour": "#007aff"
+          }
+        ]
+      },
+      "same": {
+        "底(借用紀錄)": "卡片",
+        "Text(借用紀錄)": "電池健康度",
+        "Text(尚未同步)": "尚未驗證",
+        "Text(昨天之後的借用還沒存到伺服器。)": "無法驗證",
+        "線 2": "線",
+        "Button(再試一次) 的字": "更多內容"
+      },
+      "because": {
+        "實測：notice-title-left": [
+          "Text(借用紀錄)，到底(借用紀錄)的左邊",
+          "線 2，到底(借用紀錄)的左邊",
+          "Text(昨天之後的借用還沒存到伺服器。)，到底(借用紀錄)的左邊"
+        ],
+        "實測：notice-title-top": [
+          "Text(借用紀錄)，到底(借用紀錄)的上緣"
+        ],
+        "實測：notice-title-message": [
+          "Text(借用紀錄)，到下面的 Text(昨天之後的借用還沒存到伺服器。)",
+          "Text(尚未同步)，到下面的 Text(昨天之後的借用還沒存到伺服器。)"
+        ],
+        "實測：notice-state-right": [
+          "Text(尚未同步)，到底(借用紀錄)的右邊",
+          "線 2，到底(借用紀錄)的右邊"
+        ],
+        "實測：notice-message-bottom": [
+          "Text(昨天之後的借用還沒存到伺服器。)，到下面的 線 2"
+        ],
+        "實測：notice-action-top": [
+          "線 2，到下面的 Button(再試一次) 的字"
+        ],
+        "實測：notice-action-left": [
+          "Button(再試一次) 的字，到底(借用紀錄)的左邊"
+        ],
+        "實測：notice-action-bottom": [
+          "Button(再試一次) 的字，到底(借用紀錄)的下緣"
+        ],
+        "實測：notice-state-line": [
+          "Text(尚未同步)，到底(借用紀錄)的上緣"
+        ]
+      },
+      "seen": "3846867adc"
+    }
+  ],
+  "beside": {
+    "notice-kinds/standard": {
+      "同一頁上的另外兩則，樣子一樣": [
+        "底(借用申請)"
+      ],
+      "平常的清單，不是這個元件": [
+        "底(三腳架)",
+        "Text(這個星期六休館，可以星期日再還。)"
+      ]
+    },
+    "notice-limit/standard": {
+      "同一頁上的器材清單，不是這個元件": [
+        "Text(可借用) 1",
+        "底(三腳架)"
+      ]
+    }
+  },
+  "without": {
+    "limit": "跟「kinds」一樣：只有字不一樣",
+    "longest": "iOS 沒有這種狀態：「電池健康度」的圖沒有這麼長的標題"
+  }
+}

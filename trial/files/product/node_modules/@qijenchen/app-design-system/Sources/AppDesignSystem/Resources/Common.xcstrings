@@ -1,0 +1,116 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "完成" : {
+      "comment" : "A button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "未設定" : {
+      "comment" : "Shown in a field that has no value.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Set"
+          }
+        }
+      }
+    },
+    "移除%@" : {
+      "comment" : "Takes something out of a choice. The name of the thing follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "無法載入" : {
+      "comment" : "What a list shows when it could not be loaded. HelpKit of iOS has the same pair of words: testWordsOfSelectionList.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to Load"
+          }
+        }
+      }
+    },
+    "連上網路後再試一次。" : {
+      "comment" : "What to do when there is no connection.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again when you’re back online."
+          }
+        }
+      }
+    },
+    "再試一次" : {
+      "comment" : "A button that tries again what did not work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "重試中⋯" : {
+      "comment" : "The same button while it is trying.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trying Again…"
+          }
+        }
+      }
+    },
+    "建議" : {
+      "comment" : "The title of a list of choices or people that is not complete.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested"
+          }
+        }
+      }
+    },
+    "正在載入項目" : {
+      "comment" : "The rest of a list, or the choices, are on their way.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading items"
+          }
+        }
+      }
+    },
+    "無法載入更多" : {
+      "comment" : "The end of a list: what stands above has loaded, only the rest did not come.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to Load More"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

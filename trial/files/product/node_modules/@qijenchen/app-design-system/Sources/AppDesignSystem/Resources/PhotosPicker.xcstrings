@@ -1,0 +1,105 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "你可以在「設定」中啟用相機取用權限。" : {
+      "comment" : "What to do when the camera is not allowed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can turn on camera access in Settings."
+          }
+        }
+      }
+    },
+    "其他的超過數量上限，沒有加入。" : {
+      "comment" : "Below that title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The others are over the limit."
+          }
+        }
+      }
+    },
+    "已加入前%lld個" : {
+      "comment" : "The title of a message: people chose more files than allowed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added the First %lld"
+          }
+        }
+      }
+    },
+    "前往「設定」" : {
+      "comment" : "Opens the settings of the app, where people can allow the camera.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Settings"
+          }
+        }
+      }
+    },
+    "拍照" : {
+      "comment" : "In the menu that adds pictures: open the camera.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take Photo"
+          }
+        }
+      }
+    },
+    "無法取用相機" : {
+      "comment" : "The title of a message: people did not allow the camera.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t Access Camera"
+          }
+        }
+      }
+    },
+    "照片" : {
+      "comment" : "The file name of a picture without a name of its own. The extension follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        }
+      }
+    },
+    "選擇照片" : {
+      "comment" : "In the menu that adds pictures: choose from the photo library.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Photo"
+          }
+        }
+      }
+    },
+    "附加檔案" : {
+      "comment" : "In the menu that adds pictures: choose from the Files app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach File"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

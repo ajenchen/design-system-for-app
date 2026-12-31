@@ -1,0 +1,14 @@
+{
+  "title": "摺著看包裹",
+  "product": "包裹室",
+  "start": "list",
+  "iphone": false,
+  "devices": ["duo"],
+  "nodes": {
+    "list": { "title": "包裹清單", "detail": "清單和第一件包裹並排。" },
+    "half": { "title": "半摺", "detail": "系統的容器避開摺線。", "from": "list", "action": "摺到一半", "trigger": { "name": "清單" } },
+    "upright": { "title": "打開直拿", "detail": "打開後直著拿。", "from": "half", "action": "打開，直著拿", "trigger": { "name": "清單" } },
+    "sideways": { "title": "摺著橫拿", "detail": "摺起來橫著拿。", "from": "upright", "action": "摺起來，橫著拿", "trigger": { "name": "清單" } }
+  },
+  "journeys": [{ "id": "fold", "title": "換拿法", "goal": "換拿法時，正在看的包裹還在。", "path": ["list", "half", "upright", "sideways"] }]
+}

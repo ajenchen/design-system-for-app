@@ -1,0 +1,154 @@
+import SpecRecorder
+import SwiftUI
+
+/// Where people write a comment: a text field on glass at the bottom of the screen that grows with the text, as in
+/// Messages of iOS. Put it in `.safeAreaBar(edge: .bottom)`; the keyboard then moves it. In an app with tabs the page
+/// hides a tab bar that is at the bottom: TabBar.spec.md. Rules: Comment.spec.md.
+public struct CommentComposer<Buttons: View, Attachments: View>: View {
+    @Binding private var text: String
+    private let prompt: String
+    private let isReply: Bool
+    private let send: () -> Void
+    private let buttons: Buttons
+    private let attachments: Attachments
+
+    @Environment(\.floatingEdge) private var edge
+    @FocusState private var isFocused: Bool
+    @State private var place = FloatingPlace()
+    @ScaledMetric(relativeTo: .body) private var lineHeight = CommentField.lineHeight
+
+    /// To the sides and to the keyboard, while somebody types.
+    private let whileTyping: CGFloat = 16
+    /// The button to send is 38 wide and 28 high: its symbol, and what iOS adds around it, 10 at the sides and 5 above
+    /// and below.
+    private let sendWidth: CGFloat = 38
+    private let sendSymbol: CGFloat = 18
+    private let sendMargin: CGFloat = 6
+    /// Between a photo and the glass, and the line below it: `conversation-photo`.
+    private let aroundPhoto: CGFloat = 6.67
+
+    /// - Parameters:
+    ///   - prompt: 「留言」, and 「回覆」 for a reply, unless you say something better.
+    ///   - isReply: While `replyThread(item:thread:)` shows a comment. The keyboard opens by itself.
+    ///   - send: Runs when there is something to send. Empty the text yourself.
+    ///   - buttons: Before the field: a `Button`, a `Menu` or an `AddPhotosMenu`.
+    ///   - attachments: What is going to be sent along, above the text: `AttachmentThumbnail`s.
+    public init(
+        text: Binding<String>,
+        prompt: LocalizedStringResource? = nil,
+        isReply: Bool = false,
+        send: @escaping () -> Void,
+        @ViewBuilder buttons: () -> Buttons = { EmptyView() },
+        @ViewBuilder attachments: () -> Attachments = { EmptyView() }
+    ) {
+        let usual = isReply ? word("回覆", in: "Comment") : word("留言", in: "Comment")
+        self.init(
+            text: text, prompt: prompt.map { String(localized: $0) } ?? usual, isReply: isReply, send: send,
+            buttons: buttons, attachments: attachments
+        )
+    }
+
+    @_disfavoredOverload
+    public init(
+        text: Binding<String>,
+        prompt: String,
+        isReply: Bool = false,
+        send: @escaping () -> Void,
+        @ViewBuilder buttons: () -> Buttons = { EmptyView() },
+        @ViewBuilder attachments: () -> Attachments = { EmptyView() }
+    ) {
+        _text = text
+        self.prompt = prompt
+        self.isReply = isReply
+        self.send = send
+        self.buttons = buttons()
+        self.attachments = attachments()
+    }
+
+    public var body: some View {
+        Group(subviews: attachments.environment(\.photoPlace, .field)) { attachments in
+            GlassEffectContainer {
+                // The plus of Messages stays beside the last line: `conversation-lines-6`.
+                HStack(alignment: .lastLine, spacing: CommentField.gap) {
+                    buttons
+                        .menuStyle(.button)
+                        // As large as in Messages, which no style of iOS is: `composer-button-size`.
+                        .buttonStyle(RoundGlass(diameter: CommentField.radius * 2))
+                    AsHighAsItsContent {
+                        // Photos and words scroll as one, as in Messages: `photo-messages-field-lines`.
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 0) {
+                                if !attachments.isEmpty {
+                                    ScrollView(.horizontal) {
+                                        HStack { attachments }.padding(aroundPhoto)
+                                    }
+                                    Divider().padding(.horizontal)
+                                }
+                                CommentField(prompt: prompt, text: $text, isFocused: $isFocused)
+                                    .background { StaysInSight().accessibilityHidden(true) }
+                                    .padding(.trailing, sendWidth + sendMargin)
+                            }
+                        }
+                        // What a bar of ours writes for the cards of the page (`CardMargins`) is not for the field.
+                        .contentMargins(.all, 0, for: .scrollContent)
+                        .scrollBounceBehavior(.basedOnSize)
+                        // As a `TextEditor` does. Other content that is scrolled closes the keyboard at once.
+                        .scrollDismissesKeyboard(.interactively)
+                    }
+                    // The middle of the last line, for what stands beside it: `composer-send-bottom`.
+                    .alignmentGuide(.lastLine) { [middle = CommentField.vertical + lineHeight / 2] in
+                        $0[.bottom] - middle
+                    }
+                    .overlay(alignment: Alignment(horizontal: .trailing, vertical: .lastLine)) {
+                        sendButton(canSend: !attachments.isEmpty || !text.allSatisfy(\.isWhitespace))
+                    }
+                    .onFieldGlass()
+                    .spec(
+                        "CommentComposer",
+                        label: prompt,
+                        tokens: [.cornerRadius("CommentField.radius", CommentField.radius), .font(.body)],
+                        usage: "CommentComposer(text: $draft) { send() }"
+                    )
+                }
+            }
+        }
+        // Only the distances move. A text field that is measured while it is animated keeps a wrong height.
+        .animation(.default) { $0.padding(.horizontal, sides).padding(.bottom, below) }
+        // Behind the padding, so that what is measured always ends where the safe area begins.
+        .onFloatingPlaceChange { place = $0 }
+        .onChange(of: isReply) { if isReply { isFocused = true } }
+    }
+
+    private var sides: CGFloat { place.isAboveKeyboard ? whileTyping : edge }
+    private var below: CGFloat { place.isAboveKeyboard ? whileTyping : place.below(edge: edge) }
+
+    private func sendButton(canSend: Bool) -> some View {
+        Button(action: send) {
+            // `composer-send-symbol`
+            Image(systemName: "arrow.up").font(.body.weight(.heavy)).frame(width: sendSymbol, height: sendSymbol)
+        }
+        .buttonStyle(.borderedProminent)
+        // 28 high, as in Messages: `composer-send-height`.
+        .controlSize(.small)
+        // As large as the button of Messages with every size of text.
+        .dynamicTypeSize(.large)
+        .accessibilityLabel(isReply ? word("傳送回覆", in: "Comment") : word("傳送", in: "Comment"))
+        .accessibilityShowsLargeContentViewer()
+        .padding(.trailing, sendMargin)
+        .opacity(canSend ? 1 : 0)
+        .disabled(!canSend)
+        .animation(.default, value: canSend)
+    }
+}
+
+/// A scroll view takes all the height there is. In this one it ends with its content.
+struct AsHighAsItsContent: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let all = subviews[0].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: all.width, height: min(all.height, proposal.height ?? .infinity))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}
