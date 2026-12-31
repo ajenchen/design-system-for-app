@@ -107,6 +107,7 @@ struct ScrolledSegments: View {
                 .navigationTitle("三腳架")
                 // The page of one thing has a small title: `settings-general`.
                 .navigationBarTitleDisplayMode(.inline)
+                .sharesTheThing()
         }
     }
 }
@@ -123,6 +124,14 @@ struct ScrolledSearch: View {
                 // The page of one thing has a small title: `settings-general`.
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜尋")
+                .sharesTheThing()
         }
+    }
+}
+
+extension View {
+    /// On an iPhone Duo it stands beside the list, below the camera, and the picture shows how near to the edge of the bar.
+    fileprivate func sharesTheThing() -> some View {
+        toolbar { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: "三腳架") } }
     }
 }

@@ -64,6 +64,9 @@ struct WorkList: View {
         .navigationTitle(isEditing ? (chosen.isEmpty ? "選取工作" : "已選取\(chosen.count)件") : project.name)
         // Without a connection people still see what was saved, and how old it is, until there is one again.
         .navigationSubtitle(isKept ? "離線 · 1小時前更新" : "")
+        // As in Contacts and Mail on iPad: wide-contacts-root. iOS would draw a large one there, and hide it when the app
+        // opens. On an open iPhone Duo the one of Mail is large.
+        .navigationBarTitleDisplayMode(isBesideItem && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         .onNetworkReturn(isOffline: isKept) { await store.refresh() }
         // As in Files: 全選 takes the place of the way back.
         .navigationBarBackButtonHidden(isEditing)

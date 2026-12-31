@@ -53,7 +53,9 @@ export function wrongGaps({ example, ours, cells, cards, tops }) {
     if (rows.filter(isCard).length < rows.length / 2) continue
     const by = first.y - (control ?? edge).bottom
     // The title of a group touches its card. Above it iOS keeps nothing, so it begins at the edge of the bar.
-    const isTitle = !isCard(first) && rows.some((cell) => isCard(cell) && Math.abs(cell.y - first.bottom) < 1)
+    // The head of an item is the title of a group without rows, so the next card is as far away as from another card.
+    const isHead = ours.some(({ type, y, bottom }) => type === 'ItemHeader' && y > first.y - 1 && bottom < first.bottom + 1)
+    const isTitle = !isCard(first) && (isHead || rows.some((cell) => isCard(cell) && Math.abs(cell.y - first.bottom) < 1))
     // With nothing of ours above it, iOS keeps 35 below a small title of the page and nothing below a large one.
     if (!control) say(edge, first, by, isTitle || by <= slack ? 0 : whole)
     else say(control, first, by, !isTitle ? whole : by < slack ? 0 : 10)
@@ -85,6 +87,11 @@ export function selftest() {
   assert.deepEqual([top(card(178)), top(at(178, 40.3))], [['18 35'], ['18 0']])
   // The same 35 above the title of a group.
   assert.deepEqual([top(at(195, 40.3)), top(at(185, 40.3), control)], [['35 0'], ['35 10']])
+  // The head of an item, as in team-work-fields.
+  const head = at(157, 102.7)
+  const isHead = [{ type: 'ItemHeader', y: 167.2, bottom: 259.5 }]
+  assert.deepEqual(page([card(294.7)], [head], [{ first: head, edge: { bottom: 157 }, control: { bottom: 147 } }], isHead), [])
+  assert.deepEqual(page([card(294.7)], [head], [{ first: head, edge: { bottom: 157 }, control: { bottom: 112 } }], isHead), ['45 10'])
   // A row without a ground, as a photo, is no title.
   assert.deepEqual(page([card(320)], [bare], [{ first: bare, edge: { bottom: 160 } }]), [])
   assert.deepEqual(page([card(151), card(219.3)]), ['16 35'])

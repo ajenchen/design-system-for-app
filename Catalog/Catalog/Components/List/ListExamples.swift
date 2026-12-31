@@ -273,6 +273,8 @@ private struct MiddleList: View {
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .navigationTitle((group ?? .all).name)
+            // As in Contacts on iPad: wide-contacts-root.
+            .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         } detail: {
             if let item = items.first(where: { $0.id == open }) {
                 EquipmentDetail(item: item) { _, _ in }

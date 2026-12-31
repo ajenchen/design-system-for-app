@@ -13,6 +13,8 @@
 //             every list with a bar
 //   蓋住      a control, a picture or a tag lies partly on another one. A list may lie below everything, because it scrolls.
 //   浮在字上  a button that floats at the bottom lies on the words of a list that cannot be scrolled any further
+//   大標題    on iPad the list beside its content has a large title, which Contacts and Mail have small there. iOS hides it
+//             when the app opens, so one picture does not show it: 「標題」 in NavigationBar.spec.md
 //   切掉      words that end with ⋯, or leave the screen
 //   值不一樣  the values in the rows of one card differ in size or colour, or only some have a picture before them
 //
@@ -63,8 +65,8 @@ function read({ system, own, rows, screen }) {
   const things = []
   const edges = []
   const visit = (element, inside) => {
-    const { type, label = '', frame, children = [] } = element
-    const here = { type, label, ...box(frame), ...inside }
+    const { type, label = '', value, frame, children = [] } = element
+    const here = { type, label, value, ...box(frame), ...inside }
     if (type !== 'Other') things.push(here)
     // The scroll bar of a list begins where the bar above it ends, whether the edge is seen or not.
     // iOS names it twice.
@@ -96,7 +98,8 @@ function read({ system, own, rows, screen }) {
   const groupsOfOurs = ours.filter((one) => groups.has(one.type))
   for (const one of things) one.group ??= groupsOfOurs.find((group) => holds(group, one))
   // iOS does not name what a sheet or a menu covers.
-  const isNamed = (one) => one.label && things.some((other) => other.label.includes(one.label) && covers(one, other))
+  // It names what somebody has written into a field as its value.
+  const isNamed = (one) => one.label && things.some((other) => [other.label, other.value].some((words) => String(words ?? '').includes(one.label)) && covers(one, other))
   const texts = ours.filter((one) => one.type === 'Text' && one.label)
   const isCovered = texts.filter((one) => !isNamed(one)).length > texts.length / 4
   return {
@@ -182,6 +185,8 @@ function touching(shapes) {
     if ([[a, b], [b, a]].some(([photo, composer]) => composer.type === 'CommentComposer' && photo.y >= composer.y && photo.bottom <= composer.bottom)) return
     // A bar and what is fixed lie on what scrolls below them.
     if (!a.bar !== !b.bar || a.isCard || b.isCard || a.cell || b.cell) return
+    // iOS itself puts the tabs at the side of an iPhone Duo so close that their places overlap by 8. What is drawn does not.
+    if (a.bar && a.bar === b.bar && a.type === 'Button' && b.type === 'Button' && a.x === b.x && a.width === b.width && a.height === b.height) return
     if (gapX(a, b) < -2 && gapY(a, b) < -2) found.push({ kind: '蓋住', a, b, by: Math.max(gapX(a, b), gapY(a, b)) })
   }))
   return found
@@ -288,6 +293,17 @@ function floating({ things, edges, screen }, shapes) {
   })
 }
 
+/** The large title of a column that has another one at its right. It stands below the line of the buttons. */
+function largeBesideContent({ things }, example) {
+  if (!example.endsWith('-ipad')) return []
+  const columns = things.filter((one) => one.type === 'NavigationBar' && one.width > 100 && one.height > 10)
+  return things.filter((one) => one.type === 'Text' && one.label && one.bar?.type === 'NavigationBar' && one.y > one.bar.y + 50 && one.height > 30)
+    .flatMap((a) => {
+      const b = columns.find((one) => one.x > a.bar.right - 10 && Math.abs(one.y - a.bar.y) < 10)
+      return b ? [{ kind: '大標題', a, b: { ...b, label: `${b.label}在它旁邊` }, by: a.height }] : []
+    })
+}
+
 const lowest = (things) => things.toSorted((a, b) => b.bottom - a.bottom)[0]
 
 /** Whether somebody put it above the list, outside of it and of the bars of iOS. */
@@ -298,7 +314,9 @@ const isAbove = (one, list, place) => one.width > 0 && !one.cell && !one.bar && 
  * @param room How far the search field of iOS stays away from the edge below it.
  * @param isSeen Whether the control has a ground. The words of a button without one stay away further than its frame.
  */
-function onEdge({ things, edges }, room, isSeen = () => true) {
+function onEdge({ things, edges }, room, isSeen = () => true, example = '') {
+  // On an iPhone Duo the scroll bar stands beside the bar and goes past its edge.
+  if (/-duo(?:-|$)/.test(example)) return []
   return edges.filter((edge) => edge.of).flatMap((edge) => {
     const control = lowest(things.filter((one) => controls.has(one.type) && !one.group && isAbove(one, edge.of, edge.y) && isSeen(one)))
     const by = control && edge.y - control.bottom
@@ -338,8 +356,8 @@ function lookAt(folder, example, state, room) {
   const cards = shapes.filter((one) => one.isCard)
   const isSeen = (one) => ['SegmentedControl', 'Toggle'].includes(one.type) || shapes.some((shape) => isSame(shape, one))
   const found = [
-    ...onEdge(page, room, isSeen), ...offGaps(example, page, cards), ...offSides(example, page, cards), ...touching(shapes),
-    ...floating(page, shapes), ...cut(page, picture), ...unevenCards(picture, page, cards, state === 'mirrored'),
+    ...onEdge(page, room, isSeen, example), ...offGaps(example, page, cards), ...offSides(example, page, cards), ...touching(shapes),
+    ...floating(page, shapes), ...largeBesideContent(page, example), ...cut(page, picture), ...unevenCards(picture, page, cards, state === 'mirrored'),
   ]
   return found.map(({ kind, a, b, by }) => ({ kind, example, state, by: round(by), a: name(a), b: name(b), types: [a.type, b.type].sort().join() }))
 }
@@ -376,6 +394,7 @@ function selftest() {
   assert.deepEqual(hits(148), ['SegmentedControl -1'])
   assert.deepEqual(hits(139), ['SegmentedControl 8'])
   assert.deepEqual(hits(137), [])
+  assert.deepEqual(onEdge(page(148), 10, undefined, 'loans-detail-duo-folded'), [])
 
   // White, with one letter as high as a letter is, and behind it another one or the three dots.
   const writes = (end, x, y, width, height) => {
@@ -395,6 +414,10 @@ function selftest() {
   const kinds = (found) => found.map(({ kind }) => kind)
   assert.deepEqual(kinds(touching([place('Button', 300, 700, 60, 44), place('Toggle', 340, 720, 60, 44)])), ['蓋住'])
   assert.deepEqual(kinds(touching([place('Button', 300, 700, 40, 44), place('Toggle', 340, 700, 60, 44)])), [])
+  // The tabs of layout-field-in-tabs on an open iPhone Duo, and a button of another size among them.
+  const bar = place('Toolbar', 0, 0, 951, 669)
+  const tabs = (height) => kinds(touching([place('Button', 881, 535, 44, 58, { bar }), place('Button', 881, 585, 44, height, { bar })]))
+  assert.deepEqual([tabs(58), tabs(40)], [[], ['蓋住']])
 
   // The last row of a list below a button that floats, before and after somebody scrolled to the end.
   const list = place('List', 0, 0, 402, 874)
@@ -402,6 +425,15 @@ function selftest() {
   const plus = place('Button', 330, 780, 48, 48)
   const lies = (isAtEnd) => kinds(floating({ things: [last], edges: [{ of: list, isAtEnd }], screen: list }, [plus]))
   assert.deepEqual([lies(true), lies(false)], [['浮在字上'], []])
+
+  // The same list as somebody opened it and after a tap, on two devices and in a window with one column.
+  const columns = (height, y, tall, more = [341, 32, 479, 54]) => read({ screen: [0, 0, 820, 1180], system: { type: 'Application', frame: [0, 0, 820, 1180], children: [
+    { type: 'NavigationBar', label: '', frame: [0, 32, 340, height], children: [{ type: 'Text', label: '借用紀錄', frame: [16, y, 129, tall] }] },
+    { type: 'NavigationBar', label: '投影機', frame: more, children: [] },
+  ] } })
+  const large = (page, example = 'loans-ipad') => kinds(largeBesideContent(page, example))
+  assert.deepEqual([large(columns(160, 89.5, 41)), large(columns(108, 43.5, 21))], [['大標題'], []])
+  assert.deepEqual([large(columns(160, 89.5, 41), 'loans-duo'), large(columns(160, 89.5, 41, [0, 32, 0, 0]))], [[], []])
 
   const leaves = (x) => cut(read({ screen: [0, 0, 402, 874], system: { type: 'Text', label: '搬到中庭', frame: [x, 128, 68, 20.3] } }), writes('人', x, 128, 68, 20.3)).map(({ b }) => b.type)
   assert.deepEqual([leaves(360), leaves(300)], [['螢幕'], []])
@@ -420,7 +452,7 @@ function selftest() {
   assert.deepEqual([values({}), values({ height: 24 }), values({ ink: 140 }), values({ own: [avatar] })], [[], ['值不一樣（大小）'], ['值不一樣（顏色）'], ['值不一樣（前面的圖）']])
   provesGaps()
   provesSides()
-  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、蓋住、浮在字上、切掉、值不一樣')
+  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、蓋住、浮在字上、切掉、值不一樣、大標題')
 }
 
 if (process.argv.includes('--selftest')) selftest()

@@ -41,7 +41,7 @@
 | 小標題 | 35 | `List` |
 | 大標題 | 0 | `List` |
 | 固定的一排：`.segmentedBar`、`.filterBar` | 35，大標題、小標題都一樣（使用者：固定的一排離卡片的距離） | 我們（`BarMetrics`）：那一排下面 10 才到標題列的下緣，清單再留 25。10 跟 iOS 的搜尋欄一樣，往下捲時那一排不貼著邊（實測：segmentedcontrol-to-list、segmentedcontrol-to-list-inline、filterbar-to-list、filterbar-to-list-inline、segmentedcontrol-to-edge、filterbar-to-edge） |
-| 固定的一排，第一組有組標題 | 10，組標題從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title；測試：testAboveCards、testSegmentsAboveATitle） |
+| 固定的一排，第一組有組標題；ItemHeader 也是組標題 | 10，組標題從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title；測試：testAboveCards、testSegmentsAboveATitle） |
 | 固定的一排，清單沒有卡片：寬螢幕的第一欄 | 10，第一列從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫。「設定」的第一欄裡，一組到下一組、搜尋欄到第一列也都是 10（`signin-settings`），「聯絡人」的搜尋欄到第一列也是（`wide-contacts-root`；實測：filterbar-to-list；測試：testFiltersBelowALargeTitle） |
 | 組標題、說明 | 不管 | `Section` 的 `header`、`footer` |
 

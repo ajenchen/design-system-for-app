@@ -16,16 +16,19 @@ final class ItemRowTests: XCTestCase {
         let faces = recorder.app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", "負責的人是"))
         XCTAssertTrue(short.waitForExistence(timeout: 20), recorder.app.debugDescription)
-        guard faces.count == 4 else { return XCTFail("\(faces.count) faces: \(recorder.app.debugDescription)") }
+        // iOS names one person once more, inside of the group that has the names of all.
+        let groups = faces.allElementsBoundByIndex.map(\.frame).reduce(into: [CGRect]()) { groups, face in
+            if !groups.contains(where: { $0.insetBy(dx: -1, dy: -1).contains(face) }) { groups.append(face) }
+        }
+        guard groups.count == 4 else { return XCTFail("\(groups): \(recorder.app.debugDescription)") }
         let line = short.frame.height
         XCTAssertGreaterThan(long.frame.height, line * 1.5, "The long name has one line")
         for (index, name) in [short, long].enumerated() {
-            let face = faces.element(boundBy: index).frame
-            XCTAssertEqual(face.midY, name.frame.minY + line / 2, accuracy: 0.7, name.label)
+            XCTAssertEqual(groups[index].midY, name.frame.minY + line / 2, accuracy: 0.7, name.label)
         }
         // One, two, three and five people: each next one 15.5 further, and of the fourth the edge.
         for (index, width) in [24, 39.5, 55, 59.5].enumerated() {
-            XCTAssertEqual(faces.element(boundBy: index).frame.width, width, accuracy: 0.7, "The faces of row \(index)")
+            XCTAssertEqual(groups[index].width, width, accuracy: 0.7, "The faces of row \(index)")
         }
     }
 
@@ -107,7 +110,18 @@ final class ItemRowTests: XCTestCase {
             ("忘記密碼的信要等十分鐘", ["MEM-124"]), ("生日禮的通知寄了兩次", ["MEM-123", "昨天"]),
             ("深色模式的圖表看不清楚", ["MEM-127"]),
         ]
-        for (name, _) in rows { title(name, in: app).tap() }
+        for (name, _) in rows {
+            // The buttons at the bottom of an open iPhone Duo lie on the last rows, and would take the tap.
+            let hidden = row(name, in: app).frame.maxY - (recorder.screen.height - 80)
+            if hidden > 0 {
+                let start = title(rows[0].0, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                let end = start.withOffset(CGVector(dx: 0, dy: -hidden - 10))
+                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+            }
+            title(name, in: app).tap()
+        }
+        let count = app.staticTexts["已選取\(rows.count)件"].firstMatch
+        XCTAssertTrue(count.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
         try recorder.shoot("chosen")
         try checkWords(rows, in: recorder)
     }

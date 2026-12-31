@@ -14,6 +14,11 @@ const column = 84
 const fold = 40
 
 const round = (number) => Math.round(number * 10) / 10
+/** Where that column stands: beside the camera. Somebody can turn the iPhone Duo, and open and upright it has none. */
+function sideOfColumn({ width, height }) {
+  if (height > width && width > 600) return
+  return width > height && height < 500 ? 'x' : 'right'
+}
 const isNear = (a, b) => Math.abs(a - b) <= slack
 
 /** What iOS keeps free on one side of a list that begins or ends at `edge`. */
@@ -23,7 +28,7 @@ function wantedAt(edge, side, { example, screen }) {
   if (!/-duo(?:-folded|-half)?$/.test(example)) return margins
   if (Math.abs(edge - screen.width / 2) < 2) return [...margins, fold]
   // A sheet leaves a part of that column free itself.
-  if (side === 'right' && screen.right - edge < 16) return [column - (screen.right - edge)]
+  if (side === sideOfColumn(screen) && Math.abs(edge - screen[side]) < 16) return [column - Math.abs(edge - screen[side])]
   return margins
 }
 
@@ -60,6 +65,13 @@ export function selftest() {
     return wrongSides({ example, screen, lists, cards: rows.map((row) => ({ ...row, rows: [row] })) }).map(({ side, by }) => `${side} ${by}`)
   }
   const [upright, turned, pad, duo] = [box(0, 0, 402, 874), box(0, 0, 874, 402), box(0, 0, 820, 1180), box(0, 0, 951, 669)]
+  const alone = (screen, ...sides) => {
+    const [list, row] = [box(0, 0, screen.width, screen.height), box(sides[0], 200, sides[1] - sides[0], 52)]
+    return wrongSides({ example: 'x-duo', screen, lists: [list], cards: [{ ...row, list, rows: [row] }] }).map(({ side, by }) => `${side} ${by}`)
+  }
+  // The iPhone Duo folded, folded and turned, open and turned: team-work-fold.
+  assert.deepEqual([alone(box(0, 0, 466, 678), 20, 382), alone(box(0, 0, 678, 466), 84, 658), alone(box(0, 0, 669, 951), 20, 649)], [[], [], []])
+  assert.deepEqual([alone(box(0, 0, 678, 466), 20, 658), alone(box(0, 0, 669, 951), 20, 585)], [['左 20'], ['右 84']])
   assert.deepEqual(page('x', upright, [16, 386]), [])
   assert.deepEqual(page('x', turned, [78, 796]), [])
   assert.deepEqual(page('x-ipad', pad, [340, 800]), [])
