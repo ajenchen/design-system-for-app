@@ -160,7 +160,9 @@ private struct PhotosInRows: View {
 
 private struct Places: View {
     private let places: [(name: String, painting: Painting?)] = [
-        ("木工坊", .workshop), ("攝影棚", .studio), ("屋頂菜園", .garden), ("陶藝教室和窯", .kiln), ("圖書室", .library), ("地下室的儲藏間", nil),
+        ("木工坊", .workshop), ("攝影棚", .studio), ("屋頂菜園", .garden), ("陶藝教室和窯", .kiln), ("圖書室", .library),
+        // Two lines, on the place of a photo that is not there.
+        ("地下室的儲藏間和腳踏車停放區", nil),
     ]
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 

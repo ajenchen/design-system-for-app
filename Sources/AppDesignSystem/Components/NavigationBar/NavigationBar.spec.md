@@ -79,6 +79,8 @@
 - 窄的時候先看哪一欄由 iOS 決定，不用寫（[NavigationSplitView](https://developer.apple.com/documentation/swiftui/navigationsplitview)「Typically SwiftUI automatically chooses the view to show on top of this single stack, based on the content of the split view’s columns」）。三欄時要先看中間那一欄，才給 `preferredCompactColumn`（同一頁「For custom navigation experiences, you can provide more information to help SwiftUI choose the right column」）。
 - `List` 加了 `.safeAreaBar` 時左右留多遠：`Layout.spec.md` 的「左右邊距」
 
+不用錄「最長的字」：我們的字只有 `NoSelection` 的一句「未選取…」，是 app 自己寫的，不是人輸入的，跟「聯絡人」的「未選取聯絡人」一樣短（`wide-contacts-list-chosen`）。標題列的字是 iOS 排的。
+
 ## 在 iOS 哪裡做同一件事
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
