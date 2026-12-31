@@ -322,7 +322,7 @@ final class WorkHandleTests: XCTestCase {
             self.write("隔天就改好了，謝謝。", at: $0)
         }
         text("想說的話").startWriting(at: end)
-        try recorder.step(from: "writing", to: "shown", on: inBar(["完成"]))
+        try stopWriting(from: "writing", to: "shown")
         try recorder.finish()
     }
 
@@ -332,7 +332,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.shoot("detail")
         try recorder.step(from: "detail", to: "writing", on: details) { self.write(sentence, at: $0) }
         details.startWriting(at: end)
-        try recorder.step(from: "writing", to: "written", on: inBar(["完成"]))
+        try stopWriting(from: "writing", to: "written")
         XCTAssertFalse(app.keyboards.firstMatch.exists, "The checkmark leaves the keyboard there")
         // On a wide screen the list stays, and another item in it is the way to leave this one.
         let other = item("深色模式的圖表看不清楚")
@@ -344,7 +344,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.restart()
         try recorder.step(from: "detail", to: "naming", on: text("標題")) { self.write("，換號碼才行", at: $0) }
         text("標題").startWriting(at: end)
-        try recorder.step(from: "naming", to: "named", on: inBar(["完成"]))
+        try stopWriting(from: "naming", to: "named")
         try recorder.step(from: "named", to: "history", on: segment("活動"))
 
         try shootSettings(from: "writing") { self.write(sentence, at: self.details) }
@@ -413,6 +413,16 @@ final class WorkHandleTests: XCTestCase {
         // A folded iPhone Duo has its buttons in a column at the side.
         guard buttons.firstMatch.waitForExistence(timeout: 5) else { return last(app.buttons.matching(named)) }
         return last(buttons)
+    }
+
+    /// With 「格式」 above its keyboard a folded iPhone Duo has room for two buttons, and iOS puts the checkmark into 「更多」.
+    private func stopWriting(from: String, to: String) throws {
+        let more = app.buttons["更多"].firstMatch, done = app.buttons.matching(NSPredicate(format: "label == '完成'"))
+        let isInMenu = !done.firstMatch.waitForExistence(timeout: 5) && more.isHittable
+        try recorder.step(from: from, to: to, on: isInMenu ? more : inBar(["完成"])) {
+            $0.tap()
+            if isInMenu { done.onTop.tap() }
+        }
     }
 
     /// The first place to write something. A field for several lines is a text view.

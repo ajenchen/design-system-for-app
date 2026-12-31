@@ -111,14 +111,68 @@ public final class ScreenRecorder {
     /// The picture is taken once the screen stands still. A page of iOS that another process draws, such as Quick Look or
     /// the photo library, is empty and still while it loads: let `act` also wait for something that this page shows.
     public func step(from: String, to: String, on element: XCUIElement, _ act: (XCUIElement) -> Void = { $0.tap() }) throws {
+        if !element.waitForExistence(timeout: 2) { try scrollBack(to: from) }
         guard element.waitForExistence(timeout: 10) else {
             throw Problem(description: "\(name): \(from) has no control that leads to \(to). On screen:\n\(app.debugDescription)")
         }
-        edges.append(["from": from, "to": to, "frame": Self.list(element.frame)])
+        edges.append(["from": from, "to": to, "frame": Self.list(place(of: element, in: from))])
         // When the app is gone, record.sh says after which of these lines.
         print("going \(name): \(from) → \(to)")
         act(element)
         try shoot(to)
+    }
+
+    // The audit after a picture tries other text sizes, and a long list can stand somewhere else when it is over.
+
+    /// Where a control stands in the picture of a screen, because the flow draws its line there.
+    private func place(of element: XCUIElement, in id: String) -> CGRect {
+        let (now, label) = (element.frame, element.label)
+        return things(in: id).first { $0.label == label && $0.isLike(now) && $0.isOn(screen) }?.frame ?? now
+    }
+
+    /// Scrolls until everything stands as in the picture of a screen.
+    private func scrollBack(to id: String) throws {
+        let (seen, screen) = (things(in: id), screen)
+        let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<6 {
+            let moved = try Thing.all(in: describe(app.snapshot())).filter { $0.isOn(screen) }.compactMap { now in
+                seen.first { $0.label == now.label && $0.isLike(now.frame) }
+                    .map { (frame: now.frame, way: $0.frame.minY - now.frame.minY) }
+            }
+            guard let (frame, way) = moved.first(where: { abs($0.way) > 4 }) else { return }
+            let part = max(-0.4 * screen.height, min(0.4 * screen.height, way))
+            let start = window.withOffset(CGVector(dx: frame.midX, dy: screen.height / 2 - part / 2))
+            // Without the speed that would carry it on.
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: part)), withVelocity: .slow,
+                thenHoldForDuration: 0.3
+            )
+        }
+    }
+
+    /// Everything with a name in the picture of a screen.
+    private func things(in id: String) -> [Thing] {
+        let file = folder.appending(path: id + ".json")
+        let screen = (try? JSONSerialization.jsonObject(with: Data(contentsOf: file))) as? [String: Any]
+        return Thing.all(in: screen?["system"] as? [String: Any] ?? [:])
+    }
+
+    private struct Thing {
+        let label: String
+        let frame: CGRect
+
+        /// As large, and as far from the sides.
+        func isLike(_ other: CGRect) -> Bool {
+            abs(frame.minX - other.minX) < 1 && abs(frame.width - other.width) < 1 && abs(frame.height - other.height) < 1
+        }
+
+        func isOn(_ screen: CGRect) -> Bool { screen.contains(CGPoint(x: frame.midX, y: frame.midY)) }
+
+        static func all(in node: [String: Any]) -> [Thing] {
+            let inside = (node["children"] as? [[String: Any]] ?? []).flatMap(all)
+            guard let label = node["label"] as? String, let place = node["frame"] as? [Double], place.count == 4 else { return inside }
+            return [Thing(label: label, frame: CGRect(x: place[0], y: place[1], width: place[2], height: place[3]))] + inside
+        }
     }
 
     /// A step that no control on the screen starts, such as a message that goes away by itself.
