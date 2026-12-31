@@ -156,6 +156,12 @@ const right = {
     { frame: [36, 115, 308, 200], placement: 'stacked', reason: 'size', parts: [] },
     { frame: [36, 435, 330, 126], placement: 'stacked', reason: 'size', parts: [] },
   ] }),
+  // Only the chosen row of a `Picker` has a mark. iOS keeps the room for it in all of them, and the words below run into it.
+  'a choice without the mark': screen([
+    cell(199.3, 214, [text('專題', 119.7, 214.3, 100.3, 63.3), text('要做好幾週的目標', 119.7, 281.7, 231.3, 116.7)]),
+  ], { id: 'largest', rows: [{ frame: [36, 214.3, 262.8, 184], placement: 'stacked', reason: 'size', parts: [
+    { kind: 'name', frame: [119.7, 214.3, 100.3, 63.3] }, { kind: 'note', frame: [119.7, 281.7, 231.3, 116.7] },
+  ] }] }),
   // A reply begins further in than the comment above it.
   'a reply': screen([
     cell(100, 107.3, [image('', 97, 113, 24, 24), text('周以恩', 137, 115, 51, 20.3), text('昨天 上午9:20', 280, 117, 86, 18), text('在攝影棚的櫃子裡，最下面一層。', 137, 139.3, 229, 38)]),
@@ -312,6 +318,7 @@ function breakGroups(problems) {
     ['an arrow on another line', 'from the top', ({ system }) => { system.children[0].children[0].children[0].children.at(-1).frame = [356.7, 151.2, 7, 12] }, 100, '這一組靠上（字比圖高）：箭頭太低 32'],
     ['a text under the arrow', 'in the middle', ({ system }) => { system.children[1].children[0].children[0].children[1].frame = [94, 115, 264, 20.3] }, 100, '「充電電鑽」碰到「arrow」'],
     ['a text past the edge of the list', 'from the top', ({ system }) => { system.children[0].children[0].children[0].children.at(-2).frame = [94, 161.3, 300, 38] }, 100, '「星期六的雲很多。」超出這一列 8'],
+    ['a choice that is too wide', 'a choice without the mark', ({ rows }) => { rows[0].parts[1].frame[2] = 266 }, 199.3, '「note」超出這一列 19.7'],
     ['a reply as wide as if it had an arrow', 'a reply', ({ rows }) => { rows[0].parts[1].frame = [137, 139.3, 270, 38] }, 100, '「note」超出這一列 41'],
     ['a line in the middle of another', 'three lines', ({ system }) => { system.children[0].children[0].children[0].children[2].frame[0] = 113.4 }, 100, '「MEM-128」沒有對齊名字的開頭，太後面 16.4'],
     ['a line before the name', 'three lines', ({ system }) => { system.children[0].children[0].children[0].children[2].frame[0] = 90 }, 100, '「MEM-128」沒有對齊名字的開頭，太前面 7'],

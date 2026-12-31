@@ -172,9 +172,9 @@ function rowIn(cell, { own = [], rows = [], id = '' }) {
   const contents = rows.filter(isHere).map((row) => {
     const parts = row.parts.map(({ kind, frame }) => ({ is: kind, box: toBox(frame) })).filter(({ box }) => size(box) > 0)
       .map((one) => ({ ...one, label: all.find(({ box }) => isOne(box, one.box))?.label ?? '' }))
-    // An arrow stands beside the content. It is not known for a row behind a menu, and such a row counts as alone.
-    const hasArrow = !row.outer && drawn.some(({ kind }) => kind === 'arrow')
-    return { box: hasArrow ? evenIn(box, toBox(row.frame)) : toBox(row.frame), parts }
+    // iOS keeps room at the end for its arrow, and for the checkmark of a `Picker` also in the rows that have none. Words
+    // that touch what it draws there are found by `covered`.
+    return { box: row.outer ? toBox(row.frame) : evenIn(box, toBox(row.frame)), parts }
   })
   const said = contents.flatMap(({ parts }) => parts)
   for (const one of all) {
