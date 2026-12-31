@@ -38,7 +38,11 @@
       "what": "gap-y",
       "ios": { "example": "segmentedcontrol-search-ios", "from": "SearchField(搜尋)", "to": "Other(垂直捲軸…)" },
       "ours": { "example": "segmentedcontrol-scrolled", "from": "SegmentedControl", "to": "Other(垂直捲軸…)" },
-      "at": ["standard", "largest"]
+      "at": ["standard", "largest"],
+      "except": {
+        "duo": "時間那一欄在旁邊，捲軸跟著到那裡去，不在分段按鈕的下面，iOS 就不把它往下推",
+        "duo-folded": "時間那一欄在旁邊，捲軸跟著到那裡去，不在分段按鈕的下面，iOS 就不把它往下推"
+      }
     },
     {
       "id": "segmentedcontrol-to-side",

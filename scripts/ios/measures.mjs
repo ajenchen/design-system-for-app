@@ -61,12 +61,13 @@ const only = (what, object, known) => {
 }
 
 function check(measure) {
-  const { id, pair, what, at, ios, ours } = measure
-  only('量法', measure, ['id', 'pair', 'what', 'at', 'ios', 'ours'])
+  const { id, pair, what, at, ios, ours, except = {} } = measure
+  only('量法', measure, ['id', 'pair', 'what', 'at', 'ios', 'ours', 'except'])
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id ?? '')) throw Error('id 要是小寫英文、數字和「-」')
   if (!pair) throw Error('沒寫 pair：從什麼到什麼')
   if (!(what in kinds)) throw Error(`what 只能是 ${Object.keys(kinds).join('、')}`)
   if (at && (!Array.isArray(at) || at.length === 0)) throw Error('at 是一串畫面，例如 ["standard", "largest"]')
+  for (const [device, why] of Object.entries(except)) if (!(device in devices) || !why) throw Error(`except：${device} 不是一種裝置，或沒寫為什麼`)
   for (const [name, side] of Object.entries({ ios, ours })) {
     if (!side) throw Error(`沒寫 ${name}`)
     only(name, side, ['example', 'screen', 'from', 'to'])
@@ -252,7 +253,7 @@ export function measureAll(measures, source) {
   return measures.map(measureThis).map((one) => ({ ...one, state: stateOf(one) }))
 
   function measureThis(measure) {
-    const { ios, ours, what, at = ['standard'], fault } = measure
+    const { ios, ours, what, at = ['standard'], except = {}, fault } = measure
     const result = { ...measure, results: [], faults: fault ? [fault] : [], missing: [] }
     if (fault) return result
     try {
@@ -263,7 +264,7 @@ export function measureAll(measures, source) {
     }
     const recorded = ({ example }) => Object.keys(devices).filter((device) => existsSync(join(source, example + devices[device].suffix)))
     const [there, here] = [recorded(ios), recorded(ours)]
-    const both = here.filter((device) => there.includes(device))
+    const both = here.filter((device) => there.includes(device) && !except[device])
     if (both.length === 0) result.missing.push(there.length === 0 ? ios.example : here.length === 0 ? ours.example : `${ios.example} 和 ${ours.example} 沒有錄在同一種裝置上`)
     for (const device of both) for (const look of at) {
       const place = `${devices[device].title}${look === 'standard' ? '' : `，${{ largest: '最大字級', dark: '深色模式' }[look] ?? look}`}`
