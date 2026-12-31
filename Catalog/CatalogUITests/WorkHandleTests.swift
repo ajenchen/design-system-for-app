@@ -415,6 +415,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.turnHinge(to: 0)
         try recorder.restart()
         try recorder.shoot("detail")
+        let height = text("標題").frame.height
         try recorder.step(from: "detail", to: "writing", on: details) { self.write("改成等", at: $0) }
         details.startWriting(at: end)
         try recorder.change(from: "writing", to: "opened") {
@@ -427,6 +428,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.change(from: "written", to: "folded") {
             try recorder.turnHinge(to: 0)
             self.expectWritten("改成等一分鐘再寄。")
+            XCTAssertEqual(self.text("標題").frame.height, height, accuracy: 1, "The name has kept the lines of another width")
             print("Folded, the keyboard is there: \(self.app.keyboards.firstMatch.exists)")
         }
         try recorder.turnHinge(to: 180)

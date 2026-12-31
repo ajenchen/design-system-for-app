@@ -6,7 +6,24 @@ public extension View {
     /// `List`, a `Form` and a `ScrollView` do not follow a field by themselves. Write it on a `TextField` with
     /// `axis: .vertical`. Rules: TextEditor.spec.md.
     func staysInSight() -> some View {
-        background { StaysInSight().accessibilityHidden(true) }
+        heightFollowsWidth().background { StaysInSight().accessibilityHidden(true) }
+    }
+}
+
+extension View {
+    /// A `TextField` with `axis: .vertical` that got wider keeps the lines it needed before, as after an iPhone Duo was
+    /// opened and folded. iOS counts them again when their limit changes, so another width is another limit.
+    func heightFollowsWidth() -> some View { modifier(HeightFollowsWidth()) }
+}
+
+private struct HeightFollowsWidth: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        // More lines than anybody writes.
+        content
+            .lineLimit(1...(10_000 + Int(width)))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }
 
