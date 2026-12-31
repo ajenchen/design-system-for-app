@@ -86,8 +86,7 @@ final class CommentTests: XCTestCase {
         let recorder = try record("answering", as: "waiting"), app = recorder.app
         let begun = field(app)
         XCTAssertTrue(begun.waitForExistence(timeout: 10))
-        begun.tapToWrite()
-        begun.typeText("我也會帶")
+        begun.write("我也會帶")
         let change = {
             app.buttons["許家禾的留言選項"].firstMatch.tap()
             app.buttons["編輯"].firstMatch.tap()
@@ -272,8 +271,7 @@ final class CommentTests: XCTestCase {
         let app = try open("answering")
         let field = field(app), glass = glass(app)
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tapToWrite()
-        field.typeText("星期五")
+        field.write("星期五")
         XCTAssertTrue(app.buttons["傳送"].firstMatch.waitForExistence(timeout: 5))
         var heights = [glass.frame.height]
         for more in [1, 1, 1, 1, 30, 10] {

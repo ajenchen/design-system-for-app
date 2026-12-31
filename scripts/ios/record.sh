@@ -155,15 +155,22 @@ export TEST_RUNNER_RECORDING_DEVICE=$device TEST_RUNNER_RECORDING_LANGUAGE=$lang
 node "$(dirname "$0")/states.mjs" --plan > build/states.json
 export TEST_RUNNER_RECORDING_STATES="$PWD/build/states.json"
 run_tests() {
-  rm -rf build/result.xcresult
+  rm -rf build/result.xcresult build/stuck-*.log
   xcodebuild test-without-building -xctestrun "$(ls build/ios/Build/Products/*.xctestrun)" \
     -destination "platform=iOS Simulator,id=$udid" -resultBundlePath build/result.xcresult \
     > build/test.log 2>&1 &
   tests=$!
+  local stuck=0
   # A question to a phone that has stopped answering ends by itself after about ten minutes. Longer than that, nothing
   # more comes, and whoever waits for it would never hear why.
   while kill -0 $tests 2> /dev/null; do
     sleep 2
+    # An app that has stopped answering looks in the log like a field without a keyboard. Only what it is busy with says why.
+    if [ $stuck -lt 3 ] && [ $(($(date +%s) - $(stat -f %m build/test.log))) -gt 25 ] && pid=$(pgrep -nx "$scheme"); then
+      stuck=$((stuck + 1))
+      sample "$pid" 3 -file "build/stuck-$stuck.log" > /dev/null 2>&1 || true
+      sleep 20
+    fi
     [ -n "$(find build/test.log -mmin +15)" ] || continue
     date "+%T Nothing has happened for 15 minutes, so this stops here: $(grep -E "^(going|recorded) |Test Case .*started" build/test.log | tail -1)"
     kill $tests
@@ -207,7 +214,7 @@ if [ -n "${failed:-}" ]; then
       ' "build/crash-$number.log" || cat "build/crash-$number.log"
   done < <(find ~/Library/Logs/DiagnosticReports -name "$scheme*.ips" -newer build/status-bar.log 2> /dev/null | sort)
   # A page that lays itself out again and again stops answering. UIKit names the view and what it depends on.
-  if [ $number -gt 0 ]; then
+  if [ $number -gt 0 ] || [ -f build/stuck-1.log ]; then
     xcrun simctl spawn "$udid" log show --last 1h --style compact \
       --predicate "process == \"$scheme\" AND eventMessage CONTAINS[c] \"feedback loop\"" > build/loops.log 2>&1 || true
     grep -i "loop detected" build/loops.log | cut -c1-1500 | head -3 || true

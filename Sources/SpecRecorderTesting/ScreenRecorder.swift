@@ -148,8 +148,12 @@ public final class ScreenRecorder {
     private func move(_ request: String) throws {
         let file = driver.output.deletingLastPathComponent().appending(path: "hinge-next")
         try Data(request.utf8).write(to: file, options: .atomic)
-        for _ in 0..<120 where FileManager.default.fileExists(atPath: file.path) {
+        // It sends the signal up to ten times and waits two seconds each time, on a slow machine longer.
+        for _ in 0..<240 where FileManager.default.fileExists(atPath: file.path) {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.25))
+        }
+        guard !FileManager.default.fileExists(atPath: file.path) else {
+            throw Problem(description: "\(name): nobody turned the phone to \(request) within a minute")
         }
     }
 

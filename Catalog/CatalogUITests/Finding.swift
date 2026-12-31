@@ -19,16 +19,6 @@ extension XCUIApplication {
 }
 
 @MainActor
-extension XCUIElement {
-    /// A tap into a field, until the keyboard is there. It comes late when it is the first time or the machine is slow,
-    /// and what is typed before it ends the test.
-    func tapToWrite() {
-        tap()
-        _ = XCUIApplication().keyboards.firstMatch.waitForExistence(timeout: 20)
-    }
-}
-
-@MainActor
 extension XCTestCase {
     /// Turns the phone on its side until the test ends. It does not lie there for the recordings after it, even when the
     /// test stops at a failure: that one skips every `defer`.

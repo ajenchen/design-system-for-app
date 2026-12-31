@@ -25,13 +25,7 @@ extension ScreenRecorder {
             guard fields.firstMatch.waitForExistence(timeout: 5) else { throw Problem(description: "There is no field to type in") }
             let focused = fields.matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
             let field = focused.exists ? focused : fields.firstMatch
-            // The first keyboard after the start of a simulator takes long. While it is there, a tap opens the menu for
-            // pasting.
-            for _ in 0..<2 where !app.keyboards.firstMatch.exists {
-                field.tap()
-                _ = app.keyboards.firstMatch.waitForExistence(timeout: 15)
-            }
-            guard app.keyboards.firstMatch.exists else { throw Problem(description: "There is no keyboard") }
+            guard field.startWriting() else { throw Problem(description: "There is no keyboard") }
             field.typeText(field.elementType == .secureTextField ? String(repeating: "a1", count: 24) : text)
         case .searching:
             // Words that are on the page, so that something is found.
@@ -39,8 +33,7 @@ extension ScreenRecorder {
             let field = app.searchFields.firstMatch
             let button = app.buttons["搜尋"].firstMatch
             guard field.waitForExistence(timeout: 5) || button.exists else { throw Problem(description: "There is no search") }
-            (field.exists ? field : button).tap()
-            guard app.keyboards.firstMatch.waitForExistence(timeout: 15) else { throw Problem(description: "There is no keyboard") }
+            guard (field.exists ? field : button).startWriting() else { throw Problem(description: "There is no keyboard") }
             field.typeText(String(words))
             _ = app.activityIndicators.firstMatch.waitForNonExistence(timeout: 12)
         case .landscape: turn(.landscapeLeft)

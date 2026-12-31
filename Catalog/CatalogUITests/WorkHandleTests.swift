@@ -15,11 +15,10 @@ final class WorkHandleTests: XCTestCase {
     func testCreate() throws {
         recorder = try ScreenRecorder.flow("team-work-create", product: "team-work")
         try recorder.shoot("list")
-        try recorder.step(from: "list", to: "form", on: button("新增工作")) { $0.tapToWrite() }
+        try recorder.step(from: "list", to: "form", on: button("新增工作")) { $0.startWriting() }
         // Beside the list an item is open, and its title has the same name.
         try recorder.step(from: "form", to: "titled", on: last(texts("標題"))) {
-            $0.tapToWrite()
-            $0.typeText("點數頁轉成橫的會空白\n")
+            $0.write("點數頁轉成橫的會空白\n")
         }
         try recorder.step(from: "titled", to: "kinds", on: last(row: "類型"))
         try recorder.step(from: "kinds", to: "bug", on: last(row: "錯誤"))
@@ -91,10 +90,9 @@ final class WorkHandleTests: XCTestCase {
             self.reveal(self.last(row: "更多欄位"))
             self.last(row: "更多欄位").tap()
         }
-        try recorder.step(from: "story-fields", to: "link", on: last(row: "設計連結")) { $0.tapToWrite() }
+        try recorder.step(from: "story-fields", to: "link", on: last(row: "設計連結")) { $0.startWriting() }
         try recorder.step(from: "link", to: "link-wrong", on: field) {
-            $0.tapToWrite()
-            $0.typeText("設計稿第三版\n")
+            $0.write("設計稿第三版\n")
         }
 
         try recorder.restart()
@@ -123,7 +121,7 @@ final class WorkHandleTests: XCTestCase {
         showGeneral()
         last(row: "負責人").tap()
         try recorder.step(from: "people", to: "nobody", on: app.searchOnTop) {
-            $0.tapToWrite()
+            $0.startWriting()
             self.app.searchFields.onTop.typeText("外部廠商")
         }
 
@@ -156,7 +154,7 @@ final class WorkHandleTests: XCTestCase {
         }
         try recorder.restart()
         try recorder.change(from: "detail", to: "more", showMore)
-        try recorder.step(from: "more", to: "version", on: last(row: "影響版本")) { $0.tapToWrite() }
+        try recorder.step(from: "more", to: "version", on: last(row: "影響版本")) { $0.startWriting() }
 
         try recorder.restart()
         showMore()
@@ -169,8 +167,7 @@ final class WorkHandleTests: XCTestCase {
         showMore()
         try recorder.step(from: "more", to: "number", on: last(row: "故事點數"))
         try recorder.step(from: "number", to: "number-saved", on: field) {
-            $0.tapToWrite()
-            $0.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "8")
+            $0.write(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "8")
             self.app.back.tap()
         }
     }
@@ -255,14 +252,12 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "detail", to: "comments", on: segment("留言"))
         let composer = field
         try recorder.step(from: "comments", to: "writing", on: composer) {
-            $0.tapToWrite()
-            $0.typeText("倒數的畫面我做好了，照片放在詳細資訊裡。")
+            $0.write("倒數的畫面我做好了，照片放在詳細資訊裡。")
         }
         try recorder.step(from: "writing", to: "sending", on: button("傳送"))
         try recorder.change(from: "sending", to: "sent") { self.waitForNetwork() }
         try recorder.step(from: "sent", to: "failed", on: composer) {
-            $0.tapToWrite()
-            $0.typeText("明天早上可以一起試。")
+            $0.write("明天早上可以一起試。")
             self.button("傳送").tap()
             self.waitForNetwork()
         }
@@ -283,8 +278,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "comments", to: "menu", on: button("張哲宇的留言選項"))
         try recorder.step(from: "menu", to: "editing", on: button("編輯"))
         try recorder.step(from: "editing", to: "edited", on: button("傳送編輯項目")) {
-            self.goOn(at: self.field)
-            self.app.typeText("下午會好。")
+            self.field.write("下午會好。", at: self.end)
             $0.tap()
         }
 
@@ -319,7 +313,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "rated", to: "writing", on: text("想說的話")) {
             self.write("隔天就改好了，謝謝。", at: $0)
         }
-        goOn(at: text("想說的話"))
+        text("想說的話").startWriting(at: end)
         try recorder.step(from: "writing", to: "shown", on: inBar(["完成"]))
         try recorder.finish()
     }
@@ -329,7 +323,7 @@ final class WorkHandleTests: XCTestCase {
         let sentence = "改成等一分鐘再寄。"
         try recorder.shoot("detail")
         try recorder.step(from: "detail", to: "writing", on: details) { self.write(sentence, at: $0) }
-        goOn(at: details)
+        details.startWriting(at: end)
         try recorder.step(from: "writing", to: "written", on: inBar(["完成"]))
         XCTAssertFalse(app.keyboards.firstMatch.exists, "The checkmark leaves the keyboard there")
         // On a wide screen the list stays, and another item in it is the way to leave this one.
@@ -341,7 +335,7 @@ final class WorkHandleTests: XCTestCase {
 
         try recorder.restart()
         try recorder.step(from: "detail", to: "naming", on: text("標題")) { self.write("，換號碼才行", at: $0) }
-        goOn(at: text("標題"))
+        text("標題").startWriting(at: end)
         try recorder.step(from: "naming", to: "named", on: inBar(["完成"]))
         try recorder.step(from: "named", to: "history", on: segment("活動"))
 
@@ -367,14 +361,14 @@ final class WorkHandleTests: XCTestCase {
         try recorder.restart()
         try recorder.shoot("detail")
         try recorder.step(from: "detail", to: "writing", on: details) { self.write("改成等", at: $0) }
-        goOn(at: details)
+        details.startWriting(at: end)
         try recorder.change(from: "writing", to: "opened") {
             try recorder.turnHinge(to: 180)
             self.expectWritten("改成等")
             print("Opened, the keyboard is there: \(self.app.keyboards.firstMatch.exists)")
         }
         try recorder.step(from: "opened", to: "written", on: details) { self.write("一分鐘再寄。", at: $0) }
-        goOn(at: details)
+        details.startWriting(at: end)
         try recorder.change(from: "written", to: "folded") {
             try recorder.turnHinge(to: 0)
             self.expectWritten("改成等一分鐘再寄。")
@@ -500,16 +494,10 @@ final class WorkHandleTests: XCTestCase {
     /// Goes on with a text that is there: a tap at the end of its last line, and then the words.
     private func write(_ words: String, at element: XCUIElement) {
         reveal(element)
-        goOn(at: element)
-        element.typeText(words)
+        element.write(words, at: end)
     }
 
-    /// Recording a screen takes the keyboard away from every field, so whoever wrote has to begin again.
-    private func goOn(at element: XCUIElement) {
-        if app.keyboards.firstMatch.exists { return }
-        element.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.97)).tap()
-        _ = app.keyboards.firstMatch.waitForExistence(timeout: 20)
-    }
+    private let end = CGVector(dx: 0.97, dy: 0.97)
 
     /// Only as far as the actions are wide: a swipe over the whole row can also be the one that goes back. On a slow
     /// Mac the app can take the swipe for a tap, and opens the item. Then the way begins again.

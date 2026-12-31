@@ -74,8 +74,7 @@ final class UndoTests: XCTestCase {
             try recorder.restart(scene: example)
             let field = app.searchFields["搜尋喜好項目"].firstMatch
             XCTAssertTrue(field.waitForExistence(timeout: 10))
-            field.tapToWrite()
-            field.typeText("燈")
+            field.write("燈")
             let row = app.staticTexts["露營燈"].firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 5), "What was found")
             delete("露營燈")

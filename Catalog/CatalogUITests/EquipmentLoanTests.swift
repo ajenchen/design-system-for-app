@@ -30,8 +30,7 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.step(from: "detail", to: "form", on: app.buttons["借用"].firstMatch)
         let purpose = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "選填")).firstMatch
         try recorder.step(from: "form", to: "purpose", on: purpose) {
-            $0.tapToWrite()
-            $0.typeText("看月全食")
+            $0.write("看月全食")
         }
         let bar = app.navigationBars["借用天文望遠鏡"].firstMatch
         let discard = app.buttons["捨棄所作更動"].firstMatch
@@ -47,7 +46,7 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.restart()
         let field = app.searchFields.firstMatch
         try recorder.step(from: "list", to: "search", on: app.search) {
-            $0.tapToWrite()
+            $0.startWriting()
             field.typeText("燈")
         }
         try recorder.step(from: "search", to: "no-results", on: field) {

@@ -17,7 +17,7 @@ final class WorkBrowseTests: XCTestCase {
         app = recorder.app
         func typing(_ words: String) -> (XCUIElement) -> Void {
             { _ in
-                self.app.search.tapToWrite()
+                self.app.search.startWriting()
                 self.app.searchFields.firstMatch.typeText(words)
                 self.waitForOlderItems()
             }
@@ -144,7 +144,7 @@ final class WorkBrowseTests: XCTestCase {
             XCTAssertTrue(self.row("登入不用再記密碼", onTop: true).waitForExistence(timeout: 20))
         }
         try recorder.step(from: "parents", to: "parents-found", on: app.searchOnTop) {
-            $0.tapToWrite()
+            $0.startWriting()
             self.app.searchFields.onTop.typeText("登入")
             XCTAssertTrue(self.row("登入後偶爾會跳回首頁", onTop: true).waitForExistence(timeout: 20))
         }
@@ -163,7 +163,7 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.change(from: "chosen", to: "counted") { self.app.back.tap() }
         try recorder.step(from: "counted", to: "filtered", on: button("關閉"))
         try recorder.step(from: "filtered", to: "nothing", on: app.search) {
-            $0.tapToWrite()
+            $0.startWriting()
             self.app.searchFields.firstMatch.typeText("寄")
             self.waitForOlderItems()
         }
@@ -311,7 +311,7 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.change(from: "loading", to: "offline") { try recorder.restart(scene: "team-work/offline") }
         let retry = app.buttons["再試一次"].firstMatch
         try recorder.step(from: "offline", to: "offline-search", on: app.search) {
-            $0.tapToWrite()
+            $0.startWriting()
             self.app.searchFields.firstMatch.typeText("寄")
             XCTAssertTrue(retry.waitForExistence(timeout: 20))
         }
