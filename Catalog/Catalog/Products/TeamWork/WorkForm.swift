@@ -54,7 +54,10 @@ private struct WorkFormFields: View {
                 what
                 // The order of the facts is the one of the page of an item.
                 Section {
-                    OptionalDatePicker("期限", selection: $draft.due, in: SampleData.today...Date.distantFuture)
+                    // Nothing is due before it starts.
+                    OptionalDatePicker(
+                        "期限", selection: $draft.due, in: max(SampleData.today, draft.start ?? .distantPast)...
+                    )
                     page(.labels)
                 }
                 Section {
@@ -131,7 +134,7 @@ private struct WorkFormFields: View {
         case .version:
             TextFieldRow("影響版本", text: $draft.version, prompt: "例如7.4.1")
         case .start:
-            OptionalDatePicker("開始日期", selection: $draft.start)
+            OptionalDatePicker("開始日期", selection: $draft.start, in: ...(draft.due ?? .distantFuture))
         case .points:
             NumberFieldRow("故事點數", value: $draft.points, in: WorkPointsPage.limits, unit: "點", prompt: "選填")
                 .focused($focus, equals: .points)

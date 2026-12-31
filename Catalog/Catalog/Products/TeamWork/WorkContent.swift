@@ -180,8 +180,15 @@ struct WorkFactLink: View {
     var body: some View {
         if store.canEdit {
             switch fact {
-            case .due: OptionalDatePicker(fact.rawValue, selection: store.binding(item, .due))
-            case .start: OptionalDatePicker(fact.rawValue, selection: store.binding(item, .start))
+            // Nothing is due before it starts.
+            case .due:
+                OptionalDatePicker(
+                    fact.rawValue, selection: store.binding(item, .due), in: (item.start ?? .distantPast)...
+                )
+            case .start:
+                OptionalDatePicker(
+                    fact.rawValue, selection: store.binding(item, .start), in: ...(item.due ?? .distantFuture)
+                )
             case .status: WorkStatusPicker(status: store.binding(item, .status))
             case .priority: WorkPriorityPicker(priority: store.binding(item, .priority))
             default: NavigationLink { WorkFactEditor(fact: fact, item: item) } label: { row }

@@ -44,47 +44,13 @@ private struct PlaceActions: View {
 }
 
 private struct SortMenu: View {
-    private enum Order: String, CaseIterable, Identifiable {
-        case name = "名稱"
-        case place = "取件地點"
-        case days = "最長天數"
-
-        var id: String { rawValue }
-
-        func isInOrder(_ first: Equipment, _ second: Equipment) -> Bool {
-            switch self {
-            case .name: first.name.localizedStandardCompare(second.name) == .orderedAscending
-            case .place: first.place.name.localizedStandardCompare(second.place.name) == .orderedAscending
-            case .days: first.longestLoan < second.longestLoan
-            }
-        }
-    }
-
-    @State private var order = Order.name
-    @State private var isAscending = true
+    @State private var order = EquipmentOrder()
 
     var body: some View {
-        List(items) { EquipmentRow(item: $0) }
+        List(order.items) { EquipmentRow(item: $0) }
             .toolbar {
-                MoreMenu {
-                    ForEach(Order.allCases) { one in
-                        Toggle(isOn: Binding { order == one } set: { _ in choose(one) }) {
-                            Text(one.rawValue)
-                            if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
-                        }
-                    }
-                }
+                MoreMenu { EquipmentOrderMenu(order: $order) }
             }
-    }
-
-    private var items: [Equipment] {
-        let ascending = SampleData.equipment.sorted(by: order.isInOrder)
-        return isAscending ? ascending : ascending.reversed()
-    }
-
-    private func choose(_ new: Order) {
-        isAscending = order == new ? !isAscending : true
-        order = new
     }
 }
 

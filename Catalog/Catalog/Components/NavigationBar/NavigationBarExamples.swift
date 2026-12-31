@@ -19,11 +19,11 @@ enum NavigationBarExamples: ExampleSet {
 }
 
 private struct FirstScreen: View {
-    @State private var order = "名稱"
+    @State private var order = EquipmentOrder()
 
     var body: some View {
         NavigationStack {
-            List(SampleData.equipment) { item in
+            List(order.items) { item in
                 NavigationLink {
                     EquipmentFacts(item: item)
                 } label: {
@@ -35,12 +35,7 @@ private struct FirstScreen: View {
                 ToolbarItem {
                     Button("過濾條件", systemImage: "line.3.horizontal.decrease") {}
                 }
-                MoreMenu {
-                    // As in Files: files-menu.
-                    Picker("排序", selection: $order) {
-                        ForEach(["名稱", "狀態"], id: \.self, content: Text.init)
-                    }
-                }
+                MoreMenu { EquipmentOrderMenu(order: $order) }
                 ToolbarSpacer(.fixed)
                 ToolbarItem {
                     Button("登記器材", systemImage: "plus") {}
