@@ -45,6 +45,7 @@ private struct ToggleDependent: View {
     @State private var days = 1
     @State private var sound = true
     @State private var shares = false
+    @State private var membersExtend = true
 
     var body: some View {
         Form {
@@ -62,7 +63,7 @@ private struct ToggleDependent: View {
             Section {
                 Toggle("跟同組成員共用", isOn: $shares.animation())
                 if shares {
-                    Toggle("成員可以延長借用", isOn: .constant(true))
+                    Toggle("成員可以延長借用", isOn: $membersExtend)
                 }
             } footer: {
                 Text("開啟後，同組成員看得到這筆借用。")

@@ -426,6 +426,7 @@
   "without": {
     "values": "跟「conditions」一樣：多兩個欄位",
     "longest": "跟「conditions」一樣：字比較長",
+    "gone": "跟「conditions」一樣：選的值不在了，寫有幾個，下面多一句最多幾條",
     "limit": "跟「conditions」一樣：加滿了，加入的按鈕停用，下面多一句最多幾條",
     "empty": "找不到圖：Numbers 的使用手冊只有「過濾資料」那一張圖，App Store 上 iPhone 的圖沒有這一頁",
     "page": "找不到圖：Numbers 的使用手冊只有「過濾資料」那一張圖，App Store 上 iPhone 的圖沒有這一頁",

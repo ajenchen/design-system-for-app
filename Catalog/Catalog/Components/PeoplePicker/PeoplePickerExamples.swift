@@ -35,6 +35,9 @@ enum Volunteers {
         person("you", "游子晴", "急救講師"),
     ]
 
+    /// 江季恩 has left. People still find the name, and cannot choose it.
+    static let gone = "ji"
+
     /// People write their names themselves.
     static let longest = [
         person("max", "瑪克西米利安娜．費瑟斯通豪－康斯坦丁諾普魯", "週六上午的親子木工班、屋頂菜園和水電志工"),
@@ -74,7 +77,7 @@ private struct PickVolunteers: View {
                 NavigationStack {
                     PeoplePicker(
                         people, selection: $chosen, suggestions: Volunteers.find(["cheng", "he"], in: people),
-                        limit: limit, isEnabled: { $0.id != "ji" }
+                        limit: limit, isEnabled: { $0.id != Volunteers.gone }
                     )
                     .navigationTitle(title)
                     .sheetCancelButton(hasChanges: chosen != before)
@@ -93,7 +96,7 @@ private struct PickBorrower: View {
     @State private var borrower: PersonItem? = Volunteers.all[2]
 
     var body: some View {
-        PeoplePicker(Volunteers.all, selection: $borrower, none: "無")
+        PeoplePicker(Volunteers.all, selection: $borrower, none: "無", isEnabled: { $0.id != Volunteers.gone })
     }
 }
 
@@ -153,7 +156,7 @@ private struct HelpersPage: View {
 
     var body: some View {
         NavigationStack {
-            PeoplePicker(Volunteers.all, selection: $draft)
+            PeoplePicker(Volunteers.all, selection: $draft, isEnabled: { $0.id != Volunteers.gone })
                 .navigationTitle("一起籌備的人")
                 .sheetCancelButton(hasChanges: draft != helpers)
                 .toolbar {

@@ -21,6 +21,7 @@ loans.filter { due?.contains($0.dueDate) ?? true }
 | 指定範圍 | 開始、結束兩列，照 DatePicker「開始和結束」的規則 | `.between` |
 | 相對範圍 | 滾輪：未來或過去、多少、天／週／個月／年 | `.next(1, .week)`、`.last(2, .month)`。包含今天，每天跟著今天走 |
 
+- 在「於日期」「早於日期」「晚於日期」「指定範圍」之間換，選好的日期留著（測試：testDateStaysWhenTheComparisonChanges）。
 - 按鈕上寫 `due.title()`，例如「過去2個月」。查詢資料庫用 `due.limits()`，拿到第一天和最後一天。
 
 ## 在 iOS 哪裡做同一件事

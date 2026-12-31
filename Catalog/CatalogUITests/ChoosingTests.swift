@@ -36,10 +36,36 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(gone.waitForExistence(timeout: 10))
         let names = ["江季恩", "方雅雲"].map { app.staticTexts[$0].firstMatch.frame.minX }
         XCTAssertEqual(names[0], names[1], accuracy: 0.5)
+        XCTAssertFalse(row("江季恩", in: app).isEnabled, "VoiceOver hears a button that is turned off")
         gone.tap()
         other.tap()
         XCTAssertTrue(becomesTrue { other.isSelected }, app.debugDescription)
         XCTAssertFalse(gone.isSelected)
+    }
+
+    /// The drill was chosen before it broke.
+    func testWhatIsChosenCanAlwaysBeTakenOut() throws {
+        let app = try start("unavailable", of: "SelectionList")
+        let drill = choice("充電電鑽", in: app)
+        XCTAssertTrue(drill.waitForExistence(timeout: 10))
+        XCTAssertTrue(drill.isSelected, app.debugDescription)
+        drill.tap()
+        XCTAssertTrue(becomesTrue { !drill.isSelected })
+        drill.tap()
+        XCTAssertFalse(becomesTrue { drill.isSelected }, "Now it is like the others that cannot be chosen")
+    }
+
+    /// The level itself cannot be chosen, so its name leads to what is in it.
+    func testSearchShowsWhatIsInsideALevel() throws {
+        let app = try start("near-end", of: "SelectionList")
+        app.search.tap()
+        app.searchFields.onTop.typeText("屋頂")
+        let garden = row("菜園", in: app)
+        XCTAssertTrue(garden.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(row("屋頂", in: app).exists)
+        XCTAssertFalse(row("大禮堂", in: app).exists)
+        garden.tap()
+        XCTAssertTrue(becomesTrue { garden.isSelected })
     }
 
     /// The name, the note and the value: none of them stands out more than the name.
@@ -223,6 +249,26 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(all.exists)
     }
 
+    /// A value that is gone still filters, so the rule says it until people choose again. A rule whose field is gone
+    /// filters nothing and takes no place.
+    func testRowSaysWhatIsGone() throws {
+        let app = try start("gone", of: "FilterEditor")
+        let rule = { (words: String) in
+            app.cells.containing(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        }
+        let place = rule("顯示：「攝影棚」、1個已經不在的項目")
+        XCTAssertTrue(place.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(rule("顯示：1個已經不在的項目").exists, app.debugDescription)
+        XCTAssertTrue(app.buttons["加入過濾條件"].firstMatch.isEnabled, "Two of three rules")
+        place.tap()
+        let library = row("圖書室", in: app)
+        XCTAssertTrue(library.waitForExistence(timeout: 5))
+        library.tap()
+        app.navigationBars["地點"].buttons.firstMatch.tap()
+        XCTAssertTrue(rule("顯示：「攝影棚」、「圖書室」").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(place.exists)
+    }
+
     /// With three of three rules nothing can be added. One less, and it can. A line always says how many there can be.
     func testNoMoreRulesThanTheLimit() throws {
         let app = try start("limit", of: "FilterEditor")
@@ -288,7 +334,7 @@ final class ChoosingTests: XCTestCase {
         app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
-    /// The row, whether it is a button or cannot be chosen and is only text.
+    /// The row, whether it can be chosen or not.
     private func choice(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.cells.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }

@@ -53,6 +53,7 @@ struct FilterConditionPage<Item>: View {
         } else {
             TextField(word("文字", in: "FilterEditor"), text: text)
                 .accessibilityLabel(field.title)
+                .clearButton()
         }
     }
 

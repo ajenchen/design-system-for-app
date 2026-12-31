@@ -80,7 +80,8 @@ public struct SelectionSource<Item: Identifiable> {
 enum SelectionContent<Item: Identifiable> {
     case sections([SelectionSection<Item>])
     case tree([Item], children: KeyPath<Item, [Item]?>)
-    case loading, failed, noResults
+    case loading, noResults
+    case failed(isOffline: Bool)
     /// Nothing was typed yet, and there is nothing to suggest.
     case nothingYet
 }
@@ -90,8 +91,10 @@ extension SelectionSource.Kind {
         if case .sections(_, matches: nil) = self { false } else { true }
     }
 
-    /// - Parameter query: Empty when the text was already used to get these items.
-    func content(for query: String) -> SelectionContent<Item> {
+    /// - Parameters:
+    ///   - query: Empty when the text was already used to get these items.
+    ///   - isEnabled: Which items can be chosen.
+    func content(for query: String, isEnabled: (Item) -> Bool) -> SelectionContent<Item> {
         switch self {
         case .sections(let sections, let matches):
             var seen: Set<Item.ID> = []
@@ -104,15 +107,21 @@ extension SelectionSource.Kind {
         case .tree(let items, let children, let title, let matches):
             guard !query.isEmpty else { return items.isEmpty ? .nothingYet : .tree(items, children: children) }
             var found: [SelectionSection<Item>] = []
-            func search(_ items: [Item], path: [String]) {
-                let hits = items.filter { matches($0, query) }
+            // A level that cannot be chosen is only the way to what is inside it.
+            func isOnlyWay(_ item: Item) -> Bool { item[keyPath: children] != nil && !isEnabled(item) }
+            func search(_ items: [Item], path: [String], isInsideHit: Bool) {
+                let isHit = { (item: Item) in isInsideHit || matches(item, query) }
+                let hits = items.filter { isHit($0) && !isOnlyWay($0) }
                 let way = path.isEmpty ? nil : path.joined(separator: " › ")
                 if !hits.isEmpty { found.append(SelectionSection(way, hits)) }
                 for item in items {
-                    search(item[keyPath: children] ?? [], path: path + [item[keyPath: title]])
+                    search(
+                        item[keyPath: children] ?? [], path: path + [item[keyPath: title]],
+                        isInsideHit: isHit(item) && isOnlyWay(item)
+                    )
                 }
             }
-            search(items, path: [])
+            search(items, path: [], isInsideHit: false)
             return found.isEmpty ? .noResults : .sections(found)
         case .load, .search:
             return .loading

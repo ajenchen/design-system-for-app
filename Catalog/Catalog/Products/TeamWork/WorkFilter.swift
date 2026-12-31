@@ -20,7 +20,7 @@ struct WorkFilter: Equatable {
     /// How many conditions there are, without the search.
     var count: Int {
         [!statuses.isEmpty, !assignees.isEmpty, !reporters.isEmpty, !parents.isEmpty].count(where: \.self)
-            + query.activeCount
+            + query.activeCount(in: Self.fields(for: []))
     }
 
     func apply(to items: [WorkItem]) -> [WorkItem] {

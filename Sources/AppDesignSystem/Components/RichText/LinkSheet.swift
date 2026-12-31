@@ -35,6 +35,7 @@ struct LinkSheet: View {
                 Section(word("連結至", in: "RichText")) {
                     TextField(word("連結至", in: "RichText"), text: $draft.address, prompt: Text(verbatim: "example.com"))
                         .accessibilityLabel(word("連結至", in: "RichText"))
+                        .clearButton()
                         .focused($isFocused)
                         .keyboardType(.URL)
                         .textContentType(.URL)
@@ -46,6 +47,7 @@ struct LinkSheet: View {
                         word("名稱", in: "RichText"), text: $draft.name, prompt: Text(word("選填", in: "RichText"))
                     )
                     .accessibilityLabel(word("名稱", in: "RichText"))
+                    .clearButton()
                 }
             }
             .navigationTitle(

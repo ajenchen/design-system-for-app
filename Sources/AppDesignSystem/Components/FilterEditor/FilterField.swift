@@ -162,6 +162,15 @@ public struct FilterField<Item>: Identifiable {
         }
     }
 
+    /// Whether the app has not given the options yet. An empty list says nothing about what is gone.
+    var waitsForOptions: Bool {
+        switch kind {
+        case .choice(let options, _): options.isEmpty
+        case .people(let people, _, _): people.isEmpty
+        case .text, .number, .date, .search, .yesNo: false
+        }
+    }
+
     var newCondition: FilterCondition {
         let isQuestion = if case .yesNo = kind { true } else { false }
         return FilterCondition(id, comparisons[0], isQuestion ? .yesNo(true) : nil)
@@ -241,7 +250,8 @@ extension FilterField {
             guard case .anyOf(let wanted) = value else { return true }
             return Set(wanted).isDisjoint(with: ids) == (comparison == .notEqualTo)
         case (.yesNo(let get), let value):
-            return value == .yesNo(get(item))
+            guard case .yesNo(let wanted) = value else { return true }
+            return wanted == get(item)
         }
     }
 }

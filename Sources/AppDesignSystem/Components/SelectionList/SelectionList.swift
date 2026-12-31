@@ -20,7 +20,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
 
     private enum Answer {
         case found(SelectionSource<Item>.Kind)
-        case failed
+        case failed(isOffline: Bool)
     }
 
     @State private var query = ""
@@ -181,7 +181,8 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
     }
 
     public var body: some View {
-        if source.kind.canSearch {
+        // Whether what was loaded can be searched is known when it is here.
+        if (loaded ?? source.kind).canSearch {
             list
                 .searchable(text: $query, prompt: prompt.map { Text($0) })
                 // The title bar says why no more can be chosen:
@@ -196,7 +197,8 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
         let content = content
         return List { rows(content) }
             .styled(as: look)
-            .contentState(state(content), retry: { attempt += 1 })
+            // Over the page it would lie on the section above the items. Then it is a row below that one.
+            .contentState(showsFirst ? .ready : state(content), retry: { attempt += 1 })
             .limitNote(choices.most)
             // As the page that a `Picker` of iOS pushes. Without it the title is as large as the one of the page before.
             .navigationBarTitleDisplayMode(.inline)
@@ -214,6 +216,8 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
 
     private var text: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private var showsFirst: Bool { first != nil && text.isEmpty }
+
     private var request: Request {
         if case .search = source.kind { Request(query: text, attempt: attempt) } else { Request(attempt: attempt) }
     }
@@ -230,13 +234,15 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
     private var content: SelectionContent<Item> {
         if let loaded {
             if case .search = source.kind {
-                let found = loaded.content(for: "")
+                let found = loaded.content(for: "", isEnabled: choices.isEnabled)
                 guard case .nothingYet = found else { return found }
                 return answer?.request != request ? .loading : text.isEmpty ? .nothingYet : .noResults
             }
-            return loaded.content(for: text)
+            return loaded.content(for: text, isEnabled: choices.isEnabled)
         }
-        if let answer, answer.request == request, case .failed = answer.answer { return .failed }
+        if let answer, answer.request == request, case .failed(let isOffline) = answer.answer {
+            return .failed(isOffline: isOffline)
+        }
         return .loading
     }
 
@@ -254,7 +260,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
             }
             if !Task.isCancelled { answer = (request, .found(found)) }
         } catch {
-            if !Task.isCancelled { answer = (request, .failed) }
+            if !Task.isCancelled { answer = (request, .failed(isOffline: error.isOffline)) }
         }
     }
 
@@ -262,7 +268,11 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
 
     @ViewBuilder
     private func rows(_ content: SelectionContent<Item>) -> some View {
-        if let first, text.isEmpty { Section { first } }
+        if let first, showsFirst {
+            Section { first }
+            let reason = state(content)
+            if reason != .ready { Section { ContentStateRow(reason, retry: { attempt += 1 }) } }
+        }
         switch content {
         case .sections(let sections):
             choiceOfNothing
@@ -288,7 +298,10 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
                     if isLevel, !choices.isEnabled(item) { row(item) } else { choice(item) }
                 }
             }
-        case .loading, .failed, .noResults, .nothingYet:
+        case .nothingYet:
+            // There is nothing to suggest, and people can still choose nothing.
+            if case .search = source.kind { choiceOfNothing }
+        case .loading, .failed, .noResults:
             EmptyView()
         }
     }
@@ -357,8 +370,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
         switch content {
         case .sections, .tree: return .ready
         case .loading: return .loading(word("正在載入項目"))
-        case .failed:
-            return .failed(word("無法載入"), description: word("連上網路後再試一次。"))
+        case .failed(let isOffline): return isOffline ? .offline : .failed(word("無法載入"))
         case .noResults: return .noSearchResults(text)
         case .nothingYet:
             // Only the search field, until people type.

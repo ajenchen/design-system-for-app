@@ -21,7 +21,10 @@ struct WorkFilterSheet: View {
                     link("負責人", to: .assignees, count: filter.assignees.count)
                     link("提出的人", to: .reporters, count: filter.reporters.count)
                     link("上層工作", to: .parents, count: filter.parents.count)
-                    link("更多過濾條件", to: .others, count: filter.query.activeCount)
+                    link(
+                        "更多過濾條件", to: .others,
+                        count: filter.query.activeCount(in: WorkFilter.fields(for: items))
+                    )
                 }
                 if filter.count > 0 {
                     Section {

@@ -18,8 +18,11 @@
 
 ```swift
 List(found) { … }
+    .contentState(found.isEmpty ? .empty("沒有符合的器材", systemImage: "line.3.horizontal.decrease") : .ready) {
+        Button("移除過濾條件") { … }
+    }
     .filterBar {
-        FilterButton(isOn: filter.activeCount > 0) { showsAll = true }
+        FilterButton(isOn: filter.activeCount(in: fields) > 0) { showsAll = true }
         Toggle("可借用", isOn: $isAvailable)
         FilterMenu("地點", value: place?.name) {
             Picker("地點", selection: $place) {

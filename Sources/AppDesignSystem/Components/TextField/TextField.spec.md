@@ -18,6 +18,8 @@ TextFieldRow("電子郵件", text: $email, prompt: "name@example.com")
     .focused($focus, equals: .email)
     .keyboardType(.emailAddress)
     .textContentType(.emailAddress)
+    .textInputAutocapitalization(.never)
+    .autocorrectionDisabled()
     .fieldError(errors[.email])
 
 NumberFieldRow("名額", value: $seats, in: 1...30, unit: "人")

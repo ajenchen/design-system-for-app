@@ -53,6 +53,20 @@ final class DatePickerTests: XCTestCase {
         XCTAssertFalse(isOffered("3月19日", for: 1, in: app), "The end cannot be before the start")
     }
 
+    /// Another way to compare is no other day.
+    func testDateStaysWhenTheComparisonChanges() throws {
+        let isWanted = try ScreenRecorder.isWanted("relativedatepicker-before", in: "RelativeDatePicker")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let app = try ScreenRecorder("relativedatepicker-before-test", scene: "RelativeDatePicker/before").app
+        choose("3月20日", for: 0, in: app)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "歸還日")).firstMatch.tap()
+        let after = app.buttons["晚於日期"].firstMatch
+        XCTAssertTrue(after.waitForExistence(timeout: 5), app.debugDescription)
+        after.tap()
+        XCTAssertTrue(after.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.datePickers.firstMatch.buttons.firstMatch.value as? String, "2027年3月20日")
+    }
+
     /// Every column of the wheel changes the filter, and what was chosen in the others stays.
     func testRelativeRange() throws {
         let isWanted = try ScreenRecorder.isWanted("relativedatepicker-relative", in: "RelativeDatePicker")

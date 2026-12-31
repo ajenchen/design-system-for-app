@@ -26,7 +26,15 @@ public struct FilterQuery: Hashable, Codable, Sendable {
     }
 
     /// How many conditions filter now: the button that opens the editor is highlighted when it is not 0.
-    public var activeCount: Int { isOn ? conditions.count(where: \.isComplete) : 0 }
+    /// - Parameter fields: The same as in the editor. A condition whose field does not exist any more filters nothing.
+    public func activeCount<Item>(in fields: [FilterField<Item>]) -> Int {
+        isOn ? existing(in: fields).count(where: \.isComplete) : 0
+    }
+
+    /// The conditions whose field still exists. The editor shows no others.
+    func existing<Item>(in fields: [FilterField<Item>]) -> [FilterCondition] {
+        conditions.filter { condition in fields.contains { $0.id == condition.field } }
+    }
 
     /// The conditions of each field together, in the order in which the fields were added.
     var conditionsByField: [[FilterCondition]] {

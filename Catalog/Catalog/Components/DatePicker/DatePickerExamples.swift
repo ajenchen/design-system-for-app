@@ -26,6 +26,7 @@ private struct DatePickerForm: View {
     @State private var pickup = day(1)
     @State private var opening = day(0, hour: 13, minute: 30)
     @State private var workshop = day(5, hour: 14)
+    @State private var deadline = day(1)
 
     var body: some View {
         Form {
@@ -37,7 +38,7 @@ private struct DatePickerForm: View {
             }
             Section("工作坊") {
                 DatePickerRow("開始", selection: $workshop)
-                DatePickerRow("報名截止", selection: $pickup, displayedComponents: .date)
+                DatePickerRow("報名截止", selection: $deadline, displayedComponents: .date)
                     .disabled(true)
             }
         }

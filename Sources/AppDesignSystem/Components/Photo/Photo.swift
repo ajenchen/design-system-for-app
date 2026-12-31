@@ -107,7 +107,7 @@ public struct Photo: View {
                     failure
                         .inEmptyPlace()
                         .modifier(LoadingAgain { attempt += 1 })
-                        .onNetworkReturn(isOffline: isOffline(error)) { attempt += 1 }
+                        .onNetworkReturn(isOffline: error.isOffline) { attempt += 1 }
                         .preference(key: PhotoHasFailed.self, value: true)
                 default: described(NoPictureSymbol(), state: word("正在載入照片", in: "Photo")).inEmptyPlace()
                 }
@@ -153,8 +153,6 @@ public struct Photo: View {
     private var emptyAfterFailure: some View {
         described(NoPictureSymbol(), state: failed, isAlwaysSpoken: true)
     }
-
-    private func isOffline(_ error: any Error) -> Bool { (error as? URLError)?.code == .notConnectedToInternet }
 
     private var failed: String { word("無法載入照片", in: "Photo") }
 

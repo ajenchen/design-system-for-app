@@ -55,7 +55,7 @@ public struct OptionalDatePicker: View {
         }
         .accessibilityActions {
             if selection != nil {
-                Button(word(isExpanded ? "收起月曆" : "展開月曆", in: "DatePicker"), action: expand)
+                Button(nameOfExpanding, action: expand)
             }
         }
         .spec("OptionalDatePicker", label: title, usage: "OptionalDatePicker(\"\(title)\", selection: $date)")
@@ -72,6 +72,12 @@ public struct OptionalDatePicker: View {
 
     private var picker: some View {
         DatePicker(title, selection: date, in: range, displayedComponents: components)
+    }
+
+    private var nameOfExpanding: String {
+        components.contains(.date)
+            ? word(isExpanded ? "收起月曆" : "展開月曆", in: "DatePicker")
+            : word(isExpanded ? "收起時間" : "展開時間", in: "DatePicker")
     }
 
     private func expand() {

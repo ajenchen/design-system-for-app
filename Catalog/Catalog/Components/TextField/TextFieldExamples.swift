@@ -37,6 +37,8 @@ private struct NamesAndPrompts: View {
                 TextFieldRow("電子郵件", text: $email, prompt: "name@example.com")
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
             } header: {
                 Text("聯絡方式")
             } footer: {
@@ -44,7 +46,7 @@ private struct NamesAndPrompts: View {
             }
             Section {
                 Toggle("也傳簡訊給我", isOn: $wantsMessages)
-                TextFieldRow("手機", text: $phone, prompt: "選填")
+                TextFieldRow("手機", text: $phone, prompt: wantsMessages ? "必填" : "選填")
                     .keyboardType(.phonePad)
                     .disabled(!wantsMessages)
             } footer: {
@@ -60,7 +62,9 @@ private struct NamesAndPrompts: View {
     }
 
     private var missing: String? {
-        whatIsMissing(["活動名稱": workshop, "聯絡人": name, "電子郵件": email])
+        wantsMessages
+            ? whatIsMissing(["活動名稱": workshop, "聯絡人": name, "電子郵件": email, "手機": phone])
+            : whatIsMissing(["活動名稱": workshop, "聯絡人": name, "電子郵件": email])
     }
 }
 
@@ -103,8 +107,10 @@ private struct FieldErrors: View {
                     .fieldError(errors[.name])
                 TextFieldRow("電子郵件", text: $email, prompt: "name@example.com")
                     .focused($focus, equals: .email)
+                    .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
                     .fieldError(errors[.email])
                 Picker("場次", selection: $session) {
                     ForEach(["週六上午", "週六下午"], id: \.self) { Text($0) }

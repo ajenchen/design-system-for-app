@@ -39,7 +39,8 @@ private struct SelectSeveral: View {
 }
 
 private struct SelectWhatIsThere: View {
-    @State private var selection: Set<Equipment.ID> = ["tripod"]
+    /// The drill was chosen before it broke.
+    @State private var selection: Set<Equipment.ID> = ["tripod", "drill"]
 
     var body: some View {
         SelectionList(

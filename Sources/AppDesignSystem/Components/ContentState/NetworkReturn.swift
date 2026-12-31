@@ -14,6 +14,11 @@ public extension View {
     }
 }
 
+extension Error {
+    /// Whether loading failed because there is no network.
+    var isOffline: Bool { (self as? URLError)?.code == .notConnectedToInternet }
+}
+
 /// "When the host becomes reachable again, your app should retry the connection attempt automatically without user
 /// intervention": Networking Overview.
 private struct NetworkReturn: ViewModifier {

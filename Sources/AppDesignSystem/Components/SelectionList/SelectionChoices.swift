@@ -13,9 +13,10 @@ struct SelectionChoices<Item: Identifiable> {
     var choose: (Item) -> Void
     var chooseNone: () -> Void = {}
 
-    /// What is chosen can be taken back at the limit.
+    /// Of several, what is chosen can always be taken back: at the limit, and when it cannot be chosen any more.
     func canChoose(_ item: Item) -> Bool {
-        isEnabled(item) && (chosen.contains(item.id) || limit.map { chosen.count < $0 } ?? true)
+        if !takesOne, chosen.contains(item.id) { return true }
+        return isEnabled(item) && limit.map { chosen.count < $0 } ?? true
     }
 }
 
@@ -45,17 +46,24 @@ struct SelectionRow<Content: View>: View {
             .disabled(!isEnabled)
         case .circle:
             // A disabled button would pale all of it. In the contact picker only the words do, not circle and picture.
-            button {
-                SelectionCircle(isFilled: isChosen).rowPart(.picture)
-                content
-                    .foregroundStyle(isEnabled ? .primary : .tertiary)
-                    .environment(\.rowIsAvailable, isEnabled)
-                    .rowPart(.content)
-            }
-            .allowsHitTesting(isEnabled)
-            .accessibilityRespondsToUserInteraction(isEnabled)
-            .accessibilityRemoveTraits(isEnabled ? [] : .isButton)
+            button { circleAndContent }
+                .allowsHitTesting(isEnabled)
+                .accessibilityHidden(!isEnabled)
+                .overlay {
+                    // VoiceOver finds a disabled button in the same place, and says that it is one.
+                    if !isEnabled {
+                        Color.clear.accessibilityRepresentation { button { circleAndContent }.disabled(true) }
+                    }
+                }
         }
+    }
+
+    @ViewBuilder private var circleAndContent: some View {
+        SelectionCircle(isFilled: isChosen).rowPart(.picture)
+        content
+            .foregroundStyle(isEnabled ? .primary : .tertiary)
+            .environment(\.rowIsAvailable, isEnabled)
+            .rowPart(.content)
     }
 
     private func button(@ViewBuilder of parts: () -> some View) -> some View {

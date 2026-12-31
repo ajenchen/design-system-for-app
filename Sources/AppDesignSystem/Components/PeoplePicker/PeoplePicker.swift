@@ -103,26 +103,24 @@ public struct PeoplePicker: View {
     }
 
     private var source: SelectionSource<PersonItem> {
-        let first = SelectionSection(word("建議"), suggested)
         switch directory {
         case .people(let people):
-            let others = people.filter { person in !suggested.contains { $0.id == person.id } }
-            let title = suggested.isEmpty ? nil : word("其他人", in: "PeoplePicker")
+            let first = SelectionSection(word("建議"), suggestions)
+            let others = people.filter { person in !suggestions.contains { $0.id == person.id } }
+            let title = suggestions.isEmpty ? nil : word("其他人", in: "PeoplePicker")
             return .sections([first, SelectionSection(title, others)]) { person, text in
                 person.name.localizedStandardContains(text) || person.subtitle?.localizedStandardContains(text) == true
             }
         case .search(let search):
             return .search { text in
                 guard text.isEmpty else { return [SelectionSection(try await search(text))] }
+                // Whoever is chosen stands before the suggestions, and not in their place.
+                let suggested = try await (suggestions.isEmpty ? search(text) : suggestions)
+                let others = kept.filter { person in !suggested.contains { $0.id == person.id } }
                 // A list that is not complete says so with its title.
-                guard suggested.isEmpty else { return [first] }
-                return [SelectionSection(word("建議"), try await search(text))]
+                return [SelectionSection(word("建議"), others + suggested)]
             }
         }
-    }
-
-    private var suggested: [PersonItem] {
-        kept.filter { person in !suggestions.contains { $0.id == person.id } } + suggestions
     }
 
     private var choices: SelectionChoices<PersonItem> {
@@ -133,7 +131,10 @@ public struct PeoplePicker: View {
                 takesOne: true,
                 none: none,
                 isEnabled: isEnabled,
-                choose: { person.wrappedValue = $0 },
+                choose: {
+                    person.wrappedValue = $0
+                    keep($0)
+                },
                 chooseNone: { person.wrappedValue = nil }
             )
         case .several(let people, let limit):

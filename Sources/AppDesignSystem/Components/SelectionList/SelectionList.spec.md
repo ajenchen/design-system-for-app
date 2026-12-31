@@ -37,14 +37,14 @@ SelectionList(from: .search { text in [SelectionSection(try await api.find(text)
 |---|---|---|
 | 選好幾個 | 每列前面有圓圈，點整列就選。選到的圓圈填滿主色，裡面是白色的勾，列不變灰 | 「行事曆」：`text-lists-calendars`；實測：selectionlist-row-to-name、selectionlist-chosen-ground、selectionlist-circle-width、selectionlist-row-to-circle |
 | 只選一個 | 列尾打勾，顏色是 app 的主色 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「adding an image — such as a checkmark — indicating that the item is selected」；實測：checkmark-width、checkmark-width-accessibility2、checkmark-width-accessibility3、checkmark-width-accessibility5、checkmark-to-edge、checkmark-to-edge-accessibility5 |
-| 不能選 | 這一列的字都變淡，圓圈留著，所以每一列還是對齊，點了不會打勾；為什麼，寫在那一列的值或第二行 | 圓圈和名字照 iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；第二行跟著變淡，照 iOS 停用的按鈕：`selectionlist-unavailable-ios`；[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「Show people when a command can’t be carried out and help them understand why」；測試：testWhatCannotBeChosenKeepsItsMark、testAllWordsOfWhatCannotBeChosenArePale |
+| 不能選 | 這一列的字都變淡，圓圈留著，所以每一列還是對齊，點了不會打勾；為什麼，寫在那一列的值或第二行。選了以後才變成不能選的，字不變淡，還拿得掉 | 圓圈和名字照 iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；第二行跟著變淡，照 iOS 停用的按鈕：`selectionlist-unavailable-ios`；[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「Show people when a command can’t be carried out and help them understand why」；測試：testWhatCannotBeChosenKeepsItsMark、testAllWordsOfWhatCannotBeChosenArePale、testWhatIsChosenCanAlwaysBeTakenOut |
 | 標題 | 一直是在選的東西的名字：「地點」。小標題，跟返回鈕在同一條線上（中間差0），`SelectionList` 自己設好。選了幾個不寫。搜尋的時候標題列也留著，看得到最多幾個 | 「行事曆」：`text-lists-calendars`；系統的 `Picker` 推進去的一頁也是小標題，實測：selectionlist-title-middle；[`avoidHidingContent`](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)；測試：testNothingMoreCanBeChosenAtTheLimit |
 | 一打開 | 從第一個開始列，離標題列35；選好的那個在很後面也不會自己捲過去 | 系統的 `Picker` 推進去的一頁也一樣，40個選項選好第35個，打開還是第1個在最上面。實測：selectionlist-opens-at-first |
 | 分區 | 猜得到的先列，寫「建議」；其他的在下面。標題和列的距離由 `Section` 排 | 「設定」：加入語言的第一區是系統的語言（`long-lists-languages`），搜尋一打開先列「建議」（`recent-search-settings`） |
 | 打字問伺服器 | 每打一個字就問，前一次的取消 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「If possible, start search immediately when a person types」 |
 | 一層包一層 | 原地展開，箭頭在列尾，有選到的那幾層一開始就開著 | 「行事曆」的每一組也是點了標題尾端的箭頭，原地打開：`text-lists-calendars`。SwiftUI 的 [`List`](https://developer.apple.com/documentation/swiftui/list) 給一層包一層的資料時也是：「uses collapsing cells to allow the user to navigate the tree structure」。先開好選到的那幾層，跟「檔案」一打開就在東西現在的地方一樣：`files-move-folders` |
-| 在一層包一層裡搜尋 | 列出每一層的結果，照它在哪裡分區：「本館 › 三樓」 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「consider categorizing them to help people find what they want」 |
-| 載入中、失敗、找不到 | ContentState，失敗可以再試一次。用 iOS 的字：「正在載入項目」「無法載入」「沒有項目」（測試：testWordsOfSelectionList） | [Loading](https://developer.apple.com/design/human-interface-guidelines/loading)「Clearly communicate that content is loading」 |
+| 在一層包一層裡搜尋 | 列出每一層的結果，照它在哪裡分區：「本館 › 三樓」。找到的那一層自己不能選時，列出它裡面的：找「屋頂」，在「屋頂」下面列「菜園」 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「consider categorizing them to help people find what they want」；測試：testSearchShowsWhatIsInsideALevel |
+| 載入中、失敗、找不到 | ContentState，失敗可以再試一次。沒有網路時才說網路，網路回來就自己再試。用 iOS 的字：「正在載入項目」「無法載入」「沒有項目」（測試：testWordsOfSelectionList） | [Loading](https://developer.apple.com/design/human-interface-guidelines/loading)「Clearly communicate that content is loading」 |
 
 ## 在 iOS 哪裡做同一件事
 
@@ -69,6 +69,7 @@ SelectionList(from: .search { text in [SelectionSection(try await api.find(text)
 ## 無障礙
 
 - 選到的列讀「已選取」（測試：testNothingIsAChoiceToo）。
+- 不能選的列是停用的按鈕（測試：testWhatCannotBeChosenKeepsItsMark）。
 
 ## 參考
 

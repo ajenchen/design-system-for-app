@@ -82,6 +82,14 @@ public struct RelativeDatePicker: View {
         }
     }
 
+    /// What the date starts with. The one that is there stays when people only change how to compare with it.
+    private var day: Date {
+        switch selection {
+        case .on(let date), .before(let date), .after(let date), .between(let date, _): date
+        case nil, .today, .next, .last: today
+        }
+    }
+
     private var choice: Binding<Choice> {
         Binding {
             if isNotSet?.wrappedValue == true { return .notSet }
@@ -100,10 +108,10 @@ public struct RelativeDatePicker: View {
                 selection = switch choice {
                 case .off, .notSet: nil
                 case .today: .today
-                case .on: .on(today)
-                case .before: .before(today)
-                case .after: .after(today)
-                case .between: .between(today, today)
+                case .on: .on(day)
+                case .before: .before(day)
+                case .after: .after(day)
+                case .between: .between(day, day)
                 case .relative: .next(1, .week)
                 }
             }

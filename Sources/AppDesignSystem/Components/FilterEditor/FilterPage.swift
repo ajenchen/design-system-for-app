@@ -21,7 +21,7 @@ public struct FilterPage<Item>: View {
 
     public var body: some View {
         Form {
-            if !filter.conditions.isEmpty {
+            if !used.isEmpty {
                 Section {
                     Toggle(word("過濾清單", in: "FilterEditor"), isOn: $filter.isOn)
                     // One condition has nothing to be combined with.
@@ -48,7 +48,7 @@ public struct FilterPage<Item>: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: FilterRule.self) { page($0.id) }
         .navigationDestination(item: $added) { page($0) }
-        .onChange(of: filter.conditions.isEmpty) { editMode = .inactive }
+        .onChange(of: used.isEmpty) { editMode = .inactive }
     }
 
     private var match: some View {
@@ -58,7 +58,7 @@ public struct FilterPage<Item>: View {
         }
     }
 
-    private var isFull: Bool { limit.map { filter.conditions.count >= $0 } ?? false }
+    private var isFull: Bool { limit.map { filter.existing(in: fields).count >= $0 } ?? false }
 
     /// The fields that have a rule, in the order in which they were added.
     private var used: [FilterField<Item>] {

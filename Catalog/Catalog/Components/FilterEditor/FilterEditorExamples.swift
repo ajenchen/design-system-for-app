@@ -33,6 +33,13 @@ enum FilterEditorExamples: ExampleSet {
             EditFilter(filter: FilterQuery([
                 FilterCondition("event", .equalTo, .anyOf(["stars"]), titles: ["stars": "屋頂觀星夜"]),
             ]), fields: EquipmentFields.all)
+        case "gone":
+            EditFilter(filter: FilterQuery([
+                FilterCondition("place", .equalTo, .anyOf(["studio", "annex"])),
+                FilterCondition("keeper", .equalTo, .anyOf(["former"])),
+                // Even the field of this one is gone.
+                FilterCondition("shelf", .equalTo, .anyOf(["upper"])),
+            ]), limit: 3)
         case "longest":
             EditFilter(filter: FilterQuery(match: .any, [
                 FilterCondition("event", .equalTo, .anyOf(["stars", "cinema"])),
@@ -76,16 +83,23 @@ private struct FilterButtons: View {
     @State private var filter = FilterQuery([FilterCondition("status", .equalTo, .anyOf(["可借用"]))])
     @State private var isShown = false
 
+    private var found: [Equipment] { SampleData.equipment.filter { filter.matches($0, EquipmentFields.usual) } }
+
     var body: some View {
         NavigationStack {
-            List(SampleData.equipment.filter { filter.matches($0, EquipmentFields.usual) }) { EquipmentRow(item: $0) }
+            List(found) { EquipmentRow(item: $0) }
+                .contentState(
+                    found.isEmpty ? .empty("沒有符合的器材", systemImage: "line.3.horizontal.decrease") : .ready
+                ) {
+                    Button("移除過濾條件") { filter = FilterQuery() }
+                }
                 .navigationTitle("器材")
                 .toolbar {
                     ToolbarItem {
                         if isNative {
                             Toggle("過濾條件", systemImage: "line.3.horizontal.decrease", isOn: .constant(true))
                         } else {
-                            FilterButton(isOn: filter.activeCount > 0) { isShown = true }
+                            FilterButton(isOn: filter.activeCount(in: EquipmentFields.usual) > 0) { isShown = true }
                         }
                     }
                 }

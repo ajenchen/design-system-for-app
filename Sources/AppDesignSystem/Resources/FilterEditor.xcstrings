@@ -1,6 +1,52 @@
 {
   "sourceLanguage" : "zh-Hant",
   "strings" : {
+    "%lld個已經不在的項目" : {
+      "comment" : "Chosen values that do not exist any more, after the names of the others: 「顯示：「攝影棚」、1個已經不在的項目」.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item that no longer exists"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items that no longer exist"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld個項目" : {
+      "comment" : "How many values are chosen, as long as their names are not here.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "過濾條件" : {
       "comment" : "The button that opens the sheet, and in the sheet the title above the conditions.",
       "localizations" : {

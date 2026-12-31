@@ -20,6 +20,7 @@ PeoplePicker(selection: $draft, suggestions: recent) { text in try await api.peo
 
 - `selection` 是 `[PersonItem]` 就能選好幾位，是 `PersonItem?` 就只能選一位；推進下一頁的加 `.dismissesAfterChoice()`，選了就回去。可以沒有人時加 `none: "無"`，排在最前面。
 - `PersonItem` 是這個元件庫共用的「一個人」：`id`、名字、第二行（`subtitle`，例如團隊）、照片（`image` 或網址 `imageURL`）。產品把自己的資料轉成它。
+- 向伺服器找時，選好的人列在「建議」的最前面，後面是 `suggestions`；沒給就是伺服器對空的文字回的那些。
 - `isEnabled` 決定哪些人不能選。為什麼，寫在他的第二行（「已離開」）：[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「Show people when a command can’t be carried out and help them understand why」。
 
 選好的人要留在表單裡、可以一個一個拿掉時，用「聯絡人」編輯電話的那種列（`wide-contacts-edit`）。選的不是人也一樣，「加入」那一列改成打開 `SelectionList`：
