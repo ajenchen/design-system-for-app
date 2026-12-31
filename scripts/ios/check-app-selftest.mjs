@@ -7,11 +7,12 @@
 //                                                      sees. What people did wrong once is in `broken`; this finds what they will do
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { cpus, tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { named } from '../../packaging/cli/product.mjs'
 import { bare, faultsInCalls } from './library-calls.mjs'
 import { lookNotTaught } from './swift-rules.mjs'
 
@@ -19,9 +20,12 @@ const here = resolve(fileURLToPath(new URL('../..', import.meta.url)))
 const check = fileURLToPath(new URL('check-app.mjs', import.meta.url))
 const work = mkdtempSync(join(tmpdir(), 'check-app-'))
 const app = 'apps/starter'
+/** Where an app stands that has the web app of the same product beside it. */
+const beside = 'apps/shop/app'
 const view = `${app}/Starter/WorkshopsView.swift`
 const plan = `${app}/plan.md`
 const custom = `${app}/custom.json`
+const project = `${app}/Starter.xcodeproj/project.pbxproj`
 
 const goodPlan = `# 工作坊
 
@@ -117,6 +121,7 @@ const broken = {
   'iPhone Duo：看裝置排版': [swift('let a = UIDevice.current.userInterfaceIdiom == .pad'), /照這一塊有多寬/],
   'iPhone Duo：按鈕會跳位置': [of(view, after('            .toolbar { ToolbarItem { EditButton() } }')), /EditListButton/],
   'iPhone Duo：沒有走過': [of(`${app}/Starter/workshop-registration.flow.json`, (text) => text.replace(', "duo-folded"', '')), /沒有在 duo-folded 上走過/],
+  'app 搬過，專案還指到舊的地方': [of(project, (text) => text.replace('../../', '../../../')), /relativePath 指到/],
   '沒有計畫': [of(`${app}/Starter/loan.flow.json`, () => JSON.stringify({ title: '借器材', product: '器材', start: 'list', devices: ['ipad', 'duo', 'duo-folded'], nodes: { list: { title: '清單', detail: '清單。' } }, journeys: [{ id: 'look', title: '看清單', goal: '看到清單。', path: ['list'] }] })), /沒有 apps\/starter\/plan\.md/],
   '沒有人確認': [planWith('確認：2027-01-04「可以，就照這張表」（保留 2、合併 1、留在網頁 1）', ''), /還沒有人確認/],
   '確認以後改過': [planWith('| 留在網頁：要接到櫃台的電腦列印 |', '| 以後做：先做會員的 |'), /改過的要使用者再看一次/],
@@ -163,10 +168,19 @@ const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'Pri
 const names = JSON.stringify([...new Set(['Sources', 'Catalog', 'packaging/template'].flatMap((one) => readdirSync(join(here, one), { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => join(here, one, file)))
   .concat(fileURLToPath(import.meta.url)).flatMap((file) => readFileSync(file, 'utf8').match(/\w+/g)))].filter((name) => !invented.includes(name)))
 
-function makeProduct(folder, changes) {
-  cpSync(join(here, 'packaging/template'), folder, { recursive: true })
-  mkdirSync(join(folder, app, 'Starter.xcodeproj'))
-  writeFileSync(join(folder, app, 'Starter.xcodeproj/project.pbxproj'), '')
+/** The template with its app in `place`, as `init` and `add` write it. The project is what `pack.mjs` puts in. */
+function makeProduct(folder, changes, place = app) {
+  const inPlace = (text) => named(text, { name: 'starter', module: 'Starter', app: place })
+  const write = (path, text) => {
+    mkdirSync(dirname(join(folder, path)), { recursive: true })
+    writeFileSync(join(folder, path), text)
+  }
+  const template = join(here, 'packaging/template')
+  for (const entry of readdirSync(template, { recursive: true, withFileTypes: true }).filter((one) => one.isFile())) {
+    const from = join(entry.parentPath, entry.name)
+    write(inPlace(relative(template, from)), inPlace(readFileSync(from, 'utf8')))
+  }
+  write(`${place}/Starter.xcodeproj/project.pbxproj`, inPlace('relativePath = "../../node_modules/@qijenchen/app-design-system";\n'))
   mkdirSync(join(folder, 'node_modules/@qijenchen'), { recursive: true })
   symlinkSync(here, join(folder, 'node_modules/@qijenchen/app-design-system'))
   symlinkSync(join(here, 'node_modules/@qijenchen/design-system'), join(folder, 'node_modules/@qijenchen/design-system'))
@@ -174,16 +188,15 @@ function makeProduct(folder, changes) {
   mkdirSync(join(folder, 'build'))
   writeFileSync(join(folder, 'build/apple-names.json'), names)
   for (const [path, change] of Object.entries(changes)) {
-    const before = path === view || path.endsWith('registration.flow.json') ? readFileSync(join(folder, path), 'utf8') : ''
+    const before = [view, project].includes(path) || path.endsWith('registration.flow.json') ? readFileSync(join(folder, inPlace(path)), 'utf8') : ''
     const text = change(before)
     assert.notEqual(text, before, `沒有改到 ${path}：${change}`)
-    mkdirSync(dirname(join(folder, path)), { recursive: true })
-    writeFileSync(join(folder, path), text)
+    write(inPlace(path), text)
   }
 }
-async function run(changes, index) {
+async function run(changes, index, place) {
   const folder = join(work, String(index))
-  makeProduct(folder, changes)
+  makeProduct(folder, changes, place)
   return promisify(execFile)(process.execPath, [check], { cwd: folder }).then(({ stdout }) => ({ stdout, code: 0 }), ({ stdout, stderr, code }) => ({ stdout: stdout + stderr, code }))
 }
 
@@ -227,14 +240,18 @@ for (const name of look) {
 /** What is still to be written is said early, and is no fault before a release. */
 const stillToWrite = [/半摺/, /打開直拿/, /摺著橫拿/, /plan\.md 說要用，程式裡沒有 workshop-registration\/registered：ToolbarItem/]
 const cases = [...Object.entries(right).map(([name, changes]) => ({ name, changes })), ...Object.entries(broken).map(([name, [changes, says]]) => ({ name, changes, says }))]
+cases.push(
+  { name: '在網頁旁邊', changes: { [plan]: () => goodPlan }, place: beside },
+  { name: '在網頁旁邊，自己的距離', changes: broken.自己的距離[0], says: /apps\/shop\/app\/Starter\/WorkshopsView\.swift:\d+｜.*距離由 iOS/, place: beside },
+)
 const unseen = []
 if (process.argv.includes('--invent')) for (const [name, changes] of thoughtUp()) cases.push({ name, changes: { [plan]: () => goodPlan, ...changes }, isInvented: true })
 let next = 0
 await Promise.all(Array.from({ length: cpus().length }, async () => {
   while (next < cases.length) {
     const index = next++
-    const { name, changes, says, isInvented } = cases[index]
-    const { stdout, code } = await run(changes, index)
+    const { name, changes, says, isInvented, place } = cases[index]
+    const { stdout, code } = await run(changes, index, place)
     if (isInvented) {
       if (code === 0) unseen.push(name)
       continue
@@ -248,6 +265,19 @@ await Promise.all(Array.from({ length: cpus().length }, async () => {
     if (says && count > 2) problems.push(`「${name}」一處報了 ${count} 行：\n${stdout}`)
   }
 }))
+
+// ── An app in a folder that is deeper than that of the template ─────────────────────────────────────────────────────────
+
+const deep = join(work, 'deep')
+makeProduct(deep, {}, beside)
+for (const entry of readdirSync(join(deep, beside), { recursive: true, withFileTypes: true }).filter((one) => one.isFile())) {
+  const file = join(entry.parentPath, entry.name)
+  // Xcode starts where the project is, everything else where the file is.
+  const from = file.endsWith('.pbxproj') ? join(deep, beside) : dirname(file)
+  for (const [up] of readFileSync(file, 'utf8').matchAll(/(?:\.\.\/)+node_modules\/@qijenchen\/[\w-]+/g)) {
+    if (!existsSync(join(from, up))) problems.push(`放在 ${beside} 時，${relative(deep, file)} 指不到 ${up}`)
+  }
+}
 
 // ── What a change makes out of date ───────────────────────────────────────────────────────────────────────────────────
 
@@ -314,4 +344,6 @@ if (problems.length > 0) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
-console.log(`自我檢查：${Object.keys(right).length} 種對的沒事，弄壞的 ${Object.keys({ ...broken, ...calls, ...nobodys }).length - 1} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)
+const [fine, faulty] = [false, true].map((isBroken) => cases.filter(({ says, isInvented }) => !isInvented && Boolean(says) === isBroken).length)
+const alone = Object.keys(calls).length + Object.values(nobodys).filter((wanted) => wanted.length > 0).length
+console.log(`自我檢查：${fine} 種對的沒事，弄壞的 ${faulty + alone} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)

@@ -22,8 +22,10 @@ export function run(folder, [command, ...rest], stdout = 'inherit') {
   if (error || status !== 0) stop(`This did not work: ${command} ${rest.join(' ')}${error ? `\n${error.message}` : ''}`)
 }
 
-/** A text of the template with the name of the product: `garden-club`, in Swift `GardenClub`. */
-export const named = (text, name, module) => text.replaceAll('Starter', module).replaceAll('starter', name)
+/** A text of the template for the app `garden-club`, in Swift `GardenClub`, in its folder. The template is two folders deep. */
+export const named = (text, { name, module, app }) => text
+  .replace(/(?:\.\.\/)+(?=node_modules\/)/g, (up) => `${up}${'../'.repeat(app.split('/').length - 2)}`)
+  .replaceAll('apps/starter', app).replaceAll('Starter', module).replaceAll('starter', name)
 
 /** The commands themselves stay in the package, so an update brings the new ones. */
 export const ownScripts = {

@@ -135,12 +135,15 @@ function look() {
 
 // ── iPhone Duo ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+const projects = isLibrary ? [] : readdirSync(join(root, app), { recursive: true }).filter((file) => file.endsWith('project.pbxproj'))
+  .map((file) => readFileSync(join(root, app, file), 'utf8'))
 /** The project and the flows. What stands in Swift is a fault like the others, and `look` has the screens. */
-const duo = () => [
-  ...readdirSync(join(root, app), { recursive: true }).filter((file) => file.endsWith('project.pbxproj'))
-    .flatMap((file) => inProject(readFileSync(join(root, app, file), 'utf8'))),
-  ...notWalked(products),
-]
+const duo = () => [...projects.flatMap(inProject), ...notWalked(products)]
+
+/** The packages that the project reads from this computer. An app that moved to another folder still points from the old one. */
+const notFound = projects.flatMap((project) => [...project.matchAll(/^\s*relativePath = "?([^";]+)"?;/gm)]).map(([, path]) => path)
+  .filter((path) => !existsSync(join(root, app, path)))
+  .map((path) => `${app}｜Xcode 專案的 relativePath 指到 ${path}，那裡沒有東西。要從 ${app} 走到 node_modules/@qijenchen/app-design-system`)
 
 // ── What it says ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -160,7 +163,7 @@ const calls = [...faultsInCalls(everything, library), ...(names ? unknownNames(e
 if (isLibrary && readsApple && !names) calls.push('讀不到 Apple 的目錄，沒有比對')
 print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', left.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`))
 print('拿網頁當理由', reasons)
-print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', calls)
+print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', [...notFound, ...calls])
 if (!names && !isLibrary) console.log('連不到 Apple 的目錄，所以沒有比對 iOS 的名稱。寫錯的，到 Mac 建置時才知道。')
 print('iPhone Duo', onPhone)
 const flows = [...products.flatMap(faultsOfFlow), ...(products.some(({ flow }) => flow.settingsOf) ? [] : ['沒有一條流程也錄深色和最大的字：settingsOf'])]
@@ -173,7 +176,7 @@ const unseen = isLibrary ? [] : notHeld(products)
 /** What the plan takes for a screen and no line of the app uses. */
 const notUsed = isLibrary ? [] : Object.entries(takenByScreens(join(app, 'plan.md'))).flatMap(([screen, taken]) => [...taken.matchAll(/`([A-Z]\w+)/g)]
   .filter(([, name]) => !sources.some(({ text }) => new RegExp(`\\b${name}\\b`).test(text))).map(([, name]) => `${screen}：${name}`))
-let isRight = left.length + reasons.length + onPhone.length + flows.length + calls.length + wrong.length + plan.faults.length + faults.length === 0
+let isRight = left.length + reasons.length + onPhone.length + flows.length + notFound.length + calls.length + wrong.length + plan.faults.length + faults.length === 0
 
 if (process.argv.includes('--release')) {
   print('還沒錄，或錄了以後程式改過。在 Mac 上 npm run ios:record -- --changed', notRecorded)

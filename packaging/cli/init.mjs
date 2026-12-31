@@ -26,7 +26,7 @@ writeApp(folder, plan)
 if (config) writeRegistry(folder, config)
 // What the app is comes first, the text of the design system stays below it.
 const readme = join(folder, 'README.md')
-writeFileSync(readme, named(readFileSync(join(template, 'README.md'), 'utf8'), name, module) + readFileSync(readme, 'utf8'))
+writeFileSync(readme, named(readFileSync(join(template, 'README.md'), 'utf8'), plan.names) + readFileSync(readme, 'utf8'))
 if (plan.raised.length) {
   // The lines for package-lock.json were worked out when this package was made, so every new product gets the same versions.
   const path = join(folder, 'package-lock.json')

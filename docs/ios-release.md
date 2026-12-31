@@ -22,7 +22,7 @@
 | Builds and records on a Mac with Xcode alone, without network | Mac 只拿到 Linux 打包來的那一個檔。切斷網路，PATH 裡沒有 Node.js、npm 和 Homebrew，用那一行指令建置、錄影、裝成帶回來的檔案。再確認 release 版沒有錄影的程式，和打包好的 Storybook 打得開 |
 | The packed Storybook opens on Windows… | 切斷網路、沒有 Node.js，用 `open.cmd` 打開，再用瀏覽器檢查一遍 |
 | The new product shows its flow in Storybook | 在沒有網路的 Linux 收下 Mac 帶回來的檔案，Dev Mode 看得到，`ios:check -- --release` 沒有問題 |
-| Goes into a product that has a web app… | 在「只連得到公司 npm 鏡像」的網路，把 app 加進已經有網頁的產品，再升級一次：網頁和產品自己的規則沒有變，不用 Mac 的事都在 Linux 做得到，沒有一步用到 GitHub。指令照 `docs/ios-use.md` 寫的那幾行跑 |
+| Goes into a product that has a web app… | 在「只連得到公司 npm 鏡像」的網路，把 app 放到產品的網頁旁邊，再升級一次：網頁的程式和產品自己的規則沒有變，不用 Mac 的事都在 Linux 做得到，沒有一步用到 GitHub。指令照 `docs/ios-use.md` 寫的那幾行跑 |
 | Publish | 兩個都發布到 npm，先圖後元件，附上來源證明 |
 | npm has it… | 從 npm 拿回來的就是這兩個檔，再用它們開一個新產品 |
 | Release on GitHub | 建立版本頁，附上兩個套件、`npm-files.txt`，和元件庫自己的 Storybook 裝成的一個檔案（大約 100 MB），給連不到外面的人看 |

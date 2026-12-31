@@ -1,6 +1,6 @@
 # 做 iOS app 的步驟
 
-前四步寫在 `apps/<app>/plan.md`，格式在最後。`npm run ios:check` 會檢查。要守的規則在 `governance/overlay.md` 的「iOS app 的規則」。
+前四步寫在 `apps/<app>/plan.md`，格式在最後。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`。
 
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 有兩條界線：
 
@@ -32,7 +32,7 @@
 
 ## 4. 共用的東西只寫一次
 
-主色、分類和狀態的顏色、用字、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`，網頁那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
+主色、分類和狀態的顏色、用字、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
 - 分類和狀態寫 `Hue` 的名稱（`ColorToken+Generated.swift`），例如 `"green"`；兩邊是同一組。
 - 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。不用寫進 `custom.json`。

@@ -1,11 +1,11 @@
 ## iOS app 的規則：`apps/starter/`
 
-`apps/starter/` 是用 `@qijenchen/app-design-system` 做的 iOS app。這一節只管那個資料夾。其他的 `apps/*/` 照 `AGENTS.md` 和設計系統，跟沒有 iOS app 的時候一樣。
+`apps/starter/` 是用 `@qijenchen/app-design-system` 做的 iOS app。這一節只管它，其他的照 `AGENTS.md` 和設計系統，跟沒有 iOS app 時一樣。
 
 | 在 `apps/starter/` 裡 | 照誰的 |
 |---|---|
 | 工作原則、開 PR | `AGENTS.md` |
-| 做事的順序和指令 | `node_modules/@qijenchen/app-design-system/ios-workflow.md` |
+| 做 app、網頁做成 app：順序和指令，先讀 | `node_modules/@qijenchen/app-design-system/ios-workflow.md` |
 | 元件、間距、字級、顏色 | iOS；iOS 沒有的，元件庫的規格（同一個資料夾的 `llms.txt`） |
 | `AGENTS.md` 指到的網頁規格、版面分類、`--layout-space-*` | 只管網頁 |
 

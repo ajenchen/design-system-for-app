@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Proves the package where nothing can be reached but one npm registry: http, with a token, without DNS. That is the mode
 // http-closed of the design system, whose own check makes a new product (scripts/verify-registry-install.mjs). This one makes
-// a new product with the lines of docs/ios-use.md and nothing else, as a person does. Then it puts an app into a repository
-// that has a web app and rules of its own, does everything there that needs no Mac, packs the app for one and moves the
+// a new product with the lines of docs/ios-use.md and nothing else, as a person does. Then it puts an app beside the web
+// app of a product with rules of its own, does everything there that needs no Mac, packs the app for one and moves the
 // product to the next version. A Storybook that was built outside comes in as a package and is looked at there. Needs
 // Linux, sudo without a password and `ip`.
 //
@@ -182,14 +182,14 @@ try {
   const before = files()
 
   console.log('== add')
-  const add = (...more) => run('app-design-system', `${name}@${version}`, 'add', 'phone', ...more)
+  const add = (...more) => run('app-design-system', `${name}@${version}`, 'add', 'phone', '--in', 'apps/web-shop/app', ...more)
   add()
   assert.deepEqual(changedSince(before), [], 'add 還沒有 --yes 就寫了東西')
   told.push(add('--yes'))
   npm(...lock)
   commit('An iOS app')
   const changed = changedSince(before)
-  assert.deepEqual(changed.filter((path) => !path.startsWith('apps/phone/')), ['.gitignore', 'app-design-system.json', 'governance/overlay.md', 'package-lock.json', 'package.json'])
+  assert.deepEqual(changed.filter((path) => !path.startsWith('apps/web-shop/app/')), ['.gitignore', 'app-design-system.json', 'apps/web-shop/package.json', 'governance/overlay.md', 'package-lock.json', 'package.json'])
   assert.ok(inRepo('governance/overlay.md').startsWith(ownRules), '產品自己的規則變了')
   verified()
   assert.match(inside(['npm', 'exec', '--', 'app-design-system', 'add', 'phone'], { fails: true }), /already/)
@@ -245,7 +245,7 @@ try {
   assert.deepEqual(shelf.requests().filter(({ method, path }) => method === 'GET' && !decodeURIComponent(path).startsWith(`/${reviewed}`)), [], 'It asks the registry for something else')
 
   console.log('== update')
-  const view = 'apps/phone/Phone/WorkshopsView.swift'
+  const view = 'apps/web-shop/app/Phone/WorkshopsView.swift'
   writeFileSync(join(repo, view), inRepo(view).replace('"工作坊"', '"活動"'))
   commit('A screen of the product')
   assert.ok(npm('run', 'ios:record', '--', '--changed', '--list').includes(flows.join('\n')))
@@ -285,7 +285,7 @@ try {
   })
   assert.deepEqual([...missing], [], 'npm-files.txt 少了這些')
   assert.ok(!existsSync(askedGitHub), `有步驟要用 GitHub：${existsSync(askedGitHub) && readFileSync(askedGitHub, 'utf8')}`)
-  console.log(`封閉網路：加進已經有網頁的產品、升級、檢查和 Storybook 都做得到，網頁和產品自己的規則一個字都沒有變。拿了 ${asked.size} 個檔案，npm-files.txt 都有`)
+  console.log(`封閉網路：加到產品的網頁旁邊、升級、檢查和 Storybook 都做得到，網頁的程式和產品自己的規則一個字都沒有變。拿了 ${asked.size} 個檔案，npm-files.txt 都有`)
 } finally {
   await mirror?.stop()
   await shelf?.stop()

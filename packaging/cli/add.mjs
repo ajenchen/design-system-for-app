@@ -24,13 +24,12 @@ if (plan.problems.length) stop(`Nothing was written. This is in the way:\n${plan
 const list = (lines) => lines.map((line) => `  ${line}`).join('\n')
 console.log(`New:\n${list(plan.files.map(({ path }) => path).sort())}\n`)
 console.log(`Changed:\n${list(plan.changes.flatMap(({ path, says }) => [path, ...says.map((line) => `  ${line}`)]))}\n`)
-console.log(`Names that this repository can choose:
-  --package-name ${plan.packageName}
+console.log(`Names that this repository can choose:${plan.packageName ? `\n  --package-name ${plan.packageName}` : ''}
   --stories '${plan.stories}'
   --components '${plan.pages}'
 `)
-if (plan.owners) console.log(`${plan.owners} says who looks at which folder. Add a line for the app, with the right owner: /apps/${name}/ @…\n`)
-console.log(`apps/${name} is an iOS app. A check of your own that takes every folder in apps/ for a web app has to leave it out, and can read which one it is: "app" in ${settings}.\n`)
+if (plan.owners) console.log(`${plan.owners} says who looks at which folder. Add a line for the app, with the right owner: /${plan.app}/ @…\n`)
+console.log(`${plan.app} is an iOS app. A check of your own that takes everything in apps/ for a web app has to leave it out, and can read which one it is: "app" in ${settings}.\n`)
 if (!given['--yes']) {
   console.log(`Nothing is written yet. To do it, run the same command with --yes.`)
   process.exit()
@@ -39,8 +38,8 @@ if (!given['--yes']) {
 writeApp(folder, plan)
 const steps = [lock, ['npm', 'run', 'setup:all'], ['npm', 'run', 'verify:consumer']]
 if (given['--setup']) for (const step of steps) run(folder, step)
-console.log(`The iOS app is in ${basename(folder)}/apps/${name}. Next:
+console.log(`The iOS app is in ${basename(folder)}/${plan.app}. Next:
 ${given['--setup'] ? '' : steps.map((step) => `\n  ${step.join(' ')}`).join('')}
-  open apps/${name}/${plan.module}.xcodeproj
+  open ${plan.app}/${plan.module}.xcodeproj
 
-apps/${name}/README.md says how to run, record and look at it, and governance/overlay.md which rules count in which folder.`)
+${plan.app}/README.md says how to run, record and look at it, and governance/overlay.md which rules count in which folder.`)

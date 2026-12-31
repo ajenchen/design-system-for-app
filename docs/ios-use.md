@@ -41,12 +41,12 @@ app 自己有同名的型別時（例如 `Tag`、`Photo`、`Comment`），元件
 
 ## 加到已經有網頁的產品
 
-在設計系統的產品 repo 根目錄執行 `npx @qijenchen/app-design-system add garden-club`。它先列出會新增和修改哪些檔案，什麼都還沒寫；看過以後加上 `--yes` 才寫。
+在設計系統的產品 repo 根目錄執行 `npx @qijenchen/app-design-system add garden-club`。要跟網頁在同一個產品，加上 `--in apps/<產品>/app`。它先列出會寫哪些檔案，看過以後加上 `--yes` 才寫。
 
 - 新增 `apps/garden-club/`（Xcode 專案、第一個畫面和流程、它自己的 Storybook 設定）和 `app-design-system.json`。
-- 修改 `package.json`、`.gitignore`，並在 `governance/overlay.md` 最後加一節，前後有記號。網頁的 app、網頁的 Storybook 和你自己的規則一個字都不改。
-- 有還沒 commit 的修改、名稱已經有人用、設計系統太舊時，它什麼都不寫，並說明怎麼解決。
-- repo 自己有檢查把 `apps/` 每個資料夾都當成網頁的，要略過這一個。`app-design-system.json` 的 `app` 寫著是哪一個。
+- 修改 `package.json`、`.gitignore`，並在 `governance/overlay.md` 最後加一節，前後有記號。網頁的程式、網頁的 Storybook 和你自己的規則一個字都不改。
+- 有還沒 commit 的修改、名稱已經有人用、設計系統太舊時，它不寫，會說怎麼解決。
+- repo 自己有檢查把 `apps/` 裡都當成網頁的，要略過 `app-design-system.json` 的 `app` 寫的資料夾。
 
 從網頁做成 app 的順序寫在套件的 `ios-workflow.md`：先列功能、讓使用者確認一次，再替每個畫面找 iOS 做同一件事的地方，最後才用元件做。
 

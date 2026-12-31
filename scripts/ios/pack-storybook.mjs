@@ -27,7 +27,7 @@ const ways = [
 /** What the package is called and where it may go, from the options. Stops when that cannot be. */
 export function readOptions() {
   const registry = given('registry')
-  const name = given('name') ?? `${basename(app).toLowerCase()}-storybook`
+  const name = given('name') ?? `${app.split('/').filter((part) => part !== 'apps').join('-').toLowerCase()}-storybook`
   const now = new Date()
   const version = given('version') ?? [now.getFullYear(), (now.getMonth() + 1) * 100 + now.getDate(), now.getHours() * 100 + now.getMinutes()].join('.')
   if (!registry) return { name, version }

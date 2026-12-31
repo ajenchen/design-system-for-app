@@ -10,7 +10,9 @@ if (!existsSync(settings)) stop(`Run this in the folder with ${settings}.`)
 const { app } = read(settings)
 const module = readdirSync(app).find((name) => name.endsWith('.xcodeproj'))?.replace('.xcodeproj', '')
 if (!module) stop(`There is no Xcode project in ${app}.`)
-const inProduct = (text) => named(text, basename(app), module)
+// Nothing that an update writes has the name of the app in it, only its folder and its module.
+const names = { name: basename(app), module, app }
+const inProduct = (text) => named(text, names)
 
 // What a product has from the template follows the library until the product changes it. The first screen, the README and
 // the settings are the product's own from the start. The accent colour is not, because iOS itself draws with it.
@@ -42,8 +44,8 @@ for (const file of files) {
 // The rules stand in a file of the product, between two marks.
 const written = contents(rules) ?? ''
 const section = sectionIn(written)
-const next = sectionOf(basename(app), module)
-const before = existsSync(join(installed, rules)) ? sectionOf(basename(app), module, installed) : undefined
+const next = sectionOf(names)
+const before = existsSync(join(installed, rules)) ? sectionOf(names, installed) : undefined
 if (section && section !== next && section === before) {
   writeFileSync(rules, written.replace(section, () => next))
   changed.push(rules)

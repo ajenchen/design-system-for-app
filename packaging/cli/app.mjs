@@ -32,8 +32,8 @@ const marks = [
 ]
 
 /** The section for the app as this version of the package, or the one in `from`, writes it. */
-export const sectionOf = (name, module, from = template) =>
-  `${marks[0]}\n\n${named(readFileSync(join(from, rules), 'utf8'), name, module).trim()}\n\n${marks[1]}`
+export const sectionOf = (names, from = template) =>
+  `${marks[0]}\n\n${named(readFileSync(join(from, rules), 'utf8'), names).trim()}\n\n${marks[1]}`
 
 /** What stands between the marks, with them. */
 export function sectionIn(text) {
@@ -44,6 +44,7 @@ export function sectionIn(text) {
 // ── What the repository can choose ────────────────────────────────────────────────────────────────────────────────────
 
 export const options = {
+  '--in': { takes: 'apps/my-product/app', does: 'the folder of the app, to have it beside the web app of the same product. Without it, apps/my-app' },
   '--package-name': { takes: '@product/my-app', does: 'the name in the package.json of the app' },
   '--stories': { takes: 'Apps/my-app/{product}/{flow}', does: 'the title of a flow in Storybook, for a repository with a fixed list of sections' },
   '--components': { takes: 'Apps/my-app/元件/{group}/{component}', does: 'the title of a page about a component of the design system in Storybook' },
@@ -66,7 +67,10 @@ export function readOptions(args, known) {
 // ── What changes ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // npm leaves files with this name out of a package, so its lines are here.
-const ignored = ['xcuserdata/', '/build/', 'apps/*/.storybook/ui-flow/', 'apps/*/.storybook/flows/']
+const ignored = (app) => ['xcuserdata/', '/build/', `${app}/.storybook/ui-flow/`, `${app}/.storybook/flows/`]
+
+/** What makes `npm run build`, and with it verify:consumer, check the app. */
+const checked = 'npm --prefix ../.. run ios:check'
 
 /**
  * What the app `name` in the repository `folder` needs: `files` that are new, `changes` of files that are there, each with
@@ -74,6 +78,8 @@ const ignored = ['xcuserdata/', '/build/', 'apps/*/.storybook/ui-flow/', 'apps/*
  */
 export function planApp(folder, name, given = {}) {
   const module = moduleOf(name)
+  const app = given['--in'] ?? `apps/${name}`
+  const names = { name, module, app }
   const inFolder = (path) => join(folder, path)
   const contents = (path) => (existsSync(inFolder(path)) ? readFileSync(inFolder(path), 'utf8') : undefined)
   const problems = []
@@ -87,18 +93,25 @@ export function planApp(folder, name, given = {}) {
     problems.push(`The design system here is ${current}, and the app needs ${wanted} or newer. First upgrade it, as docs/04-ds-upgrade.md says: npm run sync-all -- --apply --to ${wanted}`)
   }
 
+  // Only the folders right in apps/ are packages of their own, so an app beside a web app uses the package.json of both.
+  const manifestOfProduct = `${app.split('/').slice(0, 2).join('/')}/package.json`
+  const isBeside = app.split('/').length === 3
+  if (!/^apps(\/[a-z0-9][a-z0-9._-]*){1,2}$/.test(app)) problems.push(`--in is apps/<product>/<folder> or apps/<folder>, in small letters, not ${app}.`)
+  else if (isBeside && !contents(manifestOfProduct)) problems.push(`${manifestOfProduct} is not there. An app beside a web app uses the package.json of their product.`)
+  if (isBeside && given['--package-name']) problems.push(`--package-name is for an app with a package.json of its own. ${app} uses ${manifestOfProduct}.`)
+
   const files = readdirSync(template, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name).slice(template.length + 1))
-    .filter((file) => file !== 'README.md' && file !== rules)
-    .map((from) => ({ from: join(template, from), path: named(from, name, module) }))
+    .filter((file) => file !== 'README.md' && file !== rules && !(isBeside && file === 'apps/starter/package.json'))
+    .map((from) => ({ from: join(template, from), path: named(from, names) }))
   const packageName = given['--package-name'] ?? `@product/${name}`
   const stories = given['--stories'] ?? `Apps/${name}/{product}/{flow}`
   if (!/^(@[a-z0-9~-][\w.~-]*\/)?[a-z0-9~-][\w.~-]*$/.test(packageName)) problems.push(`npm does not take ${packageName} as the name of a package.`)
   if (!stories.includes('{flow}')) problems.push(`Each flow has a page of its own, so --stories needs {flow}: ${stories}/{flow}`)
   const pages = given['--components'] ?? `Apps/${name}/元件/{group}/{component}`
   if (!pages.includes('{component}')) problems.push(`Each component has a page of its own, so --components needs {component}: ${pages}/{component}`)
-  const chosen = { [`apps/${name}/package.json`]: { name: packageName }, [settings]: { storyTitle: stories, componentTitle: pages } }
-  if (existsSync(inFolder(`apps/${name}`))) problems.push(`apps/${name} is there already. Choose another name.`)
+  const chosen = { [`${app}/package.json`]: { name: packageName }, [settings]: { storyTitle: stories, componentTitle: pages } }
+  if (existsSync(inFolder(app))) problems.push(`${app} is there already. Choose another ${given['--in'] ? 'folder' : 'name'}.`)
   for (const { path } of files) {
     if (!path.startsWith('apps/') && existsSync(inFolder(path))) problems.push(`${path} is there already, and the app needs a file with this name.`)
   }
@@ -113,23 +126,30 @@ export function planApp(folder, name, given = {}) {
     ...(next.raised.length ? [`overrides, because the older version has a known vulnerability: ${next.raised.join(', ')}`] : []),
   ])
 
+  if (isBeside && contents(manifestOfProduct)) {
+    const product = read(inFolder(manifestOfProduct))
+    const build = product.scripts?.build
+    const scripts = { ...product.scripts, build: build ? `${build} && ${checked}` : checked }
+    change(manifestOfProduct, JSON.stringify({ ...product, scripts }, null, 2) + '\n', ['build checks the app too, so verify:consumer does'])
+  }
+
   const text = contents(rules)
   if (text?.includes(marks[0])) problems.push(`${rules} has the rules of an iOS app already.`)
-  change(rules, `${(text ?? '# 這個產品的規則').trimEnd()}\n\n${sectionOf(name, module)}\n`, [`one section at the end, between two marks: ${text ? 'nothing of yours changes' : 'the file is new'}`])
+  change(rules, `${(text ?? '# 這個產品的規則').trimEnd()}\n\n${sectionOf(names)}\n`, [`one section at the end, between two marks: ${text ? 'nothing of yours changes' : 'the file is new'}`])
 
   const ignore = contents('.gitignore') ?? ''
-  const lines = ignored.filter((line) => !ignore.split('\n').includes(line))
+  const lines = ignored(app).filter((line) => !ignore.split('\n').includes(line))
   if (lines.length) change('.gitignore', `${ignore.trimEnd()}\n\n# Xcode, and what is made for Storybook: the recorded screens and the stories that show them\n${lines.join('\n')}\n`, [lines.join(' ')])
   const owners = ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS'].find((path) => existsSync(inFolder(path)))
-  return { name, module, files, changes, problems, raised: next.raised, chosen, packageName, stories, pages, owners }
+  return { names, app, module, files, changes, problems, raised: next.raised, chosen, packageName: isBeside ? undefined : packageName, stories, pages, owners }
 }
 
-export function writeApp(folder, { name, module, files, changes, chosen }) {
+export function writeApp(folder, { names, files, changes, chosen }) {
   for (const { from, path } of files) {
     const to = join(folder, path)
     mkdirSync(dirname(to), { recursive: true })
     const text = readFileSync(from, 'utf8')
-    const own = chosen[path] ? JSON.stringify({ ...JSON.parse(named(text, name, module)), ...chosen[path] }, null, 2) + '\n' : named(text, name, module)
+    const own = chosen[path] ? JSON.stringify({ ...JSON.parse(named(text, names)), ...chosen[path] }, null, 2) + '\n' : named(text, names)
     // A picture is not text, so only what changes is written as text.
     if (own === text) cpSync(from, to)
     else writeFileSync(to, own)
