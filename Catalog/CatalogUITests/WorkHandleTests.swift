@@ -353,10 +353,6 @@ final class WorkHandleTests: XCTestCase {
     /// Somebody begins to write on the folded phone and opens it. Only the test knows how to fold it again.
     func testFold() throws {
         recorder = try ScreenRecorder.flow("team-work-fold", product: "team-work/detail")
-        addTeardownBlock { @MainActor in
-            try? self.recorder.turnHinge(to: 180)
-            try? self.recorder.turn(isWide: true)
-        }
         try recorder.turnHinge(to: 0)
         try recorder.restart()
         try recorder.shoot("detail")

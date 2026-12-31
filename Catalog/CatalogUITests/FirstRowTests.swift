@@ -18,7 +18,6 @@ final class FirstRowTests: XCTestCase {
         if device == "iphone" { return expectList(in: recorder.app) }
         expectFirstRow(in: recorder.app)
         guard device == "duo" else { return }
-        addTeardownBlock { @MainActor in try? recorder.turnHinge(to: 180) }
         try recorder.turnHinge(to: 0)
         try recorder.restart()
         expectList(in: recorder.app)

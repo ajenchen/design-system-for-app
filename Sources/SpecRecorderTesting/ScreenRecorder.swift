@@ -73,6 +73,9 @@ public final class ScreenRecorder {
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try restart()
+        guard driver.isTurned else { return }
+        try turnBack()
+        try restart()
     }
 
     /// The recording of `<name>.flow.json`. Skips the test when this run does not record it.
@@ -127,12 +130,13 @@ public final class ScreenRecorder {
         try shoot(to)
     }
 
-    /// Folds an iPhone Duo or opens it, and waits until the app is on the display that people see then. Whoever does
-    /// that in a test puts it back afterwards.
+    /// Folds an iPhone Duo or opens it, and waits until the app is on the display that people see then. The next recording
+    /// begins with the phone as it was.
     ///
     /// - Parameter degrees: 0 is folded and 180 is open. What lies between them is half open.
     public func turnHinge(to degrees: Double) throws {
         folds = true
+        driver.isTurned = true
         if let hinge = XCUIDevice.shared.value(forHingeKey: "hinge") {
             hinge.setValue(degrees * .pi / 180, forKey: "angle")
         } else {
@@ -160,6 +164,7 @@ public final class ScreenRecorder {
     /// Turns the device until its picture is wide or high. Which way is up is not the same on the two displays of an iPhone
     /// Duo, so it tries. That one does not listen to `XCUIDevice`.
     public func turn(isWide: Bool) throws {
+        driver.isTurned = true
         var seen: [String] = []
         let orientations: [(UIDeviceOrientation, String)] = [
             (.portrait, "portrait"), (.landscapeLeft, "landscape-left"), (.landscapeRight, "landscape-right"),
@@ -173,6 +178,17 @@ public final class ScreenRecorder {
             seen.append("\(title): \(screen.size)")
         }
         throw Problem(description: "\(name): the device does not turn, \(seen.joined(separator: ", "))")
+    }
+
+    /// As record.sh began. The test before this one can have ended anywhere.
+    private func turnBack() throws {
+        let hinges: [String: Double] = ["duo": 180, "duo-half": 110, "duo-folded": 0]
+        let hinge = hinges[driver.device]
+        if let hinge { try turnHinge(to: hinge) }
+        let isWide = (hinge ?? 0) > 0
+        if (screen.width > screen.height) != isWide { try turn(isWide: isWide) }
+        folds = false
+        driver.isTurned = false
     }
 
     /// The first screen after the person changed the settings of the phone: first dark mode, then light with the largest text.
@@ -389,6 +405,8 @@ final class AppDriver {
     /// After the audit of a page with an open keyboard XCTest once saw no end of the animations any more, on no page that
     /// came later either, and waited a minute before and after each tap. Only a new start ends that.
     var isBusyForGood = false
+    /// Somebody folded or turned the device in this run.
+    var isTurned = false
     /// How many screens in a row the app crashed on.
     private var crashes = 0
 
