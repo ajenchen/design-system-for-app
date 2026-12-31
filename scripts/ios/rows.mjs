@@ -207,6 +207,9 @@ const rightAsInIOS = {
   'a head whose name is scrolled away': screen([
     cell(-38.3, 120.3, [image('ladybug', 44.7, -15.7, 68.7, 72.7), text('MEM-128 · 會員app', 154, 21.7, 139, 18), node('Button', 154, 47.7, 125.3, 34.3, { label: '標示為已完成' })]),
   ]),
+  'a head without a button': screen([
+    cell(116, 138, [node('Other', 16, 126, 118, 118), text('B-5F 簡明哲', 150, 126, 117.3, 26.3), text('青鳥物流', 150, 156.3, 59.7, 18)]),
+  ], { own: [{ facts: { name: 'Avatar' }, frame: [16, 126, 118, 118] }, { facts: { name: 'ItemHeader' }, frame: [16, 126, 251.3, 118] }] }),
   'a row that keeps its size beside the largest text': { id: 'largest', own: [], system: node('Window', 0, 0, 402, 874), rows: [{
     frame: [32, 218.1, 338, 45], placement: 'centered', parts: [
       { kind: 'picture', frame: [32, 218.1, 45, 45] }, { kind: 'name', frame: [93, 219.5, 118, 20.3] }, { kind: 'note', frame: [93, 243.8, 138.3, 18] },

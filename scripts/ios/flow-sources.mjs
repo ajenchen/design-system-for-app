@@ -19,11 +19,11 @@ const filesIn = (folder) => (existsSync(folder) ? readdirSync(folder, { recursiv
   .filter((entry) => entry.isFile() && !entry.name.startsWith('.')).map((entry) => join(entry.parentPath, entry.name)).sort()
 const read = (path) => (path.endsWith('.swift') ? withoutComments(readFileSync(path, 'utf8'), '//+') : readFileSync(path).toString('base64'))
 
-/** The library that is installed. Only its lock says the same of two builds of one version. */
+/** The library that is installed. Only its lock tells two builds of one version apart. From which registry it came changes no picture. */
 function library() {
   const lock = join(root, 'package-lock.json')
   const entry = existsSync(lock) && JSON.parse(readFileSync(lock, 'utf8')).packages['node_modules/@qijenchen/app-design-system']
-  return JSON.stringify(entry || null)
+  return JSON.stringify(entry ? entry.integrity ?? entry : null)
 }
 
 /** The files of the app, and which of its code each flow uses. */

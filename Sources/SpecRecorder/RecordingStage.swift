@@ -113,7 +113,7 @@ private final class RecordingRemote {
     /// A test cannot pull at the corner of a window, so the window in the scene becomes as wide as a narrow one is.
     private func resize(_ scene: UIWindowScene, isNarrow: Bool) {
         guard let window = scene.keyWindow else { return }
-        var frame = scene.coordinateSpace.bounds
+        var frame = scene.effectiveGeometry.coordinateSpace.bounds
         if isNarrow {
             frame.size.width = Self.narrow
             scene.traitOverrides.horizontalSizeClass = .compact

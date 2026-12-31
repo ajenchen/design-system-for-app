@@ -189,7 +189,7 @@ function rowIn(cell, { own = [], rows = [], id = '' }) {
   // On a phone on its side the cell reaches below the camera, and its content does not.
   const start = Math.max(...flat(cell).map(({ frame }) => toBox(frame)).filter(({ height }) => height === box.height).map(({ x }) => x))
   return {
-    box, start, largeLine, dot: dot && { box: toBox(dot.frame) }, placement: decided?.placement, reason: decided?.reason, marks: beside, contents: [{ box, parts: all }, ...contents],
+    box, start, largeLine, isHead: own.some((one) => one.facts.name === 'ItemHeader' && isHere(one)), dot: dot && { box: toBox(dot.frame) }, placement: decided?.placement, reason: decided?.reason, marks: beside, contents: [{ box, parts: all }, ...contents],
     symbols: flat(cell).filter(({ type }) => type === 'Image').map(({ frame }) => toBox(frame)),
     // The name of a row that is half scrolled away can be above the screen: the tree does not have it any more.
     ...(decided || box.y >= 0 ? partsIn(all, box, largeLine) : {}),
@@ -392,8 +392,9 @@ export function faultsIn(rows, drawnAt = (box) => box) {
   }
   const why = rows.find(reasonOf) ?? rows.find(isTold)
   const faults = rows.map((row) => {
-    // The largest text of a row of iOS stands as iOS draws it.
-    if (row.largeLine && !row.placement) return []
+    // The largest text of a row of iOS stands as iOS draws it. In a head the name and the picture begin at one height, also when
+    // no button reaches down to the lower edge of the picture: ItemHeader.spec.md.
+    if ((row.largeLine && !row.placement) || row.isHead) return []
     const [middle, top] = [offMiddle(row), offTop(row)]
     if (why) {
       const because = `${why === row ? '' : called(why.name)}${reasonOf(why) ?? '寫了 .rows(.fromTop)'}`
