@@ -160,8 +160,14 @@ private extension RowPlaces {
             let room = picture.height + Limit.sameHeight
             let isOne = !notes.isEmpty || hasSupplement
             heights[name] = isOne ? 0 : max(room, one * Limit.twoLines)
-            var left = room - one - notes.map { firstLine(of: $0) + RowMetrics.titleToNote }.reduce(0, +)
-            for note in notes {
+            // A tag that found no room beside the name is read to its end, as the value of a `LabeledContent` there.
+            let tags = notes.filter { subviews[$0][RowPartKey.self] == .tag }
+            let least = notes.map { note in
+                guard tags.contains(note) else { return firstLine(of: note) }
+                return subviews[note].sizeThatFits(ProposedViewSize(width: column, height: nil)).height
+            }
+            var left = room - one - least.map { $0 + RowMetrics.titleToNote }.reduce(0, +)
+            for note in notes where !tags.contains(note) {
                 let line = firstLine(of: note)
                 let proposal = ProposedViewSize(width: column, height: max(0, left) + line)
                 heights[note] = proposal.height

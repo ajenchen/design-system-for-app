@@ -83,6 +83,8 @@ private struct RowToggleStyle: ToggleStyle {
             Toggle(configuration).labelsHidden().rowPart(.toggle)
         }
         .accessibilityElement(children: .combine)
+        // The switch says the name as well, and iOS reads it once: `layout-layers-around`.
+        .accessibilityLabel { _ in configuration.label }
     }
 }
 
@@ -104,6 +106,11 @@ private struct RowValueStyle: LabeledContentStyle {
             configuration.content.foregroundStyle(RowStyle.value).rowPart(.value)
         }
         .accessibilityElement(children: .combine)
+        // A menu says its value twice, and iOS reads it once: `layout-rows-short`.
+        .accessibilityLabel { _ in
+            configuration.label
+            configuration.content
+        }
     }
 }
 

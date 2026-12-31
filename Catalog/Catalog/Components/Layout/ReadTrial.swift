@@ -8,18 +8,24 @@ struct ReadTrial: View {
 
     var body: some View {
         List {
-            ForEach(3..<7) { way in
+            ForEach([0, 3, 4, 5, 6], id: \.self) { way in
                 Toggle(isOn: $isOn) {
                     Text("通知\(way)")
                     Text("前一天")
                 }
                 .toggleStyle(ToggleTrial(way: way))
+                .listRowInsets(EdgeInsets())
+                Toggle("靜音\(way)", systemImage: "camera.aperture", isOn: $isOn)
+                    .toggleStyle(ToggleTrial(way: way))
+                    .listRowInsets(EdgeInsets())
                 Picker("場次\(way)", selection: $day) {
                     Text("週六").tag("週六")
                     Text("週日").tag("週日")
                 }
                 .labeledContentStyle(ValueTrial(way: way))
+                .listRowInsets(EdgeInsets())
                 LabeledContent("地點\(way)", value: "東館").labeledContentStyle(ValueTrial(way: way))
+                    .listRowInsets(EdgeInsets())
             }
         }
         .listStyle(.plain)

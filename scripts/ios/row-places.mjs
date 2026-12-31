@@ -337,6 +337,18 @@ function offStart({ placement, name, atEnd, below, line }) {
     })
 }
 
+/** A Chinese character of the body is as wide as this. In other words nobody can count how wide they are. */
+const character = 16.9
+/** Room on both sides of the words in a tag: `Tag.side`. */
+const sideOfTag = 4
+/** A tag says how something is, and nothing else in the row does. It goes on in the next line, it does not end in 「…」. */
+function cut({ atEnd, below, largeLine }) {
+  if (largeLine) return []
+  return [...atEnd, ...below].filter(({ kind, label, box }) =>
+    kind === 'tag' && /^\p{Script=Han}+$/u.test(label) && box.height < line.height * 1.8 && box.width - 2 * sideOfTag < label.length * character - 2)
+    .map((one) => `${called(one)}沒有寫完`)
+}
+
 /**
  * The words behind a symbol begin where those of the other rows with one do, as `Label` does it in iOS. A row that leaves
  * room for the dot of what is not read begins 6 later than a button below it. Farther apart are things of another size.
@@ -405,7 +417,7 @@ export function faultsIn(rows, drawnAt = (box) => box) {
     }
     return middle.length > 0 ? [`${top.length === 0 ? '靠上，但是這一組沒有一列需要' : '這一組在正中間'}：${middle.join('、')}`] : []
   })
-  const alone = rows.flatMap((row, index) => [...faults[index], ...offDot(row), ...offStart(row), ...covered(row), ...outside(row, drawnAt)].map((fault) => ({ row, fault })))
+  const alone = rows.flatMap((row, index) => [...faults[index], ...offDot(row), ...offStart(row), ...cut(row), ...covered(row), ...outside(row, drawnAt)].map((fault) => ({ row, fault })))
   return [...alone, ...offColumn(rows, drawnAt)]
 }
 

@@ -158,6 +158,11 @@ const right = {
   ], { id: 'largest', rows: [{ frame: [36, 115, 330, 134.5], placement: 'stacked', reason: 'size', parts: [
     { kind: 'name', frame: [36, 115, 185, 62.7] }, { kind: 'tag', frame: [36, 182, 208.5, 67.5] },
   ] }] }),
+  'a tag that goes on in the next line': screen([
+    cell(100, 98, [text('集塵機', 36, 115, 50.7, 20.3), node('Text', 36, 137.3, 330, 44.7, { label: '東館二樓木工教室和陶藝教室一起用的大型器材', children: [text('東館二樓木工教室和陶藝教室一起用的大型器材', 40, 139.3, 322, 40.7)] })]),
+  ], { rows: [{ frame: [36, 115, 330, 67], placement: 'fromTop', reason: 'row', parts: [
+    { kind: 'name', frame: [36, 115, 50.7, 20.3] }, { kind: 'tag', frame: [36, 137.3, 330, 44.7] },
+  ] }] }),
   'the largest text above a tag with a symbol': screen([
     cell(100, 170, [text('二手書交換日', 36, 115, 300.3, 63.3), node('Text', 36, 182, 154.7, 67.3, { label: '草稿', children: [text('編輯 草稿', 40, 184, 146.7, 63.3)] })]),
   ], { id: 'largest', rows: [{ frame: [36, 115, 330, 134.5], placement: 'stacked', reason: 'size', parts: [
@@ -313,6 +318,7 @@ function breakGroups(problems) {
     ['a line before the name of a notice', 'outside of a list', ({ rows }) => { rows[0].parts[2].frame[0] = 70 }, 600, '「text」沒有對齊名字的開頭，太前面 6'],
     ['the same from right to left', 'a reply', (one) => { const { system, rows } = one; one.id = 'mirrored'; mirror(system); mirror(rows[0]); rows[0].parts.forEach(mirror); rows[0].parts[1].frame[0] -= 41 }, 100, '「note」超出這一列 41'],
     ['a line before its row', 'outside of a list', ({ rows }) => { rows[0].parts[2].frame[0] = 30 }, 600, '「note」超出這一列 6', '「text」沒有對齊名字的開頭，太前面 46'],
+    ['a tag that ends in …', 'a tag that goes on in the next line', ({ system }) => { system.children[0].children[0].children[0].children[1].frame[3] = 24.3 }, 100, '「東館二樓木工教室和陶藝教」沒有寫完'],
     ['a dot at the picture', 'what is not read', ({ system }) => { system.children[0].children[0].children[0].children[0].frame[0] = 29.5 }, 156.3, '未讀的點離圖 1.5，不是 7.5'],
     ['a line that begins behind the name', 'what is not read', ({ system }) => { system.children.at(-1).frame[0] = 123 }, 156.3, '分隔線沒有對齊名字的開頭，太後面 20'],
     ['a dot outside of its row', 'what is not read, in a narrow column', ({ system }) => { system.children[0].children[0].children[0].children[0].frame[0] = 6.5 }, 301, '未讀的點離圖 24.5，不是 7.5', '未讀的點超出這一列 9.5'],
