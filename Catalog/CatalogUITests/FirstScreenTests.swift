@@ -1,0 +1,61 @@
+import XCTest
+
+/// The page with which an app of iOS begins, 「歡迎使用⋯」 or 「⋯的新功能」, for the measures of Welcome. In front of
+/// the walks through these apps, because iOS shows it only until somebody taps 「繼續」.
+///
+///     Record now: system-screens-welcome on iphone ipad duo
+@MainActor
+final class FirstScreenTests: XCTestCase {
+    func testWelcome() throws {
+        for (page, bundle) in [
+            ("reminders", "reminders"), ("calendar", "mobilecal"), ("shortcuts", "shortcuts"), ("fitness", "Fitness"),
+            ("news", "news"), ("notes", "mobilenotes"), ("freeform", "freeform"), ("journal", "journal"),
+        ] {
+            let system = try SystemApp("welcome", "com.apple." + bundle)
+            continueAfterFailure = true
+            // Not every simulator has every app. That is no reason to stop.
+            let options = XCTExpectedFailure.Options()
+            options.isStrict = false
+            XCTExpectFailure("\(page) may be missing", options: options) {
+                system.open(leavesWelcome: false)
+                guard system.app.state == .runningForeground else { return }
+                system.shoot(page)
+                system.open(largest: true, leavesWelcome: false)
+                system.shoot("\(page)-largest")
+                for _ in 0..<8 where !system.app.buttons["繼續"].isHittable { system.app.swipeUp() }
+                system.pause(1)
+                system.shoot("\(page)-largest-end")
+                guard ["reminders", "calendar", "news"].contains(page) else { return system.app.terminate() }
+                // From which size on the button is the end of the page, and how text fades out above it.
+                for (name, size) in [("xxxl", "XXXL"), ("ax1", "AccessibilityM")] {
+                    system.app.terminate()
+                    system.app.launchArguments = [
+                        "-AppleLanguages", "(zh-Hant-TW)", "-AppleLocale", "zh_TW",
+                        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size,
+                    ]
+                    system.app.launch()
+                    system.pause(4)
+                    system.shoot("\(page)-\(name)")
+                }
+                system.app.terminate()
+            }
+        }
+        print("recorded system-screens-welcome")
+    }
+
+    /// Where iOS itself asks somebody to sign in.
+    func testSignIn() throws {
+        let settings = try SystemApp("signin", "com.apple.Preferences")
+        continueAfterFailure = true
+        settings.open()
+        settings.shoot("settings")
+        for name in ["Apple帳號", "Apple Account", "登入", "Sign in"] {
+            guard let row = settings.row(name) else { continue }
+            row.tap()
+            settings.pause(4)
+            break
+        }
+        settings.shoot("account")
+        print("recorded system-screens-signin")
+    }
+}

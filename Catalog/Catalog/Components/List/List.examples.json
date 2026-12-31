@@ -1,0 +1,57 @@
+{
+  "component": "List",
+  "group": "清單",
+  "summary": "系統的清單，所有一列一列的內容都放在裡面。",
+  "examples": [
+    {
+      "id": "grouped",
+      "title": "一組一組",
+      "detail": "預設的樣子：每組一張卡片，標題可以帶數量，補充說明放在卡片下面。"
+    },
+    {
+      "id": "plain",
+      "title": "一長串",
+      "detail": "同一種東西很多筆時用滿版的清單，捲動時標題會停在上面。"
+    },
+    {
+      "id": "edit",
+      "title": "多選和排序",
+      "detail": "按「編輯」才出現圓圈和拖曳把手，批次動作放在底部。",
+      "tap": "tripod",
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
+    },
+    {
+      "id": "heights",
+      "title": "長短不一的列",
+      "detail": "字會比圖高，整組就從上面排。箭頭、圓圈和拖曳把手都是 iOS 自己的：箭頭在名字那一行，圓圈和把手在圖的中間；行數不同也不會忽高忽低。",
+      "devices": [
+        "ipad"
+      ]
+    },
+    {
+      "id": "sidebar",
+      "title": "側欄",
+      "detail": "寬螢幕把第一層清單放在側欄，窄螢幕自動變成第一頁。不用寫樣式，iOS 自己會換。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "middle",
+      "title": "中間那一欄",
+      "detail": "三欄時，一筆一筆的放在中間，跟「郵件」一樣。最左邊那一欄收在側欄的按鈕裡。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+import UIKit
+
+/// What a line of a list starts with. In the text of the app it is written out, so that the text can be stored, copied
+/// and sent as it is. In the text view the line belongs to a list of iOS instead, which draws the marker.
+struct ListMarker: Equatable {
+    var style: NSTextList.MarkerFormat
+    var number = 1
+    /// How many characters of the line it takes, with the space behind it.
+    var length = 2
+
+    var text: String {
+        switch style {
+        case .decimal: "\(number). "
+        case .hyphen: "- "
+        default: "• "
+        }
+    }
+
+    /// Reads `• `, `* `, `- ` and `1. ` at the start of a line.
+    static func at(startOf line: some StringProtocol) -> ListMarker? {
+        guard let space = line.firstIndex(of: " ") else { return nil }
+        let word = line[..<space]
+        if ["•", "*"].contains(String(word)) { return ListMarker(style: .disc) }
+        if word == "-" { return ListMarker(style: .hyphen) }
+        guard word.last == ".", let number = Int(word.dropLast()), (0...999).contains(number) else { return nil }
+        return ListMarker(style: .decimal, number: number, length: word.count + 1)
+    }
+
+    /// The list of the line before when this line goes on with it, or a new one.
+    func list(after last: NSTextList?) -> NSTextList {
+        if let last, last.style == style { return last }
+        // The panel of iOS puts a period behind the number.
+        let list = NSTextList(markerFormat: style == .decimal ? .init("{decimal}.") : style, options: 0)
+        list.startingItemNumber = number
+        return list
+    }
+}
+
+extension NSTextList {
+    /// One of the three styles that iOS offers for a list. A format may have more around its name, such as a period.
+    var style: MarkerFormat {
+        let others: [MarkerFormat] = [.decimal, .hyphen]
+        return others.first { markerFormat.rawValue.contains($0.rawValue) } ?? .disc
+    }
+}
+
+extension NSParagraphStyle {
+    static func line(of list: NSTextList?) -> NSParagraphStyle {
+        let style = NSMutableParagraphStyle()
+        style.textLists = list.map { [$0] } ?? []
+        return style
+    }
+}
+
+extension AttributedString {
+    /// The text as the text view of iOS shows it.
+    func shown(at size: UITraitCollection) -> NSAttributedString {
+        let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: size)
+        let result = NSMutableAttributedString()
+        var list: NSTextList?
+        var style = NSParagraphStyle.line(of: nil)
+        let lines = characters.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        for (index, line) in lines.enumerated() {
+            if index > 0 {
+                // The end of a line belongs to it.
+                result.append(NSAttributedString(string: "\n", attributes: Self.look(font, style)))
+            }
+            let marker = ListMarker.at(startOf: String(line))
+            list = marker?.list(after: list)
+            style = .line(of: list)
+            let start = characters.index(line.startIndex, offsetBy: marker?.length ?? 0)
+            for run in self[start..<line.endIndex].runs {
+                let intent = run.inlinePresentationIntent ?? []
+                var look = Self.look(font.with(intent), style)
+                look[.link] = run.link
+                look[.underlineStyle] = run.uiKit.underlineStyle?.rawValue
+                if intent.contains(.strikethrough) {
+                    look[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
+                }
+                result.append(NSAttributedString(string: String(self[run.range].characters), attributes: look))
+            }
+        }
+        return result
+    }
+
+    static func look(_ font: UIFont, _ style: NSParagraphStyle) -> [NSAttributedString.Key: Any] {
+        [.font: font, .foregroundColor: UIColor.label, .paragraphStyle: style]
+    }
+}
+
+extension NSAttributedString {
+    /// What the app keeps: which words are emphasised instead of fonts, so that it does not depend on how large the
+    /// text was on the screen, lines under them, links, and the markers of the lists. Nothing else.
+    var stored: AttributedString {
+        var result = AttributedString()
+        var last: (list: NSTextList, number: Int)?
+        var place = 0
+        while place < length {
+            var line = (string as NSString).paragraphRange(for: NSRange(location: place, length: 0))
+            place = NSMaxRange(line)
+            let style = attribute(.paragraphStyle, at: line.location, effectiveRange: nil) as? NSParagraphStyle
+            if let list = style?.textLists.last {
+                let goesOn = last?.list.style == list.style
+                let number = goesOn ? (last?.number ?? 0) + 1 : list.startingItemNumber
+                last = (list, number)
+                result += AttributedString(ListMarker(style: list.style, number: number).text)
+                // iOS puts a space into the item that Return begins, and leaves it behind the words.
+                line.length -= (string as NSString).substring(with: line).reversed().prefix { $0 == " " }.count
+            } else {
+                last = nil
+            }
+            enumerateAttributes(in: line) { look, range, _ in
+                // A picture that somebody has pasted is one character.
+                let words = (string as NSString).substring(with: range).replacing("\u{FFFC}", with: "")
+                var part = AttributedString(words)
+                part.inlinePresentationIntent = Self.intent(in: look)
+                part.link = look[.link] as? URL ?? (look[.link] as? String).flatMap { URL(string: $0) }
+                // Links from other apps often bring the line of a link with them.
+                if part.link == nil, Self.hasLine(.underlineStyle, in: look) { part.uiKit.underlineStyle = .single }
+                result += part
+            }
+        }
+        return result
+    }
+
+    /// For Chinese, iOS puts another font in the place of the one that was set, and keeps that one beside it.
+    private static func intent(in look: [NSAttributedString.Key: Any]) -> InlinePresentationIntent? {
+        let fonts = [look[.font], look[NSAttributedString.Key("NSOriginalFont")]].compactMap { $0 as? UIFont }
+        let traits = fonts.map(\.fontDescriptor.symbolicTraits)
+        var intent: InlinePresentationIntent = []
+        if traits.contains(where: { $0.contains(.traitBold) }) { intent.insert(.stronglyEmphasized) }
+        if traits.contains(where: { $0.contains(.traitItalic) }) { intent.insert(.emphasized) }
+        if hasLine(.strikethroughStyle, in: look) { intent.insert(.strikethrough) }
+        return intent.isEmpty ? nil : intent
+    }
+
+    private static func hasLine(_ line: NSAttributedString.Key, in look: [NSAttributedString.Key: Any]) -> Bool {
+        (look[line] as? Int ?? 0) != 0
+    }
+}
+
+private extension UIFont {
+    func with(_ intent: InlinePresentationIntent) -> UIFont {
+        var traits = fontDescriptor.symbolicTraits
+        if intent.contains(.stronglyEmphasized) { traits.insert(.traitBold) }
+        if intent.contains(.emphasized) { traits.insert(.traitItalic) }
+        return fontDescriptor.withSymbolicTraits(traits).map { UIFont(descriptor: $0, size: 0) } ?? self
+    }
+}

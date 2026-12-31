@@ -1,0 +1,31 @@
+{
+  "component": "Alert",
+  "group": "回饋",
+  "summary": "停下來等人回答的系統對話框。",
+  "examples": [
+    {
+      "id": "problem",
+      "title": "出了問題",
+      "detail": "App 主動跳出來、不處理就做不下去時用警告；標題說發生什麼事，按鈕說會做什麼。",
+      "waitFor": "看其他三腳架"
+    },
+    {
+      "id": "confirm",
+      "title": "從按鈕確認",
+      "detail": "人自己按了按鈕才問。確認對話框從那顆按鈕長出來，跟「聯絡人」刪除聯絡人一樣。",
+      "tap": "取消預約",
+      "waitFor": "改日期",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "text-field",
+      "title": "要密碼才能打開",
+      "detail": "沒有密碼就做不下去，才在警告裡放輸入框。",
+      "waitFor": "為「場地合約」輸入密碼"
+    }
+  ]
+}

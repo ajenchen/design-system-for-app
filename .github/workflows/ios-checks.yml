@@ -1,0 +1,100 @@
+name: iOS checks
+
+# Everything about the iOS library that can be checked without a recorded screen, in about two minutes and for nearly every
+# push. “iOS library” checks the recorded screens, and comes to its end only when nobody pushes for an hour.
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+    branches: [main]
+  # Apple changes its pages without telling anybody. On Mondays somebody reads whether those about iPhone Duo are the same.
+  schedule:
+    - cron: '37 21 * * 0'
+
+permissions:
+  contents: read
+
+# What has started ends, and only the newest commit waits.
+concurrency:
+  group: ios-checks-${{ github.ref }}
+
+jobs:
+  check:
+    name: Everything without a recording
+    # A push to claude/** has checked this commit already.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: npm ci --ignore-scripts
+
+      # With the Chrome of the machine.
+      - name: Colours still match the installed design system
+        run: npm run ios:colors:check
+
+      - name: The specifications, the examples and the names in Swift fit together
+        if: '!cancelled()'
+        run: npm run ios:stories
+
+      - name: Every rule has its basis, and nothing of the web design system is in it
+        if: '!cancelled()'
+        run: npm run ios:basis -- --selftest && npm run ios:basis
+
+      - name: Everything taken from iOS comes from where it does the same job
+        if: '!cancelled()'
+        run: npm run ios:same-job -- --selftest && npm run ios:same-job
+
+      - name: Every specification says what does not come from iOS
+        if: '!cancelled()'
+        run: npm run ios:not-native -- --selftest && npm run ios:not-native
+
+      - name: Everything is said once, leads somewhere, is used by somebody, and the rules are short
+        if: '!cancelled()'
+        run: npm run ios:clean -- --selftest && npm run ios:clean
+
+      - name: What a product may not do is found in a product, and is not in the two of the library
+        if: '!cancelled()'
+        run: node scripts/ios/check-app-selftest.mjs ${{ github.event_name == 'schedule' && '--invent' || '' }} && npm run ios:check-app
+
+      # With a network, because it reads the pages. A push does not wait for Apple's server.
+      - name: Everything that Apple writes about iPhone Duo is kept to
+        if: '!cancelled()'
+        run: npm run ios:duo -- --selftest && npm run ios:duo ${{ github.event_name == 'schedule' && '-- --pages' || '' }}
+
+      - name: Every call of the library has the words that it takes
+        if: '!cancelled()'
+        run: node scripts/ios/library-calls.mjs
+
+      # With a network too: it reads Apple's index.
+      - name: Every name in the examples is one of iOS or one of ours
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        run: node scripts/ios/apple-names.mjs
+
+      - name: What a flow without a recording is made of is known
+        if: '!cancelled()'
+        run: node scripts/ios/used-components.mjs
+
+      - name: A Mac that misses something says what
+        if: '!cancelled()'
+        run: node scripts/ios/check-on-mac.mjs
+
+      - name: What must not get public is found before a push
+        if: '!cancelled()'
+        run: node scripts/ios/check-private-terms-selftest.mjs
+
+      - name: A picture without a source is found
+        if: '!cancelled()'
+        run: node scripts/ios/origins.mjs
+
+      - name: A change makes only those recordings out of date that show it
+        if: '!cancelled()'
+        run: node scripts/ios/plan-recordings.mjs --selftest

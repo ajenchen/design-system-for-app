@@ -1,0 +1,35 @@
+# Toggle
+
+開啟或關閉一件事，切換後立刻生效。層級：**原生**，直接用系統的 `Toggle`。只多一個樣式 `.checkmark`（**原生加固定組法**）：點一列就選，列尾打勾，可以選好幾個。
+
+| 情況 | 用什麼 |
+|---|---|
+| 清單裡的一列 | `Toggle`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「Use the switch toggle style only in a list row.」） |
+| 清單外面 | `.toggleStyle(.button)`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「Outside of a list, use a button that behaves like a toggle, not a switch.」） |
+| 從幾個裡選一個 | `Picker`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「choosing from a list of items — use a different component」） |
+| 從少數幾個裡選好幾個 | `.toggleStyle(.checkmark)`（[Apple](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)：「adding an image — such as a checkmark — indicating that the item is selected」） |
+
+## 怎麼用
+
+```swift
+Section {
+    Toggle("歸還前提醒", isOn: $remindsMe)
+} footer: {
+    Text("到期前一天早上9:00通知一次。")
+}
+
+ForEach(days, id: \.self) { day in
+    Toggle(day, isOn: isChosen(day))
+}
+.toggleStyle(.checkmark)
+```
+
+- 說明寫在區段下面，由 `Section` 排，跟「設定」的「減少透明度」一樣（模擬器的畫面：`settings-text-size`）。名稱下面的第二行只寫現在的設定，跟「提醒事項」的日期一樣，見 `OptionalDatePicker`。
+- 同一個區段的列，全部有圖示或全部沒有，跟「設定」一樣（模擬器的畫面：`settings-root`、`settings-text-size`）。
+- 不加 `.tint`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「Change the default color of a switch only if necessary.」）。
+
+## 不是 iOS 給的
+
+| 項目 | 我們的 | iOS | 為什麼 | 依據 |
+|---|---|---|---|---|
+| 在表單裡選好幾個 | `.checkmark`：點整列，列尾打勾 | 沒有：`Picker` 只能選一個，編輯模式要先進入選取狀態 | 少數幾個選項要能直接複選 | Apple 規範：[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)，列出選項的清單「adding an image — such as a checkmark — indicating that the item is selected」；實測：checkmark-width、checkmark-to-edge |

@@ -1,0 +1,226 @@
+import AppDesignSystem
+import SwiftUI
+
+enum TabBarExamples: ExampleSet {
+    @ViewBuilder
+    static func example(_ id: String) -> some View {
+        switch id {
+        case "sections": Sections()
+        case "search": SearchTab()
+        case "search-at-once": SearchAtOnce()
+        case "sidebar": Sidebar()
+        case "accessory": Accessory()
+        default: MissingExample(id: id)
+        }
+    }
+}
+
+private struct Sections: View {
+    var body: some View {
+        TabView {
+            Tab("器材", systemImage: "shippingbox") {
+                Screen("器材") { EquipmentList() }
+            }
+            Tab("課程", systemImage: "book") {
+                Screen("課程") { CourseList(courses: Course.all) }
+            }
+            Tab("我的借用", systemImage: "clock") {
+                Screen("我的借用") { LoanList() }
+            }
+            .badge(1)
+        }
+    }
+}
+
+private struct SearchTab: View {
+    @State private var query = ""
+
+    var body: some View {
+        TabView {
+            Tab("器材", systemImage: "shippingbox") {
+                Screen("器材") { EquipmentList() }
+            }
+            Tab("課程", systemImage: "book") {
+                Screen("課程") { CourseList(courses: Course.all) }
+            }
+            Tab(role: .search) {
+                NavigationStack {
+                    OftenSearched(query: $query)
+                        // Without a place iOS 27.1 shows no field on iPhone.
+                        .searchable(
+                            text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                            prompt: "器材、課程、場地"
+                        )
+                }
+            }
+        }
+    }
+}
+
+/// A tap on the tab is the start of a search, and its end leads back to the tab before.
+private struct SearchAtOnce: View {
+    @State private var query = ""
+
+    var body: some View {
+        TabView {
+            Tab("器材", systemImage: "shippingbox") {
+                Screen("器材") { EquipmentList() }
+            }
+            Tab("課程", systemImage: "book") {
+                Screen("課程") { CourseList(courses: Course.all) }
+            }
+            Tab(role: .search) {
+                NavigationStack { OftenSearched(query: $query) }
+            }
+        }
+        .searchable(text: $query, prompt: "器材、課程、場地")
+        .tabViewSearchActivation(.searchTabSelection)
+    }
+}
+
+private struct OftenSearched: View {
+    @Binding var query: String
+
+    var body: some View {
+        List {
+            Section("常找的") {
+                ForEach(["三腳架", "望遠鏡", "木工", "週末課程"], id: \.self) { word in
+                    Button(word, systemImage: "magnifyingglass") { query = word }
+                }
+            }
+        }
+        .navigationTitle("搜尋")
+    }
+}
+
+private struct Sidebar: View {
+    @State private var customization = TabViewCustomization()
+
+    var body: some View {
+        TabView {
+            Tab("器材", systemImage: "shippingbox") {
+                Screen("器材") { EquipmentList() }
+            }
+            .customizationID("equipment")
+            Tab("我的借用", systemImage: "clock") {
+                Screen("我的借用") { LoanList() }
+            }
+            .customizationID("loans")
+            .badge(1)
+            TabSection("課程") {
+                ForEach(Course.all) { course in
+                    Tab(course.topic, systemImage: course.symbol) {
+                        Screen(course.topic) { CourseList(courses: [course]) }
+                    }
+                    .customizationID("courses.\(course.id)")
+                }
+            }
+            .customizationID("courses")
+        }
+        // “The sidebarAdaptable style supports declaring a secondary tab hierarchy by grouping tabs with a TabSection”:
+        // https://developer.apple.com/documentation/swiftui/tabview
+        .tabViewStyle(.sidebarAdaptable)
+        .defaultAdaptableTabBarPlacement(.sidebar)
+        .tabViewCustomization($customization)
+    }
+}
+
+private struct Accessory: View {
+    var body: some View {
+        TabView {
+            Tab("器材", systemImage: "shippingbox") {
+                Screen("器材") { EquipmentList() }
+            }
+            Tab("課程", systemImage: "book") {
+                Screen("課程") { CourseList(courses: Course.all) }
+            }
+            Tab("我的借用", systemImage: "clock") {
+                Screen("我的借用") { LoanList() }
+            }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tabViewBottomAccessory { AudioGuide() }
+    }
+}
+
+/// The audio guide that goes on while people look at something else.
+private struct AudioGuide: View {
+    @State private var isPlaying = true
+
+    var body: some View {
+        HStack {
+            Text("語音導覽：認識月球")
+                .lineLimit(1)
+                .accessibilityShowsLargeContentViewer()
+            Spacer()
+            Button(isPlaying ? "暫停" : "播放", systemImage: isPlaying ? "pause.fill" : "play.fill") {
+                isPlaying.toggle()
+            }
+            .labelStyle(.iconOnly)
+            .touchTarget()
+        }
+        // iOS does not make the accessory higher, so larger words would be cut off.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .padding(.horizontal)
+    }
+}
+
+private struct Screen<Rows: View>: View {
+    let title: String
+    let rows: Rows
+
+    init(_ title: String, @ViewBuilder rows: () -> Rows) {
+        self.title = title
+        self.rows = rows()
+    }
+
+    var body: some View {
+        NavigationStack {
+            List { rows }
+                .navigationTitle(title)
+        }
+    }
+}
+
+private struct EquipmentList: View {
+    var body: some View {
+        ForEach(SampleData.equipment) { EquipmentRow(item: $0) }
+    }
+}
+
+private struct LoanList: View {
+    var body: some View {
+        ForEach(SampleData.equipment.filter { $0.status == .onLoan }) { item in
+            ItemRow(item.name, subtitle: item.dueDate.map { $0.dayText(.numeric, today: SampleData.today) + "歸還" }) {
+                Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
+            }
+        }
+    }
+}
+
+private struct Course: Identifiable {
+    let id: String
+    let topic: String
+    let name: String
+    let time: String
+    let symbol: String
+    let hue: Hue
+
+    static let all = [
+        Course(id: "stars", topic: "星空", name: "認識春天的星座", time: "每週五 19:00", symbol: "moon.stars", hue: .indigo),
+        Course(id: "wood", topic: "木工", name: "做一張小板凳", time: "週六 10:00", symbol: "hammer", hue: .orange),
+        Course(id: "garden", topic: "園藝", name: "陽台種香草", time: "週日 9:00", symbol: "leaf", hue: .green),
+    ]
+}
+
+private struct CourseList: View {
+    let courses: [Course]
+
+    var body: some View {
+        ForEach(courses) { course in
+            ItemRow(course.name, subtitle: course.time) {
+                Avatar(.symbol(course.symbol, hue: course.hue), shape: .thing)
+            }
+        }
+    }
+}

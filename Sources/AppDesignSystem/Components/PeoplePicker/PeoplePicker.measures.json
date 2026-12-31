@@ -1,0 +1,67 @@
+{
+  "measures": [
+    {
+      "id": "peoplepicker-row-height", "pair": "一個人那一列的高度", "what": "height",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "Cell(Kate Bell…)" },
+      "ours": { "example": "peoplepicker-several", "from": "Cell(林以澄…)" }
+    },
+    {
+      "id": "peoplepicker-row-to-picture", "pair": "列的左邊，到照片", "what": "inset-left",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "Cell(Kate Bell…)", "to": "Button(Kate Bell的聯絡人照片)" },
+      "ours": { "example": "peoplepicker-several", "from": "Cell(林以澄…)", "to": "Avatar(林以澄)" }
+    },
+    {
+      "id": "peoplepicker-picture-to-name", "pair": "照片到名字", "what": "gap-x",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "Button(Kate Bell的聯絡人照片)", "to": "Text(Kate Bell)" },
+      "ours": { "example": "peoplepicker-several", "from": "Avatar(林以澄)", "to": "Text(林以澄)" }
+    },
+    {
+      "id": "peoplepicker-name-to-note", "pair": "名字那一行的中間，到第二行的中間", "what": "middle-y",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "Text(Kate Bell)", "to": "Text(Creative Consulting)" },
+      "ours": { "example": "peoplepicker-several", "from": "Text(林以澄)", "to": "Text(星空觀察社)" }
+    },
+    {
+      "id": "peoplepicker-chosen-ground", "pair": "選到的那一列的底", "what": "ground",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "Cell(John Appleseed…)" },
+      "ours": { "example": "peoplepicker-several", "from": "Cell(林以澄…)" },
+      "at": ["standard", "dark"]
+    },
+    {
+      "id": "peoplepicker-title-to-picture", "pair": "一區的標題的中間，到第一張照片的中間", "what": "middle-y",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "ink: Text(B)", "to": "Button(Kate Bell的聯絡人照片)" },
+      "ours": { "example": "peoplepicker-several", "from": "ink: Text(建議)", "to": "Avatar(林以澄)" }
+    },
+    {
+      "id": "peoplepicker-circle-width", "pair": "選到的圓圈，填滿主色的寬度", "what": "width",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "first tint: Cell(John Appleseed…)" },
+      "ours": { "example": "peoplepicker-several", "from": "first tint: Cell(林以澄…)" },
+      "at": ["standard", "dark"]
+    },
+    {
+      "id": "peoplepicker-row-to-circle", "pair": "列的左邊，到圓圈", "what": "inset-left",
+      "ios": {
+        "example": "peoplepicker-ios-chosen",
+        "from": "Cell(John Appleseed…)", "to": "first tint: Cell(John Appleseed…)"
+      },
+      "ours": { "example": "peoplepicker-several", "from": "Cell(林以澄…)", "to": "first tint: Cell(林以澄…)" },
+      "at": ["standard", "dark"]
+    },
+    {
+      "id": "peoplepicker-limit-size", "pair": "最多幾位那一行字的高度", "what": "height",
+      "ios": { "example": "peoplepicker-ios-photos", "screen": "two", "from": "Text(選取最多5張照片。)" },
+      "ours": { "example": "peoplepicker-limit", "from": "Text(選取最多2位。)" }
+    },
+    {
+      "id": "peoplepicker-limit-colour", "pair": "最多幾位那一行字的顏色", "what": "colour",
+      "ios": { "example": "peoplepicker-ios-photos", "screen": "two", "from": "Text(選取最多5張照片。)" },
+      "ours": { "example": "peoplepicker-limit", "from": "Text(選取最多2位。)" }
+    },
+    {
+      "id": "peoplepicker-limit-place", "pair": "最多幾位那一行字的中間，到「完成」的中間", "what": "middle-y",
+      "ios": {
+        "example": "peoplepicker-ios-photos", "screen": "two", "from": "Text(選取最多5張照片。)", "to": "Button(完成)"
+      },
+      "ours": { "example": "peoplepicker-limit", "from": "Text(選取最多2位。)", "to": "Button(完成)" }
+    }
+  ]
+}

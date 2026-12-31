@@ -1,0 +1,115 @@
+import AppDesignSystem
+import SwiftUI
+
+enum SearchExamples: ExampleSet {
+    @ViewBuilder
+    static func example(_ id: String) -> some View {
+        switch id {
+        case "place": SearchPlace()
+        case "start": SearchStart()
+        case "scopes": SearchScopes()
+        case "tokens": SearchTokens()
+        case "no-results": SearchPlace(query: "帳篷")
+        default: MissingExample(id: id)
+        }
+    }
+}
+
+/// What was found, or that nothing was found. Everything that has to do with the search goes after it.
+private struct Results: View {
+    let items: [Equipment]
+    let query: String
+
+    var body: some View {
+        List(items) { EquipmentRow(item: $0) }
+            .contentState(items.isEmpty ? .noSearchResults(query) : .ready)
+            .navigationTitle("器材")
+    }
+}
+
+private struct SearchPlace: View {
+    @State var query = ""
+
+    var body: some View {
+        NavigationStack {
+            Results(items: SampleData.equipment.filter { $0.matches(query) }, query: query)
+                .searchable(text: $query, prompt: "搜尋器材")
+        }
+    }
+}
+
+private struct SearchStart: View {
+    @State private var query = ""
+
+    var body: some View {
+        NavigationStack {
+            Results(items: SampleData.equipment.filter { $0.matches(query) }, query: query)
+                .searchable(text: $query, prompt: "搜尋器材")
+                .searchSuggestions {
+                    if query.isEmpty {
+                        Section("建議") {
+                            ForEach(["投影機", "望遠鏡"], id: \.self) {
+                                Label($0, systemImage: "magnifyingglass").searchCompletion($0)
+                            }
+                        }
+                    }
+                }
+        }
+    }
+}
+
+private struct SearchScopes: View {
+    private enum Scope: String, CaseIterable, Identifiable {
+        case all = "全部"
+        case available = "可借用"
+
+        var id: String { rawValue }
+    }
+
+    @State private var query = "機"
+    @State private var scope = Scope.all
+
+    var body: some View {
+        NavigationStack {
+            Results(items: found, query: query)
+                .searchable(text: $query, prompt: "搜尋器材")
+                .searchScopes($scope, activation: .onSearchPresentation) {
+                    ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
+                }
+        }
+    }
+
+    private var found: [Equipment] {
+        SampleData.equipment.filter { $0.matches(query) && (scope == .all || $0.status == .available) }
+    }
+}
+
+private struct SearchTokens: View {
+    @State private var query = ""
+    @State private var places = [SampleData.places[3]]
+
+    var body: some View {
+        NavigationStack {
+            Results(items: found, query: query)
+                .searchable(text: $query, tokens: $places, prompt: "搜尋器材") {
+                    Text($0.name)
+                }
+                .searchSuggestions {
+                    let others = SampleData.places.filter { !query.isEmpty && $0.name.localizedStandardContains(query) }
+                    ForEach(others) { Label($0.name, systemImage: "mappin.and.ellipse").searchCompletion($0) }
+                }
+        }
+    }
+
+    private var found: [Equipment] {
+        SampleData.equipment.filter { item in
+            item.matches(query) && (places.isEmpty || places.contains(item.place))
+        }
+    }
+}
+
+private extension Equipment {
+    func matches(_ query: String) -> Bool {
+        query.isEmpty || name.localizedStandardContains(query)
+    }
+}

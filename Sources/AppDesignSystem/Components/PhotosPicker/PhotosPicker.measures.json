@@ -1,0 +1,53 @@
+{
+  "measures": [
+    {
+      "id": "disabled-words",
+      "pair": "停用的按鈕，字的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "iosfaults-menu-disabled",
+        "from": "inside: Button(words-only)"
+      },
+      "ours": {
+        "example": "photospicker-limit",
+        "from": "Text(加入照片)"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "photospicker-to-field",
+      "pair": "輸入列裡，加號到輸入欄",
+      "what": "gap-x",
+      "ios": {
+        "example": "system-screens",
+        "screen": "conversation-rest",
+        "from": "Button(加號)",
+        "to": "around: TextField(訊息)"
+      },
+      "ours": {
+        "example": "comment-composer",
+        "from": "Button(加入照片)",
+        "to": "CommentComposer(留言)"
+      }
+    },
+    {
+      "id": "photospicker-words-left",
+      "pair": "卡片的左邊到裡面的字",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "values-settings-language",
+        "from": "Cell(繁體中文)",
+        "to": "繁體中文"
+      },
+      "ours": {
+        "example": "photospicker-form",
+        "from": "Cell(加入照片)",
+        "to": "Text(加入照片)"
+      }
+    }
+  ]
+}

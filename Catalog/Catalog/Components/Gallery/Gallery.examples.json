@@ -1,0 +1,22 @@
+{
+  "component": "Gallery",
+  "group": "顯示",
+  "summary": "好幾張圖片排成格子，點一張用 iOS 的快速查看打開。",
+  "examples": [
+    {
+      "id": "grid",
+      "title": "格子",
+      "detail": "跟「照片」一樣：一排三張、直角、靠到螢幕邊。寬的畫面多排幾張。",
+      "fullScreen": true,
+      "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "viewer",
+      "title": "點開來看",
+      "detail": "iOS 的快速查看：放大、換下一張、分享、標示、關閉都是現成的。",
+      "waitFor": "QLMarkupImageItemViewControllerMarkupImageViewAccessibilityIdentifier",
+      "thenTap": "QLMarkupImageItemViewControllerMarkupImageViewAccessibilityIdentifier",
+      "fullScreen": true
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+import AppDesignSystem
+import SwiftUI
+
+enum PhotoExamples: ExampleSet {
+    @ViewBuilder
+    static func example(_ id: String) -> some View {
+        switch id {
+        case "states": PhotoStates()
+        case "states-ios": NativePhotoStates()
+        case "ratios": PhotoRatios()
+        case "whole": WholePhoto()
+        case "edges": WorkshopHeader()
+        case "row": PhotosInRows()
+        case "grid": Places()
+        case "late": LatePhotos()
+        default: MissingExample(id: id)
+        }
+    }
+}
+
+private extension URL {
+    /// It is there, but it is no picture, like the page that some servers send instead of one.
+    static let damaged: URL = {
+        let url = URL.temporaryDirectory.appending(path: "damaged.png")
+        try? Data("Not found".utf8).write(to: url)
+        return url
+    }()
+}
+
+private struct PhotoStates: View {
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(alignment: .top), count: 2)) {
+                captioned("正在載入") {
+                    Photo("木工坊的工作桌", url: Painting.workshop.file(), aspectRatio: 1).redacted(reason: .placeholder)
+                }
+                captioned("照片來了") {
+                    Photo(Painting.workshop.description, url: Painting.workshop.file(), aspectRatio: 1)
+                }
+                captioned("沒有照片") {
+                    Photo("木工坊", url: nil, aspectRatio: 1)
+                }
+                captioned("無法載入") {
+                    Photo("東館的工具牆", url: .damaged, aspectRatio: 1)
+                }
+            }
+            .scenePadding(.vertical)
+            .pageMargins()
+        }
+    }
+
+    private func captioned(_ caption: String, @ViewBuilder photo: () -> some View) -> some View {
+        VStack(alignment: .leading) {
+            photo()
+            Text(caption)
+        }
+    }
+}
+
+/// Only iOS, to compare: what `AsyncImage` shows by itself without an address and when the picture did not load, and
+/// the words that iOS has for a page, as small as in `PhotoStates`.
+private struct NativePhotoStates: View {
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(), count: 2)) {
+                AsyncImage(url: nil).aspectRatio(1, contentMode: .fit)
+                AsyncImage(url: .damaged).aspectRatio(1, contentMode: .fit)
+                Color.clear.aspectRatio(1, contentMode: .fit).overlay {
+                    ContentUnavailableView {
+                        Label("無法載入照片", systemImage: "exclamationmark.triangle")
+                    } actions: {
+                        Button("再試一次") {}
+                    }
+                    .fixedSize()
+                }
+            }
+            .scenePadding()
+        }
+    }
+}
+
+private struct PhotoRatios: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading) {
+                captioned("16:9") {
+                    Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 16 / 9)
+                }
+                captioned("4:3") {
+                    Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 4 / 3)
+                }
+                captioned("1:1") {
+                    Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 1)
+                }
+            }
+            .scenePadding(.vertical)
+            .pageMargins()
+        }
+    }
+
+    private func captioned(_ caption: String, @ViewBuilder photo: () -> some View) -> some View {
+        VStack(alignment: .leading) {
+            photo()
+            Text(caption)
+        }
+    }
+}
+
+private struct WholePhoto: View {
+    var body: some View {
+        Photo(
+            Painting.camp.description, url: Painting.camp.file(upright: true), aspectRatio: nil, contentMode: .fit
+        )
+    }
+}
+
+private struct WorkshopHeader: View {
+    @State private var path = [Painting.stars]
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            List(Painting.allCases) { NavigationLink($0.description, value: $0) }
+                .navigationTitle("工作坊")
+                .navigationDestination(for: Painting.self, destination: page)
+        }
+    }
+
+    private func page(_ painting: Painting) -> some View {
+        ScrollView {
+            VStack(alignment: .leading) {
+                Photo(painting.description, url: painting.file(), aspectRatio: 4 / 3, isRounded: false)
+                    .backgroundExtensionEffect()
+                Text("每週五晚上七點在圖書室集合。帶一件外套，我們到屋頂看星星。望遠鏡由中心準備，自己有雙筒望遠鏡也可以帶來。")
+                    .pageMargins()
+            }
+        }
+        .toolbar {
+            ToolbarItem {
+                ShareLink(item: URL(string: "https://example.com/workshops/stars")!)
+            }
+        }
+    }
+}
+
+private struct PhotosInRows: View {
+    var body: some View {
+        List {
+            ItemRow("認識春天的星座", subtitle: "圖書室") { thumbnail(nil, Painting.stars.file()) }
+            ItemRow("在陽台種菜", subtitle: "屋頂菜園") { thumbnail(nil, Painting.garden.file()) }
+            ItemRow("做一個書架", subtitle: "還沒有照片") { thumbnail("木工坊", nil) }
+        }
+        // As `contacts-list`, and the playlists in Music: https://support.apple.com/zh-tw/guide/iphone/iph850be8527/ios
+        .listStyle(.plain)
+    }
+
+    private func thumbnail(_ description: String?, _ url: URL?) -> some View {
+        Photo(description, url: url, aspectRatio: 1).frame(width: 64)
+    }
+}
+
+private struct Places: View {
+    private let places: [(name: String, painting: Painting?)] = [
+        ("木工坊", .workshop), ("攝影棚", .studio), ("屋頂菜園", .garden), ("陶藝教室和窯", .kiln), ("圖書室", .library), ("地下室的儲藏間", nil),
+    ]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// The least that gives two in a row on every iPhone, as the albums in Photos: `photos-collections-albums`.
+    private var columns: [GridItem] {
+        if dynamicTypeSize.isAccessibilitySize { return [GridItem()] }
+        return [GridItem(.adaptive(minimum: 130), spacing: 12)]
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(places, id: \.name) { place in
+                        NavigationLink(value: place.name) {
+                            Photo(nil, url: place.painting?.file(), aspectRatio: 1, name: place.name).photoInButton()
+                        }
+                    }
+                }
+                .scenePadding(.vertical)
+                .pageMargins()
+            }
+            .navigationTitle("場地")
+            .navigationDestination(for: String.self) { Text($0) }
+        }
+    }
+}

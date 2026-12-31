@@ -1,0 +1,28 @@
+{
+  "component": "Welcome",
+  "group": "畫面",
+  "summary": "第一次打開時用一個畫面說清楚這個 app 能做什麼，更新後用同一個畫面說多了什麼。",
+  "examples": [
+    {
+      "id": "first-start",
+      "title": "第一次打開",
+      "detail": "標題、幾個重點、一顆「繼續」，位置和距離跟iOS自己的app第一次打開時一樣。寬螢幕上是中間的一張卡片，第一個畫面已經在後面等著。",
+      "fullScreen": true,
+      "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "whats-new",
+      "title": "更新後的新功能",
+      "detail": "只說使用者用得到的事。只出現一次，之後在「設定」的「關於」還看得到。",
+      "fullScreen": true,
+      "proof": true
+    },
+    {
+      "id": "longest",
+      "title": "字很多的時候",
+      "detail": "標題、重點和按鈕都很長。整頁可以捲，字從按鈕下面淡出，每一段字都看得完。",
+      "fullScreen": true,
+      "proof": true
+    }
+  ]
+}

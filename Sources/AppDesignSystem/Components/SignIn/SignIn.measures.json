@@ -1,0 +1,143 @@
+{
+  "measures": [
+    {
+      "id": "signin-side",
+      "pair": "面板的左邊到標題",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "signin-account",
+        "from": "Other(AUTH_SIGN_IN_CHOICE_VIEW)",
+        "to": "Apple帳號"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "ScrollView",
+        "to": "登入後才能借器材"
+      }
+    },
+    {
+      "id": "signin-title-height",
+      "pair": "標題一行的高",
+      "what": "height",
+      "ios": {
+        "example": "system-screens",
+        "screen": "signin-account",
+        "from": "Apple帳號"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "登入後才能借器材"
+      }
+    },
+    {
+      "id": "signin-title-message",
+      "pair": "標題到說明",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "signin-account",
+        "from": "Apple帳號",
+        "to": "選擇要在此裝置上…"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "登入後才能借器材",
+        "to": "櫃台要知道…"
+      }
+    },
+    {
+      "id": "signin-apple-height",
+      "pair": "Apple 按鈕的高，跟大按鈕比",
+      "what": "height",
+      "ios": {
+        "example": "button-working-ios",
+        "from": "Button(預約中)"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "Button(使用Apple登入)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "signin-apple-corner",
+      "pair": "Apple 按鈕的圓角，跟大按鈕比",
+      "what": "corner",
+      "ios": {
+        "example": "system-screens",
+        "screen": "reminders-root",
+        "from": "Button(前往「設定」)"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "Button(使用Apple登入)"
+      }
+    },
+    {
+      "id": "signin-apple-corner-largest",
+      "pair": "最大字級時 Apple 按鈕的圓角，跟大按鈕比",
+      "what": "corner",
+      "ios": {
+        "example": "button-working-ios",
+        "from": "Button(預約中)"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "Button(使用Apple登入)"
+      },
+      "at": [
+        "largest"
+      ]
+    },
+    {
+      "id": "signin-ways-width",
+      "pair": "登入方式的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "signin-account",
+        "from": "Cell(手動登入)"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "Button(使用電子郵件登入)"
+      }
+    },
+    {
+      "id": "signin-message-way",
+      "pair": "說明到它下面的第一樣東西",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-calendar",
+        "from": "你可以使用…",
+        "to": "Other(描述你的行程…)"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "櫃台要知道…",
+        "to": "Button(使用Apple登入)"
+      }
+    },
+    {
+      "id": "signin-way-way",
+      "pair": "一種登入方式到下一種",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "signin-account",
+        "from": "Cell(使用其他Apple裝置)",
+        "to": "Cell(手動登入)"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "Button(使用Apple登入)",
+        "to": "Button(使用電子郵件登入)"
+      }
+    }
+  ]
+}

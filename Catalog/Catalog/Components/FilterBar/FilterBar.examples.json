@@ -1,0 +1,38 @@
+{
+  "component": "FilterBar",
+  "group": "選擇",
+  "summary": "清單上方一排每天用的過濾條件，點一下就生效。",
+  "examples": [
+    {
+      "id": "on",
+      "title": "開著的過濾條件",
+      "detail": "開著的填滿主色，關著的是灰底。有向下箭頭的點了開選單，選了以後把名稱換成選到的值。"
+    },
+    {
+      "id": "menu",
+      "title": "選一個值",
+      "detail": "選完馬上生效，「任何」就是關掉。",
+      "tap": "地點"
+    },
+    {
+      "id": "scrolled",
+      "title": "捲動時",
+      "detail": "內容從底下捲過，系統在按鈕後面鋪一層幾乎不透明的底，列上的字不會從按鈕中間露出來。",
+      "waitFor": "scrolled",
+      "proof": true
+    },
+    {
+      "id": "editor",
+      "title": "和更多條件一起用",
+      "detail": "第一顆打開全部的條件，裡面有條件開著時是亮的。寬螢幕上跟著清單那一欄，放不下的往旁邊捲。",
+      "fullScreen": true,
+      "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "longest",
+      "title": "選到的名字很長",
+      "detail": "名字整個寫出來，不縮小也不截斷，放不下的往旁邊捲。",
+      "proof": true
+    }
+  ]
+}

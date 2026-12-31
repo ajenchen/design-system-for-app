@@ -1,0 +1,308 @@
+#!/usr/bin/env node
+// Decides what has to be recorded again, because Macs in the cloud are few and a recording takes seconds per screen.
+//
+//   node scripts/ios/plan-recordings.mjs plan      compares the sources with the newest recordings of this branch (or main)
+//                                                  and shares what changed between the machines
+//   node scripts/ios/plan-recordings.mjs merge     puts the new recordings over the earlier ones
+//   node scripts/ios/plan-recordings.mjs check     fails when build/recordings shows something else than the code here. The
+//                                                  package with the pictures of a release has to show this very code
+//   node scripts/ios/plan-recordings.mjs cost <file …>   how many recordings a change in these files makes out of date
+//   node scripts/ios/plan-recordings.mjs --selftest      changes a few files in memory, and fails when the wrong ones are
+//
+// A recording is out of date when the Swift code that it shows has changed: its own, that of a component or of a shared file
+// that is used there, or something that everything uses, such as the recorder. A comment changes nothing. The most urgent
+// ones come first, and what is finished stays when a run is cancelled, so a newer commit can always take over.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative } from 'node:path'
+import { devices, devicesOf } from '../../apps/template/src/ios/graph.ts'
+import { components, products, recordings, root } from './definitions.mjs'
+import { download, newestRecordings } from './fetch-recordings.mjs'
+import { plan as planStates } from './states.mjs'
+import { blocksIn, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
+
+const build = join(root, 'build')
+const previousFolder = join(build, 'previous')
+const partsFolder = join(build, 'parts')
+const planFile = join(build, 'plan.json')
+const target = join(build, 'recordings')
+
+const hash = (texts) => createHash('sha256').update(texts.join('\0')).digest('hex').slice(0, 16)
+const read = (path) => readFileSync(path, 'utf8')
+const files = (folder) => readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.(swift|xcstrings)$/.test(entry.name))
+  .map((entry) => join(entry.parentPath, entry.name)).sort()
+
+/** The words that a recording can show: those of the language it is made in. The words of another language change no picture. */
+const { language = 'zh-Hant-TW' } = JSON.parse(read(join(root, 'app-design-system.json')))
+function seenWords(text) {
+  const { sourceLanguage, strings } = JSON.parse(text)
+  return JSON.stringify(Object.entries(strings).map(([key, { localizations = {} }]) => [key,
+    Object.entries(localizations).filter(([one]) => one === sourceLanguage || language.startsWith(one))]))
+}
+
+/** The code of a file. `changes` holds other texts for some files, to ask what a change in them would cost. */
+const reader = (changes) => {
+  const texts = new Map()
+  return (path) => {
+    if (!texts.has(path)) {
+      const text = changes.get(relative(root, path)) ?? read(path)
+      texts.set(path, path.endsWith('.swift') ? withoutComments(text, '//+') : path.endsWith('.sh') ? withoutComments(text, '#(?!!)')
+        : path.endsWith('.xcstrings') ? seenWords(text) : text)
+    }
+    return texts.get(path)
+  }
+}
+
+/** The list of the examples without the lines of the others. */
+const listOf = (text, id) => text.replace(/^( +)switch id \{\n([\s\S]*?)^\1\}/gm, (all, indent, list) => list.split(new RegExp(`^(?=${indent}(?:case|default))`, 'm'))
+  .filter((one) => !one.trimStart().startsWith('case') || one.slice(0, one.indexOf(':')).includes(`"${id}"`)).join(''))
+
+/** How the recorder gets into the states that a recording shows. A setting of the app, such as mirrored, needs no step. */
+const statesFile = 'Sources/SpecRecorderTesting/ScreenStates.swift'
+function stepsInto(taken, text) {
+  const [, before, cases, after] = /^([\s\S]*? {8}switch state \{\n)([\s\S]*?)(^ {8}\}\n[\s\S]*)$/m.exec(text)
+  const steps = cases.split(/^(?= {8}case )/m).filter((one) => !/: break\s*$/.test(one) && taken.some((state) => one.slice(0, one.indexOf(':')).includes(`.${state}`)))
+  return steps.length > 0 ? [before, ...steps, after] : []
+}
+
+let states
+function sources(changes = new Map()) {
+  const code = reader(changes)
+  const library = files('Sources/AppDesignSystem')
+  const app = files('Catalog/Catalog/App').filter((file) => !['ExampleSets.swift', 'Products.swift'].includes(basename(file)))
+  const productFiles = files('Catalog/Catalog/Products')
+  const registry = code(join(root, 'Catalog/Catalog/App/Products.swift'))
+  const tests = files('Catalog/CatalogUITests')
+
+  const blocks = [...library, ...files('Catalog/Catalog/Components'), ...app.filter((file) => basename(file) === 'SampleData.swift')]
+    .filter((file) => file.endsWith('.swift')).flatMap((file) => blocksIn(file, code(file)))
+  const types = new Set(blocks.filter(({ kind, name }) => name && kind !== 'extension').map(({ name }) => name))
+  const lists = new Map()
+  const byWord = new Map()
+  // What nobody can name counts for everybody.
+  const nameless = []
+  for (const block of blocks) {
+    if (block.kind === 'enum' && /: ExampleSet\b/.test(block.text)) {
+      lists.set(basename(dirname(block.file)), block)
+      continue
+    }
+    const words = wordsOf(block, types)
+    if (words.length === 0 && block.kind) nameless.push(block)
+    for (const word of words) byWord.set(word, [...(byWord.get(word) ?? []), block])
+  }
+  // The texts of a component have its name, those that several use the name of the folder Common.
+  const words = new Map(library.filter((file) => file.endsWith('.xcstrings')).map((file) => [basename(file, '.xcstrings'), file]))
+  const shared = [
+    ...nameless.map(({ text }) => text),
+    ...[
+      ...app.filter((file) => basename(file) !== 'SampleData.swift'),
+      ...files('Sources').filter((file) => file.includes('/SpecRecorder') && !file.endsWith(statesFile)),
+      ...tests.filter((file) => basename(file) === 'ExampleTests.swift'),
+    ].map(code),
+    // Photos in the library are seen only where somebody chooses one, and the list of states is the same from wherever it comes.
+    code(join(root, 'scripts/ios/record.sh')).replace(/^.*(?:\/add-photos\.sh|\bnode\(\)).*\n/gm, ''),
+    code(join(root, 'scripts/ios/hinge.m')),
+  ]
+
+  /** The declarations that a text of this file names. */
+  const namedIn = (text, file) => [...wordsIn(text)].flatMap((word) => byWord.get(word) ?? []).filter((one) => !one.isPrivate || one.file === file)
+  const known = new Map()
+  /** The same, and all that they name in turn. */
+  const used = (starts) => {
+    const found = new Set(starts)
+    for (const block of found) {
+      if (!known.has(block)) known.set(block, namedIn(block.text, block.file))
+      for (const one of known.get(block)) found.add(one)
+    }
+    return blocks.filter((block) => found.has(block))
+  }
+  /** `own` is what belongs to it, `all` also what it uses. */
+  const fingerprint = (own, starts, isOwn = () => false) => {
+    const found = used(starts)
+    const folders = new Set(found.map(({ file }) => basename(dirname(file))))
+    const texts = [...words].filter(([name]) => folders.has(name)).map(([, file]) => code(file))
+    return {
+      own: hash([...own, ...found.filter(isOwn).map(({ text }) => text)]),
+      all: hash([...own, ...shared, ...texts, ...found.map(({ text }) => text)]),
+    }
+  }
+
+  const result = {}
+  const names = new Map(recordings.map((recording) => [recording.name, recording]))
+  states ??= planStates()
+  /**
+   * What a recording is made of, besides the code: the states that the recorder takes itself. `seconds` is how long that
+   * took on the Macs of GitHub: a step of a flow taps, types and waits for the network, an example is only shown again.
+   */
+  const withStates = (name, print, secondsForScreen) => {
+    const taken = states[name] ?? []
+    const steps = Object.keys(names.get(name).graph.nodes).length
+    const all = taken.length > 0 ? hash([print.all, ...taken, ...stepsInto(taken, code(join(root, statesFile)))]) : print.all
+    return { ...print, all, screens: steps + taken.length, seconds: steps * secondsForScreen + taken.length * 10 }
+  }
+  for (const { component, examples: list } of components) {
+    const { file, text } = lists.get(component)
+    for (const example of list) {
+      const steps = [example.tap, example.press, example.swipe, example.waitFor]
+      for (const step of [example.pull, example.thenTap]) if (step) steps.push(step)
+      const line = listOf(text, example.id)
+      const print = fingerprint([line, JSON.stringify(steps)], namedIn(line, file), (one) => basename(dirname(one.file)) === component)
+      for (const device of devicesOf(example)) {
+        const name = `${component.toLowerCase()}-${example.id}${device === 'iphone' ? '' : `-${device}`}`
+        if (!names.has(name)) throw Error(`plan-recordings and graph.ts disagree about the name ${name}`)
+        result[name] = { ...withStates(name, print, 4), device }
+      }
+    }
+  }
+  for (const { file, name: flowName, flow } of products) {
+    const folder = dirname(file)
+    const test = tests.map(code).filter((text) => text.includes(`"${flowName}"`))
+    const starts = registry.split('\n').filter((line) => test.some((text) =>
+      [...line.matchAll(/case "([^"]+)"/g)].some((match) => text.includes(`"${match[1]}"`))))
+    const own = [...productFiles.filter((path) => !relative(folder, path).startsWith('..')).map(code), ...test, ...starts]
+    const print = fingerprint(own, own.flatMap((text) => namedIn(text, folder)))
+    for (const device of devicesOf(flow)) {
+      const name = `${flowName}${device === 'iphone' ? '' : `-${device}`}`
+      if (!names.has(name)) throw Error(`plan-recordings and graph.ts disagree about the name ${name}`)
+      result[name] = { ...withStates(name, print, 13), device }
+    }
+  }
+  return result
+}
+
+const earlier = () => {
+  const file = join(previousFolder, 'sources.json')
+  return existsSync(file) ? JSON.parse(read(file)) : {}
+}
+
+function plan() {
+  mkdirSync(build, { recursive: true })
+  rmSync(previousFolder, { recursive: true, force: true })
+  const newest = newestRecordings()
+  if (newest) download(newest, previousFolder)
+  const before = earlier()
+  const now = sources()
+  // First what has no picture, flows before examples because a wrong step only shows while it runs, then what changed
+  // itself, then what uses something that changed.
+  const flows = new Set(products.map(({ name }) => name))
+  const isFlow = (name) => Object.values(devices).some(({ suffix }) => name.endsWith(suffix) && flows.has(name.slice(0, name.length - suffix.length)))
+  const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
+  const outdated = Object.keys(now).filter((name) => before[name]?.all !== now[name].all)
+    .sort((a, b) => urgency(a) - urgency(b))
+  // Starting a simulator takes about five minutes, so a machine has to be worth it. GitHub runs a few at a time.
+  const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
+  const enough = Math.max(300, secondsOf(outdated) / 12)
+  const parts = []
+  for (const device of Object.keys(devices)) {
+    const names = outdated.filter((name) => now[name].device === device)
+    const size = secondsOf(names) / Math.ceil(secondsOf(names) / enough)
+    let part
+    for (const name of names) {
+      if (!part || part.seconds >= size) parts.push((part = { device, part: (part?.part ?? 0) + 1, screens: 0, seconds: 0, only: [] }))
+      part.only.push(name)
+      part.screens += now[name].screens
+      part.seconds += now[name].seconds
+    }
+  }
+  parts.sort((a, b) => a.part - b.part)
+  writeFileSync(planFile, JSON.stringify(now, null, 1))
+  console.log(`${Object.keys(now).length} recordings, ${outdated.length} out of date`)
+  for (const { device, part, screens, seconds, only } of parts) console.log(`${device} ${part}, ${screens} screens, ${Math.round(seconds / 60)} minutes: ${only.join(' ')}`)
+  const matrix = JSON.stringify(parts.map(({ only, ...part }) => ({ ...part, only: only.join(',') })))
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${matrix}\nprevious=${newest?.id ?? ''}\n`)
+  }
+}
+
+function merge() {
+  const before = earlier()
+  const now = JSON.parse(read(planFile))
+  rmSync(target, { recursive: true, force: true })
+  mkdirSync(target, { recursive: true })
+  const kept = {}
+  for (const [name, print] of Object.entries(now)) {
+    const fresh = join(partsFolder, name)
+    const old = join(previousFolder, name)
+    // Without this file the recorder did not get to the end.
+    if (existsSync(join(fresh, 'recording.json'))) {
+      cpSync(fresh, join(target, name), { recursive: true })
+      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT }
+    } else if (existsSync(old) && before[name]) {
+      cpSync(old, join(target, name), { recursive: true })
+      kept[name] = before[name]
+    }
+  }
+  writeFileSync(join(target, 'sources.json'), JSON.stringify(kept, null, 1))
+  const old = Object.keys(kept).filter((name) => kept[name].all !== now[name].all)
+  console.log(`${Object.keys(kept).length} of ${Object.keys(now).length} recordings, ${old.length} with an earlier picture${old.length ? ': ' + old.join(' ') : ''}`)
+}
+
+/** The recordings that a change of these texts makes out of date. */
+function outdatedBy(changes, before = sources()) {
+  const now = sources(new Map(changes))
+  return Object.keys(before).filter((name) => before[name].all !== now[name].all)
+}
+
+/** Every declaration of a file, changed; one more text in a list of texts. */
+const oneMoreText = (text) => text.replace('"strings" : {', '$& "多一句" : {},')
+const changed = (text) => /^\s*\{/.test(text) ? oneMoreText(text) : text.replace(/^\S.*$/gm, '$& /* changed */')
+
+function cost(paths) {
+  const before = sources()
+  const screensOf = (names) => names.reduce((sum, name) => sum + before[name].screens, 0)
+  for (const path of paths) {
+    const names = outdatedBy([[path, changed(read(join(root, path)))]], before)
+    console.log(`${path}｜${names.length} of ${Object.keys(before).length} recordings, ${screensOf(names)} screens`)
+  }
+}
+
+function selftest() {
+  const before = sources()
+  const all = Object.keys(before)
+  const change = (path, edit) => outdatedBy([[path, edit(read(join(root, path)))]], before)
+  const layout = 'Sources/AppDesignSystem/Common/RowLayout.swift'
+
+  assert.deepEqual(change(layout, (text) => `// Another reason.\n${text}`), [])
+  const byLayout = change(layout, changed)
+  assert.ok(byLayout.includes('itemrow-open') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
+  assert.deepEqual(change('scripts/ios/record.sh', (text) => `${text}\ntrue\n`), all)
+
+  const byTurning = change(statesFile, (text) => text.replace('turn(.landscapeLeft)', 'turn(.landscapeRight)'))
+  assert.ok(byTurning.length > 0 && byTurning.length < all.length / 4 && byTurning.every((name) => planStates()[name].includes('landscape')), byTurning.join())
+
+  // The code of one example, the line of one, and a text of a component.
+  const [{ file, struct, first, second }] = files('Catalog/Catalog/Components').filter((path) => path.endsWith('Examples.swift')).flatMap((path) => {
+    const text = read(path)
+    const [one, other] = [...text.matchAll(/^ +case "([\w-]+)": (\w+)\(.*$/gm)].filter(([, , name]) => text.split(new RegExp(`\\b${name}\\b`)).length === 3
+      && text.includes(`\nprivate struct ${name}: View {`))
+    const name = ([, id]) => `${basename(dirname(path)).toLowerCase()}-${id}`
+    return other ? [{ file: relative(root, path), struct: one[2], first: name(one), second: name(other) }] : []
+  })
+  const onlyFirst = (names) => assert.ok(names.includes(first) && !names.includes(second), `${first}, not ${second}: ${names.join()}`)
+  onlyFirst(change(file, (text) => text.replace(`private struct ${struct}: View {`, '$&\n    let changed = true')))
+  onlyFirst(change(file, (text) => text.replace(new RegExp(`: ${struct}\\(`), ': Group {} $&')))
+  const texts = files('Sources/AppDesignSystem/Resources').find((path) => basename(path) !== 'Common.xcstrings')
+  const byText = change(relative(root, texts), oneMoreText)
+  assert.ok(byText.length > 0 && byText.length < all.length, byText.join())
+  const byEnglish = change(relative(root, texts), (text) => text.replace(/("en" : \{[^}]*"value" : ")/, '$1Another '))
+  assert.equal(byEnglish.length, 0, `English words change no picture made in ${language}: ${byEnglish.join()}`)
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的')
+}
+
+function check() {
+  const file = join(target, 'sources.json')
+  const recorded = existsSync(file) ? JSON.parse(read(file)) : {}
+  const outdated = Object.entries(sources()).filter(([name, { all }]) => recorded[name]?.all !== all).map(([name]) => name)
+  console.log(`${outdated.length} recordings in build/recordings are missing or older than the code${outdated.length ? `: ${outdated.join(' ')}` : ''}`)
+  if (outdated.length) process.exitCode = 1
+}
+
+const [command, ...rest] = process.argv.slice(2)
+if (command === 'plan') plan()
+else if (command === 'merge') merge()
+else if (command === 'check') check()
+else if (command === 'cost') cost(rest)
+else if (command === '--selftest') selftest()
+else throw Error('Say plan, merge, check, cost or --selftest')

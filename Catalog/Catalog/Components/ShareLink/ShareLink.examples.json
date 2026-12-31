@@ -1,0 +1,29 @@
+{
+  "component": "ShareLink",
+  "group": "動作",
+  "summary": "把一個連結、一張圖或一個檔案交給別的 app 或別人。",
+  "examples": [
+    {
+      "id": "toolbar",
+      "title": "標題列",
+      "detail": "分享整頁的內容：放在標題列右邊，只有圖示。",
+      "fullScreen": true
+    },
+    {
+      "id": "sheet",
+      "title": "分享面板",
+      "detail": "面板由系統提供，最上面是要分享的東西的預覽。",
+      "tap": "分享⋯",
+      "waitFor": "拷貝",
+      "fullScreen": true
+    },
+    {
+      "id": "menu",
+      "title": "一列的選單",
+      "detail": "分享清單裡的一件東西：長按那一列。",
+      "press": "三腳架",
+      "waitFor": "借用",
+      "proof": true
+    }
+  ]
+}

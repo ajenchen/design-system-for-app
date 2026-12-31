@@ -1,0 +1,43 @@
+{
+  "component": "Rating",
+  "group": "輸入",
+  "summary": "給一到五顆星，或顯示給了幾顆。",
+  "examples": [
+    {
+      "id": "rows",
+      "title": "顯示評分",
+      "detail": "平均分前面寫數字，跟 App Store 一樣，星四捨五入成整顆。一個人給的只有星。"
+    },
+    {
+      "id": "give",
+      "title": "給評分",
+      "detail": "空心是還沒給的星。停用時只有星變淡。"
+    },
+    {
+      "id": "taking-back",
+      "title": "移除評分",
+      "detail": "跟「照片」一樣，按住就能移除。沒給過的不會有選單。",
+      "press": "整體滿意度",
+      "waitFor": "移除評分"
+    },
+    {
+      "id": "longest",
+      "title": "很長的問題",
+      "detail": "問題往下換行，不會截斷；星留在第一行旁邊。字很大時，星在問題下面。",
+      "proof": true
+    },
+    {
+      "id": "sheet",
+      "title": "附上文字",
+      "detail": "給了星才能送出。",
+      "fullScreen": true
+    },
+    {
+      "id": "ios",
+      "title": "iOS 自己的評分視窗",
+      "detail": "請人給這個 app 評分時用它。Rating 的星從這裡來。",
+      "waitFor": "視窗打開了",
+      "fullScreen": true
+    }
+  ]
+}

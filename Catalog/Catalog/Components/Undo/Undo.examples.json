@@ -1,0 +1,55 @@
+{
+  "component": "Undo",
+  "group": "回饋",
+  "summary": "標題列上的還原按鈕，把剛做的事一件一件收回來。",
+  "examples": [
+    {
+      "id": "list",
+      "title": "清單",
+      "detail": "滑動移除一列，標題列就有還原；再移除一列，按兩次就都回來。沒有東西可以還原時，這顆按鈕不在。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "detail",
+      "title": "一件東西的頁面",
+      "detail": "在「分享」的前面，自己一塊玻璃。它出現時，「分享」不會移動。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "searching",
+      "title": "正在搜尋",
+      "detail": "搜尋時標題列留著，按鈕才有地方放。",
+      "tap": "搜尋喜好項目",
+      "waitFor": "關閉",
+      "fullScreen": true
+    },
+    {
+      "id": "searching-ios",
+      "title": "正在搜尋，iOS 自己的樣子",
+      "detail": "比對用：什麼都不設定時，iOS 在搜尋時把標題列收起來。",
+      "tap": "搜尋喜好項目",
+      "waitFor": "關閉",
+      "proof": true,
+      "fullScreen": true
+    },
+    {
+      "id": "sheet",
+      "title": "面板裡",
+      "detail": "在面板裡做的事，在面板裡還原。",
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
+    }
+  ]
+}

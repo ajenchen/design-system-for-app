@@ -1,0 +1,46 @@
+{
+  "measures": [
+    {
+      "id": "filterbar-to-list",
+      "pair": "大標題下面的一排按鈕到第一列，跟「設定」的一組到下一組：窄的時候是卡片，第一欄裡沒有卡片",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens", "screen": "signin-settings",
+        "from": "Cell(Apple帳號…)", "to": "Cell(最佳化搜尋和Siri)"
+      },
+      "ours": { "example": "filterbar-editor", "from": "Button(地點)", "to": "Cell(三腳架…)" }
+    },
+    {
+      "id": "filterbar-to-list-inline",
+      "pair": "小標題下面的一排按鈕到第一張卡片，跟卡片到卡片",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-groups-inline", "from": "Cell(投影機)", "to": "Cell(三腳架)" },
+      "ours": { "example": "filterbar-on", "from": "Button(攝影棚)", "to": "Cell(三腳架…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "filterbar-to-edge",
+      "pair": "一排按鈕，到標題列的下緣",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-search-under-title-inline", "from": "SearchField(搜尋)", "to": "Other(垂直捲軸…)" },
+      "ours": { "example": "filterbar-on", "from": "Button(地點)", "to": "Other(垂直捲軸…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "filterbar-scrolled-to-edge",
+      "pair": "往下捲以後，一排按鈕到標題列的下緣",
+      "what": "gap-y",
+      "ios": { "example": "segmentedcontrol-search-ios", "from": "SearchField(搜尋)", "to": "Other(垂直捲軸…)" },
+      "ours": { "example": "filterbar-scrolled", "from": "Button(借用人)", "to": "Other(垂直捲軸…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "filterbar-corner",
+      "pair": "一顆條件的圓角，跟「行事曆」的時間",
+      "what": "corner",
+      "ios": { "example": "system-screens", "screen": "calendar-new", "from": "Button(清晨6:00)" },
+      "ours": { "example": "filterbar-on", "from": "Toggle(可借用)" },
+      "at": ["standard"]
+    }
+  ]
+}

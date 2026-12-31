@@ -1,0 +1,53 @@
+{
+  "component": "RichText",
+  "group": "輸入",
+  "summary": "有格式、清單和連結的文字，可以閱讀，也可以編輯。",
+  "examples": [
+    {
+      "id": "reading",
+      "title": "閱讀",
+      "detail": "清單由系統自己排，連結用主色，字級跟旁邊的內文一樣。"
+    },
+    {
+      "id": "editing",
+      "title": "直接寫在頁面上",
+      "detail": "跟閱讀時一模一樣。點一下文字就從那裡開始寫；點連結會打開。名稱也可以直接改。",
+      "devices": [
+        "ipad"
+      ],
+      "proof": true
+    },
+    {
+      "id": "writing",
+      "title": "正在寫",
+      "detail": "鍵盤上面的「格式」打開系統的格式面板；iPad的鍵盤自己就有。點兩下選一個字，選單裡也有格式，還有「加入連結」。在一行的開頭打「- 」或「1. 」就開始清單。「完成」只收起鍵盤。",
+      "devices": [
+        "ipad"
+      ],
+      "waitFor": "完成"
+    },
+    {
+      "id": "empty",
+      "title": "還沒寫",
+      "detail": "還沒寫的時候，欄位裡就是它的名稱，跟「行事曆」的附註一樣。開始寫之後，下面是存起來的文字。"
+    },
+    {
+      "id": "long-prompt",
+      "title": "放不進一行的提示字",
+      "detail": "上面是系統的輸入框，下面是我們的。",
+      "proof": true
+    },
+    {
+      "id": "lists-ios",
+      "title": "iOS的清單",
+      "detail": "跟「閱讀」同一段文字，放在系統的文字畫面裡，沒有我們的值。",
+      "proof": true
+    },
+    {
+      "id": "lists-swiftui",
+      "title": "SwiftUI沒有清單",
+      "detail": "同一份清單給SwiftUI的Text、TextEditor和UIKit的UITextView，只有最後一個畫得出來。",
+      "proof": true
+    }
+  ]
+}

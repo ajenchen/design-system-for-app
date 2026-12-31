@@ -1,0 +1,492 @@
+name: npm package
+
+# Packs @qijenchen/app-design-system and the package with its pictures once, checks exactly these files in open and closed
+# networks, on a Mac and on Windows, and publishes them. A push and a pull request are the rehearsal: everything except the
+# last three jobs. A merge has been rehearsed already, so on main a push only asks npm about the permission. To publish, start
+# it by hand on main with "publish" ticked. How to release and what only the owner can do: docs/ios-release.md.
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: &paths
+      - 'packaging/**'
+      - 'Package.swift'
+      - 'scripts/ios/pack*.mjs'
+      - 'scripts/ios/check-closed.mjs'
+      - 'scripts/ios/check-handoff.sh'
+      - 'scripts/ios/check-windows.ps1'
+      - 'scripts/ios/on-mac.sh'
+      - 'scripts/ios/open.*'
+      - 'scripts/ios/serve.*'
+      - '.github/workflows/release.yml'
+      # The version of the design system and the security pins of a new product.
+      - 'package.json'
+  pull_request:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this version to npm
+        type: boolean
+        default: false
+
+permissions: {}
+
+# Macs in the cloud are few. A run that has started finishes, and only the newest commit waits.
+concurrency:
+  group: npm-package-${{ github.ref }}
+
+jobs:
+  token:
+    name: npm accepts the permission for the first version
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: node scripts/ios/npm-release.mjs token
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+
+  pack:
+    name: Pack once and make a product with it
+    # A push to claude/** has checked this commit already, and the merge into main with it.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref != 'refs/heads/main')
+      || (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # The recordings are an artifact of “iOS library”, on main also those of the pull request that was merged.
+      actions: read
+      pull-requests: read
+    outputs:
+      sums: ${{ steps.pack.outputs.sums }}
+      version: ${{ steps.pack.outputs.version }}
+      rounds: ${{ steps.pack.outputs.rounds }}
+    steps:
+      - name: Only main is published
+        if: ${{ inputs.publish && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Only main is published: gh workflow run release.yml --ref main -f publish=true"
+          exit 1
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: npm ci --ignore-scripts
+
+      - run: node scripts/ios/npm-release.mjs --selftest
+
+      - name: The recorded screens of the components
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run ios:recordings || [ "$PUBLISH" != true ]
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A rehearsal goes on with the screens that are there. “iOS library” says what is wrong with the others.
+          PUBLISH: ${{ inputs.publish }}
+
+      - name: The pictures show this very commit
+        if: ${{ inputs.publish }}
+        run: node scripts/ios/plan-recordings.mjs check
+
+      # ios:clean names the checks when they are more than in it. The first release has none before it.
+      - name: The code of the last release
+        if: ${{ inputs.publish }}
+        run: |
+          tags=$(git ls-remote --tags --refs --sort=-v:refname origin 'v*')
+          tag=$(head -n 1 <<< "$tags" | cut -f 2)
+          [ -z "$tag" ] || git fetch --quiet --depth 1 origin "$tag:$tag"
+
+      # In “iOS library” these only list what is open.
+      - name: Nothing waits for a repair, a picture or an answer
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          failed=
+          # Which check is still good for something, and what none of them sees.
+          node scripts/ios/account.mjs --measure
+          node scripts/ios/check-app-selftest.mjs --invent || failed+=" what nobody sees"
+          for check in same-job states measured pairs rows clean; do
+            npm run "ios:$check" -- --release || failed+=" ios:$check"
+          done
+          npm run ios:duo -- --release --pages || failed+=" ios:duo"
+          [ -z "$failed" ] || { echo "::error::Not ready for a release:$failed"; exit 1; }
+
+      - id: pack
+        env:
+          COMPLETE: ${{ inputs.publish && '--complete' || '' }}
+        run: |
+          node scripts/ios/pack.mjs $COMPLETE
+          cd build/npm
+          mv ./*-pictures-*.tgz pictures.tgz
+          mv ./qijenchen-*.tgz package.tgz
+          { echo 'sums<<END'; sha256sum package.tgz pictures.tgz; echo END; } >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version package/package.json)" >> "$GITHUB_OUTPUT"
+          # The first version has nothing to upgrade from.
+          cd ../..
+          previous=$(node scripts/ios/npm-release.mjs previous)
+          [ "$previous" = --first-release ] && rounds='["fresh"]' || rounds='["fresh","upgrade"]'
+          echo "rounds=$rounds" >> "$GITHUB_OUTPUT"
+
+      # For people without internet: the whole Storybook of the library, with its flows, as one file at the release.
+      - name: The library's own Storybook in one file
+        run: |
+          npm run build-storybook
+          node scripts/ios/pack-storybook.mjs --name=app-design-system-storybook "--version=$(jq -r .version packaging/package.json)"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: storybook-package
+          path: build/storybook-package/*.tgz
+          compression-level: 0
+
+      # The same command that publishes, without publishing.
+      - run: for file in pictures package; do npx --no-install npm publish "build/npm/$file.tgz" --dry-run --access public; done
+
+      # npm does not have this version yet, so the product takes it from the files.
+      - name: A new product, and the file that it sends to a Mac
+        run: |
+          npm exec --yes --package="$PWD/build/npm/package.tgz" -- app-design-system-init build/npm/community-classes
+          cd build/npm/community-classes
+          npm pkg set "dependencies.@qijenchen/app-design-system=file:../package.tgz"
+          npm pkg set "devDependencies.@qijenchen/app-design-system-pictures=file:../pictures.tgz"
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run ios:handoff
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: for-mac
+          path: build/npm/community-classes/build/community-classes-for-mac.tgz
+          compression-level: 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: package
+          path: build/npm/*.tgz
+          compression-level: 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: npm-files
+          path: build/npm/package/npm-files.txt
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: product
+          path: |
+            build/npm/community-classes
+            !build/npm/community-classes/node_modules/**
+          include-hidden-files: true
+
+  # The design system's own check: a registry of its own hands out this file, in an open network and in one that reaches
+  # nothing but an http mirror. In both it makes a product, installs and builds it, and updates one of the version before.
+  verify:
+    name: Installs in a network that is ${{ matrix.mode }} (${{ matrix.round }})
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [https-open, http-closed]
+        round: ${{ fromJSON(needs.pack.outputs.rounds) }}
+    env:
+      MODE: ${{ matrix.mode }}
+      ROUND: ${{ matrix.round }}
+      SUMS: ${{ needs.pack.outputs.sums }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: node scripts/lib/registry-install-runner.mjs --isolation-self-check --mode="$MODE"
+
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+          path: build/npm
+
+      - run: cd build/npm && echo "$SUMS" | sha256sum --check
+
+      - shell: bash
+        run: |
+          set -euo pipefail
+          previous=$(node scripts/ios/npm-release.mjs previous)
+          node scripts/verify-registry-install.mjs --candidate=build/npm/package.tgz,build/npm/pictures.tgz --mode="$MODE" --round="$ROUND" "$previous"
+
+  existing:
+    name: Goes into a product that has a web app, in a network that is http-closed
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      SUMS: ${{ needs.pack.outputs.sums }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+          path: build/npm
+
+      - run: cd build/npm && echo "$SUMS" | sha256sum --check
+
+      - run: node scripts/ios/check-closed.mjs build/npm/{package,pictures}.tgz
+
+  # The file that comes out of the closed network is all that this Mac gets, and it has no network either.
+  mac:
+    name: Builds and records on a Mac with Xcode alone, without network
+    needs: pack
+    runs-on: xcode-27
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: '{for-mac,storybook-package}'
+          merge-multiple: true
+          path: build/brought
+
+      - run: bash scripts/ios/check-handoff.sh build/brought/community-classes-for-mac.tgz build/back build/brought/app-design-system-storybook-*.tgz
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: '!cancelled()'
+        with:
+          name: from-mac
+          path: build/back
+          if-no-files-found: warn
+
+  windows:
+    name: The packed Storybook opens on Windows without Node and without network
+    needs: pack
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: storybook-package
+          path: build/brought
+
+      - run: scripts/ios/check-windows.ps1 (Get-Item build/brought/*.tgz)
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: windows-logs
+          path: |
+            build/opened.txt
+            build/storybook-check
+          if-no-files-found: ignore
+
+  storybook:
+    name: The new product shows its flow in Storybook
+    needs: [pack, mac]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: '{package,product,from-mac}'
+          path: build/npm
+
+      - run: cd build/npm/package && echo "$SUMS" | sha256sum --check
+        env:
+          SUMS: ${{ needs.pack.outputs.sums }}
+
+      - name: Install the product
+        working-directory: build/npm/product
+        run: |
+          cp ../package/*.tgz ..
+          npm ci --ignore-scripts
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Take in what the Mac recorded, build and look at it, without any network
+        working-directory: build/npm/product
+        run: |
+          cat > closed.sh << 'END'
+          set -euo pipefail
+          if curl -s -o /dev/null --max-time 10 https://registry.npmjs.org/; then echo "There is a network."; exit 1; fi
+          npm run ios:import -- ../from-mac/community-classes-from-mac.tgz
+          npm run ios:record -- --changed --list | tee changed.txt
+          grep "No flow has changed" changed.txt
+          npm run ios:check
+          # This product is still the example of the package. That is the only thing a release may find.
+          npm run ios:check -- --release > release.txt && exit 1
+          test "$(grep -E '：[0-9]+$' release.txt)" = 'plan.md：1' || { cat release.txt; exit 1; }
+          npm run ios:build-storybook
+          npm run ios:check-storybook
+          END
+          curl -sS -o /dev/null --max-time 30 https://registry.npmjs.org/
+          sudo -E env "PATH=$PATH" unshare --net sh -c "ip link set lo up && exec setpriv --reuid $(id -u) --regid $(id -g) --init-groups bash closed.sh"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: '!cancelled()'
+        with:
+          name: starter-storybook
+          path: build/npm/product/build/storybook
+          if-no-files-found: warn
+
+  publish:
+    name: Publish exactly these files
+    needs: [token, pack, verify, existing, mac, windows, storybook]
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: npm-release
+    permissions:
+      contents: read
+      # npm trusts this workflow instead of a password (Trusted Publishing) and signs where the package comes from.
+      id-token: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+          registry-url: https://registry.npmjs.org
+
+      # Brings the locked version of npm that can do this.
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+          path: build/npm
+
+      - run: cd build/npm && echo "$SUMS" | sha256sum --check
+        env:
+          SUMS: ${{ needs.pack.outputs.sums }}
+
+      # npm can only trust a workflow for a package that exists. So the very first version is handed in with a token that
+      # cannot publish, and the owner approves it on npmjs.com. Afterwards the token is gone. The pictures come first,
+      # because a product that has the other package asks for them.
+      - env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+        run: |
+          previous=$(node scripts/ios/npm-release.mjs previous)
+          for file in pictures package; do
+            if [ "$previous" = --first-release ]; then
+              npx --no-install npm stage publish "build/npm/$file.tgz" --access public --provenance
+            else
+              npx --no-install npm publish "build/npm/$file.tgz" --access public --provenance
+            fi
+          done
+          [ "$previous" != --first-release ] || echo "::notice::The first version waits on npmjs.com for the owner: Staged Packages, approve both."
+
+  read-back:
+    name: npm has it, and a new product works with it
+    needs: [pack, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+          path: build/npm
+
+      - run: node scripts/ios/npm-release.mjs read-back build/npm/pictures.tgz build/npm/package.tgz
+
+      - run: node scripts/verify-registry-install.mjs --published="@qijenchen/app-design-system@$VERSION"
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+
+  github-release:
+    name: Release on GitHub
+    needs: [pack, read-back]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          merge-multiple: true
+          pattern: '{package,npm-files,storybook-package}'
+
+      - run: echo "$SUMS" | sha256sum --check
+        env:
+          SUMS: ${{ needs.pack.outputs.sums }}
+
+      - run: gh release create "v$VERSION" package.tgz pictures.tgz app-design-system-storybook-*.tgz npm-files.txt --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}

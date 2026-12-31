@@ -1,0 +1,38 @@
+{
+  "measures": [
+    {
+      "id": "relativedatepicker-next-row",
+      "pair": "選單那一列，到下面多出來的列",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens", "screen": "dates-calendar-end-date",
+        "from": "Cell(結束重複)", "to": "Cell(結束日期)"
+      },
+      "ours": { "example": "relativedatepicker-range", "from": "Cell(歸還日)", "to": "Cell(開始)" }
+    },
+    {
+      "id": "relativedatepicker-range-to-wheel", "pair": "寫著範圍的那一列，到滾輪", "what": "gap-y",
+      "ios": {
+        "example": "system-screens", "screen": "dates-calendar-custom-every",
+        "from": "Text(每)", "to": "Other(天)"
+      },
+      "ours": { "example": "relativedatepicker-relative-open", "from": "Text(範圍)", "to": "Picker(個月)" }
+    },
+    {
+      "id": "relativedatepicker-range-value", "pair": "範圍的值的右邊，跟上面那一列的右邊", "what": "inset-right",
+      "ios": {
+        "example": "system-screens", "screen": "dates-calendar-custom",
+        "from": "Button(頻率、每天)", "to": "Button(1天)"
+      },
+      "ours": { "example": "relativedatepicker-relative", "from": "Button(借出日、相對範圍)", "to": "Text(範圍、過去2個月)" }
+    },
+    {
+      "id": "relativedatepicker-range-colour", "pair": "範圍的值的顏色，滾輪關著", "what": "colour",
+      "ios": {
+        "example": "system-screens", "screen": "dates-calendar-custom",
+        "from": "last ink: Button(1天)"
+      },
+      "ours": { "example": "relativedatepicker-relative", "from": "last ink: Cell(範圍、過去2個月)" }
+    }
+  ]
+}

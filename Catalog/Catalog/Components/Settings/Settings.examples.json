@@ -1,0 +1,53 @@
+{
+  "component": "Settings",
+  "group": "畫面",
+  "summary": "帳號、少數會長期影響 app 的選擇，以及說明和版本。常用的選項留在用到它的畫面。",
+  "examples": [
+    {
+      "id": "entry",
+      "devices": ["duo-folded"],
+      "title": "入口",
+      "detail": "第一個分頁右上角是自己的照片，點了打開設定。",
+      "fullScreen": true
+    },
+    {
+      "id": "entry-signed-out",
+      "title": "入口，還沒登入",
+      "detail": "同一個位置是人的符號，點了打開設定，登入在最上面。",
+      "fullScreen": true,
+      "proof": true
+    },
+    {
+      "id": "overview",
+      "title": "設定",
+      "detail": "帳號在最上面，中間照主題分組，說明和版本在最後。",
+      "fullScreen": true,
+      "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "signed-out",
+      "title": "還沒登入",
+      "detail": "帳號那一列換成登入，並說什麼時候需要；要登入才有用的設定不出現。",
+      "fullScreen": true
+    },
+    {
+      "id": "longest",
+      "title": "很長的字",
+      "detail": "姓名、電子郵件和地點都很長時換行，看得到全部。",
+      "fullScreen": true,
+      "proof": true
+    },
+    {
+      "id": "account",
+      "title": "帳號",
+      "detail": "刪除帳號自己一列，不藏在說明裡。",
+      "fullScreen": true
+    },
+    {
+      "id": "delete-account",
+      "title": "刪除帳號",
+      "detail": "先說刪掉什麼、留下什麼、多久完成，按下去再確認一次。",
+      "fullScreen": true
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+import SpecRecorderTesting
+import XCTest
+
+/// The name of a page stands in the bar only while that of the header is out of sight, as in Settings, General.
+@MainActor
+final class ItemHeaderTests: XCTestCase {
+    func testNameStandsOnce() throws {
+        continueAfterFailure = true
+        let isWanted = try ScreenRecorder.isWanted("itemheader-name-once", in: "ItemHeader", devices: ["ipad", "duo"])
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let app = try ScreenRecorder("itemheader-name-once", scene: "ItemHeader/thing").app
+        let list = app.collectionViews.firstMatch
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        let atRest = try nameInBar(of: app, "at rest")
+        list.swipeUp(velocity: .fast)
+        let below = try nameInBar(of: app, "scrolled")
+        for _ in 0..<4 { list.swipeDown(velocity: .fast) }
+        let again = try nameInBar(of: app, "back at the top")
+        XCTAssertEqual([atRest, below, again], [false, true, false], "Is the name in the bar?")
+    }
+
+    /// The numbers are from Apple's picture of the page of an app in the App Store, which the simulator does not have.
+    /// One point is what can be read there: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
+    func testStandsAsInTheAppStore() throws {
+        let isWanted = try ScreenRecorder.isWanted("itemheader-get", in: "ItemHeader", devices: ["ipad", "duo"])
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let recorder = try ScreenRecorder("itemheader-get", scene: "ItemHeader/thing")
+        let list = recorder.app.collectionViews.firstMatch
+        let button = list.buttons["借用"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 20), recorder.app.debugDescription)
+        let name = list.staticTexts["三腳架"].firstMatch.frame
+        let line = list.staticTexts["一次最多借7天"].firstMatch.frame
+        let card = list.cells.containing(.staticText, identifier: "取件地點").firstMatch.frame
+        XCTAssertEqual(name.minX - card.minX, 118 + 16, accuracy: 1, "From the edge of the cards: picture and gap")
+        XCTAssertEqual(line.minY - name.maxY, 4, accuracy: 1, "The line below the name")
+        XCTAssertEqual(button.frame.maxY - name.minY, 118, accuracy: 1, "From the top of the picture to its lower edge")
+        XCTAssertEqual(button.frame.minX, name.minX, accuracy: 1, "The button begins where the name does")
+        let first = list.cells.containing(.staticText, identifier: "狀態").firstMatch.frame
+        XCTAssertEqual(first.minY - button.frame.maxY, 35, accuracy: 1, "As far from the cards as they from each other")
+        button.tap()
+        XCTAssertTrue(list.buttons["歸還"].firstMatch.waitForExistence(timeout: 5), "It says what comes next")
+        try recorder.shoot("got")
+        try recorder.finish()
+    }
+
+    /// The name is never cut: it begins at the top of the picture, and the button gives way.
+    func testLongNameMovesTheButton() throws {
+        let isWanted = try ScreenRecorder.isWanted("itemheader-long-name", in: "ItemHeader")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let app = try ScreenRecorder("itemheader-long-name", scene: "ItemHeader/long").app
+        let list = app.collectionViews.firstMatch
+        let button = list.buttons["報名"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 20), app.debugDescription)
+        let name = list.staticTexts["屋頂菜園換土和堆肥工作坊，帶一盆自己種的香草回家"].firstMatch.frame
+        let line = list.staticTexts["屋頂菜園"].firstMatch.frame
+        XCTAssertGreaterThan(name.height, 60, "At least three lines")
+        XCTAssertGreaterThanOrEqual(button.frame.minY - line.maxY, 7.5, "The button is below the words")
+        XCTAssertGreaterThan(button.frame.maxY - name.minY, 118, "It has moved below the lower edge of the picture")
+    }
+
+    /// A tap on the name begins to write there. The button in the bar appears with the cursor and puts it away.
+    func testNameIsWrittenInPlace() throws {
+        let isWanted = try ScreenRecorder.isWanted("itemheader-written", in: "ItemHeader")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let recorder = try ScreenRecorder("itemheader-written", scene: "ItemHeader/write")
+        let app = recorder.app
+        let name = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@ AND value == %@", "標題", "屋頂菜園換土")
+        ).firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 20), app.debugDescription)
+        let done = app.navigationBars.buttons["完成"].firstMatch
+        XCTAssertFalse(done.exists)
+        let before = name.frame
+        let card = app.cells.containing(.staticText, identifier: "集合地點").firstMatch.frame
+        XCTAssertEqual(before.minX - card.minX, 24.0 * 22 / 17 + 16, accuracy: 1, "A symbol as large as the name")
+        name.tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
+        let writing = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "標題")).firstMatch
+        XCTAssertEqual(writing.frame.minX, before.minX, accuracy: 0.5, "Nothing moves")
+        XCTAssertEqual(writing.frame.height, before.height, accuracy: 0.5, "Nothing moves")
+        app.typeText("東館")
+        done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(done.exists)
+        XCTAssertEqual((writing.value as? String)?.contains("東館"), true, app.debugDescription)
+        try recorder.shoot("written")
+        // A picture takes the keyboard away, so the one of the writing comes last.
+        writing.tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("writing")
+        try recorder.finish()
+    }
+
+    /// Whether something is drawn where the bar has its title.
+    private func nameInBar(of app: XCUIApplication, _ moment: String) throws -> Bool {
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
+        let bar = app.navigationBars.firstMatch
+        let middle = bar.frame.insetBy(dx: bar.frame.width / 4, dy: 8)
+        let pieces = try Picture(app.screenshot().image, width: app.frame.width).pieces(in: middle)
+        let texts = bar.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }
+        print("NAME \(moment): drawn \(pieces), in the tree \(texts)")
+        return !pieces.isEmpty
+    }
+}

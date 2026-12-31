@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+// Run in the folder of a product: npm exec --package=@qijenchen/app-design-system@<version> -- app-design-system-update
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { rules, sectionIn, sectionOf, settings, template } from './app.mjs'
+import { lock, named, own, read, run, stop, usePackage } from './product.mjs'
+
+const folder = process.cwd()
+if (!existsSync(settings)) stop(`Run this in the folder with ${settings}.`)
+const { app } = read(settings)
+const module = readdirSync(app).find((name) => name.endsWith('.xcodeproj'))?.replace('.xcodeproj', '')
+if (!module) stop(`There is no Xcode project in ${app}.`)
+const inProduct = (text) => named(text, basename(app), module)
+
+// What a product has from the template follows the library until the product changes it. The first screen, the README and
+// the settings are the product's own from the start. The accent colour is not, because iOS itself draws with it.
+const isOurs = /^apps\/starter\/(?:\.storybook\/|Starter\/Assets\.xcassets\/AccentColor\.colorset\/)/
+const files = readdirSync(template, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name).slice(template.length + 1))
+  .filter((file) => isOurs.test(file) || !(file.startsWith('apps/') || ['README.md', settings, rules].includes(file)))
+const installed = join('node_modules', own.name, 'template')
+const contents = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined)
+
+const changed = []
+const kept = []
+for (const file of files) {
+  const next = inProduct(contents(join(template, file)))
+  const before = contents(join(installed, file))
+  const path = file.replace('apps/starter/', `${app}/`).replace('/Starter/', `/${module}/`)
+  const current = contents(path)
+  if (current === next) continue
+  // The version that is installed until now tells whether the product changed the file.
+  if (before === undefined ? current === undefined : current === inProduct(before)) {
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, next)
+    changed.push(path)
+  } else if (before === undefined || inProduct(before) !== next) {
+    kept.push(`${path}\n    compare with ${join(installed, file)}`)
+  }
+}
+
+// The rules stand in a file of the product, between two marks.
+const written = contents(rules) ?? ''
+const section = sectionIn(written)
+const next = sectionOf(basename(app), module)
+const before = existsSync(join(installed, rules)) ? sectionOf(basename(app), module, installed) : undefined
+if (section && section !== next && section === before) {
+  writeFileSync(rules, written.replace(section, () => next))
+  changed.push(rules)
+} else if (section !== next && next !== before) {
+  kept.push(`${rules}\n    compare with ${join(installed, rules)}`)
+}
+
+const { manifest, raised } = usePackage(read('package.json'))
+writeFileSync('package.json', JSON.stringify(manifest, null, 2) + '\n')
+run(folder, lock)
+const list = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((line) => `  ${line}`).join('\n')}`)
+list('Brought to the new version:', changed)
+list('Raised in overrides of package.json, because the older version has a known vulnerability:', raised)
+list('Not touched, because this product has its own version, but the template has something new:', kept)
+console.log(`\nThis product now uses ${own.name} ${own.version}. Run npm run setup:all, then build the app.`)

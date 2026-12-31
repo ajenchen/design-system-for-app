@@ -1,0 +1,53 @@
+{
+  "component": "Button",
+  "group": "動作",
+  "summary": "做一件事。這一頁決定哪一種情況用系統的哪一種樣子。",
+  "examples": [
+    {
+      "id": "levels",
+      "title": "內容裡的三層",
+      "detail": "一個畫面一到兩個實心按鈕；第二個動作用淡底，再次要的只留文字。清單裡的動作自己一列。"
+    },
+    {
+      "id": "glass",
+      "title": "浮在內容上",
+      "detail": "工具列和浮在內容上的按鈕才用玻璃，主要動作用實心玻璃。",
+      "fullScreen": true
+    },
+    {
+      "id": "page",
+      "title": "一件東西的頁面",
+      "detail": "整頁只有一個主要動作：緊接在名字和說明下面，填滿主色，跟「檔案」的「打開」一樣。其他動作自己一列。",
+      "fullScreen": true,
+      "devices": ["ipad", "duo", "duo-folded"]
+    },
+    {
+      "id": "states",
+      "title": "處理中和不能按",
+      "detail": "處理中時文字換成「送出中⋯」，前面加上轉圈。現在不能按的，下面寫出原因。"
+    },
+    {
+      "id": "working",
+      "title": "轉圈有多大",
+      "detail": "處理中的按鈕，三種大小、兩種樣子。拿來跟 iOS 自己的比。",
+      "proof": true
+    },
+    {
+      "id": "working-ios",
+      "title": "轉圈有多大，iOS",
+      "detail": "UIKit 自己的按鈕，打開它的轉圈。上一個範例跟這一頁比。",
+      "proof": true
+    },
+    {
+      "id": "icons",
+      "title": "只有圖示",
+      "detail": "只用大家都認得的圖示，放進圓形；名稱照樣要寫，旁白才讀得出來。"
+    },
+    {
+      "id": "target",
+      "title": "按得到的範圍佔不佔位置",
+      "detail": "左邊是 iOS 的按鈕，右邊加了 touchTarget()，三個地方。下面的字要一樣高。",
+      "proof": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "component": "ContentState",
+  "group": "回饋",
+  "summary": "清單、畫面或區塊沒有內容時，說清楚原因和下一步。",
+  "examples": [
+    {
+      "id": "first-use",
+      "title": "第一次使用",
+      "detail": "說這裡會放什麼，並放一顆往下一步的按鈕。"
+    },
+    {
+      "id": "filtered",
+      "title": "過濾後沒有",
+      "detail": "說是過濾條件造成的，動作就是移除過濾條件；搜尋不到用 iOS 內建的字。"
+    },
+    {
+      "id": "failed",
+      "title": "載入失敗",
+      "detail": "標題說哪一件事失敗，「再試一次」按鈕由元件放；也可以下拉更新。",
+      "devices": [
+        "ipad"
+      ]
+    },
+    {
+      "id": "no-permission",
+      "title": "沒有權限",
+      "detail": "說誰才看得到、要問誰。按了「請求取用權」，按鈕不見，說明換成要求送給了誰。"
+    },
+    {
+      "id": "no-permission-ios",
+      "title": "比對用，不是 iOS 的 app",
+      "detail": "我們自己的測試頁，只用 iOS 的 ContentUnavailableView，同樣的圖示、字和按鈕，量位置和大小。",
+      "proof": true
+    },
+    {
+      "id": "section",
+      "title": "一個區塊",
+      "detail": "沒有東西只有灰色的字，還沒好只有轉圈；沒載到時說哪一件事，「再試一次」是下面一列；沒有權限有鎖頭。"
+    },
+    {
+      "id": "section-ios",
+      "title": "比對用，不是 iOS 的 app",
+      "detail": "我們自己的測試頁，只用 iOS 清單的字、按鈕和 Label，量位置和大小。",
+      "proof": true
+    },
+    {
+      "id": "kept",
+      "title": "沒有網路，但有存過的資料",
+      "detail": "內容留著，標題下面說沒有連線、是什麼時候的資料。下拉就再試一次。",
+      "fullScreen": true
+    }
+  ]
+}

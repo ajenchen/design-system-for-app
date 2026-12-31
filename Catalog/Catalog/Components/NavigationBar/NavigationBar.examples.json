@@ -1,0 +1,65 @@
+{
+  "component": "NavigationBar",
+  "group": "導覽",
+  "summary": "畫面上方的標題、返回和動作。整條都由 iOS 畫，我們只決定放什麼、放哪裡。",
+  "examples": [
+    {
+      "id": "large-title",
+      "title": "大標題",
+      "detail": "每個分頁的第一層用大標題。過濾條件和「更多」放一組，新增自己一組，不填色。排序在「更多」裡。",
+      "fullScreen": true
+    },
+    {
+      "id": "detail",
+      "title": "返回與副標題",
+      "detail": "往下一層一律用小標題。返回鈕由系統畫；副標題只放看內容時一直要知道的一件事。",
+      "fullScreen": true,
+      "devices": [
+        "duo",
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "confirm",
+      "title": "取消與確認",
+      "detail": "表單的取消在前、確認在後，都用符號，放大和旁白時看得到名稱。必填的還沒填，確認先不能按。",
+      "fullScreen": true,
+      "proof": true
+    },
+    {
+      "id": "edit-in-place",
+      "title": "直接改",
+      "detail": "常常改的東西沒有「編輯」：每一項在自己那一列改，字直接寫。鍵盤出現時，標題列有一顆 ✓ 把它收起來。",
+      "fullScreen": true
+    },
+    {
+      "id": "edit-as-a-whole",
+      "title": "按「編輯」再改",
+      "detail": "很少改、要改就整份一起改的東西：頁面只給人看，「編輯」打開跟新增同一張、已經填好的表單。",
+      "fullScreen": true
+    },
+    {
+      "id": "overflow",
+      "title": "動作太多時",
+      "detail": "常用的一兩個留在外面，其他收進「更多」。放不下時系統也會自己收，用優先順序決定誰留下。",
+      "fullScreen": true
+    },
+    {
+      "id": "overflow-older",
+      "title": "舊版的更多",
+      "detail": "iOS 26還沒有現成的，自己放一顆，要跟新版一樣。",
+      "fullScreen": true,
+      "proof": true
+    },
+    {
+      "id": "split",
+      "title": "寬螢幕分欄",
+      "detail": "寬的時候清單和內容並排，選到的那一列一直標著；窄的時候自動變回一層一層往下。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    }
+  ]
+}

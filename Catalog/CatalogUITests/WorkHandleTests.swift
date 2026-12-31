@@ -1,0 +1,565 @@
+import SpecRecorderTesting
+import XCTest
+
+/// Walks through the flows about one item in Products/TeamWork/. The names of the screens are the names of the
+/// nodes there.
+@MainActor
+final class WorkHandleTests: XCTestCase {
+    private var recorder: ScreenRecorder!
+    private var app: XCUIApplication { recorder.app }
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
+
+    func testCreate() throws {
+        recorder = try ScreenRecorder.flow("team-work-create", product: "team-work")
+        try recorder.shoot("list")
+        try recorder.step(from: "list", to: "form", on: button("新增工作")) { $0.tapToWrite() }
+        // Beside the list an item is open, and its title has the same name.
+        try recorder.step(from: "form", to: "titled", on: last(texts("標題"))) {
+            $0.tapToWrite()
+            $0.typeText("點數頁轉成橫的會空白\n")
+        }
+        try recorder.step(from: "titled", to: "kinds", on: last(row: "類型"))
+        try recorder.step(from: "kinds", to: "bug", on: last(row: "錯誤"))
+        try recorder.change(from: "bug", to: "bug-below") { self.reveal(self.last(row: "標籤")) }
+        try recorder.step(from: "bug-below", to: "labels", on: last(row: "標籤"))
+        try recorder.step(from: "labels", to: "labels-chosen", on: mark("客人回報")) {
+            $0.tap()
+            self.mark("無障礙").tap()
+        }
+        try recorder.step(from: "labels-chosen", to: "filled", on: app.back)
+        try recorder.step(from: "filled", to: "leaving", on: inBar(["取消", "關閉"]))
+        closeQuestion()
+        try recorder.change(from: "filled", to: "bug-fields") { self.reveal(self.last(row: "審查者")) }
+        try recorder.step(from: "bug-fields", to: "created", on: button("新增"))
+
+        try shootSettings(from: "form") { self.button("新增工作").tap() }
+        try recorder.finish()
+    }
+
+    func testFollow() throws {
+        recorder = try ScreenRecorder.flow("team-work-follow", product: "team-work/detail")
+        try recorder.shoot("detail")
+        try recorder.change(from: "detail", to: "parts") { self.reveal(self.button("新增子任務")) }
+        let part = last(row: "畫面上說明還要等幾秒")
+        try recorder.step(from: "parts", to: "swiped", on: part, openLeadingActions)
+        // The accessibility audit of a screen closes the row again and leaves the list at another place.
+        try recorder.restart()
+        reveal(button("新增子任務"))
+        openLeadingActions(part)
+        // The item itself has a button with this name, which comes first.
+        try recorder.step(from: "swiped", to: "done", on: last(app.buttons.matching(identifier: "標示為已完成")))
+        reveal(button("新增子任務"))
+        try recorder.step(from: "done", to: "part-form", on: button("新增子任務"))
+        try recorder.step(from: "part-form", to: "part-added", on: button("新增")) {
+            // The page behind the form has a field with the same name.
+            self.write("請客服寫一則公告\n", at: self.last(self.texts("標題")))
+            $0.tap()
+        }
+
+        try recorder.restart()
+        try recorder.step(from: "detail", to: "history", on: segment("活動"))
+
+        try recorder.restart()
+        try recorder.step(from: "detail", to: "menu", on: inBar(["更多"]))
+        try recorder.step(from: "menu", to: "deleting", on: button("刪除"))
+
+        try recorder.restart()
+        inBar(["更多"]).tap()
+        try recorder.step(from: "menu", to: "followed", on: button("追蹤")) {
+            $0.tap()
+            self.reveal(self.last(row: "追蹤的人"))
+        }
+
+        try recorder.restart()
+        inBar(["更多"]).tap()
+        try recorder.step(from: "menu", to: "parent", on: button("前往上層工作"))
+
+        try recorder.shootSettings(from: "detail")
+        try recorder.finish()
+    }
+
+    func testFields() throws {
+        recorder = try ScreenRecorder.flow("team-work-fields", product: "team-work/detail")
+        try recorder.shoot("detail")
+        try recorder.step(from: "detail", to: "kinds", on: last(row: "類型"))
+        try recorder.step(from: "kinds", to: "kind-asks", on: last(row: "需求"))
+        try recorder.step(from: "kind-asks", to: "kind-changed", on: button("更改類型"))
+        try recorder.change(from: "kind-changed", to: "story-fields") {
+            self.reveal(self.last(row: "更多欄位"))
+            self.last(row: "更多欄位").tap()
+        }
+        try recorder.step(from: "story-fields", to: "link", on: last(row: "設計連結")) { $0.tapToWrite() }
+        try recorder.step(from: "link", to: "link-wrong", on: field) {
+            $0.tapToWrite()
+            $0.typeText("設計稿第三版\n")
+        }
+
+        try recorder.restart()
+        try recorder.step(from: "detail", to: "statuses", on: last(row: "狀態"))
+        try recorder.step(from: "statuses", to: "status-changed", on: button("等待確認"))
+
+        try fieldsOfEverybody()
+        try fieldsOfTheProject()
+
+        try shootSettings(from: "kinds") {
+            // With the largest letters it stands below the screen.
+            self.reveal(self.last(row: "類型"))
+            self.last(row: "類型").tap()
+        }
+        try recorder.finish()
+    }
+
+    private func fieldsOfEverybody() throws {
+        func showGeneral() { reveal(last(row: "上層工作")) }
+        try recorder.restart()
+        try recorder.change(from: "detail", to: "general", showGeneral)
+        try recorder.step(from: "general", to: "people", on: last(row: "負責人"))
+        try recorder.step(from: "people", to: "people-chosen", on: mark("藍怡娜"))
+
+        try recorder.restart()
+        showGeneral()
+        last(row: "負責人").tap()
+        try recorder.step(from: "people", to: "nobody", on: app.searchOnTop) {
+            $0.tapToWrite()
+            self.app.searchFields.onTop.typeText("外部廠商")
+        }
+
+        try recorder.restart()
+        showGeneral()
+        try recorder.step(from: "general", to: "priorities", on: last(row: "優先順序"))
+
+        try recorder.restart()
+        try recorder.change(from: "detail", to: "facts") { self.reveal(self.last(row: "標籤")) }
+        let due = last(app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "期限")))
+        try recorder.step(from: "facts", to: "date", on: due) {
+            // The switch at the end clears the date. The rest of the row opens the calendar.
+            $0.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
+        }
+
+        try recorder.restart()
+        reveal(last(row: "標籤"))
+        try recorder.step(from: "facts", to: "labels", on: last(row: "標籤"))
+
+        try recorder.restart()
+        showGeneral()
+        try recorder.step(from: "general", to: "parents-loading", on: last(row: "上層工作"))
+        try recorder.change(from: "parents-loading", to: "parents") { self.waitForNetwork() }
+    }
+
+    private func fieldsOfTheProject() throws {
+        func showMore() {
+            reveal(last(row: "更多欄位"))
+            last(row: "更多欄位").tap()
+        }
+        try recorder.restart()
+        try recorder.change(from: "detail", to: "more", showMore)
+        try recorder.step(from: "more", to: "version", on: last(row: "影響版本")) { $0.tapToWrite() }
+
+        try recorder.restart()
+        showMore()
+        try recorder.step(from: "more", to: "modules", on: last(row: "模組")) {
+            $0.tap()
+            self.waitForNetwork()
+        }
+
+        try recorder.restart()
+        showMore()
+        try recorder.step(from: "more", to: "number", on: last(row: "故事點數"))
+        try recorder.step(from: "number", to: "number-saved", on: field) {
+            $0.tapToWrite()
+            $0.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "8")
+            self.app.back.tap()
+        }
+    }
+
+    func testReadOnly() throws {
+        recorder = try ScreenRecorder.flow("team-work-read-only", product: "team-work/read-only")
+        try recorder.shoot("detail")
+        details.tap()
+        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 3), "Who may only read can write")
+        try recorder.change(from: "detail", to: "general") { self.reveal(self.words("建立時間")) }
+        try recorder.step(from: "general", to: "people", on: last(row: "負責人"))
+
+        try recorder.restart()
+        try recorder.change(from: "detail", to: "more") {
+            self.reveal(self.last(row: "更多欄位"))
+            self.last(row: "更多欄位").tap()
+        }
+
+        try recorder.restart()
+        try recorder.change(from: "detail", to: "facts") { self.reveal(self.last(row: "標籤")) }
+        try recorder.step(from: "facts", to: "labels", on: last(row: "標籤"))
+
+        try recorder.restart()
+        try recorder.step(from: "detail", to: "comments", on: segment("留言"))
+
+        try recorder.change(from: "detail", to: "forbidden") { try recorder.restart(scene: "team-work/item-forbidden") }
+        try recorder.change(from: "detail", to: "missing") { try recorder.restart(scene: "team-work/item-missing") }
+        try recorder.change(from: "detail", to: "failed") { try recorder.restart(scene: "team-work/item-failed") }
+        try recorder.step(from: "failed", to: "retried", on: retry) {
+            $0.tap()
+            self.waitForNetwork()
+        }
+        try recorder.change(from: "detail", to: "no-comments") {
+            try recorder.restart(scene: "team-work/item-new")
+            segment("留言").tap()
+        }
+        try recorder.step(from: "no-comments", to: "history", on: segment("活動"))
+        try recorder.finish()
+    }
+
+    func testPhoto() throws {
+        recorder = try ScreenRecorder.flow("team-work-photo", product: "team-work/detail")
+        PhotoLibrary.fill()
+        try recorder.restart()
+        try recorder.shoot("detail")
+        // The photos stand below the row that adds one.
+        try recorder.change(from: "detail", to: "photos") {
+            self.reveal(self.button("加入照片"))
+            self.app.swipeUp()
+        }
+        try recorder.step(from: "photos", to: "sources", on: button("加入照片")) {
+            $0.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+        }
+        // iOS shows its library in a process of its own, and its photos have a name for machines or one for people.
+        let photo = app.images.matching(
+            NSPredicate(format: "identifier == %@ OR label BEGINSWITH %@", "PXGGridLayout-Info", "照片")
+        ).firstMatch
+        try recorder.step(from: "sources", to: "library", on: button("選擇照片")) {
+            $0.tap()
+            // That process starts for the first time on this machine. It has photos early, but no answers for them.
+            // Without any, the picture shows what iOS says instead, and the next step ends the test.
+            guard photo.waitForExistence(timeout: 60) else { return }
+            RunLoop.current.run(until: .now + 45)
+        }
+        try recorder.step(from: "library", to: "chosen", on: photo)
+        try recorder.step(from: "chosen", to: "uploading", on: inBar(["加入", "Add", "完成", "Done"])) {
+            $0.tap()
+            RunLoop.current.run(until: .now + 2)
+            self.app.swipeUp()
+        }
+        try recorder.change(from: "uploading", to: "failed") { self.waitForNetwork() }
+        try recorder.step(from: "failed", to: "added", on: retry) {
+            $0.tap()
+            self.waitForNetwork()
+        }
+        try recorder.finish()
+    }
+
+    func testDiscuss() throws {
+        recorder = try ScreenRecorder.flow("team-work-discuss", product: "team-work/detail")
+        try recorder.shoot("detail")
+        try recorder.step(from: "detail", to: "comments", on: segment("留言"))
+        let composer = field
+        try recorder.step(from: "comments", to: "writing", on: composer) {
+            $0.tapToWrite()
+            $0.typeText("倒數的畫面我做好了，照片放在詳細資訊裡。")
+        }
+        try recorder.step(from: "writing", to: "sending", on: button("傳送"))
+        try recorder.change(from: "sending", to: "sent") { self.waitForNetwork() }
+        try recorder.step(from: "sent", to: "failed", on: composer) {
+            $0.tapToWrite()
+            $0.typeText("明天早上可以一起試。")
+            self.button("傳送").tap()
+            self.waitForNetwork()
+        }
+        try recorder.step(from: "failed", to: "asks", on: button("尚未送達"))
+        try recorder.step(from: "asks", to: "retried", on: retry) {
+            $0.tap()
+            self.waitForNetwork()
+        }
+
+        try recorder.restart()
+        segment("留言").tap()
+        try recorder.change(from: "comments", to: "long") {
+            self.reveal(self.app.descendants(matching: .any)["三支手機的結果"].firstMatch)
+        }
+
+        try recorder.restart()
+        segment("留言").tap()
+        try recorder.step(from: "comments", to: "menu", on: button("張哲宇的留言選項"))
+        try recorder.step(from: "menu", to: "editing", on: button("編輯"))
+        try recorder.step(from: "editing", to: "edited", on: button("傳送編輯項目")) {
+            self.goOn(at: self.field)
+            self.app.typeText("下午會好。")
+            $0.tap()
+        }
+
+        try recorder.restart()
+        segment("留言").tap()
+        button("張哲宇的留言選項").tap()
+        try recorder.step(from: "menu", to: "deleting", on: button("刪除"))
+        try recorder.step(from: "deleting", to: "deleted", on: button("刪除"))
+
+        try shootSettings(from: "comments") { self.segment("留言").tap() }
+        try recorder.finish()
+    }
+
+    func testFinish() throws {
+        recorder = try ScreenRecorder.flow("team-work-finish", product: "team-work/detail")
+        try recorder.shoot("detail")
+        try recorder.step(from: "detail", to: "finished", on: button("標示為已完成"))
+
+        // The button does not wait until the picture of it has been checked.
+        try recorder.restart()
+        finish()
+        try recorder.step(from: "finished", to: "undone", on: button("還原狀態"))
+
+        try shootSettings(from: "finished", finish)
+        try recorder.finish()
+    }
+
+    func testRate() throws {
+        recorder = try ScreenRecorder.flow("team-work-rate", product: "team-work/rate")
+        try recorder.shoot("detail")
+        try recorder.step(from: "detail", to: "rated", on: button("4顆星"))
+        try recorder.step(from: "rated", to: "writing", on: text("想說的話")) {
+            self.write("隔天就改好了，謝謝。", at: $0)
+        }
+        goOn(at: text("想說的話"))
+        try recorder.step(from: "writing", to: "shown", on: inBar(["完成"]))
+        try recorder.finish()
+    }
+
+    func testWrite() throws {
+        recorder = try ScreenRecorder.flow("team-work-write", product: "team-work/detail")
+        let sentence = "改成等一分鐘再寄。"
+        try recorder.shoot("detail")
+        try recorder.step(from: "detail", to: "writing", on: details) { self.write(sentence, at: $0) }
+        goOn(at: details)
+        try recorder.step(from: "writing", to: "written", on: inBar(["完成"]))
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "The checkmark leaves the keyboard there")
+        // On a wide screen the list stays, and another item in it is the way to leave this one.
+        let other = item("深色模式的圖表看不清楚")
+        try recorder.step(from: "written", to: "list", on: other.exists && other.isHittable ? other : app.back)
+        try recorder.change(from: "list", to: "kept") { self.item("驗證碼第二次寄送沒有收到").tap() }
+        let kept = details.value as? String ?? ""
+        XCTAssertTrue(kept.contains(sentence), "What was written is gone: \(kept)")
+
+        try recorder.restart()
+        try recorder.step(from: "detail", to: "naming", on: text("標題")) { self.write("，換號碼才行", at: $0) }
+        goOn(at: text("標題"))
+        try recorder.step(from: "naming", to: "named", on: inBar(["完成"]))
+        try recorder.step(from: "named", to: "history", on: segment("活動"))
+
+        try shootSettings(from: "writing") { self.write(sentence, at: self.details) }
+
+        // As long as nobody writes, a finger on a link opens it.
+        try recorder.restart()
+        app.links["簡訊服務的說明"].firstMatch.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "The link does not open")
+        safari.terminate()
+        try recorder.finish()
+    }
+
+    /// Somebody begins to write on the folded phone and opens it. Only the test knows how to fold it again.
+    func testFold() throws {
+        recorder = try ScreenRecorder.flow("team-work-fold", product: "team-work/detail")
+        addTeardownBlock { @MainActor in
+            try? self.recorder.turnHinge(to: 180)
+            try? self.recorder.turn(isWide: true)
+        }
+        try recorder.turnHinge(to: 0)
+        try recorder.restart()
+        try recorder.shoot("detail")
+        try recorder.step(from: "detail", to: "writing", on: details) { self.write("改成等", at: $0) }
+        goOn(at: details)
+        try recorder.change(from: "writing", to: "opened") {
+            try recorder.turnHinge(to: 180)
+            self.expectWritten("改成等")
+            print("Opened, the keyboard is there: \(self.app.keyboards.firstMatch.exists)")
+        }
+        try recorder.step(from: "opened", to: "written", on: details) { self.write("一分鐘再寄。", at: $0) }
+        goOn(at: details)
+        try recorder.change(from: "written", to: "folded") {
+            try recorder.turnHinge(to: 0)
+            self.expectWritten("改成等一分鐘再寄。")
+            print("Folded, the keyboard is there: \(self.app.keyboards.firstMatch.exists)")
+        }
+        try recorder.turnHinge(to: 180)
+        try recorder.change(from: "written", to: "half") { try recorder.turnHinge(to: 110) }
+        try recorder.turnHinge(to: 180)
+        try recorder.change(from: "written", to: "upright") { try recorder.turn(isWide: false) }
+        try recorder.turnHinge(to: 0)
+        try recorder.change(from: "folded", to: "sideways") { try recorder.turn(isWide: true) }
+        try recorder.turn(isWide: false)
+        try recorder.finish()
+
+        // Whoever goes to another item on the large display stays at that one.
+        try recorder.turnHinge(to: 180)
+        item("深色模式的圖表看不清楚").tap()
+        try recorder.turnHinge(to: 0)
+        let title = text("標題")
+        XCTAssertTrue(title.waitForExistence(timeout: 10) && title.isHittable, "Folding the phone leaves the item")
+        XCTAssertEqual(title.value as? String, "深色模式的圖表看不清楚")
+    }
+
+    private func expectWritten(_ words: String) {
+        XCTAssertTrue(details.waitForExistence(timeout: 10) && details.isHittable, "The item is not there")
+        let text = details.value as? String ?? ""
+        XCTAssertTrue(text.contains(words), "What was written is gone: \(text)")
+    }
+
+    // MARK: Finding things
+
+    private func button(_ label: String) -> XCUIElement { app.buttons[label].firstMatch }
+
+    /// On a wide screen the list next to the item has a bar of its own, which comes first.
+    private func inBar(_ labels: [String]) -> XCUIElement {
+        let named = NSPredicate(format: "label IN %@", labels)
+        let buttons = app.navigationBars.buttons.matching(named)
+        // A folded iPhone Duo has its buttons in a column at the side.
+        guard buttons.firstMatch.waitForExistence(timeout: 5) else { return last(app.buttons.matching(named)) }
+        return last(buttons)
+    }
+
+    /// The first place to write something. A field for several lines is a text view.
+    private var field: XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(
+                format: "elementType == %d OR elementType == %d",
+                XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue
+            ))
+            .firstMatch
+    }
+
+    /// A place to write, by its name.
+    private func text(_ name: String) -> XCUIElement { texts(name).firstMatch }
+
+    private func texts(_ name: String) -> XCUIElementQuery {
+        let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
+        return app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", name, types))
+    }
+
+    /// The description of the item, whether people can change it or not.
+    private var details: XCUIElement {
+        app.textViews.matching(NSPredicate(format: "value BEGINSWITH %@", "第一次的簡訊有收到")).firstMatch
+    }
+
+    private var retry: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "再試一次")).firstMatch
+    }
+
+    /// From iOS 27 the segments below a title are tabs.
+    private func segment(_ label: String) -> XCUIElement {
+        let types = [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.tab.rawValue]
+        return app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
+    }
+
+    /// An item in the list. Before its title it can say that it is unread or important.
+    private func item(_ title: String) -> XCUIElement {
+        app.cells.containing(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+    }
+
+    private func words(_ text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+    }
+
+    /// The list of all items, next to this one on a wide screen, has the same words. It comes first.
+    private func last(row title: String) -> XCUIElement { last(rows(title)) }
+
+    private func last(_ query: XCUIElementQuery) -> XCUIElement {
+        _ = query.firstMatch.waitForExistence(timeout: 10)
+        return query.element(boundBy: max(query.count - 1, 0))
+    }
+
+    /// Where several can be chosen, a row is no button: iOS marks its cell.
+    private func mark(_ title: String) -> XCUIElement {
+        last(app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", title)))
+    }
+
+    private func rows(_ title: String) -> XCUIElementQuery {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title))
+    }
+
+    // MARK: Doing things
+
+    private func finish() {
+        reveal(button("標示為已完成"))
+        button("標示為已完成").tap()
+    }
+
+    /// A screen further on in the flow, dark and with the largest text. `steps` lead to it from the first one.
+    private func shootSettings(from screen: String, _ steps: () -> Void) throws {
+        try recorder.change(from: screen, to: "dark") {
+            try recorder.restart(.dark)
+            steps()
+        }
+        try recorder.change(from: "dark", to: "largest") {
+            try recorder.restart(.largest)
+            steps()
+        }
+    }
+
+    /// Goes on with a text that is there: a tap at the end of its last line, and then the words.
+    private func write(_ words: String, at element: XCUIElement) {
+        reveal(element)
+        goOn(at: element)
+        element.typeText(words)
+    }
+
+    /// Recording a screen takes the keyboard away from every field, so whoever wrote has to begin again.
+    private func goOn(at element: XCUIElement) {
+        if app.keyboards.firstMatch.exists { return }
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.97)).tap()
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 20)
+    }
+
+    /// Only as far as the actions are wide: a swipe over the whole row can also be the one that goes back. On a slow
+    /// Mac the app can take the swipe for a tap, and opens the item. Then the way begins again.
+    private func openLeadingActions(_ row: XCUIElement) {
+        for _ in 1...3 {
+            let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 150, dy: 0))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+            if button("標示為未讀").waitForExistence(timeout: 5) { return }
+            XCTAssertNoThrow(try recorder.restart())
+            reveal(button("新增子任務"))
+        }
+        XCTFail("The row does not show what a swipe opens")
+    }
+
+    /// The pretended network of the example takes eight seconds while it is recorded.
+    private func waitForNetwork() { RunLoop.current.run(until: .now + 9) }
+
+    /// A tap beside the question means no.
+    private func closeQuestion() {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
+    }
+
+    /// Scrolls the item, which is the column at the end on a wide screen, until something is well above the bottom and
+    /// not under the segments.
+    private func reveal(_ element: XCUIElement) {
+        // The frame of the app itself stays upright on an open iPhone Duo.
+        let window = app.windows.firstMatch
+        let limit = window.frame.height * 0.8
+        let segments = segment("詳細資訊")
+        let top = segments.exists ? segments.frame.maxY : 0
+        for _ in 0..<24 {
+            // A row far below does not exist yet.
+            var way: CGFloat = -0.3
+            if element.exists {
+                let frame = element.frame
+                if frame.maxY > limit {
+                    // No further than it has to go, or the rows above it end up under the segments.
+                    way = max(-0.3, (limit - frame.maxY) / window.frame.height - 0.03)
+                } else if frame.minY < top, frame.height < (limit - top) * 0.9 {
+                    way = min(0.3, (top - frame.minY) / window.frame.height + 0.03)
+                } else {
+                    return
+                }
+            }
+            let from = way < 0 ? 0.65 : 0.35
+            let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: from))
+            let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: from + way))
+            // Without the speed that would carry it on.
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+    }
+}

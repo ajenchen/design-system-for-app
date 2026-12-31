@@ -1,0 +1,30 @@
+{
+  "measures": [
+    {
+      "id": "bar-more-width",
+      "pair": "標題列上「更多」的寬",
+      "what": "width",
+      "ios": {
+        "example": "navigationbar-overflow",
+        "from": "Button(更多)"
+      },
+      "ours": {
+        "example": "navigationbar-overflow-older",
+        "from": "Button(更多)"
+      }
+    },
+    {
+      "id": "bar-more-height",
+      "pair": "標題列上「更多」的高",
+      "what": "height",
+      "ios": {
+        "example": "navigationbar-overflow",
+        "from": "Button(更多)"
+      },
+      "ours": {
+        "example": "navigationbar-overflow-older",
+        "from": "Button(更多)"
+      }
+    }
+  ]
+}

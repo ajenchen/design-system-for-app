@@ -1,0 +1,257 @@
+import AppDesignSystem
+import QuickLook
+import SwiftUI
+
+/// What people say about an item, and the bar to join in.
+struct WorkComments: View {
+    let item: WorkItem
+
+    @Environment(WorkStore.self) private var store
+    /// The comment that people are asked about before it is gone.
+    @State private var deleted: WorkItem.Note.ID?
+    /// What was just sent, to scroll there.
+    @State private var newest: WorkItem.Note.ID?
+    /// The same, until it is certain that it can be seen.
+    @State private var hidden: WorkItem.Note.ID?
+    @State private var preview: URL?
+
+    var body: some View {
+        ScrollViewReader { list in
+            List {
+                ForEach(threads, id: \.first?.id) { notes in
+                    CommentThread(notes) { row($0) }
+                }
+            }
+            .columnMargins()
+            // As far as in Messages (`conversation-sent`) between the newest one and the composer, where the list
+            // scrolls to it.
+            .safeAreaPadding(.bottom)
+            .scrollDismissesKeyboard(.interactively)
+            .contentState(
+                item.notes.isEmpty
+                    ? .empty(
+                        "沒有留言", systemImage: "text.bubble",
+                        description: store.canEdit ? "有新發現就寫在這裡。" : "有人留言時，會出現在這裡。"
+                    )
+                    : .ready
+            )
+            .quickLookPreview($preview)
+            .replyThread(item: answered) { note in
+                CommentThread(threads.first { $0.contains(note) } ?? [note]) { comment($0) }
+            }
+            .safeAreaBar(edge: .bottom) {
+                if store.canEdit { composer }
+            }
+            // Also when it could not be sent: what to do about it makes the row higher.
+            .onChange(of: sent) { _, note in
+                guard let note else { return }
+                hidden = note.id
+                // The list has to know the new row first.
+                Task { withAnimation { list.scrollTo(note.id, anchor: .bottom) } }
+            }
+            // On a folded iPhone Duo the title of the page can come back meanwhile. It pushes the comment under the
+            // composer: `team-work-discuss`.
+            .onScrollPhaseChange { before, now in
+                guard before == .animating, now == .idle, let note = hidden else { return }
+                hidden = nil
+                withAnimation { list.scrollTo(note, anchor: .bottom) }
+            }
+        }
+    }
+
+    private var composer: some View {
+        CommentComposer(text: words(\.text), isReply: item.draft.answered != nil, send: submit) {
+            AddPhotosMenu("加入照片", remaining: WorkPhotos.limit - item.draft.pictures.count) { files in
+                files.forEach(attach)
+            }
+        } attachments: {
+            ForEach(item.draft.pictures) { photo in
+                AttachmentThumbnail(
+                    photo.name, remove: { draft { $0.pictures.removeAll { $0.id == photo.id } } }
+                ) {
+                    WorkPicture(photo: photo).aspectRatio(photo.proportions, contentMode: .fit)
+                }
+            }
+        }
+        .disabled(item.draft.edited != nil)
+    }
+
+    private func attach(_ picked: PickedFile) {
+        Task {
+            guard let url = try? await picked.file() else { return }
+            withAnimation {
+                draft { $0.pictures.append(.init(id: picked.id.uuidString, name: "新的照片", url: url)) }
+            }
+        }
+    }
+
+    private var sent: WorkItem.Note? { item.notes.first { $0.id == newest } }
+
+    private func words(_ field: WritableKeyPath<WorkItem.Draft, String>) -> Binding<String> {
+        Binding { item.draft[keyPath: field] } set: { text in draft { $0[keyPath: field] = text } }
+    }
+
+    private var answered: Binding<WorkItem.Note?> {
+        Binding {
+            item.notes.first { $0.id == item.draft.answered }
+        } set: { note in
+            draft { $0.answered = note?.id }
+        }
+    }
+
+    private func draft(_ change: (inout WorkItem.Draft) -> Void) {
+        store.update(item.id) { change(&$0.draft) }
+    }
+
+    /// Each comment, and with it the replies.
+    private var threads: [[WorkItem.Note]] {
+        item.notes.reduce(into: []) { threads, note in
+            if note.isReply, let last = threads.indices.last {
+                threads[last].append(note)
+            } else {
+                threads.append([note])
+            }
+        }
+    }
+
+    private func comment<Actions: View>(
+        _ note: WorkItem.Note, @ViewBuilder actions: () -> Actions = { EmptyView() }
+    ) -> some View {
+        Comment(note.text, by: note.author.item, at: note.date, status: status(of: note), actions: actions) {
+            if !note.pictures.isEmpty {
+                AttachmentGrid {
+                    ForEach(note.pictures) { photo in
+                        AttachmentThumbnail(photo.name, open: { preview = photo.file }) {
+                            WorkPicture(photo: photo).aspectRatio(photo.proportions, contentMode: .fill)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(_ note: WorkItem.Note) -> some View {
+        comment(note) {
+            actions(for: note)
+        }
+        .disabled(item.draft.edited != nil && item.draft.edited != note.id)
+        .confirmationDialog(
+            "要刪除這則留言嗎？",
+            isPresented: Binding { deleted == note.id } set: { if !$0 { deleted = nil } },
+            titleVisibility: .visible
+        ) {
+            Button("刪除", role: .destructive) {
+                withAnimation { delete(note) }
+            }
+        } message: {
+            // As in Pages, a comment takes its replies with it, and a reply goes alone.
+            let replies = lost(with: note).count - 1
+            Text(replies > 0 ? "下面的\(replies)則回覆也會刪除。此動作無法還原。" : "此動作無法還原。")
+        }
+    }
+
+    private func status(of note: WorkItem.Note) -> CommentStatus {
+        let earlier = note.earlier.map { AttributedString($0) }
+        if note.id == item.draft.edited {
+            return .editing(words(\.newWords), earlier: earlier, send: saveEdit) { draft { $0.edited = nil } }
+        }
+        return switch note.state {
+        case .sent: earlier.isEmpty ? .posted : .edited(earlier: earlier)
+        case .sending: .sending
+        case .failed: .failed { send(note.id) }
+        }
+    }
+
+    @ViewBuilder
+    private func actions(for note: WorkItem.Note) -> some View {
+        if !store.canEdit {
+            EmptyView()
+        } else if note.author == WorkData.me {
+            Button("編輯", systemImage: "pencil") {
+                draft {
+                    $0.edited = note.id
+                    $0.newWords = note.text
+                }
+            }
+        } else {
+            Button("回覆", systemImage: "arrowshape.turn.up.left") {
+                draft {
+                    $0.edited = nil
+                    $0.answered = note.id
+                }
+            }
+        }
+        Button("拷貝", systemImage: "document.on.document") {
+            UIPasteboard.general.string = note.text
+        }
+        if note.author == WorkData.me, store.canEdit {
+            Divider()
+            Button("刪除", systemImage: "trash", role: .destructive) { deleted = note.id }
+        }
+    }
+
+    private func saveEdit() {
+        let text = item.draft.newWords.trimmingCharacters(in: .whitespacesAndNewlines)
+        let id = item.draft.edited
+        draft { $0.edited = nil }
+        update { notes in
+            for index in notes.indices where notes[index].id == id && notes[index].text != text {
+                notes[index].earlier.append(notes[index].text)
+                notes[index].text = text
+            }
+        }
+    }
+
+    private func submit() {
+        let note = WorkItem.Note(
+            id: UUID().uuidString, author: WorkData.me, date: SampleData.today,
+            text: item.draft.text.trimmingCharacters(in: .whitespacesAndNewlines), state: .sending,
+            isReply: item.draft.answered != nil, pictures: item.draft.pictures
+        )
+        // Every second new comment gets lost on the first try, to show what people see then.
+        let isLost = item.notes.count { $0.author == WorkData.me }.isMultiple(of: 2)
+        withAnimation { update { $0.insert(note, at: place(for: note, in: $0)) } }
+        newest = note.id
+        draft { $0 = .init() }
+        send(note.id, isLost: isLost)
+    }
+
+    /// A reply goes below the replies that are there already, everything else at the end.
+    private func place(for note: WorkItem.Note, in notes: [WorkItem.Note]) -> Int {
+        guard note.isReply, let index = notes.firstIndex(where: { $0.id == item.draft.answered }) else {
+            return notes.endIndex
+        }
+        return notes[(index + 1)...].firstIndex { !$0.isReply } ?? notes.endIndex
+    }
+
+    private func lost(with note: WorkItem.Note) -> [WorkItem.Note] {
+        threads.first { $0.first == note } ?? [note]
+    }
+
+    private func delete(_ note: WorkItem.Note) {
+        let lost = lost(with: note).map(\.id)
+        draft {
+            if lost.contains($0.edited ?? "") { $0.edited = nil }
+            if lost.contains($0.answered ?? "") { $0.answered = nil }
+        }
+        withAnimation { update { $0.removeAll { lost.contains($0.id) } } }
+    }
+
+    private func send(_ id: WorkItem.Note.ID, isLost: Bool = false) {
+        set(id, .sending)
+        Task {
+            try? await WorkNetwork.wait()
+            set(id, isLost ? .failed : .sent)
+        }
+    }
+
+    private func set(_ id: WorkItem.Note.ID, _ state: WorkItem.Note.State) {
+        update { notes in
+            for index in notes.indices where notes[index].id == id { notes[index].state = state }
+        }
+    }
+
+    private func update(_ change: (inout [WorkItem.Note]) -> Void) {
+        store.update(item.id) { change(&$0.notes) }
+    }
+}

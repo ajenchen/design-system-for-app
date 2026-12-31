@@ -1,0 +1,74 @@
+{
+  "component": "IOSLayout",
+  "group": "iOS 自己怎麼排",
+  "summary": "整個畫面只用 iOS 的東西排，沒有我們的元件、數字和顏色。我們的畫面跟這裡比。",
+  "examples": [
+    {
+      "id": "groups-inline",
+      "title": "清單",
+      "detail": "小標題，每一種距離各出現一次：工具列到第一組、組到組、組到組的標題、標題到列、列到下面的說明、說明到下一組。",
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ],
+      "fullScreen": true
+    },
+    {
+      "id": "groups-large",
+      "title": "大標題的清單",
+      "detail": "同一份清單，標題是大的：第一組緊接在標題下面。",
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ],
+      "fullScreen": true
+    },
+    {
+      "id": "search-under-title",
+      "title": "搜尋在標題下面",
+      "detail": "`.navigationBarDrawer(displayMode: .always)`：標題到搜尋欄、搜尋欄到第一組。",
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ],
+      "fullScreen": true
+    },
+    {
+      "id": "search-under-title-inline",
+      "title": "搜尋在小標題下面",
+      "detail": "同樣的搜尋欄，標題在工具列中間。",
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ],
+      "fullScreen": true
+    },
+    {
+      "id": "search-above-title",
+      "title": "搜尋下面是組標題",
+      "detail": "同樣的搜尋欄，第一組有標題。",
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ],
+      "fullScreen": true
+    },
+    {
+      "id": "above-cards",
+      "title": "第一張卡片上面",
+      "detail": "固定的一排到第一組留多少，每種第一組和每種頁面一頁。",
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ],
+      "fullScreen": true,
+      "proof": true
+    }
+  ]
+}

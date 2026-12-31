@@ -1,0 +1,177 @@
+{
+  "pairs": [
+    {
+      "state": "給評分",
+      "ours": {
+        "example": "rating-give",
+        "in": [
+          "底(器材狀況)"
+        ]
+      },
+      "ios": {
+        "example": "rating-ios",
+        "in": [
+          "Text(Enjoying 元件庫?)",
+          "Button(1 star unselected) 的符號",
+          "Button(5 stars unselected) 的符號"
+        ]
+      },
+      "same": {
+        "Button(1顆星) 的符號 1": "Button(1 star unselected) 的符號",
+        "Button(2顆星) 的符號 1": "Button(2 stars unselected) 的符號",
+        "Button(3顆星) 的符號 1": "Button(3 stars unselected) 的符號",
+        "Button(4顆星) 的符號 1": "Button(4 stars unselected) 的符號",
+        "Button(5顆星) 的符號 1": "Button(5 stars unselected) 的符號",
+        "Text(器材狀況)": "Text(Enjoying 元件庫?)"
+      },
+      "because": {
+        "使用者：主色": [
+          "Button(1顆星) 的符號 1｜顏色",
+          "Button(2顆星) 的符號 1｜顏色",
+          "Button(3顆星) 的符號 1｜顏色",
+          "Button(4顆星) 的符號 1｜顏色",
+          "Button(5顆星) 的符號 1｜顏色"
+        ],
+        "整個元件": [
+          "Text(器材狀況)，到下面的 Button(1顆星) 的符號 1",
+          "Text(器材狀況)，到下面的 Button(2顆星) 的符號 1",
+          "Text(器材狀況)，到下面的 Button(3顆星) 的符號 1",
+          "Button(5顆星) 的符號 1，到畫面的右邊",
+          "Text(器材狀況)，到畫面的左邊",
+          "Text(器材狀況)，到右邊的 Button(1顆星) 的符號 1"
+        ],
+        "使用者：一列的排法": [
+          "Text(器材狀況)，和右邊的 Button(1顆星) 的符號 1｜高低"
+        ]
+      },
+      "seen": "709a061382"
+    },
+    {
+      "state": "大家給幾分",
+      "ours": {
+        "example": "rating-rows",
+        "in": [
+          "Text(評分) 1"
+        ]
+      },
+      "ios": {
+        "picture": "https://ipcdn-web.apple.com/assets/v2/web/d86a7303-2266-4114-8504-eadf027736f7",
+        "from": "https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios",
+        "sha": "db8902a6eabfe30f51f2c98ac1f56635fe61472fd60cd36155b0d3117d2bac06",
+        "pixels": 445,
+        "region": [
+          19.7,
+          315,
+          110,
+          50
+        ],
+        "ground": "#fefefe",
+        "parts": [
+          {
+            "name": "4.2",
+            "kind": "字",
+            "at": [
+              51.7,
+              4.8,
+              32.5,
+              16.3
+            ],
+            "colour": "#8e8e93"
+          },
+          {
+            "name": "★★★★☆",
+            "kind": "字",
+            "at": [
+              32.7,
+              32.8,
+              70.5,
+              12.6
+            ],
+            "colour": "#808084"
+          }
+        ]
+      },
+      "same": {
+        "Text(評分) 1": [
+          "★★★★☆",
+          "4.2"
+        ]
+      },
+      "because": {}
+    }
+  ],
+  "beside": {
+    "rating-give/standard": {
+      "組的標題、說明和分隔線是 iOS 的清單畫的": [
+        "Text(三腳架)",
+        "線",
+        "Text(點一顆星給評分，再點別顆可以改。)",
+        "Text(歸還14天之後就不能再改。)"
+      ],
+      "另一列，跟這一列一樣": [
+        "Text(整體滿意度)",
+        "Button(1顆星) 的符號 2",
+        "Button(2顆星) 的符號 2",
+        "Button(3顆星) 的符號 2",
+        "Button(4顆星) 的符號 2",
+        "Button(5顆星) 的符號 2"
+      ],
+      "停用的星，iOS 的視窗沒有這種狀態": [
+        "底(櫃台服務)"
+      ]
+    },
+    "rating-ios/standard": {
+      "視窗後面的 app": [
+        "底",
+        "字"
+      ],
+      "視窗自己的東西，不是給評分的那一排": [
+        "Image",
+        "線",
+        "Button(Not Now)"
+      ],
+      "怎麼給的說明：我們寫在組的下面，由 iOS 的清單畫": [
+        "Text(Tap a star to rate it on)"
+      ]
+    },
+    "rating-sheet/standard": {
+      "給評分的那一列，跟「give」同一個元件，只有問題和給了幾顆不一樣": [
+        "底(這次借用如何？)",
+        "Text(這次借用如何？)",
+        "Button(這次借用如何？) 的符號 1",
+        "Button(這次借用如何？) 的符號 2",
+        "Button(這次借用如何？) 的符號 3",
+        "Button(這次借用如何？) 的符號 4",
+        "Button(這次借用如何？) 的符號 5"
+      ],
+      "視窗，在 Sheet 比過": [
+        "底(評分)",
+        "Button(表單控點) 的符號",
+        "Button(取消)",
+        "Button(取消) 的符號",
+        "Button(送出)",
+        "Button(送出) 的符號",
+        "Text(評分)"
+      ],
+      "寫字的那一列，在 TextField 的規格": [
+        "Text(想補充的話)",
+        "底(想補充的話)"
+      ]
+    },
+    "rating-rows/standard": {
+      "組的標題，iOS 的清單畫的": [
+        "Text(器材)",
+        "Text(詳細資料)"
+      ],
+      "一個人給的，跟平均的一樣": [
+        "底(我的評分)"
+      ]
+    }
+  },
+  "without": {
+    "ios": "整個畫面是 iOS 的：請人給 app 評分的視窗（`rating-ios`）",
+    "longest": "跟「give」一樣：問題很長就往下換行，星留在第一行旁邊",
+    "taking-back": "找不到圖：「照片」的使用手冊只用字說按住影像可以更改、移除星級評分，圖是四個按鈕的小圖示",
+    "sheet": "跟「give」一樣：放在表單裡，下面多一個寫字的地方"
+  }
+}

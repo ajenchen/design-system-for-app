@@ -1,0 +1,22 @@
+{
+  "component": "LoadMoreRow",
+  "group": "清單",
+  "summary": "清單的最後一列：捲到就載入下一頁。",
+  "examples": [
+    {
+      "id": "loading",
+      "title": "正在載入",
+      "detail": "捲到這一列就載入下一頁。"
+    },
+    {
+      "id": "failed",
+      "title": "沒有網路",
+      "detail": "說沒載到，下面就能再試一次。"
+    },
+    {
+      "id": "paging",
+      "title": "一頁接一頁",
+      "detail": "新的一頁接在後面，畫面不會跳；載完最後一頁就停在最後一筆。"
+    }
+  ]
+}

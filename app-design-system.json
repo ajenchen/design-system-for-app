@@ -1,0 +1,5 @@
+{
+  "app": "Catalog",
+  "stories": "apps/template/src/ios/generated",
+  "specs": "Sources/AppDesignSystem/Components"
+}

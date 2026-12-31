@@ -1,0 +1,46 @@
+{
+  "component": "Search",
+  "group": "導覽",
+  "summary": "在清單裡找東西。欄位、位置和鍵盤都由系統的 .searchable 處理。",
+  "examples": [
+    {
+      "id": "place",
+      "title": "放在哪裡",
+      "detail": "iPhone 在底部，iPad 在右上角，iPhone Duo 是右下角的放大鏡。同一行程式，位置由系統決定。",
+      "fullScreen": true,
+      "devices": ["ipad", "duo", "duo-folded"]
+    },
+    {
+      "id": "start",
+      "title": "還沒打字",
+      "detail": "先列建議，點一下就填進去。",
+      "tap": "搜尋器材",
+      "waitFor": "建議",
+      "fullScreen": true
+    },
+    {
+      "id": "scopes",
+      "title": "縮小範圍",
+      "detail": "範圍預設最大的那個，選了別的，結果跟著變。",
+      "tap": "搜尋器材",
+      "waitFor": "全部",
+      "fullScreen": true
+    },
+    {
+      "id": "tokens",
+      "title": "條件加文字",
+      "detail": "選過的條件變成欄位裡的一塊，可以整塊刪掉，再接著打字。",
+      "tap": "搜尋器材",
+      "waitFor": "關閉",
+      "fullScreen": true
+    },
+    {
+      "id": "no-results",
+      "title": "找不到",
+      "detail": "用系統的空狀態，會寫出找的是什麼。",
+      "tap": "搜尋器材",
+      "waitFor": "關閉",
+      "fullScreen": true
+    }
+  ]
+}

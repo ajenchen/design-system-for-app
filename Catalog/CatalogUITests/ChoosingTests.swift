@@ -1,0 +1,305 @@
+import SpecRecorderTesting
+import XCTest
+
+/// What happens when people choose in a list or in the row of filters above it.
+@MainActor
+final class ChoosingTests: XCTestCase {
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
+
+    func testNothingMoreCanBeChosenAtTheLimit() throws {
+        let app = try start("limit", of: "PeoplePicker")
+        let count = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "最多")).firstMatch
+        let chosen = choice("唐語宸", in: app), other = choice("葉沐恩", in: app)
+        XCTAssertTrue(chosen.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars.staticTexts[count.label].exists, "The title bar says how many are possible")
+        XCTAssertTrue(app.navigationBars.staticTexts["借用保證人"].exists, "The title stays, as in Contacts")
+        XCTAssertTrue(chosen.isSelected, app.debugDescription)
+        other.tap()
+        XCTAssertTrue(becomesTrue { !other.isSelected }, "Two of two are chosen, so no mark stays")
+        chosen.tap()
+        XCTAssertTrue(becomesTrue { !chosen.isSelected }, "What is chosen can be taken back")
+        other.tap()
+        XCTAssertTrue(becomesTrue { other.isSelected }, "There is room again")
+        chosen.tap()
+        XCTAssertTrue(becomesTrue { !chosen.isSelected }, "Two of two are chosen again")
+        app.search.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(becomesTrue { count.exists && count.isHittable }, "It still says so while people search")
+    }
+
+    /// As in the contact picker of iOS: the mark stays, so the names stand below each other, and a tap does nothing.
+    func testWhatCannotBeChosenKeepsItsMark() throws {
+        let app = try start("several", of: "PeoplePicker")
+        let gone = choice("江季恩", in: app), other = choice("方雅雲", in: app)
+        XCTAssertTrue(gone.waitForExistence(timeout: 10))
+        let names = ["江季恩", "方雅雲"].map { app.staticTexts[$0].firstMatch.frame.minX }
+        XCTAssertEqual(names[0], names[1], accuracy: 0.5)
+        gone.tap()
+        other.tap()
+        XCTAssertTrue(becomesTrue { other.isSelected }, app.debugDescription)
+        XCTAssertFalse(gone.isSelected)
+    }
+
+    /// The name, the note and the value: none of them stands out more than the name.
+    func testAllWordsOfWhatCannotBeChosenArePale() throws {
+        let app = try start("unavailable", of: "SelectionList")
+        XCTAssertTrue(cell("投影機", in: app).waitForExistence(timeout: 10), app.debugDescription)
+        let picture = try Picture(app.screenshot().image, width: app.frame.width)
+        let contrast = { (word: String, name: String) in
+            let text = self.cell(name, in: app).staticTexts[word].firstMatch
+            XCTAssertTrue(text.exists, "\(word) of \(name)")
+            return picture.contrast(in: text.frame)
+        }
+        XCTAssertGreaterThan(contrast("無線麥克風", "無線麥克風"), 10)
+        XCTAssertGreaterThan(contrast("活動中心", "無線麥克風"), 3)
+        for word in ["投影機", "活動中心", "借出中"] { XCTAssertLessThan(contrast(word, "投影機"), 2, word) }
+    }
+
+    /// Three ways to keep iOS from choosing a row, before and after a tap on each.
+    func testRowsThatIOSDoesNotChoose() throws {
+        let isWanted = try ScreenRecorder.isWanted("selectionlist-unavailable-ios", in: "SelectionList")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let recorder = try ScreenRecorder(
+            "selectionlist-unavailable-ios-touched", scene: "SelectionList/unavailable-ios"
+        )
+        for name in ["selectionDisabled", "disabled", "不收", "也可以選"] {
+            let text = recorder.app.staticTexts[name].firstMatch
+            XCTAssertTrue(text.waitForExistence(timeout: 10))
+            text.tap()
+            print("MARK \(name): \(cell(name, in: recorder.app).isSelected) \(text.frame)")
+        }
+        try recorder.shoot("touched")
+        try recorder.finish()
+    }
+
+    /// Where a row that is a menu takes a touch, that of iOS and ours: on its words, from the edge down, and at its end.
+    func testWholeRowOpensTheMenu() throws {
+        let isWanted = try ScreenRecorder.isWanted("filtereditor-empty", in: "FilterEditor")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let recorder = try ScreenRecorder("filtereditor-empty-touch", scene: "FilterEditor/empty")
+        let app = recorder.app
+        var closed: [String] = []
+        for (scene, label, item) in [
+            ("IOSFaults/menu-disabled", "加入照片", "拍照"), ("FilterEditor/empty", "加入過濾條件", "狀態"),
+        ] {
+            for (x, y) in [(0.2, 2), (0.2, 5), (0.2, 10), (0.2, 26), (0.95, 26)] {
+                try recorder.restart(scene: scene)
+                let named = NSPredicate(format: "label BEGINSWITH %@", label)
+                XCTAssertTrue(app.cells.containing(named).firstMatch.waitForExistence(timeout: 10))
+                let row = app.cells.containing(named).allElementsBoundByIndex.last ?? app.cells.firstMatch
+                let start = row.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0))
+                start.withOffset(CGVector(dx: 0, dy: y)).tap()
+                let isOpen = app.buttons[item].firstMatch.waitForExistence(timeout: 2)
+                print("TOUCH \(scene) \(x) \(y): \(isOpen) \(row.frame)")
+                if scene == "FilterEditor/empty", y >= 5, !isOpen { closed.append("\(x) \(y)") }
+            }
+        }
+        XCTAssertEqual(closed, [], "44 of the 52 points of the row open the menu, from one end to the other")
+    }
+
+    /// The rows of iOS do all of it: add, take out after a question, and the rest of the form still works.
+    func testPeopleInAFormAreAddedAndTakenOut() throws {
+        let app = try start("in-form", of: "PeoplePicker")
+        let add = app.buttons["加入一起籌備的人"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        let minus = app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill"))
+        XCTAssertGreaterThan(minus.count, 0, app.debugDescription)
+        minus.element(boundBy: minus.count / 2).tap()
+        let delete = app.buttons["刪除"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(helper("林以澄", in: app).exists, "iOS asks first")
+        delete.tap()
+        XCTAssertTrue(helper("林以澄", in: app).waitForNonExistence(timeout: 5))
+        add.tap()
+        let other = cell("唐語宸", in: app)
+        XCTAssertTrue(other.waitForExistence(timeout: 10))
+        other.tap()
+        app.buttons["完成"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["一起籌備的人"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(helper("唐語宸", in: app).exists, app.debugDescription)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "種類")).firstMatch.tap()
+        let menuItem = app.buttons["實作"].firstMatch
+        XCTAssertTrue(menuItem.waitForExistence(timeout: 5), "Other rows still open their menu")
+    }
+
+    func testNothingIsAChoiceToo() throws {
+        let app = try start("none", of: "SelectionList")
+        let none = row("無", in: app), place = row("攝影棚", in: app)
+        XCTAssertTrue(none.waitForExistence(timeout: 10))
+        XCTAssertTrue(none.isSelected)
+        place.tap()
+        XCTAssertTrue(becomesTrue { place.isSelected && !none.isSelected })
+        none.tap()
+        XCTAssertTrue(becomesTrue { none.isSelected && !place.isSelected })
+    }
+
+    func testFilterMenuSaysWhatIsChosen() throws {
+        let app = try start("menu", of: "FilterBar")
+        let menu = app.buttons["地點"].firstMatch, long = app.switches["一週以上"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        XCTAssertTrue(menu.staticTexts["地點"].exists, "Its name, while nothing is chosen")
+        menu.tap()
+        let choice = app.buttons["攝影棚"].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        choice.tap()
+        XCTAssertTrue(menu.staticTexts["攝影棚"].waitForExistence(timeout: 5), "The choice stands in place of the name")
+        long.tap()
+        XCTAssertTrue(becomesTrue { long.value as? String == "1" })
+        menu.tap()
+        app.buttons["任何"].firstMatch.tap()
+        XCTAssertTrue(menu.staticTexts["地點"].waitForExistence(timeout: 5), "Its name again")
+        long.tap()
+        XCTAssertTrue(becomesTrue { long.value as? String == "0" })
+    }
+
+    func testFiltersStayWhileTheListScrolls() throws {
+        let app = try start("scrolled", of: "FilterBar")
+        let menu = app.buttons["借用人"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        let place = menu.frame
+        app.swipeDown()
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertEqual(menu.frame, place)
+        // A row behind the filters does not get the touch.
+        menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["任何"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// The one with only a symbol is as high as those with words, and round.
+    func testFiltersAreAsHighAsEachOther() throws {
+        let app = try start("editor", of: "FilterBar")
+        let all = ["過濾條件", "可借用", "地點", "一週以上"].map { app.descendants(matching: .any)[$0].firstMatch }
+        XCTAssertTrue(all[0].waitForExistence(timeout: 10), app.debugDescription)
+        for one in all.dropFirst() {
+            XCTAssertEqual(all[0].frame.height, one.frame.height, accuracy: 0.4, one.label)
+            XCTAssertEqual(all[0].frame.midY, one.frame.midY, accuracy: 0.4, one.label)
+        }
+        XCTAssertEqual(all[0].frame.width, all[0].frame.height, accuracy: 0.4)
+        all[0].tap()
+        let page = app.navigationBars["過濾"]
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "A tap opens the page")
+        page.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(becomesTrue { all[0].value as? String == "1" }, "Nothing was chosen there")
+    }
+
+    /// A field gets a card, a rule is filled in on its page, and only two fields can be combined. The switch turns all
+    /// of them off, and a swipe takes a rule away, the last one with its card.
+    func testConditionsArePutTogether() throws {
+        let app = try start("empty", of: "FilterEditor")
+        let add = app.buttons["加入過濾條件"].firstMatch, all = app.switches["過濾清單"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        XCTAssertFalse(all.exists, "Nothing to turn off")
+        add.tap()
+        app.buttons["狀態"].firstMatch.tap()
+        let repair = app.staticTexts["維修中"].firstMatch
+        XCTAssertTrue(repair.waitForExistence(timeout: 5), "The page of the new rule opens at once")
+        repair.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "規則")).firstMatch.tap()
+        app.buttons["隱藏"].firstMatch.tap()
+        app.navigationBars["狀態"].buttons.firstMatch.tap()
+        let rule = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "隱藏：「維修中」")).firstMatch
+        XCTAssertTrue(rule.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(all.exists)
+        XCTAssertTrue(app.buttons["加入規則"].firstMatch.exists)
+        let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "符合")).firstMatch
+        XCTAssertFalse(match.exists, "One field")
+        add.tap()
+        app.buttons["有說明書"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["有說明書"].waitForExistence(timeout: 5))
+        app.navigationBars["有說明書"].buttons.firstMatch.tap()
+        XCTAssertTrue(match.waitForExistence(timeout: 5), "Two fields")
+        rule.swipeLeft()
+        // A long swipe deletes at once.
+        let delete = app.buttons["刪除"].firstMatch
+        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        XCTAssertTrue(match.waitForNonExistence(timeout: 5), "One field again")
+        XCTAssertFalse(app.staticTexts["狀態"].firstMatch.exists, "The card goes with its last rule")
+        XCTAssertTrue(all.exists)
+    }
+
+    /// With three of three rules nothing can be added. One less, and it can. A line always says how many there can be.
+    func testNoMoreRulesThanTheLimit() throws {
+        let app = try start("limit", of: "FilterEditor")
+        let adding = ["加入規則", "加入過濾條件"].map { app.buttons[$0].firstMatch }
+        let most = app.staticTexts["最多3條規則。"].firstMatch
+        XCTAssertTrue(most.waitForExistence(timeout: 10), app.debugDescription)
+        for one in adding { XCTAssertFalse(one.isEnabled, one.label) }
+        app.cells.containing(NSPredicate(format: "label CONTAINS %@", "包含「燈」")).firstMatch.swipeLeft()
+        // A long swipe deletes at once.
+        let delete = app.buttons["刪除"].firstMatch
+        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        for one in adding { XCTAssertTrue(becomesTrue { one.isEnabled }, one.label) }
+        XCTAssertTrue(most.exists)
+    }
+
+    /// A tap opens the page and changes nothing. Only the conditions there do.
+    func testFilterButtonStaysAsItIs() throws {
+        let isWanted = try ScreenRecorder.isWanted("filtereditor-button", in: "FilterEditor")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let recorder = try ScreenRecorder("filtereditor-button-test", scene: "FilterEditor/button")
+        let app = recorder.app
+        let button = app.navigationBars["器材"].buttons["過濾條件"].firstMatch, page = app.navigationBars["過濾"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(button.isSelected, app.debugDescription)
+        button.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "A tap opens the page")
+        page.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(becomesTrue { button.isSelected }, "Its condition is still on")
+        try recorder.shoot("closed")
+        button.tap()
+        let all = app.switches["過濾清單"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 5))
+        // The middle of the row is no part of the switch.
+        all.switches.firstMatch.tap()
+        page.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(becomesTrue { !button.isSelected }, "The conditions are turned off")
+        try recorder.shoot("off")
+        button.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5))
+        page.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(becomesTrue { button.isSelected }, "Still nothing")
+        try recorder.shoot("off-closed")
+        try recorder.finish()
+    }
+
+    /// A person in the form. VoiceOver reads the minus and the name as one.
+    private func helper(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH %@", name)).firstMatch
+    }
+
+    private func start(_ example: String, of component: String) throws -> XCUIApplication {
+        let name = "\(component.lowercased())-\(example)"
+        let isWanted = try ScreenRecorder.isWanted(name, in: component)
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        return try ScreenRecorder("\(name)-test", scene: "\(component)/\(example)").app
+    }
+
+    /// Where several can be chosen, iOS marks the cell.
+    private func cell(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    /// The row, whether it is a button or cannot be chosen and is only text.
+    private func choice(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.cells.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    private func row(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.cells.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    private func becomesTrue(_ condition: () -> Bool) -> Bool {
+        for _ in 0..<20 {
+            if condition() { return true }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        }
+        return condition()
+    }
+}

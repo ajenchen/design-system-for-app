@@ -1,0 +1,53 @@
+{
+  "measures": [
+    {
+      "id": "prompt-colour", "pair": "提示字的顏色", "what": "colour",
+      "ios": { "example": "textfield-ios", "from": "TextField(prompt)" },
+      "ours": { "example": "richtext-empty", "from": "TextEditor(借用須知)" }
+    },
+    {
+      "id": "prompt-left", "pair": "提示字的左邊到 footer 的左邊", "what": "inset-left",
+      "ios": { "example": "textfield-ios", "from": "ink: 會出現在活動清單上。", "to": "ink: TextField(prompt)" },
+      "ours": { "example": "richtext-empty", "from": "ink: 會出現在預約的頁面。", "to": "ink: TextEditor(借用須知)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "prompt-bottom", "pair": "提示字到 footer", "what": "gap-y",
+      "ios": { "example": "textfield-ios", "from": "TextField(prompt)", "to": "ink: 最多30人。" },
+      "ours": { "example": "richtext-empty", "from": "TextEditor(借用須知)", "to": "ink: 會出現在預約的頁面。" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "prompt-height", "pair": "放不進一行的提示字", "what": "height",
+      "ios": { "example": "richtext-long-prompt", "from": "TextField(iOS)" },
+      "ours": { "example": "richtext-long-prompt", "from": "TextEditor(借用須知)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "list-left", "pair": "清單的字到一般文字的左邊", "what": "inset-left",
+      "ios": { "example": "richtext-lists-ios", "from": "TextEditor(當天的順序)", "to": "TextEditor(量尺寸…)" },
+      "ours": { "example": "richtext-reading", "from": "TextEditor(當天的順序)", "to": "TextEditor(量尺寸…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "keyboard-gap", "pair": "正在寫的那一行到蓋住它的東西", "what": "gap-y",
+      "ios": { "example": "system-screens", "screen": "contacts-edit-note", "from": "TextEditor(附註)", "to": "Cell(我, 我們的我)" },
+      "ours": { "example": "text-behaviour-long", "screen": "written", "from": "TextEditor(借用須知)", "to": "around: Button(格式)" }
+    },
+    {
+      "id": "format-bar-gap", "pair": "鍵盤上面的玻璃到鍵盤", "what": "gap-y",
+      "ios": { "example": "system-screens", "screen": "contacts-search", "from": "around: SearchField(搜尋)", "to": "ScrollView" },
+      "ours": { "example": "richtext-writing", "from": "around: Button(格式)", "to": "ScrollView" }
+    },
+    {
+      "id": "text-left", "pair": "名稱的左邊到字的左邊", "what": "inset-left",
+      "ios": { "example": "system-screens", "screen": "contacts-edit-note", "from": "ink: 附註", "to": "ink: TextEditor(附註)" },
+      "ours": { "example": "richtext-editing", "from": "ink: 借用須知", "to": "ink: TextEditor(借用須知)" }
+    },
+    {
+      "id": "text-top", "pair": "文字畫面到第一行", "what": "inset-top",
+      "ios": { "example": "system-screens", "screen": "contacts-edit-note", "from": "TextEditor(附註)", "to": "ink: TextEditor(附註)" },
+      "ours": { "example": "richtext-editing", "from": "TextEditor(借用須知)", "to": "ink: TextEditor(借用須知)" }
+    }
+  ]
+}

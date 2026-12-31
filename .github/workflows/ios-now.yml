@@ -1,0 +1,110 @@
+name: iOS record now
+
+# A few screens in about ten minutes, without waiting for the library. The newest commit of a push says which ones, in
+# lines of its message, by component, flow or recording, and on which devices (without devices: iphone):
+#
+#   Record now: layout-columns,itemrow-open on ipad duo
+#   Record now: undo-list,Sheet
+#   Record now: menu-swipe on iphone at 4b49e9d
+#
+# With `at` it records an earlier commit of the branch, one that has compiled, instead of the pushed one.
+# Each line gets a Mac of its own, so two lines take as long as one. The pictures are in the artifacts of the run: `now`,
+# `now-2` and so on. The library records them again when it is their turn.
+on:
+  push:
+    branches: ['claude/**']
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Which screens
+    if: contains(github.event.head_commit.message, 'Record now:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      parts: ${{ steps.read.outputs.parts }}
+    steps:
+      - id: read
+        run: |
+          parts=; number=0
+          while IFS= read -r line; do
+            line=${line%$'\r'}
+            commit=$([ "${line% at *}" = "$line" ] && echo "$GITHUB_SHA" || echo "${line##* at }")
+            line=${line% at *}
+            names=${line%% on *}
+            devices=$([ "$names" = "$line" ] && echo iphone || echo "${line#* on }")
+            names=${names// /}
+            # They come from a message, so nothing but names may pass.
+            [[ $names =~ ^[A-Za-z0-9,-]+$ && $devices =~ ^[a-z\ -]+$ && $commit =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::Not understood: $line"; exit 1; }
+            number=$((number + 1))
+            parts+=${parts:+,}{\"names\":\"$names\",\"devices\":\"$devices\",\"commit\":\"$commit\",\"artifact\":\"now$([ $number = 1 ] || echo "-$number")\"}
+          done < <(printf '%s\n' "$MESSAGE" | sed -n 's/^Record now: *//p' | head -8)
+          echo "parts=[$parts]" | tee -a "$GITHUB_OUTPUT"
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+
+  record:
+    name: Record now
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - run: git merge-base --is-ancestor "$COMMIT" "$GITHUB_SHA" && git checkout --detach "$COMMIT"
+        env:
+          COMMIT: ${{ matrix.part.commit }}
+
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            build/ios/CompilationCache.noindex
+            build/ios/ModuleCache.noindex
+          key: ios-build-${{ github.sha }}
+          restore-keys: ios-build-
+
+      - run: npm run ios:record -- --step build
+
+      - name: A network that a walk can cut
+        if: contains(matrix.part.names, 'system-screens-offline') || contains(matrix.part.names, 'system-screens-unreachable')
+        run: scripts/ios/network.sh start
+
+      - name: Record
+        run: |
+          for device in $DEVICES; do
+            # A recording has its device at the end of its name (sheet-form-ipad); a component (Sheet) has none.
+            # Not [A-Z]: in the language of the Mac that also means small letters.
+            only=
+            for name in ${NAMES//,/ }; do
+              [[ $device == iphone || $name == [[:upper:]]* || $name == *-$device ]] || name+=-$device
+              only+=${only:+,}$name
+            done
+            npm run ios:record -- --step test --device "$device" --only "$only" || failed=1
+          done
+          exit ${failed:-0}
+        env:
+          NAMES: ${{ matrix.part.names }}
+          DEVICES: ${{ matrix.part.devices }}
+
+      - name: The network as it was
+        if: always() && (contains(matrix.part.names, 'system-screens-offline') || contains(matrix.part.names, 'system-screens-unreachable'))
+        run: scripts/ios/network.sh stop
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ${{ matrix.part.artifact }}
+          path: |
+            build/recordings
+            build/*.log
+          if-no-files-found: warn
+          retention-days: 7

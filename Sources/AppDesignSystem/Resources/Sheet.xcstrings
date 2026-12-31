@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "捨棄所作更動" : {
+      "comment" : "Closes the sheet and throws the changes away.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        }
+      }
+    },
+    "確定要捨棄更動嗎？" : {
+      "comment" : "Asked when somebody cancels a sheet with changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

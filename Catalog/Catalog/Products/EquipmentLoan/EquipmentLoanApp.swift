@@ -1,0 +1,139 @@
+import AppDesignSystem
+import SpecRecorder
+import SwiftUI
+
+/// A small product made with the library: find a piece of equipment and borrow it.
+struct EquipmentLoanApp: View {
+    private enum Order: String, CaseIterable, Identifiable {
+        case name = "名稱"
+        case status = "狀態"
+
+        var id: Self { self }
+    }
+
+    @State private var items = SampleData.equipment
+    @State private var selection: Equipment.ID?
+    @Environment(\.horizontalSizeClass) private var width
+    @State private var query = ""
+    @FocusState private var isTyping: Bool
+    @State private var order = Order.name
+    @State private var isAscending = true
+    @State private var isAvailable = false
+    @State private var place: Place?
+
+    var body: some View {
+        NavigationSplitView {
+            list
+        } detail: {
+            NavigationStack {
+                if let index = items.firstIndex(where: { $0.id == selection }) {
+                    EquipmentDetail(item: items[index]) { status, loan in
+                        items[index].status = status
+                        items[index].startDate = loan?.startDate
+                        items[index].dueDate = loan?.dueDate
+                        items[index].purpose = loan?.purpose ?? ""
+                    }
+                    .id(selection)
+                } else {
+                    NoSelection("未選取器材")
+                }
+            }
+        }
+        // Beside the list the app opens the first one by itself, and a search leaves what is open, as in Contacts:
+        // wide-contacts-root, wide-contacts-search.
+        .onChange(of: width, initial: true) {
+            if width == .regular, selection == nil { selection = found.first?.id }
+        }
+        // Next to the list the keyboard would cover what was just opened.
+        .onChange(of: selection) { isTyping = false }
+    }
+
+    private var list: some View {
+        List(found, selection: $selection) { item in
+            NavigationLink(value: item.id) { EquipmentRow(item: item, showsReturn: true) }
+        }
+        .contentState(state) {
+            if isFiltered { Button("移除過濾條件", action: clearFilters) }
+        }
+        .filterBar {
+            Toggle("可借用", isOn: $isAvailable.animation())
+            FilterMenu("取件地點", value: place?.name) {
+                Picker("取件地點", selection: $place.animation()) {
+                    Text("任何").tag(Place?.none)
+                    Divider()
+                    ForEach(SampleData.places) { Text($0.name).tag(Optional($0)) }
+                }
+            }
+        }
+        .navigationTitle("器材借用")
+        .searchable(text: $query, prompt: "搜尋器材")
+        .searchFocused($isTyping)
+        .toolbar {
+            // The order is in 更多, as in Files: files-menu.
+            MoreMenu {
+                ForEach(Order.allCases) { one in
+                    Toggle(isOn: Binding { order == one } set: { _ in withAnimation { choose(one) } }) {
+                        Text(one.rawValue)
+                        if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Choosing the same order again turns it round, as in Files.
+    private func choose(_ new: Order) {
+        isAscending = order == new ? !isAscending : true
+        order = new
+    }
+
+    private var isFiltered: Bool { isAvailable || place != nil }
+
+    private func clearFilters() {
+        withAnimation {
+            isAvailable = false
+            place = nil
+        }
+    }
+
+    private var found: [Equipment] {
+        let matching = items.filter { item in
+            (!isAvailable || item.status == .available) && (place == nil || item.place == place)
+                && (query.isEmpty || item.name.localizedStandardContains(query))
+        }
+        let ascending = switch order {
+        case .name: matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        case .status: LoanStatus.allCases.flatMap { status in matching.filter { $0.status == status } }
+        }
+        return isAscending ? ascending : ascending.reversed()
+    }
+
+    private var state: ContentState {
+        if !found.isEmpty { return .ready }
+        if !isFiltered { return .noSearchResults(query) }
+        return .empty(
+            "沒有符合的器材", systemImage: "line.3.horizontal.decrease", description: "少用幾個過濾條件試試。"
+        )
+    }
+}
+
+/// A piece of equipment, as the examples of the components show it too. The place stands on the page behind the row.
+struct EquipmentRow: View {
+    let item: Equipment
+    /// Below the name stands when a thing has to be back, as in Reminders.
+    var showsReturn = false
+
+    var body: some View {
+        if showsReturn {
+            ItemRow(item.name, subtitle: returnText, tag: item.status.tag) { picture }
+        } else {
+            ItemRow(item.name, tag: item.status.tag) { picture }
+        }
+    }
+
+    private var picture: Avatar { Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing) }
+
+    private var returnText: String? {
+        item.dueDate.map { "\($0.dayText(.numeric, today: SampleData.today))歸還" }
+    }
+}

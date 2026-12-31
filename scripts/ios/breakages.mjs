@@ -1,0 +1,72 @@
+// What a person or an agent really does wrong, once for each thing that a check protects. `account.mjs --measure` makes them one by
+// one in a copy of the repository, runs every check and writes down which ones saw it. Two that see the same are candidates
+// for one, and a check that sees nothing alone is a candidate to go. A new check brings its own.
+//
+// Each is: the check that has to see it, what somebody did, the file, and the change.
+const tag = 'Sources/AppDesignSystem/Components/Tag/Tag'
+const examples = 'Catalog/Catalog/Components/Tag/TagExamples.swift'
+const loan = 'Catalog/Catalog/Products/EquipmentLoan/EquipmentDetail.swift'
+const add = (more) => (text) => `${text}\n${more}\n`
+const put = (from, to) => (text) => text.replace(from, to)
+/** Moves or stretches one thing on a recorded screen. */
+const frame = (wanted, change) => (text) => {
+  const screen = JSON.parse(text)
+  const visit = (one) => {
+    if (one?.frame && wanted(one)) {
+      change(one.frame)
+      if (one.size) one.size = one.frame.slice(2)
+    }
+    for (const next of one?.children ?? []) visit(next)
+  }
+  for (const part of [screen.system, screen.own].flat()) visit(part)
+  return JSON.stringify(screen)
+}
+/** One more thing in a list that an example shows. */
+const inList = (code) => put('            ItemRow("夏天的觀星營", tag: Tag("草稿"))\n', (row) => `${row}            ${code}\n`)
+/** One more row on a page of a product. */
+const inProduct = (code) => put('                LabeledContent("取件地點", value: item.place.name)\n', (row) => `${row}                ${code}\n`)
+
+export const breakages = [
+  ['basis', '一條規則沒有依據', `${tag}.spec.md`, put('## 無障礙\n', '## 無障礙\n\n- 標籤最多四個字，太長就寫短一點。\n')],
+  ['basis', '網頁設計系統的字', `${tag}.spec.md`, put('換行，不截斷 |', '換行，不截斷，用 `--layout-space-tight` |')],
+  ['basis', '拿掉的東西又回來', examples, inList('Text("99+")')],
+  ['same-job', '一個範例沒有說 iOS 哪裡做同一件事', `${tag}.spec.md`, put(/\| `neutral` \|.*\n/, '')],
+  ['same-job', '說了地方，沒有連結也沒有錄影', `${tag}.spec.md`, put(/\[App Store Connect 的版本清單\]\([^)]*\)/, 'App Store Connect 的版本清單')],
+  ['not-native', '自己選顏色和大小', examples, inList('Text("可借").frame(height: 60).background(Color(.systemGray6))')],
+  ['not-native', '自己的東西沒有依據', `${tag}.spec.md`, put('| 使用者：分類色 |', '| 比較好看 |')],
+  ['not-native', '有橫條的清單沒有補兩邊', examples, inList('List { Text("可借") }.safeAreaBar(edge: .bottom) { CommentComposer(text: .constant("")) {} }')],
+  ['rows', '自己排一列', examples, inList('HStack(alignment: .top) { Image(systemName: "bell"); Text("提醒") }')],
+  ['rows', '列的底寫在別的東西前面', examples, inList('ItemRow("投影機").listRowBackground(Color.clear).swipeActions {}')],
+  ['rows', '錄到的字往下掉了 6', 'build/recordings/itemrow-lines/standard.json', frame(({ type }) => type === 'Text', (at) => { at[1] += 6 })],
+  ['states', '一個元件開始看自己多寬', `${tag}.swift`, put('            .specContent()\n', (line) => `${line}            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in }\n`)],
+  ['measured', '我們的比 iOS 高了 4', 'build/recordings/tag-token/standard.json', frame(({ facts }) => facts?.name === 'Tag', (at) => { at[3] += 4 })],
+  ['measured', '規格寫的跟量到的不一樣', `${tag}.spec.md`, put('| 4，字放大時不變 |', '| 6，字放大時不變 |')],
+  ['measured', '規格說的實測沒有', `${tag}.spec.md`, put('實測：tag-corner |', '實測：tag-corners |')],
+  ['pairs', '我們的圖換成了別的', 'build/recordings/rating-rows/standard.png', 'build/recordings/tag-token/standard.png'],
+  ['look', '一張卡片低了 8', 'build/recordings/button-levels/standard.json', frame(({ frame: [, y, , height] }) => y >= 430 && height < 200, (at) => { at[1] += 8 })],
+  ['check-app', '產品裡自己的字級', loan, inProduct('Text("可借").font(.system(size: 13))')],
+  ['check-app', '產品沒有人要求的底色', loan, inProduct('Text("可借").listRowBackground(Color.yellow)')],
+  ['check-app', '產品照著網頁做', loan, inProduct(`Text("可借") // As on ${'the'} web.`)],
+  ['duo', '看裝置種類決定怎麼排', loan, inProduct('if UIDevice.current.userInterfaceIdiom == .pad { Text("可借") }')],
+  ['duo', '打開時的流程沒有走過', 'Catalog/Catalog/Products/TeamWork/team-work-act.flow.json', put('"duo", ', '')],
+  ['duo', 'Apple 的一句話沒有人看著', 'scripts/ios/duo-rules.json', put('"side-by-side, same-controls"', '"nobody"')],
+  ['library-calls', '元件沒有的參數', examples, inList('Tag("草稿", systemName: "pencil")')],
+  ['check-app', '改外觀的寫法，規格沒有教過', loan, inProduct('Text("可借").blur(radius: 1)')],
+  ['check-app', '流程少了說明', 'Catalog/Catalog/Products/EquipmentLoan/equipment-loan-borrow.flow.json', (text) => text.replace(/"detail": "[^"]*"/, '"detail": ""')],
+  ['apple-names', '沒有人寫過的元件', examples, inList('EmptyTag("草稿")')],
+  ['one-home', '同一句話寫在兩份規格', `${tag}.spec.md`, add('- 做清單的人，看這一組會放哪種東西，不看現在有幾個字。')],
+  ['one-home', '說的檔案不存在', 'docs/ios-component.md', put('scripts/ios/', 'scripts/ios-')],
+  ['rule-text', '規則多了一條，沒有人問過', 'governance/overlay.md', add('- 新的元件先給兩個人看過，再開始寫。')],
+  ['leftovers', '沒有人用的 Swift', `${tag}.swift`, add('func widestTag() -> CGFloat { 320 }')],
+  ['leftovers', '試驗留了下來', examples, inList(`Text("可借") // ${'TO'}DO: smaller`)],
+  ['leftovers', '沒有人叫的工具', `scripts/ios/${'try'}-again.mjs`, () => 'console.log(1)\n'],
+  ['colors', '有人改了產生的顏色', 'Sources/AppDesignSystem/Colors/ColorToken+Generated.swift', put(/0x[0-9A-Fa-f]{6}|\d+\.\d+/, '0.123')],
+  ['one-home', '規格的圖沒有了', `${tag}.spec.md`, put('# Tag\n', '# Tag\n\n![標籤](tag.svg)\n')],
+  ['stories', '兩個 Swift 型別同名', `${tag}.swift`, add('struct RowLayout {}')],
+  ['stories', '沒有合完', `${tag}.spec.md`, add('<<<<<<< HEAD')],
+  ['private', '私人的詞彙', examples, inList('Text("quietly private words")')],
+  ['on-mac', 'Mac 少了東西時不再說', 'scripts/ios/on-mac.sh', put('is missing, or not chosen', 'is not right')],
+  ['plan-recordings', '改了程式，不再重錄', 'scripts/ios/plan-recordings.mjs', put(".digest('hex').slice(0, 16)", ".digest('hex').slice(0, 0)")],
+  ['origins', '一張圖沒有說從哪裡來', 'Catalog/Catalog/Components/Photo/bench.jpg', () => '\0\x01'],
+  ['used-components', '認不得用了哪些元件', 'scripts/ios/used-components.mjs', put('ofText: (text) => named(', 'ofText: () => named([]) ?? (')],
+]

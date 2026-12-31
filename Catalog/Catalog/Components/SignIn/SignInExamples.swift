@@ -1,0 +1,164 @@
+import AppDesignSystem
+import AuthenticationServices
+import SpecRecorder
+import SwiftUI
+
+enum SignInExamples: ExampleSet {
+    @ViewBuilder
+    static func example(_ id: String) -> some View {
+        switch id {
+        case "ways": SignInSheet()
+        case "failed": SignInSheet(appleFailed: true)
+        case "email": SignInSheet(path: [.email], isWorking: true)
+        case "code": SignInSheet(path: [.email, .code], code: "481920", codeError: CodeStep.wrongCode)
+        default: MissingExample(id: id)
+        }
+    }
+}
+
+private enum Step { case email, code }
+
+/// People can look around without an account. The sheet opens when they want to borrow something.
+private struct SignInSheet: View {
+    var appleFailed = false
+    @State var path: [Step] = []
+    @State var isWorking = false
+    @State var code = ""
+    @State var codeError: String?
+
+    @State private var isShown = true
+    @State private var email = "he@example.com"
+
+    var body: some View {
+        NavigationStack {
+            List(SampleData.equipment) { EquipmentRow(item: $0) }
+                .navigationTitle("器材")
+        }
+        .sheet(isPresented: $isShown) {
+            NavigationStack(path: $path) {
+                WaysToSignIn(appleFailed: appleFailed)
+                    .navigationDestination(for: Step.self) { step in
+                        switch step {
+                        case .email: EmailStep(email: $email, isWorking: isWorking) { path.append(.code) }
+                        case .code: CodeStep(email: email, code: $code, error: $codeError)
+                        }
+                    }
+            }
+            .specSurface()
+        }
+    }
+}
+
+private struct WaysToSignIn: View {
+    @State var appleFailed: Bool
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        WelcomePage("登入後才能借器材", message: "櫃台要知道是誰借走的，也才能在到期前提醒你。") {
+            AppleButton()
+            NavigationLink(value: Step.email) {
+                Label("使用電子郵件登入", systemImage: "envelope")
+            }
+        }
+        .alert("無法使用Apple登入", isPresented: $appleFailed) {
+            Button("好") {}
+        } message: {
+            Text("Apple的伺服器沒有回應。過幾分鐘再試，或先用別的方式。")
+        }
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { dismiss() }
+            }
+        }
+    }
+}
+
+/// The button of Apple takes whatever size it gets. A hidden button like its neighbour gives it the same height.
+private struct AppleButton: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Button("Apple", systemImage: "envelope") {}
+            .hidden()
+            .overlay {
+                SignInWithAppleButton(.signIn) { request in
+                    request.requestedScopes = [.fullName, .email]
+                } onCompletion: { _ in
+                }
+                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                // The corners of the buttons below, as Apple asks. SwiftUI has no setting for them.
+                .clipShape(.capsule)
+                // The style is read only when the button is made.
+                .id(colorScheme)
+            }
+    }
+}
+
+private struct EmailStep: View {
+    @Binding var email: String
+    let isWorking: Bool
+    let send: @MainActor () -> Void
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("電子郵件", text: $email)
+                    .accessibilityLabel("電子郵件")
+                    .keyboardType(.emailAddress)
+                    .textContentType(.username)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            } footer: {
+                Text("會傳送6位數的驗證碼到這裡，不用另外記密碼。")
+            }
+        }
+        .navigationTitle("使用電子郵件登入")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                if isWorking {
+                    ProgressView()
+                } else {
+                    Button("傳送驗證碼", systemImage: "checkmark", role: .confirm, action: send).disabled(email.isEmpty)
+                }
+            }
+            .staysWithSymbols()
+        }
+    }
+}
+
+private struct CodeStep: View {
+    static let wrongCode = "驗證碼不正確。請檢查驗證碼，然後再試一次。"
+
+    let email: String
+    @Binding var code: String
+    @Binding var error: String?
+
+    @State private var isNew = false
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("6位數驗證碼", text: $code)
+                    .accessibilityLabel("6位數驗證碼")
+                    .keyboardType(.numberPad)
+                    .textContentType(.oneTimeCode)
+                    .fieldError(error)
+            } footer: {
+                Text("\(isNew ? "新的驗證碼" : "驗證碼")已傳送到\(email)，10分鐘內有效。")
+            }
+            Section {
+                Button("傳送新的驗證碼") { isNew = true }
+            }
+        }
+        .navigationTitle("輸入驗證碼")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("登入", systemImage: "checkmark", role: .confirm) { error = Self.wrongCode }
+                    .disabled(code.count < 6)
+            }
+        }
+    }
+}

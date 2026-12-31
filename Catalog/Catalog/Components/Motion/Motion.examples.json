@@ -1,0 +1,17 @@
+{
+  "component": "Motion",
+  "group": "基礎",
+  "summary": "什麼會動、什麼時候震動。大部分由 iOS 處理，自己只加少數幾種。",
+  "examples": [
+    {
+      "id": "when",
+      "title": "什麼時候動",
+      "detail": "點一列，右邊的東西變了才動。說明那一行是 SwiftUI 的寫法。"
+    },
+    {
+      "id": "haptics",
+      "title": "震動",
+      "detail": "每一種只用在 Apple 寫的意思。"
+    }
+  ]
+}

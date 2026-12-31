@@ -1,0 +1,94 @@
+import AppDesignSystem
+import SwiftUI
+
+/// Everything about one item: what has to be done, what people say about it, and what changed.
+struct WorkDetail: View {
+    private enum Part: String, CaseIterable, Identifiable {
+        case content = "詳細資訊"
+        case comments = "留言"
+        case history = "活動"
+
+        var id: String { rawValue }
+    }
+
+    /// Why the item is not there.
+    enum Problem {
+        case forbidden, failed
+    }
+
+    let id: WorkItem.ID
+    @State var problem: Problem?
+
+    @Environment(WorkStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var part = Part.content
+    @State private var parent: WorkItem.ID?
+    @FocusState private var focus: WorkText?
+    @State private var deletes: Set<WorkItem.ID> = []
+
+    var body: some View {
+        @Bindable var store = store
+        if let item = store.item(id), problem == nil {
+            Group {
+                switch part {
+                case .content: WorkContent(item: item, focus: $focus)
+                case .comments: WorkComments(item: item)
+                case .history: WorkHistory(item: item)
+                }
+            }
+            .segmentedBar {
+                Picker("內容", selection: $part) {
+                    ForEach(Part.allCases) { Text($0.rawValue).tag($0) }
+                }
+            }
+            .navigationTitle(item.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .undoButton($store[undosOn: id]) {
+                ToolbarItem(placement: .topBarTrailing) { ShareLink(item: "\(item.id) \(item.title)") }
+                MoreMenu { more(item) }
+                WorkWritingEnd(focus: $focus)
+            }
+            .confirmsDeletion(of: $deletes, when: !deletes.isEmpty, isFromMore: true) {
+                dismiss()
+            }
+            .navigationDestination(item: $parent) { WorkDetail(id: $0) }
+        } else {
+            List {}
+                .contentState(state, retry: {
+                    try? await WorkNetwork.wait()
+                    problem = nil
+                })
+                .navigationTitle(id)
+        }
+    }
+
+    private var state: ContentState {
+        switch problem {
+        case .forbidden: .noPermission("只有專案的成員看得到", description: "請專案的負責人把你加進來。")
+        case .failed: .failed("無法載入這件工作", description: "伺服器沒有回應，過一會兒再試。")
+        // Somebody else deleted it while it was open, or the number in a link is wrong.
+        case nil: .notFound("找不到這件工作", description: "連結可能無效，或這件工作已遭刪除。")
+        }
+    }
+
+    private func follow(_ item: WorkItem) -> some View {
+        Toggle("追蹤", systemImage: "bell", isOn: Binding { item.watchers.contains(WorkData.me) } set: { isFollowed in
+            let others = item.watchers.filter { $0 != WorkData.me }
+            store.edit(id, .watchers, to: isFollowed ? others + [WorkData.me] : others)
+        })
+    }
+
+    @ViewBuilder private func more(_ item: WorkItem) -> some View {
+        Section {
+            follow(item)
+            if let larger = item.parent.flatMap(store.item) {
+                Button("前往上層工作", systemImage: larger.kind.symbol) { parent = larger.id }
+            }
+        }
+        if store.canEdit {
+            Section {
+                Button("刪除", systemImage: "trash", role: .destructive) { deletes = [id] }
+            }
+        }
+    }
+}

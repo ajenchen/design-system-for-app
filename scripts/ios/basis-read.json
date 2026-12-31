@@ -1,0 +1,92 @@
+{
+  "Avatar": [
+    "- 大小有五種，各照 iOS 的一個地方：`.row`（預設）、`.inline`（圖只說它是哪一種，見 ItemRow 規格的「開頭的圖」；列尾的人）、`.activity`（修改紀錄）、`.header`（詳情頁的開頭）、`.bar`（標題列上自己的照片，44，見 Settings 規格的「入口」）。",
+    "- 要登入才拿得到的圖，自己下載後用 `.image`。"
+  ],
+  "Button": [
+    "標題列和底部工具列的按鈕，見 `NavigationBar.spec.md`。"
+  ],
+  "ChangeHistory": [],
+  "Color": [
+    "用在哪裡用什麼顏色。層級：**原生**。背景、文字、分隔線、玻璃都用 iOS 的系統色。自己的只有三種：主色、狀態色、分類色，數值由程式從設計系統讀，不手抄。",
+    "- **元件庫換顏色**：設計系統換版本後，在元件庫的 repo 跑 `npm run ios:colors`。`ColorToken+Generated.swift` 和 `AccentColor` 都由它寫，不手改。"
+  ],
+  "Comment": [
+    "| `.failed(retry:)` | 留言下面寫紅色的「尚未送達」，「⋯」換成紅色驚嘆號：點了有「再試一次」，下面是原來選單裡的那幾項 |"
+  ],
+  "ContentState": [
+    "- `contentState` 直接接在清單後面，`.refreshable`、搜尋和上下的列都寫在它後面，沒有內容時才照樣能用。",
+    "- 沒有內容時，清單自己也要是空的：這個元件只疊在清單上面，不會把列藏起來。底色是 iOS 給空清單的。",
+    "- 沒有清單的畫面掛在 `Color.clear` 上。",
+    "- 「再試一次」按下去會轉圈，`retry` 做完才停。要換成「正在載入」就在 `retry` 裡改狀態，位置不變。"
+  ],
+  "DatePicker": [
+    "選日期、時間，或兩個一起選。層級：**原生**，直接用系統的 `DatePicker` 和 `MultiDatePicker`。清單和表單裡用兩個小元件（**原生加固定組法**）：`DatePickerRow` 就是系統的 `DatePicker`，補上最大字級的缺口；`OptionalDatePicker` 處理「可以沒有日期」。"
+  ],
+  "EquipmentLoan": [
+    "社區中心出借器材，虛構的範例產品：找到一件，看能不能借，選好日期就借走。"
+  ],
+  "FilterEditor": [
+    "- 它就是整個面板的內容，外面不用再包 `NavigationStack`。",
+    "- 清單自己用 `filter.matches` 過濾。資料在伺服器時，把 `filter` 送過去：`FilterQuery` 可以編碼，也可以存起來。欄位的 `id` 會存進去，不要改。",
+    "- 選項在伺服器時，用 `.choice(\"活動\", id: \"event\", search: { text in try await api.events(text) }) { $0.events }`。還沒打字時會先用空的文字問建議。選到的名稱跟條件一起存（`titles`），不用再問一次。"
+  ],
+  "ItemHeader": [
+    "- 它自己就是一個 `Section`，不要再包一層。"
+  ],
+  "LabeledContent": [
+    "一個名稱配一個值，用在詳情頁和表單。層級：**原生**，直接用系統的 `LabeledContent`。"
+  ],
+  "Layout": [
+    "數字是程式執行時向 iOS 問來的，表上寫的是 iOS 27.1 的值。`npm run ios:not-native` 會比對這張表和程式：不在表上的元件用了，或是寫了沒有名字的數字，檢查就不過。"
+  ],
+  "List": [
+    "一列一列的內容都放在系統的 `List` 裡。層級：**原生**。邊距、分隔線、卡片、滑動動作、編輯模式都由 iOS 提供。"
+  ],
+  "LoadMoreRow": [
+    "放在清單最後一列，或最後一組的最後一列。有錯誤就往外丟，列自己會說沒載到，下面可以再試一次。"
+  ],
+  "Notice": [
+    "- 動作寫原生的 `Button`，不加樣式，一顆就是一列。",
+    "- 只放在 `List` 或 `Form` 裡：列、線、底色和圓角都是清單的。頁面不是清單時，把這幾列放進一個 `List`，不另外做一張卡片。"
+  ],
+  "PeoplePicker": [
+    "- `selection` 是 `[PersonItem]` 就能選好幾位，是 `PersonItem?` 就只能選一位；推進下一頁的加 `.dismissesAfterChoice()`，選了就回去。可以沒有人時加 `none: \"無\"`，排在最前面。",
+    "- `PersonItem` 是這個元件庫共用的「一個人」：`id`、名字、第二行（`subtitle`，例如團隊）、照片（`image` 或網址 `imageURL`）。產品把自己的資料轉成它。"
+  ],
+  "PermissionRequest": [
+    "跟人要系統權限：通知、相機、照片、位置。層級：**原生**。詢問的對話框是系統的；說明用 `WelcomePage`，被拒絕後用 `ContentState`，或那一組的說明。沒有新的元件。"
+  ],
+  "PhotosPicker": [
+    "分工：`AddPhotosMenu` 管照片怎麼進來，`Attachment` 管附上的照片長什麼樣子。",
+    "選好就馬上拿到 `PickedFile`，內容可能還在 iCloud。先把它放上畫面，狀態是 `.uploading(nil)`，再讀內容："
+  ],
+  "RelativeDatePicker": [
+    "- 按鈕上寫 `due.title()`，例如「過去2個月」。查詢資料庫用 `due.limits()`，拿到第一天和最後一天。"
+  ],
+  "RichText": [
+    "- 頁面怎麼放、什麼時候有「完成」，見 `TextField.spec.md` 的「直接寫在頁面上」。",
+    "- 兩邊都用 `AttributedString`，寫完直接拿去讀。",
+    "- **存起來的樣子**：每一行是一段。粗體、斜體和刪除線是 `inlinePresentationIntent`（跟 Markdown 讀進來的一樣），底線是 `underlineStyle`，連結是 `link`，沒有別的屬性。清單的那一行存成「- 手套」「1. 量尺寸」，寄信、存成純文字都不會不見；底線在 Markdown 裡沒有寫法，存成 Markdown 會不見。",
+    "- 打開不會改到原本的文字，真的改了才寫回去。所以在表單裡 `draft != text` 就代表有修改，可以直接給 `.sheetCancelButton(hasChanges:)`。",
+    "- 兩個都自己收按下去的動作（寫、選取、連結），外面不要再包按鈕。",
+    "- Markdown 用 `AttributedString(markdown:options:)` 加 `.inlineOnlyPreservingWhitespace` 讀，才會留住換行。使用者打的純文字不要當 Markdown 讀，`2*3*4` 會少掉星號。"
+  ],
+  "SelectionList": [
+    "- `isEnabled` 決定哪些不能選；有上限用 `limit`。",
+    "- 還沒打字時，伺服器會先收到空的文字，回「建議」的那些。清單沒列完就在 `footer` 說。"
+  ],
+  "TeamWork": [
+    "團隊用來分工，虛構的範例產品：有哪些事、誰在做、做到哪裡。"
+  ],
+  "TextField": [
+    "什麼時候這樣做，見 `NavigationBar.spec.md` 的「直接改，還是按「編輯」」。做法只有這一種：",
+    "| 一打開就能打字 | `.task { isFocused = true }`，只用在打開就是為了寫字的畫面 |"
+  ],
+  "Undo": [
+    "- 寫在做完以後人看著的那一頁。動作做完會回到上一頁，就寫在上一頁，兩頁共用同一個值；面板關掉才看得到的，等面板關了再加。"
+  ],
+  "Writing": [
+    "元件的標題和說明要用同一種字：都是引號裡的字，或都是變數。只有一個是變數時，引號裡的寫成 `String(localized: \"…\")`，不然不會被翻譯，也沒有錯誤訊息。"
+  ]
+}

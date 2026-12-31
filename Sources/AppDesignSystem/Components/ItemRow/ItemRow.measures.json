@@ -1,0 +1,208 @@
+{
+  "measures": [
+    {
+      "id": "item-row-value-below",
+      "pair": "名稱和值，輔助使用字級",
+      "what": "inset-left",
+      "ios": {
+        "example": "itemrow-value-ios",
+        "from": "還露營燈",
+        "to": "17:30"
+      },
+      "ours": {
+        "example": "itemrow-trailing",
+        "from": "還露營燈",
+        "to": "17:30"
+      },
+      "at": [
+        "largest"
+      ]
+    },
+    {
+      "id": "item-row-name",
+      "pair": "收到的東西，同一個名字的筆畫",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "messages-unread",
+        "from": "ink: +1 (888) 555-1212"
+      },
+      "ours": {
+        "example": "itemrow-message",
+        "from": "ink: +1 (888) 555-1212"
+      }
+    },
+    {
+      "id": "item-row-unread",
+      "pair": "未讀的點",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "messages-unread",
+        "from": "first tint: Cell(+1 (888) 555-1212…)"
+      },
+      "ours": {
+        "example": "itemrow-states",
+        "screen": "standard",
+        "from": "Cell(望遠鏡可以多借兩天嗎？) > Other(未讀)"
+      }
+    },
+    {
+      "id": "item-row-unread-edge",
+      "pair": "未讀的點，離列的邊多遠",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "messages-unread",
+        "from": "Cell(+1 (888) 555-1212…)",
+        "to": "first tint: Cell(+1 (888) 555-1212…)"
+      },
+      "ours": {
+        "example": "itemrow-states",
+        "screen": "standard",
+        "from": "Cell(望遠鏡可以多借兩天嗎？)",
+        "to": "Cell(望遠鏡可以多借兩天嗎？) > Other(未讀)"
+      }
+    },
+    {
+      "id": "item-row-unread-room",
+      "pair": "未讀的點，圖前面空多少",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "messages-unread",
+        "from": "Cell(+1 (888) 555-1212…)",
+        "to": "Cell(+1 (888) 555-1212…) > Button(聯絡人照片)"
+      },
+      "ours": {
+        "example": "itemrow-states",
+        "screen": "standard",
+        "from": "Cell(望遠鏡可以多借兩天嗎？)",
+        "to": "Avatar(林以澄)"
+      }
+    },
+    {
+      "id": "item-row-unread-column",
+      "pair": "未讀的點，iPad 中間那一欄的圖前面空多少",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "messages-unread",
+        "from": "Cell(+1 (888) 555-1212…)",
+        "to": "Cell(+1 (888) 555-1212…) > Button(聯絡人照片)"
+      },
+      "ours": {
+        "example": "team-work-find-ipad",
+        "screen": "results",
+        "from": "Cell(查出第二封為什麼沒有寄…)",
+        "to": "Avatar(arrow.turn.down.right)"
+      }
+    },
+    {
+      "id": "item-row-importance",
+      "pair": "三個有顏色的驚嘆號，寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "tags-importance",
+        "from": "first tint: Cell(檢查…)"
+      },
+      "ours": {
+        "example": "itemrow-states",
+        "screen": "standard",
+        "from": "first tint: 重要性高 圖書室的冷氣在滴水"
+      }
+    },
+    {
+      "id": "item-row-margin",
+      "pair": "列的第一樣東西到卡片的邊",
+      "what": "inset-left",
+      "ios": {
+        "example": "layout-rows-ios",
+        "from": "Cell(到期提醒)",
+        "to": "到期提醒"
+      },
+      "ours": {
+        "example": "itemrow-lines",
+        "from": "Cell(露營燈)",
+        "to": "Avatar(lamp.table)"
+      }
+    },
+    {
+      "id": "item-row-picture",
+      "pair": "收到的東西，照片多大",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "messages-unread",
+        "from": "Cell(+1 (888) 555-1212…) > Button(聯絡人照片)"
+      },
+      "ours": {
+        "example": "itemrow-details",
+        "from": "Avatar(林以澄)"
+      }
+    },
+    {
+      "id": "item-row-picture-to-name",
+      "pair": "照片到名字",
+      "what": "gap-x",
+      "ios": {
+        "example": "system-screens",
+        "screen": "people-contacts",
+        "from": "Button(木工阿澄的聯絡人照片)",
+        "to": "Text(木工阿澄)"
+      },
+      "ours": {
+        "example": "itemrow-details",
+        "from": "Avatar(林以澄)",
+        "to": "Text(林以澄)"
+      }
+    },
+    {
+      "id": "item-row-name-to-line",
+      "pair": "名字到下面的一行",
+      "what": "gap-y",
+      "ios": {
+        "example": "layout-rows-ios",
+        "from": "投影機",
+        "to": "東館櫃台"
+      },
+      "ours": {
+        "example": "itemrow-details",
+        "from": "Text(林以澄)",
+        "to": "Text(望遠鏡可以多借兩天嗎？)"
+      }
+    },
+    {
+      "id": "item-row-line-to-line",
+      "pair": "小字到下面的小字",
+      "what": "gap-y",
+      "ios": {
+        "example": "layout-rows-ios",
+        "from": "投影機",
+        "to": "東館櫃台"
+      },
+      "ours": {
+        "example": "itemrow-details",
+        "from": "Text(望遠鏡可以多借兩天嗎？)",
+        "to": "Text(星期六的雲很多…)"
+      }
+    },
+    {
+      "id": "item-row-arrow-to-edge",
+      "pair": "箭頭到卡片的邊",
+      "what": "inset-right",
+      "ios": {
+        "example": "system-screens",
+        "screen": "settings-general",
+        "from": "Cell(關於本機)",
+        "to": "Cell(關於本機) > Image(chevron.forward)"
+      },
+      "ours": {
+        "example": "itemrow-details",
+        "from": "Cell(林以澄)",
+        "to": "Cell(林以澄) > Image(chevron.forward)"
+      }
+    }
+  ]
+}

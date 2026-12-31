@@ -1,0 +1,29 @@
+{
+  "measures": [
+    {
+      "id": "optional-date-height",
+      "pair": "名稱下面那一行日期的高",
+      "what": "height",
+      "ios": { "example": "system-screens", "screen": "reminders-details-dated", "from": "Text(昨天)" },
+      "ours": { "example": "datepicker-optional", "from": "Text(2027年3月17日)" }
+    },
+    {
+      "id": "optional-date-below-name",
+      "pair": "名稱到下面那一行日期",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens", "screen": "reminders-details-dated", "from": "Text(日期)", "to": "Text(昨天)"
+      },
+      "ours": { "example": "datepicker-optional", "from": "Text(歸還日)", "to": "Text(2027年3月17日)" }
+    },
+    {
+      "id": "optional-date-name-to-row-end",
+      "pair": "名稱到那一列的下緣，中間是第二行的日期",
+      "what": "inset-bottom",
+      "ios": {
+        "example": "system-screens", "screen": "reminders-details-dated", "from": "Cell(日期)", "to": "Text(日期)"
+      },
+      "ours": { "example": "datepicker-optional", "from": "Toggle(歸還日…)", "to": "Text(歸還日)" }
+    }
+  ]
+}

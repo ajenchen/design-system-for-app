@@ -1,0 +1,73 @@
+{
+  "component": "ItemRow",
+  "group": "清單",
+  "summary": "給人快速掃過的一列：圖、名字、說明，最後一個重點。",
+  "examples": [
+    {
+      "id": "lines",
+      "title": "一行到三行",
+      "detail": "名字和一行說明置中，是 iOS 原本的列。沒有說明時，名字有兩行也是置中。分隔線從名字開始。"
+    },
+    {
+      "id": "details",
+      "title": "三行以上",
+      "detail": "說明下面還可以放一段話或幾件小事。整組從上面排：時間、標籤和箭頭都在名字那一行，字往下長。"
+    },
+    {
+      "id": "beside",
+      "title": "很長的字，旁邊放不同的東西",
+      "detail": "只有字往下長。時間、標籤和箭頭留在名字那一行，按鈕留在圖的中間，圖的頂端跟字的頂端切齊。",
+      "proof": true
+    },
+    {
+      "id": "person",
+      "title": "誰負責",
+      "detail": "很小的頭像站在列的最後，跟名字同一行；好幾個人就疊在一起，跟「訊息」的投票一樣，最多三個，再露出第四個的邊。字級最大時不畫，元件自己把名字寫在最下面。"
+    },
+    {
+      "id": "trailing",
+      "title": "列尾放什麼",
+      "detail": "上面四列沒有圖，時間、狀態、箭頭和開關都對名字那一行。下面兩列的按鈕跟 TestFlight 的清單一樣大，有圖就對圖的中間。實際的清單只選一種。名稱和它的值用 iOS 的 LabeledContent。"
+    },
+    {
+      "id": "states",
+      "title": "各種狀態",
+      "detail": "未讀是左邊的圓點，重要性是名字前面的驚嘆號，一到三個；不能用的整組變淡，還在載入的先畫出形狀。"
+    },
+    {
+      "id": "open",
+      "title": "目前開著的列",
+      "detail": "寬螢幕的清單和內容並排，開著的那一列由 iOS 標示：灰底，接了鍵盤時是主色配白字。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ],
+      "proof": true
+    },
+    {
+      "id": "arrows-in-columns",
+      "title": "第一欄的箭頭",
+      "detail": "一頁一頁走的時候，iOS 在第一欄的列畫箭頭；兩欄並排時不畫。每一列都要一樣。",
+      "proof": true,
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "message",
+      "title": "跟「訊息」同一列",
+      "detail": "字跟「訊息」的那一列一樣，用來比對名字的粗細。那一位沒有照片，所以是縮寫。",
+      "proof": true
+    },
+    {
+      "id": "value-ios",
+      "title": "iOS 的名稱和值",
+      "detail": "最大的五種字級時，iOS 自己把值放到下面，用來比對。",
+      "proof": true
+    }
+  ]
+}

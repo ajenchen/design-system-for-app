@@ -1,0 +1,439 @@
+import SpecRecorderTesting
+import UIKit
+import XCTest
+
+/// How text behaves in the controls of iOS. TextField, TextEditor, RichText and PeoplePicker do the same, and
+/// their specifications name these tests.
+///
+/// A picture ends what somebody writes: afterwards no field of a form has the keyboard, those of iOS neither. So the
+/// pictures come last.
+@MainActor
+final class TextBehaviourTests: XCTestCase {
+    /// A form closes the number pad when somebody scrolls, so nothing above the keyboard has to do it.
+    func testScrollingClosesTheNumberPad() throws {
+        let recorder = try show("TextField/ios", as: "scrolling"), app = recorder.app
+        app.textFields["percent"].tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 20))
+        // `swipeUp` of the whole form would start on the keyboard.
+        let finger = app.staticTexts["最多30人。"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // A finger that comes while the keyboard still moves is lost sometimes.
+        for _ in 0..<3 where keyboard.exists {
+            finger.press(forDuration: 0.1, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -150)))
+            _ = keyboard.waitForNonExistence(timeout: 3)
+        }
+        XCTAssertFalse(keyboard.exists, app.debugDescription)
+        try recorder.shoot("scrolled")
+    }
+
+    /// The unit that iOS writes itself stands behind the number.
+    func testUnitStandsBehindTheNumber() throws {
+        let app = try show("TextField/ios", as: "unit-ios").app
+        XCTAssertEqual(app.textFields["percent"].value as? String, "25%")
+    }
+
+    /// Our unit does the same. Deleting it does not harm the number, and what is too much is said while typing.
+    func testOwnUnitStandsBehindTheNumber() throws {
+        let recorder = try show("TextField/units", as: "unit"), app = recorder.app
+        let field = app.textFields["名額"], tooMany = app.staticTexts["最多30人。"]
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertEqual(field.value as? String, "36人")
+        // Behind the text: the cursor goes to its end.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        XCTAssertTrue(tooMany.waitForNonExistence(timeout: 5), app.debugDescription)
+        app.typeText("41")
+        XCTAssertTrue(tooMany.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(field.value as? String, "41")
+        try recorder.shoot("too-many")
+    }
+
+    /// One tap on the clear button takes away what is there, without a question.
+    func testClearButtonNeedsOneTap() throws {
+        let recorder = try show("TextField/ios", as: "clearing"), app = recorder.app
+        let field = app.textFields["clearing"]
+        XCTAssertEqual(field.value as? String, "屋頂菜園")
+        field.buttons.firstMatch.tap()
+        try recorder.shoot("cleared")
+        XCTAssertNotEqual(field.value as? String, "屋頂菜園")
+    }
+
+    /// A tap on the name of a row does what it does in iOS's own row, beside the field and above it.
+    func testTapOnTheNameOfARow() throws {
+        let recorder = try show("TextField/names", as: "name-of-row"), app = recorder.app
+        for look in [ScreenRecorder.Look.standard, .largest] {
+            var starts: [Bool] = []
+            for (scene, name) in [("TextField/ios", "折扣"), ("TextField/names", "聯絡人")] {
+                try recorder.restart(look, scene: scene)
+                let label = app.staticTexts[name]
+                XCTAssertTrue(label.waitForExistence(timeout: 20), app.debugDescription)
+                label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                starts.append(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+                try recorder.shoot("\(look.rawValue)-\(scene.suffix(3) == "ios" ? "ios" : "ours")")
+            }
+            print("NAME at \(look.rawValue): iOS starts to write: \(starts[0]), ours: \(starts[1])")
+            XCTAssertEqual(starts[1], starts[0], "\(look.rawValue)")
+        }
+    }
+
+    /// The formats of iOS are in the menu of the selected text.
+    func testSelectedTextHasTheFormatsOfIOS() throws {
+        let recorder = try show("RichText/writing", as: "format"), app = recorder.app
+        selectAWord(in: app)
+        openInMenu("格式", of: app)
+        for name in ["粗體", "斜體", "底線"] {
+            XCTAssertTrue(command(name, in: app).waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
+        }
+        try recorder.shoot("menu")
+        command("底線", in: app).tap()
+        try recorder.shoot("underlined")
+    }
+
+    /// The panel of iOS, behind 「更多」 of the formats, has the lists.
+    func testPanelOfIOSStartsAList() throws {
+        let recorder = try show("RichText/empty", as: "panel"), app = recorder.app
+        let editor = app.textViews["借用須知"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        app.typeText("手套")
+        place(CGVector(dx: 10, dy: 10), in: editor).doubleTap()
+        openInMenu("格式", of: app)
+        try recorder.shoot("menu")
+        let more = first("label BEGINSWITH '更多' OR label BEGINSWITH '顯示更多'", in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 5), app.debugDescription)
+        more.tap()
+        XCTAssertTrue(app.navigationBars["格式"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.toolbars.buttons["格式"].exists, "The bar stays above the panel")
+        try recorder.shoot("open")
+        print("PANEL \(app.debugDescription)")
+        let list = first("label CONTAINS '列表' OR label CONTAINS '清單' OR label CONTAINS '項目符號'", in: app)
+        XCTAssertTrue(list.waitForExistence(timeout: 5), "The panel has no lists")
+        list.tap()
+        try recorder.shoot("listed")
+        app.descendants(matching: .any)["list.number"].firstMatch.tap()
+        try recorder.shoot("numbered")
+    }
+
+    /// While somebody writes, 「格式」 is above the keyboard, as in Mail. It opens the panel of iOS, and afterwards the
+    /// text has the keyboard again. The app gets what was chosen.
+    func testFormatButtonOpensThePanel() throws {
+        let recorder = try show("RichText/empty", as: "format-button"), app = recorder.app
+        let editor = app.textViews["借用須知"], keyboard = app.keyboards.firstMatch
+        let button = app.toolbars.buttons["格式"], panel = app.navigationBars["格式"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        XCTAssertFalse(button.exists, "Nobody writes yet")
+        editor.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText("手套")
+        XCTAssertTrue(button.waitForExistence(timeout: 5), app.debugDescription)
+        button.tap()
+        let list = app.descendants(matching: .any)["list.bullet"].firstMatch
+        XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
+        list.tap()
+        XCTAssertTrue(app.staticTexts["• 手套"].waitForExistence(timeout: 5), app.debugDescription)
+        panel.buttons["關閉"].tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "Nobody writes any more")
+        app.typeText("\n鞋子")
+        XCTAssertTrue(app.staticTexts["• 手套\n• 鞋子"].waitForExistence(timeout: 5), app.debugDescription)
+        button.tap()
+        XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("open")
+        // As when iOS opens the panel, other words can be selected, and no keyboard comes over it.
+        place(CGVector(dx: 50, dy: 10), in: editor).doubleTap()
+        let end = app.descendants(matching: .any)["com.apple.text.grabber.trailing"].firstMatch
+        XCTAssertTrue(end.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("selected")
+        XCTAssertFalse(button.exists)
+        XCTAssertTrue(panel.exists)
+        // Pulled down it closes too. The next tap in the text brings the keyboard back.
+        panel.swipeDown()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
+        print("FORMAT keyboard after a pull: \(button.exists)")
+        editor.tap()
+        XCTAssertTrue(button.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// 「加入連結」 is in the menu of the selected text. A sheet asks for the address, and the text has the keyboard
+    /// again afterwards. When nobody writes any more, a finger that stays on the same word brings a menu with
+    /// 「編輯連結」.
+    func testLinkIsAddedFromTheMenu() throws {
+        let recorder = try show("RichText/writing", as: "add-link"), app = recorder.app
+        let sheet = app.navigationBars["加入連結"], address = app.textFields["連結至"], name = app.textFields["名稱"]
+        selectAWord(in: app)
+        openInMenu("加入連結", of: app)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(sheet.buttons["完成"].isEnabled)
+        let selected = name.value as? String ?? ""
+        XCTAssertNotEqual(selected, "選填", "The selected word is not the name")
+        app.typeText("example.com/tools")
+        XCTAssertEqual(address.value as? String, "example.com/tools", "The address does not have the keyboard")
+        sheet.buttons["完成"].tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), app.debugDescription)
+        app.typeText("＊")
+        let text = app.textViews["借用須知"].value as? String ?? ""
+        XCTAssertTrue(text.contains(selected + "＊"), "The cursor is not behind the link: \(text)")
+        app.navigationBars.buttons["完成"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("linked")
+        // The third character of the line.
+        let size = UIFont.preferredFont(forTextStyle: .body).pointSize
+        let link = place(CGVector(dx: size * 2.5, dy: 10), in: app.textViews["借用須知"])
+        XCTAssertTrue(hold(link, until: command("編輯連結", in: app), in: app), app.debugDescription)
+        openInMenu("編輯連結", of: app)
+        XCTAssertTrue(app.navigationBars["編輯連結"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(address.value as? String, "https://example.com/tools")
+        XCTAssertEqual(name.value as? String, selected, "What is typed behind a link does not belong to it")
+        try recorder.shoot("again")
+
+        try recorder.restart()
+        selectAWord(in: app)
+        openInMenu("加入連結", of: app, before: { try? recorder.shoot("menu") })
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("sheet")
+    }
+
+    /// A finger that stays on a link gets the menu of iOS, as in a text that can only be read. Ours has 「編輯連結」
+    /// and 「移除連結」 in it too.
+    func testLinkUnderAFingerIsChanged() throws {
+        let recorder = try show("RichText/reading", as: "link-menu"), app = recorder.app
+        let ofIOS = first("label BEGINSWITH '拷貝'", in: app)
+        for (scene, name) in [("RichText/reading", "交通方式"), ("RichText/editing", "常見問題")] {
+            try recorder.restart(scene: scene)
+            let link = app.links[name]
+            XCTAssertTrue(link.waitForExistence(timeout: 20), app.debugDescription)
+            // At its place, as a finger: XCTest asks what is under the element before it presses that.
+            let middle = CGVector(dx: link.frame.midX, dy: link.frame.midY)
+            let finger = app.coordinate(withNormalizedOffset: .zero).withOffset(middle)
+            XCTAssertTrue(hold(finger, until: ofIOS, in: app), "\(scene)\n\(app.debugDescription)")
+        }
+        command("編輯連結", in: app).tap()
+        let name = app.textFields["名稱"], editor = app.textViews["借用須知"]
+        let changed = place(CGVector(dx: 20, dy: -10), in: editor, from: CGVector(dx: 0, dy: 1))
+        XCTAssertTrue(name.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.textFields["連結至"].value as? String, "https://example.com/questions")
+        name.tapToWrite()
+        name.typeText("＊")
+        XCTAssertEqual(name.value as? String, "常見問題＊")
+        app.navigationBars["編輯連結"].buttons["完成"].tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("changed")
+        XCTAssertTrue((editor.value as? String ?? "").contains("常見問題＊在這裡"), "\(editor.value ?? "")")
+        XCTAssertTrue(hold(changed, until: command("移除連結", in: app), in: app), app.debugDescription)
+        try recorder.shoot("menu")
+        command("移除連結", in: app).tap()
+        try recorder.shoot("removed")
+    }
+
+    /// One tap starts to write where the finger was, and nothing moves: not while writing and not afterwards.
+    func testTapInATextWritesThere() throws {
+        let recorder = try show("RichText/editing", as: "place"), app = recorder.app
+        let editor = app.textViews["借用須知"], below = app.staticTexts["負責人"], keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        let text = editor.value as? String ?? "", places = [editor.frame, below.frame]
+        XCTAssertFalse(keyboard.exists)
+        // Behind the tenth character of the first line; one is as wide as the text is high.
+        let size = UIFont.preferredFont(forTextStyle: .body).pointSize
+        let finger = place(CGVector(dx: size * 10, dy: 10), in: editor)
+        finger.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual([editor.frame, below.frame], places)
+        app.typeText("＊")
+        let written = editor.value as? String ?? ""
+        let cursor = written.distance(from: written.startIndex, to: written.firstIndex(of: "＊") ?? written.endIndex)
+        XCTAssertLessThanOrEqual(abs(cursor - 10), 2, "The cursor was at \(cursor)")
+        app.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertEqual(editor.value as? String, text)
+        app.navigationBars.buttons["完成"].tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+        XCTAssertEqual([editor.frame, below.frame], places)
+        try recorder.shoot("done")
+        finger.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("tapped")
+    }
+
+    /// A tap on a link opens it, also while somebody writes. Beside the link it starts to write.
+    func testLinkOpensAndTextBesideItIsWritten() throws {
+        let recorder = try show("RichText/editing", as: "link"), app = recorder.app
+        let editor = app.textViews["借用須知"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 20), app.debugDescription)
+        print("VoiceOver finds these links: \(editor.links.allElementsBoundByIndex.map(\.label))")
+        // The last line begins with the link, which has four characters.
+        let size = UIFont.preferredFont(forTextStyle: .body).pointSize, line = CGVector(dx: 0, dy: 1)
+        let link = place(CGVector(dx: size * 2, dy: -10), in: editor, from: line)
+        link.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20), app.debugDescription)
+        app.activate()
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        try recorder.shoot("back")
+        place(CGVector(dx: size * 7, dy: -10), in: editor, from: line).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("beside")
+        link.tap()
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20), app.debugDescription)
+    }
+
+    /// A name is one paragraph: Return puts the keyboard away.
+    func testReturnEndsAName() throws {
+        let recorder = try show("RichText/editing", as: "name"), app = recorder.app
+        let name = command("小組名稱", in: app)
+        XCTAssertTrue(name.waitForExistence(timeout: 20))
+        name.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("ended")
+        XCTAssertEqual(name.value as? String, "器材小組")
+    }
+
+    /// A dash at the start of a line begins a list. Return goes on with it, and ends it on a line without words. The
+    /// app gets the dashes, and nothing else.
+    func testListsInOurEditor() throws {
+        let recorder = try show("RichText/lists-swiftui", as: "list"), app = recorder.app
+        // iOS puts a space into an item without words.
+        let system = app.textViews["text"], keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(system.waitForExistence(timeout: 20))
+        place(CGVector(dx: -20, dy: -10), in: system, from: CGVector(dx: 1, dy: 1)).tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText("\n")
+        XCTAssertTrue((system.value as? String ?? "").hasSuffix("木屑\n "), "\(system.value ?? "")")
+
+        try recorder.restart(scene: "RichText/empty")
+        let editor = app.textViews["借用須知"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        editor.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText("- 手套\n鞋子\n")
+        XCTAssertTrue(app.staticTexts["- 手套\n- 鞋子\n- "].waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText("\n最後")
+        XCTAssertEqual(editor.value as? String, "手套\n鞋子\n最後")
+        XCTAssertTrue(app.staticTexts["- 手套\n- 鞋子\n最後"].waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("ended")
+    }
+
+    /// The row grows with the text and the page scrolls, so that the line somebody writes stays above the keyboard, as
+    /// in the note of Contacts.
+    func testLongTextStaysAboveTheKeyboard() throws {
+        let recorder = try show("RichText/long-prompt", as: "long"), app = recorder.app
+        let keyboard = app.keyboards.firstMatch, lines = (1...25).map { "\n第\($0)行" }.joined()
+        let isField = NSPredicate(
+            format: "label == 'iOS' AND (elementType == %lu OR elementType == %lu)",
+            XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue
+        )
+        let field = app.descendants(matching: .any).matching(isField).firstMatch
+        let ofIOS = endOfText(in: field, above: app.staticTexts["借用須知"], of: app, with: lines)
+        XCTAssertGreaterThan(ofIOS, keyboard.frame.minY, "The field of iOS follows its text now. Then ours can go")
+        try recorder.shoot("ios")
+
+        try recorder.restart(scene: "RichText/editing")
+        let editor = app.textViews["借用須知"], next = app.staticTexts["負責人"]
+        let bar = app.toolbars.buttons["格式"]
+        let ours = endOfText(in: editor, above: next, of: app, with: lines)
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertLessThanOrEqual(ours, bar.frame.minY, "The line is behind the bar above the keyboard")
+        try recorder.shoot("written")
+
+        // A finger on a line that the keyboard is going to cover.
+        if keyboard.exists { app.navigationBars.buttons["完成"].tap() }
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), app.debugDescription)
+        let tapped = endOfText(in: editor, above: next, of: app, with: nil)
+        XCTAssertLessThanOrEqual(tapped, bar.frame.minY, "The keyboard covers the line")
+        try recorder.shoot("tapped")
+    }
+
+    /// Where the last line ends on the screen after somebody has tapped behind it and written.
+    private func endOfText(
+        in field: XCUIElement, above next: XCUIElement, of app: XCUIApplication, with words: String?
+    ) -> CGFloat {
+        XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
+        // The frame of a text ends at the keyboard, even when the text goes on behind it. The next row keeps its own.
+        let distance = next.frame.minY - field.frame.maxY
+        place(CGVector(dx: -20, dy: -10), in: field, from: CGVector(dx: 1, dy: 1)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        if let words { app.typeText(words) }
+        let end = next.waitForExistence(timeout: 2) ? next.frame.minY - distance : .infinity
+        print("LONG \(field): ends at \(end)")
+        return end
+    }
+
+    /// The first tap on a token of the search field selects it. The delete key takes it out.
+    func testTapOnASearchTokenSelectsIt() throws {
+        let recorder = try show("Search/tokens", as: "token"), app = recorder.app
+        let token = app.searchFields.firstMatch.otherElements["攝影棚"].firstMatch
+        XCTAssertTrue(token.waitForExistence(timeout: 20), app.debugDescription)
+        token.tap()
+        try recorder.shoot("selected")
+        XCTAssertTrue(token.exists)
+        app.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertTrue(token.waitForNonExistence(timeout: 5), app.debugDescription)
+    }
+
+    private func show(_ scene: String, as id: String) throws -> ScreenRecorder {
+        let name = "text-behaviour"
+        let component = String(scene.prefix { $0 != "/" })
+        let isWanted = try [name, "\(name)-\(id)"].contains { try ScreenRecorder.isWanted($0, in: component) }
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        return try ScreenRecorder("\(name)-\(id)", scene: scene)
+    }
+
+    private func place(
+        _ offset: CGVector, in element: XCUIElement, from corner: CGVector = .zero
+    ) -> XCUICoordinate {
+        element.coordinate(withNormalizedOffset: corner).withOffset(offset)
+    }
+
+    /// Presses on a link until its menu is there. In the simulator iOS now and then drops the menu at once and opens the
+    /// link when the finger goes up, in a text view without anything of ours too.
+    private func hold(_ finger: XCUICoordinate, until wanted: XCUIElement, in app: XCUIApplication) -> Bool {
+        for time in 1...5 {
+            finger.press(forDuration: 1.5)
+            let hasMenu = wanted.waitForExistence(timeout: 5)
+            print("LINK press \(time): menu \(hasMenu), the app is still there: \(app.state == .runningForeground)")
+            if hasMenu { return true }
+            app.activate()
+            guard app.wait(for: .runningForeground, timeout: 20) else { return false }
+        }
+        return false
+    }
+
+    private func command(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
+    }
+
+    private func first(_ format: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: format)).firstMatch
+    }
+
+    /// The first word of the rules.
+    private func selectAWord(in app: XCUIApplication) {
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        place(CGVector(dx: 30, dy: 10), in: app.textViews["借用須知"]).doubleTap()
+    }
+
+    /// The menu of a text shows a few commands and an arrow to the others. The bar above the keyboard has a
+    /// 「格式」 too.
+    private func openInMenu(_ name: String, of app: XCUIApplication, before: () -> Void = {}) {
+        let isNamed = NSPredicate(format: "label == %@", name)
+        let bar = app.toolbars.buttons.matching(isNamed).allElementsBoundByIndex.map(\.frame)
+        let named = app.descendants(matching: .any).matching(isNamed)
+        let inMenu = {
+            named.allElementsBoundByIndex.filter { one in !bar.contains { $0.contains(one.frame) } }
+        }
+        var wanted = inMenu().first(where: \.isHittable)
+        for _ in 0..<5 where wanted == nil {
+            let arrow = first("label IN {'下一頁', '前進', '向前', '顯示更多項目'}", in: app)
+            guard arrow.waitForExistence(timeout: 5) else { break }
+            arrow.tap()
+            RunLoop.current.run(until: .now + 1)
+            wanted = inMenu().first(where: \.isHittable)
+        }
+        // A command further down in the menu comes up for the finger.
+        guard let wanted = wanted ?? inMenu().first else { return XCTFail("\(name)\n\(app.debugDescription)") }
+        before()
+        wanted.tap()
+    }
+}

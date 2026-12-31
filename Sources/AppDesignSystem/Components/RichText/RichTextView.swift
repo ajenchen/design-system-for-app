@@ -1,0 +1,438 @@
+import SwiftUI
+import UIKit
+
+/// Formatted text in the text view of iOS, which draws the lists. It is as high as its text; what is around it scrolls.
+struct RichTextView: UIViewRepresentable {
+    let text: AttributedString
+    let model: RichTextModel
+    /// What VoiceOver calls it. Only what somebody can write in has a name.
+    var title: String?
+    var prompt: String?
+    /// Gives the app what somebody has changed.
+    var store: (AttributedString) -> Void = { _ in }
+
+    func makeUIView(context: Context) -> TextView {
+        let view = TextView()
+        view.prompt.text = prompt
+        view.backgroundColor = .clear
+        // The row around it has the margins, as around the note of Contacts.
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.isScrollEnabled = false
+        view.isEditable = title != nil
+        view.accessibilityLabel = title
+        view.allowsEditingTextAttributes = view.isEditable
+        view.supportsAdaptiveImageGlyph = false
+        // The panel of iOS, with what is kept.
+        view.textFormattingConfiguration = .init(groups: [
+            .group([.component(.fontAttributes, .automatic)]), .group([.component(.listStyles, .automatic)])
+        ])
+        // The keyboard of an iPad has its own: https://developer.apple.com/documentation/uikit/uitextinputassistantitem
+        if view.isEditable, UIDevice.current.userInterfaceIdiom == .phone { view.formatBar = model.formatBar() }
+        view.delegate = model
+        view.pasteDelegate = model
+        model.use(view)
+        return view
+    }
+
+    func updateUIView(_ view: TextView, context: Context) {
+        model.openURL = context.environment.openURL
+        model.store = store
+        let category = UIContentSizeCategory(context.environment.dynamicTypeSize)
+        model.show(text, at: category)
+        view.prompt.isHidden = !text.characters.isEmpty
+        view.prompt.font = .preferredFont(
+            forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: category)
+        )
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: TextView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite else { return nil }
+        let height = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+        return CGSize(width: width, height: height)
+    }
+}
+
+final class TextView: UITextView {
+    // MARK: The prompt
+
+    /// A text view of iOS has none.
+    let prompt: UILabel = {
+        let label = UILabel()
+        label.textColor = .placeholderText
+        label.numberOfLines = 0
+        return label
+    }()
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if prompt.superview == nil { addSubview(prompt) }
+        prompt.frame = CGRect(x: 0, y: 0, width: bounds.width, height: prompt.sizeThatFits(bounds.size).height)
+        if bounds.height != height, isFirstResponder { Task { showCursor() } }
+        height = bounds.height
+    }
+
+    /// A long prompt is there as a whole.
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        var fitting = super.sizeThatFits(size)
+        if !prompt.isHidden { fitting.height = max(fitting.height, prompt.sizeThatFits(size).height) }
+        return fitting
+    }
+
+    /// Without text a `TextField` says its prompt. A prompt that is the name is said already.
+    override var accessibilityValue: String? {
+        get { text.isEmpty && prompt.text != accessibilityLabel ? prompt.text : super.accessibilityValue }
+        set { super.accessibilityValue = newValue }
+    }
+
+    // MARK: The line that somebody writes
+
+    private var height: CGFloat = 0
+
+    /// The page follows the text that has grown, as with the note of Contacts. A `List` does not do what
+    /// `scrollRectToVisible` asks for.
+    private func showCursor() {
+        var page = superview
+        while let view = page, !(view is UIScrollView) { page = view.superview }
+        guard let page = page as? UIScrollView, let cursor = selectedTextRange?.end else { return }
+        // As far above the keyboard as there. The cursor ends a little below the words.
+        let line = convert(caretRect(for: cursor), to: page).insetBy(dx: 0, dy: -3)
+        let seen = page.bounds.inset(by: page.adjustedContentInset)
+        if line.maxY > seen.maxY {
+            page.contentOffset.y += line.maxY - seen.maxY
+        } else if line.minY < seen.minY {
+            page.contentOffset.y -= seen.minY - line.minY
+        }
+    }
+
+    // MARK: The panel of the formats
+
+    /// Stands above the keyboard.
+    var formatBar: UIView? { didSet { inputAccessoryView = formatBar } }
+    private(set) weak var panel: UITextFormattingViewController?
+    private var hasPanel = false
+
+    /// The open panel stands where the keyboard was, as when iOS opens it, so that the words stay selected. `nil` gives
+    /// the keyboard back.
+    func replaceKeyboard(with panel: UITextFormattingViewController?) {
+        self.panel = panel
+        hasPanel = panel != nil
+        inputView = panel == nil ? nil : UIView()
+        inputAccessoryView = panel == nil ? formatBar : nil
+        reloadInputViews()
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        // Somebody pulled the panel down.
+        if hasPanel, panel?.presentingViewController == nil { replaceKeyboard(with: nil) }
+        return super.hitTest(point, with: event)
+    }
+
+    // MARK: Formats
+
+    // iOS tells its delegate about typed text only.
+
+    override func toggleBoldface(_ sender: Any?) {
+        super.toggleBoldface(sender)
+        delegate?.textViewDidChange?(self)
+    }
+
+    override func toggleItalics(_ sender: Any?) {
+        super.toggleItalics(sender)
+        delegate?.textViewDidChange?(self)
+    }
+
+    override func toggleUnderline(_ sender: Any?) {
+        super.toggleUnderline(sender)
+        delegate?.textViewDidChange?(self)
+    }
+}
+
+/// What happens in the text view: what the app gets, and the links.
+@MainActor
+@Observable
+final class RichTextModel: NSObject {
+    /// The link that the sheet asks for.
+    var draft: LinkDraft?
+
+    @ObservationIgnored private weak var view: TextView?
+    /// Whether the keyboard was there when the sheet for a link or the panel of the formats opened.
+    @ObservationIgnored private var goesOn = false
+    @ObservationIgnored var openURL: OpenURLAction?
+    @ObservationIgnored var store: (AttributedString) -> Void = { _ in }
+
+    @ObservationIgnored private var size = UITraitCollection()
+    /// What the app has, and what the text view makes of it when nobody changes anything.
+    @ObservationIgnored private var text: AttributedString?
+    @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
+
+    /// A list throws the view of a row away and makes a new one, which shows nothing yet.
+    func use(_ view: TextView) {
+        self.view = view
+        text = nil
+    }
+
+    func show(_ new: AttributedString, at category: UIContentSizeCategory) {
+        guard let view, new != text || category != size.preferredContentSizeCategory else { return }
+        size = UITraitCollection(preferredContentSizeCategory: category)
+        let shown = new.shown(at: size)
+        if new != text { start = (new, shown.stored) }
+        let isFirst = text == nil, cursor = view.selectedRange.location
+        text = new
+        view.attributedText = shown
+        if !isFirst { view.selectedRange = NSRange(location: min(cursor, shown.length), length: 0) }
+        if shown.length == 0 {
+            view.typingAttributes = AttributedString.look(
+                .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: nil)
+            )
+        }
+    }
+
+    // MARK: Lists
+
+    private func list(before lines: NSRange) -> NSTextList? {
+        guard let view, lines.location > 0 else { return nil }
+        return list(in: view.textStorage.attributes(at: lines.location - 1, effectiveRange: nil))
+    }
+
+    private func list(in look: [NSAttributedString.Key: Any]) -> NSTextList? {
+        (look[.paragraphStyle] as? NSParagraphStyle)?.textLists.last
+    }
+
+    // MARK: Links
+
+    private func link(at words: NSRange) -> LinkDraft? {
+        guard let view else { return nil }
+        let whole = NSRange(location: 0, length: view.textStorage.length)
+        // The cursor directly behind a link is in it, a selection there is not.
+        for place in words.length == 0 ? [words.location, words.location - 1] : [words.location]
+        where whole.contains(place) {
+            var linked = NSRange()
+            let url = view.textStorage.attribute(.link, at: place, longestEffectiveRange: &linked, in: whole) as? URL
+            if let url { return LinkDraft(words: linked, address: url.absoluteString, name: text(in: linked)) }
+        }
+        return nil
+    }
+
+    private func commands(at words: NSRange) -> [UIMenuElement] {
+        guard let link = link(at: words) else {
+            return [UIAction(title: word("加入連結", in: "RichText")) { [weak self] _ in
+                guard let self else { return }
+                ask(for: LinkDraft(words: words, name: text(in: words)))
+            }]
+        }
+        return [
+            UIAction(title: word("編輯連結", in: "RichText")) { [weak self] _ in self?.ask(for: link) },
+            UIAction(title: word("移除連結", in: "RichText")) { [weak self] _ in
+                guard let self, let view else { return }
+                view.textStorage.removeAttribute(.link, range: link.words)
+                textViewDidChange(view)
+            }
+        ]
+    }
+
+    private func ask(for link: LinkDraft) {
+        goesOn = view?.isFirstResponder == true
+        draft = link
+    }
+
+    func write(_ link: LinkDraft) {
+        guard let view, let url = link.url else { return }
+        var words = link.words
+        let name = link.name.isEmpty ? link.address : link.name
+        if name != text(in: words), let place = view.textRange(words) {
+            view.replace(place, withText: name)
+            words.length = (name as NSString).length
+        }
+        view.textStorage.addAttribute(.link, value: url, range: words)
+        view.selectedRange = NSRange(location: NSMaxRange(words), length: 0)
+        textViewDidChange(view)
+    }
+
+    /// The sheet or the panel took the keyboard away from somebody who was writing.
+    func goOnWriting() {
+        if goesOn { view?.becomeFirstResponder() }
+    }
+
+    private func text(in words: NSRange) -> String {
+        view.map { ($0.text as NSString).substring(with: words) } ?? ""
+    }
+}
+
+private extension UITextView {
+    func textRange(_ range: NSRange) -> UITextRange? {
+        guard let start = position(from: beginningOfDocument, offset: range.location),
+              let end = position(from: start, offset: range.length)
+        else { return nil }
+        return textRange(from: start, to: end)
+    }
+}
+
+extension RichTextModel: UITextFormattingViewController.Delegate {
+    /// A bar of iOS above the keyboard, with the button that opens the panel. The text view brings it along, because a
+    /// `.toolbar` for the keyboard does not come when the cursor is set while the page opens.
+    func formatBar() -> UIView {
+        // It belongs to the keyboard and stays above it: https://developer.apple.com/documentation/uikit/uiresponder/inputaccessoryview
+        let bar = UIToolbar()
+        let title = word("格式", in: "RichText"), image = UIImage(systemName: "textformat")
+        let formats = UIAction(title: title, image: image) { [weak self] _ in self?.showFormats() }
+        bar.items = [.flexibleSpace(), UIBarButtonItem(primaryAction: formats)]
+        bar.sizeToFit()
+        bar.autoresizingMask = .flexibleWidth
+        // As far above the keyboard as the search field of iOS.
+        let room = UIView(frame: CGRect(x: 0, y: 0, width: bar.frame.width, height: bar.frame.height + 8))
+        room.addSubview(bar)
+        return room
+    }
+
+    /// The panel of iOS for formats. iOS opens it from the menu of a text only, so for a button we open it.
+    func showFormats() {
+        guard let view, let formats = view.textFormattingConfiguration else { return }
+        let panel = UITextFormattingViewController(configuration: formats)
+        panel.delegate = self
+        panel.formattingDescriptor = descriptor(of: view)
+        // Where there is room for it, it is a bubble beside the words.
+        let bubble = panel.popoverPresentationController
+        bubble?.sourceView = view
+        if let start = view.selectedTextRange?.start { bubble?.sourceRect = view.caretRect(for: start) }
+        goesOn = view.isFirstResponder
+        let page = sequence(first: view as UIResponder, next: \.next).first { $0 is UIViewController }
+        view.replaceKeyboard(with: panel)
+        panel.loadViewIfNeeded()
+        keepPageBright(below: bubble?.adaptiveSheetPresentationController ?? panel.sheetPresentationController)
+        (page as? UIViewController)?.present(panel, animated: true) { [weak self, weak panel] in
+            // Only now the panel has said how high it is.
+            self?.keepPageBright(below: panel?.activePresentationController as? UISheetPresentationController)
+            self?.goOnWriting()
+        }
+    }
+
+    /// As when iOS opens the panel: the page stays bright, and somebody can select other words.
+    private func keepPageBright(below sheet: UISheetPresentationController?) {
+        sheet?.largestUndimmedDetentIdentifier = sheet?.detents.last?.identifier
+    }
+
+    func textFormattingViewController(
+        _ panel: UITextFormattingViewController, didChangeValue change: UITextFormattingViewController.ChangeValue
+    ) {
+        guard let view else { return }
+        switch change {
+        case .bold: view.toggleBoldface(nil)
+        case .italic: view.toggleItalics(nil)
+        case .underline: view.toggleUnderline(nil)
+        case .strikethrough(let isOn): strike(isOn, in: view)
+        case .textList(let list): setList(list, in: view)
+        default: return
+        }
+        panel.formattingDescriptor = descriptor(of: view)
+    }
+
+    func textFormattingDidFinish(_ panel: UITextFormattingViewController) {
+        view?.replaceKeyboard(with: nil)
+        goOnWriting()
+    }
+
+    /// The formats of the selected words, or those of what comes next at the cursor.
+    private func descriptor(of view: UITextView) -> UITextFormattingViewController.FormattingDescriptor {
+        view.selectedRange.length > 0
+            ? .init(string: view.textStorage, range: view.selectedRange) : .init(attributes: view.typingAttributes)
+    }
+
+    private func strike(_ isOn: Bool, in view: UITextView) {
+        let line = isOn ? NSUnderlineStyle.single.rawValue : 0
+        view.typingAttributes[.strikethroughStyle] = line
+        view.textStorage.addAttribute(.strikethroughStyle, value: line, range: view.selectedRange)
+        textViewDidChange(view)
+    }
+
+    private func setList(_ list: UITextFormattingViewController.TextList?, in view: UITextView) {
+        let styles: [UITextFormattingViewController.TextList: NSTextList.MarkerFormat] = [
+            .disc: .disc, .hyphen: .hyphen, .decimal: .decimal,
+        ]
+        let lines = (view.text as NSString).paragraphRange(for: view.selectedRange)
+        let marker = list.flatMap { styles[$0] }.map { ListMarker(style: $0) }
+        let style = NSParagraphStyle.line(of: marker?.list(after: self.list(before: lines)))
+        view.textStorage.addAttribute(.paragraphStyle, value: style, range: lines)
+        view.typingAttributes[.paragraphStyle] = style
+        textViewDidChange(view)
+    }
+}
+
+extension RichTextModel: UITextViewDelegate {
+    func textViewDidChange(_ view: UITextView) {
+        // Somebody types a marker: from here on the line belongs to a list, as it does when it is opened again.
+        let line = (view.text as NSString).paragraphRange(for: view.selectedRange)
+        if view.markedTextRange == nil, list(in: view.typingAttributes) == nil,
+           let marker = ListMarker.at(startOf: text(in: line)),
+           let written = view.textRange(NSRange(location: line.location, length: marker.length)) {
+            view.replace(written, withText: "")
+            let rest = NSRange(location: line.location, length: line.length - marker.length)
+            let style = NSParagraphStyle.line(of: marker.list(after: list(before: line)))
+            view.textStorage.addAttribute(.paragraphStyle, value: style, range: rest)
+            view.typingAttributes[.paragraphStyle] = style
+        }
+        let stored = view.attributedText.stored
+        let new = stored == start?.stored ? start?.given ?? stored : stored
+        guard new != text else { return }
+        text = new
+        store(new)
+    }
+
+    func textView(_ textView: UITextView, willBeginFormattingWith viewController: UITextFormattingViewController) {
+        // iOS keeps what is above the keyboard, and it would stay above the panel.
+        (textView as? TextView)?.formatBar?.isHidden = true
+    }
+
+    /// The panel of iOS for formats is closed.
+    func textView(_ textView: UITextView, didEndFormattingWith viewController: UITextFormattingViewController) {
+        textViewDidChange(textView)
+        (textView as? TextView)?.formatBar?.isHidden = false
+    }
+
+    func textViewDidChangeSelection(_ view: UITextView) {
+        // What is typed behind a link does not belong to it.
+        if let link = link(at: view.selectedRange), NSMaxRange(link.words) == view.selectedRange.location {
+            view.typingAttributes[.link] = nil
+        }
+        if let panel = self.view?.panel { panel.formattingDescriptor = descriptor(of: view) }
+    }
+
+    func textView(
+        _ textView: UITextView, editMenuForTextInRanges ranges: [NSValue], suggestedActions: [UIMenuElement]
+    ) -> UIMenu? {
+        guard textView.isEditable else { return nil }
+        return UIMenu(children: suggestedActions + commands(at: ranges.first?.rangeValue ?? textView.selectedRange))
+    }
+
+    func textView(
+        _ textView: UITextView, menuConfigurationFor textItem: UITextItem, defaultMenu: UIMenu
+    ) -> UITextItem.MenuConfiguration? {
+        guard textView.isEditable, case .link = textItem.content else {
+            return .init(menu: defaultMenu)
+        }
+        return .init(menu: defaultMenu.replacingChildren(defaultMenu.children + commands(at: textItem.range)))
+    }
+
+    /// The app may open links itself, as with those of `Text`.
+    func textView(
+        _ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction
+    ) -> UIAction? {
+        guard case .link(let url) = textItem.content else { return defaultAction }
+        return UIAction { [weak self] _ in self?.openURL?(url) }
+    }
+}
+
+extension RichTextModel: UITextPasteDelegate {
+    /// Of what is pasted only that stays which is kept.
+    func textPasteConfigurationSupporting(
+        _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
+        combineItemAttributedStrings itemStrings: [NSAttributedString], for textRange: UITextRange
+    ) -> NSAttributedString {
+        let pasted = itemStrings.reduce(into: AttributedString()) { $0 += $1.stored }.shown(at: size)
+        let isPartOfLine = !pasted.string.contains(where: \.isNewline)
+        guard isPartOfLine, let view, let style = view.typingAttributes[.paragraphStyle] else { return pasted }
+        let words = NSMutableAttributedString(attributedString: pasted)
+        words.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: words.length))
+        return words
+    }
+}

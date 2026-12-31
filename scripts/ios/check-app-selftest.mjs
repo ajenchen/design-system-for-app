@@ -1,0 +1,276 @@
+#!/usr/bin/env node
+// Proves `app-design-system check`: an app that is right passes, and each thing that it forbids is found when an app has it.
+// Proves `app-design-system record --changed` too: a change asks for the recordings that show it, and for no other.
+//
+//   node scripts/ios/check-app-selftest.mjs
+//   node scripts/ios/check-app-selftest.mjs --invent   also breaks every part of a right app, one after the other, and lists what nobody
+//                                                      sees. What people did wrong once is in `broken`; this finds what they will do
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpus, tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { bare } from './library-calls.mjs'
+import { lookNotTaught } from './swift-rules.mjs'
+
+const here = resolve(fileURLToPath(new URL('../..', import.meta.url)))
+const check = fileURLToPath(new URL('check-app.mjs', import.meta.url))
+const work = mkdtempSync(join(tmpdir(), 'check-app-'))
+const app = 'apps/starter'
+const view = `${app}/Starter/WorkshopsView.swift`
+const plan = `${app}/plan.md`
+const custom = `${app}/custom.json`
+
+const goodPlan = `# 工作坊
+
+## 功能
+
+確認：2027-01-04「可以，就照這張表」（保留 2、合併 1、留在網頁 1）
+
+| 功能 | 給誰、為了什麼 | 多常用 | 資料、權限、用字 | 網頁在哪裡 | 別家怎麼走 | 在 iOS |
+|---|---|---|---|---|---|---|
+| 找工作坊 | 會員，看有哪些場次 | 每週 | 公開 | \`package.json\` | — | 保留 |
+| 報名 | 會員，留一個位置 | 每週 | 會員才能報名 | \`package.json\` | 先看內容再報名 | 保留 |
+| 取消報名 | 會員，不能來的時候 | 每月 | 只能取消自己的 | \`package.json\` | — | 合併到「報名」 |
+| 匯出名單 | 櫃台，活動前一天 | 每月 | 管理員 | \`package.json\` | — | 留在網頁：要接到櫃台的電腦列印 |
+
+## 畫面
+
+| 畫面 | 功能 | iOS 裡做同一件事的地方 | 從那裡拿的 |
+|---|---|---|---|
+| \`workshop-registration/list\` | 找工作坊 | 「行事曆」的清單：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios) | 一列的排法：\`ItemRow\`；兩欄：\`NavigationSplitView\` |
+| \`workshop-registration/detail\` | 報名 | 「行事曆」的一個行程：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios) | 每一項的名稱和值：\`LabeledContent\` |
+| \`workshop-registration/registered\` | 報名 | 沒有找到：看過「行事曆」的邀請和「地圖」的訂位 | 下面的按鈕：\`ToolbarItem\` |
+
+## 跟網頁共用
+
+| 什麼 | 正本在哪裡 |
+|---|---|
+| 主色 | 沒有：網頁用設計系統的藍色 |
+| 分類和狀態的顏色 | \`package.json\` |
+| 用字 | \`package.json\` |
+| 資料和權限 | \`package.json\` |
+| 驗證規則 | \`package.json\` |
+`
+const asked = (more = {}) => JSON.stringify([{ what: '清單的底是黃色', file: 'Starter/WorkshopsView.swift', code: '.listRowBackground(Color.yellow)', words: '清單的底改成黃色', date: '2026-12-01', ...more }])
+const after = (line) => (text) => text.replace('            .navigationTitle("工作坊")', `            .navigationTitle("工作坊")\n${line}`)
+const more = (code) => (text) => `${text}\n${code}\n`
+const of = (path, change) => ({ [path]: change })
+const yellow = of(view, after('            .listRowBackground(Color.yellow)'))
+
+/** What an app may do. */
+const right = {
+  '範例，還沒有計畫': {},
+  '有計畫': of(plan, () => goodPlan),
+  '使用者要求的': { ...yellow, [custom]: () => asked() },
+  '名稱像元件，裡面用了它': of(view, more('struct WorkshopTag: View { var body: some View { Tag("可報名", hue: .green) } }')),
+  'Apple 的頁面說的': of(view, after('            // https://developer.apple.com/documentation/swiftui/view/liststyle(_:)\n            .listStyle(.sidebar)')),
+  '網頁也讀同一個檔案': of(view, more('// workshops.json, which the web app reads too.')),
+  '狀態的顏色': of(view, more('struct Rest: View { var body: some View { ProgressView(value: 0.4).tint(ColorToken.warning.color) } }')),
+}
+const swift = (code) => of(view, more(code))
+const planWith = (from, to) => of(plan, () => {
+  assert.ok(goodPlan.includes(from), from)
+  return goodPlan.replace(from, to)
+})
+/** What it may not do, and what the check says then. */
+const broken = {
+  '自己的距離': [swift('let a = VStack(spacing: 12) {}'), /距離由 iOS/],
+  '自己的邊距': [swift('let a = Text("a").padding(16)'), /距離由 iOS/],
+  '自己的顏色': [swift('let a = Color(red: 1, green: 0, blue: 0)'), /顏色用/],
+  '自己的顏色，有名稱的': [swift('let a = Color("Brand")'), /顏色用/],
+  '自己的字級': [swift('let a = Font.system(size: 13)'), /文字樣式/],
+  '自己的字型': [swift('let a = Text("a").font(.custom("Inter", size: 13))'), /文字樣式/],
+  '自己的陰影': [swift('let a = Card().shadow(radius: 4)'), /卡片、圓角/],
+  '自己的圓角': [swift('let a = Text("a").background(.blue, in: .rect(cornerRadius: 8))'), /卡片、圓角/],
+  '自己的按鈕樣式': [swift('struct Pill: ButtonStyle { func makeBody(configuration: Configuration) -> some View { configuration.label } }'), /控制項的樣子/],
+  '改 iOS 的外觀': [swift('func a() { UINavigationBar.appearance().tintColor = .red }'), /控制項的樣子/],
+  '沒有人寫過的元件': [swift('struct Empty: View { var body: some View { EmptySelection("未選取") } }'), /沒有「EmptySelection」/],
+  '沒有人寫過的方法': [swift('let a = Text("a").cardStyle()'), /沒有「\.cardStyle」/],
+  '少排一欄': [swift('var visibility = NavigationSplitViewVisibility.automatic'), /少排一欄/],
+  '標題列的照片包進 Label': [swift('let a = Label { Text("a") } icon: { Avatar(.name("a"), size: .bar) }'), /包進 `Label`/],
+  '網頁包成 app': [swift('let a = WebView(url: address)'), /4\.2/],
+  '日子和時間自己接': [swift('let a = date.dayText() + " " + date.formatted(date: .omitted, time: .shortened)'), /由 iOS 接/],
+  '重做元件': [swift('struct Avatar: View { var body: some View { Circle() } }'), /元件庫有 `Avatar`/],
+  '重做元件，換個名稱': [swift('struct StatusTag: View { var body: some View { Text("可報名") } }'), /元件庫有 `Tag`/],
+  '清單的樣子': [of(view, after('            .listStyle(.plain)')), /listStyle/],
+  '自己排的一列': [swift('let a = List { HStack(alignment: .top) { Image(systemName: "bell"); Text("提醒") } }'), /自己對齊|自己排/],
+  '自己放進標題下面': [of(view, after('            .safeAreaBar(edge: .top) { Picker("", selection: $page) {} }')), /貼住清單/],
+  '自己放進下緣': [of(view, after('            .safeAreaInset(edge: .bottom) { Button("報名") {} }')), /上下緣只放/],
+  '有橫條的清單沒有補兩邊': [of(view, after('            .safeAreaBar(edge: .bottom) { CommentComposer(text: $text) {} }')), /卡片會太靠邊/],
+  '每一列都會打開的': [swift('let a = Section { row }.sheet(isPresented: $adds) { form }'), /接在 Section 後面/],
+  '按鈕的大小': [swift('let a = Button("報名") {}.controlSize(.large)'), /控制項的大小/],
+  '值裡有圖示': [swift('let a = LabeledContent("狀態") { Label("可借", systemImage: "circle") }'), /值只寫字/],
+  '註解拿網頁當理由': [swift('// Same as the web: the card of the DataTable.\nlet a = 1'), /不是 iOS app 長這樣的理由/],
+  '註解拿網頁的 token 當理由': [swift('let a = 1 // --layout-space-loose'), /不是 iOS app 長這樣的理由/],
+  '元件沒有的參數': [swift('let a = Tag("額滿", color: .orange)'), /Tag\(…\) 沒有「color:」/],
+  '沒有人要求的': [yellow, /列的底由 iOS 決定/],
+  '要求少了原話': [{ ...yellow, [custom]: () => asked({ words: '' }) }, /少了 words/],
+  '要求的日子不對': [{ ...yellow, [custom]: () => asked({ date: '1月4日' }) }, /date 是/],
+  '要求的已經拿掉': [of(custom, () => asked()), /沒有這一行/],
+  '要求寫得太寬': [{ ...yellow, [custom]: () => asked({ code: '.listRowBackground' }) }, /列的底由 iOS 決定/],
+  'custom.json 壞掉': [of(custom, () => '{'), /讀不到/],
+  'iPhone Duo：看裝置排版': [swift('let a = UIDevice.current.userInterfaceIdiom == .pad'), /照這一塊有多寬/],
+  'iPhone Duo：按鈕會跳位置': [of(view, after('            .toolbar { ToolbarItem { EditButton() } }')), /EditListButton/],
+  'iPhone Duo：沒有走過': [of(`${app}/Starter/workshop-registration.flow.json`, (text) => text.replace(', "duo-folded"', '')), /沒有在 duo-folded 上走過/],
+  '沒有計畫': [of(`${app}/Starter/loan.flow.json`, () => JSON.stringify({ title: '借器材', product: '器材', start: 'list', devices: ['ipad', 'duo', 'duo-folded'], nodes: { list: { title: '清單', detail: '清單。' } }, journeys: [{ id: 'look', title: '看清單', goal: '看到清單。', path: ['list'] }] })), /沒有 apps\/starter\/plan\.md/],
+  '沒有人確認': [planWith('確認：2027-01-04「可以，就照這張表」（保留 2、合併 1、留在網頁 1）', ''), /還沒有人確認/],
+  '確認以後改過': [planWith('| 留在網頁：要接到櫃台的電腦列印 |', '| 以後做：先做會員的 |'), /改過的要使用者再看一次/],
+  '沒有決定': [planWith('| 合併到「報名」 |', '| 不知道 |'), /在 iOS 是/],
+  '合併到沒有的': [planWith('合併到「報名」', '合併到「借用」'), /表裡沒有這一個/],
+  '少了一欄的字': [planWith('| 每月 | 管理員 |', '|  | 管理員 |'), /沒寫：多常用/],
+  '保留了卻沒做': [planWith('| 合併到「報名」 |', '| 保留 |'), /沒有一個畫面做它/],
+  '畫面不在表裡': [planWith(/.*\/registered.*\n/.exec(goodPlan)[0], ''), /registered｜不在/],
+  '表裡的畫面沒有': [planWith('workshop-registration/registered', 'workshop-registration/done'), /沒有流程走到它/],
+  '沒說 iOS 哪裡': [planWith('沒有找到：看過「行事曆」的邀請和「地圖」的訂位', '「行事曆」'), /要有 Apple 那一頁的連結/],
+  '沒說用哪個元件': [planWith('；兩欄：`NavigationSplitView`', '；兩欄'), /每一樣都要寫出用哪個元件/],
+  '畫面拿網頁當理由': [planWith('每一項的名稱和值：`LabeledContent`', '每一項的名稱和值，跟網頁一樣：`LabeledContent`'), /不是 iOS app 長這樣的理由/],
+  '畫面拿網頁的元件': [planWith('每一項的名稱和值：`LabeledContent`', '每一項的名稱和值：`DescriptionList`'), /DescriptionList/],
+  '沒寫共用的': [planWith('| 驗證規則 | `package.json` |\n', ''), /沒寫「驗證規則」/],
+  '共用的檔案沒有': [planWith('| 用字 | `package.json` |', '| 用字 | `packages/words.json` |'), /沒有這個檔案/],
+}
+
+/** Stands for the names of iOS, so that no push waits for Apple: every word that the library, its examples and this file have. */
+const invented = ['EmptySelection', 'cardStyle']
+const names = JSON.stringify([...new Set(['Sources', 'Catalog', 'packaging/template'].flatMap((one) => readdirSync(join(here, one), { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => join(here, one, file)))
+  .concat(fileURLToPath(import.meta.url)).flatMap((file) => readFileSync(file, 'utf8').match(/\w+/g)))].filter((name) => !invented.includes(name)))
+
+function makeProduct(folder, changes) {
+  cpSync(join(here, 'packaging/template'), folder, { recursive: true })
+  mkdirSync(join(folder, app, 'Starter.xcodeproj'))
+  writeFileSync(join(folder, app, 'Starter.xcodeproj/project.pbxproj'), '')
+  mkdirSync(join(folder, 'node_modules/@qijenchen'), { recursive: true })
+  symlinkSync(here, join(folder, 'node_modules/@qijenchen/app-design-system'))
+  symlinkSync(join(here, 'node_modules/@qijenchen/design-system'), join(folder, 'node_modules/@qijenchen/design-system'))
+  writeFileSync(join(folder, 'package.json'), '{}')
+  mkdirSync(join(folder, 'build'))
+  writeFileSync(join(folder, 'build/apple-names.json'), names)
+  for (const [path, change] of Object.entries(changes)) {
+    const before = path === view || path.endsWith('registration.flow.json') ? readFileSync(join(folder, path), 'utf8') : ''
+    const text = change(before)
+    assert.notEqual(text, before, `沒有改到 ${path}：${change}`)
+    mkdirSync(dirname(join(folder, path)), { recursive: true })
+    writeFileSync(join(folder, path), text)
+  }
+}
+async function run(changes, index) {
+  const folder = join(work, String(index))
+  makeProduct(folder, changes)
+  return promisify(execFile)(process.execPath, [check], { cwd: folder }).then(({ stdout }) => ({ stdout, code: 0 }), ({ stdout, stderr, code }) => ({ stdout: stdout + stderr, code }))
+}
+
+// ── What nobody has done yet ─────────────────────────────────────────────────────────────
+
+/** Every key of a flow, by its path. */
+const keysOf = (part, path = []) => (part && typeof part === 'object' ? Object.entries(part).flatMap(([key, value]) => [[...path, key], ...keysOf(value, [...path, key])]) : [])
+const without = (part, [key, ...rest]) => {
+  if (rest.length > 0) return Object.assign(Array.isArray(part) ? [...part] : { ...part }, { [key]: without(part[key], rest) })
+  return Array.isArray(part) ? part.filter((_, index) => index !== Number(key)) : Object.fromEntries(Object.entries(part).filter(([name]) => name !== key))
+}
+
+/** A right app without one of its parts, or with one of them called something else: every cell of the plan, every key of the flow, every name in Swift. */
+function thoughtUp() {
+  const flowFile = `${app}/Starter/workshop-registration.flow.json`
+  const steps = JSON.parse(readFileSync(join(here, 'packaging/template', flowFile), 'utf8'))
+  const code = readFileSync(join(here, 'packaging/template', view), 'utf8')
+  const cells = goodPlan.split('\n').flatMap((line, row, lines) => (!line.startsWith('|') || /^\|-/.test(line) || /^\|-/.test(lines[row + 1] ?? '') ? [] : line.split(' | ').map((cell, at, all) => [
+    `計畫少了「${cell.replace(/^\| | \|$/g, '').slice(0, 24)}」`,
+    of(plan, () => lines.with(row, all.with(at, cell.replace(/[^|\s].*?(?=\s*\|?$)/, '')).join(' | ')).join('\n')),
+  ])))
+  const keys = keysOf(steps).map((path) => [`流程少了 ${path.join('.')}`, of(flowFile, () => JSON.stringify(without(steps, path)))])
+  const words = [...bare(code).matchAll(/(?<=[(,]\s*)[a-z]\w*(?=:)|(?<=\.)[a-z]\w*(?=\()|\b[A-Z]\w*(?=\()/g)]
+    .map(({ index, 0: word }) => [`Swift 第 ${code.slice(0, index).split('\n').length} 行的 ${word} 寫成別的`, of(view, () => `${code.slice(0, index)}${word}Else${code.slice(index + word.length)}`)])
+  return [...cells, ...keys, ...words]
+}
+
+/** What may stay unseen, and why. Anything else is a hole: a check for it, or a line here. */
+const mayBeUnseen = [
+  [/nodes\.\w+\.wide/, '寬螢幕的說明可寫可不寫'],
+  [/^流程少了 nodes\.\w+\.trigger$/, '有的畫面自己出現，沒有東西可以按'],
+  [/^Swift .*的 [a-z]/, 'iOS 和 app 自己的參數名稱，到 Mac 編譯時才知道'],
+]
+const problems = []
+// Every name with which iOS changes how something looks: taught by a specification, or found when a product uses it.
+const look = JSON.parse(readFileSync(new URL('./look.json', import.meta.url), 'utf8'))
+for (const name of look) {
+  const text = /^[a-z]/.test(name) ? `let a = b.${name}(c)` : `let a = ${name}(c)`
+  if (lookNotTaught([{ file: 'a.swift', text }], { look, taught: new Set(), hasReason: () => false }).length !== 1) problems.push(`改外觀的「${name}」用了也沒有人看到`)
+}
+/** What is still to be written is said early, and is no fault before a release. */
+const stillToWrite = [/半摺/, /打開直拿/, /摺著橫拿/, /plan\.md 說要用，程式裡沒有 workshop-registration\/registered：ToolbarItem/]
+const cases = [...Object.entries(right).map(([name, changes]) => ({ name, changes })), ...Object.entries(broken).map(([name, [changes, says]]) => ({ name, changes, says }))]
+const unseen = []
+if (process.argv.includes('--invent')) for (const [name, changes] of thoughtUp()) cases.push({ name, changes: { [plan]: () => goodPlan, ...changes }, isInvented: true })
+let next = 0
+await Promise.all(Array.from({ length: cpus().length }, async () => {
+  while (next < cases.length) {
+    const index = next++
+    const { name, changes, says, isInvented } = cases[index]
+    const { stdout, code } = await run(changes, index)
+    if (isInvented) {
+      if (code === 0) unseen.push(name)
+      continue
+    }
+    if (name === '有計畫') for (const one of stillToWrite) if (!one.test(stdout)) problems.push(`「${name}」沒有說還缺什麼：${one}\n${stdout}`)
+    if (name.startsWith('範例') && !/你的功能還沒開始/.test(stdout)) problems.push(`範例說自己沒有問題：\n${stdout}`)
+    if (!says && code !== 0) problems.push(`對的「${name}」被擋下：\n${stdout}`)
+    if (says && (code !== 1 || !says.test(stdout))) problems.push(`「${name}」沒有抓到（${code}）：\n${stdout}`)
+    // Only what was broken, so that one rule does not hide behind another.
+    const count = stdout.split('\n').filter((line) => line.startsWith('  ')).length
+    if (says && count > 2) problems.push(`「${name}」一處報了 ${count} 行：\n${stdout}`)
+  }
+}))
+
+// ── What a change makes out of date ───────────────────────────────────────────────────────────────────────────────────
+
+const flow = (title, more = {}) => JSON.stringify({ title, product: '器材', start: 'list', nodes: { list: { title: '清單', detail: '清單。' } }, journeys: [], ...more })
+const twoFlows = {
+  [`${app}/Starter/Shared.swift`]: 'struct Name: View { var body: some View { Text("名稱") } }\n',
+  [`${app}/Starter/Loans/loans.flow.json`]: flow('借器材', { devices: ['ipad'] }),
+  [`${app}/Starter/Loans/LoansView.swift`]: 'struct LoansView: View { var body: some View { PersonRow() } }\n',
+  [`${app}/Starter/People/people.flow.json`]: flow('找人'),
+  [`${app}/Starter/People/PersonRow.swift`]: 'struct PersonRow: View { var body: some View { Name() } }\n',
+  [`${app}/Starter/People/PeopleView.swift`]: 'struct PeopleView: View { var body: some View { PersonRow() } }\n',
+  [`${app}/StarterUITests/LoansTests.swift`]: 'let recorder = try ScreenRecorder.flow("loans")\n',
+  [`${app}/StarterUITests/PeopleTests.swift`]: 'let recorder = try ScreenRecorder.flow("people")\n',
+}
+const all = ['loans', 'loans-ipad', 'people', 'workshop-registration', 'workshop-registration-ipad', 'workshop-registration-duo', 'workshop-registration-duo-folded']
+const loans = ['loans', 'loans-ipad']
+/** The change of a file, and the recordings that it makes out of date. */
+const changes = {
+  '註解': [`${app}/Starter/Loans/LoansView.swift`, (text) => `// 說明\n${text}`, []],
+  '一個流程的畫面': [`${app}/Starter/Loans/LoansView.swift`, (text) => text.replace('PersonRow()', 'PersonRow().disabled(true)'), loans],
+  '一個流程的 flow.json': [`${app}/Starter/Loans/loans.flow.json`, (text) => text.replace('清單。', '全部。'), loans],
+  '一個流程的測試': [`${app}/StarterUITests/LoansTests.swift`, (text) => `${text}try recorder.finish()\n`, loans],
+  '別的流程也用的': [`${app}/Starter/People/PersonRow.swift`, (text) => text.replace('Name()', 'Name().bold()'), [...loans, 'people']],
+  '別的流程沒有用的': [`${app}/Starter/People/PeopleView.swift`, (text) => text.replace('PersonRow()', 'PersonRow().bold()'), ['people']],
+  '大家共用的': [`${app}/Starter/Shared.swift`, (text) => text.replace('名稱', '名字'), all],
+  '強調色': [`${app}/Starter/Assets.xcassets/AccentColor.colorset/Contents.json`, (text) => `${text} `, all],
+}
+const several = join(work, 'several')
+makeProduct(several, Object.fromEntries(Object.entries(twoFlows).map(([path, text]) => [path, () => text])))
+const { outdated, sourcesOfFlows } = await (async () => {
+  process.chdir(several)
+  return import('./flow-sources.mjs')
+})()
+const before = Object.fromEntries(sourcesOfFlows().map(({ name, all: print }) => [name, { all: print }]))
+for (const [name, [path, change, expected]] of Object.entries(changes)) {
+  const text = readFileSync(join(several, path), 'utf8')
+  writeFileSync(join(several, path), change(text))
+  const found = outdated(sourcesOfFlows(), before).map((one) => one.name)
+  if (found.toSorted().join() !== expected.toSorted().join()) problems.push(`改「${name}」要重錄 ${expected.join('、') || '0 個'}，算出 ${found.join('、') || '0 個'}`)
+  writeFileSync(join(several, path), text)
+}
+process.chdir(here)
+
+rmSync(work, { recursive: true, force: true })
+const reasonOf = (name) => mayBeUnseen.find(([which]) => which.test(name))?.[1]
+for (const name of unseen.filter((one) => !reasonOf(one))) problems.push(`想出來的「${name}」沒有人看到`)
+if (process.argv.includes('--invent')) console.log(`想出來的 ${cases.filter((one) => one.isInvented).length} 種，${mayBeUnseen.map(([which, why]) => `${unseen.filter((one) => which.test(one)).length} 種可以不管（${why}）`).join('，')}`)
+if (problems.length > 0) {
+  console.error(problems.join('\n'))
+  process.exit(1)
+}
+console.log(`自我檢查：${Object.keys(right).length} 種對的沒事，弄壞的 ${Object.keys(broken).length} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)

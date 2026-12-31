@@ -1,0 +1,31 @@
+{
+  "component": "Sheet",
+  "group": "導覽",
+  "summary": "離開目前的畫面一下，做完一件小事再回來。",
+  "examples": [
+    {
+      "id": "form",
+      "title": "填一張表",
+      "detail": "左上取消、右上確認，標題寫正在做的事。高度由 iOS 決定。",
+      "waitFor": "借用三腳架",
+      "fullScreen": true,
+      "devices": ["ipad", "duo", "duo-folded"]
+    },
+    {
+      "id": "unsaved",
+      "title": "還沒儲存",
+      "detail": "改過才問。按取消或往下拉都會問，確認框從取消按鈕長出來。",
+      "fullScreen": true,
+      "tap": "取消",
+      "waitFor": "捨棄所作更動"
+    },
+    {
+      "id": "pulled-ios",
+      "title": "只用 iOS，往下拉",
+      "detail": "表單填了用途，加上 iOS 27 的 `dismissalConfirmationDialog`。往下拉之後沒有問，面板就關掉了，只剩後面的清單。",
+      "fullScreen": true,
+      "pull": "借用三腳架",
+      "proof": true
+    }
+  ]
+}

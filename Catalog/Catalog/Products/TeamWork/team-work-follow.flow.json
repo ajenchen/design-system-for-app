@@ -1,0 +1,122 @@
+{
+  "title": "跟進一件工作",
+  "product": "團隊工作",
+  "order": 5,
+  "start": "detail",
+  "settingsOf": "detail",
+  "devices": ["ipad", "duo", "duo-folded"],
+  "nodes": {
+    "detail": {
+      "title": "一件工作",
+      "detail": "標題、編號、說明、類型和狀態一打開就看得到。",
+      "wide": {
+        "detail": "清單在左邊，打開的那一件在右邊。標題、編號、說明、類型和狀態一打開就看得到。"
+      }
+    },
+    "parts": {
+      "title": "子任務",
+      "detail": "子任務有自己的狀態和負責人，所以直接列在這一頁，每一列跟清單裡的一樣。",
+      "from": "detail",
+      "action": "往下捲到子任務"
+    },
+    "swiped": {
+      "title": "往右滑",
+      "detail": "跟清單裡一樣：最外面是標示為已讀或未讀，旁邊是標示為已完成。",
+      "from": "parts",
+      "action": "把一件往右滑",
+      "trigger": { "name": "畫面上說明還要等幾秒" }
+    },
+    "done": {
+      "title": "做完一件",
+      "detail": "那一件的狀態馬上變。按錯了可以馬上還原。",
+      "from": "swiped",
+      "action": "點標示為已完成",
+      "trigger": { "name": "標示為已完成" }
+    },
+    "part-form": {
+      "title": "新增子任務",
+      "detail": "專案、模組和上層工作跟著原來的那件，只要寫標題。",
+      "from": "done",
+      "action": "點新增子任務",
+      "trigger": { "name": "新增子任務" }
+    },
+    "part-added": {
+      "title": "加進來了",
+      "detail": "排在最後。",
+      "from": "part-form",
+      "action": "寫標題，點新增",
+      "trigger": { "name": "新增" }
+    },
+    "history": {
+      "title": "活動",
+      "detail": "依日期分組，寫誰改了什麼、從什麼改成什麼。",
+      "from": "detail",
+      "action": "點活動",
+      "trigger": { "name": "活動" }
+    },
+    "menu": {
+      "title": "工作的更多",
+      "detail": "追蹤和少用的動作收在這裡，刪除自己一組。分享在旁邊，跟「備忘錄」一樣。",
+      "from": "detail",
+      "action": "點「更多」",
+      "trigger": { "name": "更多" }
+    },
+    "followed": {
+      "title": "追蹤這件工作",
+      "detail": "追蹤的人裡多了自己，再點一次就取消。",
+      "from": "menu",
+      "action": "點追蹤",
+      "trigger": { "name": "追蹤" }
+    },
+    "deleting": {
+      "title": "刪除前先問",
+      "detail": "無法還原的事才問，並寫清楚會一起刪掉什麼。",
+      "from": "menu",
+      "action": "點刪除",
+      "trigger": { "name": "刪除" }
+    },
+    "parent": {
+      "title": "打開上層工作",
+      "detail": "往下推一頁，返回就回到原來那件。",
+      "from": "menu",
+      "action": "點前往上層工作",
+      "trigger": { "name": "前往上層工作" },
+      "wide": {
+        "detail": "右邊往下推一頁，左邊的清單不動；返回就回到原來那件。"
+      }
+    }
+  },
+  "journeys": [
+    {
+      "id": "split",
+      "title": "拆成子任務",
+      "goal": "每個人都知道自己要做哪一塊，還剩多少。",
+      "path": ["detail", "parts", "swiped", "done", "part-form", "part-added"]
+    },
+    {
+      "id": "parent",
+      "title": "看上層工作",
+      "goal": "先看清楚這件事是為了什麼。",
+      "path": ["detail", "menu", "parent"]
+    },
+    {
+      "id": "history",
+      "title": "看改過什麼",
+      "goal": "知道是誰、什麼時候改的。",
+      "path": ["detail", "history"]
+    },
+    {
+      "id": "follow",
+      "title": "追蹤",
+      "goal": "有新進度時收到通知。",
+      "path": ["detail", "menu", "followed"]
+    },
+    {
+      "id": "delete",
+      "title": "刪除",
+      "goal": "刪掉重複的工作。",
+      "path": ["detail", "menu", "deleting"]
+    }
+  ],
+  "links": []
+}

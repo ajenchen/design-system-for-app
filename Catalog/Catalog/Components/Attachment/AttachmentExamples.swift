@@ -1,0 +1,226 @@
+import AppDesignSystem
+import QuickLook
+import SwiftUI
+
+enum AttachmentExamples: ExampleSet {
+    @ViewBuilder
+    static func example(_ id: String) -> some View {
+        switch id {
+        case "files": AttachedFiles()
+        case "photos": AttachedPhotos()
+        case "uploading": UploadingAttachments()
+        case "preview": AttachmentPreview()
+        default: MissingExample(id: id)
+        }
+    }
+}
+
+/// A picture made of shapes, because the catalog contains no photos.
+struct DrawnPhoto: View {
+    let symbol: String
+    let hue: Hue
+
+    init(_ symbol: String, _ hue: Hue) {
+        self.symbol = symbol
+        self.hue = hue
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let side = min(geometry.size.width, geometry.size.height)
+            ZStack(alignment: .bottom) {
+                // The colours let through what is below them, and a photo does not.
+                Color(.systemBackground)
+                hue.subtleBackground.color
+                Ellipse()
+                    .fill(hue.subtleForeground.color.opacity(0.35))
+                    .frame(width: geometry.size.width * 1.6, height: side * 0.7)
+                    .offset(y: side * 0.35)
+                Image(systemName: symbol)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(hue.subtleForeground.color)
+                    .frame(width: side * 0.4, height: side * 0.4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+        }
+    }
+
+    /// Like a photo that comes from a file.
+    var image: UIImage {
+        let renderer = ImageRenderer(content: frame(width: 600, height: 450))
+        renderer.scale = 2
+        return renderer.uiImage ?? UIImage()
+    }
+}
+
+private struct WorkshopPhoto: Identifiable {
+    let id: String
+    let symbol: String
+    let hue: Hue
+    /// Width divided by height.
+    var proportions: CGFloat = 4 / 3
+
+    static let all = [
+        WorkshopPhoto(id: "木工坊的桌子", symbol: "table.furniture", hue: .orange),
+        WorkshopPhoto(id: "剛鋸好的木板", symbol: "square.stack.3d.up", hue: .amber, proportions: 3 / 4),
+        WorkshopPhoto(id: "量尺和鉛筆", symbol: "pencil.and.ruler", hue: .indigo, proportions: 1),
+        WorkshopPhoto(id: "上漆", symbol: "paintbrush", hue: .green, proportions: 3 / 4),
+        WorkshopPhoto(id: "完成的書架", symbol: "books.vertical", hue: .magenta, proportions: 3),
+    ]
+
+    @MainActor var picture: some View { DrawnPhoto(symbol, hue).aspectRatio(proportions, contentMode: .fill) }
+}
+
+/// iOS shows large what is a file.
+private struct PhotoFile: Identifiable {
+    let id: URL
+    let size: Int64
+    let picture: UIImage
+
+    @MainActor
+    init(_ photo: WorkshopPhoto) {
+        picture = DrawnPhoto(photo.symbol, photo.hue).image
+        let data = picture.pngData() ?? Data()
+        size = Int64(data.count)
+        id = URL.temporaryDirectory.appending(path: photo.id + ".png")
+        try? data.write(to: id)
+    }
+}
+
+private struct AttachedFiles: View {
+    private let sketch = DrawnPhoto("books.vertical", .magenta).image
+    @State private var own = ["書架草圖.png", "筆記.txt"]
+
+    var body: some View {
+        List {
+            Section("工作坊講義") {
+                AttachmentRow("木工入門.pdf", size: 2_400_000, date: ago(minutes: 28), open: {})
+                AttachmentRow("材料清單.xlsx", size: 48_000, date: ago(days: 1), open: {})
+                AttachmentRow(
+                    "第三週：量測、畫線、鋸切與安全須知（春季班最終版）.pdf", size: 8_100_000, date: ago(days: 12), open: {}
+                )
+                AttachmentRow("老師的提醒.m4a", size: 1_300_000, date: ago(days: 14), open: {})
+                AttachmentRow("上課照片.zip", size: 64_000_000, date: ago(days: 14), open: {})
+            }
+            Section("我附上的") {
+                ForEach(own, id: \.self) { name in
+                    AttachmentRow(
+                        name, size: name.hasSuffix("png") ? 720_000 : 3_000, date: ago(minutes: 7),
+                        thumbnail: name.hasSuffix("png") ? Image(uiImage: sketch) : nil, open: {}
+                    )
+                    // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
+                    .swipeActions { Button("移除", role: .destructive) { own.removeAll { $0 == name } } }
+                }
+                .onDelete { own.remove(atOffsets: $0) }
+            }
+        }
+        .toolbar { EditListButton() }
+    }
+
+    private func ago(days: Double = 0, minutes: Double = 0) -> Date {
+        SampleData.today.addingTimeInterval(-(days * 24 * 60 + minutes) * 60)
+    }
+}
+
+private struct AttachedPhotos: View {
+    @State private var photos = Array(WorkshopPhoto.all.dropLast())
+    @State private var preview: URL?
+
+    var body: some View {
+        List {
+            Section {
+                AddPhotosMenu("加入照片", remaining: 5 - photos.count) { _ in
+                    photos += WorkshopPhoto.all.filter { photo in !photos.contains { $0.id == photo.id } }.prefix(1)
+                }
+            } header: {
+                Text("要附上的照片")
+            } footer: {
+                if photos.count >= 5 { Text("選取最多5張照片。") }
+            }
+            Section {
+                AttachmentGrid {
+                    ForEach(photos) { photo in
+                        AttachmentThumbnail(
+                            photo.id, open: { preview = PhotoFile(photo).id },
+                            remove: { photos.removeAll { $0.id == photo.id } }
+                        ) {
+                            photo.picture
+                        }
+                    }
+                }
+            }
+            .listSectionSpacing(.photos)
+            Section("只能看的照片") {
+                AttachmentGrid {
+                    ForEach(WorkshopPhoto.all.suffix(2)) { photo in
+                        AttachmentThumbnail(photo.id, open: { preview = PhotoFile(photo).id }) { photo.picture }
+                    }
+                }
+            }
+        }
+        .quickLookPreview($preview)
+    }
+}
+
+private struct UploadingAttachments: View {
+    @State private var isSoundSentAgain = false
+    @State private var isPhotoSentAgain = false
+
+    var body: some View {
+        List {
+            Section("檔案") {
+                AttachmentRow("材料清單.xlsx", size: 48_000, status: .uploading(nil), stop: {})
+                AttachmentRow("木工入門.pdf", size: 2_700_000, status: .uploading(0.45), stop: {})
+                AttachmentRow(
+                    "老師的提醒.m4a", size: 1_300_000,
+                    status: isSoundSentAgain
+                        ? .uploading(0.6) : .failed(reason: "沒有網際網路連線", progress: 0.6) { isSoundSentAgain = true },
+                    stop: { isSoundSentAgain = false }
+                )
+                AttachmentRow("上課照片.zip", status: .failed(reason: "超過50 MB，請換小一點的檔案"))
+            }
+            Section("照片") {
+                AttachmentGrid {
+                    thumbnail(0, .ready)
+                    thumbnail(1, .uploading(0.7))
+                    thumbnail(2, .uploading(nil))
+                    thumbnail(
+                        3,
+                        isPhotoSentAgain
+                            ? .uploading(0.6) : .failed(reason: "沒有網際網路連線", progress: 0.6) { isPhotoSentAgain = true }
+                    )
+                    thumbnail(4, .failed(reason: "照片太大"))
+                }
+            }
+        }
+    }
+
+    private func thumbnail(_ index: Int, _ status: AttachmentStatus) -> some View {
+        let photo = WorkshopPhoto.all[index]
+        return AttachmentThumbnail(photo.id, status: status, open: {}, remove: {}) { photo.picture }
+    }
+}
+
+private struct AttachmentPreview: View {
+    @State private var files: [PhotoFile] = []
+    @State private var preview: URL?
+
+    var body: some View {
+        NavigationStack {
+            List(files) { file in
+                AttachmentRow(
+                    file.id.lastPathComponent, size: file.size, thumbnail: Image(uiImage: file.picture),
+                    open: { preview = file.id }
+                )
+            }
+            .navigationTitle("上課照片")
+        }
+        .quickLookPreview($preview, in: files.map(\.id))
+        .onAppear {
+            files = WorkshopPhoto.all.map { PhotoFile($0) }
+            preview = files.first?.id
+        }
+    }
+}

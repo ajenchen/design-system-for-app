@@ -1,0 +1,34 @@
+{
+  "component": "Attachment",
+  "group": "顯示",
+  "summary": "附上的檔案和照片：上傳中、失敗、點開來看、移除。",
+  "examples": [
+    {
+      "id": "files",
+      "title": "檔案",
+      "detail": "種類、檔名、日期和大小；檔名太長就截掉，點開看全名。自己附上的，左滑或按「編輯」移除。"
+    },
+    {
+      "id": "photos",
+      "title": "照片",
+      "detail": "跟TestFlight的「Send Feedback」一樣：加入照片在上面，照片在下面，沒有卡片，叉叉在角上。放不下就排到下一行。",
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "uploading",
+      "title": "上傳中和失敗",
+      "detail": "跟Safari的下載項目一樣：叉叉是取消，箭頭是再試一次，點一下就重傳。照片上是一圈進度，沒傳成的原因寫在照片下面。"
+    },
+    {
+      "id": "preview",
+      "title": "點開來看",
+      "detail": "用系統的快速查看，縮放、分享、上下一個都是現成的。",
+      "waitFor": "QLMarkupImageItemViewControllerMarkupImageViewAccessibilityIdentifier",
+      "fullScreen": true,
+      "proof": true
+    }
+  ]
+}
