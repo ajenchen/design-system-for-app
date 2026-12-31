@@ -1,18 +1,16 @@
 #!/usr/bin/env node
 // Everything that Apple writes about iPhone Duo, and what keeps to it here from now on. duo-rules.json has every paragraph
-// of the three pages, and beside it who looks after it: iOS, a part of this file, another check, or a person.
+// of the three pages, and beside it who looks after it: iOS, a part of this file, another check, or a reader (reading.mjs).
 //
 //   npm run ios:duo [-- --recordings=folder]     the Swift of the library and its products, their flows, the recorded screens
 //   npm run ios:duo -- --pages                   also whether Apple has written or changed something since. Needs a network
-//   npm run ios:duo -- --release                 also what an eye has to see, when it changed since somebody looked
-//   npm run ios:duo -- --seen <name …>           somebody looked at these flows with the questions of --release
 //   npm run ios:duo -- --selftest
 //
 // For an app that uses the library `app-design-system check` does the same, all but the pages.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { products, recordings } from './definitions.mjs'
@@ -194,10 +192,8 @@ export function onScreens(folder, wanted = recordings) {
     return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined
   }
   let looked = 0
-  const signs = {}
   const faults = wanted.filter(({ flow, device }) => flow && device.startsWith('duo')).flatMap(({ name, flow, device, graph }) => {
     const screens = Object.keys(graph.nodes).map((step) => [step, read(name, step)]).filter(([, screen]) => screen)
-    if (screens.length > 0) signs[name] = signOf(screens)
     return screens.flatMap(([step, screen]) => {
       looked += 1
       const found = wrongOnDuo(screen, device)
@@ -207,27 +203,8 @@ export function onScreens(folder, wanted = recordings) {
   })
   // An empty folder must not look like one without a fault.
   if (existsSync(folder) && looked === 0) faults.push(`${folder} 裡沒有一個 iPhone Duo 的畫面，檢查沒有做`)
-  return { looked, faults, signs }
+  return { looked, faults }
 }
-
-// ── What only an eye can judge ────────────────────────────────────────────────────────────────────────────────────────
-
-const notes = fileURLToPath(new URL('./duo-seen.json', import.meta.url))
-/** Where the bars, the lists and their buttons stand on each step. Other words in a list do not make it another picture. */
-function signOf(screens) {
-  const around = (frame) => frame.map((one) => Math.round(one / 8))
-  return createHash('sha256').update(JSON.stringify(screens.map(([step, screen]) => {
-    const lists = []
-    const visit = ({ type, frame, children = [] }) => {
-      if (type === 'List' && frame) lists.push(around(frame.slice(0, 3)))
-      children.forEach(visit)
-    }
-    for (const one of [screen.system ?? []].flat()) visit(one)
-    return [step, screen.screen, lists, buttonsOf(screen).bars.map(({ label, identifier, frame }) => [label?.replace(/\d+/g, '#') ?? identifier, around(frame)])]
-  }))).digest('hex').slice(0, 10)
-}
-/** The flows on a Duo that nobody has looked at since they changed. */
-const notSeen = (signs, seen) => Object.entries(signs).filter(([name, sign]) => seen[name] !== sign).map(([name]) => `${name}｜${seen[name] ? '排法變了，要再看一次' : '還沒有人看過'}`)
 
 // ── What Apple writes ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -318,12 +295,6 @@ function selftest() {
   assert.equal(changedPages(rules, () => words(...lines.slice(1))).length, 1)
   assert.equal(changedPages(rules, () => words()).length, 1, 'a page that cannot be read is red')
   assert.equal(wrongRows({ page: [['a', 'x', 'nobody'], ['b', 'y'], ['c', 'z', 'iOS, fold']] }).length, 2)
-  const page = (label, y) => [['list', { screen: [0, 0, 440, 700], system: { type: 'Window', children: [{ type: 'Toolbar', children: [{ type: 'Button', label, frame: [390, y, 44, 44] }] }] } }]]
-  const signs = { act: signOf(page('更多 3', 100)) }
-  assert.deepEqual(notSeen(signs, signs), [])
-  assert.deepEqual(notSeen({ act: signOf(page('更多 4', 101)) }, signs), [], 'another number is the same picture')
-  assert.equal(notSeen({ act: signOf(page('更多 3', 300)) }, signs).length, 1, 'a button somewhere else has to be looked at')
-  assert.equal(notSeen(signs, {}).length, 1)
   console.log('Everything that is wrong on an iPhone Duo is found.')
 }
 
@@ -341,16 +312,7 @@ function main() {
   const swift = [join(root, 'Sources/AppDesignSystem'), definitions].flatMap((folder) => readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.swift'))
     .map((file) => ({ file: relative(root, join(folder, file)), text: readFileSync(join(folder, file), 'utf8') })))
   const folder = resolve(process.argv.find((one) => one.startsWith('--recordings='))?.slice('--recordings='.length) ?? join(root, 'build/recordings'))
-  const { looked, faults, signs } = onScreens(folder)
-  const seen = existsSync(notes) ? JSON.parse(readFileSync(notes, 'utf8')) : {}
-  // Somebody has looked at these with the questions below.
-  const wasSeen = process.argv.includes('--seen') ? process.argv.slice(process.argv.indexOf('--seen') + 1).filter((one) => !one.startsWith('--')) : []
-  for (const name of wasSeen) {
-    assert.ok(signs[name], `${name}: no such flow on an iPhone Duo in ${folder}`)
-    seen[name] = signs[name]
-  }
-  if (wasSeen.length > 0) writeFileSync(notes, `${JSON.stringify(Object.fromEntries(Object.entries(seen).filter(([name]) => names.has(name)).toSorted()), null, 2)}\n`)
-  const unseen = process.argv.includes('--release') ? notSeen(signs, seen) : []
+  const { looked, faults } = onScreens(folder)
   const project = join(root, 'Catalog/Catalog.xcodeproj/project.pbxproj')
   const found = {
     'Apple 的一句話沒有人看著': wrongRows(rules),
@@ -358,11 +320,9 @@ function main() {
     專案: inProject(readFileSync(project, 'utf8')),
     流程: [...notWalked(products), ...notHeld(products)],
     錄到的畫面: faults,
-    '還沒有用眼睛看過。每一張對著下面的問題看，再加上 --seen <名稱>': unseen,
     'Apple 的頁面跟上次讀的不一樣。讀過，寫進 duo-rules.json': process.argv.includes('--pages') ? changedPages(rules, fetchPage) : [],
   }
   for (const [title, list] of Object.entries(found)) if (list.length > 0) console.log(`\n${title}：${list.length}\n${list.map((one) => `  ${one}`).join('\n')}`)
-  if (unseen.length > 0) console.log(`\n機器看不出來的：\n${Object.values(rules).flat().filter(([, , by]) => by.split(', ').includes('look')).map(([, says]) => `  ${says}…`).join('\n')}`)
   const count = Object.values(found).flat().length
   console.log(`\nApple 寫的 ${Object.values(rules).flat().length} 段都有人看著，看了 ${looked} 個錄到的畫面。${count > 0 ? `要改 ${count} 處` : '沒有要改的'}`)
   if (count > 0) process.exitCode = 1

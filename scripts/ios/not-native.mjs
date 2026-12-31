@@ -12,8 +12,8 @@
 // a part of iOS and does not stand beside that part alone: 「看不見的東西」 in Layout.spec.md; and when a modifier chooses in the place of iOS and no comment
 // above it says why: Apple's sentence, a page of its apps, or the fault that it goes round; and when a table says where
 // something stands as on a screen of iOS, and nobody measured how far from the thing beside it; and when a sheet or a
-// question belongs to a section, and so to each of its rows; and when something is wrong that would be wrong in every app
-// (`wrongAnywhere`): a size that does not grow, an action that only one size of text has, a picture that VoiceOver cannot read.
+// question belongs to a section, and so to each of its rows; and when a size, a colour or a side is written down that iOS
+// changes (`wrongAnywhere`).
 //
 //   node scripts/ios/not-native.mjs [component …]     only these components
 //   node scripts/ios/not-native.mjs --selftest        breaks what it looks for in Swift, and fails unless it is found
@@ -29,7 +29,7 @@ import { codeOf, components, recordings } from './definitions.mjs'
 import { isDistance, measureAll, readMeasures } from './measures.mjs'
 import { root, specs } from './project.mjs'
 import { hasProof, hasScreen } from './proofs.mjs'
-import { dayAndTimeJoined, distance, faultsInSwift, symbolsOf, unseenAlone } from './swift-rules.mjs'
+import { dayAndTimeJoined, distance, faultsInSwift, unseenAlone } from './swift-rules.mjs'
 
 const isSelftest = process.argv.includes('--selftest')
 const wanted = process.argv.slice(2).filter((one) => !one.startsWith('--'))
@@ -104,7 +104,6 @@ const layersPage = () => readFileSync(join(root, layers), 'utf8')
 const recorder = () => swift().filter(({ file }) => file.startsWith('Sources/SpecRecorder/'))
 
 /** What the specification of the button has a rule for, with its basis. */
-const symbols = symbolsOf(readFileSync(join(specs, 'Icon/Icon.spec.md'), 'utf8'))
 const stylesOfButton = new Set([...readFileSync(join(specs, 'Button/Button.spec.md'), 'utf8').matchAll(/`\.(glass\w*|border\w*)`/g)].map(([, style]) => style))
 
 /** A sentence of Apple, a page of its apps or a fault that shows it, or what the user allowed, in the comment above or at the end of the line. */
@@ -164,7 +163,7 @@ function rowAt(lines, index) {
 }
 
 /** Swift as it should be: no rule says anything. `known` is the name of a measure. */
-const rightCode = (known, { page, image, inView, picker, composer, atEnd, plus, small, bySize }) => [
+const rightCode = (known, { page, picker, composer, atEnd, plus, small }) => [
   // Beside each other.
   'HStack { Text("名稱"); Image(systemName: "star") }', 'VStack(alignment: .leading) { Text("名稱") }', '// HStack(alignment: .top)\nText("HStack(alignment: .top)")', `// As the dots of iOS: \`${known}\`.\nHStack(alignment: .top) { Text("名稱") }`,
   'List {\n    HStack { Button("好") {} }\n}', 'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }', 'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}',
@@ -184,23 +183,13 @@ const rightCode = (known, { page, image, inView, picker, composer, atEnd, plus, 
   'List {\n  Section { Button("加入") {}.sheet(isPresented: $adds) {} }.headerProminence(.increased)\n}\n.sheet(isPresented: $adds) {}',
   // Values, menus and questions.
   ...['Menu("排序")', 'ToolbarTitleMenu', 'Row().contextMenu'].map((menu) => `${menu} {\n  ${picker}\n}`), `${picker} currentValueLabel: { Text("最新") }`, 'LabeledContent("狀態") { Text("可借") }',
-  'Menu("更多") {\n    Button("分享") {}\n    Section { Button("刪除", role: .destructive) { asks = true } }\n}', 'row.swipeActions {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("搬移⋯") {}\n}',
-  'list.confirmationDialog("要刪除嗎？", isPresented: Binding { asks } set: { asks = $0 }) {\n    Button("刪除", role: .destructive) { store.delete(id) }\n}',
-  'Picker("狀態", selection: $state) {\n    Text("全部").tag(nil)\n    Text("是").tag(true)\n    Text("否").tag(false)\n}', 'TextField("天數", value: $days, format: .number)\n    .keyboardType(.numberPad)',
   // How something looks, and what it says.
   'Button("借") {}\n    .buttonStyle(.glassProminent)', 'Text("可借").foregroundStyle(.tint)', '// The HIG: "Use a small size where the space is tight and limited."\nBadge().controlSize(.small)', 'Text("可借").font(.headline)',
   `struct Page: View {\n    ItemHeader("投影機")\n    NavigationStack {}\n${small}\n}`, '// 使用者：狀態色\nNotice().listRowBackground(Color.yellow)', 'Text(value).lineLimit(1)', 'Text("可借").foregroundStyle(dark ? .white : .black)',
-  '// The disc is 18 wide in Messages, “The number stays the same with larger text”.\nMark()\n    .font(.system(size: 18))', 'Tab("喜好項目", systemImage: "star") {}', 'Text("無法載入器材")',
-  // What it says of itself in two places, and what somebody wrote.
-  'Button("分享報名連結", systemImage: "square.and.arrow.up") {}', 'Label("通知", systemImage: "bell.badge")', 'Button("傳送驗證碼", systemImage: "checkmark", role: .confirm) {}', 'TextField("電子郵件", text: $email).textContentType(.username)', 'SecureField("密碼", text: $password)',
-  'Text(light > 0 ? "偏暖" : light < 0 ? "偏冷" : "標準")', 'ProgressView(value: 32, total: 50) { Text("50張裡的第32張") }', 'ProgressView(value: 0.4) { Text("還有12張，大約2分鐘") }', 'Stepper(value: $copies, in: 1...500) { NumberFieldRow("傳單", value: $copies) }', 'Stepper("每場", value: $minutes, in: 30...180, step: 15)',
-  'enum Scope { case all, mine }\n@State private var scope = Scope.all\nlist.searchScopes($scope) {}', 'do { try save() } catch { failure = "無法儲存。請再試一次。" }', 'case .offline: .offline', 'Chart { BarMark(x: day, y: loans) }.chartYScale(domain: 0...95)', 'Chart { LineMark(x: day, y: loans) }.chartYScale(domain: 35...95)',
-  inView('Form {\n    TextField("用途", text: $purpose)\n    Stepper("天數", value: $days, in: 1...7)\n}.sheetCancelButton(hasChanges: isChanged)\n}\nvar isChanged: Bool { days != 3 || !purpose.isEmpty', '@State private var purpose = ""\n@State private var days = 3'),
-  inView('DatePickerRow("開始", selection: $start)\nDatePickerRow("結束", selection: $end, in: start...)'), inView('Text(item.isOverdue ? "已逾期" : "")\nlet isRed = item.isOverdue\nText(due).foregroundStyle(isRed ? Color.red : .primary)'),
-  inView(`${image}\n.touchTarget()\n.accessibilityLabel("一顆星")`), inView('if isLarge { button } else { menu }\nif !isLarge { Text("多一行") }', bySize), inView('mark.accessibilityAddTraits(isChosen ? .isSelected : [])', 'let isChosen: Bool'),
+  '// The disc is 18 wide in Messages, “The number stays the same with larger text”.\nMark()\n    .font(.system(size: 18))',
 ]
 /** What the rules say of Swift that is wrong: with a line where it matters which. */
-const wrongCode = ({ page, image, inView, picker, composer, atEnd, plus, small, bySize }) => ({
+const wrongCode = ({ page, picker, composer, atEnd, plus, small }) => ({
   '自己對齊': ['HStack(alignment: .top) { Text("名稱") }', 'let layout = AnyLayout(HStackLayout(alignment: .center))', ['Text("名稱")\n    .alignmentGuide(VerticalAlignment.center) { $0[.top] }', 2], 'Text("名稱").baselineOffset(2)', 'GridRow(alignment: .top) { Text("名稱") }',
     ['Text("名稱")\n    .offset(y: 3)', 2], ['// As the dots of iOS: `nothing-like-this`.\nHStack(alignment: .top) { Text("名稱") }', 2]],
   '自己推開': [['HStack {\n    Image(systemName: "star")\n        .padding(.top, 2)\n    Text("名稱")\n}', 3]],
@@ -216,7 +205,6 @@ const wrongCode = ({ page, image, inView, picker, composer, atEnd, plus, small, 
   '卡片會太靠邊': [[`List(items, selection: $one) { row($0) }\n    // 最下面\n    ${composer}`, 3], `Form { row }${composer}`, `List { row }\n    ${composer}\n    .columnMargins()`],
   '底部單獨一顆': [[page(`.toolbar {\nif isEditing {\n${plus}\n} else {\n${plus}\n}\n}`), 5]],
   'iPhone 的搜尋會跑到清單上面': [[page(`.searchable(text: $query).toolbar {\n${atEnd}${plus}\n}`), 5]],
-  '會蓋住清單最後一列': ['List { row }.overlay(alignment: .bottom) { Button("加入") {} }'],
   '每一列都會打開它': [['Section {\n  row\n} footer: {\n  Text("選填")\n}\n.rows(.fromTop)\n.sheet(isPresented: $adds) {}', 7], 'ForEach(items) { row($0) }.alert("沒有了", isPresented: $asks) {}'],
   '選項有圖示時': [picker, `Menu("排序") {}\n${picker}`],
   '值只寫字': ['LabeledContent("狀態") { Label("可借", systemImage: "circle") }'], '值的顏色和大小': ['LabeledContent("狀態") { Text("可借").font(.headline) }'],
@@ -224,30 +212,17 @@ const wrongCode = ({ page, image, inView, picker, composer, atEnd, plus, small, 
     'Page().navigationBarTitleDisplayMode(.large)', 'Card()\n    .background(Color(.systemGray6))', 'Card().frame(height: 60)', '// 使用者：狀態色都可以\nNotice().listRowBackground(Color.yellow)'],
   '清單的樣子': ['List {}.listStyle(.plain)'],
   '大小寫死了': ['Text("可借").font(.system(size: 13))', 'Text(name).lineLimit(1)', '[GridItem(.fixed(130))]'], '顏色寫死了': ['Text("可借").foregroundStyle(.black)'],
-  '寫了跟沒寫一樣': ['row.contentState(.ready)', 'row.padding(.horizontal, 0)'], '每畫一次就是新的一個': ['page.id(UUID())'], '說相反的話': ['Slider(value: $light) {} minimumValueLabel: { Image(systemName: "sun.max") }'],
-  '分頁是去哪裡': ['Tab("新增預約", systemImage: "calendar") {}', 'Tab("預約", systemImage: "plus") {}'], '按鈕寫會發生什麼的動詞': ['Button("允許") {}'], '說發生什麼事和怎麼辦': ['Text("載入失敗")'],
-  '在選單放最後面': ['Menu("更多") {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("分享") {}\n}'], '滑動時放最外面': ['row.swipeActions {\n    Button("搬移⋯") {}\n    Button("刪除", role: .destructive) { asks = true }\n}'],
-  '按一下就刪掉': ['Button("刪除", role: .destructive) { store.delete(id) }'], '開或關用 Toggle': ['Picker("提醒", selection: $reminds) {\n    Text("開").tag(true)\n    Text("關").tag(false)\n}'],
-  '要數字鍵盤': ['TextField("天數", value: $days, format: .number)'], '寫 hasChanges': [inView('Form { TextField("用途", text: $purpose) }\n.sheetCancelButton()')],
-  '的符號是': ['Label("分享", systemImage: "paperplane")', 'Button("刪除預約", systemImage: "xmark") {}'], '幫忙填': ['TextField("6位數驗證碼", text: $code)\n    .textContentType(.password)', 'TextField("電話", text: $phone)'],
-  '字和條件相反': ['Text(light > 0 ? "偏冷" : "標準")'], '會拿掉東西的按鈕': ['Button("歸還", role: .destructive) { asks = true }'], '字和條說的': ['ProgressView(value: 32, total: 100) { Text("50張裡的第32張") }', 'ProgressView(value: 0.4) { Text("已完成60%") }'],
-  '要按好幾十下': ['Stepper("每場", value: $minutes, in: 30...180)'], '先找全部': [['enum Scope { case all, mine }\n@State private var scope = Scope.mine\nlist.searchScopes($scope) {}', 2]],
-  '沒做成的不見了': ['do { try save() } catch {}', 'try? await store.save(draft)', 'if isLost { notes.removeAll { $0.id == id } }'], '是兩件事': ['case .offline: .failed("無法載入")'], '震動': ['Tap(when: "出錯了", feedback: .success)'],
-  '只寫做了什麼': ['Undo("還原歸還") {}'], '帳號在 app 裡': ['Link("刪除帳號", destination: mail)'], '長條從 0': ['Chart { BarMark(x: day, y: loans) }.chartYScale(domain: 35...95)'], '不會翻過來': ['Image(systemName: "chevron.right")'],
-  '也寫進 hasChanges': [[inView('Form {\n    TextField("用途", text: $purpose)\n    Stepper("天數", value: $days, in: 1...7)\n}\n.sheetCancelButton(hasChanges: !purpose.isEmpty)', '@State private var purpose = ""\n@State private var days = 3'), 9]],
-  '選到開始以前': [inView('DatePickerRow("開始", selection: $start)\nDatePickerRow("結束", selection: $end)')], '只有顏色不一樣': [inView('let isRed = item.isOverdue\nText(due).foregroundStyle(isRed ? Color.red : .primary)')],
-  '旁白說不出它是什麼': [inView(`${image}\n.touchTarget()`)], '比手指小': [inView(`${image}\n.accessibilityLabel("一顆星")`)], '旁白聽不到': [inView('mark', 'let isChosen: Bool')], '另一種時也要按得到': [inView('if !isLarge { Button("加入") {} }', bySize)],
+  '不會翻過來': ['Image(systemName: "chevron.right")'],
 })
 
 function selftest() {
   const parts = {
-    page: (bar) => `var page: some View {\nList {}\n${bar}\n}`, inView: (code, more = '') => `struct Page: View {\n    ${more}\n    var body: some View {\n${code}\n    }\n}`,
-    image: 'Button {\n    choose()\n} label: {\n    Image(systemName: "star").font(.title)\n}', picker: 'Picker("排序", selection: $order) { Label("最新", systemImage: "clock") }', small: '    .navigationBarTitleDisplayMode(.inline)',
+    page: (bar) => `var page: some View {\nList {}\n${bar}\n}`,
+    picker: 'Picker("排序", selection: $order) { Label("最新", systemImage: "clock") }', small: '    .navigationBarTitleDisplayMode(.inline)',
     composer: '.safeAreaBar(edge: .bottom) { CommentComposer(text: $text) { send() } }', atEnd: 'ToolbarSpacer(.flexible, placement: .bottomBar)\n', plus: 'ToolbarItem(placement: .bottomBar) {\n  Button("登記") {}\n}',
-    bySize: '@Environment(\\.dynamicTypeSize.isAccessibilitySize) private var isLarge',
   }
   const [right, wrong] = [rightCode(readMeasures()[0].id, parts), Object.entries(wrongCode(parts)).flatMap(([fault, all]) => all.map((one) => [fault, ...[one].flat()]))]
-  const said = (text) => faultsInSwift([{ file: 'Page.swift', text }], { libraryViews, stylesOfButton, symbols, hasProof, hasReason }).map(({ index, fault }) => `${index + 1} ${fault}`)
+  const said = (text) => faultsInSwift([{ file: 'Page.swift', text }], { libraryViews, stylesOfButton, hasProof, hasReason }).map(({ index, fault }) => `${index + 1} ${fault}`)
   for (const one of right) assert.deepEqual(said(one), [], one)
   for (const [fault, one, line = ''] of wrong) assert.ok(said(one).length === 1 && said(one)[0].startsWith(line) && said(one)[0].includes(fault), `${one}\n\n${fault}: ${said(one).join(' / ') || 'nobody saw it'}`)
 
@@ -360,7 +335,7 @@ const inCode = wanted.length > 0 ? [] : [
   ['沒有年份的日子，用 dayText()（Writing.spec.md「日子」）', daysWithoutYear(code)],
   ['自己接在一起的日子和時間，用 dayText(withTime: true)（Writing.spec.md「日子」）', linesOf(dayAndTimeJoined)],
   ['範例的日子是錄影的那一天，每錄一次就不一樣：用 SampleData.today', linesOf(realDay).filter(({ file }) => file.startsWith('Catalog/Catalog/'))],
-  ['寫 Swift 的規則（swift-rules.mjs）。真的要這樣，上面的註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面', faultsInSwift(ours(), { libraryViews, stylesOfButton, symbols, hasProof, hasReason })],
+  ['寫 Swift 的規則（swift-rules.mjs）。真的要這樣，上面的註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面', faultsInSwift(ours(), { libraryViews, stylesOfButton, hasProof, hasReason })],
   [`看不見、也沒有比過的，寫進 ${layers}（Layout.spec.md「看不見的東西」）`, unseenAlone(library(), recorder(), layersPage())],
 ]
 for (const [title, faults] of [['說了在哪裡，沒有量離多遠的（docs/ios-component.md「依據怎麼寫」）', unmeasured], ...inCode]) {

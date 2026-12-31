@@ -3,10 +3,11 @@
   "checks": {
     "private": {"run":"npm run -s ios:private","files":["check-private-terms.mjs","private-scan.mjs","check-private-terms-selftest.mjs"],"seconds":0.5,"finds":["私人的詞彙"],"code":"5eb5f40e","red":"0/17"},
     "basis": {"run":"npm run -s ios:basis -- --release","files":["basis.mjs"],"seconds":1.2,"finds":["一條規則沒有依據","網頁設計系統的字","拿掉的東西又回來","同一句話寫在兩份規格","沒有合完"],"code":"a8ec7003","red":"0/17"},
-    "same-job": {"run":"npm run -s ios:same-job -- --release","files":["same-job.mjs","job-table.mjs"],"seconds":0.4,"finds":["一個範例沒有說 iOS 哪裡做同一件事","說了地方，沒有連結也沒有錄影"],"code":"2a761a91","red":"0/17"},
+    "same-job": {"run":"npm run -s ios:same-job","files":["same-job.mjs","job-table.mjs"],"seconds":0.4,"finds":["一個範例沒有說 iOS 哪裡做同一件事","說了地方，沒有連結也沒有錄影"],"code":"2a761a91","red":"0/17"},
     "not-native": {"run":"npm run -s ios:not-native","files":["not-native.mjs","swift-rules.mjs"],"seconds":1.3,"finds":["自己選顏色和大小","自己的東西沒有依據","有橫條的清單沒有補兩邊","列的底寫在別的東西前面","產品沒有人要求的底色"],"code":"ecad72fb","red":"0/17"},
     "one-home": {"run":"npm run -s ios:clean -- --release one-home","files":["one-home.mjs"],"seconds":0.9,"finds":["同一句話寫在兩份規格","說的檔案不存在","規格的圖沒有了"],"code":"573bc574","red":"1/17"},
     "rule-text": {"run":"npm run -s ios:clean -- --release rule-text","files":["rule-text.mjs"],"seconds":0.4,"finds":["規則多了一條，沒有人問過"],"code":"a3435376","red":"1/17"},
+    "reading": {"run":"npm run -s ios:clean -- --release reading","files":["reading.mjs"],"finds":[],"code":"","red":"0/0"},
     "leftovers": {"run":"npm run -s ios:clean -- --release leftovers","files":["leftovers.mjs"],"seconds":1.3,"finds":["沒有人用的 Swift","試驗留了下來","沒有人叫的工具"],"code":"1a186cd0","red":"1/17"},
     "check-app": {"run":"npm run -s ios:check-app -- --apple","files":["check-app.mjs","check-app-selftest.mjs","swift-rules.mjs","library-calls.mjs","apple-names.mjs","members.mjs"],"seconds":0.9,"finds":["產品裡自己的字級","產品沒有人要求的底色","產品照著網頁做"],"code":"c9abf56e","red":"0/17"},
     "on-mac": {"run":"node scripts/ios/check-on-mac.mjs","files":["check-on-mac.mjs"],"seconds":1,"finds":["Mac 少了東西時不再說"],"code":"5cb62a1c","red":"0/17"},

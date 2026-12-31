@@ -12,7 +12,7 @@
    - iOS 另外畫的畫面（快速查看、分享面板）還在載入時是空的：用 `"waitFor"` 寫上面一定會有的標籤或識別碼，看到了才拍。
    - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。元件頁由規格和範例產生，不用另外寫。
 4. 推送。CI 兩分鐘內查編譯和不用錄影的，再在雲端 Mac 只重錄改到的畫面、跑 Apple 無障礙稽核，再用瀏覽器點過每個元件。`node scripts/ios/plan-recordings.mjs plan` 列出會錄哪些。
-5. 看圖：標準、深色、最大字級都看過才算完成；版面會隨寬度改變的，加上 iPad 和 iPhone Duo。
+5. 沒參與做的人看過才算完成：`packaging/ios-workflow.md` 的第 7 步，指令是 `node scripts/ios/reading.mjs --ask`。
 
 示範產品也一樣：畫面在 `Catalog/Catalog/Products/<產品>/`，步驟在旁邊的 `<流程>.flow.json`（怎麼寫見 `packaging/ios-workflow.md` 的「6. 錄下來，跟 iOS 並排看」），在 `Catalog/CatalogUITests/` 走一遍，畫面的名稱要一致。每一件事照 iOS 的哪裡做，寫在同一個資料夾的 `<產品>.spec.md`，用「在 iOS 哪裡做同一件事」那張表，第四欄直接寫從那裡拿了什麼。
 
@@ -64,8 +64,6 @@
 - 第三欄寫 app 和畫面，加上連結或錄影的名稱。找不到寫「沒有找到」，「也找過」至少寫三個真的看過的地方。
 - 第四欄寫「從 iOS 拿的」和「不是 iOS 給的」裡那幾列的名稱，用「；」隔開；iOS 直接給的寫元件，例如 `Picker`。
 - 有一樣東西那裡沒有、只能從別的地方拿，在它自己那一列寫 `那裡沒有：<看了什麼>`。
-- 已經知道、還沒修的，列在 `scripts/ios/same-job.mjs` 的 `untilRecorded`，全部錄完以前只提醒；iOS 有兩種做法、等使用者選的，列在 `untilAnswered`，回答以前不能發佈。修好了要拿掉。
-- 沒有做這個元件的人看過，跑 `npm run ios:same-job -- --read <元件> <第幾列> <誰>`；覺得不是同一件事，最後再寫哪裡才是。那一列一改，就要再看一次。
 
 ## measures.json：量什麼
 
@@ -121,9 +119,8 @@
 |---|---|
 | `ui-flow`、`delivery-handoff` | 流程頁由 `<流程>.flow.json` 和 UI 測試錄到的畫面產生，不手畫；缺畫面就補測試，不補圖。它就是交接物，Dev Mode 看得到尺寸、token 和 SwiftUI 寫法 |
 | `prototype` | 每個候選做法是同一個產品的另一個起點（`Catalog/Catalog/App/Products.swift` 裡的 `<產品>/<做法>`）和自己的一份 `.flow.json`，在 Storybook 並排比較 |
-| `visual-audit` | 看 `npm run ios:recordings` 拿到的圖：標準、深色、最大字級，以及有錄的 iPad 和 iPhone Duo |
+| `visual-audit`、`product-ui-audit` | 上面第 5 步 |
 | `ux-audit` | 用 UI 測試實際操作；錄影時已經跑 Apple 的無障礙稽核，結果在每張圖旁邊的 `.json` |
-| `product-ui-audit` | 逐個畫面核對：該用元件庫的地方有沒有用、有沒有寫死的顏色、字級和間距、文字是不是虛構的 |
 | `code-quality-audit` | `npm run ios:typecheck` 不能有錯誤，警告也要清掉 |
 
 ## 指令
@@ -134,7 +131,7 @@
 |---|---|
 | `npm run ios:basis` | 哪一條規則、哪個字或名稱不是從 iOS 來的。`-- --quotes` 拿引用 Apple 的每一句跟那一頁逐字比 |
 | `npm run ios:not-native` | 哪些東西不是 iOS 給的，依據是什麼；程式裡替 iOS 決定的地方有沒有寫為什麼 |
-| `npm run ios:same-job` | 每一樣東西是不是從做同一件事的地方拿的，誰看過 |
+| `npm run ios:same-job` | 每一樣東西是不是從做同一件事的地方拿的 |
 | `npm run ios:measured` | iOS 的和我們的各是多少 |
 | `npm run ios:pairs` | iOS 的圖上有、我們沒有或不一樣的是什麼 |
 | `npm run ios:states` | 每個元件要看哪些狀態，哪些還沒有錄。捲、打字、搜尋、轉向由錄影自己做；只有 `longest`、`above-tabs`、`near-end` 要有範例 |

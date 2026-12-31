@@ -6,6 +6,7 @@
 //
 //   app-design-system check               while somebody writes: what is not recorded yet is only listed
 //   app-design-system check --release     before an app is uploaded: every flow is recorded as it is now
+//   app-design-system check --ask         what somebody who did not make the app has to look at, and --read what they found: reading.mjs
 //   node scripts/ios/check-app.mjs        in the library itself: the Swift of the two products of its catalog, and every call in
 //                                         its examples. With --apple also every name of iOS in them, which needs a network
 //
@@ -23,10 +24,17 @@ import { faultsInCalls } from './library-calls.mjs'
 import { faultsInMembers, namesOfAssets } from './members.mjs'
 import { faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, definitions, root, specs } from './project.mjs'
+import { notRead, reading } from './reading.mjs'
 import { recordedRows } from './row-places.mjs'
 import { missingStates } from './states.mjs'
-import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, symbolsOf, taughtBy, typedByHand } from './swift-rules.mjs'
+import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, typedByHand } from './swift-rules.mjs'
 import { webReasonIn } from './web-names.mjs'
+
+const answer = reading(process.argv.slice(2))
+if (answer) {
+  console.log(answer)
+  process.exit()
+}
 
 const library = specs ? dirname(specs) : join(root, 'node_modules/@qijenchen/app-design-system/Sources/AppDesignSystem')
 const workflow = 'node_modules/@qijenchen/app-design-system/ios-workflow.md'
@@ -51,7 +59,6 @@ const repairsIOS = (lines, index) => isLibrary && [...(lines[index - 1]?.matchAl
 const mayColour = (lines, index) => hasPageOfApple(lines, index) || repairsIOS(lines, index) || /\.tint\((?:ColorToken|Hue)\b/.test(lines[index])
 
 const looksOfApple = JSON.parse(readFileSync(new URL('./look.json', import.meta.url), 'utf8'))
-const symbols = symbolsOf(readFileSync(join(library, 'Components/Icon/Icon.spec.md'), 'utf8'))
 const taught = taughtBy([
   ...readdirSync(library, { recursive: true }).filter((file) => file.endsWith('.spec.md')).map((file) => join(library, file)),
   // In the package it stands beside `Sources`.
@@ -62,7 +69,7 @@ function faultsOf(sources) {
   const styles = readFileSync(join(library, 'Components/Button/Button.spec.md'), 'utf8').matchAll(/`\.(glass\w*|border\w*)`/g)
   return [
     // ios:duo and ios:not-native look at the products of the library.
-    ...(isLibrary ? [] : [...onDuo(sources, hasPageOfApple), ...faultsInSwift(sources, { libraryViews, stylesOfButton: new Set([...styles].map(([, style]) => style)), symbols, hasProof: hasPageOfApple, hasReason: mayColour })]),
+    ...(isLibrary ? [] : [...onDuo(sources, hasPageOfApple), ...faultsInSwift(sources, { libraryViews, stylesOfButton: new Set([...styles].map(([, style]) => style)), hasProof: hasPageOfApple, hasReason: mayColour })]),
     ...linesNotForProducts(sources), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews),
   ]
 }
@@ -177,8 +184,10 @@ if (process.argv.includes('--release')) {
   if (notRecorded.length === 0) print('流程沒有走到的狀態', missing)
   print('iPhone Duo 每一種拿法都要看過', unseen)
   print('plan.md 說要用，程式裡沒有', notUsed)
+  const unread = plan.isSample ? [] : notRead()
+  print('沒參與做的人還要看：npm run ios:check -- --ask', unread)
   if (plan.isSample) print('plan.md', ['還是套件裡的範例'])
-  isRight &&= notRecorded.length + missing.length + unseen.length + notUsed.length === 0 && !plan.isSample
+  isRight &&= notRecorded.length + missing.length + unseen.length + notUsed.length + unread.length === 0 && !plan.isSample
 } else {
   const notDone = [...unseen, ...notUsed.map((one) => `plan.md 說要用，程式裡沒有 ${one}`)]
   if (!plan.isSample && notDone.length > 0) console.log(`送到 Mac 以前還要有：${notDone.join('；')}`)

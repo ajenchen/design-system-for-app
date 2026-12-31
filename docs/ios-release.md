@@ -11,7 +11,7 @@
 
 1. 改 `packaging/package.json` 的 `version`，開 PR。CI 的「npm package」會用打包好的檔案演練一遍，只差沒有發布。
 2. 合併到 `main`。那裡的「npm package」這時只問 npm 權杖能不能用，用一行寫出結果，什麼都不送。
-3. 擁有者說「發版」之後，在 `main` 執行發布：`gh workflow run release.yml --ref main -f publish=true`。`main` 的「iOS checks」和「iOS library」要先跑完。每個畫面都要錄過，而且錄的就是這一版；有幾個檢查平常只列出還沒完成的（`release.yml` 的「Nothing waits for a repair, a picture or an answer」），加上 `-- --release` 一個都不能剩。少一樣，第一步就會停。之前先跑 `npm run ios:recordings` 和 `npm run ios:private`：錄到的字也不能有私人詞彙，而 CI 沒有名單，不能替你看。
+3. 擁有者說「發版」之後，在 `main` 執行發布：`gh workflow run release.yml --ref main -f publish=true`。`main` 的「iOS checks」和「iOS library」要先跑完。每個畫面都要錄過，而且錄的就是這一版；有幾個檢查平常只列出還沒完成的（`release.yml` 的「Nothing waits for a repair, a picture or an answer」），加上 `-- --release` 一個都不能剩；每個改動也要有沒參與做的人看過（`node scripts/ios/reading.mjs --ask`）。少一樣，第一步就會停。之前先跑 `npm run ios:recordings` 和 `npm run ios:private`：錄到的字也不能有私人詞彙，而 CI 沒有名單，不能替你看。
 
 流程只打包一次，後面每一步用到之前，都先核對是同樣的兩個檔：
 

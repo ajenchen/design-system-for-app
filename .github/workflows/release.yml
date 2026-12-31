@@ -115,7 +115,7 @@ jobs:
           tag=$(head -n 1 <<< "$tags" | cut -f 2)
           [ -z "$tag" ] || git fetch --quiet --depth 1 origin "$tag:$tag"
 
-      # In “iOS library” these only list what is open.
+      # In “iOS library” these only list what is open, also what nobody has read who did not make it.
       - name: Nothing waits for a repair, a picture or an answer
         if: ${{ inputs.publish }}
         env:
@@ -125,10 +125,10 @@ jobs:
           # Which check is still good for something, and what none of them sees.
           node scripts/ios/account.mjs --measure
           node scripts/ios/check-app-selftest.mjs --invent || failed+=" what nobody sees"
-          for check in same-job states measured pairs rows clean; do
+          for check in states measured pairs rows clean; do
             npm run "ios:$check" -- --release || failed+=" ios:$check"
           done
-          npm run ios:duo -- --release --pages || failed+=" ios:duo"
+          npm run ios:duo -- --pages || failed+=" ios:duo"
           [ -z "$failed" ] || { echo "::error::Not ready for a release:$failed"; exit 1; }
 
       - id: pack

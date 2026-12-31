@@ -41,8 +41,6 @@
 
 讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字）每一份都讀，再讀要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
 
-- 顏色用 `ColorToken`、`Hue` 和 iOS 系統色；字級用系統的文字樣式；大小跟著字級走的用 `@ScaledMetric`。
-- 內容用 `List`、`Form`，外面的加 `.pageMargins()`；多欄用 `NavigationSplitView`，分頁用 `TabView` 的 `.sidebarAdaptable`。
 - 較新的 iOS 才有的 API 用 `if #available` 包起來，沒有時的樣子要一樣好用。
 - 畫面寫在 `apps/<app>/<App>/`，Xcode 會自己加入。第一個畫面外面要留著 `RecordingStage`，錄影才能重來。
 
@@ -66,10 +64,21 @@
 2. 每個流程都加上 `"devices": ["ipad", "duo", "duo-folded"]`，做不到的寫 `"without": { "duo": "原因" }`。寬螢幕上清單和內容並排，不用返回：那一步不一樣的欄位寫在 `"wide"` 裡：`action`、`detail`。摺手機的流程寫 `"iphone": false`，測試裡用 `turnHinge`、`turn`。其中一條走過 `half`（110 度）、`upright`（打開直拿）、`sideways`（摺著橫拿）。
 3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
    清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。
-4. 錄影，打開 Storybook。每個畫面跟第 3 步寫的 iOS 畫面並排看：有哪些東西、放在哪一邊、先後順序。使用者沒要求的差別就改掉。
-5. 標準、深色、最大字級、最長的字、捲到一半，和每一種裝置都看過，`npm run ios:check -- --release` 沒有問題，才算完成。
+4. 錄影，打開 Storybook。每個畫面跟第 3 步寫的 iOS 畫面並排看，使用者沒要求的差別就改掉。
 
 app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如 `"en-US"`；沒寫就是繁體中文。
+
+## 7. 沒參與做的人看每一個改動
+
+找另一個人或 agent，不告訴他為什麼這樣做。`npm run ios:check -- --ask` 列出要看什麼，他對著圖和 Apple 的指南，每一個改動都問：
+
+1. 這裡的人要做什麼？一眼看得到、做得到嗎？
+2. iOS 哪裡做同一件事？現在哪裡不一樣，為什麼，誰同意的？
+3. 每個字、符號、顏色和旁白念的都是真的嗎？同一樣東西到處都同名、同樣子嗎？
+4. 換一種情況還對嗎：最長的字、最大字級、深色、從右到左、轉向、捲過、iPad、iPhone Duo 的每一種拿法；沒有、一個、很多個；離線、載入中、做錯了、沒有權限？
+5. 按下去以後呢：看得到結果、回得去嗎？寫的字會不會不見、會不會做兩次，游標停在哪裡？
+
+他用 `-- --read <哪些> <誰> <幾處要改>` 記下來，改過的再看一次。沒有要改的，`npm run ios:check -- --release` 也沒有問題，才算完成。
 
 ## 在 Linux 做什麼，在 Mac 做什麼
 
@@ -78,7 +87,7 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
 | `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有人寫過的名稱（要連得到 Apple）、iPhone 沒有的樣式、app 的型別沒有的成員、元件庫沒有的參數；iOS 的型別沒有、別處才有的名稱和其他 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
-| `npm run ios:check -- --release` | 上傳前用：每個流程都要錄過，而且錄的是現在的程式 |
+| `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
 | `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
 | `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案，斷網也能打開 |
 | `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 顯示的就是錄到的。元件庫的只看一個，`-- --library` 看全部 |

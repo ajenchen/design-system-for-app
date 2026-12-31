@@ -16,4 +16,4 @@
 5. 可以自己決定的只有分類色、狀態色、主色、一列的排法（`ItemRow` 的參數）、標籤的樣子和位置（`Tag`）。其他地方要跟 iOS 不同，使用者要明確說過那一樣，並寫進 `apps/starter/custom.json`：改了什麼、哪一行程式、他的原話、日期。沒說的、差不多的、覺得比較好看的，都不算。
 6. iPhone、iPad、iPhone Duo 都要能用，最低 iOS 26。版面看 size class 和寬度，不看裝置種類，也不看方向。
 
-`npm run ios:check` 擋得下違反這些的程式和計畫，不用 Mac 也不用網路；`npm run verify:consumer`、推送前的檢查和任何 CI 都會跑到。它看不出使用者是不是真的說過那句話，也看不出 `plan.md` 寫的 iOS 畫面是不是真的在做同一件事，這兩樣由看改動的人確認。
+`npm run ios:check` 擋得下違反這些的程式和計畫，不用 Mac 也不用網路；`npm run verify:consumer`、推送前的檢查和任何 CI 都會跑到。它看不出使用者是不是真的說過那句話，也看不出對人來說對不對：由沒參與做的人看，見 `ios-workflow.md` 的第 7 步。

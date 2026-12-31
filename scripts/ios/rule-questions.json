@@ -2,11 +2,11 @@
   "library": {
     "files": {
       "governance/overlay.md": {
-        "limit": 6017,
+        "limit": 5991,
         "everyLine": true
       },
       "docs/ios-component.md": {
-        "limit": 16309
+        "limit": 15642
       }
     },
     "questions": [
@@ -398,9 +398,9 @@
       },
       {
         "q": "visual-audit 技能叫你用瀏覽器截網頁的圖。在這裡看什麼？",
-        "a": "看 npm run ios:recordings 拿到的錄影：標準、深色、最大字級，有錄的 iPad 和 iPhone Duo。",
+        "a": "就是第 5 步：沒參與做的人對著錄到的圖用五題看，不用瀏覽器截圖。",
         "on": [
-          "看 npm run ios:recordings 拿到的圖：標準、深色、最大字級，以及有錄的 iPad 和 iPhone Duo"
+          "visual-audit、product-ui-audit"
         ],
         "read": "cf63a6d308bc"
       },
@@ -489,15 +489,6 @@
         "read": "294108843b9f"
       },
       {
-        "q": "已經知道有一樣東西抄錯地方，這一版來不及改。",
-        "a": "列進 same-job.mjs 的 untilRecorded，全部錄完就算錯；修好拿掉。",
-        "on": [
-          "已經知道、還沒修的，列在 scripts/ios/same-job.mjs 的 untilRecorded",
-          "修好了要拿掉"
-        ],
-        "read": "c4dcd5275577"
-      },
-      {
         "q": "沒有 Mac，想在十分鐘左右看到 iPad 上的一個範例。",
         "a": "commit 訊息寫一行 Record now: <範例> on ipad。",
         "on": [
@@ -507,9 +498,9 @@
       },
       {
         "q": "標準字級和深色都看過了。元件完成了嗎？",
-        "a": "還沒有，最大字級也要；版面會隨寬度改變的加上 iPad 和 iPhone Duo。",
+        "a": "還沒。還有捲過、打字、轉向、最長的字和每一種裝置，而且要由沒參與做的人用五題看過每一個改動。",
         "on": [
-          "標準、深色、最大字級都看過才算完成；版面會隨寬度改變的，加上 iPad 和 iPhone Duo",
+          "沒參與做的人看過才算完成",
           "每一種狀態都要，也包括捲過、打字、轉向和最長的字"
         ],
         "read": "424a6c1350ce"
@@ -543,14 +534,14 @@
   "product": {
     "files": {
       "packaging/template/governance/overlay.md": {
-        "limit": 2035,
+        "limit": 2023,
         "everyLine": true
       },
       "packaging/ios-workflow.md": {
-        "limit": 10375
+        "limit": 10886
       },
       "docs/ios-use.md": {
-        "limit": 9609
+        "limit": 9607
       }
     },
     "questions": [
@@ -624,9 +615,10 @@
       },
       {
         "q": "ios:check 綠了。還有什麼要人看？",
-        "a": "使用者是不是真的說過那句話、plan.md 寫的 iOS 畫面是不是真的在做同一件事；畫面跟 iOS 並排看。",
+        "a": "沒參與做的人用五題看每一個改動，也包括使用者是不是真的說過那句話、iOS 那個畫面是不是在做同一件事。看完記下來。",
         "on": [
-          "它看不出使用者是不是真的說過那句話，也看不出 plan.md 寫的 iOS 畫面是不是真的在做同一件事，這兩樣由看改動的人確認"
+          "它看不出使用者是不是真的說過那句話，也看不出對人來說對不對：由沒參與做的人看",
+          "找另一個人或 agent，不告訴他為什麼這樣做"
         ],
         "read": "a5aad5322cf1"
       },
@@ -768,9 +760,9 @@
       },
       {
         "q": "上傳到 App Store 前最後要跑什麼？",
-        "a": "npm run ios:check -- --release：每個流程都錄過，而且是現在的程式。",
+        "a": "npm run ios:check -- --release：現在的程式每個流程都錄過，每個改動都有沒參與做的人看過。",
         "on": [
-          "上傳前用：每個流程都要錄過，而且錄的是現在的程式"
+          "上傳前用：現在的程式每個流程都錄過，每個改動都有人看過"
         ],
         "read": "dc6a256a1ec6"
       },

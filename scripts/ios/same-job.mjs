@@ -15,32 +15,19 @@
 //     it, which can only be one of the things that governance/overlay.md names;
 //   - a place that does the same job, from which nothing was taken.
 //
-// Whether the job is really the same is a judgement. Somebody who did not build the component reads the row and signs it.
-// A signature holds for all words of the row, and for the screens that its parts come from. It is void when they change.
+// Whether the job is really the same is a judgement: the second question of the reader (reading.mjs).
 //
-//   node scripts/ios/same-job.mjs [component …] [--recordings=folder]     (default: build/recordings)
-//   node scripts/ios/same-job.mjs --read <component> <row,row> <who> [the place that does the job, if this one does not]
-//   node scripts/ios/same-job.mjs --release         also what waits for a repair, for an answer of the user or for a reader fails
+//   node scripts/ios/same-job.mjs [component …]
 //   node scripts/ios/same-job.mjs --selftest        two faults that really happened, and each rule broken once
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 import { isProof } from '../../apps/template/src/ios/graph.ts'
 import { allowedByUser, isFromApple, jobHeading as title, readNotNative } from '../../apps/template/src/ios/not-native.ts'
 import { components, products, recordings } from './definitions.mjs'
 import { appsAnywhere, appsInBrackets, columns, inCode, nothing, tableIn } from './job-table.mjs'
 import { root, specs } from './project.mjs'
 import { hasScreen } from './proofs.mjs'
-
-/**
- * Found, and to be repaired before everything is recorded: how the line begins behind its row. These lines fail from the
- * first complete recording on. One that is not there any more fails at once, so that it leaves the list.
- */
-const untilRecorded = {}
-/** iOS has two ways, and the user chooses. Nothing is published before the answer. */
-const untilAnswered = {}
 
 const elsewhere = /那裡沒有：\s*[^\s|]/
 
@@ -106,23 +93,18 @@ function partsOf({ name, taken, decisions }) {
 
 const isNamed = ({ source }) => namesIn(source).apps.length + namesIn(source).fine.length > 0
 
-/** What the signature of a reader holds for. */
-const markOf = ({ examples, job, place, parts: items, looked }, parts) => createHash('sha256').update(JSON.stringify([
-  [...examples].sort(), job, place, [...items].sort(), looked, [...new Set(parts.flatMap(({ source }) => namesIn(source).fine))].sort(),
-])).digest('hex').slice(0, 10)
-
 /** What a product takes stands in its table alone. */
 const partsInRows = (rows) => rows.flatMap(({ parts }) => parts.map((item) => ({
   item, source: item, said: item, needsRow: appsIn(item).length > 0, isTaken: appsIn(item).length === 0, isElsewhere: elsewhere.test(item),
 })))
 
 /** `examples` need a row. `proofs` need none, but what somebody does there may still be said of them. */
-function judge({ name, level, text, taken, decisions }, { examples, proofs = [] }, signatures = {}) {
+function judge({ name, level, text, taken, decisions }, { examples, proofs = [] }) {
   const { fault, rows } = tableIn(text)
   const isNative = level === '原生'
   const parts = level === undefined ? partsInRows(rows ?? [])
     : partsOf({ name, taken, decisions }).map((part) => ({ ...part, needsRow: part.needsRow && (!isNative || isNamed(part)) }))
-  if (fault) return { faults: isNative && !parts.some(({ needsRow }) => needsRow) ? [] : [fault], rows: [] }
+  if (fault) return { faults: isNative && !parts.some(({ needsRow }) => needsRow) ? [] : [fault] }
   const faults = []
   const known = new Map(parts.map((part) => [part.item, part]))
   for (const { item, decided } of parts) if (decided) faults.push(`「${item}」：${decided}`)
@@ -130,7 +112,7 @@ function judge({ name, level, text, taken, decisions }, { examples, proofs = [] 
   for (const id of isNative ? [] : examples.filter((one) => !isShown.has(one))) faults.push(`範例 ${id}：沒有一列說它在做什麼`)
   for (const id of isShown) if (!examples.includes(id) && !proofs.includes(id)) faults.push(`沒有 ${id} 這個範例`)
 
-  const read = rows.map((row, index) => {
+  for (const [index, row] of rows.entries()) {
     const isFound = !row.place.startsWith(nothing)
     const where = `第 ${index + 1} 列（${row.examples.join('、')}）`
     const report = (what) => faults.push(`${where}：${what}`)
@@ -141,13 +123,11 @@ function judge({ name, level, text, taken, decisions }, { examples, proofs = [] 
       if (apps.length + fine.length + types.length === 0) report('沒寫是 iOS 的哪個 app 或哪個畫面')
       else if (fine.length === 0 && !isFromApple(row.place)) report(`${firstWords(row.place)}：沒有連結，也沒有錄影的名稱`)
     } else if (row.looked.split('、').filter((one) => one.trim().length > 1).length < 3) report('沒有找到，就要寫至少三個找過的地方')
-    const own = []
     const strange = new Map()
     let isTaken = false
     for (const item of row.parts) {
       const part = known.get(item)
-      if (part) own.push(part)
-      else if (typesIn(item).length === 0) report(`「從 iOS 拿的」和「不是 iOS 給的」都沒有「${item}」這一列`)
+      if (!part && typesIn(item).length === 0) report(`「從 iOS 拿的」和「不是 iOS 給的」都沒有「${item}」這一列`)
       if (!part || part.isTaken || part.isElsewhere || isFrom(part.said, row.place)) isTaken = true
       else if (part.needsRow && isFound) {
         const from = namesIn(part.source).apps.map((app) => `「${app}」`).join('、') || firstWords(part.source) || '沒寫的地方'
@@ -156,20 +136,15 @@ function judge({ name, level, text, taken, decisions }, { examples, proofs = [] 
     }
     if (isFound && !isTaken && strange.size === 0) report(`${firstWords(row.place)}做同一件事，卻沒有從那裡拿任何東西`)
     for (const [from, items] of strange) report(`做同一件事的是${firstWords(row.place)}，這些卻是從${from}拿的：${items.join('；')}`)
-    const mark = markOf(row, own)
-    return { ...row, where, mark, signature: signatures[mark] }
-  })
+  }
   const listed = new Set(rows.flatMap((row) => row.parts))
   const loose = parts.filter(({ item, needsRow, isElsewhere }) => needsRow && !isElsewhere && !listed.has(item)).map(({ item }) => item)
   if (loose.length > 0) faults.push(`沒有一列說是為了做哪件事拿的：${loose.join('；')}`)
-  const opposed = read.filter(({ signature }) => signature?.better).map(({ where, signature }) => `${where}：${signature.reader}說不是同一件事，${signature.better}才是`)
-  return { faults, opposed, rows: read }
+  return { faults }
 }
 
 // The components of the library
 
-const signed = join(root, 'scripts/ios/same-job-read.json')
-const allSignatures = () => JSON.parse(readFileSync(signed, 'utf8'))
 const files = () => readdirSync(specs, { recursive: true }).filter((file) => file.endsWith('.spec.md'))
   .map((file) => ({ name: basename(file, '.spec.md'), text: readFileSync(join(specs, file), 'utf8') }))
 const examplesOf = (name) => {
@@ -188,81 +163,20 @@ function productFolders() {
 
 function judgeAll(wanted) {
   const all = files()
-  const signatures = allSignatures()
   const textOf = (name) => all.find((one) => one.name === name).text
   return [
-    ...readNotNative(all, components).map((one) => ({ name: one.name, ...judge({ ...one, text: textOf(one.name) }, examplesOf(one.name), signatures[one.name]) })),
-    ...productFolders().map(({ name, text, examples }) => ({ name, ...judge({ text }, { examples }, signatures[name]) })),
+    ...readNotNative(all, components).map((one) => ({ name: one.name, ...judge({ ...one, text: textOf(one.name) }, examplesOf(one.name)) })),
+    ...productFolders().map(({ name, text, examples }) => ({ name, ...judge({ text }, { examples }) })),
   ].filter(({ name }) => wanted.length === 0 || wanted.includes(name))
 }
 
-/** Nobody signs over another reader, whose words still hold as long as the row is the same. */
-const signedByOthers = (rows, reader) => rows.filter(({ signature }) => signature && signature.reader !== reader)
-  .map(({ where, signature }) => `${where}：${signature.reader} 在 ${signature.date} 看過了${signature.better ? `，說${signature.better}才是` : ''}`)
-
-function sign([name, rows = '', reader, better]) {
-  const [found] = judgeAll([name])
-  const read = rows.split(',').map((row) => found?.rows[Number(row) - 1])
-  assert(read.every(Boolean) && reader, 'node scripts/ios/same-job.mjs --read <component> <row,row> <who> [the place that does the job, if this one does not]')
-  const others = signedByOthers(read, reader)
-  assert(others.length === 0, `沒有簽，這幾列沒變過，別人的簽名還算數：\n  ${others.join('\n  ')}\n不同意就跟那一列的人說；那一列改了，就可以再簽`)
-  const signatures = allSignatures()
-  const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim()
-  const marks = new Set(found.rows.map(({ mark }) => mark))
-  const kept = Object.entries(signatures[name] ?? {}).filter(([mark]) => marks.has(mark))
-  const signature = { reader, date: new Date().toISOString().slice(0, 10), commit, ...better && { better } }
-  signatures[name] = Object.fromEntries([...kept, ...read.map(({ mark }) => [mark, signature])])
-  writeFileSync(signed, `${JSON.stringify(Object.fromEntries(Object.entries(signatures).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`)
-  for (const { where } of read) console.log(`${name} ${where}：${reader}${better ? `說${better}才是同一件事` : '看過，是同一件事'}`)
-}
-
-/** Every example has its picture. The recorder's `sources.json` says what is in the folder. */
-function isAllRecorded(folder) {
-  const path = join(folder, 'sources.json')
-  if (!existsSync(path)) return false
-  const there = JSON.parse(readFileSync(path, 'utf8'))
-  return recordings.every(({ name }) => there[name])
-}
-
-/** The faults that count now, and in `waiting` those of the list, which still have time unless `isOver`. */
-function inTime(all, list, isOver, waits) {
-  return all.map(({ name, faults, waiting = [], ...more }) => {
-    const own = list[name] ?? []
-    const isListed = (fault) => own.some((start) => fault.includes(start))
-    const done = own.filter((start) => !faults.some((fault) => fault.includes(start))).map((start) => `${start}…：已經沒有這一行，從 same-job.mjs 的名單拿掉`)
-    return {
-      ...more, name, faults: [...isOver ? faults : faults.filter((fault) => !isListed(fault)), ...done],
-      waiting: isOver ? waiting : [...waiting, ...faults.filter(isListed).map((fault) => ({ waits, fault }))],
-    }
-  })
-}
-
-/** What a reader says against a row reaches its owner without stopping everybody else. Nothing is published like that. */
-const opinionsIn = ({ faults, opposed = [], waiting, ...more }, isRelease) => ({
-  ...more, faults: isRelease ? [...faults, ...opposed] : faults,
-  waiting: isRelease ? waiting : [...waiting, ...opposed.map((fault) => ({ waits: '有人看過，說不是同一件事，發佈前要改', fault }))],
-})
-
-function run(wanted, folder, isRelease) {
-  const answered = Object.entries(untilAnswered).reduce(
-    (some, [question, list]) => inTime(some, list, isRelease, `等使用者回答，之後才能發佈：${question}`),
-    inTime(judgeAll(wanted), untilRecorded, isRelease || isAllRecorded(folder), '還沒修，全部錄完就算錯'),
-  )
-  const all = answered.map((one) => opinionsIn(one, isRelease))
+function run(wanted) {
+  const all = judgeAll(wanted)
   const isWrong = all.filter(({ faults }) => faults.length > 0)
   for (const { name, faults } of isWrong) console.log(`\n${name}\n${faults.map((fault) => `  ${fault}`).join('\n')}`)
-  const waiting = all.flatMap(({ name, waiting }) => waiting.map((one) => ({ name, ...one })))
-  for (const why of new Set(waiting.map(({ waits }) => waits))) {
-    console.log(`\n${why}\n${waiting.filter(({ waits }) => waits === why).map(({ name, fault }) => `  ${name} ${fault}`).join('\n')}`)
-  }
-  const unread = all.flatMap(({ name, rows }) => rows.filter(({ signature }) => !signature).map((row) => ({ name, ...row })))
-  if (unread.length > 0) {
-    console.log('\n還沒有人看過是不是同一件事。沒有做這個元件的人看過以後：npm run ios:same-job -- --read <元件> <第幾列> <誰>')
-    for (const { name, where, job, place } of unread) console.log(`  ${name} ${where}：${job}｜${withoutLinks(place)}`)
-  }
   const count = isWrong.reduce((sum, { faults }) => sum + faults.length, 0)
-  console.log(`\n${count === 0 ? '每一樣東西都是從做同一件事的地方拿的' : `${count} 個不對的地方`}，${unread.length} 列還沒有人看過${isRelease && unread.length > 0 ? '，不能發佈' : ''}。`)
-  if (count > 0 || (isRelease && unread.length > 0)) process.exitCode = 1
+  console.log(`\n${count === 0 ? '每一樣東西都是從做同一件事的地方拿的' : `${count} 個不對的地方`}。`)
+  if (count > 0) process.exitCode = 1
 }
 
 // The proof that it finds what it is there for
@@ -303,9 +217,9 @@ function specOf({ rows, taken }) {
   return `# X\n層級：**自製**\n\n## ${title}\n\n${table(columns, Object.values(rows))}\n\n## 從 iOS 拿的\n\n${
     table(['東西', 'iOS 的來源', '值'], taken)}\n\n## 不是 iOS 給的\n\n全部是 iOS 給的。\n`
 }
-function check(one, signatures) {
+function check(one) {
   const text = specOf(one)
-  return judge({ ...readNotNative([{ name: 'X', text }], components)[0], text }, one, signatures)
+  return judge({ ...readNotNative([{ name: 'X', text }], components)[0], text }, one)
 }
 const repaired = (one) => ({ ...one, taken: one.taken.map(([item, source, value]) => [item, one.repaired[item] ?? source, value]) })
 const withRow = (one, id, change) => ({ ...one, rows: { ...one.rows, [id]: one.rows[id].map((cell, index) => change[index] ?? cell) } })
@@ -335,20 +249,6 @@ function selftest() {
   assert.deepEqual(check({ ...right, taken: [[item, `${source}；那裡沒有：Safari 只有字，沒有叉叉`, value], ...right.taken.slice(1)] }).faults, [])
   assert.equal(others.length, 3)
 
-  const { rows } = check(right)
-  assert(rows.every(({ signature }) => !signature))
-  const signatures = Object.fromEntries(rows.map(({ mark }) => [mark, { reader: 'A', date: '2026-12-31', commit: '1238180' }]))
-  assert(check(right, signatures).rows.every(({ signature }) => signature.reader === 'A'))
-  assert(/A 在 2026-12-31/.test(signedByOthers(check(right, signatures).rows, 'B')[0]) && signedByOthers(check(right, signatures).rows, 'A').length === 0 && signedByOthers(rows, 'B').length === 0, 'Somebody signs over another reader')
-  const changed = check(withRow(right, 'uploading', { 1: '把一個檔案存起來' }), signatures).rows
-  assert(!changed[0].signature && changed[1].signature, 'A changed row keeps its signature, or the one beside it loses its own')
-  const withoutName = check(withRow(right, 'photos', { 3: '照片上的叉叉；按得到的範圍' }), signatures).rows
-  assert(!withoutName[1].signature, 'A row that takes one thing more keeps its signature, because that thing names no app')
-  const elsewhereNow = check({ ...right, taken: right.taken.map((row) => row[0] === '照片上的叉叉' ? [row[0], '「訊息」（`conversation-photo-text`）', row[2]] : row) }, signatures).rows
-  assert(!elsewhereNow[1].signature, 'A part from another screen of the same app keeps the signature')
-  const opposed = { name: 'X', waiting: [], ...check(right, { [rows[1].mark]: { reader: 'A', better: '「檔案」' } }) }
-  assert(opposed.faults.length === 0 && /A說不是同一件事，「檔案」才是/.test(opinionsIn(opposed, true).faults[0]) && opinionsIn(opposed, false).waiting.length === 1, 'What a reader says against a row is lost')
-
   const decided = (words, name = '圓角') => ({ ...right, taken: [...right.taken, [name, `「訊息」；${words}`, '4']] })
   const unproved = [decided('使用者：圓角'), decided('使用者：分類色')].map((one) => check(one).faults)
   assert(/使用者沒有決定過「圓角」/.test(unproved[0][0]) && /使用者決定的是分類色，不是「圓角」/.test(unproved[1][0]), 'The user is named for something they did not decide')
@@ -369,21 +269,8 @@ function selftest() {
   assert(/這些卻是從「訊息」拿的/.test(product('「訊息」的叉叉')[0]))
   assert(/範例 photos：沒有一列/.test(product('一條進度', ['uploading', 'photos'])[0]))
 
-  const open = { name: 'X', faults: check(transfer).faults }
-  const listed = (one, start, isOver) => inTime([one], { X: [start] }, isOver, 'later')[0]
-  const start = '（uploading）：做同一件事的是Safari'
-  assert(listed(open, start, false).faults.length === 0 && listed(open, start, false).waiting.length === 1, 'A line on the list counts too early')
-  assert(listed(open, start, true).faults.length === 1 && listed(open, start, true).waiting.length === 0, 'A line on the list has time forever')
-  assert(/已經沒有這一行/.test(listed({ ...open, faults: [] }, start, false).faults[0]), 'A repaired line stays on the list')
-  assert.equal(listed(open, '（photos）：做同一件事的是Safari', false).faults.length, 2, 'Another line of the list covers this one')
-  console.log('It finds what was taken from a place with another job, what nobody looked for, and a signature for words that have changed')
+  console.log('It finds what was taken from a place with another job and what nobody looked for')
 }
 
-const [mode, ...rest] = process.argv.slice(2)
-if (mode === '--selftest') selftest()
-else if (mode === '--read') sign(rest)
-else {
-  const options = process.argv.slice(2)
-  const folder = options.find((one) => one.startsWith('--recordings='))?.slice('--recordings='.length)
-  run(options.filter((one) => !one.startsWith('--')), resolve(folder ?? join(root, 'build/recordings')), options.includes('--release'))
-}
+if (process.argv.includes('--selftest')) selftest()
+else run(process.argv.slice(2).filter((one) => !one.startsWith('--')))
