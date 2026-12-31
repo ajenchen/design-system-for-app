@@ -120,10 +120,13 @@ private struct ChosenLoans: View {
                     EditListButton()
                     if editMode.isEditing {
                         ToolbarItem(placement: .bottomBar) {
+                            // Only words: 「Consider using text when a short label communicates more clearly than an
+                            // icon」, https://developer.apple.com/design/human-interface-guidelines/buttons
                             Button("提醒歸還") {}.disabled(chosen.isEmpty)
                         }
                         ToolbarSpacer(.flexible, placement: .bottomBar)
                         ToolbarItem(placement: .bottomBar) {
+                            // Here too: https://developer.apple.com/design/human-interface-guidelines/buttons
                             Button("延長") {}.disabled(chosen.isEmpty)
                         }
                     }

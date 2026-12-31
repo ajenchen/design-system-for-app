@@ -130,7 +130,8 @@ private struct PageOfOneThing: View {
             .navigationTitle("木工入門")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                // Only words: not everybody knows a symbol for it, Icon.spec.md.
+                // Only words, because not everybody knows a symbol for it: 「Consider using text when a short label
+                // communicates more clearly than an icon」, https://developer.apple.com/design/human-interface-guidelines/buttons
                 ToolbarItem { Button("問問題") {} }
             }
         }
