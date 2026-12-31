@@ -139,9 +139,12 @@ function onAnotherDevice(page, phone, known) {
   return [...gone.filter((one) => isInBar(one) && (!hasOverflow || ['取消', '完成', '關閉'].includes(one.label))), ...(isLost ? [{ type: 'Button' }] : [])].map((one) => say({ type: '沒有' }, one))
 }
 
-/** iOS lets the tabs at the side of an iPhone Duo touch, and the sidebar of an iPad lies above the bar of the next column. */
+/**
+ * iOS lets the tabs at the side of an iPhone Duo touch, and the sidebar of an iPad lies above the bar of the next column. A tap beside a
+ * popover closes it, which iOS calls a button as large as the screen.
+ */
 function onEachOther(page) {
-  const all = [...shown(page).filter((one) => controls.has(one.type)), ...page.ours.filter((one) => ownShapes.has(one.type) && isOnScreen(one, page.screen))].filter((one) => !one.cell && !one.group)
+  const all = [...shown(page).filter((one) => controls.has(one.type) && one.identifier !== 'PopoverDismissRegion'), ...page.ours.filter((one) => ownShapes.has(one.type) && isOnScreen(one, page.screen))].filter((one) => !one.cell && !one.group)
   const isIn = (one, other) => one && (one === other || isIn(one.up, other))
   // What is ours is not in the tree of iOS. It scrolls below the bars.
   const isPart = (a, b) => (a.isOwn || b.isOwn ? holds(a, b) || holds(b, a) || a.bar || b.bar : isIn(a, b) || isIn(b, a))

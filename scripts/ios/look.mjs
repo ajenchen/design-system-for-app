@@ -374,11 +374,18 @@ else if (isMainThread) {
     const phone = device === 'iphone' ? [] : pagesOf(example.slice(0, -devices[device].suffix.length))
     found.push(...unlike({ name: example, pages: pagesOf(example), base: graph?.nodes.dark?.from, phone, steps: graph?.nodes }).map((one) => named(example, one)))
   }
-  for (const { name: example } of recordings.filter(({ name, isOfIOS }) => !isOfIOS && (wanted.length === 0 || wanted.includes(name)))) {
+  for (const one of recordings.filter(({ name, isOfIOS }) => !isOfIOS && (wanted.length === 0 || wanted.includes(name)))) {
+    const example = one.name
     for (const file of existsSync(join(folder, example)) ? readdirSync(join(folder, example)) : []) {
       if (!/^(?!recording|dark).*\.json$/.test(file)) continue
-      const { system } = JSON.parse(readFileSync(join(folder, example, file), 'utf8'))
+      const recording = JSON.parse(readFileSync(join(folder, example, file), 'utf8'))
+      const { system } = recording
       if (!system) continue
+      // A page that only proves something can be of any kind, but not say two things or lie on itself.
+      if (!isOurs(one) && recording.screen) {
+        const alone = unlike({ name: example, pages: [{ state: file.replace('.json', ''), page: read(recording) }] })
+        found.push(...alone.filter(({ kind }) => ['說的不一樣', '疊在一起'].includes(kind)).map((fault) => named(example, fault)))
+      }
       found.push(...saidTwice(system).map(({ type, label, part }) =>
         ({ kind: '讀兩次', example, state: file.replace('.json', ''), a: name({ type, label }), b: `「${part}」`, by: 0, types: label })))
     }
