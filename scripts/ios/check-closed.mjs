@@ -203,7 +203,7 @@ try {
   assert.ok(served.includes('workshop-registration--flow'), 'npm run ios:storybook does not open')
   quiet('ios:build-storybook')
   const opened = quiet('ios:check-storybook', '--', '--library')
-  assert.ok(opened.includes(`Not recorded yet (3): ${flows.join(', ')}`))
+  assert.ok(opened.includes(`Not recorded yet (${flows.length}): ${flows.join(', ')}`))
   const brought = Object.keys(JSON.parse(inRepo('node_modules/@qijenchen/app-design-system-pictures/components.json')).pictures).length
   assert.ok(brought > 0)
   assert.equal(Number(/^(\d+) canvases/m.exec(opened)[1]), brought, `The components of the library are not all in the Storybook:\n${opened}`)

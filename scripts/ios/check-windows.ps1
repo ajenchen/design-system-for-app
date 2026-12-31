@@ -72,6 +72,17 @@ try {
   Get-Content build/opened.txt
   if (-not $isThere) { throw 'open.cmd does not open the Storybook.' }
 
+  '== A browser that is slow to take a file holds up no other'
+  $large = Get-ChildItem build/package/site/assets -Filter '*.js' | Sort-Object Length | Select-Object -Last 1
+  $slow = [Net.Sockets.TcpClient]::new()
+  $slow.ReceiveBufferSize = 4096
+  $slow.Connect('localhost', 6106)
+  $asks = [Text.Encoding]::ASCII.GetBytes("GET /assets/$($large.Name) HTTP/1.1`r`nHost: localhost:6106`r`n`r`n")
+  $slow.GetStream().Write($asks, 0, $asks.Length)
+  Start-Sleep 1
+  # The canvas gives up after 8 seconds and then says that it has no data.
+  try { $null = Invoke-WebRequest $address -TimeoutSec 5 } catch { throw "Everybody waits for the slow one: $_" } finally { $slow.Dispose() }
+
   '== What a person sees there'
   node scripts/ios/check-storybook.mjs "--at=$address"
 } finally {

@@ -17,11 +17,19 @@ try { $listener.Start() } catch {
 Write-Host "Storybook: $address"
 Write-Host 'Closing this window stops it.'
 Start-Process $address
+$next = $listener.GetContextAsync()
+$sending = @{}
 while ($true) {
-  # In short waits, so that Ctrl+C is heard.
-  $next = $listener.GetContextAsync()
-  while (-not $next.AsyncWaitHandle.WaitOne(500)) { }
+  # In short waits, so that Ctrl+C is heard. A browser that is slow to take one file holds up no other: they give up after a few seconds.
+  $null = [Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]](@($next) + @($sending.Keys)), 500)
+  foreach ($sent in @($sending.Keys | Where-Object IsCompleted)) {
+    # The browser may have gone on to another page in the meantime.
+    try { $sending[$sent].Close() } catch { }
+    $sending.Remove($sent)
+  }
+  if (-not $next.IsCompleted) { continue }
   $context = $next.Result
+  $next = $listener.GetContextAsync()
   $response = $context.Response
   try {
     $path = $context.Request.Url.LocalPath.TrimStart('/')
@@ -32,13 +40,14 @@ while ($true) {
       $response.ContentType = if ($type) { $type } else { 'application/octet-stream' }
       $bytes = [IO.File]::ReadAllBytes($file)
       $response.ContentLength64 = $bytes.Length
-      if ($context.Request.HttpMethod -ne 'HEAD') { $response.OutputStream.Write($bytes, 0, $bytes.Length) }
+      if ($context.Request.HttpMethod -ne 'HEAD') {
+        $sending[$response.OutputStream.WriteAsync($bytes, 0, $bytes.Length)] = $response
+        continue
+      }
     } else {
       # Browsers ask for this one by themselves, as in serve.mjs.
       $response.StatusCode = if ($path -eq 'favicon.ico') { 204 } else { 404 }
     }
-  } catch { } finally {
-    # The browser may have gone on to another page in the meantime.
-    try { $response.Close() } catch { }
-  }
+  } catch { }
+  try { $response.Close() } catch { }
 }
