@@ -301,7 +301,7 @@ private struct LayersOfTouch: View {
 
     /// The same comment, but with the menu as iOS makes it.
     @ViewBuilder private var comment: some View {
-        let author = PersonItem(id: "he", name: "許家禾"), date = Date.now.addingTimeInterval(-86400 * 40)
+        let author = PersonItem(id: "he", name: "許家禾"), date = today.addingTimeInterval(-86400 * 40)
         if has {
             Comment("明天去拿", by: author, at: date) { Button("拷貝") {} }
         } else {

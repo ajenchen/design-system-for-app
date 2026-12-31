@@ -7,7 +7,7 @@ import SwiftUI
 struct EditedInPlace: View {
     @State private var note = "充電器在櫃子的第二層，還的時候順便檢查線有沒有壞。"
     @State private var state = "進行中"
-    @State private var due = Date.now
+    @State private var due = SampleData.today
     @State private var isUrgent = false
     @FocusState private var isWriting: Bool
 
@@ -46,7 +46,7 @@ struct EditedInPlace: View {
 struct EditedAsAWhole: View {
     fileprivate struct Booking: Equatable {
         var title = "星空觀察社聚會"
-        var start = Date(timeIntervalSince1970: 1_773_651_600)
+        var start = SampleData.today.addingTimeInterval(8 * 86400)
         var place = SampleData.places[2]
         var note = "會用到投影機和延長線。"
     }

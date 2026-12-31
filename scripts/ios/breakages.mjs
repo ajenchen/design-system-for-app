@@ -39,6 +39,7 @@ export const breakages = [
   ['not-native', '搜尋離開 iPhone 的底部', examples, inList('List {}.searchable(text: $query).toolbar { ToolbarSpacer(.flexible, placement: .bottomBar); ToolbarItem(placement: .bottomBar) { Button("登記", systemImage: "plus") {} } }')],
   ['not-native', '會刪掉東西的在選單最上面', examples, inList('Menu("更多") { Button("刪除", role: .destructive) {}; Button("分享") {} }')],
   ['not-native', '字最大時少了一顆按鈕', 'Sources/AppDesignSystem/Components/Welcome/WelcomePage.swift', put(/if endsWithButton, hasButton \{ button \}\n/, '\n')],
+  ['not-native', '範例的日子是錄影的那一天', examples, inList('Text(Date.now.dayText())')],
   ['not-native', '自己排一列', examples, inList('HStack(alignment: .top) { Image(systemName: "bell"); Text("提醒") }')],
   ['not-native', '列的底寫在別的東西前面', examples, inList('ItemRow("投影機").listRowBackground(Color.clear).swipeActions {}')],
   ['rows', '錄到的字往下掉了 6', 'build/recordings/itemrow-lines/standard.json', frame(({ type }) => type === 'Text', (at) => { at[1] += 6 })],

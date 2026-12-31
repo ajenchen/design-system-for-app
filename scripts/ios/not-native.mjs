@@ -349,6 +349,7 @@ for (const [kind, title] of [['unfounded', '沒有依據'], ['placeless', place]
   process.exitCode = 1
 }
 const code = swift()
+const realDay = /\bDate\.now\b|(?<![\w.])Date\(\)/
 const linesOf = (pattern) => swift().flatMap(({ file, text }) => text.split('\n').flatMap((line, index) => (pattern.test(line) ? [{ file, index, fault: line.trim() }] : [])))
 const unmeasured = placesWithoutDistance(specifications.filter(isWanted), {
   measures: readMeasures(), codeIn: (name) => code.filter(({ file }) => file.includes(`/Components/${name}/`)).map(({ text }) => text).join('\n'),
@@ -358,6 +359,7 @@ const inCode = wanted.length > 0 ? [] : [
   ['借錯的距離（Layout.spec.md「誰到誰」）', borrowedDistances()],
   ['沒有年份的日子，用 dayText()（Writing.spec.md「日子」）', daysWithoutYear(code)],
   ['自己接在一起的日子和時間，用 dayText(withTime: true)（Writing.spec.md「日子」）', linesOf(dayAndTimeJoined)],
+  ['範例的日子是錄影的那一天，每錄一次就不一樣：用 SampleData.today', linesOf(realDay).filter(({ file }) => file.startsWith('Catalog/Catalog/'))],
   ['寫 Swift 的規則（swift-rules.mjs）。真的要這樣，上面的註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面', faultsInSwift(ours(), { libraryViews, stylesOfButton, symbols, hasProof, hasReason })],
   [`看不見、也沒有比過的，寫進 ${layers}（Layout.spec.md「看不見的東西」）`, unseenAlone(library(), recorder(), layersPage())],
 ]
