@@ -327,70 +327,27 @@ for (const [kind, title] of [['unfounded', '沒有依據'], ['placeless', place]
   process.exitCode = 1
 }
 const code = swift()
+const linesOf = (pattern) => swift().flatMap(({ file, text }) => text.split('\n').flatMap((line, index) => (pattern.test(line) ? [{ file, index, fault: line.trim() }] : [])))
 const unmeasured = placesWithoutDistance(specifications.filter(isWanted), {
   measures: readMeasures(), codeIn: (name) => code.filter(({ file }) => file.includes(`/Components/${name}/`)).map(({ text }) => text).join('\n'),
 })
-if (unmeasured.length > 0) {
-  print(`說了在哪裡，沒有量離多遠的：${unmeasured.length} 列（docs/ios-component.md「依據怎麼寫」）`, unmeasured.map((fault) => `  ${fault}`))
-  process.exitCode = 1
-}
-const borrowed = wanted.length === 0 ? borrowedDistances() : []
-if (borrowed.length > 0) {
-  print(`借錯的距離：${borrowed.length} 處（Layout.spec.md「誰到誰」）`, borrowed.map((fault) => `  ${fault}`))
-  process.exitCode = 1
-}
-const pictured = wanted.length === 0 ? valuesWithMoreThanWords(swift()) : []
-if (pictured.length > 0) {
-  print(`不只是字的值：${pictured.length} 處（LabeledContent.spec.md「值只寫字」）`, pictured.map(placed))
-  process.exitCode = 1
-}
-const yearless = wanted.length === 0 ? daysWithoutYear(swift()) : []
-if (yearless.length > 0) {
-  print(`沒有年份的日子：${yearless.length} 處，用 dayText()（Writing.spec.md「日子」）`, yearless.map((fault) => `  ${fault}`))
-  process.exitCode = 1
-}
-const joined = wanted.length === 0 ? swift().flatMap(({ file, text }) => text.split('\n').flatMap((line, index) => (dayAndTimeJoined.test(line) ? [{ file, index }] : []))) : []
-if (joined.length > 0) {
-  print(`自己接在一起的日子和時間：${joined.length} 處，用 dayText(withTime: true)（Writing.spec.md「日子」）`, joined.map(({ file, index }) => `  ${file}:${index + 1}`))
-  process.exitCode = 1
-}
-const bars = wanted.length === 0 ? barsWithoutDistance(pages()) : []
-if (bars.length > 0) {
-  print(`貼住清單的一排：${bars.length} 處（Layout.spec.md「左右邊距」）`, bars.map(placed))
-  process.exitCode = 1
-}
-const narrow = wanted.length === 0 ? barsWithoutMargins(swift().filter(isNoTrial)) : []
-if (narrow.length > 0) {
-  print(`有橫條、卡片會太靠邊的清單：${narrow.length} 處（Layout.spec.md「左右邊距」）`, narrow.map(placed))
-  process.exitCode = 1
-}
-const chosen = wanted.length === 0 ? choicesOfOurs([...library(), ...catalog()], { hasReason, stylesOfButton }) : []
-if (chosen.length > 0) {
-  print(`替 iOS 決定的：${chosen.length} 處，每一處上面要有註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面`, chosen.map(placed))
-  process.exitCode = 1
-}
-const inBars = wanted.length === 0 ? controlsInBars(catalog().filter(isNoTrial), libraryViews) : []
-if (inBars.length > 0) {
-  print(`自己放進上下緣的：${inBars.length} 處`, inBars.map(placed))
-  process.exitCode = 1
-}
-const lone = wanted.length === 0 ? buttonsInTheMiddle(swift()) : []
-if (lone.length > 0) {
-  print(`底部單獨一顆：${lone.length} 處（NavigationBar.spec.md「動作放哪裡」）`, lone.map(placed))
-  process.exitCode = 1
-}
-const opened = wanted.length === 0 ? openedByRows(swift()) : []
-if (opened.length > 0) {
-  print(`每一列都會打開的：${opened.length} 處`, opened.map(placed))
-  process.exitCode = 1
-}
-const unseen = wanted.length === 0 ? unseenAlone(library(), recorder(), layersPage()) : []
-if (unseen.length > 0) {
-  print(`看不見、也沒有比過的：${unseen.length} 處，寫進 ${layers}（Layout.spec.md「看不見的東西」）`, unseen.map(placed))
-  process.exitCode = 1
-}
-const styles = wanted.length === 0 ? listStyles(swift().filter(isNoTrial), hasProof) : []
-if (styles.length > 0) {
-  print(`自己選樣子的清單：${styles.length} 處（List.spec.md「清單的樣子」）`, styles.map(placed))
+/** What is looked for in all of the code: where the rule stands, and what breaks it. */
+const inCode = wanted.length > 0 ? [] : [
+  ['借錯的距離（Layout.spec.md「誰到誰」）', borrowedDistances()],
+  ['不只是字的值（LabeledContent.spec.md「值只寫字」）', valuesWithMoreThanWords(code)],
+  ['沒有年份的日子，用 dayText()（Writing.spec.md「日子」）', daysWithoutYear(code)],
+  ['自己接在一起的日子和時間，用 dayText(withTime: true)（Writing.spec.md「日子」）', linesOf(dayAndTimeJoined)],
+  ['貼住清單的一排（Layout.spec.md「左右邊距」）', barsWithoutDistance(pages())],
+  ['有橫條、卡片會太靠邊的清單（Layout.spec.md「左右邊距」）', barsWithoutMargins(code.filter(isNoTrial))],
+  ['替 iOS 決定的，上面要有註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面', choicesOfOurs([...library(), ...catalog()], { hasReason, stylesOfButton })],
+  ['自己放進上下緣的', controlsInBars(catalog().filter(isNoTrial), libraryViews)],
+  ['底部單獨一顆（NavigationBar.spec.md「動作放哪裡」）', buttonsInTheMiddle(code)],
+  ['每一列都會打開的', openedByRows(code)],
+  [`看不見、也沒有比過的，寫進 ${layers}（Layout.spec.md「看不見的東西」）`, unseenAlone(library(), recorder(), layersPage())],
+  ['自己選樣子的清單（List.spec.md「清單的樣子」）', listStyles(code.filter(isNoTrial), hasProof)],
+]
+for (const [title, faults] of [['說了在哪裡，沒有量離多遠的（docs/ios-component.md「依據怎麼寫」）', unmeasured], ...inCode]) {
+  if (faults.length === 0) continue
+  print(`${title}：${faults.length} 處`, faults.map((one) => (typeof one === 'string' ? `  ${one}` : placed(one))))
   process.exitCode = 1
 }
