@@ -86,6 +86,17 @@ final class UndoTests: XCTestCase {
             undo.tap()
             XCTAssertTrue(row.waitForExistence(timeout: 5), "It is back among what was found")
         }
+        // While somebody writes a shake takes back the letters. Afterwards it is about the page again.
+        app.buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "The search is over")
+        takeBackByShaking("投影機")
+    }
+
+    /// What is done in a sheet is taken back there too.
+    func testShakingInASheet() throws {
+        try open("sheet")
+        XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
+        takeBackByShaking("投影機")
     }
 
     /// iOS takes back the same as the button, as long as the button is there. Three fingers go the same way in iOS, but
@@ -110,18 +121,20 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(last.waitForExistence(timeout: 5), "⌘Z takes back the last one")
         XCTAssertFalse(first.exists, "Only that one")
 
+        takeBackByShaking("投影機")
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Nothing is left to take back")
+        shake()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The button is gone, and so is the question")
+    }
+
+    private func takeBackByShaking(_ name: String) {
         shake()
         let question = app.alerts.firstMatch
-        XCTAssertTrue(question.waitForExistence(timeout: 5), "iOS asks after a shake")
-        if question.exists {
-            print("UNDO \(question.label), \(question.buttons.allElementsBoundByIndex.map(\.label))")
-            XCTAssertEqual(question.label, "還原移除", "It names what the button names")
-            question.buttons["還原"].firstMatch.tap()
-            XCTAssertTrue(first.waitForExistence(timeout: 5), "A shake takes back the one before")
-            XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Nothing is left to take back")
-            shake()
-            XCTAssertFalse(question.waitForExistence(timeout: 3), "The button is gone, and so is the question")
-        }
+        guard question.waitForExistence(timeout: 5) else { return XCTFail("iOS asks after a shake") }
+        print("UNDO \(question.label), \(question.buttons.allElementsBoundByIndex.map(\.label))")
+        XCTAssertEqual(question.label, "還原移除", "It names what the button names")
+        question.buttons["還原"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[name].firstMatch.waitForExistence(timeout: 5), "A shake takes it back")
     }
 
     /// What the menu of the simulator does for a shake.

@@ -56,7 +56,7 @@ undos.append(Undo("移除") { restore() })
 |---|---|---|
 | 位置 | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「use the standard system-provided symbols and put the buttons in a toolbar」 | 標題列的後面，自己一塊玻璃，分享和「更多」是另一塊；「備忘錄」的圖就是這樣（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem`、`ToolbarSpacer` 排；大小和兩塊玻璃之間的距離跟「提醒事項」的「編輯」和「搜尋」一樣，實測：undo-width、undo-height、undo-beside-width、undo-sheet-beside-width、undo-beside-gap |
 | 圖示 | [Icons](https://developer.apple.com/design/human-interface-guidelines/icons) 給還原的符號 | `arrow.uturn.backward` |
-| 搖一搖、三指往左滑、⌘Z | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「people can use a three-finger swipe to initiate an undo or redo, or shake their iPhone」 | 收回的跟按鈕一樣，也跟按鈕一起結束，由 iOS 的 `UndoManager` 做；測試：testTakingBackWithoutTheButton（⌘Z 和搖一搖）；模擬器量不到：測試沒有三根手指 |
+| 搖一搖、三指往左滑、⌘Z | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「people can use a three-finger swipe to initiate an undo or redo, or shake their iPhone」 | 收回的跟按鈕一樣，也跟按鈕一起結束，由 iOS 的 `UndoManager` 做；測試：testTakingBackWithoutTheButton（⌘Z 和搖一搖）、testShakingInASheet、testWhileSearching（搜尋結束以後）；模擬器量不到：測試沒有三根手指 |
 | 「還原」 | iOS 自己的字；測試：testWordsOfWriting | 後面接剛做的那件事 |
 | 搜尋時 | [avoidHidingContent](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)：「In iOS, this will avoid hiding content in the toolbar as it adapts to a search presentation」；測試：testWhileSearching | 標題列留著 |
 

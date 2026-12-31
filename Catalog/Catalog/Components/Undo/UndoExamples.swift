@@ -34,6 +34,7 @@ private struct Favorites: View {
                     }
                     .navigationTitle("喜好項目")
                     .undoButton($undos)
+                    .background { ShakeListener(hasUndo: !undos.isEmpty) }
                     .navigationDestination(for: Equipment.self) { item in
                         EquipmentPage(item: item) {
                             path = []
@@ -111,7 +112,7 @@ private struct Searching: View {
 
     var body: some View {
         NavigationStack {
-            if keepsBar { searchable(list).undoButton($undos) } else { searchable(list.undoButton($undos)) }
+            if keepsBar { searchable(list).undoButton($undos).background { ShakeListener(hasUndo: !undos.isEmpty) } } else { searchable(list.undoButton($undos)) }
         }
         .onChange(of: isSearching) {
             if isSearching { remove(["projector"]) }
@@ -166,6 +167,7 @@ private struct LoanSheet: View {
                         Button("借用", systemImage: "checkmark", role: .confirm) {}
                     }
                 }
+                .background { ShakeListener(hasUndo: !undos.isEmpty) }
             }
             .specSurface()
             .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }
