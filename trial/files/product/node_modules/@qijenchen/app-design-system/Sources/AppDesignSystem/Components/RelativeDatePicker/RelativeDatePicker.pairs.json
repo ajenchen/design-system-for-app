@@ -1,0 +1,183 @@
+{
+  "pairs": [
+    {
+      "state": "選哪一段時間",
+      "ours": {
+        "example": "relativedatepicker-menu",
+        "in": [
+          "Menu"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "dates-calendar-end-menu",
+        "in": [
+          "Menu"
+        ]
+      },
+      "same": {},
+      "because": {}
+    },
+    {
+      "state": "選好以後要再選一天",
+      "ours": {
+        "example": "relativedatepicker-before",
+        "in": [
+          "Text(歸還日)",
+          "Text(早於)"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "dates-calendar-end-date",
+        "in": [
+          "Text(結束重複)",
+          "Text(結束日期)"
+        ]
+      },
+      "same": {
+        "Text(歸還日)": "Text(結束重複)",
+        "Text(早於某天)": "Text(於日期)",
+        "Button(歸還日、早於某天) 的符號": "Button(結束重複、於日期) 的符號",
+        "線 1": "線 4",
+        "Text(早於)": "Text(結束日期)"
+      },
+      "because": {}
+    },
+    {
+      "state": "寫出是過去或未來的多久",
+      "ours": {
+        "example": "relativedatepicker-relative-open",
+        "in": [
+          "Text(借出日)",
+          "Text(範圍)",
+          "底"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "dates-calendar-custom-every",
+        "in": [
+          "Text(頻率)",
+          "Text(每)",
+          "底"
+        ]
+      },
+      "same": {
+        "Text(借出日)": "Text(頻率)",
+        "Text(相對範圍)": "Text(每天)",
+        "Button(借出日、相對範圍) 的符號": "Button(頻率、每天) 的符號",
+        "線 2": "線 1",
+        "Text(範圍)": "Text(每)",
+        "列(範圍、過去2個月) 的字": "Button(1天) 的字",
+        "線 3": "線 2",
+        "底": "底"
+      },
+      "because": {
+        "使用者：主色": [
+          "列(範圍、過去2個月) 的字｜顏色"
+        ],
+        "相對範圍": [
+          "底｜高",
+          "列(範圍、過去2個月) 的字，到畫面的右邊"
+        ]
+      }
+    }
+  ],
+  "beside": {
+    "relativedatepicker-before/standard": {
+      "日期的按鈕是 iOS 的 `DatePicker`；行事曆的那一個被鍵盤蓋住一半": [
+        "DatePicker(due)",
+        "DatePicker(due) 的字"
+      ],
+      "再下面一列的線": [
+        "線 2"
+      ],
+      "下面是過濾後的清單，在 ItemRow 比過": [
+        "Text(符合的 2 件)",
+        "底(三腳架)",
+        "Avatar(camera.aperture)",
+        "Text(三腳架)",
+        "Text(歸還日 2月16日)",
+        "Avatar(lamp.table)",
+        "Text(露營燈)",
+        "Text(歸還日 3月5日)"
+      ]
+    },
+    "relativedatepicker-relative-open/standard": {
+      "滾輪裡的字是 `UIPickerView` 自己畫的": [
+        [
+          16,
+          310,
+          370,
+          103
+        ],
+        [
+          50,
+          418,
+          300,
+          27
+        ],
+        [
+          16,
+          449,
+          370,
+          105
+        ]
+      ]
+    },
+    "relativedatepicker-range/standard": {
+      "日期的按鈕是 iOS 的 `DatePicker`": [
+        "DatePicker(due) 1",
+        "DatePicker(due) 的字 1",
+        "DatePicker(due) 2",
+        "DatePicker(due) 的字 2"
+      ]
+    },
+    "relativedatepicker-relative/standard": {
+      "關起來時是灰色，跟 `dates-calendar-custom` 一樣": [
+        "列(範圍、過去2個月) 的字"
+      ]
+    },
+    "system-screens/dates-calendar-custom-every": {
+      "滾輪裡的字是 `UIPickerView` 自己畫的": [
+        [
+          50,
+          390,
+          300,
+          28
+        ],
+        [
+          16,
+          423,
+          370,
+          103
+        ]
+      ],
+      "多久重複一次的說明，我們的值已經寫完整": [
+        "Text(每天重複一次)"
+      ]
+    },
+    "system-screens/dates-calendar-end-date": {
+      "再上面一列的線": [
+        "線 3"
+      ],
+      "被鍵盤蓋住一半": [
+        "Button(2027年1月31日) 的符號"
+      ],
+      "行程的標題和時間，是別件事": [
+        "符號",
+        "TextEditor(標題)",
+        "TextEditor(標題) 的字",
+        "底(開始)",
+        "底(整日)",
+        "Toggle(整日) 的字"
+      ]
+    }
+  },
+  "without": {
+    "range": "跟「before」一樣：日期有兩列",
+    "relative": "跟「relative-open」一樣：滾輪收起來",
+    "longest": "跟「before」一樣：欄位的名字比較長"
+  }
+}

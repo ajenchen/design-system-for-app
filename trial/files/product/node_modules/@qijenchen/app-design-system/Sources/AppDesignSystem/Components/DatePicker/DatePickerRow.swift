@@ -1,0 +1,86 @@
+import SpecRecorder
+import SwiftUI
+
+/// The native date picker for a `Form` or `List`, which keeps to its row at every text size. It takes what `DatePicker`
+/// takes. At the largest text sizes iOS draws the date wider than the row and over its edges; there this row takes the
+/// other style of iOS, the open calendar. Rules: DatePicker.spec.md.
+public struct DatePickerRow: View {
+    private let title: String
+    private let range: ClosedRange<Date>
+    private let components: DatePickerComponents
+    @Binding private var selection: Date
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var width
+
+    /// - Parameter range: Which dates can be chosen, such as `today...`.
+    public init(
+        _ title: LocalizedStringResource,
+        selection: Binding<Date>,
+        in range: some RangeExpression<Date> = Date.distantPast...Date.distantFuture,
+        displayedComponents: DatePickerComponents = [.date, .hourAndMinute]
+    ) {
+        self.init(
+            String(localized: title), selection: selection, in: range, displayedComponents: displayedComponents
+        )
+    }
+
+    @_disfavoredOverload
+    public init(
+        _ title: String,
+        selection: Binding<Date>,
+        in range: some RangeExpression<Date> = Date.distantPast...Date.distantFuture,
+        displayedComponents: DatePickerComponents = [.date, .hourAndMinute]
+    ) {
+        self.title = title
+        self.range = range.bounds
+        components = displayedComponents
+        _selection = selection
+    }
+
+    public var body: some View {
+        Group {
+            if fits {
+                picker
+            } else {
+                VStack(alignment: .leading) {
+                    Text(title)
+                    picker.datePickerStyle(.graphical)
+                }
+            }
+        }
+        .spec("DatePickerRow", label: title, usage: "DatePickerRow(\"\(title)\", selection: $date)")
+    }
+
+    private var picker: some View {
+        DatePicker(title, selection: $selection, in: range, displayedComponents: components)
+    }
+
+    /// From the third accessibility size the longest date, such as 「2027年12月28日」, is wider than its place on an iPhone.
+    private var fits: Bool {
+        dynamicTypeSize <= .accessibility2 || width == .regular || !components.contains(.date)
+    }
+}
+
+public extension Date {
+    /// The end after its start moved: as many days and hours later as before, as in Calendar. Between two days the clocks
+    /// can change, so the seconds between them do not say how many days they are apart.
+    func following(_ start: Date, to newStart: Date, calendar: Calendar = .current) -> Date {
+        let length = calendar.dateComponents([.day, .hour, .minute, .second], from: start, to: self)
+        return calendar.date(byAdding: length, to: newStart) ?? self
+    }
+}
+
+extension RangeExpression<Date> {
+    /// The first and the last date that can be chosen. The native pickers know no other kind of range.
+    var bounds: ClosedRange<Date> {
+        switch self {
+        case let range as ClosedRange<Date>: range
+        case let range as Range<Date>: range.lowerBound...range.upperBound
+        case let range as PartialRangeFrom<Date>: range.lowerBound...Date.distantFuture
+        case let range as PartialRangeThrough<Date>: Date.distantPast...range.upperBound
+        case let range as PartialRangeUpTo<Date>: Date.distantPast...range.upperBound
+        default: Date.distantPast...Date.distantFuture
+        }
+    }
+}
