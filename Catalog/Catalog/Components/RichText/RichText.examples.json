@@ -48,6 +48,18 @@
       "title": "SwiftUI沒有清單",
       "detail": "同一份清單給SwiftUI的Text、TextEditor和UIKit的UITextView，只有最後一個畫得出來。",
       "proof": true
+    },
+    {
+      "id": "trial-links",
+      "title": "試驗連結",
+      "detail": "正在寫的時候長按連結，選單留不留得住。量完就拿掉。",
+      "proof": true
+    },
+    {
+      "id": "trial-shake",
+      "title": "試驗搖一搖",
+      "detail": "只有 iOS 的輸入框，搖一搖會不會問。量完就拿掉。",
+      "proof": true
     }
   ]
 }
