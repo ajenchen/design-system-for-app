@@ -67,7 +67,7 @@ Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtens
 
 ## 無障礙
 
-- `description` [寫圖片裡有什麼](https://developer.apple.com/design/human-interface-guidelines/voiceover)。旁邊的字已經說了，或只是裝飾 → 給 `nil`，旁白跳過。沒載到時還是會說「無法載入照片」，因為空的位置看不出來。
+- `description` [寫圖片裡有什麼](https://developer.apple.com/design/human-interface-guidelines/voiceover)。旁邊的字已經說了，或只是裝飾 → 給 `nil`，旁白跳過。沒載到時還是會說「無法載入照片」，因為空的位置看不出來；自己一張的，先說是哪一張（`description`），再說「無法載入照片」和「再試一次」。測試：testFailedPhotoStaysEmptyWhereItsWordsDoNotFit
 
 ## 參考
 

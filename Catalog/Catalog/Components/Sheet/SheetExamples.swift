@@ -52,6 +52,7 @@ private struct BookingForm: View {
                 Section("用途") {
                     TextField("用途", text: $purpose, prompt: Text("選填"), axis: .vertical)
                         .accessibilityLabel("用途")
+                        .staysInSight()
                 }
             }
             .navigationTitle("借用三腳架")

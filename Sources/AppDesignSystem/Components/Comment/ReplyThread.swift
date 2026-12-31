@@ -34,6 +34,7 @@ private struct ReplyThread<Item, Thread: View>: ViewModifier {
                             .environment(\.isReplyThread, true)
                             .onTapGesture {}
                     }
+                    .modifier(EndsAtNewest())
                     // A blurred page behind the thread: https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios
                     .scrollContentBackground(.hidden)
                     // "Use standard materials and effects" for "the content beneath Liquid Glass", here the field.
@@ -51,4 +52,27 @@ private struct ReplyThread<Item, Thread: View>: ViewModifier {
     }
 
     private func leave() { item = nil }
+}
+
+/// The newest reply stands above the field, also when the keyboard comes and when the field grows, as in Messages:
+/// `conversation-sent`. A thread that has room as a whole begins at the top.
+private struct EndsAtNewest: ViewModifier {
+    @State private var room: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { list in
+            content
+                .onScrollGeometryChange(for: CGFloat.self) {
+                    $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom
+                } action: { room = $1 }
+                .backgroundPreferenceValue(NewestReplyKey.self) { newest in
+                    Color.clear
+                        // The list has to know its rows first.
+                        .onChange(of: newest, initial: true) { Task { newest?.show(list) } }
+                        .onChange(of: room) { before, now in
+                            if now < before { Task { withAnimation { newest?.show(list) } } }
+                        }
+                }
+        }
+    }
 }

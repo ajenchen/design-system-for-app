@@ -153,6 +153,41 @@ final class TextBehaviourTests: XCTestCase {
         print("FORMAT keyboard after a pull: \(button.exists)")
         editor.tap()
         XCTAssertTrue(button.waitForExistence(timeout: 5), app.debugDescription)
+
+        // Whoever ends writing while the panel is open is done with it too.
+        try recorder.restart(scene: "RichText/editing")
+        editor.tap()
+        XCTAssertTrue(button.waitForExistence(timeout: 5), app.debugDescription)
+        button.tap()
+        XCTAssertTrue(panel.waitForExistence(timeout: 5), app.debugDescription)
+        app.navigationBars.buttons["完成"].firstMatch.tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(keyboard.waitForExistence(timeout: 2), "The keyboard comes back")
+    }
+
+    /// ⌘Z takes back a list from the panel like typed words, and ⇧⌘Z brings it again.
+    func testListIsTakenBack() throws {
+        let recorder = try show("RichText/empty", as: "taken-back"), app = recorder.app
+        let editor = app.textViews["借用須知"], panel = app.navigationBars["格式"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText("手套")
+        app.toolbars.buttons["格式"].tap()
+        let list = app.descendants(matching: .any)["list.bullet"].firstMatch
+        XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
+        list.tap()
+        XCTAssertTrue(app.staticTexts["• 手套"].waitForExistence(timeout: 5), app.debugDescription)
+        panel.buttons["關閉"].tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
+        app.typeKey("z", modifierFlags: .command)
+        XCTAssertTrue(app.staticTexts["手套"].waitForExistence(timeout: 5), app.debugDescription)
+        app.typeKey("z", modifierFlags: [.command, .shift])
+        XCTAssertTrue(app.staticTexts["• 手套"].waitForExistence(timeout: 5), app.debugDescription)
+        app.typeKey("z", modifierFlags: .command)
+        app.typeText("和鞋子")
+        XCTAssertTrue(app.staticTexts["手套和鞋子"].waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("written")
     }
 
     /// 「加入連結」 is in the menu of the selected text. A sheet asks for the address, and the text has the keyboard
@@ -342,6 +377,13 @@ final class TextBehaviourTests: XCTestCase {
         let tapped = endOfText(in: editor, above: next, of: app, with: nil)
         XCTAssertLessThanOrEqual(tapped, bar.frame.minY, "The keyboard covers the line")
         try recorder.shoot("tapped")
+
+        // The field of iOS again, with `staysInSight()`.
+        try recorder.restart(scene: "TextEditor/in-form")
+        let about = command("說明", in: app), below = app.staticTexts["寫會做什麼、要帶什麼。"]
+        let followed = endOfText(in: about, above: below, of: app, with: lines)
+        XCTAssertLessThanOrEqual(followed, keyboard.frame.minY, "The line of a field of iOS is behind the keyboard")
+        try recorder.shoot("field")
     }
 
     /// Where the last line ends on the screen after somebody has tapped behind it and written.

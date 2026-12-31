@@ -19,9 +19,30 @@ public struct CommentThread<Comments: RandomAccessCollection, Row: View>: View w
     public var body: some View {
         ForEach(comments) { comment in
             let line = ThreadLine(goesUp: comment.id != comments.first?.id, goesDown: comment.id != comments.last?.id)
-            row(comment).environment(\.threadLine, isReplyThread ? ThreadLine() : line)
+            row(comment)
+                .environment(\.threadLine, isReplyThread ? ThreadLine() : line)
+                .preference(key: NewestReplyKey.self, value: newest)
         }
     }
+
+    /// Every row says it, because a list makes only those that are seen.
+    private var newest: NewestReply? {
+        comments.last.map { last in NewestReply(id: last.id) { $0.scrollTo(last.id, anchor: .bottom) } }
+    }
+}
+
+/// The last comment of a thread, and how the list around it scrolls there.
+struct NewestReply: Equatable {
+    let id: AnyHashable
+    let show: (ScrollViewProxy) -> Void
+
+    static func == (one: NewestReply, other: NewestReply) -> Bool { one.id == other.id }
+}
+
+struct NewestReplyKey: PreferenceKey {
+    static var defaultValue: NewestReply? { nil }
+
+    static func reduce(value: inout NewestReply?, nextValue: () -> NewestReply?) { value = nextValue() ?? value }
 }
 
 /// Whether the line of a thread reaches the row above and the row below.

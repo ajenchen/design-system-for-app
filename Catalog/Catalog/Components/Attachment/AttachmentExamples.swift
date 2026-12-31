@@ -125,14 +125,14 @@ private struct AttachedFiles: View {
 }
 
 private struct AttachedPhotos: View {
-    @State private var photos = Array(WorkshopPhoto.all.dropLast())
+    @State private var photos = WorkshopPhoto.all.dropLast().map { ChosenPhoto(id: $0.id, name: $0.id) }
     @State private var preview: URL?
 
     var body: some View {
         List {
             Section {
-                AddPhotosMenu("加入照片", remaining: 5 - photos.count) { _ in
-                    photos += WorkshopPhoto.all.filter { photo in !photos.contains { $0.id == photo.id } }.prefix(1)
+                AddPhotosMenu("加入照片", remaining: 5 - photos.count) { files in
+                    for file in files { $photos.add(file) }
                 }
             } header: {
                 Text("要附上的照片")
@@ -142,11 +142,17 @@ private struct AttachedPhotos: View {
             Section {
                 AttachmentGrid {
                     ForEach(photos) { photo in
+                        let drawn = WorkshopPhoto.all.first { $0.id == photo.id }
                         AttachmentThumbnail(
-                            photo.id, open: { preview = PhotoFile(photo).id },
+                            photo.name, status: photo.status,
+                            open: { preview = photo.url ?? drawn.map { PhotoFile($0).id } },
                             remove: { photos.removeAll { $0.id == photo.id } }
                         ) {
-                            photo.picture
+                            if let drawn {
+                                drawn.picture
+                            } else {
+                                Photo(nil, url: photo.url, aspectRatio: photo.proportions, isRounded: false)
+                            }
                         }
                     }
                 }
@@ -165,42 +171,70 @@ private struct AttachedPhotos: View {
 }
 
 private struct UploadingAttachments: View {
-    @State private var isSoundSentAgain = false
+    private struct File: Identifiable {
+        let id: String
+        var size: Int64?
+        var status: AttachmentStatus
+    }
+
+    @State private var files = [
+        File(id: "材料清單.xlsx", size: 48_000, status: .uploading(nil)),
+        File(id: "木工入門.pdf", size: 2_700_000, status: .uploading(0.45)),
+        File(id: "老師的提醒.m4a", size: 1_300_000, status: .failed(reason: "沒有網際網路連線", progress: 0.6)),
+        File(id: "上課照片.zip", status: .failed(reason: "超過50 MB，請換小一點的檔案")),
+    ]
+    @State private var photos = WorkshopPhoto.all
     @State private var isPhotoSentAgain = false
+    @State private var preview: URL?
 
     var body: some View {
         List {
             Section("檔案") {
-                AttachmentRow("材料清單.xlsx", size: 48_000, status: .uploading(nil), stop: {})
-                AttachmentRow("木工入門.pdf", size: 2_700_000, status: .uploading(0.45), stop: {})
-                AttachmentRow(
-                    "老師的提醒.m4a", size: 1_300_000,
-                    status: isSoundSentAgain
-                        ? .uploading(0.6) : .failed(reason: "沒有網際網路連線", progress: 0.6) { isSoundSentAgain = true },
-                    stop: { isSoundSentAgain = false }
-                )
-                AttachmentRow("上課照片.zip", status: .failed(reason: "超過50 MB，請換小一點的檔案"))
+                ForEach(files) { file in
+                    AttachmentRow(file.id, size: file.size, status: status(of: file), stop: { remove(file) })
+                        // As in `AttachedFiles`. What has failed has no × in its row.
+                        .swipeActions { Button("移除", role: .destructive) { remove(file) } }
+                }
             }
-            Section("照片") {
-                AttachmentGrid {
-                    thumbnail(0, .ready)
-                    thumbnail(1, .uploading(0.7))
-                    thumbnail(2, .uploading(nil))
-                    thumbnail(
-                        3,
-                        isPhotoSentAgain
-                            ? .uploading(0.6) : .failed(reason: "沒有網際網路連線", progress: 0.6) { isPhotoSentAgain = true }
-                    )
-                    thumbnail(4, .failed(reason: "照片太大"))
+            if !photos.isEmpty {
+                Section("照片") {
+                    AttachmentGrid {
+                        ForEach(photos) { photo in
+                            AttachmentThumbnail(
+                                photo.id, status: status(of: photo), open: { preview = PhotoFile(photo).id },
+                                remove: { photos.removeAll { $0.id == photo.id } }
+                            ) {
+                                photo.picture
+                            }
+                        }
+                    }
                 }
             }
         }
+        .quickLookPreview($preview)
     }
 
-    private func thumbnail(_ index: Int, _ status: AttachmentStatus) -> some View {
-        let photo = WorkshopPhoto.all[index]
-        return AttachmentThumbnail(photo.id, status: status, open: {}, remove: {}) { photo.picture }
+    /// What was lost on the way is sent again, and what is too large is not.
+    private func status(of file: File) -> AttachmentStatus {
+        guard case .failed(let reason, let progress?, _) = file.status else { return file.status }
+        return .failed(reason: reason, progress: progress) {
+            for index in files.indices where files[index].id == file.id { files[index].status = .uploading(progress) }
+        }
     }
+
+    private func status(of photo: WorkshopPhoto) -> AttachmentStatus {
+        switch photo.id {
+        case "剛鋸好的木板": .uploading(0.7)
+        case "量尺和鉛筆": .uploading(nil)
+        case "上漆":
+            isPhotoSentAgain
+                ? .uploading(0.6) : .failed(reason: "沒有網際網路連線", progress: 0.6) { isPhotoSentAgain = true }
+        case "完成的書架": .failed(reason: "超過50 MB，請換小一點的照片")
+        default: .ready
+        }
+    }
+
+    private func remove(_ file: File) { files.removeAll { $0.id == file.id } }
 }
 
 private struct AttachmentPreview: View {

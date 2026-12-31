@@ -49,6 +49,46 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(becomesTrue { other.isHittable }, "A tap goes back")
     }
 
+    /// With the largest text the thread has no room as a whole, and the newest reply is what stands above the field.
+    func testNewestReplyStandsAboveTheField() throws {
+        let recorder = try record("answering", as: "newest"), app = recorder.app
+        try recorder.restart(.largest)
+        let menu = app.buttons["林以澄的留言選項"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+        menu.tap()
+        app.buttons["回覆"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), "「回覆」 opens the keyboard")
+        RunLoop.current.run(until: .now + 2)
+        // The page behind has the same words.
+        let replies = app.staticTexts.matching(identifier: "帶延長線，兩條。").allElementsBoundByIndex.map(\.frame)
+        let top = app.navigationBars.firstMatch.frame.maxY, end = field(app).frame.minY
+        print("NEWEST REPLY \(replies), from \(top) to \(end)")
+        XCTAssertTrue(replies.contains { $0.maxY > top && $0.maxY <= end }, "The newest reply is behind the field")
+        try recorder.shoot("newest")
+        try recorder.finish()
+    }
+
+    /// What is written on the page comes into it: a changed comment, and a reply below the others.
+    func testAnswerAndChangeStayOnThePage() throws {
+        let app = try open("answering")
+        let menu = app.buttons["許家禾的留言選項"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+        menu.tap()
+        app.buttons["編輯"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        app.typeText("還有燈。")
+        app.buttons["傳送編輯項目"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["帶延長線，兩條。還有燈。"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["林以澄的留言選項"].firstMatch.tap()
+        app.buttons["回覆"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        app.typeText("好")
+        app.buttons["傳送回覆"].firstMatch.tap()
+        let reply = app.staticTexts["好"].firstMatch, next = app.staticTexts["鑰匙在東館櫃台，找值班的人拿。"].firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertLessThan(reply.frame.maxY, next.frame.minY, "Below the comment that was answered")
+    }
+
     /// The page writes down what VoiceOver reaches on it.
     func testOnlyTheThreadIsSpoken() throws {
         let spoken = try open("spoken").staticTexts["spoken"].firstMatch

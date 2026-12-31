@@ -55,7 +55,9 @@ private struct FieldEditing: View {
                 helpersLink
                 NavigationLink {
                     Form {
-                        TextField("為什麼要借", text: $purpose, axis: .vertical).accessibilityLabel("為什麼要借")
+                        TextField("為什麼要借", text: $purpose, axis: .vertical)
+                            .accessibilityLabel("為什麼要借")
+                            .staysInSight()
                     }
                     .navigationTitle("借用目的")
                 } label: {

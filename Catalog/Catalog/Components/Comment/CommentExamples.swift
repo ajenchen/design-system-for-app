@@ -51,7 +51,64 @@ private struct Said: Identifiable {
     let id: String
     let author: PersonItem
     let date: Date
-    let text: AttributedString
+    var text: AttributedString
+    /// What it said before it was changed.
+    var earlier: [AttributedString] = []
+    var photos: [String] = []
+
+    var status: CommentStatus { earlier.isEmpty ? .posted : .edited(earlier: earlier) }
+
+    /// What somebody has just written.
+    static func now(_ text: String, photos: [String] = []) -> Said {
+        let words = AttributedString(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        return Said(id: UUID().uuidString, author: he, date: SampleData.today, text: words, photos: photos)
+    }
+}
+
+/// The comments of a page, then those that somebody sends there. The list goes to each new one, as in Messages.
+private struct Conversation<Before: View>: View {
+    let sent: [Said]
+    @ViewBuilder let before: Before
+
+    var body: some View {
+        ScrollViewReader { list in
+            List {
+                before
+                ForEach(sent) { said in
+                    Comment(said.text, by: said.author, at: said.date) {
+                        OwnActions()
+                    } attachments: {
+                        if !said.photos.isEmpty {
+                            AttachmentGrid {
+                                ForEach(said.photos, id: \.self) { FieldPhoto(symbol: $0, contentMode: .fill) }
+                            }
+                        }
+                    }
+                }
+            }
+            .columnMargins()
+            .safeAreaPadding(.bottom)
+            .onChange(of: sent.last?.id) { _, id in
+                guard let id else { return }
+                // The list has to know the new row first.
+                Task { withAnimation { list.scrollTo(id, anchor: .bottom) } }
+            }
+        }
+    }
+}
+
+/// A photo that is sent along, in the field and in the comment.
+private struct FieldPhoto: View {
+    let symbol: String
+    let contentMode: ContentMode
+    var remove: (() -> Void)?
+
+    var body: some View {
+        AttachmentThumbnail(symbol == "stairs" ? "樓梯" : "壞掉的燈", remove: remove) {
+            DrawnPhoto(symbol, symbol == "stairs" ? .amber : .yellow)
+                .aspectRatio(symbol == "stairs" ? 3 / 4 : 4 / 3, contentMode: contentMode)
+        }
+    }
 }
 
 private struct OneThread: View {
@@ -133,6 +190,8 @@ private struct CommentMenu: View {
 }
 
 private struct CommentStates: View {
+    @State private var again: CommentStatus?
+
     var body: some View {
         List {
             Section("改過") {
@@ -146,20 +205,28 @@ private struct CommentStates: View {
                 }
             }
             Section("尚未送達") {
-                Comment("那我負責開門。", by: he, at: SampleData.today, status: .failed(retry: {})) {
+                Comment("那我負責開門。", by: he, at: SampleData.today, status: again ?? .failed(retry: sendAgain)) {
                     OwnActions()
                 }
             }
         }
+    }
+
+    /// It arrives this time.
+    private func sendAgain() async {
+        again = .sending
+        try? await Task.sleep(for: .seconds(2))
+        again = .posted
     }
 }
 
 private struct WritingComment: View {
     @State private var text = "樓梯的燈壞了一盞，我先拿補光燈頂著。\n星期五以前要換好，不然晚上搬器材很危險。"
     @State private var photos = ["lightbulb", "stairs"]
+    @State private var sent: [Said] = []
 
     var body: some View {
-        List {
+        Conversation(sent: sent) {
             Comment("星期五有人可以幫忙搬椅子嗎？大概二十張。", by: mu, at: ago(minutes: 50)) {
                 OtherActions()
             }
@@ -177,22 +244,17 @@ private struct WritingComment: View {
             Comment("椅子擺成四排，中間留走道。", by: mu, at: ago(minutes: 16)) { OtherActions() }
             Comment("好，我把位置畫在白板上。", by: he, at: ago(minutes: 8)) { OwnActions() }
         }
-        .columnMargins()
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom) {
             CommentComposer(text: $text) {
+                sent.append(.now(text, photos: photos))
                 text = ""
                 photos = []
             } buttons: {
                 Button("加入照片", systemImage: "plus") {}
             } attachments: {
                 ForEach(photos, id: \.self) { symbol in
-                    AttachmentThumbnail(
-                        symbol == "stairs" ? "樓梯" : "壞掉的燈", remove: { photos.removeAll { $0 == symbol } }
-                    ) {
-                        DrawnPhoto(symbol, symbol == "stairs" ? .amber : .yellow)
-                            .aspectRatio(symbol == "stairs" ? 3 / 4 : 4 / 3, contentMode: .fit)
-                    }
+                    FieldPhoto(symbol: symbol, contentMode: .fit) { photos.removeAll { $0 == symbol } }
                 }
             }
         }
@@ -224,14 +286,15 @@ private let longText = """
 
 private struct OwnComment: View {
     @State var text: String
+    @State private var sent: [Said] = []
 
     var body: some View {
-        List {
+        Conversation(sent: sent) {
             Comment("星期六要準備什麼？", by: mu, at: ago(minutes: 15)) { OtherActions() }
         }
-        .columnMargins()
         .safeAreaBar(edge: .bottom) {
             CommentComposer(text: $text) {
+                sent.append(.now(text))
                 text = ""
             } buttons: {
                 Button("加入照片", systemImage: "plus") {}
@@ -242,58 +305,80 @@ private struct OwnComment: View {
 
 private struct Answering: View {
     var isEditing = false
+    @State private var talks = [
+        [
+            Said(id: "1", author: cheng, date: ago(minutes: 26), text: "星期五我先去開門，還需要帶什麼嗎？"),
+            // It has been changed once before.
+            Said(id: "2", author: he, date: ago(minutes: 18), text: "帶延長線，兩條。", earlier: ["帶延長線。"]),
+        ],
+        [Said(id: "3", author: mu, date: ago(minutes: 9), text: "鑰匙在東館櫃台，找值班的人拿。")],
+    ]
     @State private var text = ""
     @State private var answered: String?
-    @State private var words: String?
-
-    private let thread = [
-        Said(id: "1", author: cheng, date: ago(minutes: 26), text: "星期五我先去開門，還需要帶什麼嗎？"),
-        Said(id: "2", author: he, date: ago(minutes: 18), text: "帶延長線，兩條。"),
-    ]
-    /// It has been changed once before.
-    private let earlier: [AttributedString] = ["帶延長線。"]
+    @State private var edited: String?
+    @State private var words = ""
 
     var body: some View {
         List {
-            CommentThread(thread) { said in
-                if said.author == he {
-                    Comment(said.text, by: he, at: said.date, status: status) {
-                        Button("編輯", systemImage: "pencil") { words = "帶延長線，兩條。" }
+            ForEach(talks, id: \.first?.id) { talk in
+                CommentThread(talk) { said in
+                    Comment(said.text, by: said.author, at: said.date, status: status(of: said)) {
+                        if said.author == he {
+                            Button("編輯", systemImage: "pencil") { edit(said) }
+                        } else {
+                            Button("回覆", systemImage: "arrowshape.turn.up.left") { answered = said.id }
+                        }
                     }
-                } else {
-                    Comment(said.text, by: said.author, at: said.date) {
-                        Button("回覆", systemImage: "arrowshape.turn.up.left") { answered = said.id }
-                    }
-                    .disabled(words != nil)
+                    .disabled(edited != nil && edited != said.id)
                 }
             }
-            Comment("鑰匙在東館櫃台，找值班的人拿。", by: mu, at: ago(minutes: 9)) { OtherActions() }
-                .disabled(words != nil)
         }
         .columnMargins()
-        .replyThread(item: $answered) { _ in
-            CommentThread(thread) { said in
-                Comment(said.text, by: said.author, at: said.date, status: said.author == he ? status : .posted)
+        .replyThread(item: $answered) { id in
+            CommentThread(talks.first { talk in talk.contains { $0.id == id } } ?? []) { said in
+                Comment(said.text, by: said.author, at: said.date, status: said.status)
             }
         }
         .safeAreaBar(edge: .bottom) {
-            CommentComposer(text: $text, isReply: answered != nil) {
-                text = ""
-                answered = nil
-            } buttons: {
+            CommentComposer(text: $text, isReply: answered != nil, send: send) {
                 Button("加入照片", systemImage: "plus") {}
             }
-            .disabled(words != nil)
+            .disabled(edited != nil)
         }
-        .onAppear { if isEditing { words = "帶延長線，兩條。" } }
+        .onAppear { if isEditing { edit(talks[0][1]) } }
     }
 
-    private var status: CommentStatus {
-        guard words != nil else { return .edited(earlier: earlier) }
-        return .editing(
-            Binding { words ?? "" } set: { words = $0 }, earlier: earlier, send: stop, cancel: stop
-        )
+    private func status(of said: Said) -> CommentStatus {
+        guard said.id == edited else { return said.status }
+        return .editing($words, earlier: said.earlier, send: saveEdit) { edited = nil }
     }
 
-    private func stop() { words = nil }
+    private func edit(_ said: Said) {
+        words = String(said.text.characters)
+        edited = said.id
+    }
+
+    private func saveEdit() {
+        let new = AttributedString(words.trimmingCharacters(in: .whitespacesAndNewlines))
+        for talk in talks.indices {
+            for index in talks[talk].indices where talks[talk][index].id == edited && talks[talk][index].text != new {
+                talks[talk][index].earlier.append(talks[talk][index].text)
+                talks[talk][index].text = new
+            }
+        }
+        edited = nil
+    }
+
+    /// A reply goes below the others, everything else to the end.
+    private func send() {
+        withAnimation {
+            if let talk = talks.firstIndex(where: { talk in talk.contains { $0.id == answered } }) {
+                talks[talk].append(.now(text))
+            } else {
+                talks.append([.now(text)])
+            }
+        }
+        text = ""
+        answered = nil
+    }
 }

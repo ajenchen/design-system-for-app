@@ -128,6 +128,48 @@ final class TextView: UITextView {
         return super.hitTest(point, with: event)
     }
 
+    // MARK: Undo
+
+    /// iOS takes back what it has done in the text itself. What we write into it is taken back, and done again, in turn
+    /// with that.
+    func write(_ value: Any?, for key: NSAttributedString.Key, in words: NSRange) {
+        let before = textStorage.attributedSubstring(from: words)
+        put(value, for: key, in: words)
+        if words.length > 0 { offerToTakeBack(key, to: before, in: words) }
+    }
+
+    private func put(_ value: Any?, for key: NSAttributedString.Key, in words: NSRange) {
+        if let value {
+            textStorage.addAttribute(key, value: value, range: words)
+        } else {
+            textStorage.removeAttribute(key, range: words)
+        }
+    }
+
+    private func offerToTakeBack(_ key: NSAttributedString.Key, to before: NSAttributedString, in words: NSRange) {
+        // An undo manager does not keep its target alive, but it keeps what the closure has.
+        undoManager?.registerUndo(withTarget: before) { [weak self, before] _ in
+            self?.takeBack(key, to: before, in: words)
+        }
+    }
+
+    private func takeBack(_ key: NSAttributedString.Key, to before: NSAttributedString, in words: NSRange) {
+        // The app may have given another text since.
+        guard NSMaxRange(words) <= textStorage.length else { return }
+        let now = textStorage.attributedSubstring(from: words)
+        guard now.string == before.string else { return }
+        offerToTakeBack(key, to: now, in: words)
+        before.enumerateAttribute(key, in: NSRange(location: 0, length: before.length)) { value, part, _ in
+            put(value, for: key, in: NSRange(location: words.location + part.location, length: part.length))
+        }
+        // What is typed next looks like these words. The cursor stays on their last line.
+        let isWholeLine = before.string.last?.isNewline == true
+        selectedRange = NSRange(location: NSMaxRange(words) - (isWholeLine ? 1 : 0), length: 0)
+        typingAttributes = textStorage.attributes(at: NSMaxRange(words) - 1, effectiveRange: nil)
+        typingAttributes[.link] = nil
+        delegate?.textViewDidChange?(self)
+    }
+
     // MARK: Formats
 
     // iOS tells its delegate about typed text only.
@@ -158,6 +200,8 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private weak var view: TextView?
     /// Whether the keyboard was there when the sheet for a link or the panel of the formats opened.
     @ObservationIgnored private var goesOn = false
+    /// Not while the panel still opens, when iOS may take the keyboard away for a moment.
+    @ObservationIgnored private var isPanelOpen = false
     @ObservationIgnored var openURL: OpenURLAction?
     @ObservationIgnored var store: (AttributedString) -> Void = { _ in }
 
@@ -225,7 +269,7 @@ final class RichTextModel: NSObject {
             UIAction(title: word("編輯連結", in: "RichText")) { [weak self] _ in self?.ask(for: link) },
             UIAction(title: word("移除連結", in: "RichText")) { [weak self] _ in
                 guard let self, let view else { return }
-                view.textStorage.removeAttribute(.link, range: link.words)
+                view.write(nil, for: .link, in: link.words)
                 textViewDidChange(view)
             }
         ]
@@ -244,7 +288,7 @@ final class RichTextModel: NSObject {
             view.replace(place, withText: name)
             words.length = (name as NSString).length
         }
-        view.textStorage.addAttribute(.link, value: url, range: words)
+        view.write(url, for: .link, in: words)
         view.selectedRange = NSRange(location: NSMaxRange(words), length: 0)
         textViewDidChange(view)
     }
@@ -296,6 +340,7 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         bubble?.sourceView = view
         if let start = view.selectedTextRange?.start { bubble?.sourceRect = view.caretRect(for: start) }
         goesOn = view.isFirstResponder
+        isPanelOpen = false
         let page = sequence(first: view as UIResponder, next: \.next).first { $0 is UIViewController }
         view.replaceKeyboard(with: panel)
         panel.loadViewIfNeeded()
@@ -304,6 +349,7 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
             // Only now the panel has said how high it is.
             self?.keepPageBright(below: panel?.activePresentationController as? UISheetPresentationController)
             self?.goOnWriting()
+            self?.isPanelOpen = true
         }
     }
 
@@ -338,21 +384,21 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
             ? .init(string: view.textStorage, range: view.selectedRange) : .init(attributes: view.typingAttributes)
     }
 
-    private func strike(_ isOn: Bool, in view: UITextView) {
+    private func strike(_ isOn: Bool, in view: TextView) {
         let line = isOn ? NSUnderlineStyle.single.rawValue : 0
         view.typingAttributes[.strikethroughStyle] = line
-        view.textStorage.addAttribute(.strikethroughStyle, value: line, range: view.selectedRange)
+        view.write(line, for: .strikethroughStyle, in: view.selectedRange)
         textViewDidChange(view)
     }
 
-    private func setList(_ list: UITextFormattingViewController.TextList?, in view: UITextView) {
+    private func setList(_ list: UITextFormattingViewController.TextList?, in view: TextView) {
         let styles: [UITextFormattingViewController.TextList: NSTextList.MarkerFormat] = [
             .disc: .disc, .hyphen: .hyphen, .decimal: .decimal,
         ]
         let lines = (view.text as NSString).paragraphRange(for: view.selectedRange)
         let marker = list.flatMap { styles[$0] }.map { ListMarker(style: $0) }
         let style = NSParagraphStyle.line(of: marker?.list(after: self.list(before: lines)))
-        view.textStorage.addAttribute(.paragraphStyle, value: style, range: lines)
+        view.write(style, for: .paragraphStyle, in: lines)
         view.typingAttributes[.paragraphStyle] = style
         textViewDidChange(view)
     }
@@ -376,6 +422,14 @@ extension RichTextModel: UITextViewDelegate {
         guard new != text else { return }
         text = new
         store(new)
+    }
+
+    /// Somebody taps 「完成」 or goes to another page while the panel is open: it goes too, and no keyboard comes back.
+    func textViewDidEndEditing(_ textView: UITextView) {
+        guard isPanelOpen, let panel = view?.panel, panel.presentingViewController != nil else { return }
+        goesOn = false
+        view?.replaceKeyboard(with: nil)
+        if !panel.isBeingDismissed { panel.dismiss(animated: true) }
     }
 
     func textView(_ textView: UITextView, willBeginFormattingWith viewController: UITextFormattingViewController) {

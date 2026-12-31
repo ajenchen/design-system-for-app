@@ -98,6 +98,7 @@ private struct RatingSheet: View {
                     Section("想補充的話") {
                         TextField("想補充的話", text: $comment, prompt: Text("選填"), axis: .vertical)
                             .accessibilityLabel("想補充的話")
+                            .staysInSight()
                     }
                 }
                 .navigationTitle("評分")

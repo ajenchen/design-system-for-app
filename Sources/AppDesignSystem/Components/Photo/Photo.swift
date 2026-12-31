@@ -141,6 +141,9 @@ public struct Photo: View {
                         .touchTarget()
                         .accessibilityIdentifier("Photo.retry")
                 }
+                // Which photo is missing: VoiceOver says the name of a group when it comes into it.
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(description ?? "")
                 emptyAfterFailure
             }
         }

@@ -85,7 +85,7 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
                                     Divider().padding(.horizontal)
                                 }
                                 CommentField(prompt: prompt, text: $text, isFocused: $isFocused)
-                                    .background { StaysInSight().accessibilityHidden(true) }
+                                    .staysInSight()
                                     .padding(.trailing, sendWidth + sendMargin)
                             }
                         }

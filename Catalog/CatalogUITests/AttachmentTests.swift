@@ -23,6 +23,11 @@ final class AttachmentTests: XCTestCase {
         // Trying again would not help, so nothing offers it.
         XCTAssertTrue(app.staticTexts["上課照片.zip，超過50 MB，請換小一點的檔案"].exists)
         XCTAssertFalse(app.buttons["上課照片.zip，再試一次"].exists)
+        // The × stops the upload, and what was stopped is gone.
+        let stop = app.buttons["取消上傳木工入門.pdf"].firstMatch
+        stop.tap()
+        XCTAssertTrue(stop.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["木工入門.pdf，再試一次"].exists)
     }
 
     /// Calendar says 移除 for a file of an event, and 刪除 is what `onDelete` would say. The minus of 編輯 shows it too.

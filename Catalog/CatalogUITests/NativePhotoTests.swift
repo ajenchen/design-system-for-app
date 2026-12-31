@@ -24,6 +24,7 @@ final class NativePhotoTests: XCTestCase {
         try skipUnlessWanted("photo-states", in: "Photo")
         let recorder = try ScreenRecorder("photo-empty-test", scene: "Photo/states")
         XCTAssertTrue(recorder.app.staticTexts["無法載入照片"].waitForExistence(timeout: 20), "The words have room")
+        XCTAssertTrue(recorder.app.otherElements["東館的工具牆"].exists, "VoiceOver says which photo is missing")
         try recorder.restart(.largest, scene: "Photo/states")
         XCTAssertTrue(photo("東館的工具牆", "無法載入照片", in: recorder.app).waitForExistence(timeout: 20))
         XCTAssertFalse(recorder.app.staticTexts["無法載入照片"].exists)

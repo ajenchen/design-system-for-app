@@ -117,9 +117,15 @@ private struct WholePhoto: View {
 private struct WorkshopHeader: View {
     @State private var path = [Painting.stars]
 
+    private let workshops: [(painting: Painting, about: String)] = [
+        (.stars, "每週五晚上七點在圖書室集合。帶一件外套，我們到屋頂看星星。望遠鏡由中心準備，自己有雙筒望遠鏡也可以帶來。"),
+        (.garden, "每週六早上九點在屋頂菜園集合。戴一頂帽子，我們一起鬆土、種菜苗。工具由中心準備，收成的時候一起分。"),
+        (.workshop, "每週日下午兩點在木工坊集合。穿不怕弄髒的衣服，我們做一張可以帶回家的小板凳。木板和工具由中心準備。"),
+    ]
+
     var body: some View {
         NavigationStack(path: $path) {
-            List(Painting.allCases) { NavigationLink($0.description, value: $0) }
+            List(workshops, id: \.painting) { NavigationLink($0.painting.description, value: $0.painting) }
                 .navigationTitle("工作坊")
                 .navigationDestination(for: Painting.self, destination: page)
         }
@@ -130,13 +136,13 @@ private struct WorkshopHeader: View {
             VStack(alignment: .leading) {
                 Photo(painting.description, url: painting.file(), aspectRatio: 4 / 3, isRounded: false)
                     .backgroundExtensionEffect()
-                Text("每週五晚上七點在圖書室集合。帶一件外套，我們到屋頂看星星。望遠鏡由中心準備，自己有雙筒望遠鏡也可以帶來。")
+                Text(workshops.first { $0.painting == painting }?.about ?? "")
                     .pageMargins()
             }
         }
         .toolbar {
             ToolbarItem {
-                ShareLink(item: URL(string: "https://example.com/workshops/stars")!)
+                ShareLink(item: URL(string: "https://example.com/workshops/\(painting.id)")!)
             }
         }
     }

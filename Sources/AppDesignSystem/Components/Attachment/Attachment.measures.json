@@ -234,7 +234,7 @@
       "pair": "照片下面的原因，高",
       "what": "height",
       "ios": { "example": "system-screens", "screen": "files-folders", "from": "Cell(照片…) > 0個項目" },
-      "ours": { "example": "attachment-uploading", "from": "Text(照片太大)" }
+      "ours": { "example": "attachment-uploading", "from": "Text(沒有網際網路連線)" }
     },
     {
       "id": "photo-reason-middle",
@@ -245,7 +245,7 @@
         "from": "Cell(照片…) > Image", "to": "Cell(照片…) > 0個項目"
       },
       "ours": {
-        "example": "attachment-uploading", "from": "AttachmentThumbnail(完成的書架)", "to": "Text(照片太大)"
+        "example": "attachment-uploading", "from": "AttachmentThumbnail(完成的書架)", "to": "Text(超過50 MB，請換小一點的照片)"
       }
     }
   ]

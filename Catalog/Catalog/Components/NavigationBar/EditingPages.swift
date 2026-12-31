@@ -18,6 +18,7 @@ struct EditedInPlace: View {
                     TextField("附註", text: $note, prompt: Text("加入附註"), axis: .vertical)
                         .accessibilityLabel("附註")
                         .focused($isWriting)
+                        .staysInSight()
                 }
                 Section {
                     Picker("狀態", selection: $state) {
@@ -96,6 +97,7 @@ private struct BookingForm: View {
                 Section("附註") {
                     TextField("附註", text: $draft.note, prompt: Text("選填"), axis: .vertical)
                         .accessibilityLabel("附註")
+                        .staysInSight()
                 }
             }
             .navigationTitle("編輯預約")

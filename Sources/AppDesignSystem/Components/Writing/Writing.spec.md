@@ -51,7 +51,7 @@
 | 剛發生的事 | `.relative(presentation: .named)` | 昨天、3天前 |
 | 一段時間 | `(start..<end).formatted(.interval.year().month().day())`，iOS 自動省略重複的年和月，跟「健康」一樣（`segments-health-steps`） | 2027年3月8日至12日 |
 | 千以上的數字 | `.number` | 1,280 |
-| 錢 | `.currency(code: "TWD")` | $1,280 |
+| 錢 | `.currency(code: "TWD").precision(.fractionLength(0))`；iOS 的資料裡新臺幣有兩位小數，不寫 `.precision` 就是 $1,280.00 | $1,280 |
 
 ## 用詞
 

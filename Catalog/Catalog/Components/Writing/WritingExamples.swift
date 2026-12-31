@@ -102,7 +102,7 @@ private struct DatesAndNumbers: View {
             }
             Section("數字") {
                 line("千以上的數字", 1280.formatted(), ".formatted()")
-                line("錢", 1280.formatted(price), ".currency(code: \"TWD\")")
+                line("錢", 1280.formatted(price), ".currency(code: \"TWD\").precision(.fractionLength(0))")
             }
         }
     }

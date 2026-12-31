@@ -77,6 +77,7 @@ let url = try await file.file()      // 複製到 app 的暫存資料夾
 
 ## 無障礙
 
+- 圖庫和相機的照片，`name` 都是「照片」。加上號碼再給 `AttachmentThumbnail`，「照片1」「照片2」，不然每一顆叉叉都讀「移除照片」，聽不出是哪一張；選來的檔案用自己的檔名。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Provide alternative labels for all key interface elements」
 - 只放圖示時，[名稱仍然讀得到](https://developer.apple.com/documentation/swiftui/labelstyle/icononly)。
 
 ## 參考

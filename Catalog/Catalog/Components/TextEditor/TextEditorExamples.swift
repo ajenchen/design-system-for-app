@@ -25,12 +25,14 @@ private struct TextInForm: View {
                 TextField("活動名稱", text: $name).accessibilityLabel("活動名稱")
             }
             Section {
-                TextField("說明", text: $about, axis: .vertical).accessibilityLabel("說明")
+                TextField("說明", text: $about, axis: .vertical).accessibilityLabel("說明").staysInSight()
             } footer: {
                 Text("寫會做什麼、要帶什麼。")
             }
             Section {
-                TextField("給櫃台的備註", text: $note, axis: .vertical).accessibilityLabel("給櫃台的備註")
+                TextField("給櫃台的備註", text: $note, axis: .vertical)
+                    .accessibilityLabel("給櫃台的備註")
+                    .staysInSight()
             } footer: {
                 Text("例如需要輪椅坡道。")
             }
@@ -48,6 +50,7 @@ private struct TextWithLimit: View {
             Section {
                 TextField("一句話介紹", text: $text, axis: .vertical)
                     .accessibilityLabel("一句話介紹")
+                    .staysInSight()
                     .fieldError(tooMany > 0 ? "介紹太長，請刪掉\(tooMany)個字元。" : nil)
             } footer: {
                 Text("會印在門口的海報上。")
@@ -59,27 +62,34 @@ private struct TextWithLimit: View {
 }
 
 private struct TextInSheet: View {
+    @State private var story = "第一次用手鋸，才知道原來要讓鋸子自己走。"
     @State private var isShown = true
 
     var body: some View {
         NavigationStack {
             Form {
-                Button("寫活動心得") { isShown = true }
+                Text(story)
+                Button("編輯活動心得") { isShown = true }
             }
             .navigationTitle("活動回顧")
         }
         .sheet(isPresented: $isShown) {
-            StorySheet().specSurface()
+            StorySheet(saved: $story).specSurface()
         }
     }
 }
 
 private struct StorySheet: View {
-    private static let saved = "第一次用手鋸，才知道原來要讓鋸子自己走。"
+    @Binding var saved: String
 
-    @State private var text = Self.saved
+    @State private var text: String
     @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss
+
+    init(saved: Binding<String>) {
+        _saved = saved
+        _text = State(initialValue: saved.wrappedValue)
+    }
 
     var body: some View {
         NavigationStack {
@@ -88,17 +98,21 @@ private struct StorySheet: View {
                     TextField("活動心得", text: $text, axis: .vertical)
                         .accessibilityLabel("活動心得")
                         .focused($isFocused)
+                        .staysInSight()
                 } footer: {
                     Text("寫今天學到什麼、想謝謝誰。")
                 }
             }
             .navigationTitle("活動心得")
             .navigationBarTitleDisplayMode(.inline)
-            .sheetCancelButton(hasChanges: text != Self.saved)
+            .sheetCancelButton(hasChanges: text != saved)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成", systemImage: "checkmark", role: .confirm) { dismiss() }
-                        .disabled(text.isEmpty)
+                    Button("完成", systemImage: "checkmark", role: .confirm) {
+                        saved = text
+                        dismiss()
+                    }
+                    .disabled(text.isEmpty)
                 }
             }
             .task { isFocused = true }

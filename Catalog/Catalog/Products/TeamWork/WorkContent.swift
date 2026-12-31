@@ -108,6 +108,7 @@ struct WorkContent: View {
                 TextField("想說的話", text: remark, prompt: Text("選填"), axis: .vertical)
                     .accessibilityLabel("想說的話")
                     .focused(focus, equals: .remark)
+                    .staysInSight()
             }
         } else {
             if let stars = item.stars {
