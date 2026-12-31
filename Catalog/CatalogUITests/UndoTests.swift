@@ -80,8 +80,15 @@ final class UndoTests: XCTestCase {
         app.typeKey("z", modifierFlags: .command)
         shake()
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "iOS asks nothing about the page behind")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
-        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "The sheet is gone")
+        let close = app.buttons.matching(NSPredicate(format: "identifier == 'header.closeButton' OR label == '關閉'"))
+        if close.firstMatch.exists {
+            close.firstMatch.tap()
+        } else {
+            // The page above the sheet, below its title bar.
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: app.frame.midX, dy: sheet.frame.minY * 0.75)).tap()
+        }
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "The sheet is gone: \(app.debugDescription)")
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "Nothing was taken back behind it")
         app.typeKey("z", modifierFlags: .command)
         XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Now it is taken back")

@@ -97,16 +97,24 @@ private struct LayersBehind: View {
             .with(has) { $0.background { RowCellReader(cell: .constant(RowCell())) } }
         Label("露營燈", systemImage: "lamp.desk")
             .with(has) { $0.rowAccessories(at: .rowName) }
-        // A row of nothing but words is as large for VoiceOver as the row, and only as large as its words with
-        // something behind it. So these have a symbol.
+        // For VoiceOver a row with one thing in it is as large as the row, and only as large as its words with something
+        // behind it that VoiceOver is not told to leave out.
         Label("投影機", systemImage: "videoprojector")
-            .with(has) { $0.background { SystemReader(read: { $0.window?.bounds.width }, changed: { _ in }) } }
+            .with(has) {
+                $0.background {
+                    SystemReader(read: { $0.window?.bounds.width }, changed: { _ in }).accessibilityHidden(true)
+                }
+            }
         Label("音響", systemImage: "hifispeaker")
             .with(has) { $0.onFloatingPlaceChange { _ in } }
         Label("帳篷", systemImage: "tent")
-            .with(has) { $0.background { SheetPull(hasChanges: { false }, title: "", discard: {}, ask: {}) } }
+            .with(has) {
+                $0.background {
+                    SheetPull(hasChanges: { false }, title: "", discard: {}, ask: {}).accessibilityHidden(true)
+                }
+            }
         Label("望遠鏡", systemImage: "binoculars")
-            .with(has) { $0.background { ShakeListener(hasUndo: true) { _ in } } }
+            .with(has) { $0.background { ShakeListener(hasUndo: true) { _ in }.accessibilityHidden(true) } }
         TextField("備註", text: .constant("週六下午還回來，少一條電源線"), axis: .vertical)
             .with(has) { $0.staysInSight() }
         TextField("名稱", text: .constant("相機腳架"))

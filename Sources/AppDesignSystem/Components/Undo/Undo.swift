@@ -86,7 +86,9 @@ private struct UndoOfIOS: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background { ShakeListener(hasUndo: !undos.isEmpty && !isCovered) { isCovered = $0 } }
+            .background {
+                ShakeListener(hasUndo: !undos.isEmpty && !isCovered) { isCovered = $0 }.accessibilityHidden(true)
+            }
             .onAppear {
                 page.isShown = true
                 offer()

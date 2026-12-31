@@ -4,7 +4,7 @@ extension View {
     /// How many can be chosen, above the title, as iOS says it where photos are chosen: `peoplepicker-ios-photos`.
     func limitNote(_ most: String?) -> some View {
         background {
-            if let most { NavigationPrompt(text: most) }
+            if let most { NavigationPrompt(text: most).accessibilityHidden(true) }
         }
     }
 }

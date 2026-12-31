@@ -28,6 +28,7 @@ private struct SheetCancelButton: ViewModifier {
             .interactiveDismissDisabled(hasChanges)
             .background {
                 SheetPull(hasChanges: hasChangesNow, title: title, discard: { dismiss() }, ask: { asks = true })
+                    .accessibilityHidden(true)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

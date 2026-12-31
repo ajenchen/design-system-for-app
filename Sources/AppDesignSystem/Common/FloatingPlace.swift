@@ -58,7 +58,10 @@ private struct FloatingPlaceReader: ViewModifier {
             .onGeometryChange(for: FloatingPlace?.self) { [window] proxy in
                 window.map { FloatingPlace(taken: proxy.safeAreaInsets.bottom, window: $0) }
             } action: { place = $0 }
-            .background { SystemReader(read: { $0.window?.safeAreaInsets.bottom }, changed: { window = $0 }) }
+            .background {
+                SystemReader(read: { $0.window?.safeAreaInsets.bottom }, changed: { window = $0 })
+                    .accessibilityHidden(true)
+            }
             .onChange(of: place) { old, place in
                 guard let place else { return }
                 // The first one is not a move.

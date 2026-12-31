@@ -75,7 +75,7 @@ private struct PageMargins: ViewModifier {
 
 private extension View {
     func onPageMarginsChange(_ action: @escaping @MainActor (EdgeInsets) -> Void) -> some View {
-        background { SystemReader(read: marginsOfScreen(around:), changed: action) }
+        background { SystemReader(read: marginsOfScreen(around:), changed: action).accessibilityHidden(true) }
     }
 }
 
