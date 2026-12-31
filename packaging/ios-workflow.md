@@ -28,7 +28,7 @@
 
 1. 先看要用的元件：規格的「在 iOS 哪裡做同一件事」找過的，直接用。沒有的，找 Apple 的使用手冊和 App Store 的圖。
 2. 真的沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
-3. 沒有元件的事（通知、鎖定畫面、錢包、鍵盤、品牌⋯），先讀[指南的目錄](https://developer.apple.com/design/human-interface-guidelines)裡那一頁。
+3. 沒有元件的事（通知、鎖定畫面、錢包、鍵盤、品牌⋯），先讀[指南的目錄](https://developer.apple.com/design/human-interface-guidelines)裡那一頁。別的 app 不算。
 
 ## 4. 共用的東西只寫一次
 
@@ -39,7 +39,7 @@
 
 ## 5. 用元件庫的元件做
 
-讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字等）每一份都讀，再讀要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
+讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字）每一份都讀，再讀要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
 
 - 顏色用 `ColorToken`、`Hue` 和 iOS 系統色；字級用系統的文字樣式；大小跟著字級走的用 `@ScaledMetric`。
 - 內容用 `List`、`Form`，外面的加 `.pageMargins()`；多欄用 `NavigationSplitView`，分頁用 `TabView` 的 `.sidebarAdaptable`。
@@ -79,11 +79,11 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 |---|---|
 | `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。沒有人寫過的名稱、元件庫沒有的參數、沒成對的括號，這裡就找得到；其他 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
 | `npm run ios:check -- --release` | 上傳前用：每個流程都要錄過，而且錄的是現在的程式 |
-| `npm run ios:storybook` | 看流程圖和 Dev Mode，跟網頁的 Storybook 分開。元件庫每個元件的圖、規格和 Dev Mode 也在這裡，不需要 Mac。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
+| `npm run ios:storybook` | 看流程圖和 Dev Mode，跟網頁的 Storybook 分開。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
 | `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案，斷網也能打開 |
 | `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 顯示的就是錄到的。元件庫的元件只看一個，加上 `-- --library` 看全部 |
 | `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 換裝置（`iphone`、`ipad`、`duo`、`duo-folded`、`all`） |
-| `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影。那裡建置失敗的話，說出 Xcode 說的錯 |
+| `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影。那裡建置失敗，就說出 Xcode 說的錯 |
 
 | 在 Mac | 用途 |
 |---|---|
