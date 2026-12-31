@@ -2,7 +2,8 @@
 // Puts an iOS app into a product of the design system that exists, such as one with web apps. It says what it will write,
 // and writes it only with --yes. The web apps and the rules of the product stay as they are.
 import { spawnSync } from 'node:child_process'
-import { basename } from 'node:path'
+import { existsSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { options, planApp, readOptions, settings, writeApp } from './app.mjs'
 import { lock, run, stop } from './product.mjs'
 
@@ -36,10 +37,12 @@ if (!given['--yes']) {
 }
 
 writeApp(folder, plan)
-const steps = [lock, ['npm', 'run', 'setup:all'], ['npm', 'run', 'verify:consumer']]
+// The steps begin with plan.md. With one, the check wants its screens instead of the sample, and they are still to be made.
+const isPlanned = existsSync(join(folder, plan.app, 'plan.md'))
+const steps = [lock, ['npm', 'run', 'setup:all'], ...(isPlanned ? [] : [['npm', 'run', 'verify:consumer']])]
 if (given['--setup']) for (const step of steps) run(folder, step)
 console.log(`The iOS app is in ${basename(folder)}/${plan.app}. Next:
 ${given['--setup'] ? '' : steps.map((step) => `\n  ${step.join(' ')}`).join('')}
   open ${plan.app}/${plan.module}.xcodeproj
 
-${plan.app}/README.md says how to run, record and look at it, and governance/overlay.md which rules count in which folder.`)
+${plan.app}/README.md says how to run, record and look at it, and governance/overlay.md which rules count in which folder.${isPlanned ? '\nplan.md is there already, so npm run verify:consumer passes when its screens are there and the sample is gone: WorkshopRegistration/.' : ''}`)

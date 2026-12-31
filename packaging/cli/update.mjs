@@ -53,7 +53,7 @@ if (section && section !== next && section === before) {
   kept.push(`${rules}\n    compare with ${join(installed, rules)}`)
 }
 
-const { manifest, raised } = usePackage(read('package.json'))
+const { manifest, raised } = usePackage(read('package.json'), existsSync('package-lock.json') ? read('package-lock.json').packages : undefined)
 writeFileSync('package.json', JSON.stringify(manifest, null, 2) + '\n')
 run(folder, lock)
 const list = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((line) => `  ${line}`).join('\n')}`)

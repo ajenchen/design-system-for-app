@@ -73,16 +73,16 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 
 ## 在 Linux 做什麼，在 Mac 做什麼
 
-寫程式和檢查都在 Linux，只要連得到公司的 npm 鏡像。需要 Mac 的只有錄改過的流程和上傳。
+寫程式和檢查都在 Linux，只要連得到公司的 npm 鏡像。只有錄影和上傳需要 Mac。
 
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
-| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。沒有人寫過的名稱、元件庫沒有的參數、沒成對的括號，這裡就找得到；其他 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
+| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有人寫過的名稱（要連得到 Apple）、iPhone 沒有的樣式、app 的型別沒有的成員、元件庫沒有的參數；iOS 的型別沒有、別處才有的名稱和其他 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
 | `npm run ios:check -- --release` | 上傳前用：每個流程都要錄過，而且錄的是現在的程式 |
-| `npm run ios:storybook` | 看流程圖和 Dev Mode，跟網頁的 Storybook 分開。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
+| `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
 | `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案，斷網也能打開 |
-| `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 顯示的就是錄到的。元件庫的元件只看一個，加上 `-- --library` 看全部 |
-| `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 換裝置（`iphone`、`ipad`、`duo`、`duo-folded`、`all`） |
+| `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 顯示的就是錄到的。元件庫的只看一個，`-- --library` 看全部 |
+| `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 換裝置，`all` 是每一種 |
 | `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影。那裡建置失敗，就說出 Xcode 說的錯 |
 
 | 在 Mac | 用途 |

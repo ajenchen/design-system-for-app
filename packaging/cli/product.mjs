@@ -34,25 +34,31 @@ export const ownScripts = {
   'ios:build-storybook': 'app-design-system storybook --build',
 }
 
-/** The package.json of a product that uses exactly the version of the package that runs this, and what it raised. */
-export function usePackage(manifest) {
+/**
+ * The package.json of a product that uses exactly the version of the package that runs this, and what it raised.
+ * @param packages What the package-lock.json of the product has.
+ */
+export function usePackage(manifest, packages = {}) {
   const using = (list, name) => Object.fromEntries(Object.entries({ ...list, [name]: own.version }).sort(([a], [b]) => a.localeCompare(b)))
   const dependencies = using(manifest.dependencies, own.name)
   const devDependencies = using(manifest.devDependencies, picturesOf(own.name))
   const next = { ...manifest, dependencies, devDependencies, scripts: { ...manifest.scripts, ...ownScripts } }
   // Repaired versions of what the design system installs. Nothing to raise as soon as its own are as new.
-  const raised = raisePins(next, read(join(packageRoot, 'security-pins.json')).overrides)
+  const raised = raisePins(next, read(join(packageRoot, 'security-pins.json')).overrides, packages)
   return { manifest: next, raised }
 }
 
 export const newer = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0
 
-/** Raises the pinned versions in `overrides` that are older than ours, and returns the ones it raised. */
-export function raisePins(manifest, pins) {
+/** Whether a product installs a version of a package that is older. What another package has inside its own file cannot be raised. */
+const hasOlder = (packages, name, version) => Object.entries(packages).some(([place, entry]) => place.endsWith(`node_modules/${name}`) && !entry.inBundle && entry.version && newer(version, entry.version))
+
+/** Pins in `overrides` what the product installs in an older version than ours, and returns what it pinned. A product without a package gets no line about it. */
+export function raisePins(manifest, pins, packages) {
   const older = Object.entries(pins).filter(([name, version]) => {
-    const current = manifest.overrides?.[name] ?? '0'
     // A product that wrote a range or a nested rule decides for itself.
-    return /^[\d.]+$/.test(current) && newer(version, current)
+    const isOpen = /^[\d.]+$/.test(manifest.overrides?.[name] ?? '0')
+    return isOpen && hasOlder(packages, name, version)
   })
   if (older.length) manifest.overrides = { ...manifest.overrides, ...Object.fromEntries(older) }
   return older.map(([name, version]) => `${name} ${version}`)

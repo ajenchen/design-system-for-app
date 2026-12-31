@@ -12,8 +12,8 @@ iPhone、iPad、iPhone Duo 用的 app，最低 iOS 26，用 `@qijenchen/app-desi
 
 | 東西 | 在哪裡 |
 |---|---|
-| 畫面 | `Starter/` |
-| 流程：有哪些畫面、怎麼走 | `Starter/*.flow.json` |
+| 一個流程：它的畫面，和有哪些畫面、怎麼走 | `Starter/*/`、`Starter/*/*.flow.json` |
+| 每個流程都用的 | `Starter/` |
 | 走一遍流程的測試，錄影用的也是它 | `StarterUITests/` |
 
 有兩個檔要自己寫，也放在這個資料夾，格式在 `ios-workflow.md`：

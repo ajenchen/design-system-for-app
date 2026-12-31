@@ -20,6 +20,7 @@ import { faultsOfFlow, products, recordings } from './definitions.mjs'
 import { inProject, notHeld, notWalked, onDuo, onScreens } from './duo.mjs'
 import { outdated } from './flow-sources.mjs'
 import { faultsInCalls } from './library-calls.mjs'
+import { faultsInMembers, namesOfAssets } from './members.mjs'
 import { faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, definitions, root, specs } from './project.mjs'
 import { recordedRows } from './row-places.mjs'
@@ -148,10 +149,11 @@ const plan = isLibrary ? { faults: [], says: '元件庫自己的產品' } : faul
 const reasons = webReasons(sources)
 const onPhone = isLibrary ? [] : duo()
 // All of the library compiles, so everything in it is looked at. No push of it waits for Apple's server.
-const everything = isLibrary ? ['Catalog', 'packaging/template/apps'].flatMap((folder) => swiftIn(join(root, folder))) : sources
+const everything = isLibrary ? ['Catalog', 'packaging/template/apps'].flatMap((folder) => swiftIn(join(root, folder))) : [...sources, ...tests]
+const assets = namesOfAssets(definitions)
 const readsApple = !isLibrary || process.argv.includes('--apple')
 const names = readsApple ? await namesOfApple() : undefined
-const calls = [...faultsInCalls(everything, library), ...(names ? unknownNames(everything, library, names) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
+const calls = [...faultsInCalls(everything, library), ...faultsInMembers(everything, library, assets), ...(names ? unknownNames(everything, library, [...names, ...assets]) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
 if (isLibrary && readsApple && !names) calls.push('讀不到 Apple 的目錄，沒有比對')
 print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', left.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`))
 print('拿網頁當理由', reasons)

@@ -1,7 +1,8 @@
 // Finds a name in the Swift of an app that nobody made: it is not one of iOS, not one of the library, and the app does not
 // declare it. Who writes without a Mac would hear of it only when the app is built there. The names of iOS are read from
 // the index of Apple's documentation and kept in build/ for a month. Without a network nothing is compared, and the check
-// says so. A file that imports something else is left alone, because its names are not known here.
+// says so. A file that imports something else is left alone, because its names are not known here. members.mjs looks closer:
+// whether the thing before the dot has the name.
 //
 //   node scripts/ios/apple-names.mjs     reads Apple's index again into look.json
 //
@@ -34,7 +35,7 @@ export async function namesOfApple() {
   const names = new Set()
   // The title of a page is the declaration, or the name of a type.
   const visit = ({ title = '', children = [] }) => {
-    const [, name] = /^(?:static |class |mutating |prefix |postfix )*(?:func|var|let|case) `?(\w+)/.exec(title) ?? /^[@#]?([A-Z]\w*)$/.exec(title) ?? []
+    const [, name] = /^(?:static |class |mutating |prefix |postfix )*(?:func|var|let|case) `?(\w+)/.exec(title) ?? /^[@#]?(?:[A-Z]\w*\.)*([A-Z]\w*)$/.exec(title) ?? []
     if (name) names.add(name)
     children.forEach(visit)
   }
@@ -76,16 +77,17 @@ async function lookOfApple() {
 
 /**
  * Every name in these files that is nobody's.
- * @param names What `namesOfApple` gives.
+ * @param names What `namesOfApple` gives, and what Xcode makes of the files of the app.
  * @param library The folder with the Swift files of the library. Beside it is what records the app.
  */
 export function unknownNames(files, library, names) {
-  const known = new Set(['Self', 'self', 'init', ...names, ...declared(swiftIn(join(library, '..')).map(({ text }) => bare(text)))])
+  // Swift makes the first ones itself, and `observe` stands in no list of Apple.
+  const known = new Set(['Self', 'self', 'init', 'CodingKeys', 'module', 'observe', ...names, ...declared(swiftIn(join(library, '..')).map(({ text }) => bare(text)))])
   const texts = files.map((one) => ({ ...one, text: bare(one.text) }))
   const own = declared(texts.map(({ text }) => text))
   const modules = new Set(['appdesignsystem', 'specrecorder', ...frameworks])
   return texts.filter(({ text }) => all(text, /^\s*(?:@\w+(?:\([^)]*\))?\s+)*import\s+(?:(?:struct|class|enum|func)\s+)?(\w+)/gm).every((name) => modules.has(name.toLowerCase())))
-    .flatMap(({ file: name, text }) => [...text.matchAll(/(?<![\w.#`])([A-Z]\w*)\s*(?=[({.<])|\.([a-z]\w*)\s*(?=[({])/g)]
+    .flatMap(({ file: name, text }) => [...text.matchAll(/(?<![\w.#`])([A-Z]\w*)\s*(?=[({.<])|(?<!\.)\.([a-z]\w*)/g)]
       .filter(([, type, member]) => !known.has(type ?? member) && !own.has(type ?? member))
       .map((found) => ({ file: name, index: text.slice(0, found.index).split('\n').length - 1, fault: `iOS 和元件庫都沒有「${found[1] ?? `.${found[2]}`}」，app 裡也沒有寫它` })))
 }

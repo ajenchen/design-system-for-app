@@ -99,7 +99,7 @@ const pins = { overrides: own.overrides ?? {}, lock: {} }
 const product = join(target, 'security-pins')
 execFileSync(process.execPath, [join(root, 'node_modules/@qijenchen/design-system/cli-init.mjs'), product], { stdio: 'ignore' })
 const productManifest = JSON.parse(readFileSync(join(product, 'package.json'), 'utf8'))
-const raised = raisePins(productManifest, pins.overrides)
+const raised = raisePins(productManifest, pins.overrides, JSON.parse(readFileSync(join(product, 'package-lock.json'), 'utf8')).packages)
 if (raised.length) {
   const locked = () => {
     execFileSync(lock[0], lock.slice(1), { cwd: product, stdio: ['ignore', 'ignore', 'inherit'] })

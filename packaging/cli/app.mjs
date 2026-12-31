@@ -111,16 +111,15 @@ export function planApp(folder, name, given = {}) {
   const pages = given['--components'] ?? `Apps/${name}/元件/{group}/{component}`
   if (!pages.includes('{component}')) problems.push(`Each component has a page of its own, so --components needs {component}: ${pages}/{component}`)
   const chosen = { [`${app}/package.json`]: { name: packageName }, [settings]: { storyTitle: stories, componentTitle: pages } }
-  if (existsSync(inFolder(app))) problems.push(`${app} is there already. Choose another ${given['--in'] ? 'folder' : 'name'}.`)
   for (const { path } of files) {
-    if (!path.startsWith('apps/') && existsSync(inFolder(path))) problems.push(`${path} is there already, and the app needs a file with this name.`)
+    if (existsSync(inFolder(path))) problems.push(`${path} is there already, and the app needs a file with this name.`)
   }
 
   const changes = []
   const change = (path, text, says) => changes.push({ path, text, says })
   const scripts = Object.entries(ownScripts).filter(([script, command]) => ![undefined, command].includes(manifest.scripts?.[script]))
   for (const [script] of scripts) problems.push(`package.json has a script ${script} of its own, and the app needs this name.`)
-  const next = usePackage(manifest)
+  const next = usePackage(manifest, contents('package-lock.json') && read(inFolder('package-lock.json')).packages)
   change('package.json', JSON.stringify(next.manifest, null, 2) + '\n', [
     `${own.name} ${own.version}, with its pictures for Storybook`, `the scripts ${Object.keys(ownScripts).join(', ')}`,
     ...(next.raised.length ? [`overrides, because the older version has a known vulnerability: ${next.raised.join(', ')}`] : []),

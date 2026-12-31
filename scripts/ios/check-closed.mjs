@@ -177,6 +177,9 @@ try {
   writeFileSync(join(repo, 'governance/overlay.md'), ownRules)
   inside(['git', 'init', '-q'])
   npm('run', 'create-app', 'web-shop')
+  // Somebody has begun in the folder of the app.
+  mkdirSync(join(repo, 'apps/web-shop/app'))
+  writeFileSync(join(repo, 'apps/web-shop/app/notes.md'), '# 會員要什麼\n')
   npm(...lock)
   commit('A web product')
   const before = files()
@@ -245,7 +248,7 @@ try {
   assert.deepEqual(shelf.requests().filter(({ method, path }) => method === 'GET' && !decodeURIComponent(path).startsWith(`/${reviewed}`)), [], 'It asks the registry for something else')
 
   console.log('== update')
-  const view = 'apps/web-shop/app/Phone/WorkshopsView.swift'
+  const view = 'apps/web-shop/app/Phone/WorkshopRegistration/WorkshopsView.swift'
   writeFileSync(join(repo, view), inRepo(view).replace('"工作坊"', '"活動"'))
   commit('A screen of the product')
   assert.ok(npm('run', 'ios:record', '--', '--changed', '--list').includes(flows.join('\n')))

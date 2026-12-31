@@ -41,7 +41,7 @@ export function checkSpecs() {
     ['apps/template/src/ios/own.ts', own.flatMap((group) => group.components).map(({ component }) => component)])
 
   const { ofCode, ofText } = componentsIn(join(specs, '..'), Object.fromEntries(components.map(({ component, group }) => [component, group])))
-  const template = readFileSync(join(root, 'packaging/template/apps/starter/Starter/WorkshopsView.swift'), 'utf8')
+  const template = readFileSync(join(root, 'packaging/template/apps/starter/Starter/WorkshopRegistration/WorkshopsView.swift'), 'utf8')
   for (const [found, wanted] of [
     [ofCode(template), 'Avatar Button ItemHeader ItemRow LabeledContent List NavigationBar Tag'],
     [ofText('一列的排法：`ItemRow`；兩欄：`NavigationSplitView`；找東西：`.searchable(text:)`'), 'ItemRow NavigationBar Search'],

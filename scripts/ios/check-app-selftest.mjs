@@ -7,10 +7,10 @@
 //                                                      sees. What people did wrong once is in `broken`; this finds what they will do
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { cpus, tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { named } from '../../packaging/cli/product.mjs'
 import { bare, faultsInCalls } from './library-calls.mjs'
@@ -22,7 +22,7 @@ const work = mkdtempSync(join(tmpdir(), 'check-app-'))
 const app = 'apps/starter'
 /** Where an app stands that has the web app of the same product beside it. */
 const beside = 'apps/shop/app'
-const view = `${app}/Starter/WorkshopsView.swift`
+const view = `${app}/Starter/WorkshopRegistration/WorkshopsView.swift`
 const plan = `${app}/plan.md`
 const custom = `${app}/custom.json`
 const project = `${app}/Starter.xcodeproj/project.pbxproj`
@@ -58,7 +58,7 @@ const goodPlan = `# 工作坊
 | 資料和權限 | \`package.json\` |
 | 驗證規則 | \`package.json\` |
 `
-const asked = (more = {}) => JSON.stringify([{ what: '清單的底是黃色', file: 'Starter/WorkshopsView.swift', code: '.listRowBackground(Color.yellow)', words: '清單的底改成黃色', date: '2026-12-01', ...more }])
+const asked = (more = {}) => JSON.stringify([{ what: '清單的底是黃色', file: 'Starter/WorkshopRegistration/WorkshopsView.swift', code: '.listRowBackground(Color.yellow)', words: '清單的底改成黃色', date: '2026-12-01', ...more }])
 const after = (line) => (text) => text.replace('            .navigationTitle("工作坊")', `            .navigationTitle("工作坊")\n${line}`)
 const more = (code) => (text) => `${text}\n${code}\n`
 const of = (path, change) => ({ [path]: change })
@@ -93,6 +93,11 @@ const broken = {
   '改 iOS 的外觀': [swift('func a() { UINavigationBar.appearance().tintColor = .red }'), /控制項的樣子/],
   '沒有人寫過的元件': [swift('struct Empty: View { var body: some View { EmptySelection("未選取") } }'), /沒有「EmptySelection」/],
   '沒有人寫過的方法': [swift('let a = Text("a").cardStyle()'), /沒有「\.cardStyle」/],
+  '樣式的名稱打錯': [swift('let a = Toggle("提醒", isOn: $isOn).toggleStyle(.checkmarc)'), /toggleStyle\(…\) 沒有 \.checkmarc，有 \.automatic、\.button、\.switch/],
+  'Mac 才有的樣式': [swift('let a = Toggle("提醒", isOn: $isOn).toggleStyle(.checkbox)'), /toggleStyle\(…\) 沒有 \.checkbox/],
+  '自己的型別沒有的': [swift('@Observable final class Store { var items = [1] }\nstruct Shelf: View { @State private var store = Store(); var body: some View { Text("a").opacity(store.hidden) } }'), /Store 沒有 \.hidden/],
+  '沒有人寫過的值': [swift('func shown(_ all: [Workshop]) -> [String] { all.map { one in one.titel } }'), /沒有「\.titel」/],
+  '測試裡沒有人寫過的': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'func open(_ app: XCUIApplication) { app.buttons.firstMatch.tapp() }\n'), /沒有「\.tapp」/],
   '少排一欄': [swift('var visibility = NavigationSplitViewVisibility.automatic'), /少排一欄/],
   '標題列的照片包進 Label': [swift('let a = Label { Text("a") } icon: { Avatar(.name("a"), size: .bar) }'), /包進 `Label`/],
   '網頁包成 app': [swift('let a = WebView(url: address)'), /4\.2/],
@@ -112,7 +117,7 @@ const broken = {
   'custom.json 壞掉': [of(custom, () => '{'), /讀不到/],
   'iPhone Duo：看裝置排版': [swift('let a = UIDevice.current.userInterfaceIdiom == .pad'), /照這一塊有多寬/],
   'iPhone Duo：按鈕會跳位置': [of(view, after('            .toolbar { ToolbarItem { EditButton() } }')), /EditListButton/],
-  'iPhone Duo：沒有走過': [of(`${app}/Starter/workshop-registration.flow.json`, (text) => text.replace(', "duo-folded"', '')), /沒有在 duo-folded 上走過/],
+  'iPhone Duo：沒有走過': [of(`${app}/Starter/WorkshopRegistration/workshop-registration.flow.json`, (text) => text.replace(', "duo-folded"', '')), /沒有在 duo-folded 上走過/],
   'app 搬過，專案還指到舊的地方': [of(project, (text) => text.replace('../../', '../../../')), /relativePath 指到/],
   '沒有計畫': [of(`${app}/Starter/loan.flow.json`, () => JSON.stringify({ title: '借器材', product: '器材', start: 'list', devices: ['ipad', 'duo', 'duo-folded'], nodes: { list: { title: '清單', detail: '清單。' } }, journeys: [{ id: 'look', title: '看清單', goal: '看到清單。', path: ['list'] }] })), /沒有 apps\/starter\/plan\.md/],
   '沒有人確認': [planWith('確認：2027-01-04「可以，就照這張表」（保留 2、合併 1、留在網頁 1）', ''), /還沒有人確認/],
@@ -149,6 +154,22 @@ const calls = {
   'let a = [Text("一"), Text("二"))': /「\[」沒有成對/,
   'let a = Text("二 \\(b ? "三" : "四") {")\nTag("五", tint: .red)': /沒有「tint:」/,
 }
+/** Members that are not where they are looked for, though something else has a name like it, and what is said. Empty: nothing is wrong. */
+const store = '@Observable final class Store {\n  var items = [1]\n  var picked: Loan?\n  func add() {}\n}\nstruct Loan: Identifiable { let id: Int; enum State: String { case out, late }; var state: State = .out }\n'
+const members = {
+  'Button("好") {}.buttonStyle(.filled)': ['在 iPhone 上 .buttonStyle(…) 沒有 .filled'], 'Text("a").font(.heading)': ['在 iPhone 上 .font(…) 沒有 .heading'],
+  'Button("好") {}.buttonStyle(.glassProminent).keyboardShortcut(.cancelAction)\nText("a").font(.body.bold()).tint(.red).foregroundStyle(.tint)': [],
+  // What the app adds itself, and the colour that Xcode names after BrandGreen.colorset.
+  'extension ToggleStyle where Self == Tick { static var tick: Tick { Tick() } }\nlet a = b.toggleStyle(.tick)\nlet c = d.foregroundStyle(.brandGreen)': [],
+  'struct Page { @State private var store = Store()\n  func a() { store.addAll() } }': ['Store 沒有 .addAll'],
+  'struct Page { @Environment(Store.self) private var store\n  func a() { b($store.item) } }': ['Store 沒有 .item'],
+  'struct Page { let store: Store\n  func a() { b(self.store.picked?.state.late, store.picked?.due) } }': ['Loan 沒有 .due'],
+  'func a(_ loan: Loan) { b(loan.title, loan.state.rawValue, loan.id) }': ['Loan 沒有 .title'], 'let a = Loan.State.lost': ['Loan.State 沒有 .lost'],
+  'extension Loan { var title: String { "" } }\nfunc a(_ loan: Loan?) { b(loan?.title, loan.map(c)) }': [],
+  // Another thing with the same name, a type of iOS with the name of one of ours, and what a view has from iOS.
+  'func a(_ store: Store) { b(store.items) }\nfunc c(_ all: [Shop]) { all.map { store in store.address } }': [], 'let a = State.initial': [],
+  'struct Page: View { static let gap = 1 }\nlet a = Page.Body.self': [],
+}
 /** Names that nobody made. In the last one another library is imported, and nobody here knows its names. */
 const nobodys = {
   'List { ParcelCard(item) }': ['ParcelCard'], 'store.remindAll()': ['.remindAll'], 'Button("好") {}.buttonStyle(PrimaryButtonStyle())': ['PrimaryButtonStyle'],
@@ -156,7 +177,7 @@ const nobodys = {
 }
 
 /** Stands for the names of iOS, so that no push waits for Apple: every word that the library, its examples and this file have. */
-const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'PrimaryButtonStyle']
+const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'PrimaryButtonStyle', 'titel', 'tapp']
 const names = JSON.stringify([...new Set(['Sources', 'Catalog', 'packaging/template'].flatMap((one) => readdirSync(join(here, one), { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => join(here, one, file)))
   .concat(fileURLToPath(import.meta.url)).flatMap((file) => readFileSync(file, 'utf8').match(/\w+/g)))].filter((name) => !invented.includes(name)))
 
@@ -203,7 +224,7 @@ const without = (part, [key, ...rest]) => {
 
 /** A right app without one of its parts, or with one of them called something else: every cell of the plan, every key of the flow, every name in Swift. */
 function thoughtUp() {
-  const flowFile = `${app}/Starter/workshop-registration.flow.json`
+  const flowFile = `${app}/Starter/WorkshopRegistration/workshop-registration.flow.json`
   const steps = JSON.parse(readFileSync(join(here, 'packaging/template', flowFile), 'utf8'))
   const code = readFileSync(join(here, 'packaging/template', view), 'utf8')
   const cells = goodPlan.split('\n').flatMap((line, row, lines) => (!line.startsWith('|') || /^\|-/.test(line) || /^\|-/.test(lines[row + 1] ?? '') ? [] : line.split(' | ').map((cell, at, all) => [
@@ -211,7 +232,7 @@ function thoughtUp() {
     of(plan, () => lines.with(row, all.with(at, cell.replace(/[^|\s].*?(?=\s*\|?$)/, '')).join(' | ')).join('\n')),
   ])))
   const keys = keysOf(steps).map((path) => [`流程少了 ${path.join('.')}`, of(flowFile, () => JSON.stringify(without(steps, path)))])
-  const words = [...bare(code).matchAll(/(?<=[(,]\s*)[a-z]\w*(?=:)|(?<=\.)[a-z]\w*(?=\()|\b[A-Z]\w*(?=\()/g)]
+  const words = [...bare(code).matchAll(/(?<=[(,]\s*)[a-z]\w*(?=:)|(?<=\w)\.[a-z]\w*|\.[a-z]\w*(?=\()|\b[A-Z]\w*(?=\()/g)]
     .map(({ index, 0: word }) => [`Swift 第 ${code.slice(0, index).split('\n').length} 行的 ${word} 寫成別的`, of(view, () => `${code.slice(0, index)}${word}Else${code.slice(index + word.length)}`)])
   return [...cells, ...keys, ...words]
 }
@@ -234,7 +255,7 @@ const stillToWrite = [/半摺/, /打開直拿/, /摺著橫拿/, /plan\.md 說要
 const cases = [...Object.entries(right).map(([name, changes]) => ({ name, changes })), ...Object.entries(broken).map(([name, [changes, says]]) => ({ name, changes, says }))]
 cases.push(
   { name: '在網頁旁邊', changes: { [plan]: () => goodPlan }, place: beside },
-  { name: '在網頁旁邊，自己的距離', changes: broken.自己的距離[0], says: /apps\/shop\/app\/Starter\/WorkshopsView\.swift:\d+｜.*距離由 iOS/, place: beside },
+  { name: '在網頁旁邊，自己的距離', changes: broken.自己的距離[0], says: /apps\/shop\/app\/Starter\/WorkshopRegistration\/WorkshopsView\.swift:\d+｜.*距離由 iOS/, place: beside },
 )
 const unseen = []
 if (process.argv.includes('--invent')) for (const [name, changes] of thoughtUp()) cases.push({ name, changes: { [plan]: () => goodPlan, ...changes }, isInvented: true })
@@ -270,6 +291,44 @@ for (const entry of readdirSync(join(deep, beside), { recursive: true, withFileT
     if (!existsSync(join(from, up))) problems.push(`放在 ${beside} 時，${relative(deep, file)} 指不到 ${up}`)
   }
 }
+
+// ── What `add` writes into a product that is there ─────────────────────────────────────────────────────────────────────
+
+const kit = join(work, 'kit')
+cpSync(join(here, 'packaging'), kit, { recursive: true })
+writeFileSync(join(kit, 'package.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(kit, 'package.json'), 'utf8')), peerDependencies: { '@qijenchen/design-system': '1.0.0' } }))
+writeFileSync(join(kit, 'security-pins.json'), '{ "overrides": { "leaf": "2.0.0" }, "lock": {} }')
+const { planApp } = await import(pathToFileURL(join(kit, 'cli/app.mjs')))
+const shop = join(work, 'web')
+/** What is in the way in a product with these files, and what the plan pins. */
+function planned(files, packages = {}) {
+  rmSync(shop, { recursive: true, force: true })
+  const all = { 'package.json': '{ "dependencies": { "@qijenchen/design-system": "1.0.0" } }', 'governance/lock.json': '{}', 'apps/shop/package.json': '{}', 'package-lock.json': JSON.stringify({ packages }), ...files }
+  for (const [path, text] of Object.entries(all)) {
+    mkdirSync(dirname(join(shop, path)), { recursive: true })
+    writeFileSync(join(shop, path), text)
+  }
+  return planApp(shop, 'shop-app', { '--in': beside })
+}
+const inTheWay = { 'plan.md': [], 'README.md': [`${beside}/README.md is there already`], 'ShopApp/ShopAppApp.swift': [`${beside}/ShopApp/ShopAppApp.swift is there already`] }
+for (const [file, wanted] of Object.entries(inTheWay)) {
+  const { problems: said } = planned({ [`${beside}/${file}`]: '' })
+  if (said.length !== wanted.length || !wanted.every((one, index) => said[index].startsWith(one))) problems.push(`資料夾裡已經有 ${file} 時，add 說：${said.join('；') || '沒有問題'}`)
+}
+const pinned = [
+  ['沒有裝', {}, 0], ['裝的比較舊', { 'node_modules/leaf': { version: '1.9.0' } }, 1], ['別人帶進來的比較舊', { 'node_modules/a/node_modules/leaf': { version: '1.9.0' } }, 1],
+  ['裝的一樣新', { 'node_modules/leaf': { version: '2.0.0' } }, 0], ['包在別人的檔案裡', { 'node_modules/npm/node_modules/leaf': { version: '1.9.0', inBundle: true } }, 0], ['名稱很像的', { 'node_modules/@a/leaf': { version: '1.9.0' } }, 0],
+]
+for (const [name, packages, wanted] of pinned) {
+  const { raised, changes: written } = planned({}, packages)
+  if (raised.length !== wanted || /"leaf"/.test(written.find(({ path }) => path === 'package.json').text) !== wanted > 0) problems.push(`產品的 leaf ${name}時，add 寫了 ${raised.join('、') || '沒有'}`)
+}
+// What the README of the app says about its folders is so in the template.
+const starter = join(here, 'packaging/template', app)
+for (const [, path] of readFileSync(join(starter, 'README.md'), 'utf8').matchAll(/^\|.*?\|(.*)\|$/gm).flatMap(([, cell]) => [...cell.matchAll(/`([^`]+)`/g)])) {
+  if (globSync(path, { cwd: starter }).length === 0) problems.push(`app 的 README 說有 ${path}，範本裡沒有`)
+}
+if (globSync('Starter/*.flow.json', { cwd: starter }).length > 0) problems.push('範本的流程沒有自己的資料夾')
 
 // ── What a change makes out of date ───────────────────────────────────────────────────────────────────────────────────
 
@@ -317,15 +376,21 @@ process.chdir(here)
 
 // Only now, because it looks up which project it is in, and that was the one above.
 const { isLookOfToday, unknownNames } = await import('./apple-names.mjs')
+const { areChoicesOfToday, faultsInMembers } = await import('./members.mjs')
 const library = join(here, 'Sources/AppDesignSystem')
 for (const [text, says] of Object.entries(calls)) {
   const found = faultsInCalls([{ file: 'broken.swift', text }], library).map(({ fault }) => fault)
   if (found.length !== 1 || !says.test(found[0])) problems.push(`呼叫「${text}」：${found.join('；') || '沒有找到'}`)
 }
+for (const [text, wanted] of Object.entries(members)) {
+  const found = faultsInMembers([{ file: 'broken.swift', text: store + text }], library, ['brandGreen']).map(({ fault }) => fault.split('，')[0])
+  if (found.join() !== wanted.join()) problems.push(`成員「${text}」：${found.join('；') || '沒有找到'}`)
+}
 for (const [text, wanted] of Object.entries(nobodys)) {
   const found = unknownNames([{ file: 'broken.swift', text: `import SwiftUI\n${text}` }], library, JSON.parse(names)).map(({ fault }) => /「(.+?)」/.exec(fault)[1])
   if (found.join() !== wanted.join()) problems.push(`名稱「${text}」：${found.join('；') || '沒有找到'}`)
 }
+if (process.argv.includes('--invent') && !await areChoicesOfToday()) problems.push('iOS 的樣式多了或少了：node scripts/ios/members.mjs')
 if (process.argv.includes('--invent') && !await isLookOfToday()) problems.push('iOS 多了或少了改外觀的寫法：node scripts/ios/apple-names.mjs，再看規格要不要教')
 
 rmSync(work, { recursive: true, force: true })
@@ -337,5 +402,5 @@ if (problems.length > 0) {
   process.exit(1)
 }
 const [fine, faulty] = [false, true].map((isBroken) => cases.filter(({ says, isInvented }) => !isInvented && Boolean(says) === isBroken).length)
-const alone = Object.keys(calls).length + Object.values(nobodys).filter((wanted) => wanted.length > 0).length
+const alone = Object.keys(calls).length + [...Object.values(nobodys), ...Object.values(members)].filter((wanted) => wanted.length > 0).length
 console.log(`自我檢查：${fine} 種對的沒事，弄壞的 ${faulty + alone} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)
