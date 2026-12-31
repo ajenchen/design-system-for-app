@@ -179,6 +179,7 @@ const rightCode = (known, { page, image, inView, picker, composer, atEnd, plus, 
   page('.segmentedBar { Picker("", selection: $page) {} }'), `List { row }.columnMargins()\n    .navigationTitle("留言")\n    ${composer}`, 'List(items) { row($0) }\n    .filterBar { Toggle("可借用", isOn: $isOn) }', `ScrollView {}${composer}`,
   'ScrollView {}.safeAreaBar(edge: .bottom) {\n  if canWrite { composer }\n}\nvar composer: some View { CommentComposer(text: $text) {} }', 'List { row }.overlay(alignment: .bottom) { Text("3件") }',
   ...[`${atEnd}${plus}`, 'ToolbarItem(placement: .bottomBar) { Text("剛剛更新") }', 'ToolbarItem { Button("登記") {} }', 'ToolbarItemGroup(placement: .bottomBar) { first\nsecond }'].map((inner) => page(`.toolbar {\n${inner}\n}`)),
+  page(`.searchable(text: $query).toolbar {\nif isPhone { DefaultToolbarItem(kind: .search, placement: .bottomBar) }\n${atEnd}${plus}\n}`), page(`.toolbar {\n${atEnd}${plus}\n}`) + page('.searchable(text: $query)'),
   'List {\n  Section { Button("加入") {}.sheet(isPresented: $adds) {} }.headerProminence(.increased)\n}\n.sheet(isPresented: $adds) {}',
   // Values, menus and questions.
   ...['Menu("排序")', 'ToolbarTitleMenu', 'Row().contextMenu'].map((menu) => `${menu} {\n  ${picker}\n}`), `${picker} currentValueLabel: { Text("最新") }`, 'LabeledContent("狀態") { Text("可借") }',
@@ -192,7 +193,7 @@ const rightCode = (known, { page, image, inView, picker, composer, atEnd, plus, 
   inView(`${image}\n.touchTarget()\n.accessibilityLabel("一顆星")`), inView('if isLarge { button } else { menu }\nif !isLarge { Text("多一行") }', bySize), inView('mark.accessibilityAddTraits(isChosen ? .isSelected : [])', 'let isChosen: Bool'),
 ]
 /** What the rules say of Swift that is wrong: with a line where it matters which. */
-const wrongCode = ({ page, image, inView, picker, composer, plus, small, bySize }) => ({
+const wrongCode = ({ page, image, inView, picker, composer, atEnd, plus, small, bySize }) => ({
   '自己對齊': ['HStack(alignment: .top) { Text("名稱") }', 'let layout = AnyLayout(HStackLayout(alignment: .center))', ['Text("名稱")\n    .alignmentGuide(VerticalAlignment.center) { $0[.top] }', 2], 'Text("名稱").baselineOffset(2)', 'GridRow(alignment: .top) { Text("名稱") }',
     ['Text("名稱")\n    .offset(y: 3)', 2], ['// As the dots of iOS: `nothing-like-this`.\nHStack(alignment: .top) { Text("名稱") }', 2]],
   '自己推開': [['HStack {\n    Image(systemName: "star")\n        .padding(.top, 2)\n    Text("名稱")\n}', 3]],
@@ -207,6 +208,7 @@ const wrongCode = ({ page, image, inView, picker, composer, plus, small, bySize 
   '捲動時會貼住清單': ['ScrollView {}.safeAreaBar(edge: .top) { CommentComposer(text: $text) {} }'],
   '卡片會太靠邊': [[`List(items, selection: $one) { row($0) }\n    // 最下面\n    ${composer}`, 3], `Form { row }${composer}`, `List { row }\n    ${composer}\n    .columnMargins()`],
   '底部單獨一顆': [[page(`.toolbar {\nif isEditing {\n${plus}\n} else {\n${plus}\n}\n}`), 5]],
+  'iPhone 的搜尋會跑到清單上面': [[page(`.searchable(text: $query).toolbar {\n${atEnd}${plus}\n}`), 4]],
   '會蓋住清單最後一列': ['List { row }.overlay(alignment: .bottom) { Button("加入") {} }'],
   '每一列都會打開它': [['Section {\n  row\n} footer: {\n  Text("選填")\n}\n.rows(.fromTop)\n.sheet(isPresented: $adds) {}', 7], 'ForEach(items) { row($0) }.alert("沒有了", isPresented: $asks) {}'],
   '選項有圖示時': [picker, `Menu("排序") {}\n${picker}`],

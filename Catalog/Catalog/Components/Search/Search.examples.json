@@ -56,14 +56,6 @@
       "fullScreen": true,
       "devices": ["ipad"],
       "proof": true
-    },
-    {
-      "id": "beside-columns-ios",
-      "title": "iOS：兩欄，旁邊還有按鈕",
-      "detail": "只有 iOS 的，沒有寫搜尋放哪裡，清單在第一欄。",
-      "fullScreen": true,
-      "devices": ["ipad"],
-      "proof": true
     }
   ]
 }

@@ -12,7 +12,6 @@ enum SearchExamples: ExampleSet {
         case "no-results": SearchPlace(query: "帳篷")
         case "beside": SearchBesideButton(keepsSearch: true)
         case "beside-ios": SearchBesideButton()
-        case "beside-columns-ios": SearchBesideButton(isInColumns: true)
         default: MissingExample(id: id)
         }
     }
@@ -41,35 +40,29 @@ private struct SearchPlace: View {
     }
 }
 
-/// A search and a button at the bottom. Without `keepsSearch` nothing says where the search goes, so that is up to iOS.
+/// A search and a button at the bottom. Without `keepsSearch` nothing says where the search goes: iOS puts it above the
+/// list, and only somebody who pulls the list down finds it.
 private struct SearchBesideButton: View {
     var keepsSearch = false
-    var isInColumns = false
 
     @State private var query = ""
 
     var body: some View {
-        if isInColumns {
-            NavigationSplitView(preferredCompactColumn: .constant(.sidebar)) { list } detail: { Text("器材") }
-        } else {
-            NavigationStack { list }
+        NavigationStack {
+            Results(items: SampleData.equipment.filter { $0.matches(query) }, query: query)
+                .searchable(text: $query, prompt: "搜尋器材")
+                .toolbar {
+                    // https://developer.apple.com/documentation/swiftui/defaulttoolbaritem: at the bottom of an iPhone, and
+                    // on iPad above the list, where iOS has it.
+                    if keepsSearch, UIDevice.current.userInterfaceIdiom == .phone {
+                        DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                    }
+                    ToolbarSpacer(.flexible, placement: .bottomBar)
+                    ToolbarItem(placement: .bottomBar) {
+                        Button("登記器材", systemImage: "plus") {}.buttonStyle(.glassProminent)
+                    }
+                }
         }
-    }
-
-    private var list: some View {
-        Results(items: SampleData.equipment.filter { $0.matches(query) }, query: query)
-            .searchable(text: $query, prompt: "搜尋器材")
-            .toolbar {
-                // https://developer.apple.com/documentation/swiftui/defaulttoolbaritem: at the bottom of an iPhone, and on
-                // iPad above the list, where iOS has it.
-                if keepsSearch, UIDevice.current.userInterfaceIdiom == .phone {
-                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
-                }
-                ToolbarSpacer(.flexible, placement: .bottomBar)
-                ToolbarItem(placement: .bottomBar) {
-                    Button("登記器材", systemImage: "plus") {}.buttonStyle(.glassProminent)
-                }
-            }
     }
 }
 

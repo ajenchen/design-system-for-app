@@ -492,6 +492,17 @@ const buttonsInTheMiddle = (sources) => sources.flatMap(({ file, text }) => {
   })
 })
 
+/** Beside a button at the bottom iOS puts the search above the list, where nobody sees it when the app opens: search-beside-ios. */
+const searchesGone = (sources) => sources.flatMap(({ file, text }) => {
+  const code = bare(text)
+  // Everything up to a line with nothing but its end is one type.
+  return [...code.matchAll(/[^]+?(?:^\}$|$(?![^]))/gm)].flatMap(({ 0: block, index: start }) => {
+    const item = /\bToolbarItem(?:Group)?\([^()]*\.bottomBar/.exec(block)
+    if (!item || !block.includes('.searchable(') || /\bDefaultToolbarItem\(kind: \.search\b/.test(block)) return []
+    return [{ file, index: lineAt(code, start + item.index), fault: '底部有按鈕時，iPhone 的搜尋會跑到清單上面，打開時看不到：前面加 DefaultToolbarItem(kind: .search, placement: .bottomBar)，iPad 不加' }]
+  })
+})
+
 /** What stands in a bar, without the conditions and the stacks around it. A name is looked up in the same file. */
 function firstIn(block, text) {
   const inner = block.replace(/^\s*\/\/.*$/gm, '').trim()
@@ -604,6 +615,6 @@ export function faultsInSwift(sources, { libraryViews, stylesOfButton, hasProof,
   const ofLines = sources.flatMap(({ file, text }) => [...(linesUpRows.test(file) ? [] : byHand(text, hasProof)), ...notLast(text, rows, hasProof)].map((one) => ({ file, ...one })))
   return [
     ...ofLines, ...itemsBesideUndo(sources, hasProof), ...openedByRows(sources), ...wrongAnywhere(sources, hasReason), ...valuesWithMoreThanWords(sources), ...barsWithoutDistance(others),
-    ...barsWithoutMargins(sources), ...buttonsInTheMiddle(sources), ...controlsInBars(others, libraryViews), ...choicesOfOurs(sources, { hasReason, stylesOfButton }), ...listStyles(sources, hasProof),
+    ...barsWithoutMargins(sources), ...buttonsInTheMiddle(sources), ...searchesGone(sources), ...controlsInBars(others, libraryViews), ...choicesOfOurs(sources, { hasReason, stylesOfButton }), ...listStyles(sources, hasProof),
   ]
 }
