@@ -13,8 +13,8 @@
 //             every list with a bar
 //   蓋住      a control, a picture or a tag lies partly on another one. A list may lie below everything, because it scrolls.
 //   浮在字上  a button that floats at the bottom lies on the words of a list that cannot be scrolled any further
-//   大標題    on iPad the list beside its content has a large title, which Contacts and Mail have small there. iOS hides it
-//             when the app opens, so one picture does not show it: 「標題」 in NavigationBar.spec.md
+//   換了大小  the title of a page, or a row with the same words, has another height in another picture of the same recording,
+//             although nobody scrolled, typed or turned anything
 //   切掉      words that end with ⋯, or leave the screen
 //   值不一樣  the values in the rows of one card differ in size or colour, or only some have a picture before them
 //
@@ -293,15 +293,32 @@ function floating({ things, edges, screen }, shapes) {
   })
 }
 
-/** The large title of a column that has another one at its right. It stands below the line of the buttons. */
-function largeBesideContent({ things }, example) {
-  if (!example.endsWith('-ipad')) return []
-  const columns = things.filter((one) => one.type === 'NavigationBar' && one.width > 100 && one.height > 10)
-  return things.filter((one) => one.type === 'Text' && one.label && one.bar?.type === 'NavigationBar' && one.y > one.bar.y + 50 && one.height > 30)
-    .flatMap((a) => {
-      const b = columns.find((one) => one.x > a.bar.right - 10 && Math.abs(one.y - a.bar.y) < 10)
-      return b ? [{ kind: '大標題', a, b: { ...b, label: `${b.label}在它旁邊` }, by: a.height }] : []
-    })
+/** What a row says: two rows with the same words are the same row. */
+const saysOf = (cell, things) => things.filter((one) => one.cell === cell && one.label && !/捲軸/.test(one.label)).map(({ type, label, value }) => `${type} ${label} ${value ?? ''}`).join('/')
+
+/**
+ * What changes its size between two pictures of one recording although nothing did that to it: the title of a page whose list stands
+ * at its start, and a row with the same words. The width of the screen, of the list and the size of the letters are the same.
+ */
+function unsteady(pages) {
+  const seen = new Map()
+  const found = []
+  for (const { state, page } of pages) {
+    const { things, cells, edges, screen, onTop } = page
+    const isAtStart = (bar) => !onTop.some(({ type }) => type === 'Keyboard') && edges.some(({ of, isAtStart: is }) => is && of && Math.abs(of.x - bar.x) + Math.abs(of.width - bar.width) < 2)
+    // iOS writes the title smaller above a second line.
+    const titles = things.filter(({ type, bar, label }) => type === 'Text' && label?.trim() && bar?.type === 'NavigationBar' && isAtStart(bar))
+      .map((one) => [[one.bar.x, one.bar.width, one.label, things.filter(({ type, bar }) => type === 'Text' && bar === one.bar).length], one])
+    const rows = cells.filter(({ list }) => list).map((one) => [[one.list.x, one.list.width, one.x, one.width, saysOf(one, things)], one]).filter(([key]) => key.at(-1))
+    const all = [...titles, ...rows].map(([key, one]) => [[screen.width, one.type, ...key].join('|'), one])
+    for (const [key, one] of all) {
+      if (all.filter(([other]) => other === key).length > 1) continue
+      const first = seen.get(key)
+      if (!first) seen.set(key, { ...one, state })
+      else if (Math.abs(first.height - one.height) > 1.6) found.push({ kind: '換了大小', state, a: one, b: { ...first, label: `${first.state} 裡` }, by: one.height - first.height })
+    }
+  }
+  return found
 }
 
 const lowest = (things) => things.toSorted((a, b) => b.bottom - a.bottom)[0]
@@ -357,10 +374,11 @@ function lookAt(folder, example, state, room) {
   const isSeen = (one) => ['SegmentedControl', 'Toggle'].includes(one.type) || shapes.some((shape) => isSame(shape, one))
   const found = [
     ...onEdge(page, room, isSeen, example), ...offGaps(example, page, cards), ...offSides(example, page, cards), ...touching(shapes),
-    ...floating(page, shapes), ...largeBesideContent(page, example), ...cut(page, picture), ...unevenCards(picture, page, cards, state === 'mirrored'),
+    ...floating(page, shapes), ...cut(page, picture), ...unevenCards(picture, page, cards, state === 'mirrored'),
   ]
-  return found.map(({ kind, a, b, by }) => ({ kind, example, state, by: round(by), a: name(a), b: name(b), types: [a.type, b.type].sort().join() }))
+  return found.map((one) => named(example, { state, ...one }))
 }
+const named = (example, { kind, state, a, b, by }) => ({ kind, example, state, by: round(by), a: name(a), b: name(b), types: [a.type, b.type].sort().join() })
 
 /** How far iOS stays away from the edge. A product has no picture of the search field, so it takes the number measured here. */
 const roomMeasured = 10
@@ -426,14 +444,16 @@ function selftest() {
   const lies = (isAtEnd) => kinds(floating({ things: [last], edges: [{ of: list, isAtEnd }], screen: list }, [plus]))
   assert.deepEqual([lies(true), lies(false)], [['浮在字上'], []])
 
-  // The same list as somebody opened it and after a tap, on two devices and in a window with one column.
-  const columns = (height, y, tall, more = [341, 32, 479, 54]) => read({ screen: [0, 0, 820, 1180], system: { type: 'Application', frame: [0, 0, 820, 1180], children: [
-    { type: 'NavigationBar', label: '', frame: [0, 32, 340, height], children: [{ type: 'Text', label: '借用紀錄', frame: [16, y, 129, tall] }] },
-    { type: 'NavigationBar', label: '投影機', frame: more, children: [] },
-  ] } })
-  const large = (page, example = 'loans-ipad') => kinds(largeBesideContent(page, example))
-  assert.deepEqual([large(columns(160, 89.5, 41)), large(columns(108, 43.5, 21))], [['大標題'], []])
-  assert.deepEqual([large(columns(160, 89.5, 41), 'loans-duo'), large(columns(160, 89.5, 41, [0, 32, 0, 0]))], [[], []])
+  // The same page as somebody opened it and after a tap, and scrolled; a row whose words are the same, and other ones.
+  const column = (state, { tall = 21, by = '0%', row = 52, says = '活動室' }) => ({ state, page: read({ screen: [0, 0, 820, 1180], system: { type: 'Application', frame: [0, 0, 820, 1180], children: [
+    { type: 'NavigationBar', frame: [0, 32, 340, 108], children: [{ type: 'Text', label: '借用紀錄', frame: [16, 80, 129, tall] }] },
+    { type: 'List', frame: [0, 0, 340, 1180], children: [
+      { type: 'Cell', frame: [16, 160, 308, row], children: [{ type: 'Text', label: says, frame: [36, 170, 68, 20] }] }, { type: 'Other', label: '垂直捲軸, 3頁', value: by, frame: [310, 140, 30, 900] },
+    ] },
+  ] } }) })
+  const changes = (change) => kinds(unsteady([column('list', {}), column('detail', change)]))
+  assert.deepEqual([changes({}), changes({ tall: 41 }), changes({ row: 80 })], [[], ['換了大小'], ['換了大小']])
+  assert.deepEqual([changes({ tall: 41, by: '30%' }), changes({ row: 80, says: '攝影棚' })], [[], []])
 
   const leaves = (x) => cut(read({ screen: [0, 0, 402, 874], system: { type: 'Text', label: '搬到中庭', frame: [x, 128, 68, 20.3] } }), writes('人', x, 128, 68, 20.3)).map(({ b }) => b.type)
   assert.deepEqual([leaves(360), leaves(300)], [['螢幕'], []])
@@ -452,7 +472,7 @@ function selftest() {
   assert.deepEqual([values({}), values({ height: 24 }), values({ ink: 140 }), values({ own: [avatar] })], [[], ['值不一樣（大小）'], ['值不一樣（顏色）'], ['值不一樣（前面的圖）']])
   provesGaps()
   provesSides()
-  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、蓋住、浮在字上、切掉、值不一樣、大標題')
+  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、蓋住、浮在字上、切掉、值不一樣、換了大小')
 }
 
 if (process.argv.includes('--selftest')) selftest()
@@ -481,6 +501,10 @@ else if (isMainThread) {
     worker.on('error', failed)
     give()
   })))
+  for (const [example, states] of Map.groupBy(work, ([example]) => example)) {
+    const pages = states.filter(([, state]) => !/^(?:largest|accessibility)/.test(state)).map(([, state]) => ({ state, json: JSON.parse(readFileSync(join(folder, example, `${state}.json`), 'utf8')) }))
+    found.push(...unsteady(pages.filter(({ json }) => json.screen).map(({ state, json }) => ({ state, page: read(json) }))).map((one) => named(example, one)))
+  }
   if (options.includes('--json')) console.log(JSON.stringify(found))
   else {
     // The same in every appearance and in every row is one place.
