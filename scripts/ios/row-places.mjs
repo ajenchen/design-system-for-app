@@ -2,8 +2,8 @@
 // 「一列的排法」 in Layout.spec.md. The places come from the accessibility tree of the test and not from the library, so a
 // row of iOS and one that somebody built by hand are read as well. The library only adds how it decided (`rows`).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
-import { box as boxOf, flat, holds } from './boxes.mjs'
+import { basename, dirname, join } from 'node:path'
+import { box as boxOf, flat, holds, isMirrored } from './boxes.mjs'
 import { keeper } from './kept.mjs'
 import { Picture } from './pixels.mjs'
 
@@ -60,12 +60,10 @@ function drawnIn(node, cell, found = []) {
   return found
 }
 
-const isMirrored = ({ id }) => id?.startsWith('mirrored')
-
 /** What is drawn in a box of the screen, by its picture. Where nothing is to be seen the box itself counts. */
 function inkOf(picture, recorded) {
   const width = recorded.system.frame[2]
-  const turn = (box) => isMirrored(recorded) ? { ...box, x: width - box.x - box.width } : box
+  const turn = (box) => isMirrored(recorded.page, recorded.id) ? { ...box, x: width - box.x - box.width } : box
   return (box) => {
     try {
       const { x, y, width: across, height } = turn(picture.drawn(turn(box)))
@@ -88,7 +86,7 @@ function mirrored({ system, own = [], rows = [], ...screen }) {
 
 /** The rows of a screen, in groups that stand directly below each other. A title of a group is no row and ends it. */
 export function groupsIn(recorded) {
-  const screen = isMirrored(recorded) ? mirrored(recorded) : recorded
+  const screen = isMirrored(recorded.page, recorded.id) ? mirrored(recorded) : recorded
   const groups = []
   const lines = flat(screen.system).filter(({ type, label, frame }) => type === 'Other' && !label && frame[3] <= 1).map(({ frame }) => toBox(frame))
   const look = (node, list) => {
@@ -447,7 +445,7 @@ function rowsOn(path, place) {
   const screen = JSON.parse(readFileSync(path, 'utf8'))
   // Nothing of ours: a page of iOS, such as the one for photos.
   if (!screen.own?.length) return undefined
-  const recorded = { id: basename(path, '.json'), ...screen }
+  const recorded = { page: basename(dirname(path)), id: basename(path, '.json'), ...screen }
   const groups = groupsIn(recorded)
   const drawnAt = inkIn(path.replace(/json$/, 'png'), recorded)
   return {

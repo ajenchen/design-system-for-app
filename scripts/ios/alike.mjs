@@ -5,15 +5,15 @@
 //               every picture of the same width a row with the same words, and a title whose list was not moved, keeps its height.
 //               On an iPad or an iPhone Duo what is pressed is called what it is called on the iPhone at the same step. With larger text every
 //               word outside of a bar is larger, and who only turns or folds the device finds what was written.
-//   說的不一樣  What a page says of itself in two places agrees: the title and the row that is chosen beside it, how many are chosen, for
-//               what was searched, how far something is, whether it is loading or empty, by what it is sorted, whose button it is.
+//   說的不一樣  What a page says of itself in two places agrees: the title and the row or the tab that is chosen, how many are chosen, and whether it is loading
+//               or empty. Whether the words are true is for a reader: reading.mjs.
 //   不在一條線  Things of one kind in the rows of one list stand on one line, at the start or at the end of their rows.
 //   疊在一起    Two controls, pictures or tags have no place in common, nothing that is there while somebody types lies below the keys, and
-//               no word below the camera of an iPhone that lies on its side.
+//               nothing below the camera of an iPhone that lies on its side.
 //   出去的路    The way back, 「取消」 and 「關閉」 stand before everything else in their bar: on top where it stands at the side, and in
 //               the first half otherwise.
 import assert from 'node:assert/strict'
-import { box, holds } from './boxes.mjs'
+import { box, holds, isMirrored } from './boxes.mjs'
 
 /** What is pressed or filled in. */
 export const controls = new Set([
@@ -161,22 +161,20 @@ function onEachOther(page) {
 }
 
 /** An iPhone on its side keeps 62 at both ends for the camera. What scrolls goes below it at the top, never at the side. */
-const belowCamera = (page) => (page.screen.width < page.screen.height || page.screen.height > 450 ? [] : shown(page)
-  .filter((one) => one.type === 'Text' && !one.bar && !one.overlay && (one.x < 58 || one.right > page.screen.width - 58))
+const belowCamera = (page) => (page.screen.width < page.screen.height || page.screen.height > 450 ? [] : [...shown(page), ...page.ours.filter((one) => isOnScreen(one, page.screen))]
+  // A row that is one button goes from edge to edge, and what is in it does not.
+  .filter((one) => (one.type === 'Text' || ownShapes.has(one.type) || (controls.has(one.type) && !(one.cell && holds(one, one.cell)))) && !one.bar && !one.overlay && (one.x < 58 || one.right > page.screen.width - 58))
   .map((one) => [one, { type: '相機', ...box([one.x < 58 ? 0 : page.screen.width - 58, 0, 58, page.screen.height]) }]))
 
 // What a page says of itself.
 
 const nothingThere = /^(?:沒有|找不到|無法)/
-/** 3月10日 is 310, 5件 is 5. What is no number is not compared. */
-const numberOf = (text) => (/^\d+月\d+日/.test(text) ? Number(text.replace(/(\d+)月(\d+)日.*/, (_, month, day) => month * 100 + Number(day))) : parseFloat(text))
 
 function saysOtherwise(page) {
   const all = shown(page)
   const of = (...types) => all.filter(({ type }) => types.includes(type))
   const texts = of('Text')
   const wordsOf = (cell) => texts.filter((one) => one.cell === cell).map(({ label }) => label)
-  const namesOf = (cell) => wordsOf(cell).filter((words) => words.length > 2 && !/^\d/.test(words))
   const found = []
   const say = (a, b, label) => found.push({ kind: '說的不一樣', a, b: { ...b, label }, by: 0 })
 
@@ -186,34 +184,22 @@ function saysOtherwise(page) {
   const titles = chosen.length === 1 && page.screen.width >= 600 ? texts.filter(({ bar, x, label }) => bar?.type === 'NavigationBar' && x > row.right && label) : []
   if (titles.length > 0 && wordsOf(row).length > 0 && !titles.some(({ label }) => wordsOf(row).some((one) => one.includes(label) || label.includes(one)))) say(titles[0], row, `選了${wordsOf(row)[0]}`)
 
+  // Where the list can still be moved, some of the ticks are not seen. The title of iOS counts rows, other words count other things.
+  const isWhole = page.edges.every(({ isAtStart, isAtEnd }) => isAtStart && isAtEnd)
   for (const one of texts) {
     const count = /^已選取? ?(\d+)/.exec(one.label)?.[1]
-    if (count && chosen.length > count) say(one, row, `選了 ${chosen.length} 個`)
-    const searched = /「([^」]+)」的(?:搜尋)?結果/.exec(one.label)?.[1]
-    const field = of('SearchField')[0]
-    if (searched && field && field.value !== searched) say(one, field, field.value)
+    if (count && (chosen.length > count || (isWhole && one.bar && chosen.length < count))) say(one, row ?? page.screen, `選了 ${chosen.length} 個`)
   }
   for (const one of of('ProgressView')) {
-    const empty = !one.cell && [one, ...texts.filter(({ cell }) => !cell)].find(({ label }) => nothingThere.test(label))
+    const empty = !one.cell && [one, ...[...texts, ...page.ours].filter(({ cell }) => !cell)].find(({ label }) => nothingThere.test(label))
     if (empty) say(one, empty, `${empty.label}，還在載入`)
-    const share = texts.filter(({ cell, group }) => cell === one.cell && group === one.group).find(({ label }) => /\d%/.test(label))
-    if (/%$/.test(one.value) && share && Math.abs(parseFloat(/[\d.]+(?=%)/.exec(share.label)[0]) - parseFloat(one.value)) > 1) say(share, one, one.value)
   }
   for (const one of of('TabBar', 'SegmentedControl')) {
     const parts = of('Button').filter((part) => holds(one, part) && !part.cell === !one.cell)
-    const on = parts.filter(({ isSelected }) => isSelected).length
-    if (parts.length > 1 && on !== 1) say(one, parts[0], `${on} 個選了`)
-  }
-  for (const one of of('Button')) {
-    if (/^0 ?個/.test(one.value)) say(one, one, '沒有新的，不放標記')
-    if (/^再試一次/.test(one.label) && !all.some(({ label, value }) => /無法|未|沒有網路|離線|中斷/.test(`${label} ${value ?? ''}`))) say(one, { type: '這一頁' }, '沒有說什麼失敗了')
-    const own = one.cell ? namesOf(one.cell) : []
-    const other = own.length > 0 && page.cells.filter(({ list }) => list === one.cell.list).flatMap(namesOf).find((words) => !own.includes(words) && one.label.includes(words))
-    if (other && !own.some((words) => one.label.includes(words) || words.includes(other))) say(one, one.cell, `那是${other}的`)
-    const arrow = page.things.find(({ up, type, identifier }) => up === one && type === 'Image' && /^chevron\.(?:up|down)$/.test(identifier))
-    const column = arrow ? texts.filter(({ cell, x }) => cell && cell !== one.cell && x - one.x > 0 && x - one.x < 16).toSorted((a, b) => a.y - b.y) : []
-    const wrong = column.find((text, index) => index > 0 && (numberOf(text.label) - numberOf(column[index - 1].label)) * (arrow.identifier === 'chevron.up' ? 1 : -1) < 0)
-    if (wrong) say(one, wrong, `${wrong.label}，不照順序`)
+    const on = parts.filter(({ isSelected }) => isSelected)
+    if (parts.length > 1 && on.length !== 1) say(one, parts[0], `${on.length} 個選了`)
+    const title = one.type === 'TabBar' && texts.find(({ bar, label }) => bar?.type === 'NavigationBar' && parts.some((part) => part.label === label))
+    if (title && !on.some(({ label }) => label === title.label)) say(title, one, `選了${on[0]?.label}`)
   }
   for (const one of page.things.filter(({ type }) => type === 'Popover').filter((one) => isOnScreen(one, page.screen))) {
     const from = all.filter((other) => other.overlay !== one && other !== one && (controls.has(other.type) || other.type === 'Cell')).map((other) => Math.max(gapX(other, one), gapY(other, one)))
@@ -224,7 +210,6 @@ function saysOtherwise(page) {
     const list = page.edges.find(({ of: list, isAtStart, isAtEnd }) => list && !isAtStart && !isAtEnd && Math.abs(list.x - one.x) < 2)
     if (list && one.height > 90) say(one, list, `捲到 ${list.value}，標題還是大的`)
   }
-  for (const one of of('Image')) if (/^(?:chevron|arrow)(?:\.compact)?\.(?:left|right)$/.test(one.identifier)) say(one, one, '從右到左時不會翻過來')
   return found
 }
 
@@ -244,12 +229,12 @@ function lostByTurning(before, after) {
   return lost ? [{ kind, a: { type: 'TextEditor', label: lost.slice(-20) }, b: { type: '轉過以後', label: '不見了' }, by: 0 }] : []
 }
 
-function wayOut(page, isMirrored) {
+function wayOut(page, isTurned) {
   const all = shown(page).filter((one) => one.type === 'Button' && isInBar(one))
   return all.filter((one) => one.identifier === 'BackButton' || ['取消', '關閉', '返回'].includes(one.label)).flatMap((one) => {
     const above = all.find((other) => other.bar === one.bar && isNear(other.x, one.x) && isNear(other.width, one.width) && other.y < one.y - 1)
     // The cross that puts something away may stand at either end, as in a search.
-    const isLate = !isMirrored && one.bar.type === 'NavigationBar' && one.label !== '關閉' && one.x - one.bar.x > one.bar.width / 2
+    const isLate = !isTurned && one.bar.type === 'NavigationBar' && one.label !== '關閉' && one.x - one.bar.x > one.bar.width / 2
     return above || isLate ? [{ kind: '出去的路', a: one, b: above ?? one.bar, by: above ? one.y - above.y : one.x - one.bar.x }] : []
   })
 }
@@ -304,12 +289,13 @@ function resized(pages) {
 }
 
 /**
- * @param pages Every picture of one recording: `{ state, page }`, the page as `read` gives it.
+ * @param name Of the recording.
+ * @param pages Every picture of it: `{ state, page }`, the page as `read` gives it.
  * @param base The picture that is taken in the dark too.
  * @param phone The pictures of the same steps on the iPhone, when this is another device.
  * @param steps How a flow gets to each picture: `{ from, action }`.
  */
-export function unlike({ pages, base = 'standard', phone = [], steps = {} }) {
+export function unlike({ name, pages, base = 'standard', phone = [], steps = {} }) {
   const of = (list, wanted) => list.find(({ state }) => state === wanted)?.page
   const known = new Set(phone.flatMap(({ page }) => page.things.map((one) => `${one.type} ${words(one.label)}`)))
   return [...resized(pages), ...pages.flatMap(({ state, page }) => [
@@ -317,7 +303,7 @@ export function unlike({ pages, base = 'standard', phone = [], steps = {} }) {
     ...(of(phone, state) ? onAnotherDevice(page, of(phone, state), known) : []),
     ...(state === 'largest' && of(pages, base) ? notLarger(of(pages, base), page) : []),
     ...(/^(?:再?摺|打開手機|把手機)/.test(steps[state]?.action) && of(pages, steps[state].from) ? lostByTurning(of(pages, steps[state].from), page) : []),
-    ...saysOtherwise(page), ...onEachOther(page), ...wayOut(page, state === 'mirrored'), ...outOfLine(page),
+    ...saysOtherwise(page), ...onEachOther(page), ...wayOut(page, isMirrored(name, state)), ...outOfLine(page),
   ].map((one) => ({ state, ...one })))]
 }
 
@@ -366,17 +352,11 @@ export function selftest() {
     return { state, page: read({ screen: wide, system: JSON.parse(tree) }) }
   }
   const row = (y, isSelected, ...parts) => ({ ...node('Cell', '', [16, y, 370, 52], ...parts), isSelected })
-  const names = [['露營燈', '3月6日'], ['投影機', '3月17日']]
-  const arrow = { ...node('Image', '', [110, 210, 11, 6]), identifier: 'chevron.up' }
   const pages = {
-    chosen: [[node('NavigationBar', '', [400, 24, 434, 54], text('投影機', 500, 40)), node('List', '', [0, 0, 400, 1210], row(100, false, text('露營燈', 36, 110)), row(152, true, text('投影機', 36, 160))), text('已選 1 個', 420, 200)],
-      [['"投影機","frame":[500', '"露營燈","frame":[500'], ['已選 1', '已選 0']]],
-    searched: [[{ ...node('SearchField', '搜尋', [16, 1100, 300, 44]), value: '帳篷' }, text('沒有「帳篷」的結果', 200, 500)], [['"value":"帳篷"', '"value":"投影機"']]],
+    chosen: [[node('NavigationBar', '', [400, 24, 434, 54], text('投影機', 500, 40), text('已選 1 個', 420, 40)), node('List', '', [0, 0, 400, 1210], row(100, false, text('露營燈', 36, 110)), row(152, true, text('投影機', 36, 160)))],
+      [['"投影機","frame":[500', '"露營燈","frame":[500'], ['已選 1', '已選 0'], ['已選 1', '已選 8']]],
     loading: [[node('ProgressView', '正在載入', [400, 500, 40, 40]), node('Popover', '', [100, 700, 288, 190]), node('Button', '刪除', [120, 900, 200, 44])], [['正在載入', '沒有工作'], ['[100,700', '[100,200']]],
-    tabs: [[node('TabBar', '', [0, 1100, 834, 80], { ...node('Button', '借用', [100, 1110, 90, 54]), isSelected: true, value: '3個項目' }, node('Button', '我的', [200, 1110, 90, 54]))], [['3個項目', '0個項目'], ['"isSelected":true,', '']]],
-    failed: [[text('無法載入工作', 300, 500), node('Button', '再試一次', [300, 560, 120, 50])], [['無法載入', '沒有符合的']]],
-    sorted: [[node('List', '', [0, 200, 834, 900], node('Cell', '', [0, 200, 834, 40], node('Button', '歸還日', [40, 204, 100, 30], arrow)), ...names.map(([name, day], index) => node('Cell', '', [0, 240 + index * 52, 834, 52], text(day, 50, 250 + index * 52), text(name, 300, 250 + index * 52),
-      node('Button', `取消${name}`, [700, 250 + index * 52, 44, 44]))))], [['3月17日', '3月1日'], ['取消投影機', '取消露營燈'], ['chevron.up', 'chevron.down']]],
+    tabs: [[node('NavigationBar', '', [0, 24, 834, 54], text('借用', 400, 40)), node('TabBar', '', [0, 1100, 834, 80], { ...node('Button', '借用', [100, 1110, 90, 54]), isSelected: true }, node('Button', '我的', [200, 1110, 90, 54]))], [['"借用","frame":[400', '"我的","frame":[400']]],
   }
   for (const [name, [more, changes]] of Object.entries(pages)) {
     assert.deepEqual(kinds({ pages: [told(more)()] }), [], name)

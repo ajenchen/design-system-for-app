@@ -316,7 +316,7 @@ function breakGroups(problems) {
     ['a line in the middle of another', 'three lines', ({ system }) => { system.children[0].children[0].children[0].children[2].frame[0] = 113.4 }, 100, '「MEM-128」沒有對齊名字的開頭，太後面 16.4'],
     ['a line before the name', 'three lines', ({ system }) => { system.children[0].children[0].children[0].children[2].frame[0] = 90 }, 100, '「MEM-128」沒有對齊名字的開頭，太前面 7'],
     ['a line before the name of a notice', 'outside of a list', ({ rows }) => { rows[0].parts[2].frame[0] = 70 }, 600, '「text」沒有對齊名字的開頭，太前面 6'],
-    ['the same from right to left', 'a reply', (one) => { const { system, rows } = one; one.id = 'mirrored'; mirror(system); mirror(rows[0]); rows[0].parts.forEach(mirror); rows[0].parts[1].frame[0] -= 41 }, 100, '「note」超出這一列 41'],
+    ['the same from right to left', 'a reply', (one) => { const { system, rows } = one; one.page = 'rows-rtl'; mirror(system); mirror(rows[0]); rows[0].parts.forEach(mirror); rows[0].parts[1].frame[0] -= 41 }, 100, '「note」超出這一列 41'],
     ['a line before its row', 'outside of a list', ({ rows }) => { rows[0].parts[2].frame[0] = 30 }, 600, '「note」超出這一列 6', '「text」沒有對齊名字的開頭，太前面 46'],
     ['a tag that ends in …', 'a tag that goes on in the next line', ({ system }) => { system.children[0].children[0].children[0].children[1].frame[3] = 24.3 }, 100, '「東館二樓木工教室和陶藝教」沒有寫完'],
     ['a dot at the picture', 'what is not read', ({ system }) => { system.children[0].children[0].children[0].children[0].frame[0] = 29.5 }, 156.3, '未讀的點離圖 1.5，不是 7.5'],

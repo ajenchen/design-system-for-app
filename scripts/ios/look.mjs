@@ -26,7 +26,7 @@ import { join, resolve } from 'node:path'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { devices } from '../../apps/template/src/ios/graph.ts'
 import { controls, covers, gapX, gapY, isSame, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
-import { box, holds, round } from './boxes.mjs'
+import { box, holds, isMirrored, round } from './boxes.mjs'
 import { selftest as provesCards, wrongGaps, wrongSides } from './cards.mjs'
 import { recordings } from './definitions.mjs'
 import { keeper } from './kept.mjs'
@@ -256,7 +256,7 @@ function lookAt(folder, example, state, room) {
   const isSeen = (one) => ['SegmentedControl', 'Toggle'].includes(one.type) || shapes.some((shape) => isSame(shape, one))
   const found = [
     ...onEdge(page, room, isSeen, example), ...offGaps(example, page, cards), ...offSides(example, page, cards),
-    ...floating(page, shapes), ...cut(page, picture), ...unevenCards(picture, page, cards, state === 'mirrored'),
+    ...floating(page, shapes), ...cut(page, picture), ...unevenCards(picture, page, cards, isMirrored(example, state)),
   ]
   return found.map((one) => named(example, { state, ...one }))
 }
@@ -372,7 +372,7 @@ else if (isMainThread) {
     .filter(([, json]) => json.screen && json.system).map(([state, json]) => ({ state, page: read(json) }))
   for (const { name: example, device = 'iphone', graph } of shows) {
     const phone = device === 'iphone' ? [] : pagesOf(example.slice(0, -devices[device].suffix.length))
-    found.push(...unlike({ pages: pagesOf(example), base: graph?.nodes.dark?.from, phone, steps: graph?.nodes }).map((one) => named(example, one)))
+    found.push(...unlike({ name: example, pages: pagesOf(example), base: graph?.nodes.dark?.from, phone, steps: graph?.nodes }).map((one) => named(example, one)))
   }
   for (const { name: example } of recordings.filter(({ name, isOfIOS }) => !isOfIOS && (wanted.length === 0 || wanted.includes(name)))) {
     for (const file of existsSync(join(folder, example)) ? readdirSync(join(folder, example)) : []) {

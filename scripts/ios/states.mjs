@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { devices, devicesOf, exampleName, productName } from '../../apps/template/src/ios/graph.ts'
-import { flat } from './boxes.mjs'
+import { flat, isMirrored } from './boxes.mjs'
 import { codeOf, components, products, recordings } from './definitions.mjs'
 import { definitions, root, scheme, specs } from './project.mjs'
 
@@ -101,7 +101,7 @@ const states = {
   long: { title: '最長的字', of: ['says'], isIn: (one, names) => isStandard(one) && hasLongWords(one, names) },
   largest: { title: '最大字級', isIn: ({ id }) => id.startsWith('largest') },
   accessibility: { title: '第一級輔助使用字級', on: 'iphone', take: 'accessibility', isIn: ({ id }) => id.startsWith('accessibility') },
-  mirrored: { title: '從右到左', of: ['places'], on: 'iphone', take: 'mirrored', isIn: ({ id, name }) => /\b(?:mirrored|rtl)\b/.test(`${name} ${id}`) },
+  mirrored: { title: '從右到左', of: ['places'], on: 'iphone', take: 'mirrored', isIn: ({ id, name }) => isMirrored(name, id) },
 }
 
 const withoutComments = (code) => code.replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '')
