@@ -34,7 +34,7 @@
 
 主色、分類和狀態的顏色、用字、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`，網頁那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
-- 分類和狀態寫 `Hue` 的名稱，例如 `"green"`；兩邊是同一組名稱。
+- 分類和狀態寫 `Hue` 的名稱（`ColorToken+Generated.swift`），例如 `"green"`；兩邊是同一組。
 - 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。這是產品的顏色，不用寫進 `custom.json`。
 
 ## 5. 用元件庫的元件做
@@ -63,8 +63,9 @@
 ## 6. 錄下來，跟 iOS 並排看
 
 1. 每個流程一個資料夾，放畫面和 `<流程>.flow.json`；共用的放外面。flow.json 寫畫面（`nodes`）、從哪裡來、做什麼，和要展示的路線（`journeys`）。`settingsOf` 是也要錄深色和最大字級的畫面，`order` 是第幾個，`links` 是不在路線上的動作，例如「取消」。
-2. 每個流程都加上 `"devices": ["ipad", "duo", "duo-folded"]`，做不到的寫 `"without": { "duo": "原因" }`。寬螢幕上清單和內容並排，不用返回：那一步在 `"wide"` 裡寫另一個動作和說明。摺手機的流程寫 `"iphone": false`，測試裡用 `turnHinge`、`turn`。其中一條走過 `half`（110 度）、`upright`（打開直拿）、`sideways`（摺著橫拿）。
-3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
+2. 每個流程都加上 `"devices": ["ipad", "duo", "duo-folded"]`，做不到的寫 `"without": { "duo": "原因" }`。寬螢幕上清單和內容並排，不用返回：那一步不一樣的欄位寫在 `"wide"` 裡：`action`、`detail`。摺手機的流程寫 `"iphone": false`，測試裡用 `turnHinge`、`turn`。其中一條走過 `half`（110 度）、`upright`（打開直拿）、`sideways`（摺著橫拿）。
+3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
+   清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。
 4. 錄影，打開 Storybook（下面的指令）。每個畫面跟第 3 步寫的 iOS 畫面並排看：有哪些東西、放在哪一邊、先後順序。使用者沒要求的差別就改掉。
 5. 標準、深色、最大字級、最長的字、捲到一半，和每一種裝置都看過，`npm run ios:check -- --release` 沒有問題，才算完成。
 
@@ -72,7 +73,7 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 
 ## 在 Linux 做什麼，在 Mac 做什麼
 
-寫程式和檢查都在 Linux，只要連得到公司的 npm 鏡像，不需要 GitHub，也不連外面的網路。只有兩個時候需要 Mac：錄改過的流程，和上傳。
+寫程式和檢查都在 Linux，只要連得到公司的 npm 鏡像。需要 Mac 的只有錄改過的流程和上傳。
 
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
