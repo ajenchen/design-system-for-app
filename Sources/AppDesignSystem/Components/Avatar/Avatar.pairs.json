@@ -106,6 +106,117 @@
         "Avatar(東館文具行)": "Button(東館櫃台的聯絡人照片)"
       },
       "because": {}
+    },
+    {
+      "state": "一件事有好幾個人",
+      "ours": {
+        "example": "avatar-sizes",
+        "in": [
+          "Avatar(許家禾) 2",
+          "Avatar(林以澄) 2",
+          "Avatar(葉沐恩) 1"
+        ]
+      },
+      "ios": {
+        "picture": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a1/13/14/a1131473-2f12-6f70-4edf-58c8650725d3/App_Store_Screenshot_2026_Template_-_iPhone_-_Messages.005.jpeg/1320x2868bb.png",
+        "from": "https://apps.apple.com/tw/app/id1146560473",
+        "sha": "e47385338861f8a8da17590d824c68e6a7e98addd4c93c69c6da3a8083ac8b7b",
+        "pixels": 940,
+        "region": [
+          74.9,
+          473.3,
+          402,
+          44.2
+        ],
+        "ground": "#febc60",
+        "in": [
+          "第三張臉",
+          "第二張臉",
+          "第一張臉"
+        ],
+        "parts": [
+          {
+            "name": "選項",
+            "kind": "底",
+            "at": [
+              113.3,
+              0,
+              271.6,
+              44.2
+            ],
+            "colour": "#febc60"
+          },
+          {
+            "name": "字",
+            "kind": "字",
+            "at": [
+              131.7,
+              14,
+              66.7,
+              15.8
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "第四張臉",
+            "kind": "圖",
+            "at": [
+              321.7,
+              11.8,
+              4,
+              20.4
+            ]
+          },
+          {
+            "name": "第三張臉",
+            "kind": "圖",
+            "at": [
+              325.4,
+              11.8,
+              20.4,
+              20.4
+            ]
+          },
+          {
+            "name": "第二張臉",
+            "kind": "圖",
+            "at": [
+              338.8,
+              11.8,
+              20.4,
+              20.4
+            ]
+          },
+          {
+            "name": "第一張臉",
+            "kind": "圖",
+            "at": [
+              352.2,
+              11.8,
+              20.4,
+              20.4
+            ]
+          }
+        ]
+      },
+      "same": {
+        "Avatar(許家禾) 2": "第三張臉",
+        "Avatar(林以澄) 2": "第二張臉",
+        "Avatar(葉沐恩) 1": "第一張臉"
+      },
+      "because": {
+        "好幾個人": [
+          "Avatar(許家禾) 2｜寬",
+          "Avatar(許家禾) 2｜高",
+          "Avatar(林以澄) 2｜寬",
+          "Avatar(林以澄) 2｜高",
+          "Avatar(葉沐恩) 1｜寬",
+          "Avatar(葉沐恩) 1｜高",
+          "底色｜顏色",
+          "Avatar(林以澄) 2，到畫面的右邊",
+          "Avatar(葉沐恩) 1，到畫面的右邊"
+        ]
+      }
     }
   ],
   "beside": {
@@ -238,6 +349,52 @@
         "線 1",
         "線 2",
         "線 3"
+      ]
+    },
+    "avatar-sizes/standard": {
+      "組標題和線，iOS 的清單畫的": [
+        "Text(只說它是哪一種)",
+        "Text(兩行字的列，有人的列)",
+        "Text(列尾的人)",
+        "Text(修改紀錄)",
+        "Text(詳情頁開頭)",
+        "線 1",
+        "線 2"
+      ],
+      "只說它是哪一種，跟只有 iOS 的那一頁量過（avatar-inline-symbol、avatar-inline-text）": [
+        "Avatar(camera.aperture)",
+        "Text(三腳架)"
+      ],
+      "有人的列和兩行字，在「只有短名字的人」和 ItemRow 比過": [
+        "Avatar(林以澄) 1",
+        "Text(林以澄)",
+        "Text(星空觀察社)",
+        "Avatar(lamp.table)",
+        "Text(露營燈)",
+        "Text(東館櫃台)"
+      ],
+      "只有一個人，站的地方跟三個人的第一張臉一樣": [
+        "Avatar(許家禾) 1",
+        "Text(擦乾望遠鏡的鏡頭)",
+        "Text(把天幕收進倉庫)"
+      ],
+      "修改紀錄，在 ChangeHistory 比過": [
+        "Avatar(葉沐恩) 2",
+        "Text(葉沐恩新增了這件器材)",
+        "Text(上午9:00)"
+      ],
+      "詳情頁開頭，在 ItemHeader 比過": [
+        "符號",
+        "Avatar(許家禾) 3",
+        "Avatar(videoprojector)"
+      ]
+    },
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a1/13/14/a1131473-2f12-6f70-4edf-58c8650725d3/App_Store_Screenshot_2026_Template_-_iPhone_-_Messages.005.jpeg/1320x2868bb.png": {
+      "選項的名稱，iOS 的泡泡": [
+        "字"
+      ],
+      "第四個人，跟前面三個一樣疊": [
+        "第四張臉"
       ]
     }
   },

@@ -185,9 +185,9 @@ export function readNotNative(specs: { name: string; text: string }[], component
     levels.indexOf(a.level) - levels.indexOf(b.level) || a.name.localeCompare(b.name))
 }
 
-/** The numbers in a text, without those in an address or a name. */
+/** The numbers in a text, without those in an address, a name or a version of iOS. */
 export const numbersIn = (text: string) =>
-  [...text.replace(/\]\([^)]*\)/g, ']').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?!\w)/g)].map(Number)
+  [...text.replace(/\]\([^)]*\)/g, ']').replace(/iOS [\d.]+(?: ?[到、] ?[\d.]+)*/g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?!\w)/g)].map(Number)
 
 /** Whether Apple's own page says it. */
 const isWritten = ({ source }: Taken) => /\]\(https:\/\/developer\.apple\.com/.test(source)

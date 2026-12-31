@@ -83,6 +83,7 @@ function selftest() {
   const cases = [
     ['', '離邊 16', `Apple 規範：${link}；實測：${id}`],
     ['', 'iPad 上照放', `Apple 規範：${link}；畫面：\`system-screens-calendar\``],
+    ['', 'iOS 26.0 到 27.0 放在下面', `Apple 規範：${link}；實測：${id}`],
     ['', '藍色', '使用者：主色'],
     ['unchecked', '放在下面', `Apple 規範：${link}`],
     ['unchecked', '放在下面', `從 iOS 推導：${link}`],
