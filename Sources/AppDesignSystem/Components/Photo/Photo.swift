@@ -10,6 +10,8 @@ public struct Photo: View {
     static let cornerInRow: CGFloat = 4
     /// With a name on it, like the albums in Photos: https://support.apple.com/zh-tw/guide/iphone/iph4f36c4148/ios
     private static let cornerWithName: CGFloat = 16
+    /// How dark the shadow below an album is there, from the pixels of `photos-collections-albums`.
+    private static let shadow = 0.15
 
     private let description: String?
     private let url: URL?
@@ -67,6 +69,7 @@ public struct Photo: View {
             .overlay { content }
             .overlay { if let name { NameOnPhoto(name: name) } }
             .clipShape(shape)
+            .shadow(color: name == nil ? .clear : .black.opacity(Self.shadow), radius: 20, y: 8)
             .contentShape(shape)
             .spec("Photo", label: description ?? "", usage: usage)
     }

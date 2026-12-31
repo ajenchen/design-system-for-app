@@ -166,16 +166,17 @@ private struct Places: View {
     ]
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// The least that gives two in a row on every iPhone, as the albums in Photos: `photos-collections-albums`.
+    /// The least that gives two in a row on every iPhone, with the space of iOS between them, as the albums in Photos:
+    /// `photos-collections-albums`.
     private var columns: [GridItem] {
         if dynamicTypeSize.isAccessibilitySize { return [GridItem()] }
-        return [GridItem(.adaptive(minimum: 130), spacing: 12)]
+        return [GridItem(.adaptive(minimum: 130))]
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 12) {
+                LazyVGrid(columns: columns) {
                     ForEach(places, id: \.name) { place in
                         NavigationLink(value: place.name) {
                             Photo(nil, url: place.painting?.file(), aspectRatio: 1, name: place.name).photoInButton()

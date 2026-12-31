@@ -144,12 +144,12 @@
         "example": "system-screens",
         "screen": "photos-collections-albums",
         "from": "Button(春天的步道)",
-        "to": "ink: Text(春天的步道)"
+        "to": "white: Text(春天的步道)"
       },
       "ours": {
         "example": "photo-grid",
         "from": "Button(木工坊)",
-        "to": "ink: Text(木工坊)"
+        "to": "white: Text(木工坊)"
       }
     },
     {
@@ -160,32 +160,18 @@
         "example": "system-screens",
         "screen": "photos-collections-albums",
         "from": "Button(春天的步道)",
-        "to": "ink: Text(春天的步道)"
+        "to": "white: Text(春天的步道)"
       },
       "ours": {
         "example": "photo-grid",
         "from": "Button(木工坊)",
-        "to": "ink: Text(木工坊)"
+        "to": "white: Text(木工坊)"
       }
     },
     {
-      "id": "photo-name-size",
-      "pair": "格子裡，名稱的字高",
-      "what": "height",
-      "ios": {
-        "example": "system-screens",
-        "screen": "photos-collections-albums",
-        "from": "ink: Text(春天的步道)"
-      },
-      "ours": {
-        "example": "photo-grid",
-        "from": "ink: Text(木工坊)"
-      }
-    },
-    {
-      "id": "photo-name-corner",
-      "pair": "格子裡，圖片的圓角",
-      "what": "corner",
+      "id": "photo-grid-width",
+      "pair": "格子裡，一張圖片的寬",
+      "what": "width",
       "ios": {
         "example": "system-screens",
         "screen": "photos-collections-albums",
@@ -194,10 +180,7 @@
       "ours": {
         "example": "photo-grid",
         "from": "Button(木工坊)"
-      },
-      "at": [
-        "standard"
-      ]
+      }
     }
   ]
 }

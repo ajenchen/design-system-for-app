@@ -192,6 +192,25 @@
         "Photo(湖邊的帳篷，天剛亮)": "打開的照片"
       },
       "because": {}
+    },
+    {
+      "state": "名稱在圖片上",
+      "ours": {
+        "example": "photo-grid",
+        "in": [
+          "Photo 1"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "photos-collections-albums",
+        "in": [
+          "Button(春天的步道 Album, 4 assets.) 的圖"
+        ]
+      },
+      "same": {
+        "Photo 1": "Button(春天的步道 Album, 4 assets.) 的圖"
+      }
     }
   ],
   "without": {
@@ -245,6 +264,15 @@
         "Photo(山上的星空，望遠鏡對著月亮) 1",
         "Photo(山上的星空，望遠鏡對著月亮) 3",
         "Photo(山上的星空，望遠鏡對著月亮) 4"
+      ]
+    },
+    "photo-grid/standard": {
+      "同一個格子裡的另外幾張，樣子一樣": [
+        "Photo 2",
+        "Photo 3",
+        "Photo 4",
+        "Photo 5",
+        "Photo 6"
       ]
     }
   }
