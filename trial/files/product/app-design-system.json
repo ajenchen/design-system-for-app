@@ -1,7 +1,0 @@
-{
-  "app": "apps/parcel-room-ios",
-  "storybook": "apps/parcel-room-ios/.storybook",
-  "stories": "apps/parcel-room-ios/.storybook/flows",
-  "storyTitle": "Apps/parcel-room-ios/{product}/{flow}",
-  "componentTitle": "Apps/parcel-room-ios/元件/{group}/{component}"
-}
