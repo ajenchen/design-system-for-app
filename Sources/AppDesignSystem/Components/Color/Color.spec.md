@@ -26,14 +26,14 @@
 |---|---|
 | 主要動作、選到的東西、文字按鈕 | 主色，來自 app 圖檔目錄裡的 `AccentColor`，系統自己套用；要自己指定時寫 `Color.accentColor` |
 | 單獨一個狀態符號、進度條 | `ColorToken.error`、`.warning`、`.success`、`.info` |
-| 有顏色的字 | `ColorToken.errorText`、`.warningText`、`.successText`、`.infoText` |
+| 有顏色的字，`LabeledContent` 的值不上色 | `ColorToken.errorText`、`.warningText`、`.successText`、`.infoText` |
 | 分類（標籤、頭像） | `Hue`，淡底配深字 |
 
 ## 規則
 
 Apple 的 [Color](https://developer.apple.com/design/human-interface-guidelines/color)：
 
-- 同一個顏色不表示兩種意思。分類色只表示「哪一類」，好壞用狀態色。
+- 同一個顏色不表示兩種意思。分類色只表示「哪一類」，好壞用狀態色。主色也算：它跟頁面上表示漲跌、錯誤或刪除的顏色一樣時，那一頁的按鈕和選到的東西不用它。
 - 不能只靠顏色：旁邊一定有字或符號。`.warning` 的符號在白底上只有 1.5:1，跟系統的黃一樣，意思要靠旁邊的字。
 - 不把系統色的數值抄出來，Apple 會調整；也不拿分隔線的顏色當文字用。
 - 玻璃上的字和符號保持系統的單色，顏色只放在主要動作的底上。

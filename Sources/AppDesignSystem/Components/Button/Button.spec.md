@@ -21,7 +21,7 @@
 | 刪除 | `role: .destructive`，自己一列，紅色由系統給 | Buttons：「a destructive button uses the system red color」；模擬器的畫面：`contacts-delete`、`calendar-event` |
 | 只有圖示 | `.labelStyle(.iconOnly)`、`.buttonBorderShape(.circle)`、`.controlSize(.large)`，圓形才有 44。名稱照寫，旁白會讀 | Buttons：「a button needs a hit region of at least 44x44 pt」；VoiceOver：「Provide alternative labels for all key interface elements」 |
 | 不在清單裡的開和關 | `Toggle` 加 `.toggleStyle(.button)`；清單的列用開關，見 `Toggle.spec.md` | Toggles：「Outside of a list, use a button that behaves like a toggle, not a switch.」 |
-| 現在不能按 | `.disabled(true)`，下面寫原因 | Feedback：「Show people when a command can’t be carried out and help them understand why」 |
+| 不能按：還不行，或這個人沒有權限 | 留在原來的地方變灰：`.disabled(true)`，下面寫原因；只有長按選單不列。沒有權限的人該不該知道有這件事，Apple 沒有寫，先問決定權限的人 | Feedback：「Show people when a command can’t be carried out and help them understand why」；Menus：「Show people when a menu item is unavailable」；Context menus：「Hide unavailable menu items, don’t dim them」 |
 | 同一頁有好幾顆「借用」 | `.accessibilityLabel("借用三腳架")` | VoiceOver：「you should provide more descriptive labels that convey your app’s functionality」 |
 
 ## 處理中

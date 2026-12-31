@@ -34,7 +34,6 @@
 - 最多三組，中間用 `ToolbarSpacer(.fixed)` 分開；有字的自己一組（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「aim for a maximum of three」「Keep actions with text labels separate」）。
 - 每一顆都同時給名稱和符號：`Button("過濾條件", systemImage: "line.3.horizontal.decrease")`；只有「編輯」這種沒有適合符號的只寫字。畫面只顯示符號，名稱給旁白、放大顯示和「更多」選單用。iPhone Duo 摺起來或打開橫拿時，動作直排在旁邊，只有字的那幾顆會留在上面（[Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)）。
 - 工具列也可以在底部，用 `.bottomBar`（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「A toolbar consists of one or more sets of controls arranged horizontally along the top or bottom edge of the view, grouped into logical sections」），跟「提醒事項」一樣（模擬器的畫面：`reminders-empty`）。
-- 現在不能做的動作用 `.disabled`，不要讓它消失：「行事曆」新增行程還沒寫標題時，右上角的勾是灰的（模擬器的畫面：`calendar-new`）。
 
 ## 直接改，還是按「編輯」
 

@@ -12,7 +12,7 @@
 | App 主動說的事，不處理就做不下去 | `.alert` | 器材剛剛被借走 | Action sheets：「an alert is usually unexpected, generally telling people about a problem or a change in the current situation that might require them to act」 |
 | App 要人填一個字才做得下去 | `.alert` 加 `SecureField` 或 `TextField` | 打開有密碼的合約 | Alerts：「If supported, include a text field only if you need people’s input to resolve the situation. For example, you might need to present a secure text field to receive a password.」 |
 | 人要做一件事，得填資料 | 見 `Sheet.spec.md` | 新增工作坊 | Sheets：「A sheet is useful for requesting specific information from people or presenting a simple task that they can complete before returning to the parent view.」 |
-| 只是告知 | 寫在它說的東西旁邊：`Notice`，或欄位、標題下面的字 | 休館日 | Alerts：「Avoid using an alert merely to provide information」 |
+| 只是告知，也就是只有「好」可以按 | 寫在它說的東西旁邊：`Notice`，或欄位、標題下面的字 | 休館日、掃到別的倉庫的箱子 | Alerts：「Avoid using an alert merely to provide information」 |
 | App 剛打開 | 不跳對話框 | 沒有網路 | Alerts：「Avoid showing an alert when your app starts」 |
 
 ## 怎麼用

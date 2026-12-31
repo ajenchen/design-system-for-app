@@ -38,7 +38,6 @@ MoreMenu {
 | 圖示 | 同一組要嘛都有，要嘛都沒有 | Menus：「provide icons for all menu items in a group, or none of them」 |
 | 名稱 | 動詞；選好後還要再填資料的，後面加「⋯」 | Menus：「label a menu item that initiates an action using a verb or verb phrase」；Menus：「Append an ellipsis to a menu item’s label when the action requires more information before it can complete」 |
 | 選單裡的選單 | 最多一層，五項左右 | Menus：「it’s generally best to restrict them to a single level. Also, if a submenu contains more than about five items, consider creating a new menu」 |
-| 現在不能做的動作 | 按鈕打開的選單變灰，長按選單不列 | Menus：「Show people when a menu item is unavailable」；Context menus：「Hide unavailable menu items, don’t dim them」 |
 
 ## 排序
 

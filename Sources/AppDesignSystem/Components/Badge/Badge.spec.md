@@ -4,6 +4,7 @@
 
 ## 何時不用
 
+- app 圖示上的數字不是「幾則還沒看的通知」（[Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications)「Don’t use a badge to convey numeric information that isn’t related to notifications」）。
 - 紅底數字到處都放：只留給要緊的事（[Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)「Reserve badges for critical information so you don’t dilute their impact and meaning」）。
 
 ## 怎麼用

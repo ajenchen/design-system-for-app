@@ -1,6 +1,6 @@
 # 做 iOS app 的步驟
 
-前四步寫在 `apps/<app>/plan.md`，格式在最後。`npm run ios:check` 會檢查，錯了會說要怎麼寫。要守的規則在 `governance/overlay.md` 的「iOS app 的規則」。
+前四步寫在 `apps/<app>/plan.md`，格式在最後。`npm run ios:check` 會檢查。要守的規則在 `governance/overlay.md` 的「iOS app 的規則」。
 
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 有兩條界線：
 
@@ -9,7 +9,7 @@
 
 ## 1. 列出功能，不是列出畫面
 
-看網頁的程式、規格和用字；沒有網頁，就從使用者說的列。一個功能是一件人要完成的事，例如「借一台投影機」，不是「清單頁」。想知道別人怎麼做，看知名的 app 走幾步、每一步留下什麼；長相不看，那是 iOS 的事。
+看網頁的程式、規格和用字；沒有網頁，就從使用者說的列。一個功能是一件人要完成的事，例如「借一台投影機」，不是「清單頁」。別的 app 只看走幾步、每一步留下什麼，不看長相。
 
 ## 2. 決定留哪些，讓使用者確認一次
 
@@ -20,33 +20,33 @@
 | `以後做：為什麼` | 有用，但第一版不需要 |
 | `留在網頁：為什麼` | 很少做、要大螢幕、要鍵盤，或只有管理的人用 |
 
-把整張表給使用者看，問一次。他說可以以後，把原話和日期寫進 `確認：` 那一行，才開始做。表後來改了，要再給他看。
+把整張表給使用者看，問一次。iOS 不決定的事帶著建議一起問：誰可以做、誰看得到、兩個人改了同一樣留哪一個、要緊的事用哪個詞。他說可以以後，把原話和日期寫進 `確認：` 那一行。表後來改了，要再給他看。
 
 ## 3. 每個畫面找一個 iOS 做同一件事的地方
 
-找 iOS 哪裡也在做這件事。長得像不算：傳檔案失敗要看 iOS 哪裡在傳檔案，不看訊息的輸入欄。
+找 iOS 哪裡也在做這件事，只選一個。長得像不算：傳檔案失敗要看 iOS 哪裡在傳檔案，不看訊息的輸入欄。
 
 1. 先看要用的元件：規格的「在 iOS 哪裡做同一件事」找過的，直接用。沒有的，找 Apple 的使用手冊和 App Store 的圖。
-2. 只選一個地方。一個畫面從三個 app 各拿一點，湊起來就不像 iOS。
-3. 真的沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
+2. 真的沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
+3. 沒有元件的事（通知、鎖定畫面、錢包、鍵盤、品牌⋯），先讀[指南的目錄](https://developer.apple.com/design/human-interface-guidelines)裡那一頁。直覺和別的 app 都不算。
 
 ## 4. 共用的東西只寫一次
 
 主色、分類和狀態的顏色、用字、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`，網頁那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
 - 分類和狀態寫 `Hue` 的名稱（`ColorToken+Generated.swift`），例如 `"green"`；兩邊是同一組。
-- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。這是產品的顏色，不用寫進 `custom.json`。
+- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。不用寫進 `custom.json`。
 
 ## 5. 用元件庫的元件做
 
-讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字等）每一份都讀，再讀要用的元件的 `*.spec.md`。它們在 iOS 上的樣子看 `npm run ios:storybook`。層級寫「原生」的，照規格用系統元件。
+讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字等）每一份都讀，再讀要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
 
 - 顏色用 `ColorToken`、`Hue` 和 iOS 系統色；字級用系統的文字樣式；大小跟著字級走的用 `@ScaledMetric`。
-- 內容用 `List`、`Form`，清單外面的加 `.pageMargins()`；多欄用 `NavigationSplitView`，分頁用 `TabView` 的 `.sidebarAdaptable`。
+- 內容用 `List`、`Form`，外面的加 `.pageMargins()`；多欄用 `NavigationSplitView`，分頁用 `TabView` 的 `.sidebarAdaptable`。
 - 較新的 iOS 才有的 API 用 `if #available` 包起來，沒有時的樣子要一樣好用。
-- 畫面寫在 `apps/<app>/<App>/`，Xcode 會自己加入。第一個畫面外面要留著 `RecordingStage`，錄影才能重來；release 版不含錄影的程式。
+- 畫面寫在 `apps/<app>/<App>/`，Xcode 會自己加入。第一個畫面外面要留著 `RecordingStage`，錄影才能重來。
 
-使用者明確要求某一樣跟 iOS 不同，才寫 `apps/<app>/custom.json`。`code` 是那一整行程式，`words` 一字不改；好幾行就寫好幾項；那一行改掉了，這一項也拿掉：
+使用者明確要求的不同寫在 `apps/<app>/custom.json`。`code` 是那一整行程式，`words` 一字不改；好幾行就寫好幾項；那一行改掉了，這一項也拿掉：
 
 ```json
 [
@@ -66,7 +66,7 @@
 2. 每個流程都加上 `"devices": ["ipad", "duo", "duo-folded"]`，做不到的寫 `"without": { "duo": "原因" }`。寬螢幕上清單和內容並排，不用返回：那一步不一樣的欄位寫在 `"wide"` 裡：`action`、`detail`。摺手機的流程寫 `"iphone": false`，測試裡用 `turnHinge`、`turn`。其中一條走過 `half`（110 度）、`upright`（打開直拿）、`sideways`（摺著橫拿）。
 3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
    清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。
-4. 錄影，打開 Storybook（下面的指令）。每個畫面跟第 3 步寫的 iOS 畫面並排看：有哪些東西、放在哪一邊、先後順序。使用者沒要求的差別就改掉。
+4. 錄影，打開 Storybook。每個畫面跟第 3 步寫的 iOS 畫面並排看：有哪些東西、放在哪一邊、先後順序。使用者沒要求的差別就改掉。
 5. 標準、深色、最大字級、最長的字、捲到一半，和每一種裝置都看過，`npm run ios:check -- --release` 沒有問題，才算完成。
 
 app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如 `"en-US"`；沒寫就是繁體中文。
@@ -88,11 +88,11 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 | 在 Mac | 用途 |
 |---|---|
 | `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。只要 Xcode 27 和它的 iOS 模擬器，缺哪個它會說；不需要 Node.js、npm、git 或網路。怎麼裝在套件的 `README.md` |
-| Xcode 的 Product → Archive | 上傳。這一步要連到 Apple |
+| Xcode 的 Product → Archive | 上傳 |
 
 在 Mac 上改了程式（建置時的錯、簽署的團隊、版本），要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在那台 Mac 上的，不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert` 轉成 Storybook 的格式。
 
-升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。版號一律寫完整的。overlay.md 的「iOS app 的規則」、強調色和 app 的 `.storybook` 來自元件庫，會跟著升級；產品自己改過的不會被動到，升級時會列出來比對。
+升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。overlay.md 的「iOS app 的規則」、強調色和 app 的 `.storybook` 來自元件庫，會跟著升級；產品自己改過的不會被動到，升級時會列出來比對。
 
 ## plan.md
 
