@@ -13,6 +13,7 @@ enum TextFieldExamples: ExampleSet {
         case "password": FieldPassword()
         case "longest": FieldLongest()
         case "ios": TextOfSystem()
+        case "trial-fold": FoldTrial()
         default: MissingExample(id: id)
         }
     }
