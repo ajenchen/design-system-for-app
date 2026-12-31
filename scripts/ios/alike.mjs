@@ -1,11 +1,15 @@
-// What is the same stays the same, on every recorded screen. Four rules, and none of them knows a component, a product or a page, so
+// What is the same stays the same, on every recorded screen. Five rules, and none of them knows a component, a product or a page, so
 // they also hold for a screen that nobody has thought of yet. look.mjs asks them, and has the rules that need the picture.
 //
 //   換了樣子    One recording shows the same page several times. Dark, everything says the same and stands at the same place. In
 //               every picture of the same width a row with the same words, and a title whose list was not moved, keeps its height.
-//               On an iPad or an iPhone Duo what is pressed is called what it is called on the iPhone at the same step.
+//               On an iPad or an iPhone Duo what is pressed is called what it is called on the iPhone at the same step. With larger text every
+//               word outside of a bar is larger, and who only turns or folds the device finds what was written.
+//   說的不一樣  What a page says of itself in two places agrees: the title and the row that is chosen beside it, how many are chosen, for
+//               what was searched, how far something is, whether it is loading or empty, by what it is sorted, whose button it is.
 //   不在一條線  Things of one kind in the rows of one list stand on one line, at the start or at the end of their rows.
-//   疊在一起    Two controls, pictures or tags have no place in common, and nothing that is there while somebody types lies below the keys.
+//   疊在一起    Two controls, pictures or tags have no place in common, nothing that is there while somebody types lies below the keys, and
+//               no word below the camera of an iPhone that lies on its side.
 //   出去的路    The way back, 「取消」 and 「關閉」 stand before everything else in their bar: on top where it stands at the side, and in
 //               the first half otherwise.
 import assert from 'node:assert/strict'
@@ -40,8 +44,8 @@ export function read({ system, own, rows, screen }) {
   const things = []
   const edges = []
   const visit = (element, inside) => {
-    const { type, label = '', value, identifier, frame, children = [] } = element
-    const here = { type, label, value, identifier, ...box(frame), ...inside }
+    const { type, label = '', value, identifier, isSelected, frame, children = [] } = element
+    const here = { type, label, value, identifier, isSelected, ...box(frame), ...inside }
     if (type !== 'Other') things.push(here)
     // The scroll bar of a list begins where the bar above it ends, whether the edge is seen or not.
     // iOS names it twice.
@@ -149,7 +153,92 @@ function onEachOther(page) {
   return [
     ...all.flatMap((a, index) => all.slice(index + 1).filter((b) => lies(a, b) && !mayMeet(a, b)).map((b) => [a, b])),
     ...page.behind.filter((one) => controls.has(one.type) && !one.bar && !one.scrollers).flatMap((one) => keys.filter((other) => lies(one, other)).slice(0, 1).map((other) => [one, other])),
+    ...belowCamera(page),
   ].map(([a, b]) => ({ kind: '疊在一起', a, b, by: Math.max(gapX(a, b), gapY(a, b)) }))
+}
+
+/** An iPhone on its side keeps 62 at both ends for the camera. What scrolls goes below it at the top, never at the side. */
+const belowCamera = (page) => (page.screen.width < page.screen.height || page.screen.height > 450 ? [] : shown(page)
+  .filter((one) => one.type === 'Text' && !one.bar && !one.overlay && (one.x < 58 || one.right > page.screen.width - 58))
+  .map((one) => [one, { type: '相機', ...box([one.x < 58 ? 0 : page.screen.width - 58, 0, 58, page.screen.height]) }]))
+
+// What a page says of itself.
+
+const nothingThere = /^(?:沒有|找不到|無法)/
+/** 3月10日 is 310, 5件 is 5. What is no number is not compared. */
+const numberOf = (text) => (/^\d+月\d+日/.test(text) ? Number(text.replace(/(\d+)月(\d+)日.*/, (_, month, day) => month * 100 + Number(day))) : parseFloat(text))
+
+function saysOtherwise(page) {
+  const all = shown(page)
+  const of = (...types) => all.filter(({ type }) => types.includes(type))
+  const texts = of('Text')
+  const wordsOf = (cell) => texts.filter((one) => one.cell === cell).map(({ label }) => label)
+  const namesOf = (cell) => wordsOf(cell).filter((words) => words.length > 2 && !/^\d/.test(words))
+  const found = []
+  const say = (a, b, label) => found.push({ kind: '說的不一樣', a, b: { ...b, label }, by: 0 })
+
+  // The same person can be in two groups of one list.
+  const chosen = [...new Map(page.cells.filter((cell) => cell.isSelected || page.things.some((one) => one.cell === cell && (one.isSelected || one.label === '已選取'))).map((cell) => [wordsOf(cell).join(), cell])).values()]
+  const [row] = chosen
+  const titles = chosen.length === 1 && page.screen.width >= 600 ? texts.filter(({ bar, x, label }) => bar?.type === 'NavigationBar' && x > row.right && label) : []
+  if (titles.length > 0 && wordsOf(row).length > 0 && !titles.some(({ label }) => wordsOf(row).some((one) => one.includes(label) || label.includes(one)))) say(titles[0], row, `選了${wordsOf(row)[0]}`)
+
+  for (const one of texts) {
+    const count = /^已選取? ?(\d+)/.exec(one.label)?.[1]
+    if (count && chosen.length > count) say(one, row, `選了 ${chosen.length} 個`)
+    const searched = /「([^」]+)」的(?:搜尋)?結果/.exec(one.label)?.[1]
+    const field = of('SearchField')[0]
+    if (searched && field && field.value !== searched) say(one, field, field.value)
+  }
+  for (const one of of('ProgressView')) {
+    const empty = !one.cell && [one, ...texts.filter(({ cell }) => !cell)].find(({ label }) => nothingThere.test(label))
+    if (empty) say(one, empty, `${empty.label}，還在載入`)
+    const share = texts.filter(({ cell, group }) => cell === one.cell && group === one.group).find(({ label }) => /\d%/.test(label))
+    if (/%$/.test(one.value) && share && Math.abs(parseFloat(/[\d.]+(?=%)/.exec(share.label)[0]) - parseFloat(one.value)) > 1) say(share, one, one.value)
+  }
+  for (const one of of('TabBar', 'SegmentedControl')) {
+    const parts = of('Button').filter((part) => holds(one, part) && !part.cell === !one.cell)
+    const on = parts.filter(({ isSelected }) => isSelected).length
+    if (parts.length > 1 && on !== 1) say(one, parts[0], `${on} 個選了`)
+  }
+  for (const one of of('Button')) {
+    if (/^0 ?個/.test(one.value)) say(one, one, '沒有新的，不放標記')
+    if (/^再試一次/.test(one.label) && !all.some(({ label, value }) => /無法|未|沒有網路|離線|中斷/.test(`${label} ${value ?? ''}`))) say(one, { type: '這一頁' }, '沒有說什麼失敗了')
+    const own = one.cell ? namesOf(one.cell) : []
+    const other = own.length > 0 && page.cells.filter(({ list }) => list === one.cell.list).flatMap(namesOf).find((words) => !own.includes(words) && one.label.includes(words))
+    if (other && !own.some((words) => one.label.includes(words) || words.includes(other))) say(one, one.cell, `那是${other}的`)
+    const arrow = page.things.find(({ up, type, identifier }) => up === one && type === 'Image' && /^chevron\.(?:up|down)$/.test(identifier))
+    const column = arrow ? texts.filter(({ cell, x }) => cell && cell !== one.cell && x - one.x > 0 && x - one.x < 16).toSorted((a, b) => a.y - b.y) : []
+    const wrong = column.find((text, index) => index > 0 && (numberOf(text.label) - numberOf(column[index - 1].label)) * (arrow.identifier === 'chevron.up' ? 1 : -1) < 0)
+    if (wrong) say(one, wrong, `${wrong.label}，不照順序`)
+  }
+  for (const one of page.things.filter(({ type }) => type === 'Popover').filter((one) => isOnScreen(one, page.screen))) {
+    const from = all.filter((other) => other.overlay !== one && other !== one && (controls.has(other.type) || other.type === 'Cell')).map((other) => Math.max(gapX(other, one), gapY(other, one)))
+    if (from.length > 0 && Math.min(...from) > 30) say(one, { type: '箭頭' }, '指的地方沒有東西')
+  }
+  // After a list has moved iOS writes the title small.
+  for (const one of of('NavigationBar')) {
+    const list = page.edges.find(({ of: list, isAtStart, isAtEnd }) => list && !isAtStart && !isAtEnd && Math.abs(list.x - one.x) < 2)
+    if (list && one.height > 90) say(one, list, `捲到 ${list.value}，標題還是大的`)
+  }
+  for (const one of of('Image')) if (/^(?:chevron|arrow)(?:\.compact)?\.(?:left|right)$/.test(one.identifier)) say(one, one, '從右到左時不會翻過來')
+  return found
+}
+
+/** The words of a row or a page at the largest size, beside the same words at the usual one. */
+function notLarger(usual, large) {
+  const wordsIn = (page) => shown(page).filter(({ type, bar, overlay, up, label }) => type === 'Text' && !bar && !overlay && up?.type !== 'Button' && label)
+  const before = Map.groupBy(wordsIn(usual), ({ label }) => label)
+  return wordsIn(large).filter(({ label, height }) => before.get(label)?.every((one) => height <= one.height + 1))
+    .map((one) => ({ kind, a: one, b: { ...before.get(one.label)[0], label: '一般字級時一樣大' }, by: 0 }))
+}
+
+/** What stood in the fields before somebody only turned or folded the device. */
+function lostByTurning(before, after) {
+  const written = (page) => page.things.filter(({ type, value }) => ['TextField', 'TextEditor'].includes(type) && value).map(({ value }) => value)
+  const [here, there] = [written(after), written(before)]
+  const lost = here.length < there.length ? undefined : there.find((value) => !here.includes(value))
+  return lost ? [{ kind, a: { type: 'TextEditor', label: lost.slice(-20) }, b: { type: '轉過以後', label: '不見了' }, by: 0 }] : []
 }
 
 function wayOut(page, isMirrored) {
@@ -215,14 +304,17 @@ function resized(pages) {
  * @param pages Every picture of one recording: `{ state, page }`, the page as `read` gives it.
  * @param base The picture that is taken in the dark too.
  * @param phone The pictures of the same steps on the iPhone, when this is another device.
+ * @param steps How a flow gets to each picture: `{ from, action }`.
  */
-export function unlike({ pages, base = 'standard', phone = [] }) {
+export function unlike({ pages, base = 'standard', phone = [], steps = {} }) {
   const of = (list, wanted) => list.find(({ state }) => state === wanted)?.page
   const known = new Set(phone.flatMap(({ page }) => page.things.map((one) => `${one.type} ${words(one.label)}`)))
   return [...resized(pages), ...pages.flatMap(({ state, page }) => [
     ...(state === 'dark' && of(pages, base) ? inTheDark(of(pages, base), page) : []),
     ...(of(phone, state) ? onAnotherDevice(page, of(phone, state), known) : []),
-    ...onEachOther(page), ...wayOut(page, state === 'mirrored'), ...outOfLine(page),
+    ...(state === 'largest' && of(pages, base) ? notLarger(of(pages, base), page) : []),
+    ...(/^(?:再?摺|打開手機|把手機)/.test(steps[state]?.action) && of(pages, steps[state].from) ? lostByTurning(of(pages, steps[state].from), page) : []),
+    ...saysOtherwise(page), ...onEachOther(page), ...wayOut(page, state === 'mirrored'), ...outOfLine(page),
   ].map((one) => ({ state, ...one })))]
 }
 
@@ -256,4 +348,34 @@ export function selftest() {
   }
   for (const [name, [given, says]] of Object.entries(wrong)) assert.deepEqual(kinds(given), [says], name)
   for (const [name, given] of Object.entries(right)) assert.deepEqual(kinds(given), [], name)
+
+  // One page that is right, and what it says when one word of it is another: each line has what stands there and what stands there instead.
+  const text = (label, x, y, height = 20) => node('Text', label, [x, y, 80, height])
+  const told = (more, state = 'standard') => (change = []) => {
+    const wide = [0, 0, 834, 1210]
+    const tree = JSON.stringify(node('Application', '', wide, ...more)).replace(change[0] ?? '', () => change[1] ?? '')
+    return { state, page: read({ screen: wide, system: JSON.parse(tree) }) }
+  }
+  const row = (y, isSelected, ...parts) => ({ ...node('Cell', '', [16, y, 370, 52], ...parts), isSelected })
+  const names = [['露營燈', '3月6日'], ['投影機', '3月17日']]
+  const arrow = { ...node('Image', '', [110, 210, 11, 6]), identifier: 'chevron.up' }
+  const pages = {
+    chosen: [[node('NavigationBar', '', [400, 24, 434, 54], text('投影機', 500, 40)), node('List', '', [0, 0, 400, 1210], row(100, false, text('露營燈', 36, 110)), row(152, true, text('投影機', 36, 160))), text('已選 1 個', 420, 200)],
+      [['"投影機","frame":[500', '"露營燈","frame":[500'], ['已選 1', '已選 0']]],
+    searched: [[{ ...node('SearchField', '搜尋', [16, 1100, 300, 44]), value: '帳篷' }, text('沒有「帳篷」的結果', 200, 500)], [['"value":"帳篷"', '"value":"投影機"']]],
+    loading: [[node('ProgressView', '正在載入', [400, 500, 40, 40]), node('Popover', '', [100, 700, 288, 190]), node('Button', '刪除', [120, 900, 200, 44])], [['正在載入', '沒有工作'], ['[100,700', '[100,200']]],
+    tabs: [[node('TabBar', '', [0, 1100, 834, 80], { ...node('Button', '借用', [100, 1110, 90, 54]), isSelected: true, value: '3個項目' }, node('Button', '我的', [200, 1110, 90, 54]))], [['3個項目', '0個項目'], ['"isSelected":true,', '']]],
+    failed: [[text('無法載入工作', 300, 500), node('Button', '再試一次', [300, 560, 120, 50])], [['無法載入', '沒有符合的']]],
+    sorted: [[node('List', '', [0, 200, 834, 900], node('Cell', '', [0, 200, 834, 40], node('Button', '歸還日', [40, 204, 100, 30], arrow)), ...names.map(([name, day], index) => node('Cell', '', [0, 240 + index * 52, 834, 52], text(day, 50, 250 + index * 52), text(name, 300, 250 + index * 52),
+      node('Button', `取消${name}`, [700, 250 + index * 52, 44, 44]))))], [['3月17日', '3月1日'], ['取消投影機', '取消露營燈'], ['chevron.up', 'chevron.down']]],
+  }
+  for (const [name, [more, changes]] of Object.entries(pages)) {
+    assert.deepEqual(kinds({ pages: [told(more)()] }), [], name)
+    for (const change of changes) assert.deepEqual(kinds({ pages: [told(more)(change)] }), ['說的不一樣'], change.join(' → '))
+  }
+  const written = [{ ...node('TextEditor', '', [16, 200, 370, 200]), value: '寫到一半' }, text('說明', 36, 500)]
+  const steps = { after: { from: 'standard', action: '把手機轉成直的' } }
+  const turned = (change) => kinds({ pages: [told(written)(), told(written, 'after')(change)], steps })
+  const large = (change) => kinds({ pages: [told(written)(), told(written, 'largest')(change)] })
+  assert.deepEqual([turned(), turned(['寫到一半', '寫到']), large(['80,20]', '80,63]']), large()], [[], [kind], [], [kind]])
 }

@@ -372,7 +372,7 @@ else if (isMainThread) {
     .filter(([, json]) => json.screen && json.system).map(([state, json]) => ({ state, page: read(json) }))
   for (const { name: example, device = 'iphone', graph } of shows) {
     const phone = device === 'iphone' ? [] : pagesOf(example.slice(0, -devices[device].suffix.length))
-    found.push(...unlike({ pages: pagesOf(example), base: graph?.nodes.dark?.from, phone }).map((one) => named(example, one)))
+    found.push(...unlike({ pages: pagesOf(example), base: graph?.nodes.dark?.from, phone, steps: graph?.nodes }).map((one) => named(example, one)))
   }
   for (const { name: example } of recordings.filter(({ name, isOfIOS }) => !isOfIOS && (wanted.length === 0 || wanted.includes(name)))) {
     for (const file of existsSync(join(folder, example)) ? readdirSync(join(folder, example)) : []) {
