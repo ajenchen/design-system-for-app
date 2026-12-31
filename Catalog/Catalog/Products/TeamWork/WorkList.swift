@@ -246,7 +246,7 @@ struct WorkList: View {
         }
         ToolbarItemGroup(placement: .bottomBar) {
             Group {
-                Button("指派", systemImage: "person.2") { page = .assign(chosen) }
+                Button("指派", systemImage: "person.badge.plus") { page = .assign(chosen) }
                 WorkActions.Finish(ids: chosen) { edit(false) }
                 WorkActions.Delete(ids: chosen, deleting: $deleting, role: nil)
                     .confirmsDeletion(of: $deleting, when: !deleting.isEmpty && isEditing) { edit(false) }

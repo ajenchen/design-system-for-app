@@ -85,7 +85,7 @@ struct WorkMenu: View {
                 WorkActions.Read(ids: ids, done: done)
                 if !isInBar { WorkActions.Finish(ids: ids, done: done) }
                 WorkActions.Take(ids: ids, done: done)
-                if !isInBar { Button("指派給其他人⋯", systemImage: "person.2") { page = .assign(ids) } }
+                if !isInBar { Button("指派給其他人⋯", systemImage: "person.badge.plus") { page = .assign(ids) } }
             }
             Section {
                 priority

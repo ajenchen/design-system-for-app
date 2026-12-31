@@ -65,7 +65,7 @@ struct NativeRowActions: View {
                             Button("提醒", systemImage: "bell") {}.tint(.orange)
                         }
                     Menu {
-                        Button("複製", systemImage: "doc.on.doc") {}
+                        Button("複製", systemImage: "plus.square.on.square") {}
                         Toggle("提醒", systemImage: "bell", isOn: $isOn)
                     } label: {
                         Label("更多", systemImage: "ellipsis")
