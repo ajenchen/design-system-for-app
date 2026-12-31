@@ -14,6 +14,8 @@
 //   浮在字上  a button that floats at the bottom lies on the words of a list that cannot be scrolled any further
 //   切掉      words that end with ⋯, or leave the screen
 //   值不一樣  the values in the rows of one card differ in size or colour, or only some have a picture before them
+//   讀兩次    VoiceOver reads a text of a row more often than it is written there, on the pages that prove something as well:
+//             spoken.mjs
 //
 // 換了樣子, 不在一條線, 疊在一起 and 出去的路 are the rules of alike.mjs, which need no picture and hold for every screen, the dark ones too.
 // Where something stands in its row is the job of rows.mjs, and how far the parts of a component are from each other that of pairs.mjs.
@@ -30,6 +32,7 @@ import { keeper } from './kept.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
 import { Picture, apart, isLarger } from './pixels.mjs'
 import { root, specs } from './project.mjs'
+import { saidTwice, selftest as provesSpoken } from './spoken.mjs'
 
 /** Smaller is noise of the pictures. */
 const least = 8
@@ -334,7 +337,8 @@ function selftest() {
   assert.deepEqual([values({}), values({ height: 24 }), values({ ink: 140 }), values({ own: [avatar] })], [[], ['值不一樣（大小）'], ['值不一樣（顏色）'], ['值不一樣（前面的圖）']])
   provesAlike()
   provesCards()
-  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、浮在字上、切掉、值不一樣，和 alike.mjs 的四種')
+  provesSpoken()
+  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、浮在字上、切掉、值不一樣、讀兩次，和 alike.mjs 的四種')
 }
 
 if (process.argv.includes('--selftest')) selftest()
@@ -369,6 +373,15 @@ else if (isMainThread) {
   for (const { name: example, device = 'iphone', graph } of shows) {
     const phone = device === 'iphone' ? [] : pagesOf(example.slice(0, -devices[device].suffix.length))
     found.push(...unlike({ pages: pagesOf(example), base: graph?.nodes.dark?.from, phone }).map((one) => named(example, one)))
+  }
+  for (const { name: example } of recordings.filter(({ name, isOfIOS }) => !isOfIOS && (wanted.length === 0 || wanted.includes(name)))) {
+    for (const file of existsSync(join(folder, example)) ? readdirSync(join(folder, example)) : []) {
+      if (!/^(?!recording|dark).*\.json$/.test(file)) continue
+      const { system } = JSON.parse(readFileSync(join(folder, example, file), 'utf8'))
+      if (!system) continue
+      found.push(...saidTwice(system).map(({ type, label, part }) =>
+        ({ kind: '讀兩次', example, state: file.replace('.json', ''), a: name({ type, label }), b: `「${part}」`, by: 0, types: label })))
+    }
   }
   if (options.includes('--json')) console.log(JSON.stringify(found))
   else {

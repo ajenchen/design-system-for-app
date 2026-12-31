@@ -1,0 +1,37 @@
+// What VoiceOver reads of a row, a button or a switch that is one element: every text that stands in it once, and no text
+// more often. SwiftUI joins what the parts say, also what a part says that nobody sees, such as the name of a switch
+// without its label. iOS reads its own rows once: `layout-rows-short-ios`.
+import assert from 'node:assert/strict'
+
+const partsOf = (label) => label.split('、').map((part) => part.trim()).filter(Boolean)
+const count = (parts, part) => parts.filter((one) => one === part).length
+
+/** The texts and pictures with a name in a thing, without those that only repeat what lies in them. */
+function drawn(node) {
+  const inner = (node.children ?? []).flatMap((child) => [...drawn(child)])
+  const isDrawn = ['Text', 'Image', 'Link', 'TextField', 'TextEditor'].includes(node.type) && node.label
+  return isDrawn && !inner.some((one) => partsOf(node.label).includes(one.label)) ? [node] : inner
+}
+
+/** Each thing that says something more often than it is written in it: `{ type, label, part, frame }`. */
+export function saidTwice(node) {
+  const own = drawn({ ...node, type: undefined })
+  const said = node.label ? partsOf(node.label) : []
+  const written = own.flatMap((one) => partsOf(one.label))
+  const part = own.length > 0 && said.find((one) => written.includes(one) && count(said, one) > count(written, one))
+  if (part) return [{ type: node.type, label: node.label, part, frame: node.frame }]
+  return (node.children ?? []).flatMap(saidTwice)
+}
+
+export function selftest() {
+  const text = (label) => ({ type: 'Text', label })
+  const says = (type, label, ...children) => saidTwice({ type: 'Cell', children: [{ type, label, children }] }).map(({ part }) => part)
+  const toggle = { type: 'Toggle', value: '1' }
+  assert.deepEqual([says('Toggle', '提醒、提醒', text('提醒'), toggle), says('Toggle', '提醒', text('提醒'), toggle)], [['提醒'], []])
+  const menu = { type: 'Button', label: '週六', children: [text('週六')] }
+  assert.deepEqual([says('Button', '場次、週六、週六', text('場次'), menu), says('Button', '場次、週六', text('場次'), menu)], [['週六'], []])
+  // The name and the note are the same, or one text has the same word twice.
+  assert.deepEqual(says('Button', '三腳架、三腳架', text('三腳架'), text('三腳架')), [])
+  assert.deepEqual(says('Text', '捲尺、鉛筆、捲尺'), [])
+  assert.deepEqual(says('Button', '帶捲尺、鉛筆、捲尺、週六', text('帶捲尺、鉛筆、捲尺'), text('週六')), [])
+}
