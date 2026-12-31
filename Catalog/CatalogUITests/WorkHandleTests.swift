@@ -309,7 +309,15 @@ final class WorkHandleTests: XCTestCase {
     func testRate() throws {
         recorder = try ScreenRecorder.flow("team-work-rate", product: "team-work/rate")
         try recorder.shoot("detail")
-        try recorder.step(from: "detail", to: "rated", on: button("4顆星"))
+        try recorder.step(from: "detail", to: "rated", on: button("4顆星")) {
+            $0.tap()
+            // The picture has to show what is tapped next. On an open iPhone Duo it stands below the screen.
+            let hidden = self.text("想說的話").frame.maxY - (self.recorder.screen.height - 60)
+            guard hidden > 0 else { return }
+            let start = $0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -1))
+            let end = start.withOffset(CGVector(dx: 0, dy: -hidden))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
         try recorder.step(from: "rated", to: "writing", on: text("想說的話")) {
             self.write("隔天就改好了，謝謝。", at: $0)
         }
