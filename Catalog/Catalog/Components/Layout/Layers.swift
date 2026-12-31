@@ -211,6 +211,9 @@ private struct LayersAround: View {
         HStack {
             Text("送出")
             if has { ButtonSpinner(line: .body) }
+            // With one text alone VoiceOver has the whole row, and only the text with something beside it.
+            Spacer()
+            Text("現在")
         }
         Text("轉圈下面")
     }

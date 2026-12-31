@@ -259,6 +259,12 @@
       "fullScreen": true
     },
     {
+      "id": "trial-read",
+      "title": "暫時的：讀幾次",
+      "detail": "開關和選單的名字、值，每種寫法讀出來各是什麼。",
+      "proof": true
+    },
+    {
       "id": "card-margins",
       "title": "有橫條的清單，卡片離兩邊多遠",
       "detail": "同一個清單，先是 iOS 沒有橫條的樣子，再換成每一種橫條。直放和橫放，卡片的左右都要在同一個位置。",
