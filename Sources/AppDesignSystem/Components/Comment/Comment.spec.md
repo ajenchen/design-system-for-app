@@ -85,7 +85,6 @@ List {
 | 選單裡的那幾項 | 「訊息」長按一則的選單：「拷貝」（`conversation-menu`），[「回覆」](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios)「按住要回覆的訊息泡泡，然後點一下「回覆」」；[Pages 的「註解」](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「點一下「編輯回覆」」「刪除回覆」 | 誰的留言有哪幾項，見「規則」 |
 | 打字時，輸入列的位置 | 「訊息」；實測：composer-typing-side、composer-above-keyboard | 離兩邊和鍵盤都是 16 |
 | 沒在打字時，輸入列的位置 | 「訊息」；實測：composer-rest-side、composer-rest-bottom | 見 Layout 規格的「浮在底部的東西離邊多遠」。有分頁的 app，這一頁收起分頁列，見 TabBar 規格 |
-| iPhone Duo 半摺時的輸入列 | [iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Move only what’s necessary to keep elements visible and easy to tap」；iOS 的清單半摺時，列也橫跨摺線（`layout-bottom-ios`）。Duo 的模擬器沒有「訊息」可以看 | 不動。字從左邊開始，圓鈕在左右兩端，都不在摺線上 |
 | 最新的一則到輸入列 | 「訊息」（`conversation-sent`）：「已送達」離輸入列16.7 | 清單加 `.safeAreaPadding(.bottom)`，捲到最新的一則時，距離由 iOS 留；沒加會貼在輸入列上。加 `.scrollDismissesKeyboard(.interactively)`，往下捲就把鍵盤推下去：[interactively](https://developer.apple.com/documentation/swiftui/scrolldismisseskeyboardmode/interactively)「People can dismiss the keyboard by scrolling it off the display」 |
 | 輸入列的高和圓角 | 「訊息」；實測：composer-height、composer-corner | 寫一行字時高 40，圓角 20 |
 | 輸入列長到多高 | 「訊息」（`conversation-lines-16`）；測試：testFieldForACommentGrows | 到標題下面為止，由 `safeAreaBar` 排，再多就在裡面捲 |

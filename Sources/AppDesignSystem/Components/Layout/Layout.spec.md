@@ -123,7 +123,7 @@
 | 好幾塊並排的內容 | `LazyVGrid` 加 `GridItem(.adaptive(minimum: …))`。欄數固定的話，iPhone Duo 打開時用偶數，摺線才落在兩欄中間（[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「In a grid-style layout, prefer an even number of columns so content divides cleanly」） |
 
 - iPhone Duo 摺起來，或打開橫拿時，時間、工具列、分頁列都在旁邊的一欄，內容左右不對稱（iPhone Duo：「Because controls sit along one edge, the space for content is asymmetrical」）。多半在右邊，但是不一定：摺起來橫拿時跟著相機（[Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「The vertical controls follow the camera」），分割畫面時各在外側（iPhone Duo：「each one places controls along its outer edge, so the left app has controls on the left」）。
-- iPhone Duo 半摺時，系統的容器會自己避開摺線，所以用它們（iPhone Duo：「Many system components automatically adapt to reserved regions」）。攤平時不用避（iPhone Duo：「When the device is partially open, the folding region divides the inner display into multiple usable regions」）。
+- iPhone Duo 半摺時，系統的容器會自己避開摺線，所以用它們（iPhone Duo：「Many system components automatically adapt to reserved regions」）。攤平時不用避（iPhone Duo：「When the device is partially open, the folding region divides the inner display into multiple usable regions」）。整條橫的東西，像清單的列（`layout-bottom-ios`）和留言的輸入列，半摺時不動，因為字的開頭和按鈕都不會碰到摺線（iPhone Duo：「Move only what’s necessary to keep elements visible and easy to tap」）。
 - 摺的角度（`onHingeChange`）不拿來決定版面（[onHingeChange](https://developer.apple.com/documentation/swiftui/view/onhingechange(isenabled:_:))）。
 - 攤開或摺起來時，正在看的東西和填到一半的內容要留著（iPhone Duo：「Keep functionality and the state of elements the same between displays」）。
 
