@@ -13,6 +13,7 @@
 //   出去的路    The way back, 「取消」 and 「關閉」 stand before everything else in their bar: on top where it stands at the side, and in
 //               the first half otherwise.
 import assert from 'node:assert/strict'
+import { box, holds } from './boxes.mjs'
 
 /** What is pressed or filled in. */
 export const controls = new Set([
@@ -28,10 +29,7 @@ const groups = new Set(['SegmentedControl', 'Stepper', 'Keyboard', 'DatePicker',
 /** Noise of the measures, twice over. */
 const slack = 1.6
 
-export const box = ([x, y, width, height]) => ({ x, y, width, height, right: x + width, bottom: y + height })
 export const middle = (one) => one.y + one.height / 2
-export const holds = (a, b, room = 1.5) =>
-  a.x <= b.x + room && a.y <= b.y + room && a.right >= b.right - room && a.bottom >= b.bottom - room
 export const isSame = (a, b) => holds(a, b) && holds(b, a)
 export const gapX = (a, b) => Math.max(a.x - b.right, b.x - a.right)
 export const gapY = (a, b) => Math.max(a.y - b.bottom, b.y - a.bottom)

@@ -11,8 +11,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { spacing } from '@qijenchen/storybook-config/dist/addons/ds-devmode/utils/spacing.js'
-import { recordings } from './definitions.mjs'
-import { needsAll, reportMissing } from './missing.mjs'
+import { bottom, flat, holds, right, toRect } from './boxes.mjs'
+import { needsAll, recordings, reportMissing } from './definitions.mjs'
 import { shrink } from './pictures.mjs'
 import { root, specs as specsOfLibrary, storybook } from './project.mjs'
 
@@ -22,14 +22,8 @@ const target = join(storybook, 'ui-flow')
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const round = (number) => Math.round(number * 100) / 100
-const toRect = ([x, y, width, height]) => ({ x, y, width, height })
-const right = (rect) => rect.x + rect.width
-const bottom = (rect) => rect.y + rect.height
 const area = (rect) => rect.width * rect.height
-const holds = (outer, inner, slack = 1) =>
-  inner.x >= outer.x - slack && inner.y >= outer.y - slack &&
-  right(inner) <= right(outer) + slack && bottom(inner) <= bottom(outer) + slack
-const sameRect = (a, b) => holds(a, b) && holds(b, a)
+const sameRect = (a, b) => holds(a, b, 1) && holds(b, a, 1)
 const meets = (a, b) => a.x < right(b) && b.x < right(a) && a.y < bottom(b) && b.y < bottom(a)
 const px = (number) => `${round(number)}px`
 
@@ -52,7 +46,6 @@ const isPart = ({ name }) => name === 'Text' || name === 'Image'
 
 const typing = (node) =>
   node.type === 'Keyboard' || ['inputView', 'SystemInputAssistantView'].includes(node.identifier)
-const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
 const union = (rects) => {
   const x = Math.min(...rects.map((rect) => rect.x))
   const y = Math.min(...rects.map((rect) => rect.y))
@@ -211,8 +204,8 @@ function findPinned(theirs, mine) {
     const known =
       near.find((other) => isSame(other, element)) ??
       near.find((other) => family.some((one) => isSame(other, one))) ??
-      near.filter((other) => holds(other.rect, element.rect)).sort((a, b) => area(a.rect) - area(b.rect))[0] ??
-      near.find(({ rect, isPinned }) => isPinned && holds(element.rect, rect))
+      near.filter((other) => holds(other.rect, element.rect, 1)).sort((a, b) => area(a.rect) - area(b.rect))[0] ??
+      near.find(({ rect, isPinned }) => isPinned && holds(element.rect, rect, 1))
     element.isPinned = element.name !== 'Sheet' && Boolean(known?.isPinned)
   }
 }
@@ -235,7 +228,7 @@ function assemble({ own, system, screen: frame }) {
   const scrollsIn = (outer, inner) => ['List', 'ScrollView'].includes(outer.name) &&
     outer.rect.x <= inner.rect.x && right(inner.rect) <= right(outer.rect) && meets(outer.rect, inner.rect)
   const fits = (outer, inner) => outer !== inner && isLevel(outer, inner) && !isPart(outer) &&
-    (holds(outer.rect, inner.rect) || scrollsIn(outer, inner))
+    (holds(outer.rect, inner.rect, 1) || scrollsIn(outer, inner))
 
   // A component inside a control of the system: the row in a list, the avatar in a button.
   for (const element of mine) {

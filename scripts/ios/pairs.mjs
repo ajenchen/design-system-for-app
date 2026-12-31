@@ -24,9 +24,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from 'node:path'
 import { devices, exampleName, isProof } from '../../apps/template/src/ios/graph.ts'
 import { jobHeading, levelIn, numbersIn } from '../../apps/template/src/ios/not-native.ts'
+import { bottom, flat, holds, right, round, toRect } from './boxes.mjs'
 import { components } from './definitions.mjs'
 import { keeper } from './kept.mjs'
-import { box, contains, flat, holds, nested, paintCaret, partsIn, withEdges, withNames } from './parts.mjs'
+import { contains, nested, paintCaret, partsIn, withEdges, withNames } from './parts.mjs'
 import { apart, hex, Picture } from './pixels.mjs'
 import { columns, nothing, tableIn } from './job-table.mjs'
 import { isColour as isOfColour, isDistance, measureAll, readMeasures } from './measures.mjs'
@@ -53,9 +54,6 @@ const byUser = {
   '使用者：標籤的樣子和位置': ({ isOfTag }) => isOfTag, '使用者：固定的一排離卡片的距離': ({ what }) => what === '距離',
 }
 
-const right = (rect) => rect.x + rect.width
-const bottom = (rect) => rect.y + rect.height
-const round = (number) => Math.round(number * 10) / 10 || 0
 const around = (places) => {
   const [x, y] = [Math.min(...places.map((one) => one.x)), Math.min(...places.map((one) => one.y))]
   return { x, y, width: Math.max(...places.map(right)) - x, height: Math.max(...places.map(bottom)) - y }
@@ -128,13 +126,13 @@ function partsOnScreen(picture, everything, isBar = false) {
   const below = { x: 0, y: top, width: screen.screen[2], height: Math.min(screen.screen[3], ...[...keyboard, ...tabs].map((edge) => edge - 3)) - top }
   const above = nodes.findLast(({ type, frame }) => type === titleBar && frame[1] < 120)?.frame
   if (isBar && !above) return undefined
-  const page = isBar ? box(above) : below
+  const page = isBar ? toRect(above) : below
   const seen = partsIn(picture, page, screen)
   const isCorner = ({ ink }) => edge > 0 && ink.y < top + 2 && (ink.x < 1 || right(ink) > page.width - 1)
   const isOfBar = ({ kind, ink }) => !isBar && kind === '線' && bottom(ink) <= Math.max(...bar) + 1.1
   return {
     parts: nested(withNames(wholeSymbols(seen.parts.filter((part) => !isCorner(part) && !isOfBar(part))))), ground: seen.page, carets: seen.carets, page, screen,
-    cells: nodes.filter(({ type }) => type === 'Cell').map(({ frame }) => box(frame)),
+    cells: nodes.filter(({ type }) => type === 'Cell').map(({ frame }) => toRect(frame)),
   }
 }
 
@@ -143,7 +141,7 @@ function partsOnScreen(picture, everything, isBar = false) {
  * whatever the page of Apple has there, such as a map, so there the ground may be left out.
  */
 function writtenParts({ parts, ground }) {
-  const list = parts.map(({ at, colour, ...part }) => ({ ...part, ink: box(at), place: box(at), colour: colour && colourOf(colour) }))
+  const list = parts.map(({ at, colour, ...part }) => ({ ...part, ink: toRect(at), place: toRect(at), colour: colour && colourOf(colour) }))
   const photos = list.filter(({ kind }) => kind === '圖')
   if (!ground && !list.every((one) => photos.some(({ ink }) => holds(ink, one.ink, 1)))) throw Error('少了 ground：只有照片可以不寫底色')
   return { parts: nested(list), ground: ground && colourOf(ground), page: { x: 0, y: 0, width: 402, height: 874 }, isWritten: true }
@@ -154,10 +152,10 @@ function writtenParts({ parts, ground }) {
  * names is not compared, and nothing on a shape that it names. A shape in `named` is a part, also when it is a card.
  */
 function within({ parts: all, cells = [], page, ground, ...more }, wanted, beside = [], named = []) {
-  const shapes = [...all.filter(({ kind, name }) => kind === '底' && beside.includes(name)), ...beside.filter(Array.isArray).map((place) => ({ ink: box(place) }))]
+  const shapes = [...all.filter(({ kind, name }) => kind === '底' && beside.includes(name)), ...beside.filter(Array.isArray).map((place) => ({ ink: toRect(place) }))]
   const parts = all.filter((one) => !beside.includes(one.name) && !one.beside && !shapes.some(({ ink }) => holds(ink, one.ink, 1)))
   let region = wanted ? page : around(parts.map(({ ink }) => ink))
-  if (wanted?.every((one) => typeof one === 'number')) region = box(wanted)
+  if (wanted?.every((one) => typeof one === 'number')) region = toRect(wanted)
   else if (wanted) {
     region = around(wanted.map((name) => {
       const found = all.find((one) => one.name === name)
@@ -679,7 +677,7 @@ async function fetched(what) {
 /** What a program finds in a picture of Apple: words, symbols and shapes with a clear edge. The rim of a glass is too pale. */
 function partsOfPicture(file, pixels, region) {
   const picture = new Picture(file, (402 * readFileSync(file).readUInt32BE(16)) / pixels)
-  const place = box(region)
+  const place = toRect(region)
   const { page, parts } = partsIn(picture, place)
   return { ground: page, parts: withNames(parts).map((part) => ({ ...part, corner: cornerOf(part, picture), ink: { ...part.ink, x: part.ink.x - place.x, y: part.ink.y - place.y } })) }
 }
@@ -688,7 +686,7 @@ async function checkPicture({ picture, sha, pixels, region, parts }) {
   const { file, sha: now } = await fetched(picture)
   // A picture of our own recordings is another one every time, but has the same parts.
   if (/^https?:/.test(picture) && sha !== now) return [`Apple 換了這張圖，或 sha 沒寫：${now}`]
-  const places = parts.map(({ at }) => box(at))
+  const places = parts.map(({ at }) => toRect(at))
   return partsOfPicture(file, pixels, region).parts
     .filter(({ ink }) => Math.max(ink.width, ink.height) > 5 && !places.some((place) => holds(place, ink, 3)))
     .map(({ name, ink }) => `圖上的 ${name}（${[ink.x, ink.y, ink.width, ink.height].map(round).join(', ')}）：沒有寫在 parts 裡`)
@@ -871,7 +869,7 @@ function selftest() {
   assert.ok(Math.abs(written('#0088ff').height - written().height) < 0.5, `The caret counts as a letter: ${written('#0088ff').height}, without it ${written().height}`)
 
   // Two photos side by side are two, and a photo can begin behind the bar.
-  const tiles = (size) => wholeSymbols([0, size + 6].map((x) => ({ kind: '符號', is: { type: 'Button', label: 'PhotoTile' }, ink: box([x, 200, size, size]) }))).length
+  const tiles = (size) => wholeSymbols([0, size + 6].map((x) => ({ kind: '符號', is: { type: 'Button', label: 'PhotoTile' }, ink: toRect([x, 200, size, size]) }))).length
   assert.deepEqual([tiles(164), tiles(12)], [2, 1])
   const behind = within({ ...drawing([{ type: 'Photo', label: '星空', at: [0, 10, 402, 200], colour: '#203050', isOurs: true }]), page: { x: 0, y: 54, width: 402, height: 340 } }, ['Photo(星空)'])
   assert.deepEqual(behind.parts.map(({ name }) => name), ['Photo(星空)'])
@@ -883,7 +881,7 @@ function selftest() {
   assert.ok(removes('#e5e5ea').every(([, , width, height]) => width <= 22 && height <= 22), `${removes('#e5e5ea')}`)
 
   // The button around a sent photo is higher than the photo, and the next message reaches into it.
-  const cornerIn = (frame, ...more) => drawing([{ at: [16, 200, 180, 120], colour: '#203050', corner: 20 }, ...more]).picture.corner(box(frame))
+  const cornerIn = (frame, ...more) => drawing([{ at: [16, 200, 180, 120], colour: '#203050', corner: 20 }, ...more]).picture.corner(toRect(frame))
   const inItsFrame = cornerIn([16, 200, 180, 120])
   assert.ok(Math.abs(inItsFrame - 20) < 0.5, `A corner of 20 is measured as ${inItsFrame}`)
   assert.equal(cornerIn([16, 200, 180, 127], { at: [120, 324, 76, 40], colour: '#e9e9eb', corner: 18 }), inItsFrame)
@@ -937,7 +935,7 @@ function selftest() {
   assert.ok(like('跟「empty」一樣：字比較長').includes('editing：「empty」自己也沒有比'))
   assert.ok(like('跟 Button 的「empty」一樣：字比較長').includes('editing：「empty」自己也沒有比'))
   assert.deepEqual(sameAs('跟 ItemRow 的「lines」一樣：頁面比較寬', 'Layout'), { component: 'ItemRow', id: 'lines' })
-  const [latin, chinese] = [{ name: 'iMessage 的字', kind: '字', ink: box([90, 200, 71, 16.3]) }, { name: '留言 的字', kind: '字', ink: box([90, 197.8, 32, 15.8]) }].map((one) => asHighAsAll(one))
+  const [latin, chinese] = [{ name: 'iMessage 的字', kind: '字', ink: toRect([90, 200, 71, 16.3]) }, { name: '留言 的字', kind: '字', ink: toRect([90, 197.8, 32, 15.8]) }].map((one) => asHighAsAll(one))
   assert.ok(Math.abs(latin.y - chinese.y) < 1 && Math.abs(bottom(latin) - bottom(chinese)) < 1, 'Two scripts on the same line are not in the same place')
   assert.ok(!like('找不到圖：使用手冊只有字，網路上也沒有').some((one) => one.startsWith('editing')))
   looked.set(join('recorded', 'comment-editing', 'standard.json'), drawing([screen.field, screen.words, screen.state]))
@@ -961,7 +959,7 @@ function selftest() {
   const timed = withOpenNames([{ name: 'Button(照片, 上午8:04) 的符號' }, { name: 'Text(載入中…)' }], '["Button(照片, …)","Text(載入中…)"]')
   assert.deepEqual(timed.map(({ name }) => name), ['Button(照片, …) 的符號', 'Text(載入中…)'])
   // A row lies behind the glass, so only its frame is known. Alone on another screen its edge is one point farther out.
-  const [frame, edge, finger] = [[60, 200, 280, 40], [59, 199, 282, 42], [300, 205, 30, 30]].map(box)
+  const [frame, edge, finger] = [[60, 200, 280, 40], [59, 199, 282, 42], [300, 205, 30, 30]].map(toRect)
   const field = { kind: '底', is: { type: 'CommentComposer', label: '留言', place: frame } }
   const send = { kind: '底', is: { type: 'Button', label: '傳送', place: finger }, ink: finger, place: finger }
   const [glass, other] = withEdges([{ ...field, ink: frame, place: frame, isFrame: true }, { ...send, isFrame: true }], [{ ...field, ink: edge, place: frame }])

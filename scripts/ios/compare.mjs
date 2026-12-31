@@ -13,6 +13,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { box, flat, holds, round } from './boxes.mjs'
 import { recordings } from './definitions.mjs'
 import { Picture, apart } from './pixels.mjs'
 import { missingStates } from './states.mjs'
@@ -29,13 +30,8 @@ const kinds = new Set([
   'SegmentedControl', 'DatePicker', 'Stepper', 'Picker', 'Slider', 'ProgressView', 'Text', 'Image', 'Link', 'PageControl',
 ])
 
-const box = ([x, y, width, height]) => ({ x, y, width, height, right: x + width, bottom: y + height })
 const isSame = (a, b) => ['x', 'y', 'width', 'height'].every((side) => Math.abs(a[side] - b[side]) < least)
-const holds = (a, b) => a.x <= b.x + 1 && a.y <= b.y + 1 && a.right >= b.right - 1 && a.bottom >= b.bottom - 1
 const size = ({ width, height }) => width * height
-const round = (number) => Math.round(number * 10) / 10 || 0
-
-const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
 
 /** Everything on a screen, each once: by its kind, its words and the how manieth it is. */
 function elementsOf({ system, own = [], screen }) {

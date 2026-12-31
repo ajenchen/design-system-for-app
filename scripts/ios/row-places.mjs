@@ -3,13 +3,12 @@
 // row of iOS and one that somebody built by hand are read as well. The library only adds how it decided (`rows`).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { box as boxOf, flat, holds } from './boxes.mjs'
 import { keeper } from './kept.mjs'
 import { Picture } from './pixels.mjs'
 
-const toBox = ([x, y, width, height]) => ({ x, y, width, height, right: x + width, bottom: y + height, middle: y + height / 2 })
-const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
+const toBox = (frame) => ({ ...boxOf(frame), middle: frame[1] + frame[3] / 2 })
 const size = ({ width, height }) => width * height
-const holds = (a, b, by = 1) => b.x >= a.x - by && b.right <= a.right + by && b.y >= a.y - by && b.bottom <= a.bottom + by
 
 /** What people can see: two pixels, and the rounding of both places. */
 const seen = 1.2

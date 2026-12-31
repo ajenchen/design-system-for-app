@@ -5,15 +5,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { exampleName, exampleStoryId } from '../../apps/template/src/ios/graph.ts'
 import { own, ownFolder } from '../../apps/template/src/ios/own.ts'
+import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { components } from './definitions.mjs'
 
-const right = (rect) => rect.x + rect.width
-const bottom = (rect) => rect.y + rect.height
-const toRect = ([x, y, width, height]) => ({ x, y, width, height })
-const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
-const holds = (outer, inner, slack = 2) =>
-  inner.x >= outer.x - slack && inner.y >= outer.y - slack &&
-  right(inner) <= right(outer) + slack && bottom(inner) <= bottom(outer) + slack
 /** How much of `a` lies in `b`, from 0 to 1. */
 const share = (a, b) =>
   Math.max(0, Math.min(right(a), right(b)) - Math.max(a.x, b.x)) *
@@ -28,7 +22,7 @@ const buttons = new Set(['Button', 'Switch', 'TextField', 'TextView'])
 function partsOf(element, { own: reported, system }, outer) {
   const parts = []
   const add = (kind, rect) => {
-    if (rect.width < 1 || rect.height < 1 || !holds(outer, rect)) return
+    if (rect.width < 1 || rect.height < 1 || !holds(outer, rect, 2)) return
     // The area that a finger hits is around the button that is drawn, and is in the tree as a button as well.
     const others = kind === 'button' ? parts.filter((part) => part.kind === 'button') : []
     if (others.some((part) => share(part.rect, rect) > 0.9)) return
@@ -47,14 +41,14 @@ function partsOf(element, { own: reported, system }, outer) {
   /** What floats lies over rows, and what is in those is not a part of it. */
   const own = toRect(element.frame)
   const behind = flat(system).filter(({ type }) => type === 'Cell').map(({ frame }) => toRect(frame))
-    .filter((cell) => !holds(cell, own) && !holds(own, cell))
-  const isBehind = (rect) => behind.some((cell) => holds(cell, rect))
-  const inside = reported.filter((one) => one !== element && holds(outer, toRect(one.frame)) && !isInPicture(one) && !isBehind(toRect(one.frame)))
+    .filter((cell) => !holds(cell, own, 2) && !holds(own, cell, 2))
+  const isBehind = (rect) => behind.some((cell) => holds(cell, rect, 2))
+  const inside = reported.filter((one) => one !== element && holds(outer, toRect(one.frame), 2) && !isInPicture(one) && !isBehind(toRect(one.frame)))
   for (const { facts, frame } of inside) if (pictures.has(facts.name)) add('picture', toRect(frame))
   for (const { facts, frame } of inside) if (facts.name === 'Text') add('text', toRect(frame))
 
   const drawn = flat(system).map((node) => ({ ...node, rect: toRect(node.frame) }))
-    .filter(({ type, rect }) => ['StaticText', 'Text', 'Image'].includes(type) || buttons.has(type) ? holds(outer, rect) && !isBehind(rect) : false)
+    .filter(({ type, rect }) => ['StaticText', 'Text', 'Image'].includes(type) || buttons.has(type) ? holds(outer, rect, 2) && !isBehind(rect) : false)
   // VoiceOver reads some texts together with what stands around them.
   const isAround = (node) => drawn.some((other) => other.rect !== node.rect && other.type !== 'Button' &&
     share(other.rect, node.rect) > 0.9 && other.rect.width * other.rect.height < node.rect.width * node.rect.height * 0.95)
@@ -197,7 +191,7 @@ function usedIn(elements, recording, dark) {
   for (const element of elements) {
     const outer = toRect(element.frame)
     for (const { facts } of [element, ...recording.own.filter((one) => one !== element &&
-      ['Text', 'Symbol'].includes(one.facts.name) && holds(outer, toRect(one.frame)))]) {
+      ['Text', 'Symbol'].includes(one.facts.name) && holds(outer, toRect(one.frame), 2))]) {
       for (const { name, property, color, length, fontSize, lineHeight, fontWeight } of facts.tokens) {
         const isNative = /^(Font|Color\(\.)/.test(name)
         const key = property + name

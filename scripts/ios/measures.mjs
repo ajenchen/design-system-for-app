@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { devices, faultSet, layoutSet } from '../../apps/template/src/ios/graph.ts'
+import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { codeOf } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { apart, hex, isLarger, Picture } from './pixels.mjs'
@@ -16,9 +17,6 @@ const most = 0.7
 const mostOfShare = 0.1
 const mostOfColour = 3
 
-const right = (rect) => rect.x + rect.width
-const bottom = (rect) => rect.y + rect.height
-const toRect = ([x, y, width, height]) => ({ x, y, width, height })
 
 /** What can be measured from one end to the other. An inset goes from the outer to the inner. */
 const between = {
@@ -103,7 +101,6 @@ export function readMeasures() {
 
 // ── What is on a screen ────────────────────────────────────────────────────────────────────────────────────────────────
 
-const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
 /** What another process draws, as the sheet to share, says where it is in its own window: that begins at 0, 0. */
 function inPlace(node, [x, y] = [0, 0]) {
   const frame = [node.frame[0] + x, node.frame[1] + y, node.frame[2], node.frame[3]]
@@ -197,7 +194,6 @@ function locate(end, screen, picture) {
 
 // ── What iOS draws ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const holds = (outer, rect) => rect.x > outer.x - 1 && rect.y > outer.y - 1 && right(rect) < right(outer) + 1 && bottom(rect) < bottom(outer) + 1
 
 /** A native control in a component of ours is no longer only iOS. */
 function refuseOurs(node, screen) {

@@ -1,6 +1,7 @@
 // Lists everything that can be seen in a part of a picture, without anybody naming it first: shapes (cards, fields,
 // buttons, bubbles), words, symbols, pictures and lines. What is drawn comes from the picture alone, so nothing can be
 // forgotten; a recording only says what it is called. All numbers are in points.
+import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 
 /** Less is noise or the see-through edge of something. The faintest ground of iOS differs from white by 12. */
 const faintest = 8
@@ -13,14 +14,8 @@ const flatShare = 0.45
 /** The rim and the edge of a shape, which belong to no thing in it. */
 const rim = 2
 
-const right = (rect) => rect.x + rect.width
-const bottom = (rect) => rect.y + rect.height
-export const box = ([x, y, width, height]) => ({ x, y, width, height })
-export const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
 const middle = (rect) => [rect.x + rect.width / 2, rect.y + rect.height / 2]
 export const contains = (outer, [x, y], slack = 0) => x >= outer.x - slack && x <= right(outer) + slack && y >= outer.y - slack && y <= bottom(outer) + slack
-export const holds = (outer, rect, slack = 1.5) =>
-  rect.x >= outer.x - slack && rect.y >= outer.y - slack && right(rect) <= right(outer) + slack && bottom(rect) <= bottom(outer) + slack
 const common = (a, b) => Math.max(0, Math.min(right(a), right(b)) - Math.max(a.x, b.x)) * Math.max(0, Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y))
 const size = ({ width, height }) => width * height
 const cut = (place, by) => {
@@ -327,7 +322,7 @@ const drawings = new Set(['Avatar', 'Photo', 'Symbol', 'AttachmentThumbnail', 'T
 function namedIn({ system, own = [] }) {
   const nodes = []
   const add = (type, label, frame, more) => {
-    const place = box(frame)
+    const place = toRect(frame)
     if (place.width < 1 || place.height < 1) return
     // A space gives a row the height of a line. Nothing is drawn there.
     if (type === 'Text' && label && !label.trim()) return
@@ -347,11 +342,11 @@ function namedIn({ system, own = [] }) {
   const visit = ({ type, label, value, identifier, frame, children = [] }, button, isInCell = false) => {
     const name = label || (writing.has(type) && value) || identifier || ''
     const isOfButton = button && (button.type === type || (button.type !== 'ProgressView' && ['Text', 'Image'].includes(type)))
-      && (!name || ((name !== button.name || frame[3] > 30) && alike(box(frame), button.place) > 0.95))
+      && (!name || ((name !== button.name || frame[3] > 30) && alike(toRect(frame), button.place) > 0.95))
     if (kinds.has(type) && !isOfButton) add(type, name, frame, { isInCell, ...(writing.has(type) && value && { words: value }) })
     // In a row of iOS the text reaches over the symbol before it.
-    for (const { frame: symbol } of children.filter((one) => one.type === 'Image' && !one.label && children.some((other) => other.type === 'Text' && holds(box(other.frame), box(one.frame))))) add('Image', '', symbol, { isInCell })
-    for (const child of children) visit(child, ['Button', 'Toggle', 'ProgressView'].includes(type) && name ? { type, name, place: box(frame) } : button, isInCell || type === 'Cell')
+    for (const { frame: symbol } of children.filter((one) => one.type === 'Image' && !one.label && children.some((other) => other.type === 'Text' && holds(toRect(other.frame), toRect(one.frame))))) add('Image', '', symbol, { isInCell })
+    for (const child of children) visit(child, ['Button', 'Toggle', 'ProgressView'].includes(type) && name ? { type, name, place: toRect(frame) } : button, isInCell || type === 'Cell')
   }
   visit(system)
   return nodes.sort((a, b) => size(a.place) - size(b.place))
@@ -366,12 +361,12 @@ function layersIn({ system, own = [] }) {
   const wide = system.frame[2] * 0.95
   // iOS hides everything below an open menu from the recording: its list is the only one, and narrow.
   const menus = nodes.flatMap((node) => (node.children ?? []).filter((one) => one.type === 'List' && one.frame[2] < wide && one.frame[3] > node.frame[3])
-    .map(() => ({ type: 'Menu', label: '', place: box(node.frame) })))
-  const rows = menus.length > 0 ? [] : nodes.filter(({ type }) => type === 'Cell').map(({ frame }) => box(frame))
+    .map(() => ({ type: 'Menu', label: '', place: toRect(node.frame) })))
+  const rows = menus.length > 0 ? [] : nodes.filter(({ type }) => type === 'Cell').map(({ frame }) => toRect(frame))
   const isInRow = (place) => rows.some((row) => holds(row, place, 3))
   const floating = [
     ...own.filter(isBody).map(bodyOf),
-    ...nodes.filter(({ type, label }) => type === 'Button' && label).map(({ type, label, frame }) => ({ type, label, place: glassIn(system, frame) ?? box(frame) })),
+    ...nodes.filter(({ type, label }) => type === 'Button' && label).map(({ type, label, frame }) => ({ type, label, place: glassIn(system, frame) ?? toRect(frame) })),
   ].filter(({ place }) => place.width < wide && size(place) > 0 && !isInRow(place) && rows.some((row) => common(row, place) > 0))
   const all = [...menus, ...floating].sort((a, b) => size(b.place) - size(a.place))
   return { layers: all.filter((one, index) => !all.slice(0, index).some(({ place }) => holds(place, one.place, 2))), isInRow }
@@ -382,8 +377,8 @@ function layersIn({ system, own = [] }) {
  * than the button and as high as the bar in which it stands.
  */
 function glassIn(system, frame) {
-  const place = box(frame)
-  const around = flat(system).filter(({ type, frame: one }) => type === 'Other' && holds(box(one), place, 0)).map(({ frame: one }) => box(one))
+  const place = toRect(frame)
+  const around = flat(system).filter(({ type, frame: one }) => type === 'Other' && holds(toRect(one), place, 0)).map(({ frame: one }) => toRect(one))
   const bars = around.filter(({ width }) => width >= system.frame[2] * 0.9)
   return around.find((one) => one.width - place.width > 2 && one.height - place.height > 2 && Math.max(one.width - place.width, one.height - place.height) <= 34
     && bars.some((bar) => Math.abs(bar.height - one.height) < 1 && Math.abs(bar.y - one.y) < 1))
@@ -391,7 +386,7 @@ function glassIn(system, frame) {
 
 /** A component of ours that is more than a text or a drawing. */
 const isBody = ({ facts }) => facts.name !== 'Text' && !drawings.has(facts.name)
-const bodyOf = ({ facts, frame }) => ({ type: facts.name, label: facts.label ?? '', place: box(frame) })
+const bodyOf = ({ facts, frame }) => ({ type: facts.name, label: facts.label ?? '', place: toRect(frame) })
 
 /**
  * Pieces that belong together: the letters of a word, the words of a line. `widest` is the room between two of them, as a

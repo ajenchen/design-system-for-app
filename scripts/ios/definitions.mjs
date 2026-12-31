@@ -5,7 +5,7 @@ import {
   byOrder, devicesOf, exampleGraph, exampleName, exampleStoryId, groupsIn, isProof, layoutSet, productGraph, productName,
   productStoryId,
 } from '../../apps/template/src/ios/graph.ts'
-import { definitions } from './project.mjs'
+import { definitions, specs } from './project.mjs'
 
 export { root } from './project.mjs'
 
@@ -135,4 +135,16 @@ export function codeOf(recording) {
     for (const [name, body] of shown) if (new RegExp(`\\b${name}\\b`).test(part) && !parts.includes(body)) parts.push(body)
   }
   return parts.join('\n')
+}
+
+/**
+ * A new component or flow has no recording until a Mac has run once. That is normal, except for what the library publishes
+ * from main. A product says itself when everything has to be there: npm run ios:check -- --release.
+ */
+export const needsAll = process.argv.includes('--complete') || Boolean(specs && process.env.GITHUB_REF_NAME === 'main')
+
+export function reportMissing(recordings) {
+  if (recordings.length === 0) return
+  const names = recordings.map(({ name }) => name)
+  console.log(`Not recorded yet (${names.length}): ${names.join(', ')}`)
 }

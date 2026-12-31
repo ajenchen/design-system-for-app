@@ -25,7 +25,8 @@ import { cpus } from 'node:os'
 import { join, resolve } from 'node:path'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { devices } from '../../apps/template/src/ios/graph.ts'
-import { box, controls, covers, gapX, gapY, holds, isSame, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
+import { controls, covers, gapX, gapY, isSame, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
+import { box, holds, round } from './boxes.mjs'
 import { selftest as provesCards, wrongGaps, wrongSides } from './cards.mjs'
 import { recordings } from './definitions.mjs'
 import { keeper } from './kept.mjs'
@@ -39,7 +40,6 @@ const least = 8
 
 const leaves = new Set([...controls, 'Text', 'Image', 'ProgressView', 'Slider', 'Link'])
 
-const round = (number) => Math.round(number * 10) / 10
 
 /** Whether something is drawn around this place on most of its sides: a ground, a rim or a shadow. */
 function hasEdge(picture, one, screen) {

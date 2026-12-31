@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { devices, devicesOf, exampleName, productName } from '../../apps/template/src/ios/graph.ts'
+import { flat } from './boxes.mjs'
 import { codeOf, components, products, recordings } from './definitions.mjs'
 import { definitions, root, scheme, specs } from './project.mjs'
 
@@ -48,7 +49,6 @@ const traits = {
   places: /\b(?:HStack|ZStack|Grid|RowStack|UIViewRepresentable|Path)\b|: (?:\w+, )*Layout\b|\.(?:offset|position)\(|\.overlay\(alignment/,
 }
 
-const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
 /** How far every list on the screen is scrolled, in percent. iOS says it of the scroll bar. */
 const scrolledBy = ({ all, screen }) => all.filter(({ label, frame }) => /^垂直捲軸/.test(label ?? '') && frame[3] > screen[3] / 3)
   .map(({ value }) => parseInt(value, 10))

@@ -1,6 +1,7 @@
 // How far the cards of a page are from each other, from what stands above the first one, and from the sides of their list.
 // The rules are the tables 「卡片上面留多少」 and 「左右邊距」 in Layout.spec.md.
 import assert from 'node:assert/strict'
+import { round } from './boxes.mjs'
 
 /** Every place between two groups has two halves. A title or a note takes the place of its half. */
 const half = 17.5
@@ -18,7 +19,6 @@ const copies = [
 const sheetOfApple = 'sharelink-sheet'
 
 const sum = (cells) => cells.reduce((all, { height }) => all + height, 0)
-const round = (number) => Math.round(number * 10) / 10
 
 /**
  * @param cards Rows on one ground, each with its `rows`.

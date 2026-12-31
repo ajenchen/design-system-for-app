@@ -79,7 +79,7 @@ const planWith = (from, to) => of(plan, () => {
   assert.ok(goodPlan.includes(from), from)
   return goodPlan.replace(from, to)
 })
-/** What it may not do, and what the check says then. */
+/** What it may not do, and what the check says then. The rules of `faultsInSwift` have theirs in not-native.mjs; here two show that a product gets them. */
 const broken = {
   '自己的距離': [swift('let a = VStack(spacing: 12) {}'), /距離由 iOS/],
   '自己的邊距': [swift('let a = Text("a").padding(16)'), /距離由 iOS/],
@@ -99,17 +99,8 @@ const broken = {
   '日子和時間自己接': [swift('let a = date.dayText() + " " + date.formatted(date: .omitted, time: .shortened)'), /由 iOS 接/],
   '重做元件': [swift('struct Avatar: View { var body: some View { Circle() } }'), /元件庫有 `Avatar`/],
   '重做元件，換個名稱': [swift('struct StatusTag: View { var body: some View { Text("可報名") } }'), /元件庫有 `Tag`/],
-  '清單的樣子': [of(view, after('            .listStyle(.plain)')), /listStyle/],
-  '自己排的一列': [swift('let a = List { HStack(alignment: .top) { Image(systemName: "bell"); Text("提醒") } }'), /自己對齊|自己排/],
-  '自己放進標題下面': [of(view, after('            .safeAreaBar(edge: .top) { Picker("", selection: $page) {} }')), /貼住清單/],
   '自己放進下緣': [of(view, after('            .safeAreaInset(edge: .bottom) { Button("報名") {} }')), /上下緣只放/],
   '測試打字不等輸入框': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'app.textFields.firstMatch.typeText("172")\n'), /等輸入框準備好/],
-  '底部單獨一顆站在正中間': [of(view, after('            .toolbar { ToolbarItem(placement: .bottomBar) { Button("登記", systemImage: "plus") {} } }')), /站在正中間/],
-  '搜尋離開 iPhone 的底部': [of(view, after('            .searchable(text: $query)\n            .toolbar { ToolbarSpacer(.flexible, placement: .bottomBar); ToolbarItem(placement: .bottomBar) { Button("登記", systemImage: "plus") {} } }')), /跑到清單上面/],
-  '有橫條的清單沒有補兩邊': [of(view, after('            .safeAreaBar(edge: .bottom) { CommentComposer(text: $text) {} }')), /卡片會太靠邊/],
-  '每一列都會打開的': [swift('let a = Section { row }.sheet(isPresented: $adds) { form }'), /接在 Section 後面/],
-  '按鈕的大小': [swift('let a = Button("報名") {}.controlSize(.large)'), /控制項的大小/],
-  '值裡有圖示': [swift('let a = LabeledContent("狀態") { Label("可借", systemImage: "circle") }'), /值只寫字/],
   '註解拿網頁當理由': [swift('// Same as the web: the card of the DataTable.\nlet a = 1'), /不是 iOS app 長這樣的理由/],
   '註解拿網頁的 token 當理由': [swift('let a = 1 // --layout-space-loose'), /不是 iOS app 長這樣的理由/],
   '元件沒有的參數': [swift('let a = Tag("額滿", color: .orange)'), /Tag\(…\) 沒有「color:」/],
