@@ -1,15 +1,12 @@
 // Finds where an app calls the library in a way that does not compile: a part that does not exist, a label that it does not
 // have, one that is missing. Only a Mac can compile, and who writes on Linux would hear of it hours later. It knows nothing
-// of the names of Apple, so it says nothing about them.
-//
-//   node scripts/ios/library-calls.mjs     checks itself: with everything in this repository, and with calls that are broken
-import assert from 'node:assert/strict'
+// of the names of Apple, so it says nothing about them. check-app.mjs uses it, and check-app-selftest.mjs has calls that are broken.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const pairs = { '(': ')', '[': ']', '{': '}' }
-const swiftIn = (folder) => readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => ({ file, text: readFileSync(join(folder, file), 'utf8') }))
+/** Every Swift file of a folder: its path in there, and its text. */
+export const swiftIn = (folder) => readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => ({ file, text: readFileSync(join(folder, file), 'utf8') }))
 
 /** The code with every text and every comment as spaces, so that a bracket is a bracket. */
 export function bare(code) {
@@ -186,7 +183,6 @@ export function faultsInCalls(files, library) {
     return [...text.slice(start, Math.max(start, closing(text, start))).matchAll(/(nonisolated )?(?:private |static |public )*func (\w+)/g)].filter(([, isFree]) => !isFree).map(([, , name]) => `${type}.${name}`)
   })))
   const faults = []
-  let calls = 0
   for (const { file, text } of all) {
     const say = (at, fault) => faults.push({ file, index: text.slice(0, at).split('\n').length - 1, fault })
     for (const { index, 1: name } of text.matchAll(/\.\w+\((?:where: |by: )?([A-Z]\w*\.[a-z]\w*)\)/g)) {
@@ -213,7 +209,6 @@ export function faultsInCalls(files, library) {
       const ways = entry.ways[member]
       const call = open && ways && labelsOf(text, found.index + whole.length - 1)
       if (!call || added.has(type)) continue
-      calls += 1
       const misfits = ways.map((way) => misfit(way, call))
       const name = member === 'init' ? type : `${type}.${member}`
       if (misfits.every(Boolean)) say(found.index, `${name}(…) ${[...new Set(misfits)].slice(0, 2).join('，或')}`)
@@ -228,37 +223,5 @@ export function faultsInCalls(files, library) {
       }
     }
   }
-  return { faults, calls }
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const root = fileURLToPath(new URL('../../', import.meta.url))
-  const library = join(root, 'Sources/AppDesignSystem')
-  // Everything here compiles, so nothing may be wrong with it. The template is the first thing that a new product compiles.
-  const { faults, calls } = faultsInCalls(['Catalog', 'packaging/template/apps'].flatMap((folder) => swiftIn(join(root, folder)).map((one) => ({ ...one, file: join(folder, one.file) }))), library)
-  assert.deepEqual(faults.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`), [], '呼叫元件庫的方式不對，Mac 建置不起來')
-  assert.ok(calls > 400, `只看到 ${calls} 次呼叫`)
-  const broken = {
-    '@MainActor final class Store {\n  var items = seeds.map(Store.made)\n  private static func made(_ seed: Seed) -> Item { Item(seed) }\n}': /不能只傳名稱/,
-    'Tag("額滿", color: .orange)': /沒有「color:」/,
-    'Tag("額滿", hue: .teal)': /「hue:」沒有 \.teal/,
-    'let a = Hue.teal': /Hue 沒有 \.teal/,
-    'let a = ColorToken.brand.color': /ColorToken 沒有 \.brand/,
-    'Tag(hue: .green)': /少了「_:」/,
-    'Avatar(.symbol("leaf"), hue: .green)': /沒有「hue:」/,
-    'Avatar(.icon("leaf"))': /沒有 \.icon/,
-    'Avatar(.name("林語安"), size: .row, shape: .person)': /「shape:」的順序不對/,
-    'RelativeDatePicker("到期日")': /少了/,
-    'SelectionList(items, limit: 3) { Text($0.name) }': /少了「selection:」/,
-    'SelectionSource.tree(items) { true }': /少了「children:」/,
-    'let a = VStack { Text("一") ': /「\{」沒有成對/,
-    'let a = [Text("一"), Text("二"))': /「\[」沒有成對/,
-    'let a = Text("二 \\(b ? "三" : "四") {")\nTag("五", tint: .red)': /沒有「tint:」/,
-  }
-  for (const [text, says] of Object.entries(broken)) {
-    const found = faultsInCalls([{ file: 'broken.swift', text }], library).faults.map(({ fault }) => fault)
-    assert.equal(found.length, 1, `${text}：${found.join('；') || '沒有找到'}`)
-    assert.match(found[0], says)
-  }
-  console.log(`自我檢查：這裡的 ${calls} 次呼叫都對，弄壞的 ${Object.keys(broken).length} 種都找到`)
+  return faults
 }

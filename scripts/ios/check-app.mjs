@@ -6,7 +6,8 @@
 //
 //   app-design-system check               while somebody writes: what is not recorded yet is only listed
 //   app-design-system check --release     before an app is uploaded: every flow is recorded as it is now
-//   node scripts/ios/check-app.mjs        in the library itself: the Swift of the two products of its catalog
+//   node scripts/ios/check-app.mjs        in the library itself: the Swift of the two products of its catalog, and every call in
+//                                         its examples. With --apple also every name of iOS in them, which needs a network
 //
 // `npm run build` of the app runs it, so everything that builds the repository does: verify:consumer, the hook before a
 // push, and any CI.
@@ -151,9 +152,12 @@ const { left, wrong, used } = withoutCustom([...faultsInSwift(sources), ...typed
 const plan = isLibrary ? { faults: [], says: '元件庫自己的產品' } : faultsOfPlan({ file: join(app, 'plan.md'), products, libraryViews, workflow })
 const reasons = webReasons(sources)
 const onPhone = isLibrary ? [] : duo()
-// The library compiles on its Mac at every push, and apple-names.mjs looks at all of it.
-const names = isLibrary ? undefined : await namesOfApple()
-const calls = [...faultsInCalls(sources, library).faults, ...(names ? unknownNames(sources, library, names) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
+// All of the library compiles, so everything in it is looked at. No push of it waits for Apple's server.
+const everything = isLibrary ? ['Catalog', 'packaging/template/apps'].flatMap((folder) => swiftIn(join(root, folder))) : sources
+const readsApple = !isLibrary || process.argv.includes('--apple')
+const names = readsApple ? await namesOfApple() : undefined
+const calls = [...faultsInCalls(everything, library), ...(names ? unknownNames(everything, library, names) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
+if (isLibrary && readsApple && !names) calls.push('讀不到 Apple 的目錄，沒有比對')
 print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', left.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`))
 print('拿網頁當理由', reasons)
 print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', calls)

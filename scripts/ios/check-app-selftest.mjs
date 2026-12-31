@@ -12,7 +12,7 @@ import { cpus, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { bare } from './library-calls.mjs'
+import { bare, faultsInCalls } from './library-calls.mjs'
 import { lookNotTaught } from './swift-rules.mjs'
 
 const here = resolve(fileURLToPath(new URL('../..', import.meta.url)))
@@ -134,8 +134,32 @@ const broken = {
   '共用的檔案沒有': [planWith('| 用字 | `package.json` |', '| 用字 | `packages/words.json` |'), /沒有這個檔案/],
 }
 
+/** Calls of the library that do not compile, and why. */
+const calls = {
+  '@MainActor final class Store {\n  var items = seeds.map(Store.made)\n  private static func made(_ seed: Seed) -> Item { Item(seed) }\n}': /不能只傳名稱/,
+  'Tag("額滿", color: .orange)': /沒有「color:」/,
+  'Tag("額滿", hue: .teal)': /「hue:」沒有 \.teal/,
+  'let a = Hue.teal': /Hue 沒有 \.teal/,
+  'let a = ColorToken.brand.color': /ColorToken 沒有 \.brand/,
+  'Tag(hue: .green)': /少了「_:」/,
+  'Avatar(.symbol("leaf"), hue: .green)': /沒有「hue:」/,
+  'Avatar(.icon("leaf"))': /沒有 \.icon/,
+  'Avatar(.name("林語安"), size: .row, shape: .person)': /「shape:」的順序不對/,
+  'RelativeDatePicker("到期日")': /少了/,
+  'SelectionList(items, limit: 3) { Text($0.name) }': /少了「selection:」/,
+  'SelectionSource.tree(items) { true }': /少了「children:」/,
+  'let a = VStack { Text("一") ': /「\{」沒有成對/,
+  'let a = [Text("一"), Text("二"))': /「\[」沒有成對/,
+  'let a = Text("二 \\(b ? "三" : "四") {")\nTag("五", tint: .red)': /沒有「tint:」/,
+}
+/** Names that nobody made. In the last one another library is imported, and nobody here knows its names. */
+const nobodys = {
+  'List { ParcelCard(item) }': ['ParcelCard'], 'store.remindAll()': ['.remindAll'], 'Button("好") {}.buttonStyle(PrimaryButtonStyle())': ['PrimaryButtonStyle'],
+  'import Lottie\nLottieView(animation: .named("a")).playing()': [],
+}
+
 /** Stands for the names of iOS, so that no push waits for Apple: every word that the library, its examples and this file have. */
-const invented = ['EmptySelection', 'cardStyle']
+const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'PrimaryButtonStyle']
 const names = JSON.stringify([...new Set(['Sources', 'Catalog', 'packaging/template'].flatMap((one) => readdirSync(join(here, one), { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => join(here, one, file)))
   .concat(fileURLToPath(import.meta.url)).flatMap((file) => readFileSync(file, 'utf8').match(/\w+/g)))].filter((name) => !invented.includes(name)))
 
@@ -267,6 +291,21 @@ for (const [name, [path, change, expected]] of Object.entries(changes)) {
 }
 process.chdir(here)
 
+// ── Calls and names, without an app around them
+
+// Only now, because it looks up which project it is in, and that was the one above.
+const { isLookOfToday, unknownNames } = await import('./apple-names.mjs')
+const library = join(here, 'Sources/AppDesignSystem')
+for (const [text, says] of Object.entries(calls)) {
+  const found = faultsInCalls([{ file: 'broken.swift', text }], library).map(({ fault }) => fault)
+  if (found.length !== 1 || !says.test(found[0])) problems.push(`呼叫「${text}」：${found.join('；') || '沒有找到'}`)
+}
+for (const [text, wanted] of Object.entries(nobodys)) {
+  const found = unknownNames([{ file: 'broken.swift', text: `import SwiftUI\n${text}` }], library, JSON.parse(names)).map(({ fault }) => /「(.+?)」/.exec(fault)[1])
+  if (found.join() !== wanted.join()) problems.push(`名稱「${text}」：${found.join('；') || '沒有找到'}`)
+}
+if (process.argv.includes('--invent') && !await isLookOfToday()) problems.push('iOS 多了或少了改外觀的寫法：node scripts/ios/apple-names.mjs，再看規格要不要教')
+
 rmSync(work, { recursive: true, force: true })
 const reasonOf = (name) => mayBeUnseen.find(([which]) => which.test(name))?.[1]
 for (const name of unseen.filter((one) => !reasonOf(one))) problems.push(`想出來的「${name}」沒有人看到`)
@@ -275,4 +314,4 @@ if (problems.length > 0) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
-console.log(`自我檢查：${Object.keys(right).length} 種對的沒事，弄壞的 ${Object.keys(broken).length} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)
+console.log(`自我檢查：${Object.keys(right).length} 種對的沒事，弄壞的 ${Object.keys({ ...broken, ...calls, ...nobodys }).length - 1} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)

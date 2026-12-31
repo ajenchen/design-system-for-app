@@ -1,12 +1,8 @@
 // Which components of the library a piece of Swift uses, by what stands in the code: the types and the modifiers of the
 // library itself, and the parts of iOS that the first paragraph of a specification names. So a flow that nobody has
 // recorded can show the real pictures of what it is made of.
-//
-//   node scripts/ios/used-components.mjs     checks itself
-import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join } from 'node:path'
 import { blocksIn, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
 
 /** The group that says how things look, and has no part of a screen. */
@@ -51,20 +47,4 @@ export function componentsIn(library, groups) {
     /** What a text of Markdown names as code: `ItemRow`, `.searchable(text:)`. */
     ofText: (text) => named([...text.matchAll(/`(\.?\w+)[^`]*`/g)].map(([, word]) => word)),
   }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { components } = await import('./definitions.mjs')
-  const library = fileURLToPath(new URL('../../Sources/AppDesignSystem', import.meta.url))
-  const groups = Object.fromEntries(components.map(({ component, group }) => [component, group]))
-  if (process.argv.includes('--list')) console.log([...readWords(library, groups)].map((one) => one.join(' → ')).join('\n'))
-  const { ofCode, ofText } = componentsIn(library, groups)
-  const template = fileURLToPath(new URL('../../packaging/template/apps/starter/Starter/WorkshopsView.swift', import.meta.url))
-  if (process.argv.includes('--list')) console.log(basename(template), ofCode(readFileSync(template, 'utf8')))
-  assert.deepEqual(ofCode(readFileSync(template, 'utf8')).sort(), ['Avatar', 'Button', 'ItemHeader', 'ItemRow', 'LabeledContent', 'List', 'NavigationBar', 'Tag'])
-  assert.deepEqual(ofText('一列的排法：`ItemRow`；兩欄：`NavigationSplitView`；找東西：`.searchable(text:)`').sort(), ['ItemRow', 'NavigationBar', 'Search'])
-  // A text, a comment and a name of the app are no use of a component.
-  assert.deepEqual(ofCode('// Avatar\nlet Toggles = "Gallery"\nform.loading()'), [])
-  assert.deepEqual(ofCode('Picker("樣式", selection: $one) { }.pickerStyle(.segmented)').sort(), ['Picker', 'SegmentedControl'])
-  console.log('It names the parts that a piece of Swift or a line of the plan uses')
 }

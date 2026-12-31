@@ -24,10 +24,7 @@ const hidden = `, tags: ['test-only']`
 const exportName = (id) => id.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join('')
 
 // Only the library has specifications to compare. An app that uses it does not get these files.
-if (specs) {
-  ;(await import('./check-specs.mjs')).checkSpecs()
-  ;(await import('./check-names.mjs')).checkNames()
-}
+if (specs) (await import('./check-specs.mjs')).checkSpecs()
 
 const files = new Map()
 function write(name, source, imports, id, title, exports) {

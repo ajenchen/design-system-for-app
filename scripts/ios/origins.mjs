@@ -6,14 +6,12 @@
 // - A recorded screen is of our own app. Apple's texts let nobody hand out pictures of Apple's apps, so those that the tests
 //   record to compare with stay out of git, the packages and the Storybook.
 //
-//   node scripts/ios/origins.mjs     what is in git, and first the proof that it finds a picture without a row, one that was
-//                                    exchanged, and an app of Apple
+// What is in git is looked at as a part of `npm run ios:clean`.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { app, root, scheme } from './project.mjs'
 
 export const notices = join(root, 'THIRD_PARTY_NOTICES.md')
@@ -50,7 +48,9 @@ const ownApp = /INFOPLIST_KEY_CFBundleDisplayName = "?([^";]+)/.exec(project)[1]
 /** The name of the app on a recorded screen when it is not ours. XCUITest writes it at the top of what it saw. */
 export const otherApp = ({ system }) => (system?.type === 'Application' && system.label === ownApp ? undefined : system?.label || system?.type || 'an unknown app')
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+export const check = () => ({ '沒有說從哪裡來的圖': withoutSource() })
+
+export function selftest() {
   const photo = Buffer.from([0xff, 0xd8, 0, 1])
   const row = (sum, licence = 'CC0 1.0') => `| \`garden.jpg\` | [a page](https://example.com) | Robin | 2027-01-04 | ${licence} | \`${sum}\` |`
   const drawing = ['docs/plan.svg', Buffer.from('<svg/>')]
@@ -63,7 +63,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   assert.equal(otherApp({ system: { type: 'Application', label: ownApp } }), undefined)
   assert.equal(otherApp({ system: { type: 'Application', label: '提醒事項' } }), '提醒事項')
   assert.equal(otherApp({ system: { type: 'Alert', label: '' } }), 'Alert')
-  const problems = withoutSource()
-  console.log([...problems, 'A picture without a source, an exchanged one and an app of Apple are found.'].join('\n'))
-  if (problems.length > 0) process.exitCode = 1
+  return '沒有來源的圖、換過的圖和 Apple 的 app 都找得到'
 }

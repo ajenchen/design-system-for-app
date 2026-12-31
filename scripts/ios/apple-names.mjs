@@ -3,13 +3,12 @@
 // the index of Apple's documentation and kept in build/ for a month. Without a network nothing is compared, and the check
 // says so. A file that imports something else is left alone, because its names are not known here.
 //
-//   node scripts/ios/apple-names.mjs --write   reads Apple's index again into look.json
-//   node scripts/ios/apple-names.mjs           checks itself with everything in this repository, and with names that nobody made
-import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+//   node scripts/ios/apple-names.mjs     reads Apple's index again into look.json
+//
+// check-app.mjs uses the rest, and check-app-selftest.mjs has names that nobody made.
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { bare } from './library-calls.mjs'
+import { bare, swiftIn } from './library-calls.mjs'
 import { root } from './project.mjs'
 
 const file = join(root, 'build/apple-names.json')
@@ -21,7 +20,6 @@ const frameworks = `
   photosui quartzcore quicklook safariservices speech storekit swift swiftdata swiftui tipkit uikit
   uniformtypeidentifiers usernotifications vision visionkit webkit widgetkit xctest xcuiautomation
 `.trim().split(/\s+/)
-const swiftIn = (folder) => readdirSync(folder, { recursive: true }).filter((one) => one.endsWith('.swift')).map((one) => ({ file: one, text: readFileSync(join(folder, one), 'utf8') }))
 const all = (text, pattern) => [...text.matchAll(pattern)].map(([, name]) => name)
 
 /** What these files declare, with the labels, because a value that is given as a closure is called by its label. */
@@ -73,7 +71,7 @@ async function lookOfApple() {
     for (const one of children) visit(one, ['collection', 'groupMarker'].includes(type) ? [...groups, title] : groups)
   }
   for (const one of (await answer.json()).interfaceLanguages.swift) visit(one, [])
-  return [...names].toSorted()
+  return `[\n${[...names].toSorted().map((name) => `  "${name}"`).join(',\n')}\n]\n`
 }
 
 /**
@@ -92,21 +90,7 @@ export function unknownNames(files, library, names) {
       .map((found) => ({ file: name, index: text.slice(0, found.index).split('\n').length - 1, fault: `iOS 和元件庫都沒有「${found[1] ?? `.${found[2]}`}」，app 裡也沒有寫它` })))
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const look = join(root, 'scripts/ios/look.json')
-  const changesTheLook = `[\n${(await lookOfApple()).map((name) => `  "${name}"`).join(',\n')}\n]\n`
-  if (process.argv.includes('--write')) writeFileSync(look, changesTheLook)
-  assert.equal(readFileSync(look, 'utf8'), changesTheLook, 'iOS 多了或少了改外觀的寫法：node scripts/ios/apple-names.mjs --write，再看規格要不要教')
-  const names = await namesOfApple()
-  assert.ok(names?.length > 30_000, '讀不到 Apple 的目錄')
-  const library = join(root, 'Sources/AppDesignSystem')
-  const here = ['Catalog', 'packaging/template/apps'].flatMap((folder) => swiftIn(join(root, folder)).map((one) => ({ ...one, file: join(folder, one.file) })))
-  assert.deepEqual(unknownNames(here, library, names).map(({ file: name, index, fault }) => `${name}:${index + 1}｜${fault}`), [], '這些都建置得起來，不該擋')
-  const broken = {
-    'EmptySelection("未選取包裹")': 'EmptySelection', 'List { ParcelCard(item) }': 'ParcelCard', 'Text("一").cardStyle()': '.cardStyle', 'store.remindAll()': '.remindAll',
-    'Button("好") {}.buttonStyle(PrimaryButtonStyle())': 'PrimaryButtonStyle',
-  }
-  for (const [text, name] of Object.entries(broken)) assert.deepEqual(unknownNames([{ file: 'broken.swift', text: `import SwiftUI\n${text}` }], library, names).map(({ fault }) => /「(.+?)」/.exec(fault)[1]), [name], text)
-  assert.deepEqual(unknownNames([{ file: 'other.swift', text: 'import SwiftUI\nimport Lottie\nLottieView(animation: .named("a")).playing()' }], library, names), [])
-  console.log(`自我檢查：這裡的 ${here.length} 個檔案沒有誤擋，沒有人寫過的 ${Object.keys(broken).length} 種名稱都找到`)
-}
+const look = new URL('./look.json', import.meta.url)
+/** Whether look.json still has what Apple's index has. Needs a network. */
+export const isLookOfToday = async () => readFileSync(look, 'utf8') === await lookOfApple()
+if (process.argv[1]?.endsWith('apple-names.mjs')) writeFileSync(look, await lookOfApple())

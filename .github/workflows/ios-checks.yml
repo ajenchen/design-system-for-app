@@ -41,7 +41,7 @@ jobs:
       - name: Colours still match the installed design system
         run: npm run ios:colors:check
 
-      - name: The specifications, the examples and the names in Swift fit together
+      - name: The specifications and the examples fit together, and tell which components are used
         if: '!cancelled()'
         run: npm run ios:stories
 
@@ -57,31 +57,19 @@ jobs:
         if: '!cancelled()'
         run: npm run ios:not-native -- --selftest && npm run ios:not-native
 
-      - name: Everything is said once, leads somewhere, is used by somebody, and the rules are short
+      - name: Everything is said once, leads somewhere, is used by somebody and says where it comes from, and the rules are short
         if: '!cancelled()'
         run: npm run ios:clean -- --selftest && npm run ios:clean
 
-      - name: What a product may not do is found in a product, and is not in the two of the library
+      # On Mondays also every name of iOS, because Apple's index says which there are.
+      - name: What a product may not do is found in a product, and is not in the two of the library, and every call has the words that it takes
         if: '!cancelled()'
-        run: node scripts/ios/check-app-selftest.mjs ${{ github.event_name == 'schedule' && '--invent' || '' }} && npm run ios:check-app
+        run: node scripts/ios/check-app-selftest.mjs ${{ github.event_name == 'schedule' && '--invent' || '' }} && npm run ios:check-app ${{ github.event_name == 'schedule' && '-- --apple' || '' }}
 
       # With a network, because it reads the pages. A push does not wait for Apple's server.
       - name: Everything that Apple writes about iPhone Duo is kept to
         if: '!cancelled()'
         run: npm run ios:duo -- --selftest && npm run ios:duo ${{ github.event_name == 'schedule' && '-- --pages' || '' }}
-
-      - name: Every call of the library has the words that it takes
-        if: '!cancelled()'
-        run: node scripts/ios/library-calls.mjs
-
-      # With a network too: it reads Apple's index.
-      - name: Every name in the examples is one of iOS or one of ours
-        if: ${{ !cancelled() && github.event_name == 'schedule' }}
-        run: node scripts/ios/apple-names.mjs
-
-      - name: What a flow without a recording is made of is known
-        if: '!cancelled()'
-        run: node scripts/ios/used-components.mjs
 
       - name: A Mac that misses something says what
         if: '!cancelled()'
@@ -90,10 +78,6 @@ jobs:
       - name: What must not get public is found before a push
         if: '!cancelled()'
         run: node scripts/ios/check-private-terms-selftest.mjs
-
-      - name: A picture without a source is found
-        if: '!cancelled()'
-        run: node scripts/ios/origins.mjs
 
       - name: A change makes only those recordings out of date that show it
         if: '!cancelled()'

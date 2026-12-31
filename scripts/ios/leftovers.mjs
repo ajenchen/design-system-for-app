@@ -8,7 +8,8 @@
 //      without the sentence in example-homes.json that says what a reader would not learn without it
 //      or a walk through an app of Apple whose screens no specification uses
 //   3. a script, an `ios:` command, an option of a script or an export that nobody uses
-//   4. trials: words such as 「量完就拿掉」, `Temporary:` or TODO, and code in a comment
+//   4. a second type with the same name, which only a Mac would refuse, and a merge that nobody finished
+//   5. trials: words such as 「量完就拿掉」, `Temporary:` or TODO, and code in a comment
 //
 // A page or a walk without a reader and a trial may wait for a recording, so they are only listed until somebody releases.
 import assert from 'node:assert/strict'
@@ -59,6 +60,15 @@ function unusedInSwift(all) {
     && !calledByApple.has(name) && !isDelegate.test(name) && !(/^public /.test(before.trimStart()) && told.has(name))
     && !(file.includes('UITests/') && (/^test/.test(name) || /Tests$/.test(name))) && !(kind === 'case' && /^[A-Z]/.test(name)))
     .map(({ file, line, kind, name }) => `${file}:${line}｜${kind} ${name}`)
+}
+
+/** Two types with one name in one target do not compile. Two are fine when both are private to their file. */
+function twice(all) {
+  const types = all.flatMap(({ file, text }) => {
+    const [, target] = /^(Sources\/\w+|Catalog\/\w+)\/.*\.swift$/.exec(file) ?? []
+    return target ? [...text.matchAll(/^((?:@\w+ |[a-z]+ )*?)(?:struct|class|enum|protocol|actor|typealias) (\w+)/gm)].map(([, before, name]) => ({ file, key: `${target}｜${name}`, isPrivate: /private /.test(before) })) : []
+  })
+  return [...Map.groupBy(types, ({ key }) => key)].filter(([, same]) => same.length > 1 && !same.every(({ isPrivate }) => isPrivate)).map(([key, same]) => `${key}：${same.map(({ file }) => basename(file)).join('、')}`)
 }
 
 // 2. Pages
@@ -156,6 +166,8 @@ const always = {
   '沒有人用的 Swift': unusedInSwift,
   '範例和它的 JSON 對不上': (all) => pagesIn(all).wrong,
   '沒有人用的工具': unusedScripts,
+  '兩個同名的型別，建置不起來': twice,
+  '沒有合完的': linesThat(/^(?:<{7}|>{7}) /, /\.(?:swift|mjs|ts|tsx|json|sh|yml|md)$/),
   '寫在註解裡的程式': linesThat(code, /\.(?:swift|mjs|ts|tsx)$/),
 }
 /** Somebody is working on these, or they wait for a recording. */
@@ -189,6 +201,8 @@ export function selftest() {
       [`scripts/ios/${nobody}.mjs`, ''], ['scripts/ios/kept.mjs', `export const ${nobody}TakesThis = 1\nconst isIt = process.argv.includes('--${nobody}-asks')\n`],
       ['package.json', JSON.stringify({ scripts: { [`ios:${nobody}-runs`]: 'true' } })],
     ],
+    '兩個同名的型別，建置不起來': [['Sources/AppDesignSystem/Example.swift', 'private struct Tag {}\n', 'Sources']],
+    '沒有合完的': [['Catalog/Example.md', `${'<'.repeat(7)} HEAD\n`]],
     '還沒拿掉的試驗': [['Sources/AppDesignSystem/Example.swift', '// Temporary: until tomorrow\n']],
     '寫在註解裡的程式': [['Sources/AppDesignSystem/Example.swift', '        // .padding(12)\n']],
   }
