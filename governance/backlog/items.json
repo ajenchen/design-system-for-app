@@ -63,7 +63,7 @@
       "title": "看完正在錄的圖，該改的改完",
       "status": "in-progress",
       "evidence": ["「iOS record now」53028547824（工作清單、一列的人、Duo 轉向的試驗）、53029068163（可以沒有日期、最大字級的左滑）、53029823864（清單的編輯和左滑）、53029856620（Duo 打開和半摺的底部）"],
-      "notes": "1. 工作清單：第二行的優先順序是驚嘆號，列尾是負責人的照片，好幾個人照「訊息」的投票疊在一起。看 iPhone、iPad、打開的 Duo，選好的那一列字和符號要是白的。答應使用者把 iPhone 和 Duo 的實拍給他看。2. 「期限」那一列量完了：日期高 15.67、離名稱 2（iOS 1.67）、到下緣 32.67，跟 iOS 一樣；還沒給使用者看實拍。3. 告訴使用者：最大字級時 iOS 自己會少畫最後一顆左滑按鈕，同樣的動作長按也有（iosfaults-swipe-largest 錄到了，看完寫進規格）。4. RowsTests 的 testMarksStay 上次第二次才過，紀錄現在會印每次放開後各列的位置。5. ItemRowTests 的 testAllWordsOfChosenRowsCanBeRead 在打開的 Duo 紅：「生日禮的通知寄了兩次」對比 1.72（要 3），先看圖是真的看不清楚還是量錯地方。6. testAnotherGroupOpensNothing 在 Duo 紅過一次。7. testFind 在 iPad 逾時一次。"
+      "notes": "1. 工作清單：第二行的優先順序是驚嘆號，列尾是負責人的照片，好幾個人照「訊息」的投票疊在一起。看 iPhone、iPad、打開的 Duo，選好的那一列字和符號要是白的。答應使用者把 iPhone 和 Duo 的實拍給他看。2. 「期限」那一列量完了：日期高 15.67、離名稱 2（iOS 1.67）、到下緣 32.67，跟 iOS 一樣；還沒給使用者看實拍。3. 告訴使用者：最大字級時 iOS 自己會少畫最後一顆左滑按鈕，同樣的動作長按也有（iosfaults-swipe-largest 錄到了，看完寫進規格）。4. RowsTests 的 testMarksStay 上次第二次才過，紀錄現在會印每次放開後各列的位置。5. ItemRowTests 的 testAllWordsOfChosenRowsCanBeRead 在打開的 Duo 紅：「生日禮的通知寄了兩次」對比 1.72（要 3），打開的 Duo 看過圖：選好那一列的第二行在藍底上偏淡；先看 iOS 自己選好的一列第二行是什麼顏色（系統畫的就照系統），再決定改程式還是改量法。testFaceStandsOnTheFirstLine 在 iPhone 紅：量到 8 張臉，好幾個人疊在一起以後數法要改。6. testAnotherGroupOpensNothing 在 Duo 紅過一次。7. testFind 在 iPad 逾時一次。"
     },
     {
       "id": "TASK-10",
