@@ -1,0 +1,365 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "%@%@" : {
+      "comment" : "How a field is compared and the value, 「不是維修中」, or a number and its unit, 「7天」.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "過濾條件" : {
+      "comment" : "The button that opens the sheet, and in the sheet the title above the conditions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters"
+          }
+        }
+      }
+    },
+    "符合" : {
+      "comment" : "The label of a choice: all filters, or any of them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match"
+          }
+        }
+      }
+    },
+    "文字" : {
+      "comment" : "The placeholder of the field for the text to look for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "數字" : {
+      "comment" : "The placeholder of the field for a number.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number"
+          }
+        }
+      }
+    },
+    "包含" : {
+      "comment" : "Comparison.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "contains"
+          }
+        }
+      }
+    },
+    "不包含" : {
+      "comment" : "Comparison.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "does not contain"
+          }
+        }
+      }
+    },
+    "大於" : {
+      "comment" : "Comparison.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "is greater than"
+          }
+        }
+      }
+    },
+    "小於" : {
+      "comment" : "Comparison.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "is less than"
+          }
+        }
+      }
+    },
+    "是" : {
+      "comment" : "Comparison: the value is one of the chosen ones.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "is"
+          }
+        }
+      }
+    },
+    "不是" : {
+      "comment" : "Comparison.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "is not"
+          }
+        }
+      }
+    },
+    "否" : {
+      "comment" : "Comparison: a yes or no question is answered with no.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "是（回答）" : {
+      "comment" : "Comparison: a yes or no question is answered with yes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是"
+          }
+        }
+      }
+    },
+    "加入過濾條件" : {
+      "comment" : "Opens a menu with the fields to filter by.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Filter"
+          }
+        }
+      }
+    },
+    "任何" : {
+      "comment" : "The value of a condition that lets everything through.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any"
+          }
+        }
+      }
+    },
+    "大於或等於" : {
+      "comment" : "Comparison.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "is greater than or equal to"
+          }
+        }
+      }
+    },
+    "小於或等於" : {
+      "comment" : "Comparison.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "is less than or equal to"
+          }
+        }
+      }
+    },
+    "「%@」" : {
+      "comment" : "A text to look for, in quotation marks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        }
+      }
+    },
+    "沒有%@" : {
+      "comment" : "The item has no value in this field: 「沒有保管人」.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %@"
+          }
+        }
+      }
+    },
+    "過濾" : {
+      "comment" : "The title of the sheet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
+          }
+        }
+      }
+    },
+    "過濾清單" : {
+      "comment" : "A switch: off, the list shows everything and the conditions stay.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter List"
+          }
+        }
+      }
+    },
+    "所有過濾條件" : {
+      "comment" : "Match: all of them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Filters"
+          }
+        }
+      }
+    },
+    "任一過濾條件" : {
+      "comment" : "Match: one is enough.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any Filter"
+          }
+        }
+      }
+    },
+    "最多%lld條規則。" : {
+      "comment" : "Below the last card: how many rules there can be.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %lld rules."
+          }
+        }
+      }
+    },
+    "加入規則" : {
+      "comment" : "Another rule for the same field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Rule"
+          }
+        }
+      }
+    },
+    "規則" : {
+      "comment" : "The label of the choice how to compare.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule"
+          }
+        }
+      }
+    },
+    "快速過濾" : {
+      "comment" : "A rule whose values are chosen from a list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Filter"
+          }
+        }
+      }
+    },
+    "顯示" : {
+      "comment" : "Rule: only items with the chosen values are shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "隱藏" : {
+      "comment" : "Rule: items with the chosen values are hidden.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
+    "顯示：%@" : {
+      "comment" : "Below 快速過濾: the values that are shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing: %@"
+          }
+        }
+      }
+    },
+    "隱藏：%@" : {
+      "comment" : "Below 快速過濾: the values that are hidden.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiding: %@"
+          }
+        }
+      }
+    },
+    "、" : {
+      "comment" : "Between the values of a rule: 「可借用」、「借出中」.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,60 @@
+{
+  "title": "簽收包裹",
+  "product": "包裹室",
+  "start": "list",
+  "settingsOf": "list",
+  "devices": [
+    "ipad",
+    "duo",
+    "duo-folded"
+  ],
+  "nodes": {
+    "list": {
+      "title": "包裹清單",
+      "detail": "每一件的住戶、業者、貨架、到件日和狀態。",
+      "wide": {
+        "detail": "清單和第一件包裹並排，跟「聯絡人」一樣。"
+      }
+    },
+    "detail": {
+      "title": "包裹內容",
+      "detail": "看貨架、狀態和處理紀錄。",
+      "from": "list",
+      "action": "點一件包裹",
+      "trigger": {
+        "name": "青鳥物流"
+      }
+    },
+    "pickup": {
+      "title": "簽收",
+      "detail": "核對領件人的電話末三碼。",
+      "from": "detail",
+      "action": "點「簽收」",
+      "trigger": {
+        "name": "簽收"
+      }
+    },
+    "collected": {
+      "title": "簽收完成",
+      "detail": "狀態變成已領取，紀錄多一筆。",
+      "from": "pickup",
+      "action": "輸入末三碼，點 ✓",
+      "trigger": {
+        "name": "確認簽收"
+      }
+    }
+  },
+  "journeys": [
+    {
+      "id": "collect",
+      "title": "簽收一件包裹",
+      "goal": "找到包裹，核對身分後交件。",
+      "path": [
+        "list",
+        "detail",
+        "pickup",
+        "collected"
+      ]
+    }
+  ]
+}

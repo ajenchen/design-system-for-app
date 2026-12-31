@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '@qijenchen/design-system/styles/tokens';
+@import '../../../node_modules/@qijenchen/design-system/src/stories-helpers/document.css';
+@import '@qijenchen/app-design-system/storybook/library.css';
+@source '../../../node_modules/@qijenchen/app-design-system/storybook/**/*.js';
+@source '../../../node_modules/@qijenchen/design-system/src/**/*.{ts,tsx}';
+@source not '../../../node_modules/@qijenchen/design-system/src/**/*.stories.tsx';
+@source not '../../../node_modules/@qijenchen/design-system/src/stories-helpers/**/*.{ts,tsx}';

@@ -1,0 +1,36 @@
+name: Trial on a Mac
+on:
+  push:
+    branches: [claude/epic-newton-9huci1]
+    paths: ['trial/**']
+permissions:
+  contents: read
+jobs:
+  app:
+    name: An app that somebody made with the package builds and is recorded (${{ matrix.device }})
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [duo]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - timeout-minutes: 50
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          mv trial/files/product .
+          jq --arg device "$DEVICE" '[.[] | select(.device == $device)]' product/build/to-record.json > list
+          mv list product/build/to-record.json
+          bash product/record.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: trial-${{ matrix.device }}
+          path: |
+            *.tgz
+            product/build/*.log
+            product/build/said.txt

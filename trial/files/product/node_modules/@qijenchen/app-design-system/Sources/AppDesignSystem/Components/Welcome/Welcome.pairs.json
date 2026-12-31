@@ -1,0 +1,160 @@
+{
+  "pairs": [
+    {
+      "state": "第一次打開",
+      "ours": {
+        "example": "welcome-first-start",
+        "in": [
+          "Text(歡迎使用「社區中心」)",
+          "Button(繼續)"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "in": [
+          "Text(歡迎使用「提醒事項」)",
+          "Button(繼續)"
+        ]
+      },
+      "same": {
+        "Text(歡迎使用「社區中心」)": "Text(歡迎使用「提醒事項」)",
+        "Text(先看哪裡借得到)": "字 2",
+        "Text(七個櫃台的器材都在這裡，預約好再出門。)": [
+          "字 4",
+          "字 5",
+          "字 6",
+          "字 7",
+          "字 8",
+          "符號 1",
+          "符號 2",
+          "符號 3"
+        ],
+        "Text(快到期會提醒你)": "字 9",
+        "Text(不用自己記日期，忙不過來也可以延長。)": [
+          "字 11",
+          "字 12",
+          "符號 6",
+          "符號 7",
+          "符號 8"
+        ],
+        "Text(跟鄰居一起做東西)": "字 14",
+        "Text(木工、園藝和觀星，第一次來也跟得上。)": [
+          "字 16",
+          "字 17",
+          "字 18",
+          "字 19",
+          "字 20",
+          "字 21",
+          "字 22",
+          "符號 9",
+          "符號 10",
+          "符號 11",
+          "符號 12"
+        ],
+        "Button(繼續) 的字": "Text(繼續)"
+      },
+      "because": {
+        "使用者：主色": [
+          "Button(繼續)｜顏色",
+          "Button(繼續) 的字｜顏色"
+        ]
+      },
+      "seen": "b28282293c"
+    },
+    {
+      "state": "更新後",
+      "ours": {
+        "example": "welcome-whats-new",
+        "in": [
+          "Text(「社區中心」的新功能)",
+          "Button(繼續)"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-calendar",
+        "in": [
+          "Text(「行事曆」的新功能)",
+          "Button(繼續)"
+        ]
+      },
+      "same": {
+        "Text(「社區中心」的新功能)": "Text(「行事曆」的新功能)",
+        "Text(這次更新的，都是大家最常問櫃台的事。)": "Text(你可以使用Apple Intelligence來)",
+        "Text(每週消息)": "字 1",
+        "Text(這週有哪些工作坊、哪一個櫃台休息，打開就看得到。)": [
+          "字 2",
+          "字 3",
+          "字 4",
+          "字 5",
+          "符號 3",
+          "符號 4",
+          "符號 5"
+        ],
+        "Button(繼續) 的字": "Text(繼續)"
+      },
+      "because": {
+        "使用者：主色": [
+          "Button(繼續)｜顏色"
+        ]
+      },
+      "seen": "a57d5f6e36"
+    }
+  ],
+  "beside": {
+    "welcome-first-start/standard": {
+      "符號不同，同一個符號量過：welcome-symbol-size、welcome-symbol-left、welcome-symbol-top": [
+        "Image(紙箱)",
+        "底",
+        "Image(通知)",
+        "Image(版號)"
+      ]
+    },
+    "welcome-whats-new/standard": {
+      "符號不同，同一個符號量過：welcome-symbol-size、welcome-symbol-left、welcome-symbol-top": [
+        "底",
+        "Image(報紙，填滿)",
+        "Image(帶有時鐘標記的人像，填滿)",
+        "Image(兩個人像，填滿)"
+      ]
+    },
+    "welcome-longest/standard": {
+      "符號不同，同一個符號量過：welcome-symbol-size、welcome-symbol-left、welcome-symbol-top": [
+        "Image(紙箱)",
+        "底 1",
+        "Image(通知)",
+        "Image(版號)",
+        "底 2",
+        "Image(回報)"
+      ],
+      "捲到按鈕底下，按鈕和字的邊分不開": [
+        "Text(拍一張照片、寫兩句話就可以。正常使用的損壞由中心)",
+        "Button(看完了，帶我去看現在借得到的器材)",
+        "列(東西壞了直接回報，不用擔心要你賠、拍一張照片、寫) 的字"
+      ]
+    },
+    "system-screens/welcome-calendar": {
+      "符號不同，同一個符號量過：welcome-symbol-size、welcome-symbol-left、welcome-symbol-top": [
+        "底 1",
+        "底 2",
+        "符號 1",
+        "符號 2"
+      ]
+    },
+    "system-screens/welcome-reminders": {
+      "符號不同，同一個符號量過：welcome-symbol-size、welcome-symbol-left、welcome-symbol-top": [
+        "字 1",
+        "字 3",
+        "字 10",
+        "字 13",
+        "字 15",
+        "符號 4",
+        "符號 5"
+      ]
+    }
+  },
+  "without": {
+    "longest": "跟「first-start」一樣：字比較長，折成很多行，最後一個重點捲到按鈕底下"
+  }
+}

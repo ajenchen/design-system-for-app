@@ -1,0 +1,87 @@
+[
+ {
+  "name": "parcel-collect",
+  "device": "iphone",
+  "all": "2ca42335968f1f1e"
+ },
+ {
+  "name": "parcel-collect-ipad",
+  "device": "ipad",
+  "all": "2ca42335968f1f1e"
+ },
+ {
+  "name": "parcel-collect-duo",
+  "device": "duo",
+  "all": "2ca42335968f1f1e"
+ },
+ {
+  "name": "parcel-collect-duo-folded",
+  "device": "duo-folded",
+  "all": "2ca42335968f1f1e"
+ },
+ {
+  "name": "parcel-fold-duo",
+  "device": "duo",
+  "all": "6b2b35635ea6f4e6"
+ },
+ {
+  "name": "parcel-register",
+  "device": "iphone",
+  "all": "95ad67f57742e66a"
+ },
+ {
+  "name": "parcel-register-ipad",
+  "device": "ipad",
+  "all": "95ad67f57742e66a"
+ },
+ {
+  "name": "parcel-register-duo",
+  "device": "duo",
+  "all": "95ad67f57742e66a"
+ },
+ {
+  "name": "parcel-register-duo-folded",
+  "device": "duo-folded",
+  "all": "95ad67f57742e66a"
+ },
+ {
+  "name": "parcel-remind",
+  "device": "iphone",
+  "all": "8a7b57f73c51dd97"
+ },
+ {
+  "name": "parcel-remind-ipad",
+  "device": "ipad",
+  "all": "8a7b57f73c51dd97"
+ },
+ {
+  "name": "parcel-remind-duo",
+  "device": "duo",
+  "all": "8a7b57f73c51dd97"
+ },
+ {
+  "name": "parcel-remind-duo-folded",
+  "device": "duo-folded",
+  "all": "8a7b57f73c51dd97"
+ },
+ {
+  "name": "parcel-role",
+  "device": "iphone",
+  "all": "4dd9f3b8ac7e5443"
+ },
+ {
+  "name": "parcel-role-ipad",
+  "device": "ipad",
+  "all": "4dd9f3b8ac7e5443"
+ },
+ {
+  "name": "parcel-role-duo",
+  "device": "duo",
+  "all": "4dd9f3b8ac7e5443"
+ },
+ {
+  "name": "parcel-role-duo-folded",
+  "device": "duo-folded",
+  "all": "4dd9f3b8ac7e5443"
+ }
+]
