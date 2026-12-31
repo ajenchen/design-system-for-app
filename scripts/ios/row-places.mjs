@@ -25,6 +25,9 @@ const controls = ['Slider', 'Stepper', 'DatePicker', 'TextField', 'SecureField',
 /** The library says of these where they are. The tree has only what is drawn in them. */
 const pictures = ['Avatar', 'AvatarStack', 'Photo']
 
+/** A tag with a symbol says only its words. The text drawn in it says the symbol as well. */
+const saysTheSame = (inner, { label = '' }) => inner.label === label || (label !== '' && Boolean(inner.label?.endsWith(` ${label}`)))
+
 /** Everything that is drawn in the content of a cell, each once: `{ kind, box, label }`. */
 function drawnIn(node, cell, found = []) {
   const box = toBox(node.frame)
@@ -40,7 +43,7 @@ function drawnIn(node, cell, found = []) {
   } else if (node.type === 'Text') {
     const [inner, ...more] = children
     const room = inner ? [toBox(inner.frame).x - box.x, box.right - toBox(inner.frame).right] : []
-    const isTag = more.length === 0 && inner?.type === 'Text' && inner.label === node.label && room.every((one) => one > 1 && one < 10)
+    const isTag = more.length === 0 && inner?.type === 'Text' && saysTheSame(inner, node) && room.every((one) => one > 1 && one < 10)
     if (children.length === 0 || isTag) add(isTag ? 'tag' : 'text')
     else goOn()
   } else if (node.type === 'Toggle' && !children.some((child) => flat(child).some(({ type }) => ['Text', 'Toggle'].includes(type)))) {

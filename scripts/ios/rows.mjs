@@ -158,6 +158,11 @@ const right = {
   ], { id: 'largest', rows: [{ frame: [36, 115, 330, 134.5], placement: 'stacked', reason: 'size', parts: [
     { kind: 'name', frame: [36, 115, 185, 62.7] }, { kind: 'tag', frame: [36, 182, 208.5, 67.5] },
   ] }] }),
+  'the largest text above a tag with a symbol': screen([
+    cell(100, 170, [text('二手書交換日', 36, 115, 300.3, 63.3), node('Text', 36, 182, 154.7, 67.3, { label: '草稿', children: [text('編輯 草稿', 40, 184, 146.7, 63.3)] })]),
+  ], { id: 'largest', rows: [{ frame: [36, 115, 330, 134.5], placement: 'stacked', reason: 'size', parts: [
+    { kind: 'name', frame: [36, 115, 300.3, 63.3] }, { kind: 'tag', frame: [36, 182, 154.7, 67.3] },
+  ] }] }),
   // A number, and below it a line of two texts.
   'three lines': screen([
     cell(100, 98.7, [image('', 36, 115, 45, 45), text('驗證碼沒有收到', 97, 115, 118, 20.3), text('MEM-128', 97, 139.3, 66.3, 18), text('2人', 97, 159.7, 25, 18), text('後天', 130, 159.7, 30, 18)]),
