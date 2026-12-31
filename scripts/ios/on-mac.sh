@@ -66,7 +66,15 @@ record() {
     start=$SECONDS
     names=$(names_on "$device")
     touch build/begun
-    bash "$tools/record.sh" --step test --device "$device" --only "$names" || failed=1
+    if ! bash "$tools/record.sh" --step test --device "$device" --only "$names"; then
+      # On a slow Mac Xcode now and then gives up before the app is there. An app that really hangs does so again.
+      if ! grep -qs "^recorded " build/test.log && grep -qs "Timed out while launching application" build/test.log; then
+        echo "Xcode gave up while it started the app. Once more…"
+        bash "$tools/record.sh" --step test --device "$device" --only "$names" || failed=1
+      else
+        failed=1
+      fi
+    fi
     # What is finished counts, also when another flow fails.
     finished=()
     for name in ${names//,/ }; do

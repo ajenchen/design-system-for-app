@@ -23,7 +23,7 @@ const program = (name, text) => write(join(programs, name), `#!/bin/bash\n${text
 for (const folder of [tools, programs, build]) mkdirSync(folder, { recursive: true })
 cpSync(join(here, 'on-mac.sh'), join(tools, 'on-mac.sh'))
 
-/** A recorder that leaves files instead of pictures. The flow `broken` does not get to its end. */
+/** A recorder that leaves files instead of pictures. The flow `broken` does not get to its end, `slow` starts the second time, `hangs` never. */
 const recorder = `#!/bin/bash
 ${Object.entries(models).map(([device, model]) => `  ${device}) model="${model}" ;;`).map((line) => `: '\n${line}\n'`).join('\n')}
 if [ "$2" = build ]; then
@@ -33,6 +33,8 @@ if [ "$2" = build ]; then
 fi
 for name in \${6//,/ }; do
   [ $name != broken ] || { echo "The UI tests failed."; exit 1; }
+  echo "$name" >> build/tried
+  if [ $name = hangs ] || { [ $name = slow ] && [ "$(grep -c slow build/tried)" = 1 ]; }; then echo "error: Timed out while launching application via Xcode" > build/test.log; exit 1; fi
   mkdir -p build/recordings/$name && echo '{}' > build/recordings/$name/recording.json
   # The Bash of macOS sees no time shorter than a second.
   touch -d '2 seconds' build/recordings/$name/recording.json
@@ -41,7 +43,7 @@ done`
 const runtime = (more) => ({ platform: 'iOS', version: '27.0', isAvailable: true, identifier: 'ios-27', supportedDeviceTypes: Object.values(models).map((name) => ({ name })), ...more })
 const flows = [{ name: 'loan', device: 'iphone', all: 'a1' }, { name: 'loan-duo', device: 'duo', all: 'a2' }]
 function record({ system = 'Darwin', xcode = 'Xcode 27.0\nBuild version 27A1', runtimes = [runtime()], simulators = [models.iphone], list = flows } = {}, ...args) {
-  for (const path of ['recordings', 'logs', 'said.txt', 'build.log']) rmSync(join(build, path), { recursive: true, force: true })
+  for (const path of ['recordings', 'logs', 'said.txt', 'build.log', 'test.log', 'tried']) rmSync(join(build, path), { recursive: true, force: true })
   rmSync(join(work, 'made'), { force: true })
   write(join(tools, 'record.sh'), recorder)
   writeFileSync(join(build, 'to-record.json'), JSON.stringify(list))
@@ -100,6 +102,12 @@ try {
   assert.equal(some.status, 1)
   assert.match(inside('logs/said.txt'), /iPhone 18 Pro: 1 of 2 in .*[^]*^Not everything worked\.$/m)
   assert.deepEqual(Object.keys(JSON.parse(inside('recordings/sources.json'))), ['loan', 'loan-duo'])
+
+  // Xcode gives up while it starts the app: once more, and only once.
+  const again = (name) => record({ list: [{ name, device: 'iphone', all: 'a4' }] })
+  assert.equal(again('slow').status, 0)
+  assert.equal(again('hangs').status, 1)
+  assert.equal(readFileSync(join(build, 'tried'), 'utf8'), 'hangs\nhangs\n')
 
   // Swift that does not compile: nothing is recorded, and the file says where the mistake is, as the repository names it.
   writeFileSync(join(app, 'broken-swift'), '')
