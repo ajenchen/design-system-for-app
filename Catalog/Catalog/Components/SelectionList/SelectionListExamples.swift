@@ -54,6 +54,7 @@ private struct SelectWhatIsThere: View {
                 }
             }
         )
+        .rows(.fromTop)
     }
 }
 
