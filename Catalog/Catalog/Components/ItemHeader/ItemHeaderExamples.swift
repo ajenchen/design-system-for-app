@@ -29,7 +29,7 @@ private struct ThingHeader: View {
                 LabeledContent("狀態", value: (isBorrowed ? LoanStatus.onLoan : item.status).rawValue)
                 LabeledContent("取件地點", value: item.place.name)
                 LabeledContent("開放時間", value: item.place.hours)
-                LabeledContent("歸還日", value: "未設定")
+                LabeledContent("歸還日", value: isBorrowed ? SampleData.day(item.longestLoan, .long) : "未設定")
             }
             // Enough below it that the name scrolls away.
             Section("其他器材") {

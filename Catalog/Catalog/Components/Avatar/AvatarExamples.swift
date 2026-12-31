@@ -30,6 +30,9 @@ private struct AvatarShapes: View {
                         Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
                     }
                 }
+                ItemRow("星空攝影展", subtitle: "活動中心") {
+                    Avatar(.image(nil, name: "星空攝影展"), shape: .thing)
+                }
             }
         }
     }

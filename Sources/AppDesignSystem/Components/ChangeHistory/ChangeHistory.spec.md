@@ -40,7 +40,7 @@ List {
 | 用詞 | iOS 自己的字；測試：testWordsOfChangeHistory | 「未設定」「要將所有交易記錄從%@改為%@嗎？」「將%@從「喜好項目」中移除」 |
 | 一天一段，最新的在最上面 | [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios)「最近的編輯和註解會先出現」，圖裡的標題是「今天」；測試：testHistoryStartsWithTheNewest | 標題寫日期，由 `Section` 排；列裡只寫幾點 |
 | 頭像 | Pages 的「活動」，見 Avatar 規格的「修改紀錄的旁邊」；模擬器量不到：模擬器裡沒有 Pages | 36 |
-| 誰改了什麼 | [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios)的圖，一個字23.4點陣；模擬器量不到：模擬器裡沒有 Pages | `.subheadline`，寫成一句：名字半粗、`.primary`，後面 `.secondary` |
+| 誰改了什麼 | [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios)的圖，一個字23.4點陣；模擬器量不到：模擬器裡沒有 Pages | `.subheadline`，寫成一句：名字半粗、`.primary`，後面 `.secondary`。兩段中間照語言：中文連著寫，英文空一格 |
 | 幾點 | [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios)的圖，在那一句的下面，數字高13.5點陣；模擬器量不到：模擬器裡沒有 Pages | `.caption`、`.secondary` |
 
 ## 不是 iOS 給的

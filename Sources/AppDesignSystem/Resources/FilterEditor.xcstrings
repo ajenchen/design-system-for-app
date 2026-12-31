@@ -1,17 +1,6 @@
 {
   "sourceLanguage" : "zh-Hant",
   "strings" : {
-    "%@%@" : {
-      "comment" : "How a field is compared and the value, 「不是維修中」, or a number and its unit, 「7天」.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      }
-    },
     "過濾條件" : {
       "comment" : "The button that opens the sheet, and in the sheet the title above the conditions.",
       "localizations" : {

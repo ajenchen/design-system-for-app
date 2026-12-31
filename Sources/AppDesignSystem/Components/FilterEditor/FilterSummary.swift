@@ -27,9 +27,9 @@ extension FilterCondition {
         guard isComplete else { return missing }
         return switch (value, field.kind) {
         case (.text(let text), .text):
-            word("\(comparison.title(for: field))\(Self.quoted(text))", in: "FilterEditor")
+            word("\(comparison.title(for: field))\(Self.quoted(text))")
         case (.number(let number), .number(let unit, _)):
-            word("\(comparison.title(for: field))\(Self.number(number, unit))", in: "FilterEditor")
+            word("\(comparison.title(for: field))\(Self.number(number, unit))")
         case (.date(let filter), .date): filter.title()
         case (.yesNo(let answer), .yesNo):
             answer ? word("是（回答）", in: "FilterEditor") : word("否", in: "FilterEditor")

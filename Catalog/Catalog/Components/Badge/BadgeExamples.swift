@@ -66,7 +66,7 @@ private struct RowBadges: View {
                 Label("屋頂菜園", systemImage: "leaf").badge(0)
             }
             Section("等我處理") {
-                Label("逾期沒還", systemImage: "exclamationmark.triangle")
+                Label("逾期沒還", systemImage: "exclamationmark.circle")
                     .badge(2)
                     .badgeProminence(.increased)
                 Label("等我同意", systemImage: "checkmark.circle")
@@ -88,13 +88,13 @@ private struct DotBadges: View {
                     Avatar(.symbol("videoprojector", hue: .purple), shape: .thing)
                 }
                 ItemRow(
-                    "天文望遠鏡可以取件了", subtitle: "圖書室，到\(SampleData.day(4))為止", value: "昨天", isUnread: false
+                    "天文望遠鏡可以取件了", subtitle: "圖書室，到\(SampleData.day(4))為止", value: "7:30", isUnread: false
                 ) {
                     Avatar(.symbol("binoculars", hue: .blue), shape: .thing)
                 }
             }
             Section("我的") {
-                Label("通知", systemImage: "bell.badge")
+                Label("通知，有新的", systemImage: "bell.badge")
                 Label("借用紀錄有更新", systemImage: "clock.badge")
                 Label("有新的訊息", systemImage: "message.badge")
             }

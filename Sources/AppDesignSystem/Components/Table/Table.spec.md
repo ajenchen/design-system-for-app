@@ -18,7 +18,7 @@ let isNarrow = width == .compact || textSize.isAccessibilitySize
 Table(loans, sortOrder: $order) {
     TableColumn("器材", value: \.name) { loan in
         if isNarrow {
-            ItemRow(loan.name, subtitle: "\(loan.person) · \(loan.due)歸還") { … }
+            ItemRow(loan.name, subtitle: "\(loan.person) · 期限\(loan.due)") { … }
         } else {
             Text(loan.name)
         }
@@ -35,6 +35,7 @@ Table(loans, sortOrder: $order) {
 | 窄的畫面 | 第一欄多放幾件事。看 `horizontalSizeClass`，不看裝置 | [Table](https://developer.apple.com/documentation/swiftui/table)「you can customize the first column to show more information」 |
 | 欄名 | 名詞或很短的詞，後面沒有標點 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「Use nouns or short noun phrases」 |
 | 排序 | 資料自己重排，系統只畫箭頭 | [Table](https://developer.apple.com/documentation/swiftui/table)「the table itself doesn’t perform a sort operation」 |
+| 窄的畫面，排序 | 沒有欄名可以點，改在「更多」裡：能排序的每一欄各一項，見 Menu 規格的「排序」 | 「檔案」（模擬器的畫面：`files-menu`） |
 
 ## 不是 iOS 給的
 

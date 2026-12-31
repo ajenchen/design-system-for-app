@@ -166,7 +166,7 @@ function rowAt(lines, index) {
 const rightCode = (known, { page, picker, composer, atEnd, plus, small }) => [
   // Beside each other.
   'HStack { Text("名稱"); Image(systemName: "star") }', 'VStack(alignment: .leading) { Text("名稱") }', '// HStack(alignment: .top)\nText("HStack(alignment: .top)")', `// As the dots of iOS: \`${known}\`.\nHStack(alignment: .top) { Text("名稱") }`,
-  'List {\n    HStack { Button("好") {} }\n}', 'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }', 'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}',
+  'List {\n    HStack { Button("好") {} }\n}', 'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }', 'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}', 'Text("名稱")\nBarMark(x: month, y: count).offset(x: 0, yStart: 0, yEnd: 1)',
   `// As the welcome of iOS: \`${known}\`.\nHStack(alignment: .top) {\n    Image(systemName: "star")\n        .padding(.top, 2)\n    Text("名稱")\n}`, 'List {\n    ItemRow("名稱") { Avatar(person) }\n}\nHStack { Text("名稱") }',
   // What a row says to its list, last.
   'Text("名稱")\n    .toolbar(removing: .title)\n    // 使用者：狀態色\n    .listRowBackground(Color.yellow)', 'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }.padding()', 'List {\n    Head()\n    Text("名稱")\n}\n.toolbar { }',

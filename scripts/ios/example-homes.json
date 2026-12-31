@@ -62,6 +62,8 @@
   "decides": {
     "ChangeHistory/days": "一天一段，一筆寫誰做了什麼、幾點",
     "ChangeHistory/members": "人和標籤這種好幾個的，只寫多了誰、少了誰，不寫全部",
+    "Chart/bars": "數字寫在圖的上面，一打開是整段時間的總數，下面寫是哪幾天",
+    "Chart/chosen": "手指停在一天上時，換掉的是上面的數字和日期，圖上只多一條直線",
     "Comment/thread": "回覆接在下面，用線連起來，不縮排也不用點開",
     "Comment/photos": "留言裡一張照片照原來比例，好幾張變成一樣大",
     "Comment/versions": "改過的留言看得到之前的版本，點「已編輯」",
@@ -81,7 +83,7 @@
     "Icon/more-actions": "查 iOS 自己就這樣叫的符號",
     "Icon/others": "查 Apple 沒指定、我們挑定的動作符號",
     "Icon/things": "查東西和人的符號",
-    "Icon/situations": "查情況和狀態的符號，用實心加狀態色",
+    "Icon/situations": "查情況和狀態的符號，用外框加狀態色",
     "Layout/margins": "自己排的東西怎麼跟清單對在同一條線",
     "Layout/columns": "分割畫面每一欄的邊距不同，要各自問",
     "Layout/gaps": "圖到字、字到字這些固定的距離從哪裡拿",

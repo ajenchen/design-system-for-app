@@ -8,6 +8,7 @@ enum ChartExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "bars": LoansPerDay()
+        case "chosen": LoansPerDay(isChosen: true)
         case "lines": VisitorsPerMonth()
         case "places": LoansPerPlace()
         case "stacked": LoansPerTopic()
@@ -30,7 +31,12 @@ private struct LoansPerDay: View {
 
     private static let total = days.map(\.count).reduce(0, +)
 
-    @State private var selection: Date? = Self.days[5].id
+    @State private var selection: Date?
+
+    /// - Parameter isChosen: Looks as while a finger rests on the sixth day.
+    init(isChosen: Bool = false) {
+        _selection = State(initialValue: isChosen ? Self.days[5].id : nil)
+    }
 
     var body: some View {
         List {
@@ -142,22 +148,28 @@ private struct LoansPerPlace: View {
 private struct LoansPerTopic: View {
     private struct Part: Identifiable {
         let topic: String
+        let shape: BasicChartSymbolShape
         let month: Date
         let count: Int
 
         var id: String { month.formatted(.iso8601) + topic }
     }
 
-    private static let topics: [(name: String, counts: [Int])] = [
-        ("攝影", [120, 134, 151, 162]), ("露營", [60, 82, 74, 98]), ("園藝", [31, 44, 63, 87]),
-        ("天文", [48, 39, 52, 41]),
+    /// As wide as between the parts of the storage of an iPhone in Settings: Chart.spec.md.
+    private static let gap: CGFloat = 1
+    /// As large as iOS draws the points of a line and the shapes of the legend: `chart-lines`.
+    private static let symbol: CGFloat = 8
+
+    private static let topics: [(name: String, shape: BasicChartSymbolShape, counts: [Int])] = [
+        ("攝影", .circle, [120, 134, 151, 162]), ("露營", .square, [60, 82, 74, 98]),
+        ("園藝", .triangle, [31, 44, 63, 87]), ("天文", .diamond, [48, 39, 52, 41]),
     ]
 
-    private let parts: [Part] = topics.flatMap { topic, counts in
+    private let parts: [Part] = topics.flatMap { topic, shape, counts in
         counts.enumerated().map { index, count in
             Part(
-                topic: topic, month: Calendar.current.date(byAdding: .month, value: index - 4, to: SampleData.today)!,
-                count: count
+                topic: topic, shape: shape,
+                month: Calendar.current.date(byAdding: .month, value: index - 4, to: SampleData.today)!, count: count
             )
         }
     }
@@ -168,9 +180,23 @@ private struct LoansPerTopic: View {
                 Chart(parts) { part in
                     BarMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.count))
                         .foregroundStyle(by: .value("主題", part.topic))
+                        // Gives the legend the shapes too.
+                        .symbol(by: .value("主題", part.topic))
+                        // The upper edge of each part comes down: 「adding separators between the marks can help people
+                        // distinguish individual ones」,
+                        // https://developer.apple.com/design/human-interface-guidelines/charts
+                        .offset(x: 0, yStart: 0, yEnd: Self.gap)
                         .accessibilityLabel("\(part.month.formatted(.dateTime.month(.wide)))，\(part.topic)")
                         .accessibilityValue("\(part.count)件")
+                        .annotation(position: .overlay) {
+                            // White is below 3:1 on the green and the orange of iOS, in light and in dark mode:
+                            // 「it’s important that there’s enough contrast between foreground text and icons and
+                            // background colors」,
+                            // https://developer.apple.com/design/human-interface-guidelines/accessibility
+                            part.shape.fill(.black).frame(width: Self.symbol, height: Self.symbol)
+                        }
                 }
+                .chartSymbolScale(domain: Self.topics.map(\.name), range: Self.topics.map(\.shape))
                 .frame(height: .chartToRead)
             }
         }

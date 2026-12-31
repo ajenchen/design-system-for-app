@@ -36,7 +36,7 @@ private struct ButtonLevels: View {
                 ShareLink(item: workshop)
             }
             Section {
-                Button("退出工作坊", role: .destructive) {}
+                Button("刪除報名草稿", role: .destructive) {}
             }
         }
     }
@@ -126,12 +126,13 @@ private struct PageOfOneThing: View {
                     Text("不怕弄髒的衣服")
                     Text("水壺")
                 }
-                Section {
-                    Button("問問題", systemImage: "questionmark.bubble") {}
-                }
             }
             .navigationTitle("木工入門")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                // Only words: not everybody knows a symbol for it, Icon.spec.md.
+                ToolbarItem { Button("問問題") {} }
+            }
         }
     }
 }

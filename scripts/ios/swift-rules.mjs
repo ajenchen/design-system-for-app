@@ -21,7 +21,8 @@ const lines = [
   /\b(?:HStack|HStackLayout|GridRow)\(\s*alignment:/,
   /\balignmentGuide\((?!\s*\.listRowSeparator)/,
   /\bbaselineOffset\(/,
-  /\.offset\(/,
+  // One edge of a bar in a chart is no row: that is how the parts of a bar stand apart.
+  /\.offset\((?![^()\n]*\b[xy](?:Start|End):)/,
 ]
 const list = /(?:^|[^\w.])(?:List|Form|Section)\s*(?:\(|$)/
 const words = /\b(?:\w*Text|Label|LabeledContent|TextField|\w*Row|\w*Name)\(/

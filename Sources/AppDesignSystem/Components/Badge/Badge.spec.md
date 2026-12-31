@@ -16,7 +16,7 @@ Tab("訊息", systemImage: "message") { … }
 NavigationLink(value: place) {
     Label("攝影棚", systemImage: "camera").badge(12)      // 寫在連結裡面，數字才在箭頭前面
 }
-Label("逾期沒還", systemImage: "clock").badge(2).badgeProminence(.increased)
+Label("逾期沒還", systemImage: "exclamationmark.circle").badge(2).badgeProminence(.increased)
 ```
 
 | 放哪裡 | 用什麼 | iOS 的來源 |

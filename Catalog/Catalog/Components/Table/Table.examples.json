@@ -6,7 +6,7 @@
     {
       "id": "sorting",
       "title": "排序",
-      "detail": "寬的畫面點欄名排序；iPhone 只有第一欄，放成一列，排序移到「更多」裡。",
+      "detail": "寬的畫面點欄名排序；iPhone 只有第一欄，放成一列，排序移到「更多」裡，每一欄都有。",
       "fullScreen": true,
       "devices": ["ipad", "duo"]
     },

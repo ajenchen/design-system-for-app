@@ -399,7 +399,7 @@
     }
   },
   "without": {
-    "shapes": "跟 ItemRow 的「lines」一樣：多一組人的照片",
+    "shapes": "跟 ItemRow 的「lines」一樣：多一組人的照片，和一件照片還沒來的物品",
     "people-list": "跟 ItemRow 的「lines」一樣：放人的照片",
     "people": "整個畫面是 iOS 的：`LabeledContent`、`NavigationLink`"
   }

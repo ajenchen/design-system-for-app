@@ -179,7 +179,7 @@ private struct SymbolColors: View {
                 Label {
                     Text("逾期3天")
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle").foregroundStyle(ColorToken.warning.color)
+                    Image(systemName: "exclamationmark.circle").foregroundStyle(ColorToken.error.color)
                 }
             }
             Section("單獨的大圖示") {

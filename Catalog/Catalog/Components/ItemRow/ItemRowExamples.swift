@@ -215,7 +215,7 @@ private struct ItemRowTrailing: View {
             }
             Section {
                 ItemRow("補光燈", subtitle: isBorrowed ? "\(SampleData.day(7))歸還" : "攝影棚") {
-                    Avatar(.symbol("lightbulb", hue: .amber), shape: .thing)
+                    Avatar(.symbol("lightbulb", hue: .yellow), shape: .thing)
                 } trailing: {
                     Button(isBorrowed ? "歸還" : "借用") { isBorrowed.toggle() }
                 }
@@ -256,7 +256,7 @@ private struct ItemRowStates: View {
                         "活動中心的投影機開不了，換過燈泡也一樣", subtitle: "葉沐恩",
                         tag: Tag("等東館櫃台確認", hue: .orange)
                     ) {
-                        Avatar(.symbol("videoprojector", hue: .blue), shape: .thing)
+                        Avatar(.symbol("videoprojector", hue: .purple), shape: .thing)
                     }
                 }
             }

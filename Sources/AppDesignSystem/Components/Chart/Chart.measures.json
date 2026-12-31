@@ -11,7 +11,7 @@
         "to": "Other(UIA.Health.Chart.BodyView)"
       },
       "ours": {
-        "example": "chart-bars",
+        "example": "chart-chosen",
         "from": "Text(2027年3月6日…)",
         "to": "Chart(借出的器材)"
       }
@@ -26,7 +26,7 @@
         "from": "Text(沒有資料)"
       },
       "ours": {
-        "example": "chart-bars",
+        "example": "chart-chosen",
         "from": "Text(93件)"
       }
     },
@@ -40,7 +40,7 @@
         "from": "Button(UIA.Health.Chart.LollipopContainer.Date)"
       },
       "ours": {
-        "example": "chart-bars",
+        "example": "chart-chosen",
         "from": "Text(2027年3月6日…)"
       }
     },
@@ -54,7 +54,7 @@
         "from": "Button(UIA.Health.Chart.LollipopContainer.Date)"
       },
       "ours": {
-        "example": "chart-bars",
+        "example": "chart-chosen",
         "from": "Text(2027年3月6日…)"
       }
     }

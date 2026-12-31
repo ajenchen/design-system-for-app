@@ -47,7 +47,7 @@ private struct TextStyles: View {
             }
             Section("iOS和元件給的") {
                 line("器材借用", .largeTitle, .bold, "第一層畫面的標題")
-                line("圖書室 · 一樓", .subheadline, nil, "列的說明、標籤")
+                line("圖書室 · 一樓", .subheadline, nil, "列的說明")
                 line("最多可以借5天。", .footnote, nil, "分組下方的說明")
             }
         }
@@ -90,11 +90,11 @@ private struct GrowingText: View {
                 LabeledContent("預約中", value: "36件")
                 LabeledContent("逾期", value: "2件")
             }
-            Section("快到期") {
+            Section("還沒還") {
                 ItemRow("附收納袋的輕量碳纖維三腳架", subtitle: "攝影棚櫃台，\(SampleData.day(4))歸還") {
                     Avatar(.symbol("camera.aperture", hue: .indigo), shape: .thing)
                 }
-                ItemRow("投影機", tag: Tag("逾期", hue: .orange)) {
+                ItemRow("投影機", tag: Tag("逾期", hue: .red)) {
                     Avatar(.symbol("videoprojector", hue: .purple), shape: .thing)
                 }
             }

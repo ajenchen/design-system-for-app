@@ -43,6 +43,13 @@ private struct SortedLoans: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.dynamicTypeSize) private var textSize
 
+    /// All that the wide table can be sorted by.
+    private let columns: [(name: String, comparator: KeyPathComparator<Loan>)] = [
+        ("器材", KeyPathComparator(\Loan.name)), ("借用人", KeyPathComparator(\Loan.person)),
+        ("歸還日", KeyPathComparator(\Loan.dueDate)), ("狀態", KeyPathComparator(\Loan.status)),
+        ("借幾天", KeyPathComparator(\Loan.days)),
+    ]
+
     /// Five columns with very large text do not fit on an iPad either.
     private var isNarrow: Bool { width == .compact || textSize.isAccessibilitySize }
 
@@ -71,10 +78,27 @@ private struct SortedLoans: View {
 
     /// Only when it is narrow: there are no names of columns to tap then. In 更多, as in Files: files-menu.
     private var sorting: some View {
-        Picker("排序", selection: $order) {
-            Text("歸還日").tag([KeyPathComparator(\Loan.dueDate)])
-            Text("器材").tag([KeyPathComparator(\Loan.name)])
-            Text("借用人").tag([KeyPathComparator(\Loan.person)])
+        ForEach(columns, id: \.name) { column in
+            let isChosen = isSorted(by: column.comparator)
+            Toggle(isOn: Binding { isChosen } set: { _ in choose(column.comparator) }) {
+                Text(column.name)
+                if isChosen { Text(order.first?.order == .forward ? "升冪排序" : "降冪排序") }
+            }
+        }
+    }
+
+    /// Whichever way round it is.
+    private func isSorted(by comparator: KeyPathComparator<Loan>) -> Bool {
+        let current: PartialKeyPath<Loan>? = order.first?.keyPath
+        return current == comparator.keyPath as PartialKeyPath<Loan>
+    }
+
+    /// Choosing the same column again turns it round, as a tap on its name does.
+    private func choose(_ comparator: KeyPathComparator<Loan>) {
+        if isSorted(by: comparator) {
+            order[0].order = order[0].order == .forward ? .reverse : .forward
+        } else {
+            order = [comparator]
         }
     }
 }
@@ -96,11 +120,11 @@ private struct ChosenLoans: View {
                     EditListButton()
                     if editMode.isEditing {
                         ToolbarItem(placement: .bottomBar) {
-                            Button("提醒歸還", systemImage: "bell") {}.disabled(chosen.isEmpty)
+                            Button("提醒歸還") {}.disabled(chosen.isEmpty)
                         }
                         ToolbarSpacer(.flexible, placement: .bottomBar)
                         ToolbarItem(placement: .bottomBar) {
-                            Button("延長", systemImage: "calendar.badge.plus") {}.disabled(chosen.isEmpty)
+                            Button("延長") {}.disabled(chosen.isEmpty)
                         }
                     }
                 }
@@ -126,7 +150,7 @@ private struct LoanRow: View {
 
     var body: some View {
         ItemRow(
-            loan.name, subtitle: "\(loan.person) · \(loan.due)歸還", tag: Tag(loan.status, hue: loan.hue)
+            loan.name, subtitle: "\(loan.person) · 期限\(loan.due)", tag: Tag(loan.status, hue: loan.hue)
         ) {
             Avatar(.symbol(loan.item.symbol, hue: loan.item.hue), shape: .thing)
         }

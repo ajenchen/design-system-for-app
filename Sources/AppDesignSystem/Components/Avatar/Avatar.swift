@@ -4,11 +4,11 @@ import SwiftUI
 /// The picture, initial or symbol that helps people recognise someone or something. Rules: Avatar.spec.md.
 public struct Avatar: View {
     public enum Content {
-        /// A picture, and without one the initials of the name.
+        /// A picture. Without one a person has the initials of the name, and a thing the symbol of a photo.
         case image(Image?, name: String)
-        /// A picture from the network. Until it is there, and when it cannot be loaded, the initials of the name.
+        /// A picture from the network. Until it is there, and when it cannot be loaded, the same as without a picture.
         case url(URL?, name: String)
-        /// The initials of the name, as iOS shortens it.
+        /// The initials of the name, as iOS shortens it. A company has a building.
         case name(String)
         /// What kind of thing it is. `hue` is the colour of its category.
         case symbol(String, hue: Hue? = nil)
@@ -110,9 +110,12 @@ public struct Avatar: View {
             .spec("Avatar", label: spokenName, tokens: [.foreground(look.foreground)], usage: usage)
     }
 
-    /// A photo of a thing says something of its own.
+    /// A photo of a thing says something of its own. One from the network keeps its place while it is not there yet.
     private var isPhoto: Bool {
-        if case .image(_?, _) = content { shape == .thing } else { false }
+        switch content {
+        case .image(_?, _), .url(_?, _): shape == .thing
+        default: false
+        }
     }
 
     @ViewBuilder private var circleOrSquare: some View {
@@ -152,7 +155,8 @@ public struct Avatar: View {
 
     private var look: Look {
         switch content {
-        case .name, .url, .image(nil, _): .contact
+        case .name: .contact
+        case .url, .image(nil, _): shape == .thing ? .plain : .contact
         case .symbol(_, let hue?): .category(hue)
         case .symbol, .image: .plain
         }
@@ -211,6 +215,8 @@ public struct Avatar: View {
                     stand(for: name, diameter)
                 }
             }
+        case .name where shape == .thing:
+            company(diameter)
         case .image(nil, let name), .name(let name):
             stand(for: name, diameter)
         case .symbol(let name, _):
@@ -218,11 +224,11 @@ public struct Avatar: View {
         }
     }
 
-    /// Without a picture, as in Contacts: a person has initials, or an outline when they would be too long. A company
-    /// has a building.
+    /// Without a picture: a person has initials, or an outline when they would be too long, as in Contacts. A thing
+    /// says that a photo belongs there, as a place in Maps: `loading-maps-place-4`.
     @ViewBuilder private func stand(for name: String, _ diameter: CGFloat) -> some View {
         if shape == .thing {
-            company(diameter)
+            symbol("photo", diameter)
         } else if let initials = Self.initials(name) {
             letters(initials, diameter)
         } else {
@@ -232,7 +238,8 @@ public struct Avatar: View {
         }
     }
 
-    /// The one of Contacts is not public: `building.2.fill`, as high as that one.
+    /// A company without a picture, as in Contacts. The building there is not public: `building.2.fill`, as high as
+    /// that one.
     private func company(_ diameter: CGFloat) -> some View {
         Image(systemName: "building.2.fill")
             .resizable()

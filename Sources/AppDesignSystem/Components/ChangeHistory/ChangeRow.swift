@@ -50,14 +50,16 @@ public struct ChangeRow: View {
         )
     }
 
-    /// The first sentence begins with who it was.
+    /// The first sentence begins with who it was. Each language says in the strings file what stands between them.
     private var text: AttributedString {
-        var name = AttributedString(author.name)
-        name.font = Font.subheadline.weight(.semibold)
-        name.foregroundColor = Color.primary
-        var changes = AttributedString(sentences.joined(separator: "\n"))
-        changes.font = Font.subheadline
-        changes.foregroundColor = Color.secondary
-        return name + changes
+        let changes = sentences.joined(separator: "\n")
+        var text = AttributedString(word("\(author.name)\(changes)"))
+        text.font = Font.subheadline
+        text.foregroundColor = Color.secondary
+        if let name = text.range(of: author.name) {
+            text[name].font = Font.subheadline.weight(.semibold)
+            text[name].foregroundColor = Color.primary
+        }
+        return text
     }
 }
