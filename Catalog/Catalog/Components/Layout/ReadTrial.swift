@@ -8,24 +8,21 @@ struct ReadTrial: View {
 
     var body: some View {
         List {
-            ForEach(0..<6) { way in
-                Section("\(way)") {
-                    Toggle("提醒\(way)", isOn: $isOn).toggleStyle(ToggleTrial(way: way))
-                    Toggle(isOn: $isOn) {
-                        Text("通知\(way)")
-                        Text("前一天")
-                    }
-                    .toggleStyle(ToggleTrial(way: way))
-                    Picker("場次\(way)", selection: $day) {
-                        Text("週六").tag("週六")
-                        Text("週日").tag("週日")
-                    }
-                    .labeledContentStyle(ValueTrial(way: way))
-                    LabeledContent("地點\(way)", value: "東館").labeledContentStyle(ValueTrial(way: way))
+            ForEach(3..<7) { way in
+                Toggle(isOn: $isOn) {
+                    Text("通知\(way)")
+                    Text("前一天")
                 }
+                .toggleStyle(ToggleTrial(way: way))
+                Picker("場次\(way)", selection: $day) {
+                    Text("週六").tag("週六")
+                    Text("週日").tag("週日")
+                }
+                .labeledContentStyle(ValueTrial(way: way))
+                LabeledContent("地點\(way)", value: "東館").labeledContentStyle(ValueTrial(way: way))
             }
         }
-        .listSectionSpacing(0)
+        .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 20)
     }
 }
@@ -49,6 +46,10 @@ private struct ToggleTrial: ToggleStyle {
         case 4:
             RowStack { label.accessibilityHidden(true); toggle.rowPart(.toggle) }
                 .accessibilityElement(children: .combine)
+        case 6:
+            RowStack { label; toggle.rowPart(.toggle) }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel { _ in label }
         default:
             RowStack { label; toggle.rowPart(.toggle) }.accessibilityRepresentation { Toggle(configuration) }
         }
@@ -76,6 +77,9 @@ private struct ValueTrial: LabeledContentStyle {
                 }
         case 4:
             RowStack { label; value.accessibilityElement(children: .contain).rowPart(.value) }
+                .accessibilityElement(children: .combine)
+        case 6:
+            RowStack { label.accessibilityHidden(true); value.rowPart(.value) }
                 .accessibilityElement(children: .combine)
         default:
             RowStack { label; value.rowPart(.value) }

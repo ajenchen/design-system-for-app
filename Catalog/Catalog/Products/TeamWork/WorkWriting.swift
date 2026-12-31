@@ -40,7 +40,7 @@ struct WorkWritingEnd: ToolbarContent {
     var body: some ToolbarContent {
         if focus.wrappedValue != nil {
             if #available(iOS 27, *) {
-                // A folded iPhone Duo with its keyboard has room for three buttons only.
+                // A folded iPhone Duo with its keyboard has room for three buttons, and with a bar above that one for two.
                 button.visibilityPriority(.high)
             } else {
                 button

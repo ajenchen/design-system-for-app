@@ -8,7 +8,9 @@ public extension LabelStyle where Self == BesideUnreadLabelStyle {
 
 public struct BesideUnreadLabelStyle: LabelStyle {
     public func makeBody(configuration: Configuration) -> some View {
-        BesideUnreadLabel(configuration: configuration)
+        // A list takes a label apart before it makes the row, and then nobody knows yet in which list it stands. What is
+        // in a `ZStack` is asked in the row, as in `RowOrTitle`.
+        ZStack { BesideUnreadLabel(configuration: configuration) }
     }
 }
 

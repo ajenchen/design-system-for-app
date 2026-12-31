@@ -32,14 +32,17 @@ final class FirstRowTests: XCTestCase {
         let app = try ScreenRecorder("list-middle-group", scene: "List/middle").app
         expectFirstRow(in: app)
         let groups = app.staticTexts["器材借用"].firstMatch
+        let named = app.staticTexts.matching(NSPredicate(format: "label == %@", "借出中"))
         if !groups.exists || !groups.isHittable {
+            // The tag of a row says the same. The column that slides over the list is there before its own rows are.
+            let tags = named.count
             app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "側邊欄")).firstMatch.tap()
+            for _ in 0..<50 where named.count <= tags { RunLoop.current.run(until: .now + 0.2) }
         }
         XCTAssertTrue(groups.waitForExistence(timeout: 10), app.debugDescription)
-        // The column of the groups slides over the list. The tag of a row says the same, further right.
         RunLoop.current.run(until: .now + 1)
-        let group = app.staticTexts.matching(NSPredicate(format: "label == %@", "借出中")).allElementsBoundByIndex
-            .min { $0.frame.minX < $1.frame.minX }
+        // The tag stands further right.
+        let group = named.allElementsBoundByIndex.min { $0.frame.minX < $1.frame.minX }
         try XCTUnwrap(group).tap()
         XCTAssertTrue(app.staticTexts["未選取器材"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(hoursOfFirst(in: app).exists, "What was open is still there")
