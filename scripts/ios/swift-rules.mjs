@@ -3,6 +3,8 @@
 //
 // `isProven(lines, index)` and `hasReason(lines, index)` say whether something allows this line.
 
+import { bare } from './library-calls.mjs'
+
 export const lineAt = (text, at) => text.slice(0, at).split('\n').length - 1
 
 /** The code between the brace that ends at `start` and the one that closes it. */
@@ -26,9 +28,6 @@ const words = /\b(?:\w*Text|Label|LabeledContent|TextField|\w*Row|\w*Name)\(/
 
 /** Shapes that lie over each other, without a word among them, have nothing to line up. */
 const drawing = /\b(?:Circle|Ellipse|Rectangle|Capsule|Path|Canvas)\b/
-
-/** The code without its comments and strings, as long as before. */
-export const bare = (text) => text.replace(/\/\/.*|"(?:\\.|[^"\\\n])*"/g, (found) => ' '.repeat(found.length))
 
 /** Everything between braces: what stands before them, the lines they begin and end in, and those around it. */
 function blocksOf(code) {

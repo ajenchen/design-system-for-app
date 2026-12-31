@@ -24,8 +24,7 @@ import { join, resolve } from 'node:path'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { devices } from '../../apps/template/src/ios/graph.ts'
 import { box, controls, covers, gapX, gapY, holds, isSame, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
-import { selftest as provesGaps, wrongGaps } from './card-gaps.mjs'
-import { selftest as provesSides, wrongSides } from './card-sides.mjs'
+import { selftest as provesCards, wrongGaps, wrongSides } from './cards.mjs'
 import { recordings } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
@@ -334,8 +333,7 @@ function selftest() {
   const avatar = { frame: [290, 228, 20, 20], facts: { name: 'Avatar' } }
   assert.deepEqual([values({}), values({ height: 24 }), values({ ink: 140 }), values({ own: [avatar] })], [[], ['值不一樣（大小）'], ['值不一樣（顏色）'], ['值不一樣（前面的圖）']])
   provesAlike()
-  provesGaps()
-  provesSides()
+  provesCards()
   console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、浮在字上、切掉、值不一樣，和 alike.mjs 的四種')
 }
 

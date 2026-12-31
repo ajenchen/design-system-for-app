@@ -17,7 +17,8 @@ import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { products, recordings } from './definitions.mjs'
 import { definitions, root } from './project.mjs'
-import { bare, blockAt, endOfCall, lineAt } from './swift-rules.mjs'
+import { bare } from './library-calls.mjs'
+import { blockAt, endOfCall, lineAt } from './swift-rules.mjs'
 
 // ── Swift ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
