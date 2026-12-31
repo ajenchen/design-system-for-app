@@ -20,12 +20,12 @@
 | `team-work-find` | 在寬的螢幕打開，旁邊就有一件可以看 | 「聯絡人」（`wide-contacts-root`、`wide-contacts-list-chosen`、`wide-contacts-search-nothing`） | 一打開，第一件就在旁邊；換一個專案時旁邊只有一句話；搜尋時旁邊不變。那裡沒有未讀；這裡沒有人點過的還是未讀，因為是 app 自己打開的 | 「設定」（`signin-settings`）：一打開，旁邊也已經有一頁，是「一般」，不是清單的第一個 |
 | `team-work-find` | 用標題或編號找一件 | 「聯絡人」的搜尋（`contacts-search`、`contacts-search-nothing`） | 邊打邊找，找不到就說沒有結果 | 「提醒事項」：找不到時沒有說 |
 | `team-work-find` | 不打開就知道是誰的事 | Mac 的「提醒事項」把[指派對象的圖片或姓名縮寫](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)放在那一件上 | 那一件上的小頭像。站在列的最後，是使用者：一列的排法 | iPhone 的「提醒事項」：手冊只寫怎麼指派，沒有圖 |
-| `team-work-find` | 一件工作有好幾個人，一眼看到有誰 | [「訊息」的投票](https://apps.apple.com/tw/app/id1146560473)：選了那一項的人疊在列的最後 | 疊在一起的頭像 | Mac 的「提醒事項」：只能指派給一個人 |
+| `team-work-find` | 一件工作有好幾個人，一眼看到有誰 | [「訊息」的投票](https://support.apple.com/zh-tw/guide/iphone/iphde1787df4/ios)：選了那一項的人疊在列的最後 | 疊在一起的頭像 | Mac 的「提醒事項」：只能指派給一個人 |
 | `team-work-find`、`team-work-view` | 在清單裡看做到哪裡了 | [App Store Connect 的版本清單](https://apps.apple.com/tw/app/id1234793120) | 名字下面，一個有顏色的圓形小符號和灰色的字；等著的是黃色的時鐘，好了的是綠色的打勾 | 「課業」：灰字在列的最後 |
-| `team-work-find`、`team-work-view` | 在清單裡看哪一件先做 | [「提醒事項」的優先順序](https://support.apple.com/zh-tw/guide/iphone/iphec7a1de82/ios) | 一到三個驚嘆號，用主色，越多越重要；可以晚點做的沒有記號。放在第二行、狀態的後面，是使用者：一列的排法 | — |
+| `team-work-find`、`team-work-view` | 在清單裡看哪一件先做 | [「提醒事項」的「重要性」](https://support.apple.com/zh-tw/guide/iphone/iph88463e18/ios) | 一到三個驚嘆號，用主色，越多越重要。這裡有四級，iOS 只有三個記號，所以最低的一級沒有。放在第二行、狀態的後面，是使用者：一列的排法 | — |
 | `team-work-view`、`team-work-filter` | 只看還沒做完的 | 「提醒事項」：「[已完成的項目會在列表上隱藏](https://support.apple.com/zh-tw/guide/iphone/iph3fb74d597/27/ios/27)」 | 一開始看不到完成的，「更多」裡有「顯示已完成」 | — |
 | `team-work-filter` | 只留下符合條件的 | Numbers 的[過濾](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios) | 一個面板，改了馬上生效，只有關閉 | 「課業」：一個選單；「提醒事項」的智慧型列表：存成另一份清單 |
-| `team-work-view` | 把清單換一種順序看 | [「提醒事項」的「排序方式」](https://support.apple.com/zh-tw/guide/iphone/iph82596cb20/ios) | 在「更多」裡，照期限、建立時間、優先順序或標題排 | 「檔案」的「更多」（`files-menu`）：選了的打勾，下面寫升冪還是降冪，再點一次就反過來，這一點照它 |
+| `team-work-view` | 把清單換一種順序看 | [「提醒事項」的「排序方式」](https://support.apple.com/zh-tw/guide/iphone/iph82596cb20/ios) | 在「更多」裡，照期限、建立時間、重要性或標題排 | 「檔案」的「更多」（`files-menu`）：選了的打勾，下面寫升冪還是降冪，再點一次就反過來，這一點照它 |
 | `team-work-view` | 把清單分成一組一組看 | [「備忘錄」的「依日期分類」](https://support.apple.com/zh-tw/guide/iphone/ipha61270292/ios) | 在「更多」裡選，選了清單馬上分好 | 「檔案」（`files-menu`）：只有順序、「提醒事項」的分區：要自己一件一件放進去 |
 | `team-work-write`、`team-work-fold`、`team-work-fields`、`team-work-follow` | 看一件工作，順手改掉不對的地方 | 「提醒事項」的[詳細資訊](https://support.apple.com/zh-tw/guide/iphone/iphec7a1de82/ios) | 名稱和附註點了就寫，日期和重要性各一列 | 「行事曆」的行程、「聯絡人」：要先按「編輯」 |
 | `team-work-read-only` | 打開別人的一件工作，看得到，但不能改 | 「行事曆」的[唯讀行事曆](https://support.apple.com/zh-tw/guide/iphone/iph7613c4fb/ios)：「每個人都可以檢視的唯讀版本，但無法進行更改」 | 內容都看得到，改的功能都沒有 | 「設定」的「關於本機」（`settings-about`）：只能看的列沒有箭頭，這一點照它、「備忘錄」的「只限檢視和下載」：手冊沒有圖 |

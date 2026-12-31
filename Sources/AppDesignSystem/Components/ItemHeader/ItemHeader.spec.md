@@ -41,7 +41,7 @@ List {
 |---|---|---|---|---|
 | `thing`、`long` | 打開一件東西的頁面，看它是什麼，然後借或報名 | [App Store 裡一個 app 的頁面](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios) | 整個元件；圖到名字；名字；名字下面的一行；按鈕；導覽列的名字 | 「設定」每一頁開頭的卡片（說明一頁設定）、TestFlight 的「Accept」、Apple Invites |
 | `write` | 在這件東西的頁面上，直接改它的名字 | [「備忘錄」的一則備忘錄](https://support.apple.com/zh-tw/guide/iphone/iph9e04f3be2/ios)：第一行就是[標題](https://support.apple.com/guide/iphone/create-and-format-notes-iph1ac0b3a2/ios)，點了就寫 | `TextField` | 「行事曆」的標題、「聯絡人」的姓名：要先按「編輯」；提醒事項：在清單的列裡寫（`reminders-writing`） |
-| `write` | 打開一件要做的事，知道它是哪一種 | 「檔案」的「資訊」（`values-files-info`）：打開一樣東西的那一頁，看得出它是哪一種。那裡是一張大圖，名字下面再寫「檔案夾」；改成小圖示，是使用者：一列的排法 | 小圖示 | 「行事曆」的行程（`calendar-event`）：名字前面一條顏色，說的是哪一份行事曆；App Store：圖是那個 app 自己的，所以大；「提醒事項」：不分種類 |
+| `write` | 打開一件要做的事，知道它是哪一種 | 「行事曆」的行程（`calendar-event`、[手冊](https://support.apple.com/zh-tw/guide/iphone/iph3d1110d4/ios)「你可以設定多個行事曆來追蹤不同種類的行程」）：名字前面一個小記號，說它是哪一種。那裡是一條顏色；改成小圖示，是使用者：一列的排法 | 小圖示 | 「檔案」的「資訊」（`values-files-info`）：大圖是那個檔案自己，哪一種寫在字裡；App Store：圖是那個 app 自己的，所以大；「提醒事項」：不分種類 |
 
 ## 不是 iOS 給的
 

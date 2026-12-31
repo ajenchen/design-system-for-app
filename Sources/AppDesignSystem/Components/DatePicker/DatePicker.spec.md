@@ -24,7 +24,7 @@ DatePickerRow("結束", selection: $end, in: start..., displayedComponents: .dat
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `optional` | 決定一件事要不要有日期 | 「提醒事項」的[日期和時間](https://support.apple.com/zh-tw/102484) | 可以沒有日期 | — |
+| `optional` | 決定一件事要不要有日期 | 「提醒事項」的[日期和時間](https://support.apple.com/zh-tw/guide/iphone/iph88463e18/ios) | 可以沒有日期 | — |
 | `range` | 決定從哪一天到哪一天 | 「行事曆」的新增行程（`calendar-new`） | 開始和結束 | — |
 
 ## 不是 iOS 給的
@@ -32,5 +32,5 @@ DatePickerRow("結束", selection: $end, in: start..., displayedComponents: .dat
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | iPhone 上的日期，第三級輔助使用字級起 | 系統的另一種樣式 `.graphical`，名稱下面直接是月曆。iPad 放得下，照用 iOS 的 | 有：`.compact`，日期在一行，點了月曆浮在旁邊 | 日期比它的位置寬，名稱被推出左邊，第四級起切掉 | iOS 壞掉：iosfaults-date-too-wide |
-| 可以沒有日期 | `OptionalDatePicker`：系統的 `Toggle`，選好的日期是它的第二行，用主色；點那一列，下面打開月曆，只選時間的是滾輪。日期的字是 `footnote`，高 16，離名稱 2，名稱到那一列的下緣 33 | 沒有：`DatePicker` 一定要有日期 | 到期日常常是選填 | 從 iOS 推導：「提醒事項」的日期和時間；測試：testDateThatMayBeMissing；實測：optional-date-height、optional-date-below-name、optional-date-name-to-row-end；位置：跟「提醒事項」一樣，日期在名稱下面，開關在最後面（[圖](https://support.apple.com/zh-tw/102484)） |
+| 可以沒有日期 | `OptionalDatePicker`：系統的 `Toggle`，選好的日期是它的第二行，用主色；點那一列，下面打開月曆，只選時間的是滾輪。日期的字是 `footnote`，高 16，離名稱 2，名稱到那一列的下緣 33 | 沒有：`DatePicker` 一定要有日期 | 到期日常常是選填 | 從 iOS 推導：「提醒事項」的日期和時間；測試：testDateThatMayBeMissing；實測：optional-date-height、optional-date-below-name、optional-date-name-to-row-end；位置：跟「提醒事項」一樣，日期在名稱下面，開關在最後面（[圖](https://support.apple.com/zh-tw/guide/iphone/iph88463e18/ios)） |
 | 開始和結束 | 兩列，改開始時結束一起移動。RelativeDatePicker 的「指定範圍」也是 | 沒有：沒有選一段日期的月曆 | 長度不變，也不會顛倒 | 從 iOS 推導：「行事曆」的新增行程也是兩列，開始從12月31日改到1月2日，結束就跟著到1月2日；測試：testCalendarMovesTheEnd、testEndMovesWithStart；位置：跟「行事曆」一樣，開始在上、結束在下，日期在列尾（`dates-calendar-start-moved`） |

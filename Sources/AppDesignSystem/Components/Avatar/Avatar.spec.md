@@ -31,7 +31,7 @@ Avatar(.url(person.pictureURL, name: person.name))              // 下載好以�
 | `people` | 看有幾個人參加，要知道是誰就打開名單 | 「聯絡人」的「列表」（`contacts-lists`）：名字、灰色的數字、箭頭，點了打開那一群人。數字後面不寫單位，旁白讀「6位聯絡人」 | `LabeledContent` | 「行事曆」裡一個行程的[「邀請對象」](https://support.apple.com/zh-tw/guide/iphone/iph82c5721ca/27/ios/27)（點了打開名單，那個畫面沒有看過） |
 | `shapes` | 從圖案和顏色認出是哪一種東西 | 「設定」的清單（`settings-root`）和「聯絡人」的公司（`people-contacts`）：圓角方形裡一個符號 | 形狀；符號 | 提醒事項的「我的列表」（圓的。iOS 兩種都有；圓形我們留給人，跟「聯絡人」、「訊息」一樣）、App Store Connect、TestFlight（放的是那個 app 自己的圖） |
 | `sizes` | 打開一件東西的頁面，確定是這一件 | [App Store 裡一個 app 的頁面](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios) | 詳情頁開頭 | 「聯絡人」的卡片（人的照片） |
-| `sizes` | 一件事有好幾個人，一眼看到有誰 | 「訊息」的投票（[圖](https://apps.apple.com/tw/app/id1146560473)）：選了那一項的人疊在列的最後 | 好幾個人 | 「聯絡人」的「列表」：寫幾個人，打開才看到是誰；「活動邀約」的主辦人：疊在一起，但不在列裡 |
+| `sizes` | 一件事有好幾個人，一眼看到有誰 | 「訊息」的[投票](https://support.apple.com/zh-tw/guide/iphone/iphde1787df4/ios)：選了那一項的人疊在列的最後 | 好幾個人 | 「聯絡人」的「列表」：寫幾個人，打開才看到是誰；「活動邀約」的主辦人：疊在一起，但不在列裡 |
 | `sizes` | 看這一筆是誰改的 | [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios) | 修改紀錄的旁邊 | — |
 | `sizes` | 從上往下掃，看每一列是哪一種 | 「檔案」的清單（`files-columns-standard`）：好幾列都是資料夾，前面就是同一個圖。那裡的圖比較大，用小的，是使用者：一列的排法 | 只說它是哪一種 | 「郵件」的信箱、「設定」（`settings-root`）、Safari 的書籤（`segments-safari-bookmarks`）：每一列的符號都不一樣，說的是打開哪一頁；「提醒事項」：不分種類 |
 
