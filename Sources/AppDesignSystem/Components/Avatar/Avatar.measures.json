@@ -5,14 +5,16 @@
       "pair": "只說它是哪一種的列，符號的寬度",
       "what": "width",
       "ios": { "example": "avatar-sizes-ios", "from": "Cell(攝影棚) > Image" },
-      "ours": { "example": "avatar-sizes", "from": "Cell(三腳架) > Image" }
+      "ours": { "example": "avatar-sizes", "from": "Cell(三腳架) > Image" },
+      "at": ["standard", "dark", "largest"]
     },
     {
       "id": "avatar-inline-left",
       "pair": "只說它是哪一種的列，列的左邊到符號",
       "what": "inset-left",
       "ios": { "example": "avatar-sizes-ios", "from": "Cell(攝影棚)", "to": "Cell(攝影棚) > Image" },
-      "ours": { "example": "avatar-sizes", "from": "Cell(三腳架)", "to": "Cell(三腳架) > Image" }
+      "ours": { "example": "avatar-sizes", "from": "Cell(三腳架)", "to": "Cell(三腳架) > Image" },
+      "at": ["standard", "dark", "largest"]
     },
     {
       "id": "avatar-inline-text",

@@ -82,7 +82,7 @@ private struct SelectionCircle: View {
         // No higher than a line, so that a row does not grow because of it.
         Text(verbatim: " ")
             .frame(width: room)
-            .overlay { circle.imageScale(scale) }
+            .overlay { circle.imageScale(typeSize.scaleOfRowSymbol) }
             .font(.body)
             .accessibilityHidden(true)
     }
@@ -93,11 +93,6 @@ private struct SelectionCircle: View {
         } else {
             Image(systemName: "circle").foregroundStyle(Color(.tertiaryLabel))
         }
-    }
-
-    /// 22, 28 and 42 wide at a text of 17, 28 and 53: `selectionlist-circle-width`.
-    private var scale: Image.Scale {
-        typeSize >= .accessibility3 ? .small : typeSize.isAccessibilitySize ? .medium : .large
     }
 }
 
