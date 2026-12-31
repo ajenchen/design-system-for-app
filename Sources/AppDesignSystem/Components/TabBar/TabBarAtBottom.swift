@@ -18,6 +18,7 @@ private struct TabBarAtBottom: ViewModifier {
     /// The width alone does not say it: an open iPhone Duo that is held upright and a large iPhone on its side are as
     /// wide as an iPad, and have it at the bottom.
     private var isAtBottom: Bool {
+        // Only an iPad has it near the top: https://developer.apple.com/design/human-interface-guidelines/tab-bars
         UIDevice.current.userInterfaceIdiom == .phone ? !hasBarsAtSide : width == .compact
     }
 }

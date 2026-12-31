@@ -240,8 +240,8 @@ struct WorkList: View {
     @ToolbarContentBuilder private var editingBar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             let all = Set(shown.map(\.id))
-            // Only words, as in Files: files-selected.
             let hasAll = !all.isEmpty && chosen == all
+            // Only words, as in Files: files-selected.
             Button(hasAll ? "取消全選" : "全選") { chosen = hasAll ? [] : all }
                 .disabled(all.isEmpty)
         }
