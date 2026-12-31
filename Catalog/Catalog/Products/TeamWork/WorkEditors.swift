@@ -59,7 +59,7 @@ struct WorkFactEditor: View {
     }
 
     private var isPossible: Bool {
-        fact != .points || draft.points.map { WorkPointsPage.limits.contains($0) } ?? true
+        fact != .points || WorkPointsPage.arePossible(draft.points)
     }
 }
 
@@ -84,6 +84,9 @@ struct WorkVersionPage: View {
 
 struct WorkPointsPage: View {
     static let limits = 1...40
+
+    /// None at all is possible too.
+    static func arePossible(_ points: Int?) -> Bool { points.map { limits.contains($0) } ?? true }
 
     @Binding var points: Int?
 

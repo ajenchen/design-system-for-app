@@ -138,6 +138,8 @@ private struct SearchTokens: View {
 
 private extension Equipment {
     func matches(_ query: String) -> Bool {
-        query.isEmpty || name.localizedStandardContains(query)
+        // The keyboard leaves a space behind a word that it completes.
+        let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return words.isEmpty || name.localizedStandardContains(words)
     }
 }

@@ -27,7 +27,8 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.step(from: "list", to: "results", on: app.search, typing("登入"))
         try recorder.step(from: "results", to: "detail", on: row("登入後偶爾會跳回首頁"))
 
-        for (words, screen) in [("125", "number"), ("發票", "no-results")] {
+        // The keyboard leaves a space behind a word that it completes.
+        for (words, screen) in [("125 ", "number"), ("發票", "no-results")] {
             try recorder.restart()
             try recorder.step(from: "list", to: screen, on: app.search, typing(words))
             // A search leaves the item beside it alone, as in Contacts.
@@ -308,6 +309,7 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.change(from: "loading", to: "first-use") { try recorder.restart(scene: "team-work/empty") }
         try recorder.change(from: "loading", to: "forbidden") { try recorder.restart(scene: "team-work/forbidden") }
         try recorder.change(from: "loading", to: "failed") { try recorder.restart(scene: "team-work/failed") }
+        XCTAssertFalse(button("新增工作").exists, "A new item would stand there as if it were all")
         try recorder.step(from: "failed", to: "retrying", on: button("再試一次"))
         try recorder.change(from: "loading", to: "offline") { try recorder.restart(scene: "team-work/offline") }
         let retry = app.buttons["再試一次"].firstMatch

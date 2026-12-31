@@ -41,7 +41,9 @@ extension WorkItem.Kind {
 extension WorkItem {
     /// What is filled in now and has no place in an item of the other kind.
     func lost(as kind: Kind) -> [WorkFact] {
-        self.kind.facts.filter { !kind.facts.contains($0) && isFilled($0) }
+        let lost = self.kind.facts.filter { !kind.facts.contains($0) && isFilled($0) }
+        // The largest ones are not a part of anything.
+        return kind.level == .large && parent != nil ? [.parent] + lost : lost
     }
 
     /// Becomes another kind. What has no place there is emptied.
@@ -55,6 +57,7 @@ extension WorkItem {
             case .reviewers: reviewers = []
             case .points: points = nil
             case .design: design = nil
+            case .parent: parent = nil
             default: break
             }
         }

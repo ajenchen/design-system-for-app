@@ -44,14 +44,16 @@ struct WorkDetail: View {
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
             .undoButton($store[undosOn: id]) {
-                ToolbarItem(placement: .topBarTrailing) { ShareLink(item: "\(item.id) \(item.title)") }
+                ToolbarItem(placement: .topBarTrailing) {
+                    ShareLink(item: item.link, preview: SharePreview(item.title))
+                }
                 MoreMenu { more(item) }
                 WorkWritingEnd(focus: $focus)
             }
             .confirmsDeletion(of: $deletes, when: !deletes.isEmpty, isFromMore: true) {
                 dismiss()
             }
-            .navigationDestination(item: $parent) { WorkDetail(id: $0) }
+            .navigationDestination(item: $parent) { id in WorkDetail(id: id).onAppear { store.read(id) } }
         } else {
             List {}
                 .contentState(state, retry: {

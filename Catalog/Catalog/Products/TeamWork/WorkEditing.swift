@@ -99,8 +99,14 @@ extension WorkStore {
     func upload(_ photos: [WorkItem.Photo], to id: WorkItem.ID) {
         for photo in photos where photo.state != .ready {
             Task {
+                let url = await file(of: photo)
                 try? await WorkNetwork.wait()
-                update(id) { $0.pictures.change(photo.id) { $0.state = .ready } }
+                update(id) {
+                    $0.pictures.change(photo.id) {
+                        $0.url = url
+                        $0.state = url == nil ? .failed : .ready
+                    }
+                }
             }
         }
     }

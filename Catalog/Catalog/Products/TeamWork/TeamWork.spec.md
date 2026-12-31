@@ -38,9 +38,11 @@
 | `team-work-discuss` | 說一句話，請別人回 | Pages 的[註解](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios) | 一則一則往下排，每一則後面有「⋯」 | 「訊息」：左右分邊，是兩個人在對話 |
 | `team-work-photo` | 把照片附在一件工作上，讓別人看得懂 | [TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664) | 「加入照片」自己一張卡片，照片直接放在它下面 | 「提醒事項」的[加入照片](https://support.apple.com/zh-tw/guide/iphone/iphec7a1de82/ios)：一樣從圖庫或相機加，但手冊沒有加好以後的圖 |
 | `team-work-follow` | 看誰改了什麼 | Pages 的[活動](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios) | 「活動」這個名字，一天一段 | 「備忘錄」的活動 |
+| `team-work-follow` | 刪除一件很大的工作，底下別人的工作不會跟著不見 | 「照片」的[刪除相簿](https://support.apple.com/zh-tw/guide/iphone/iphc0fc668ab/ios)：「當你刪除相簿時，其中的照片和影片仍會保留在你的照片圖庫中」 | 只有外面那一個不見，裡面的留著。子任務是那一件自己的步驟，所以跟著刪除；哪些會刪除、哪些會留著，刪除前都會說 | 「備忘錄」的[刪除檔案夾](https://support.apple.com/zh-tw/guide/iphone/ipha61270292/ios)：裡面的備忘錄一起刪除，還可以從「最近刪除」拿回來，這裡不行 |
 | `team-work-rate` | 給做好的東西幾顆星 | Podcast 的[評分與評論](https://support.apple.com/zh-tw/guide/iphone/iphf4ff5843c/ios)：「點一下星星來從 1 到 5 評分」 | 五顆星，點一下就給，也可以再寫幾句話 | iOS 請人評 app 的視窗（`rating-ios`）：評的是整個 app |
 
 - 指派和「提醒事項」不一樣的地方：一件工作可以有好幾個人，成員也多，所以在下一頁選，可以搜尋。清單上把他們的頭像疊在一起，見 Avatar 規格的「好幾個人」。
+- 依負責人分組時，好幾個人的那一件只排在第一個人下面，頭像留著，看得到還有誰。從 iOS 推導：`List` 記的是選了哪一件，同一件出現兩次，選一列就會選到兩列。
 - 使用者決定的：狀態用圖示加字；優先順序用圖示，放在第二行；不寫有幾個子任務、幾個人負責。原話（2027-01-01）：「狀態只用 icon+label而已,且 assignee 可能有多個，x人負責和頭像應該是取一放即可」、「我覺得優先度好像可以找一個適合的圖示直接放進第二行，然後不需要有幾個子任務以及幾個人負責的文字」。詳情頁照 LabeledContent 規格的「值只寫字」，圖示只在選的地方和清單上出現。
 - 狀態的顏色說的是輪到誰：藍色有人在做，黃色在等，綠色做好了，灰色沒有人要做。
 - 子任務和「提醒事項」不一樣的地方：每一件都有自己的負責人和期限，有的還有自己的子任務。清單上不寫有幾件，打開才看得到。

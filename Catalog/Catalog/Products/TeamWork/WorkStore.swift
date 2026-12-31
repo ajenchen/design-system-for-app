@@ -17,6 +17,8 @@ final class WorkStore {
     /// Without it people only read.
     let canEdit: Bool
     private var olderFails: Int
+    /// What people chose. Its content can still be in iCloud.
+    @ObservationIgnored private var picked: [WorkItem.Photo.ID: PickedFile] = [:]
 
     /// - Parameter olderFails: How often the next page fails before it arrives.
     init(
@@ -57,12 +59,28 @@ final class WorkStore {
     /// Only the first project has more than fits on one page.
     func hasOlder(in project: Project) -> Bool { hasOlder && project == WorkData.projects[0] }
 
+    /// A photo that somebody chose. It is there at once, and `file(of:)` reads its content.
+    func photo(_ file: PickedFile) -> WorkItem.Photo {
+        let id = file.id.uuidString
+        picked[id] = file
+        return .init(id: id, name: "新的照片", state: .uploading)
+    }
+
+    /// `nil` when it cannot be read, for example without a network. Then people can try again.
+    func file(of photo: WorkItem.Photo) async -> URL? {
+        if let url = photo.url { return url }
+        return try? await picked[photo.id]?.file()
+    }
+
     // MARK: Changes
 
     func update(_ id: WorkItem.ID, _ change: (inout WorkItem) -> Void) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         change(&items[index])
     }
+
+    /// An item is read when somebody opens it, not when the app does.
+    func read(_ id: WorkItem.ID) { update(id) { $0.isUnread = false } }
 
     /// The number of the next item.
     func nextID(in project: Project) -> WorkItem.ID {
@@ -105,11 +123,15 @@ final class WorkStore {
         self[undosOn: page] = undosBefore + [undo]
     }
 
-    /// Only after a confirmation: this cannot be taken back.
+    /// Only after a confirmation: this cannot be taken back. Sub-items go with their item. What is below a large one is
+    /// work of its own, and stays without it.
     func delete(_ ids: Set<WorkItem.ID>) {
         // What was done just before can be about an item that is gone now.
         undos = [:]
-        items.removeAll { ids.contains($0.id) || $0.parent.map(ids.contains) ?? false }
+        let below = items.filter { $0.parent.map(ids.contains) ?? false }
+        for item in below where item.kind != .sub { edit(item.id, .parent, to: nil) }
+        let lost = ids.union(below.filter { $0.kind == .sub }.map(\.id))
+        items.removeAll { lost.contains($0.id) }
     }
 }
 
@@ -131,6 +153,11 @@ private extension WorkItem {
         restore(\.points)
         restore(\.parent)
         restore(\.labels)
+        // A photo that was removed comes back to its place, whatever has become of the others.
+        let kept = after.pictures.map(\.id)
+        for (place, photo) in before.pictures.enumerated() where !kept.contains(photo.id) {
+            pictures.insert(photo, at: min(place, pictures.count))
+        }
         changes.removeAll { after.changes.contains($0) && !before.changes.contains($0) }
     }
 }

@@ -97,9 +97,11 @@ struct EquipmentLoanApp: View {
     }
 
     private var found: [Equipment] {
+        // The keyboard leaves a space behind a word that it completes.
+        let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let matching = items.filter { item in
             (!isAvailable || item.status == .available) && (place == nil || item.place == place)
-                && (query.isEmpty || item.name.localizedStandardContains(query))
+                && (words.isEmpty || item.name.localizedStandardContains(words))
         }
         let ascending = switch order {
         case .name: matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }

@@ -7,8 +7,8 @@ struct WorkPhotos: View {
     static let limit = 5
 
     let photos: [WorkItem.Photo]
-    /// In a form everything can still be taken away. A saved item only lets go of what has not arrived yet.
-    var isDraft = false
+    /// The item on whose page this is, or `nil` in a form that is not saved yet.
+    var page: WorkItem.ID?
     /// Changes the photos where they live: an item, or a form that is not saved yet.
     let update: ((inout [WorkItem.Photo]) -> Void) -> Void
 
@@ -40,7 +40,7 @@ struct WorkPhotos: View {
                 AttachmentThumbnail(
                     photo.name, status: status(of: photo),
                     open: { opened = photo.file.map { (id: photo.id, file: $0) } },
-                    remove: isDraft || photo.state != .ready ? { remove(photo) } : nil
+                    remove: store.canEdit ? { remove(photo) } : nil
                 ) {
                     WorkPicture(photo: photo).aspectRatio(photo.proportions, contentMode: .fill)
                 }
@@ -57,30 +57,40 @@ struct WorkPhotos: View {
         switch photo.state {
         case .ready: .ready
         case .uploading: .uploading(0.6)
-        case .failed: .failed(reason: "沒有網際網路連線") { send(photo.id, isRetry: true) }
+        case .failed: .failed(reason: "沒有網際網路連線") { send(photo, isRetry: true) }
         }
     }
 
     private func add(_ file: PickedFile) {
-        let id = file.id.uuidString
-        withAnimation { update { $0.append(.init(id: id, name: "新的照片", state: .uploading)) } }
-        Task {
-            let url = try? await file.file()
-            update { $0.change(id) { $0.url = url } }
-            send(id)
-        }
+        let photo = store.photo(file)
+        // What was removed before could be one too many now.
+        if let page { store[undosOn: page] = [] }
+        withAnimation { update { $0.append(photo) } }
+        send(photo)
     }
 
     private func remove(_ photo: WorkItem.Photo) {
-        withAnimation { update { $0.removeAll { $0.id == photo.id } } }
+        let remove = { update { $0.removeAll { $0.id == photo.id } } }
+        withAnimation {
+            // Only what everybody could see already can be missed.
+            if let page, photo.state == .ready {
+                store.act(on: "移除", of: [page], page: page) { _ in remove() }
+            } else {
+                remove()
+            }
+        }
     }
 
-    /// The first try fails, to show what people see then.
-    private func send(_ id: WorkItem.Photo.ID, isRetry: Bool = false) {
-        update { $0.change(id) { $0.state = .uploading } }
+    /// The first try fails, to show what people see then. Without its content a photo is never there.
+    private func send(_ photo: WorkItem.Photo, isRetry: Bool = false) {
+        update { $0.change(photo.id) { $0.state = .uploading } }
         Task {
+            let url = await store.file(of: photo)
+            update { $0.change(photo.id) { $0.url = url } }
             try? await WorkNetwork.wait()
-            withAnimation { update { $0.change(id) { $0.state = isRetry ? .ready : .failed } } }
+            withAnimation {
+                update { $0.change(photo.id) { $0.state = isRetry && url != nil ? .ready : .failed } }
+            }
         }
     }
 }

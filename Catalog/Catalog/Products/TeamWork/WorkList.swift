@@ -34,11 +34,15 @@ struct WorkList: View {
     @State private var page: Page?
 
     private var isEditing: Bool { editMode.isEditing }
-    private var canCreate: Bool { store.canEdit && !project.isPrivate }
+    /// Not before the items are there: a new one would stand alone, as if it were all there is.
+    private var canCreate: Bool {
+        store.canEdit && !project.isPrivate && (store.loading == .loaded || !store.items.isEmpty)
+    }
     private var items: [WorkItem] { store.items.filter { $0.project == project } }
     /// Sub-items are in the item they belong to. Whoever looks for something finds them as well.
     private var shown: [WorkItem] {
-        let hidesSubItems = filter == WorkFilter()
+        // A condition that is not filled in, or switched off, filters nothing.
+        let hidesSubItems = filter.words.isEmpty && filter.count == 0
         let showsClosed = options.showsClosed || filter.asksForClosed
         return filter.apply(to: items).filter {
             // The item that is open stays while it is, also when somebody has just finished it.
@@ -131,7 +135,7 @@ struct WorkList: View {
                 )
             }
             if filter.count == 0 {
-                guard filter.text.isEmpty else { return .noSearchResults(filter.text) }
+                guard filter.words.isEmpty else { return .noSearchResults(filter.words) }
                 return .empty("工作都完成了", systemImage: "checkmark.circle", description: "「更多」裡可以顯示已完成的。")
             }
             return .empty("沒有符合的工作", systemImage: "line.3.horizontal.decrease", description: "少用幾個過濾條件試試。")
@@ -153,8 +157,7 @@ struct WorkList: View {
                 // iOS empties it when choosing is over. Nobody has closed the item that is open.
                 return
             } else {
-                // An item is read when somebody opens it, not when the app does.
-                if let id = ids.first { store.update(id) { $0.isUnread = false } }
+                if let id = ids.first { store.read(id) }
                 selection = ids.first
             }
         }

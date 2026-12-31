@@ -13,6 +13,7 @@ struct WorkContent: View {
     @State private var start: WorkItem
     /// While somebody writes it, the title can be empty. The item keeps the one from before until there is a new one.
     @State private var title: String?
+    @State private var titleBefore = ""
     @State private var addsPart = false
 
     init(item: WorkItem, focus: FocusState<WorkText?>.Binding) {
@@ -45,7 +46,9 @@ struct WorkContent: View {
                 LabeledContent("更新時間", value: time(item.updated))
             }
             if store.canEdit || !item.pictures.isEmpty {
-                WorkPhotos(photos: item.pictures) { change in store.update(item.id) { change(&$0.pictures) } }
+                WorkPhotos(photos: item.pictures, page: item.id) { change in
+                    store.update(item.id) { change(&$0.pictures) }
+                }
             }
         }
         // On the list: a section gives what is written on it to each of its rows, and each would open the sheet.
@@ -85,9 +88,11 @@ struct WorkContent: View {
 
     private var written: Binding<String> {
         Binding { title ?? item.title } set: {
+            // Whoever deletes it letter by letter has saved each shorter one on the way.
+            if title == nil { titleBefore = item.title }
             title = $0
             let name = $0.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !name.isEmpty { store.edit(item.id, .title, to: name, since: start) }
+            store.edit(item.id, .title, to: name.isEmpty ? titleBefore : name, since: start)
         }
     }
 

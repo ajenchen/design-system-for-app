@@ -12,7 +12,7 @@ struct WorkSubItems: View {
         Section(isLarge ? "底下的工作" : "子任務") {
             ForEach(store.children(of: item.id)) { child in
                 NavigationLink {
-                    WorkDetail(id: child.id)
+                    WorkDetail(id: child.id).onAppear { store.read(child.id) }
                 } label: {
                     WorkRow(item: child)
                 }

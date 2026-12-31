@@ -35,6 +35,15 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "bug-fields", to: "created", on: button("新增"))
 
         try shootSettings(from: "form") { self.button("新增工作").tap() }
+
+        try recorder.restart()
+        button("新增工作").tap()
+        last(texts("標題")).write("點數頁轉成橫的會空白\n")
+        let points = last(texts("故事點數"))
+        reveal(points)
+        points.write("100")
+        button("新增").tap()
+        XCTAssertFalse(button("新增").waitForNonExistence(timeout: 5), "It takes more points than there can be")
         try recorder.finish()
     }
 
@@ -42,7 +51,8 @@ final class WorkHandleTests: XCTestCase {
         recorder = try ScreenRecorder.flow("team-work-follow", product: "team-work/detail")
         try recorder.shoot("detail")
         try recorder.change(from: "detail", to: "parts") { self.reveal(self.button("新增子任務")) }
-        let part = last(row: "畫面上說明還要等幾秒")
+        // Before its title it says that it is a sub-item.
+        let part = last(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "畫面上說明還要等幾秒")))
         try recorder.step(from: "parts", to: "swiped", on: part, openLeadingActions)
         // The accessibility audit of a screen closes the row again and leaves the list at another place.
         try recorder.restart()
@@ -75,6 +85,33 @@ final class WorkHandleTests: XCTestCase {
         try recorder.restart()
         inBar(["更多"]).tap()
         try recorder.step(from: "menu", to: "parent", on: button("前往上層工作"))
+
+        // The item it was opened from is below it. That is work of its own and stays, without the one above.
+        inBar(["更多"]).tap()
+        button("刪除").tap()
+        XCTAssertTrue(words("留言和照片會一起刪除，底下的工作會留著。").waitForExistence(timeout: 10))
+        app.alerts.buttons["刪除"].firstMatch.tap()
+        let below = NSPredicate(format: "label == '標題' AND value == '驗證碼第二次寄送沒有收到'")
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(below).firstMatch.waitForExistence(timeout: 10),
+            "It took the work below with it"
+        )
+        reveal(last(row: "上層工作"))
+        XCTAssertTrue(last(row: "上層工作").label.contains("未設定"), "It is still a part of what is gone")
+
+        // Whoever opens a sub-item from here has read it.
+        try recorder.restart()
+        reveal(button("新增子任務"))
+        openLeadingActions(part)
+        button("標示為未讀").tap()
+        let unread = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS '未讀' AND label CONTAINS '畫面上說明還要等幾秒'")
+        ).firstMatch
+        XCTAssertTrue(unread.waitForExistence(timeout: 10))
+        part.tap()
+        app.back.tap()
+        XCTAssertTrue(part.waitForExistence(timeout: 10))
+        XCTAssertFalse(unread.exists, "It stays unread")
 
         try recorder.shootSettings(from: "detail")
         try recorder.finish()
@@ -243,6 +280,10 @@ final class WorkHandleTests: XCTestCase {
             $0.tap()
             self.waitForNetwork()
         }
+
+        button("移除新的照片").tap()
+        button("還原移除").tap()
+        XCTAssertTrue(button("移除新的照片").waitForExistence(timeout: 10), "The photo does not come back")
         try recorder.finish()
     }
 
@@ -346,6 +387,16 @@ final class WorkHandleTests: XCTestCase {
         text("標題").startWriting(at: end)
         try stopWriting(from: "naming", to: "named")
         try recorder.step(from: "named", to: "history", on: segment("活動"))
+
+        try recorder.restart()
+        let title = text("標題")
+        let before = title.value as? String ?? ""
+        write(String(repeating: XCUIKeyboardKey.delete.rawValue, count: before.count + 5), at: title)
+        // The list beside it has the title in its rows. Another page and back again is a way to leave it everywhere.
+        segment("活動").tap()
+        segment("詳細資訊").tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertEqual(title.value as? String, before, "Deleting all of the title leaves a piece of it")
 
         try shootSettings(from: "writing") { self.write(sentence, at: self.details) }
 

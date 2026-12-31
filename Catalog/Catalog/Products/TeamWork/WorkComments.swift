@@ -67,7 +67,8 @@ struct WorkComments: View {
         } attachments: {
             ForEach(item.draft.pictures) { photo in
                 AttachmentThumbnail(
-                    photo.name, remove: { draft { $0.pictures.removeAll { $0.id == photo.id } } }
+                    photo.name, status: status(of: photo) { read(photo) },
+                    remove: { draft { $0.pictures.removeAll { $0.id == photo.id } } }
                 ) {
                     WorkPicture(photo: photo).aspectRatio(photo.proportions, contentMode: .fit)
                 }
@@ -77,11 +78,42 @@ struct WorkComments: View {
     }
 
     private func attach(_ picked: PickedFile) {
-        Task {
-            guard let url = try? await picked.file() else { return }
-            withAnimation {
-                draft { $0.pictures.append(.init(id: picked.id.uuidString, name: "新的照片", url: url)) }
+        let photo = store.photo(picked)
+        withAnimation { draft { $0.pictures.append(photo) } }
+        read(photo)
+    }
+
+    private func read(_ photo: WorkItem.Photo) {
+        change(photo.id) { $0.state = .uploading }
+        Task { await finish(photo) }
+    }
+
+    /// Says whether the photo is there now.
+    @discardableResult
+    private func finish(_ photo: WorkItem.Photo) async -> Bool {
+        let url = await store.file(of: photo)
+        withAnimation {
+            change(photo.id) {
+                $0.url = url
+                $0.state = url == nil ? .failed : .ready
             }
+        }
+        return url != nil
+    }
+
+    /// The comment can have been sent while its photo was still on its way.
+    private func change(_ id: WorkItem.Photo.ID, _ change: (inout WorkItem.Photo) -> Void) {
+        draft { $0.pictures.change(id, change) }
+        update { notes in
+            for index in notes.indices { notes[index].pictures.change(id, change) }
+        }
+    }
+
+    private func status(of photo: WorkItem.Photo, retry: @escaping @MainActor () -> Void) -> AttachmentStatus {
+        switch photo.state {
+        case .ready: .ready
+        case .uploading: .uploading(nil)
+        case .failed: .failed(reason: "無法讀取照片", retry: retry)
         }
     }
 
@@ -121,7 +153,9 @@ struct WorkComments: View {
             if !note.pictures.isEmpty {
                 AttachmentGrid {
                     ForEach(note.pictures) { photo in
-                        AttachmentThumbnail(photo.name, open: { preview = photo.file }) {
+                        AttachmentThumbnail(
+                            photo.name, status: status(of: photo) { send(note.id) }, open: { preview = photo.file }
+                        ) {
                             WorkPicture(photo: photo).aspectRatio(photo.proportions, contentMode: .fill)
                         }
                     }
@@ -241,7 +275,11 @@ struct WorkComments: View {
         set(id, .sending)
         Task {
             try? await WorkNetwork.wait()
-            set(id, isLost ? .failed : .sent)
+            // It goes with all of its photos, or not at all.
+            var isComplete = !isLost
+            let photos = store.item(item.id)?.notes.first { $0.id == id }?.pictures ?? []
+            for photo in photos where photo.state != .ready { isComplete = await finish(photo) && isComplete }
+            set(id, isComplete ? .sent : .failed)
         }
     }
 

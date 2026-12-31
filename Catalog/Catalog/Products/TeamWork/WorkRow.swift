@@ -9,15 +9,16 @@ struct WorkRow: View {
 
     var body: some View {
         ItemRow(item.title, people: faces, isUnread: item.isUnread) {
-            item.kind.mark
+            item.kind.spokenMark
         } details: {
             WorkRowFacts(item: item, grouping: grouping)
         }
     }
 
-    /// Who is responsible, as in Reminders on the Mac. No faces when the title of the group says who it is.
+    /// Who is responsible, as in Reminders on the Mac. No face when the title of the group says who it is. Of several
+    /// people it names only the first.
     private var faces: [Avatar] {
-        guard grouping != .assignee else { return [] }
+        guard grouping != .assignee || item.assignees.count > 1 else { return [] }
         return item.assignees.map { person in
             let label = person == item.assignees.first ? "負責人\(person.name)" : person.name
             return Avatar(.image(person.face, name: person.name), size: .inline, label: label)
@@ -66,14 +67,21 @@ struct WorkReference: View {
 
     var body: some View {
         ItemRow(item.title, subtitle: item.id) {
-            item.kind.mark
+            item.kind.spokenMark
         }
     }
 }
 
 extension WorkItem.Kind {
-    /// Many items have the same one, so it is small everywhere: ItemRow.spec.md.
-    @MainActor var mark: Avatar { Avatar(.symbol(symbol, hue: hue), shape: .thing, size: .inline) }
+    /// Many items have the same one, so it is small everywhere: ItemRow.spec.md. For where the name of the kind is
+    /// written as well.
+    @MainActor var mark: Avatar { avatar(label: nil) }
+    /// In a list of items nothing else says which kind one is.
+    @MainActor var spokenMark: Avatar { avatar(label: rawValue) }
+
+    @MainActor private func avatar(label: String?) -> Avatar {
+        Avatar(.symbol(symbol, hue: hue), shape: .thing, size: .inline, label: label)
+    }
 }
 
 extension WorkItem.Status {

@@ -202,6 +202,9 @@ struct WorkItem: Identifiable, Hashable {
     var draft = Draft()
     var changes: [Change] = []
     var isUnread = false
+
+    /// Where it opens in a browser. This is what people send each other.
+    var link: URL { URL(string: "https://example.com/work/\(id)")! }
 }
 
 struct Project: Identifiable, Hashable {

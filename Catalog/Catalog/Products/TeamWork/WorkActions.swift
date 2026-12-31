@@ -166,7 +166,16 @@ private struct ConfirmDeletion: ViewModifier {
         }
     }
 
-    private var consequence: Text { Text("子任務、留言和照片會一起刪除。此動作無法還原。") }
+    /// Only normal items have sub-items, and only large ones have work below them that stays.
+    private var consequence: Text {
+        let levels = Set(store.items.filter { ids.contains($0.id) }.map(\.kind.level))
+        return switch (levels.contains(.normal), levels.contains(.large)) {
+        case (true, false): Text("子任務、留言和照片會一起刪除。此動作無法還原。")
+        case (true, true): Text("子任務、留言和照片會一起刪除，專題底下的工作會留著。此動作無法還原。")
+        case (false, true): Text("留言和照片會一起刪除，底下的工作會留著。此動作無法還原。")
+        case (false, false): Text("留言和照片會一起刪除。此動作無法還原。")
+        }
+    }
 
     private var question: String {
         let first = store.items.first { ids.contains($0.id) }

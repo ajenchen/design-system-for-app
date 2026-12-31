@@ -11,8 +11,11 @@ struct WorkFilter: Equatable {
     /// What people put together themselves.
     var query = FilterQuery()
 
+    /// What people look for. The keyboard leaves a space behind a word that it completes.
+    var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     /// Whoever looks for one item, or for those that are over, wants to find them.
-    var asksForClosed: Bool { !text.isEmpty || statuses.contains(where: \.isClosed) }
+    var asksForClosed: Bool { !words.isEmpty || statuses.contains(where: \.isClosed) }
 
     /// How many conditions there are, without the search.
     var count: Int {
@@ -30,7 +33,7 @@ struct WorkFilter: Equatable {
         if !assignees.isEmpty, Set(assignees).isDisjoint(with: item.assignees) { return false }
         if !reporters.isEmpty, !reporters.contains(item.reporter) { return false }
         if !parents.isEmpty, !(item.parent.map(parents.contains) ?? false) { return false }
-        return text.isEmpty || [item.title, item.id].contains { $0.localizedStandardContains(text) }
+        return words.isEmpty || [item.title, item.id].contains { $0.localizedStandardContains(words) }
     }
 
     /// The search stays.

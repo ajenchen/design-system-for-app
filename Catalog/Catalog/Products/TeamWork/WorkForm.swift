@@ -28,7 +28,7 @@ struct WorkForm: View {
 }
 
 private struct WorkFormFields: View {
-    private enum Field { case title, link }
+    private enum Field { case title, points, link }
 
     let isPiece: Bool
     let save: (WorkItem) -> Void
@@ -74,7 +74,7 @@ private struct WorkFormFields: View {
                         Text("一步一行，從打開app開始寫。")
                     }
                 }
-                WorkPhotos(photos: draft.pictures, isDraft: true) { $0(&draft.pictures) }
+                WorkPhotos(photos: draft.pictures) { $0(&draft.pictures) }
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -92,6 +92,10 @@ private struct WorkFormFields: View {
             .task { focus = .title }
             .onChange(of: focus) { old, _ in
                 if old == .link { isLinkWrong = !link.isEmpty && URL(web: link) == nil }
+            }
+            // The question before it said that the link goes. One that is not finished yet waits for its field.
+            .onChange(of: draft.kind) { _, kind in
+                if !kind.facts.contains(.design), URL(web: link) != nil { link = "" }
             }
         }
     }
@@ -130,11 +134,20 @@ private struct WorkFormFields: View {
             OptionalDatePicker("開始日期", selection: $draft.start)
         case .points:
             NumberFieldRow("故事點數", value: $draft.points, in: WorkPointsPage.limits, unit: "點", prompt: "選填")
+                .focused($focus, equals: .points)
         case .design:
-            WorkLinkField(text: $link, isWrong: isLinkWrong)
+            WorkLinkField(text: address, isWrong: isLinkWrong)
                 .focused($focus, equals: .link)
         default:
             page(fact)
+        }
+    }
+
+    /// What is typed can be wrong. The item has only what a browser can open.
+    private var address: Binding<String> {
+        Binding { link } set: { text in
+            link = text
+            draft.design = URL(web: text)
         }
     }
 
@@ -145,10 +158,12 @@ private struct WorkFormFields: View {
     private func add() {
         draft.title = title
         isLinkWrong = draft.kind.facts.contains(.design) && !link.isEmpty && URL(web: link) == nil
-        if isLinkWrong {
+        // The row says itself what is possible.
+        if !WorkPointsPage.arePossible(draft.points) {
+            focus = .points
+        } else if isLinkWrong {
             focus = .link
         } else {
-            draft.design = draft.kind.facts.contains(.design) ? URL(web: link) : nil
             save(draft)
             store.upload(draft.pictures, to: draft.id)
             dismiss()
