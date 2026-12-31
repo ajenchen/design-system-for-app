@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { readPackageJsonFromTarball, spawnFakeNpmMirror } from '../lib/fake-npm-mirror.mjs'
 import { which } from '../lib/registry-install-runner.mjs'
 import {

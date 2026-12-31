@@ -20,7 +20,7 @@ import { recordings } from './definitions.mjs'
 import { readMeasures } from './measures.mjs'
 import { root } from './project.mjs'
 import { devicesOfProof, hasMeasure, hasScreen, hasTest, proofsIn, systemWords, unseenDevices } from './proofs.mjs'
-import { blocksIn, checkQuotes, quotationsIn, stands } from './quotes.mjs'
+import { checkQuotes, quotationsIn, stands } from './quotes.mjs'
 
 /** Whether it fails. Nothing was left without a basis on 2026-12-31, and nothing may come back. */
 const isRequired = true

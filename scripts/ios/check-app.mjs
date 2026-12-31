@@ -24,10 +24,7 @@ import { faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, definitions, root, specs } from './project.mjs'
 import { recordedRows } from './row-places.mjs'
 import { missingStates } from './states.mjs'
-import {
-  barsWithoutDistance, barsWithoutMargins, buttonsInTheMiddle, byHand, choicesOfOurs, controlsInBars, itemsBesideUndo, linesNotForProducts, listStyles, lookNotTaught,
-  madeAgain, notLast, openedByRows, rowsThatTell, taughtBy, typedByHand, valuesWithMoreThanWords, wrongAnywhere,
-} from './swift-rules.mjs'
+import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, typedByHand } from './swift-rules.mjs'
 import { webReasonIn } from './web-names.mjs'
 
 const library = specs ? dirname(specs) : join(root, 'node_modules/@qijenchen/app-design-system/Sources/AppDesignSystem')
@@ -59,18 +56,12 @@ const taught = taughtBy([
   ...['../../ios-workflow.md', '../../packaging/ios-workflow.md'].map((file) => join(library, file)).filter((file) => existsSync(file)),
 ].map((file) => readFileSync(file, 'utf8')))
 
-function faultsInSwift(sources) {
+function faultsOf(sources) {
   const styles = readFileSync(join(library, 'Components/Button/Button.spec.md'), 'utf8').matchAll(/`\.(glass\w*|border\w*)`/g)
-  const stylesOfButton = new Set([...styles].map(([, style]) => style))
-  const rows = rowsThatTell(sources)
-  const ofLines = sources.flatMap(({ file, text }) =>
-    [...byHand(text, hasPageOfApple), ...notLast(text, rows, hasPageOfApple)].map((one) => ({ file, ...one })))
   return [
-    // ios:duo looks at the products of the library.
-    ...(isLibrary ? [] : onDuo(sources, hasPageOfApple)),
-    ...linesNotForProducts(sources), ...wrongAnywhere(sources, mayColour), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews), ...ofLines, ...itemsBesideUndo(sources, hasPageOfApple),
-    ...barsWithoutDistance(sources), ...barsWithoutMargins(sources), ...buttonsInTheMiddle(sources), ...controlsInBars(sources, libraryViews), ...valuesWithMoreThanWords(sources), ...openedByRows(sources),
-    ...listStyles(sources, hasPageOfApple), ...choicesOfOurs(sources, { hasReason: mayColour, stylesOfButton }),
+    // ios:duo and ios:not-native look at the products of the library.
+    ...(isLibrary ? [] : [...onDuo(sources, hasPageOfApple), ...faultsInSwift(sources, { libraryViews, stylesOfButton: new Set([...styles].map(([, style]) => style)), hasProof: hasPageOfApple, hasReason: mayColour })]),
+    ...linesNotForProducts(sources), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews),
   ]
 }
 
@@ -150,7 +141,7 @@ const notFound = projects.flatMap((project) => [...project.matchAll(/^\s*relativ
 const sources = swiftIn(isLibrary ? join(definitions, 'Products') : definitions)
 const print = (title, lines) => lines.length > 0 && console.log(`\n${title}：${lines.length}\n${lines.map((line) => `  ${line}`).join('\n')}`)
 const tests = !isLibrary && existsSync(`${definitions}UITests`) ? swiftIn(`${definitions}UITests`) : []
-const { left, wrong, used } = withoutCustom([...faultsInSwift(sources), ...typedByHand(tests)], sources)
+const { left, wrong, used } = withoutCustom([...faultsOf(sources), ...typedByHand(tests)], sources)
 // The library checks its own recordings in ios:rows, ios:states and ios:look, and its products have a specification each.
 const plan = isLibrary ? { faults: [], says: '元件庫自己的產品' } : faultsOfPlan({ file: join(app, 'plan.md'), products, libraryViews, workflow })
 const reasons = webReasons(sources)

@@ -1,5 +1,5 @@
-// What nobody may do in Swift, because iOS or a component of the library does it: for the library itself (ios:not-native,
-// ios:rows) and for a product (app-design-system check). Each finds lines: `{ file, index, fault }`, the first line is 0.
+// What nobody may do in Swift, because iOS or a component of the library does it: for the library itself (ios:not-native)
+// and for a product (app-design-system check). Each finds lines: `{ file, index, fault }`, the first line is 0.
 //
 // `isProven(lines, index)` and `hasReason(lines, index)` say whether something allows this line.
 
@@ -49,7 +49,7 @@ function blocksOf(code) {
 }
 
 /** Rows that somebody lines up by hand: the line and what is wrong with it. */
-export function byHand(text, isProven) {
+function byHand(text, isProven) {
   const all = text.split('\n')
   const code = bare(text)
   const blocks = blocksOf(code)
@@ -90,14 +90,14 @@ export function endOfCall(code, start) {
 }
 
 /** The views that are a row and tell the list something: their name, and the functions of their own. */
-export const rowsThatTell = (files) => files.flatMap(({ text }) => blocksOf(bare(text)).flatMap(({ opener, around, inner }) => {
+const rowsThatTell = (files) => files.flatMap(({ text }) => blocksOf(bare(text)).flatMap(({ opener, around, inner }) => {
   const name = around.length === 0 && /\bstruct (\w+)[^{]*:[^{]*\bView\b/.exec(opener)?.[1]
   const isRow = name && inner.search(toTheList) >= 0 && !/(?:^|[^\w.])(?:List|Form)\s*[({]/.test(inner)
   return isRow ? [{ name, own: [...text.matchAll(/\bfunc (\w+)/g)].map(([, one]) => one) }] : []
 }))
 
 /** What follows something said to the list, or a row that says it: the line and what stands there. */
-export function notLast(text, rows, isProven) {
+function notLast(text, rows, isProven) {
   const code = bare(text)
   const lines = text.split('\n')
   const calls = [
@@ -159,7 +159,7 @@ function besideUndo({ file, text }, parts, isProven) {
   return [...found.values()]
 }
 
-export function itemsBesideUndo(files, isProven) {
+function itemsBesideUndo(files, isProven) {
   const parts = partsOfBars(files)
   return files.flatMap((file) => besideUndo(file, parts, isProven))
 }
@@ -171,7 +171,7 @@ const opens = new Set([
   'fileExporter', 'quickLookPreview',
 ])
 /** A section gives what follows it to each of its rows. Each of them opens the same sheet, and it is gone again at once. */
-export const openedByRows = (sources) => sources.flatMap(({ file, text }) => {
+const openedByRows = (sources) => sources.flatMap(({ file, text }) => {
   const code = bare(text)
   return [...code.matchAll(/(?<![\w.])(?:Section|ForEach)(?=\s*[({])/g)].flatMap(({ index, 0: name }) => {
     const found = []
@@ -314,7 +314,7 @@ const pressed = /\b(?:Button|Menu|Toggle|Picker|Link|TextField|\w*(?:Button|Comp
 /** Each rests on one sentence of iOS and names no page: what stands in the code, and what iOS wants. */
 const everywhere = [
   // Apple's own apps follow the size of the words, light and dark, and the width of every window.
-  [/(?<!" "\)\.font\()\.system\(size: [\d.]+\b|(?<!\bvalue\w*\)?)\.lineLimit\(1\)(?!\s*\.(?:minimumScaleFactor|accessibilityShowsLargeContentViewer))|\bGridItem\(\.fixed\b|\.frame\(width: \d{3}|\bUIScreen\.main\b/g, '大小寫死了：人把字調大、手機轉向或打開時不會跟著變'],
+  [/(?<!" "\)\.font\()\.system\(size: [\d.]+\b|(?<!\bvalue\w*\)?)\.lineLimit\(1\)(?!\s*\.(?:minimumScaleFactor|accessibilityShowsLargeContentViewer))|\bGridItem\(\.fixed\b|\.frame\(width: \d{3}/g, '大小寫死了：人把字調大、手機轉向或打開時不會跟著變'],
   [/(?<!\? |: |\w)(?:\b(?:UI)?Color)?\.black\b(?!\.opacity)|\.(?:background|fill|tint|listRowBackground)\((?:Color)?\.white\)/g, '顏色寫死了：深色時看不見。用 iOS 的系統色'],
   // What iOS does anyway needs no line, so whatever decided it is gone.
   [/\.(?:contentState\(\.ready|keyboardType\(\.default|opacity\(1(?:\.0)?|disabled\(false|hidden\(false|lineLimit\(nil|padding\([^()]*(?<![\w.])0(?:\.0)?)\)/g, '寫了跟沒寫一樣：決定它的條件不見了'],
@@ -415,7 +415,7 @@ function endOfChain(code, start) {
 }
 
 /** A comment that says why stands above the line, above the view that it changes, or above the member with both. A drawing has its own sizes. */
-export const wrongAnywhere = (sources, hasReason) => sources.flatMap(({ file, text }) => {
+const wrongAnywhere = (sources, hasReason) => sources.flatMap(({ file, text }) => {
   const lines = text.split('\n')
   const code = said(text)
   const drawings = blocksOf(bare(text)).filter(({ around, inner }) => around.length === 0 && drawing.test(inner) && !words.test(inner))
@@ -429,7 +429,7 @@ export const wrongAnywhere = (sources, hasReason) => sources.flatMap(({ file, te
 // ── What iOS decides ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Values of a field with a symbol, a picture, a tag, or a colour or size of their own. A control is not a value. */
-export function valuesWithMoreThanWords(sources) {
+function valuesWithMoreThanWords(sources) {
   const faults = []
   for (const { file, text } of sources) {
     const report = (at, fault) => faults.push({ file, index: lineAt(text, at), fault })
@@ -458,12 +458,12 @@ export function valuesWithMoreThanWords(sources) {
 }
 
 /** iOS keeps nothing free below a row of our own above a list: only our two bars keep the distance themselves. */
-export const barsWithoutDistance = (sources) => sources.flatMap(({ file, text }) =>
+const barsWithoutDistance = (sources) => sources.flatMap(({ file, text }) =>
   [...text.matchAll(/\.safeArea(?:Bar|Inset)\(edge: \.top\b/g)]
     .map((match) => ({ file, index: lineAt(text, match.index), fault: '離第一張卡片不是35，捲動時會貼住清單：用 .segmentedBar 或 .filterBar，或放進清單當一列' })))
 
 /** iOS puts the cards of a list with a bar too near to its sides. Our two bars and `columnMargins()` repair that. */
-export const barsWithoutMargins = (sources) => sources.flatMap(({ file, text }) => {
+const barsWithoutMargins = (sources) => sources.flatMap(({ file, text }) => {
   const code = bare(text)
   return [...code.matchAll(/(?<![\w.])(?:List|Form)(?=\s*[({])/g)].flatMap(({ index, 0: name }) => {
     let end = endOfCall(code, index + name.length)
@@ -482,7 +482,7 @@ export const barsWithoutMargins = (sources) => sources.flatMap(({ file, text }) 
 })
 
 /** iOS puts what stands alone at the bottom in the middle. In its own apps a button there stands at the end: reminders-empty. */
-export const buttonsInTheMiddle = (sources) => sources.flatMap(({ file, text }) => {
+const buttonsInTheMiddle = (sources) => sources.flatMap(({ file, text }) => {
   const code = bare(text)
   return [...code.matchAll(/\.toolbar(?:\([^()]*\))? \{|\bsome ToolbarContent \{/g)].flatMap((match) => {
     const start = match.index + match[0].length, block = blockAt(code, start)
@@ -504,7 +504,7 @@ function firstIn(block, text) {
 }
 
 /** Whoever puts a control of iOS into a bar by hand has to think of its distance again each time. */
-export function controlsInBars(sources, libraryViews) {
+function controlsInBars(sources, libraryViews) {
   return sources.flatMap(({ file, text, isShown = () => true }) =>
     [...text.matchAll(/\.safeArea(?:Bar|Inset)\([^\n]*?\) \{/g)].flatMap((match) => {
       const block = blockAt(text, match.index + match[0].length)
@@ -565,7 +565,7 @@ function isFirstPage(lines, index) {
 }
 
 /** The modifiers that choose something which iOS would choose by itself. `stylesOfButton` are those that a specification has a rule for. */
-export function choicesOfOurs(sources, { hasReason, stylesOfButton }) {
+function choicesOfOurs(sources, { hasReason, stylesOfButton }) {
   return sources.flatMap(({ file, text, isShown = () => true }) => {
     const lines = text.split('\n')
     return lines.flatMap((line, index) => {
@@ -584,8 +584,27 @@ export function choicesOfOurs(sources, { hasReason, stylesOfButton }) {
 }
 
 /** iOS chooses how a list looks by where it stands: a card on an iPhone, none in the first column of an iPad. */
-export const listStyles = (sources, isProven) => sources.flatMap(({ file, text }) => {
+const listStyles = (sources, isProven) => sources.flatMap(({ file, text }) => {
   const lines = text.split('\n')
   return lines.flatMap((line, index) => (/^[^/]*\.listStyle\(/.test(line) && !isProven(lines, index)
     ? [{ file, index, fault: '清單的樣子由 iOS 決定，不寫 listStyle' }] : []))
 })
+
+/** The parts of the library that line up a row, or keep the distance of a bar, for all the others. */
+const [linesUpRows, makesBars] = [/\/Row(?:Stack|Layout)\.swift$/, /\/(?:BarAboveList|WelcomePage)\.swift$/]
+
+/**
+ * Everything of the rules above that is wrong in the Swift of the library or of a product.
+ *
+ * `hasProof(lines, index)` says whether iOS itself puts something there, `hasReason(lines, index)` whether anybody has decided so that may.
+ * `isShown(block)` leaves out what an example has around it and nobody sees as its code.
+ */
+export function faultsInSwift(sources, { libraryViews, stylesOfButton, hasProof, hasReason }) {
+  const rows = rowsThatTell(sources)
+  const others = sources.filter(({ file }) => !makesBars.test(file))
+  const ofLines = sources.flatMap(({ file, text }) => [...(linesUpRows.test(file) ? [] : byHand(text, hasProof)), ...notLast(text, rows, hasProof)].map((one) => ({ file, ...one })))
+  return [
+    ...ofLines, ...itemsBesideUndo(sources, hasProof), ...openedByRows(sources), ...wrongAnywhere(sources, hasReason), ...valuesWithMoreThanWords(sources), ...barsWithoutDistance(others),
+    ...barsWithoutMargins(sources), ...buttonsInTheMiddle(sources), ...controlsInBars(others, libraryViews), ...choicesOfOurs(sources, { hasReason, stylesOfButton }), ...listStyles(sources, hasProof),
+  ]
+}

@@ -29,7 +29,7 @@ import { codeOf, components, recordings } from './definitions.mjs'
 import { isDistance, measureAll, readMeasures } from './measures.mjs'
 import { root, specs } from './project.mjs'
 import { hasProof, hasScreen } from './proofs.mjs'
-import { barsWithoutDistance, barsWithoutMargins, buttonsInTheMiddle, choicesOfOurs, controlsInBars, dayAndTimeJoined, distance, listStyles, openedByRows, unseenAlone, valuesWithMoreThanWords, wrongAnywhere } from './swift-rules.mjs'
+import { dayAndTimeJoined, distance, faultsInSwift, unseenAlone } from './swift-rules.mjs'
 
 const isSelftest = process.argv.includes('--selftest')
 const wanted = process.argv.slice(2).filter((one) => !one.startsWith('--'))
@@ -75,7 +75,6 @@ const swift = once(() => ['Sources', 'Catalog/Catalog', 'packaging/template'].fl
 /** The pages that show what iOS does alone, or what of it is wrong. */
 const trials = /^Catalog\/Catalog\/Components\/(?:IOSFaults|IOSLayout)\/|\/ScrolledPages\.swift$/
 const isNoTrial = ({ file }) => !trials.test(file)
-const pages = () => swift().filter((one) => one.file.startsWith('Catalog/') && isNoTrial(one))
 
 /** A day beside a name or at the end of a row that has no year. A sentence that somebody wrote is not looked at. */
 function daysWithoutYear(sources) {
@@ -91,15 +90,12 @@ const libraryViews = new Set(files.filter((file) => file.endsWith('.swift'))
 
 const library = once(() => files.filter((file) => file.endsWith('.swift')).map((file) => ({ file: `Sources/AppDesignSystem/Components/${file}`, text: readFileSync(join(specs, file), 'utf8') }))
   .concat(readdirSync(join(specs, '../Common')).filter((file) => file.endsWith('.swift')).map((file) => ({ file: `Sources/AppDesignSystem/Common/${file}`, text: readFileSync(join(specs, '../Common', file), 'utf8') }))))
-/** Every page of a product, and of the examples those that are no trial. */
-const catalog = once(() => {
-  const folder = join(root, 'Catalog/Catalog')
+/** All of ours that somebody sees or copies. Of a file with examples only what stands on a page as their code. */
+const ours = once(() => {
   const examples = components.flatMap((set) => set.examples.filter((one) => !isProof(set, one) && set.component !== faultSet)
     .map((one) => codeOf(`${set.component.toLowerCase()}-${one.id}`))).join('\n')
-  return readdirSync(folder, { recursive: true }).filter((file) => /^(?:Components|Products)\/.*\.swift$/.test(file) && !file.includes(`/${faultSet}/`)).map((file) => ({
-    file: `Catalog/Catalog/${file}`, text: readFileSync(join(folder, file), 'utf8'),
-    isShown: file.startsWith('Products/') ? undefined : (block) => examples.includes(block),
-  }))
+  return swift().filter((one) => isNoTrial(one) && one.file !== layers && !one.file.startsWith('Sources/SpecRecorder'))
+    .map((one) => (one.file.startsWith('Catalog/Catalog/Components/') ? { ...one, isShown: (block) => examples.includes(block) } : one))
 })
 
 /** Where everything that nobody sees stands beside the same thing without it. This is the only list. */
@@ -166,94 +162,81 @@ function rowAt(lines, index) {
   return { title: cells[0], says, source: isSource.includes(true) ? cells.filter((_, at) => isSource[at]).join('；') : lines[index] }
 }
 
+/** Swift as it should be: no rule says anything. `known` is the name of a measure. */
+const rightCode = (known, { page, image, inView, picker, composer, atEnd, plus, small, bySize }) => [
+  // Beside each other.
+  'HStack { Text("名稱"); Image(systemName: "star") }', 'VStack(alignment: .leading) { Text("名稱") }', '// HStack(alignment: .top)\nText("HStack(alignment: .top)")', `// As the dots of iOS: \`${known}\`.\nHStack(alignment: .top) { Text("名稱") }`,
+  'List {\n    HStack { Button("好") {} }\n}', 'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }', 'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}',
+  `// As the welcome of iOS: \`${known}\`.\nHStack(alignment: .top) {\n    Image(systemName: "star")\n        .padding(.top, 2)\n    Text("名稱")\n}`, 'List {\n    ItemRow("名稱") { Avatar(person) }\n}\nHStack { Text("名稱") }',
+  // What a row says to its list, last.
+  'Text("名稱")\n    .toolbar(removing: .title)\n    // 使用者：狀態色\n    .listRowBackground(Color.yellow)', 'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }.padding()', 'List {\n    Head()\n    Text("名稱")\n}\n.toolbar { }',
+  'struct Head: View {\n    // 使用者：狀態色\n    var body: some View { Text("名稱").listRowBackground(Color.yellow) }\n    func small() -> Self { self }\n}\nHead { Text("名稱") } actions: { Button("好") {} }.small()',
+  // 還原.
+  'List {}\n    .undoButton($undos)', 'List {}\n    .undoButton($undos) {\n        ToolbarItem(placement: .topBarTrailing) { ShareLink(item: link) }\n        ToolbarItem(placement: .confirmationAction) { Button("好") {} }\n    }',
+  'NavigationStack { List {}.toolbar { ToolbarItem { ShareLink(item: link) } } }\n    .sheet(isPresented: $isShown) { List {}.undoButton($undos) }',
+  'var page: some View {\nList {}.toolbar(removing: .search).undoButton($undos) { bar }\n}\nvar bar: some ToolbarContent {\n    ToolbarItem(id: "share", placement: .topBarTrailing) { share }\n}',
+  // Bars and lists.
+  page('.segmentedBar { Picker("", selection: $page) {} }'), `List { row }.columnMargins()\n    .navigationTitle("留言")\n    ${composer}`, 'List(items) { row($0) }\n    .filterBar { Toggle("可借用", isOn: $isOn) }', `ScrollView {}${composer}`,
+  'ScrollView {}.safeAreaBar(edge: .bottom) {\n  if canWrite { composer }\n}\nvar composer: some View { CommentComposer(text: $text) {} }', 'List { row }.overlay(alignment: .bottom) { Text("3件") }',
+  ...[`${atEnd}${plus}`, 'ToolbarItem(placement: .bottomBar) { Text("剛剛更新") }', 'ToolbarItem { Button("登記") {} }', 'ToolbarItemGroup(placement: .bottomBar) { first\nsecond }'].map((inner) => page(`.toolbar {\n${inner}\n}`)),
+  'List {\n  Section { Button("加入") {}.sheet(isPresented: $adds) {} }.headerProminence(.increased)\n}\n.sheet(isPresented: $adds) {}',
+  // Values, menus and questions.
+  ...['Menu("排序")', 'ToolbarTitleMenu', 'Row().contextMenu'].map((menu) => `${menu} {\n  ${picker}\n}`), `${picker} currentValueLabel: { Text("最新") }`, 'LabeledContent("狀態") { Text("可借") }',
+  'Menu("更多") {\n    Button("分享") {}\n    Section { Button("刪除", role: .destructive) { asks = true } }\n}', 'row.swipeActions {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("搬移⋯") {}\n}',
+  'list.confirmationDialog("要刪除嗎？", isPresented: Binding { asks } set: { asks = $0 }) {\n    Button("刪除", role: .destructive) { store.delete(id) }\n}',
+  'Picker("狀態", selection: $state) {\n    Text("全部").tag(nil)\n    Text("是").tag(true)\n    Text("否").tag(false)\n}', 'TextField("天數", value: $days, format: .number)\n    .keyboardType(.numberPad)',
+  // How something looks, and what it says.
+  'Button("借") {}\n    .buttonStyle(.glassProminent)', 'Text("可借").foregroundStyle(.tint)', '// The HIG: "Use a small size where the space is tight and limited."\nBadge().controlSize(.small)', 'Text("可借").font(.headline)',
+  `struct Page: View {\n    ItemHeader("投影機")\n    NavigationStack {}\n${small}\n}`, '// 使用者：狀態色\nNotice().listRowBackground(Color.yellow)', 'Text(value).lineLimit(1)', 'Text("可借").foregroundStyle(dark ? .white : .black)',
+  '// The disc is 18 wide in Messages, “The number stays the same with larger text”.\nMark()\n    .font(.system(size: 18))', 'Tab("喜好項目", systemImage: "star") {}', 'Text("無法載入器材")',
+  inView(`${image}\n.touchTarget()\n.accessibilityLabel("一顆星")`), inView('if isLarge { button } else { menu }\nif !isLarge { Text("多一行") }', bySize), inView('mark.accessibilityAddTraits(isChosen ? .isSelected : [])', 'let isChosen: Bool'),
+]
+/** What the rules say of Swift that is wrong: with a line where it matters which. */
+const wrongCode = ({ page, image, inView, picker, composer, plus, small, bySize }) => ({
+  '自己對齊': ['HStack(alignment: .top) { Text("名稱") }', 'let layout = AnyLayout(HStackLayout(alignment: .center))', ['Text("名稱")\n    .alignmentGuide(VerticalAlignment.center) { $0[.top] }', 2], 'Text("名稱").baselineOffset(2)', 'GridRow(alignment: .top) { Text("名稱") }',
+    ['Text("名稱")\n    .offset(y: 3)', 2], ['// As the dots of iOS: `nothing-like-this`.\nHStack(alignment: .top) { Text("名稱") }', 2]],
+  '自己推開': [['HStack {\n    Image(systemName: "star")\n        .padding(.top, 2)\n    Text("名稱")\n}', 3]],
+  '清單裡自己排的一列': [['List {\n    Section("器材") {\n        HStack {\n            Text("名稱")\n            Spacer()\n        }\n    }\n}', 3], ['Form {\n    ForEach(rows) { row in\n        HStack { ItemRow(row.name); Button("好") {} }\n    }\n}', 3],
+    ['let layout = isLarge ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())\nreturn List {\n    layout {\n        Text("名稱")\n    }\n}', 3]],
+  '清單就看不到它': [['// 使用者：狀態色\nText("名稱").listRowBackground(Color.yellow)\n    .toolbar(removing: .title)', 3], ['Text("名稱").listRowSeparator(.visible)\n    // It says what it is.\n    .spec("Row")', 3],
+    ['struct Head: View {\n    // 使用者：狀態色\n    var body: some View { Text("名稱").listRowBackground(Color.yellow) }\n    func small() -> Self { self }\n}\nHead {\n    Text("名稱")\n} actions: {\n    Button("好") {}\n}\n.focused($isWriting)', 11]],
+  '在「還原」旁邊': [['List {}\n    .undoButton($undos) {\n        ToolbarItem { ShareLink(item: link) }\n    }', 3], ['List {}\n    .undoButton($undos) {\n        ToolbarItem(placement: .automatic) { ShareLink(item: link) }\n    }', 3],
+    ['var page: some View {\nList {}\n    .undoButton($undos) { if isEditing { end } else { bar } }\n}\nvar bar: some ToolbarContent {\n    ToolbarItemGroup { share }\n}', 6], ['var page: some View {\nList {}\n    .undoButton($undos) { End() }\n}\nstruct End: ToolbarContent {\n    var body: some ToolbarContent {\n        ToolbarItem { share }\n    }\n}', 7]],
+  '會把「還原」排到最後面': [['var page: some View {\nList {}\n    .toolbar { ToolbarItem(placement: .topBarTrailing) { share } }\n    .undoButton($undos)\n}', 3], ['var page: some View {\nList {}\n    .undoButton($undos)\n    .toolbar { share }\n}', 4]],
+  '上下緣只放元件庫的東西': ['ScrollView {}.safeAreaInset(edge: .bottom) { VStack { Button("送出") {} } }', 'ScrollView {}.safeAreaBar(edge: .bottom) { if canWrite { button } }\nvar button: some View { Button("送出") {} }'],
+  '捲動時會貼住清單': ['ScrollView {}.safeAreaBar(edge: .top) { CommentComposer(text: $text) {} }'],
+  '卡片會太靠邊': [[`List(items, selection: $one) { row($0) }\n    // 最下面\n    ${composer}`, 3], `Form { row }${composer}`, `List { row }\n    ${composer}\n    .columnMargins()`],
+  '底部單獨一顆': [[page(`.toolbar {\nif isEditing {\n${plus}\n} else {\n${plus}\n}\n}`), 5]],
+  '會蓋住清單最後一列': ['List { row }.overlay(alignment: .bottom) { Button("加入") {} }'],
+  '每一列都會打開它': [['Section {\n  row\n} footer: {\n  Text("選填")\n}\n.rows(.fromTop)\n.sheet(isPresented: $adds) {}', 7], 'ForEach(items) { row($0) }.alert("沒有了", isPresented: $asks) {}'],
+  '選項有圖示時': [picker, `Menu("排序") {}\n${picker}`],
+  '值只寫字': ['LabeledContent("狀態") { Label("可借", systemImage: "circle") }'], '值的顏色和大小': ['LabeledContent("狀態") { Text("可借").font(.headline) }'],
+  '由 iOS 決定，要寫依據': ['Button("借") {}\n    .buttonStyle(.plain)', 'List {}\n    .listRowBackground(Color.yellow)', '// It looks better.\nBadge().controlSize(.small)', `struct Page: View {\n    NavigationStack {}\n${small}\n}`, 'Button("借") {}\n    .font(.headline)',
+    'Page().navigationBarTitleDisplayMode(.large)', 'Card()\n    .background(Color(.systemGray6))', 'Card().frame(height: 60)', '// 使用者：狀態色都可以\nNotice().listRowBackground(Color.yellow)'],
+  '清單的樣子': ['List {}.listStyle(.plain)'],
+  '大小寫死了': ['Text("可借").font(.system(size: 13))', 'Text(name).lineLimit(1)', '[GridItem(.fixed(130))]'], '顏色寫死了': ['Text("可借").foregroundStyle(.black)'],
+  '寫了跟沒寫一樣': ['row.contentState(.ready)', 'row.padding(.horizontal, 0)'], '每畫一次就是新的一個': ['page.id(UUID())'], '說相反的話': ['Slider(value: $light) {} minimumValueLabel: { Image(systemName: "sun.max") }'],
+  '分頁是去哪裡': ['Tab("新增預約", systemImage: "calendar") {}', 'Tab("預約", systemImage: "plus") {}'], '按鈕寫會發生什麼的動詞': ['Button("允許") {}'], '說發生什麼事和怎麼辦': ['Text("載入失敗")'],
+  '在選單放最後面': ['Menu("更多") {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("分享") {}\n}'], '滑動時放最外面': ['row.swipeActions {\n    Button("搬移⋯") {}\n    Button("刪除", role: .destructive) { asks = true }\n}'],
+  '按一下就刪掉': ['Button("刪除", role: .destructive) { store.delete(id) }'], '開或關用 Toggle': ['Picker("提醒", selection: $reminds) {\n    Text("開").tag(true)\n    Text("關").tag(false)\n}'],
+  '要數字鍵盤': ['TextField("天數", value: $days, format: .number)'], '寫 hasChanges': [inView('Form { TextField("用途", text: $purpose) }\n.sheetCancelButton()')],
+  '旁白說不出它是什麼': [inView(`${image}\n.touchTarget()`)], '比手指小': [inView(`${image}\n.accessibilityLabel("一顆星")`)], '旁白聽不到': [inView('mark', 'let isChosen: Bool')], '另一種時也要按得到': [inView('if !isLarge { Button("加入") {} }', bySize)],
+})
+
 function selftest() {
-  const page = (bar, more = '') => [{ file: 'Page.swift', text: `List {}\n${bar}\n${more}` }]
-  const right = [
-    page('.segmentedBar { Picker("", selection: $page) {} }'),
-    page('.safeAreaBar(edge: .bottom) { CommentComposer(text: $text) {} }'),
-    page('.safeAreaBar(edge: .bottom) {\n  if canWrite { composer }\n}', 'var composer: some View { CommentComposer(text: $text) {} }'),
-  ]
-  const broken = [
-    page('.safeAreaBar(edge: .top) { Picker("", selection: $page) {}.pickerStyle(.segmented) }'),
-    page('.safeAreaInset(edge: .bottom) { VStack { Button("送出") {} } }'),
-    page('.safeAreaBar(edge: .bottom) { if canWrite { button } }', 'var button: some View { Button("送出") {} }'),
-  ]
-  for (const one of right) assert.deepEqual(controlsInBars(one, libraryViews), [])
-  for (const one of broken) assert.equal(controlsInBars(one, libraryViews).length, 1)
-
-  const picker = 'Picker("排序", selection: $order) { Label("最新", systemImage: "clock") }'
-  const words = [`Menu("排序") {\n  ${picker}\n}`, `ToolbarTitleMenu {\n  ${picker}\n}`, `Row().contextMenu {\n  ${picker}\n}`, `${picker} currentValueLabel: { Text("最新") }`,
-    'LabeledContent("狀態") { Text("可借") }']
-  const more = [picker, `Menu("排序") {}\n${picker}`, 'LabeledContent("狀態") { Label("可借", systemImage: "circle") }', 'LabeledContent("狀態") { Text("可借").font(.headline) }']
-  const pictured = (text) => valuesWithMoreThanWords([{ file: 'Page.swift', text }])
-  for (const one of words) assert.deepEqual(pictured(one), [])
-  for (const one of more) assert.equal(pictured(one).length, 1, one)
-
-  const openedIn = (text) => openedByRows([{ file: 'Page.swift', text }])
-  assert.deepEqual(openedIn('List {\n  Section { Button("加入") {}.sheet(isPresented: $adds) {} }.headerProminence(.increased)\n}\n.sheet(isPresented: $adds) {}'), [])
-  assert.equal(openedIn('Section {\n  row\n} footer: {\n  Text("選填")\n}\n.rows(.fromTop)\n.sheet(isPresented: $adds) {}')[0]?.index, 6)
-  assert.equal(openedIn('ForEach(items) { row($0) }.alert("沒有了", isPresented: $asks) {}').length, 1)
-
-  const composer = '.safeAreaBar(edge: .bottom) { CommentComposer(text: $text) { send() } }'
-  const sided = [`List { row }.columnMargins()\n    .navigationTitle("留言")\n    ${composer}`, 'List(items) { row($0) }\n    .filterBar { Toggle("可借用", isOn: $isOn) }', `ScrollView {}${composer}`]
-  const narrow = [`List(items, selection: $one) { row($0) }\n    // 最下面\n    ${composer}`, `Form { row }${composer}`, `List { row }\n    ${composer}\n    .columnMargins()`]
-  const nearIn = (text) => barsWithoutMargins([{ file: 'Page.swift', text }])
-  for (const one of sided) assert.deepEqual(nearIn(one), [], one)
-  for (const one of narrow) assert.equal(nearIn(one).length, 1, one)
-  assert.equal(nearIn(narrow[0])[0].index, 2)
-
-  const atEnd = 'ToolbarSpacer(.flexible, placement: .bottomBar)\n', plus = 'ToolbarItem(placement: .bottomBar) {\n  Button("登記") {}\n}'
-  const loneIn = (inner) => buttonsInTheMiddle([{ file: 'Page.swift', text: `List {}\n.toolbar {\n${inner}\n}` }])
-  for (const one of [`${atEnd}${plus}`, 'ToolbarItem(placement: .bottomBar) { Text("剛剛更新") }', 'ToolbarItem { Button("登記") {} }', 'ToolbarItemGroup(placement: .bottomBar) { first\nsecond }']) assert.deepEqual(loneIn(one), [], one)
-  assert.equal(loneIn(`if isEditing {\n${plus}\n} else {\n${plus}\n}`)[0]?.index, 3)
+  const parts = {
+    page: (bar) => `var page: some View {\nList {}\n${bar}\n}`, inView: (code, more = '') => `struct Page: View {\n    ${more}\n    var body: some View {\n${code}\n    }\n}`,
+    image: 'Button {\n    choose()\n} label: {\n    Image(systemName: "star").font(.title)\n}', picker: 'Picker("排序", selection: $order) { Label("最新", systemImage: "clock") }', small: '    .navigationBarTitleDisplayMode(.inline)',
+    composer: '.safeAreaBar(edge: .bottom) { CommentComposer(text: $text) { send() } }', atEnd: 'ToolbarSpacer(.flexible, placement: .bottomBar)\n', plus: 'ToolbarItem(placement: .bottomBar) {\n  Button("登記") {}\n}',
+    bySize: '@Environment(\\.dynamicTypeSize.isAccessibilitySize) private var isLarge',
+  }
+  const [right, wrong] = [rightCode(readMeasures()[0].id, parts), Object.entries(wrongCode(parts)).flatMap(([fault, all]) => all.map((one) => [fault, ...[one].flat()]))]
+  const said = (text) => faultsInSwift([{ file: 'Page.swift', text }], { libraryViews, stylesOfButton, hasProof, hasReason }).map(({ index, fault }) => `${index + 1} ${fault}`)
+  for (const one of right) assert.deepEqual(said(one), [], one)
+  for (const [fault, one, line = ''] of wrong) assert.ok(said(one).length === 1 && said(one)[0].startsWith(line) && said(one)[0].includes(fault), `${one}\n\n${fault}: ${said(one).join(' / ') || 'nobody saw it'}`)
 
   for (const one of ['date.dayText(.numeric, today: today) + " " + date.formatted(date: .omitted, time: .shortened)', '"\\(date.dayText()) \\(date.formatted(date: .omitted, time: .shortened))"']) assert.ok(dayAndTimeJoined.test(one), one)
   for (const one of ['date.dayText(withTime: true)', 'isToday ? date.formatted(date: .omitted, time: .shortened) : date.dayText()', 'date.dayText(.numeric) + "歸還"']) assert.ok(!dayAndTimeJoined.test(one), one)
-
-  const small = '    .navigationBarTitleDisplayMode(.inline)'
-  const left = [
-    'Button("借") {}\n    .buttonStyle(.glassProminent)',
-    'Text("可借").foregroundStyle(.tint)',
-    '// The HIG: "Use a small size where the space is tight and limited."\nBadge().controlSize(.small)',
-    `struct Page: View {\n    ItemHeader("投影機")\n    NavigationStack {}\n${small}\n}`,
-    'Text("可借").font(.headline)',
-    '// 使用者：狀態色\nNotice().listRowBackground(Color.yellow)',
-  ]
-  const ours = [
-    'Button("借") {}\n    .buttonStyle(.plain)',
-    'List {}\n    .listRowBackground(Color.white)',
-    '// It looks better.\nBadge().controlSize(.small)',
-    `struct Page: View {\n    NavigationStack {}\n${small}\n}`,
-    'Button("借") {}\n    .font(.headline)',
-    'Card()\n    .background(Color(.systemGray6))',
-    'Card().frame(height: 60)',
-    '// 使用者：狀態色都可以\nNotice().listRowBackground(Color.yellow)',
-  ]
-  const chosenIn = (text) => choicesOfOurs([{ file: 'Page.swift', text }], { hasReason, stylesOfButton })
-  for (const one of left) assert.deepEqual(chosenIn(one), [])
-  for (const one of ours) assert.equal(chosenIn(one).length, 1, one)
-
-  const image = 'Button {\n    choose()\n} label: {\n    Image(systemName: "star").font(.title)\n}'
-  const inView = (code, more = '') => `struct Page: View {\n    ${more}\n    var body: some View {\n${code}\n    }\n}`
-  const anyApp = [
-    '// The disc is 18 wide in Messages, “The number stays the same with larger text”.\nMark()\n    .font(.system(size: 18))', 'Text(value).lineLimit(1)', 'Text("可借").foregroundStyle(dark ? .white : .black)',
-    'Menu("更多") {\n    Button("分享") {}\n    Section { Button("刪除", role: .destructive) { asks = true } }\n}', 'row.swipeActions {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("搬移⋯") {}\n}',
-    'list.confirmationDialog("要刪除嗎？", isPresented: Binding { asks } set: { asks = $0 }) {\n    Button("刪除", role: .destructive) { store.delete(id) }\n}',
-    'Picker("狀態", selection: $state) {\n    Text("全部").tag(nil)\n    Text("是").tag(true)\n    Text("否").tag(false)\n}', 'TextField("天數", value: $days, format: .number)\n    .keyboardType(.numberPad)',
-    inView(`${image}\n.touchTarget()\n.accessibilityLabel("一顆星")`), inView('if isLarge { button } else { menu }\nif !isLarge { Text("多一行") }', '@Environment(\\.dynamicTypeSize.isAccessibilitySize) private var isLarge'),
-    'List { row }.overlay(alignment: .bottom) { Text("3件") }', inView('mark.accessibilityAddTraits(isChosen ? .isSelected : [])', 'let isChosen: Bool'), 'Tab("喜好項目", systemImage: "star") {}', 'Text("無法載入器材")',
-  ]
-  const noApp = [
-    'Text("可借").font(.system(size: 13))', 'Text(name).lineLimit(1)', 'Text("可借").foregroundStyle(.black)', '[GridItem(.fixed(130))]', 'row.contentState(.ready)', 'row.padding(.horizontal, 0)', 'page.id(UUID())',
-    'Slider(value: $light) {} minimumValueLabel: { Image(systemName: "sun.max") }', 'Tab("新增預約", systemImage: "calendar") {}', 'Tab("預約", systemImage: "plus") {}', 'Button("允許") {}', 'Text("載入失敗")',
-    'Menu("更多") {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("分享") {}\n}', 'row.swipeActions {\n    Button("搬移⋯") {}\n    Button("刪除", role: .destructive) { asks = true }\n}',
-    'Button("刪除", role: .destructive) { store.delete(id) }', 'Picker("提醒", selection: $reminds) {\n    Text("開").tag(true)\n    Text("關").tag(false)\n}', 'TextField("天數", value: $days, format: .number)',
-    inView('Form { TextField("用途", text: $purpose) }\n.sheetCancelButton()'), inView(`${image}\n.touchTarget()`), inView(`${image}\n.accessibilityLabel("一顆星")`), inView('mark', 'let isChosen: Bool'),
-    inView('if !isLarge { Button("加入") {} }', '@Environment(\\.dynamicTypeSize.isAccessibilitySize) private var isLarge'), 'List { row }.overlay(alignment: .bottom) { Button("加入") {} }',
-  ]
-  const wrongIn = (text) => wrongAnywhere([{ file: 'Page.swift', text }], hasReason).map(({ fault }) => fault)
-  for (const one of anyApp) assert.deepEqual(wrongIn(one), [], one)
-  for (const one of noApp) assert.equal(wrongIn(one).length, 1, `${one}: ${wrongIn(one)}`)
 
   const alone = (text, page, recorded = '') => unseenAlone([{ file: 'X.swift', text }], [{ file: 'Recorder.swift', text: recorded }], page)
   const reader = 'struct Finder: UIViewRepresentable {\n    func makeUIView() {}\n}'
@@ -317,7 +300,7 @@ function selftest() {
   ]
   for (const [index, one] of far.entries()) assert.deepEqual(one, [], `far ${index}`)
   for (const [index, one] of near.entries()) assert.equal(one.length, 1, `near ${index}`)
-  console.log(`自我檢查：${right.length + words.length + sided.length + left.length + anyApp.length + compared.length + placed.length + far.length} 種對的沒事，弄壞的 ${broken.length + more.length + narrow.length + ours.length + noApp.length + neverCompared.length + silent.length + near.length} 種都找到`)
+  console.log(`自我檢查：${right.length + compared.length + placed.length + far.length} 種對的沒事，弄壞的 ${wrong.length + neverCompared.length + silent.length + near.length} 種都找到`)
 }
 
 if (isSelftest) {
@@ -357,18 +340,10 @@ const unmeasured = placesWithoutDistance(specifications.filter(isWanted), {
 /** What is looked for in all of the code: where the rule stands, and what breaks it. */
 const inCode = wanted.length > 0 ? [] : [
   ['借錯的距離（Layout.spec.md「誰到誰」）', borrowedDistances()],
-  ['不只是字的值（LabeledContent.spec.md「值只寫字」）', valuesWithMoreThanWords(code)],
   ['沒有年份的日子，用 dayText()（Writing.spec.md「日子」）', daysWithoutYear(code)],
   ['自己接在一起的日子和時間，用 dayText(withTime: true)（Writing.spec.md「日子」）', linesOf(dayAndTimeJoined)],
-  ['貼住清單的一排（Layout.spec.md「左右邊距」）', barsWithoutDistance(pages())],
-  ['有橫條、卡片會太靠邊的清單（Layout.spec.md「左右邊距」）', barsWithoutMargins(code.filter(isNoTrial))],
-  ['替 iOS 決定的，上面要有註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面', choicesOfOurs([...library(), ...catalog()], { hasReason, stylesOfButton })],
-  ['在哪個 app 都不對的，真的要就在上面寫依據', wrongAnywhere([...library(), ...catalog()].filter((one) => isNoTrial(one) && one.file !== layers), hasReason)],
-  ['自己放進上下緣的', controlsInBars(catalog().filter(isNoTrial), libraryViews)],
-  ['底部單獨一顆（NavigationBar.spec.md「動作放哪裡」）', buttonsInTheMiddle(code)],
-  ['每一列都會打開的', openedByRows(code)],
+  ['寫 Swift 的規則（swift-rules.mjs）。真的要這樣，上面的註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面', faultsInSwift(ours(), { libraryViews, stylesOfButton, hasProof, hasReason })],
   [`看不見、也沒有比過的，寫進 ${layers}（Layout.spec.md「看不見的東西」）`, unseenAlone(library(), recorder(), layersPage())],
-  ['自己選樣子的清單（List.spec.md「清單的樣子」）', listStyles(code.filter(isNoTrial), hasProof)],
 ]
 for (const [title, faults] of [['說了在哪裡，沒有量離多遠的（docs/ios-component.md「依據怎麼寫」）', unmeasured], ...inCode]) {
   if (faults.length === 0) continue

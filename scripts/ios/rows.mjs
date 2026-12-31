@@ -1,54 +1,25 @@
 #!/usr/bin/env node
 // Checks that every row stands as 「一列的排法」 in Layout.spec.md says:
 //
-//   1. in the code nobody but `RowStack` lines up a text with what stands beside it
-//   2. no other specification says again where something of a row stands
-//   3. in the recordings every group of rows is in the middle, or from the top when one of them needs it, and every part
+//   1. no other specification says again where something of a row stands
+//   2. in the recordings every group of rows is in the middle, or from the top when one of them needs it, and every part
 //      of every row stands where it should
-//   4. in the recordings nothing reaches past the content of its row, to neither side, and every line below a name begins
+//   3. in the recordings nothing reaches past the content of its row, to neither side, and every line below a name begins
 //      where the name begins
-//   5. in the code nothing follows what a row says to its list, such as `.listRowBackground`: the list would not see it
-//   6. in the code everything beside the button 還原 in the title bar has a place of its own: iOS would put it before that
-//      button and on the same glass
+//
+// What nobody may do with a row in Swift is found by ios:not-native, with everything else that is wrong there.
 //
 //   node scripts/ios/rows.mjs [recording …] [--recordings=folder]     (all, or those that begin so. Default: build/recordings)
-//   node scripts/ios/rows.mjs --release                           fails for 1 and 3 too, which are only listed otherwise
+//   node scripts/ios/rows.mjs --release                           fails for 2 too, which is only listed otherwise
 //   node scripts/ios/rows.mjs --selftest                              moves every part once and fails unless it is found
-//
-// Something that iOS itself lines up in another way, such as the dots before the lines of a text, has its proof in
-// backticks in the comment directly above: a measure, a UI test or a screen of Apple.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
 import { recordings } from './definitions.mjs'
-import { readMeasures } from './measures.mjs'
 import { definitions, root } from './project.mjs'
-import { hasProof } from './proofs.mjs'
 import { faultsIn, groupsIn, neverNeeded, recordedRows } from './row-places.mjs'
-import { byHand, itemsBesideUndo, notLast, rowsThatTell } from './swift-rules.mjs'
 
-/** Before a release it fails for 1 and 3 too. Until then it lists them. */
+/** Before a release it fails for 2 too. Until then it lists them. */
 const isRelease = process.argv.includes('--release')
-
-// ── The code ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-const allowed = ['RowStack.swift', 'RowLayout.swift']
-const code = ['Sources', relative(root, definitions), 'packaging/template'].filter((one) => existsSync(join(root, one)))
-  .flatMap((folder) => readdirSync(join(root, folder), { recursive: true }).map((file) => join(folder, file)))
-  .filter((file) => file.endsWith('.swift')).map((file) => ({ file, text: readFileSync(join(root, file), 'utf8') }))
-
-const checkCode = () => code.filter(({ file }) => !allowed.includes(basename(file)))
-  .flatMap(({ file, text }) => byHand(text, hasProof).map(({ index, fault }) => `${file}:${index + 1} ${fault}`))
-
-// ── What a row says to its list ───────────────────────────────────────────────────────────────────────────────────────
-
-const checkWhatIsLast = () => {
-  const rows = rowsThatTell(code)
-  return code.flatMap(({ file, text }) => notLast(text, rows, hasProof).map(({ index, fault }) => `${file}:${index + 1} ${fault}`))
-}
-
-// ── What stands beside 還原 ────────────────────────────────────────────────────────────────────────────────────────────
-
-const checkBesideUndo = (files = code) => itemsBesideUndo(files, hasProof).map(({ file, index, fault }) => `${file}:${index + 1} ${fault}`)
 
 // ── The specifications ──────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -357,92 +328,6 @@ function breakGroups(problems) {
   return cases.length + 1
 }
 
-function breakCode(problems) {
-  const known = readMeasures()[0].id
-  const isRight = [
-    'HStack { Text("名稱"); Image(systemName: "star") }',
-    'VStack(alignment: .leading) { Text("名稱") }',
-    '// HStack(alignment: .top)\nText("HStack(alignment: .top)")',
-    `// As the dots of iOS: \`${known}\`.\nHStack(alignment: .top) { Text("名稱") }`,
-    'List {\n    HStack { Button("好") {} }\n}',
-    'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }',
-    'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}',
-    `// As the welcome of iOS: \`${known}\`.\nHStack(alignment: .top) {\n    Image(systemName: "star")\n        .padding(.top, 2)\n    Text("名稱")\n}`,
-    'List {\n    ItemRow("名稱") { Avatar(person) }\n}\nHStack { Text("名稱") }',
-  ]
-  const isWrong = [
-    ['HStack(alignment: .top) { Text("名稱") }', 1],
-    ['let layout = AnyLayout(HStackLayout(alignment: .center))', 1],
-    ['Text("名稱")\n    .alignmentGuide(VerticalAlignment.center) { $0[.top] }', 2],
-    ['Text("名稱").baselineOffset(2)', 1],
-    ['GridRow(alignment: .top) { Text("名稱") }', 1],
-    ['HStack {\n    Image(systemName: "star")\n        .padding(.top, 2)\n    Text("名稱")\n}', 3],
-    ['Text("名稱")\n    .offset(y: 3)', 2],
-    ['// As the dots of iOS: `nothing-like-this`.\nHStack(alignment: .top) { Text("名稱") }', 2],
-    ['List {\n    Section("器材") {\n        HStack {\n            Text("名稱")\n            Spacer()\n        }\n    }\n}', 3],
-    ['let layout = isLarge ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())\nreturn List {\n    layout {\n        Text("名稱")\n    }\n}', 3],
-    ['Form {\n    ForEach(rows) { row in\n        HStack { ItemRow(row.name); Button("好") {} }\n    }\n}', 3],
-  ]
-  for (const one of isRight) for (const { index, fault } of byHand(one, hasProof)) problems.push(`Right, but line ${index + 1} ${fault}:\n${one}`)
-  for (const [one, line] of isWrong) {
-    const faults = byHand(one, hasProof)
-    if (faults.length !== 1 || faults[0].index !== line - 1) problems.push(`Wanted line ${line}, found ${JSON.stringify(faults)}:\n${one}`)
-  }
-  return isWrong.length
-}
-
-function breakWhatIsLast(problems) {
-  const row = 'struct Head: View {\n    var body: some View { Text("名稱").listRowBackground(Color.clear) }\n    func small() -> Self { self }\n}'
-  const page = 'struct Page: View {\n    var body: some View { List { Text("名稱").listRowBackground(Color.clear) } }\n}'
-  const rows = rowsThatTell([{ text: row }, { text: page }])
-  if (String(rows.map(({ name }) => name)) !== 'Head') problems.push(`Rows that tell the list something: ${JSON.stringify(rows)}`)
-  const known = readMeasures()[0].id
-  const isRight = [
-    'Text("名稱")\n    .toolbar(removing: .title)\n    // Without a card.\n    .listRowInsets(EdgeInsets())\n    .listRowBackground(Color.clear)',
-    'Text("名稱").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }.padding()',
-    'List {\n    Head()\n    Text("名稱")\n}\n.toolbar { }',
-    'Head { Text("名稱") } actions: { Button("好") {} }.small()',
-    'Page().navigationTitle("名稱")',
-    `Head()\n    // It is still seen: \`${known}\`.\n    .focused($isWriting)`,
-  ]
-  const isWrong = [
-    ['Text("名稱")\n    .listRowBackground(Color.clear)\n    .toolbar(removing: .title)', 3],
-    ['Text("名稱").listRowInsets(.horizontal, 0).listRowBackground(isGrey ? Color(.systemGray4) : nil).padding()', 1],
-    ['Text("名稱").listRowSeparator(.hidden)\n    // It says what it is.\n    .spec("Row")', 3],
-    ['Head {\n    Text("名稱")\n} actions: {\n    Button("好") {}\n}\n.focused($isWriting)', 6],
-  ]
-  for (const one of isRight) for (const { index, fault } of notLast(one, rows, hasProof)) problems.push(`Right, but line ${index + 1} ${fault}:\n${one}`)
-  for (const [one, line] of isWrong) {
-    const faults = notLast(one, rows, hasProof)
-    if (faults.length !== 1 || faults[0].index !== line - 1) problems.push(`Wanted line ${line}, found ${JSON.stringify(faults)}:\n${one}`)
-  }
-  return isWrong.length
-}
-
-function breakBesideUndo(problems) {
-  const isRight = [
-    'List {}\n    .undoButton($undos)',
-    'List {}\n    .undoButton($undos) {\n        ToolbarItem(placement: .topBarTrailing) { ShareLink(item: link) }\n        ToolbarItem(placement: .confirmationAction) { Button("好") {} }\n    }',
-    'NavigationStack { List {}.toolbar { ToolbarItem { ShareLink(item: link) } } }\n    .sheet(isPresented: $isShown) { List {}.undoButton($undos) }',
-    'List {}.toolbar(removing: .search).undoButton($undos) { bar }\n}\nvar bar: some ToolbarContent {\n    ToolbarItem(id: "share", placement: .topBarTrailing) { share }',
-  ]
-  const isWrong = [
-    ['List {}\n    .undoButton($undos) {\n        ToolbarItem { ShareLink(item: link) }\n    }', 4],
-    ['List {}\n    .undoButton($undos) {\n        ToolbarItem(placement: .automatic) { ShareLink(item: link) }\n    }', 4],
-    ['List {}\n    .undoButton($undos) { if isEditing { end } else { bar } }\n}\nvar bar: some ToolbarContent {\n    ToolbarItemGroup { share }', 6],
-    ['List {}\n    .undoButton($undos) { End() }\n}\nstruct End: ToolbarContent {\n    var body: some ToolbarContent {\n        ToolbarItem { share }\n    }', 7],
-    ['List {}\n    .toolbar { ToolbarItem(placement: .topBarTrailing) { share } }\n    .undoButton($undos)', 3],
-    ['List {}\n    .undoButton($undos)\n    .toolbar { share }', 4],
-  ]
-  const page = (inner) => [{ file: 'Page.swift', text: `var page: some View {\n${inner}\n}` }]
-  for (const one of isRight) for (const fault of checkBesideUndo(page(one))) problems.push(`Right, but ${fault}:\n${one}`)
-  for (const [one, line] of isWrong) {
-    const faults = checkBesideUndo(page(one))
-    if (faults.length !== 1 || !faults[0].startsWith(`Page.swift:${line} `)) problems.push(`Wanted line ${line}, found ${JSON.stringify(faults)}:\n${one}`)
-  }
-  return isWrong.length
-}
-
 function breakSpecifications(problems) {
   const isRight = ['| 一則留言的排法 | 一定靠上，見 Layout 規格的「一列的排法」 |', '| 大小 | 頭像 45 |', '| 圖示 | 放在名稱前面 |', '轉圈在正中間',
     '| 使用者：一列的排法；位置：跟「訊息」一樣，時間在名字那一行的右邊（`people-messages`） |']
@@ -455,7 +340,7 @@ function breakSpecifications(problems) {
 
 function selftest() {
   const problems = []
-  const count = breakPlaces(problems) + breakGroups(problems) + breakInk(problems) + breakCode(problems) + breakWhatIsLast(problems) + breakBesideUndo(problems) + breakSpecifications(problems)
+  const count = breakPlaces(problems) + breakGroups(problems) + breakInk(problems) + breakSpecifications(problems)
   for (const problem of problems) console.log(problem)
   console.log(`${Object.keys(right).length} screens as they should be, ${count} broken: ${problems.length === 0 ? 'each found in its row' : `${problems.length} problems`}`)
   if (problems.length > 0) process.exitCode = 1
@@ -467,21 +352,15 @@ function report(options) {
   const wanted = options.filter((one) => !one.startsWith('--'))
   const folder = options.find((one) => one.startsWith('--recordings='))?.slice('--recordings='.length)
   const print = (title, lines) => console.log([`\n${title}：${lines.length} 處`, ...lines.map((line) => `  ${line}`)].join('\n'))
-  const aligned = checkCode()
-  const last = checkWhatIsLast()
-  const undo = checkBesideUndo()
   const { faults: found, unreadable, rows, screens } = recordedRows(recordings, resolve(folder ?? join(root, 'build/recordings')), wanted)
   const [outside, faults] = [true, false].map((isOutside) => found.filter((one) => one.includes('超出這一列') === isOutside))
   const specifications = checkSpecifications()
-  print('程式裡自己對齊的', aligned)
-  print('對清單說的話不在最後', last)
-  print('在「還原」旁邊沒有寫位置的', undo)
   print('別的規格又寫了一次站在哪裡', specifications)
   print(`錄影裡站錯的（看了 ${screens} 個畫面、${rows} 列）`, faults)
   print('錄影裡超出一列的', outside)
   if (unreadable.length > 0) print('讀不懂的錄影，沒有檢查', unreadable)
-  if (last.length + undo.length + specifications.length + outside.length > 0) process.exitCode = 1
-  if (isRelease && aligned.length + faults.length + unreadable.length > 0) process.exitCode = 1
+  if (specifications.length + outside.length > 0) process.exitCode = 1
+  if (isRelease && faults.length + unreadable.length > 0) process.exitCode = 1
 }
 
 const options = process.argv.slice(2)
