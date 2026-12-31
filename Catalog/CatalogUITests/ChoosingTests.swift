@@ -102,7 +102,8 @@ final class ChoosingTests: XCTestCase {
         try recorder.finish()
     }
 
-    /// Where a row that is a menu takes a touch, that of iOS and ours: on its words, from the edge down, and at its end.
+    /// Where a row that is a menu takes a touch, that of iOS and ours: on its words, from the edge down, and on the plus
+    /// at its end. Beside the plus is the margin of the card, where a menu of iOS does not open either.
     func testWholeRowOpensTheMenu() throws {
         let isWanted = try ScreenRecorder.isWanted("filtereditor-empty", in: "FilterEditor")
         try XCTSkipUnless(isWanted, "This run does not record it")
@@ -112,7 +113,7 @@ final class ChoosingTests: XCTestCase {
         for (scene, label, item) in [
             ("IOSFaults/menu-disabled", "加入照片", "拍照"), ("FilterEditor/empty", "加入過濾條件", "狀態"),
         ] {
-            for (x, y) in [(0.2, 2), (0.2, 5), (0.2, 10), (0.2, 26), (0.95, 26)] {
+            for (x, y) in [(0.2, 2), (0.2, 5), (0.2, 10), (0.2, 26), (0.93, 26)] {
                 try recorder.restart(scene: scene)
                 let named = NSPredicate(format: "label BEGINSWITH %@", label)
                 XCTAssertTrue(app.cells.containing(named).firstMatch.waitForExistence(timeout: 10))
@@ -124,7 +125,7 @@ final class ChoosingTests: XCTestCase {
                 if scene == "FilterEditor/empty", y >= 5, !isOpen { closed.append("\(x) \(y)") }
             }
         }
-        XCTAssertEqual(closed, [], "44 of the 52 points of the row open the menu, from one end to the other")
+        XCTAssertEqual(closed, [], "44 of the 52 points of the row open the menu, from the first word to the plus")
     }
 
     /// The rows of iOS do all of it: add, take out after a question, and the rest of the form still works.
