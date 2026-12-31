@@ -7,7 +7,9 @@ final class FoldTrialTests: XCTestCase {
     func testFieldsAfterFolding() throws {
         let name = "textfield-trial-fold"
         continueAfterFailure = true
-        try XCTSkipUnless(ScreenRecorder.isWanted(name) && ProcessInfo.processInfo.environment["RECORDING_DEVICE"] == "duo", "This run does not record it")
+        try XCTSkipUnless(
+            ScreenRecorder.isWanted(name, devices: ["duo"], iphone: false), "This run does not record it"
+        )
         let recorder = try ScreenRecorder("\(name)-walk", scene: "TextField/trial-fold"), app = recorder.app
         addTeardownBlock { @MainActor in try? recorder.turnHinge(to: 180) }
         func say(_ when: String) {

@@ -89,9 +89,10 @@
     {
       "id": "TASK-13",
       "title": "套件附一個技能：把網頁產品做成 iOS app",
-      "status": "open",
+      "status": "done",
+      "doneRef": "ae663ef8",
       "evidence": ["使用者 2027-01-01 問「有需要哪一部分變成技能嗎」；步驟在 packaging/ios-workflow.md，規則在 packaging/template/governance/overlay.md"],
-      "notes": "只有步驟適合變成技能：做 app 的時候才載入。技能檔只寫什麼時候用、以及照 ios-workflow.md 做，步驟不抄第二份。規則留在 overlay.md，每次都載入；合不合規由 ios:check 擋。init、add、update 要會放到 .claude/skills 和 .agents/skills，並確認設計系統的 governance:check 收這個檔（它有自己的技能清單）。"
+      "notes": "沒有技能檔：設計系統的 governance:check 只收它自己清單裡的技能（GOV-SKILL-004、GOV-EXTENSION-001），子資料夾也不收。所以觸發的那一句寫在 packaging/template/governance/overlay.md，每次都載入；步驟只在 packaging/ios-workflow.md。要放技能檔，得先改 ajenchen/design-system，那要使用者同意。"
     },
     {
       "id": "TASK-14",
@@ -111,9 +112,10 @@
     {
       "id": "TASK-16",
       "title": "工具也收產品資料夾裡面的 app：apps/<產品>/app",
-      "status": "open",
+      "status": "done",
+      "doneRef": "ae663ef8",
       "evidence": ["packaging/cli/app.mjs、add.mjs、init.mjs 只做 apps/<名稱>；忽略的路徑也只有 apps/*/.storybook/ui-flow/、apps/*/.storybook/flows/"],
-      "notes": "一個產品同時有網頁和 iOS app 時，兩個放在同一個產品資料夾：apps/<產品>/web 和 apps/<產品>/app，package.json 留在 apps/<產品>（設計系統的檢查要求 apps/* 每個都有，workspaces 只能是 apps/*）。add 要能指定放在哪，錄影、檢查、Storybook、打包都照 app-design-system.json 寫的路徑。用打包檔在一個有網頁產品的乾淨資料夾試一次，check-app-selftest 加這一種。"
+      "notes": "`app-design-system add <名稱> --in apps/<產品>/app`。check-closed.mjs 在一個有網頁的產品、沒有網路時試過：裝、verify:consumer、Storybook、打包、升級都過。放在這個位置的 app 還沒在 Mac 上建置過，跟 TASK-12 的下一次試做一起。"
     }
   ],
   "dsUpgrade": {
