@@ -35,7 +35,6 @@ enum LayoutExamples: ExampleSet {
         case "layers-around": Layers(kind: .around)
         case "layers-touch": Layers(kind: .touch)
         case "card-margins": CardMarginsPage()
-        case "trial-read": ReadTrial()
         default: rows(id)
         }
     }
