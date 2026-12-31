@@ -124,32 +124,6 @@ struct SwipeThatAsks: View {
     }
 }
 
-/// A table in which several rows are chosen, and which can be sorted.
-struct SortedTable: View {
-    @Environment(\.isOurs) private var isOurs
-    @State private var chosen: Set<Equipment.ID> = ["tripod", "microphone"]
-    @State private var order = [KeyPathComparator(\Equipment.name)]
-
-    var body: some View {
-        Group {
-            if isOurs {
-                Table(SampleData.equipment, selection: $chosen) {
-                    TableColumn("器材", value: \.name)
-                    TableColumn("取件地點", value: \.place.name)
-                    TableColumn("狀態", value: \.status.rawValue)
-                }
-            } else {
-                Table(SampleData.equipment.sorted(using: order), selection: $chosen, sortOrder: $order) {
-                    TableColumn("器材", value: \.name)
-                    TableColumn("取件地點", value: \.place.name)
-                    TableColumn("狀態", value: \.status.rawValue)
-                }
-            }
-        }
-        .environment(\.editMode, .constant(.active))
-    }
-}
-
 struct SwipeAtLargestText: View {
     var body: some View {
         List {

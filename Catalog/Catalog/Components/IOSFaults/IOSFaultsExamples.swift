@@ -32,7 +32,6 @@ enum IOSFaultsExamples: ExampleSet {
         case "swipe-largest": SwipeAtLargestText()
         case "swipe-question": SwipeThatAsks(asksOnRow: true)
         case "swipe-question-list": SwipeThatAsks(asksOnRow: false)
-        case "sorted-table": SortedTable()
         default: screens(id)
         }
     }

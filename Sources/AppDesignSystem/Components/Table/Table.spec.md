@@ -40,5 +40,4 @@ Table(loans, sortOrder: $order) {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 排序和多選 | 不放在同一張表 | 有：可以同時用 | iOS 沒有畫出第一欄的欄名 | iOS 壞掉：iosfaults-sorted-table |
 | 很大的字 | iPad 上也只剩第一欄 | 有：每一欄都留著 | 欄很窄，字會被截斷 | 從 iOS 推導：字變大時減少欄數（[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Reduce the number of columns when the font size increases to avoid truncation and enhance readability」），用 iOS 窄畫面的一欄；測試：testColumnsInFiles；位置：不放東西 |

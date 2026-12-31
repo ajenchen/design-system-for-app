@@ -202,28 +202,6 @@
       "thenTap": "刪除"
     },
     {
-      "id": "sorted-table",
-      "title": "第一欄的名稱不見了",
-      "detail": "打開的 iPhone Duo，表格又能排序又能選，編輯時第一欄沒有名稱。",
-      "native": "`Table(…, selection:, sortOrder:)`，`editMode` 是 `.active`",
-      "instead": "選取的時候不排序。",
-      "usedBy": [
-        "Table"
-      ],
-      "seen": "27.2",
-      "devices": [
-        "duo"
-      ]
-    },
-    {
-      "id": "sorted-table-ours",
-      "title": "第一欄的名稱在",
-      "detail": "選取的時候不能排序。",
-      "devices": [
-        "duo"
-      ]
-    },
-    {
       "id": "search-scopes",
       "title": "縮小範圍的按鈕被切掉",
       "detail": "打開的 iPhone Duo，左邊那一欄的範圍比清單寬，兩邊被切掉。",
