@@ -485,6 +485,8 @@ async function convertFlow({ name, story, graph, component }, encode) {
     if (y === 0 && width >= own.width) return place(own.width - 24, round(own.height / 2) - 12, 24, 24)
     const left = Math.max(0, x)
     const top = Math.max(0, y)
+    // The canvas would only say that it cannot use the recording.
+    if (left >= Math.min(own.width, x + width) || top >= Math.min(own.height, y + height)) throw Error(`${name}: what starts the step from ${from} to ${to} is not on the picture of ${from}. Scroll to it before that picture`)
     return place(left, top, Math.min(own.width - left, width), Math.min(own.height - top, height))
   })
   writeFileSync(join(output, 'anchors.json'), JSON.stringify({ width: size.width, height: size.height, edges, images, specs }))
