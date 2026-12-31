@@ -259,6 +259,9 @@ final class WorkBrowseTests: XCTestCase {
             $0.tap()
             XCTAssertTrue(self.app.staticTexts["3件的負責人"].waitForNonExistence(timeout: 10))
             XCTAssertFalse(self.app.staticTexts["未選取工作"].exists, "The open item closes when choosing is over")
+            guard self.isWide else { return }
+            let isMarked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: self.row("驗證碼第二次寄送沒有收到"))
+            XCTAssertEqual(XCTWaiter().wait(for: [isMarked], timeout: 10), .completed, "The row of the open item is not marked")
         }
 
         try recorder.restart()

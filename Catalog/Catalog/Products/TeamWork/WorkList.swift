@@ -30,6 +30,8 @@ struct WorkList: View {
     @FocusState private var isTyping: Bool
     @State private var editMode = EditMode.inactive
     @State private var chosen: Set<WorkItem.ID> = []
+    /// How often iOS has emptied the selection by itself. Each time the list has to mark the open item again.
+    @State private var emptied = 0
     @State private var deleting: Set<WorkItem.ID> = []
     @State private var page: Page?
 
@@ -144,7 +146,8 @@ struct WorkList: View {
 
     /// Outside edit mode the list has one selected row, the item that is open. In edit mode it has the chosen ones.
     private var rows: Binding<Set<WorkItem.ID>> {
-        Binding {
+        _ = emptied
+        return Binding {
             isEditing ? chosen : Set([selection].compactMap(\.self))
         } set: { ids in
             if isEditing {
@@ -154,8 +157,8 @@ struct WorkList: View {
                 chosen = ids
                 editMode = .active
             } else if ids.isEmpty, isBesideItem {
-                // iOS empties it when choosing is over. Nobody has closed the item that is open.
-                return
+                // When choosing is over. Nobody has closed the item that is open.
+                emptied += 1
             } else {
                 if let id = ids.first { store.read(id) }
                 selection = ids.first
