@@ -81,10 +81,12 @@ private struct UndoOfIOS: ViewModifier {
 
     @Binding var undos: [Undo]
     @State private var page = Page()
+    @State private var isCovered = false
     @Environment(\.undoManager) private var undoManager
 
     func body(content: Content) -> some View {
         content
+            .background { ShakeListener(hasUndo: !undos.isEmpty && !isCovered) { isCovered = $0 } }
             .onAppear {
                 page.isShown = true
                 offer()
@@ -94,6 +96,7 @@ private struct UndoOfIOS: ViewModifier {
                 offer()
             }
             .onChange(of: undos.last?.id) { offer() }
+            .onChange(of: isCovered) { offer() }
             .onChange(of: undoManager) { before, _ in
                 before?.removeAllActions(withTarget: page)
                 offer()
@@ -102,10 +105,94 @@ private struct UndoOfIOS: ViewModifier {
 
     private func offer() {
         undoManager?.removeAllActions(withTarget: page)
-        guard page.isShown, let undo = undos.last else { return }
+        guard page.isShown, !isCovered, let undo = undos.last else { return }
         undoManager?.registerUndo(withTarget: page) { _ in $undos.takeBackLast() }
         undoManager?.setActionName(undo.name)
     }
+}
+
+/// iOS starts at the first responder when it looks for what a shake or three fingers take back, and asks nothing where
+/// there is none: on every page where nobody writes. Apple has the page itself become it. This view does, as long as
+/// there is something to take back, and never takes it from a field. It also tells when a sheet covers the page: what is
+/// taken back then would change where nobody sees it.
+struct ShakeListener: UIViewRepresentable {
+    let hasUndo: Bool
+    let coveredChanged: @MainActor (Bool) -> Void
+
+    func makeUIView(context: Context) -> Responder { Responder() }
+
+    func updateUIView(_ view: Responder, context: Context) {
+        view.hasUndo = hasUndo
+        view.coveredChanged = coveredChanged
+    }
+
+    final class Responder: UIView {
+        private static let hasLeft = Notification.Name("AppDesignSystem.ShakeListener.hasLeft")
+
+        var hasUndo = false { didSet { if hasUndo != oldValue { listen() } } }
+
+        var coveredChanged: (@MainActor (Bool) -> Void)?
+        private var wasCovered = false
+
+        override var canBecomeFirstResponder: Bool { hasUndo }
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            let endings = [UITextField.textDidEndEditingNotification, UITextView.textDidEndEditingNotification]
+            for name in endings + [Self.hasLeft] {
+                NotificationCenter.default.addObserver(self, selector: #selector(listen), name: name, object: nil)
+            }
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("Only made in code") }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window == nil { leave() } else { listen() }
+        }
+
+        /// iOS pales the page below everything that has to be answered first, and tells every view.
+        override func tintColorDidChange() {
+            super.tintColorDidChange()
+            Task {
+                let isCovered = tintAdjustmentMode == .dimmed && hasSheetAbove
+                guard isCovered != wasCovered else { return }
+                wasCovered = isCovered
+                coveredChanged?(isCovered)
+            }
+        }
+
+        /// Not the question of iOS after a shake, which is about this page, nor its search, which is presented as well.
+        private var hasSheetAbove: Bool {
+            let page = sequence(first: self as UIResponder, next: \.next).first { $0 is UIViewController }
+            var above = (page as? UIViewController)?.presentedViewController
+            while let one = above {
+                if !(one is UIAlertController), !(one is UISearchController) { return true }
+                above = one.presentedViewController
+            }
+            return false
+        }
+
+        /// A moment later: a field that stops writing is still the first responder when it says so.
+        @objc private func listen() {
+            Task {
+                if hasUndo {
+                    if window?.hasFirstResponder == false { becomeFirstResponder() }
+                } else if isFirstResponder {
+                    resignFirstResponder()
+                    leave()
+                }
+            }
+        }
+
+        /// The page beside this one or below this sheet may have something to take back too.
+        private func leave() { NotificationCenter.default.post(name: Self.hasLeft, object: nil) }
+    }
+}
+
+private extension UIView {
+    var hasFirstResponder: Bool { isFirstResponder || subviews.contains(where: \.hasFirstResponder) }
 }
 
 private extension Binding<[Undo]> {

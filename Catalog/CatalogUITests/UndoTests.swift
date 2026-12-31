@@ -65,6 +65,26 @@ final class UndoTests: XCTestCase {
         undo.tap()
         XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Nothing is left to take back")
         XCTAssertEqual(share.frame.midX, before.midX, accuracy: 1, "The other one stays where it is")
+        let state = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '借出中'")).firstMatch
+        XCTAssertTrue(state.waitForExistence(timeout: 5), "The page says what was taken back")
+    }
+
+    /// What a sheet covers does not change behind it.
+    func testNothingIsTakenBackBehindASheet() throws {
+        try open("detail")
+        let undo = app.buttons["還原歸還"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
+        app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH '分享'")).firstMatch.tap()
+        let sheet = app.otherElements["ActivityListView"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 30), app.debugDescription)
+        app.typeKey("z", modifierFlags: .command)
+        shake()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "iOS asks nothing about the page behind")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "The sheet is gone")
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "Nothing was taken back behind it")
+        app.typeKey("z", modifierFlags: .command)
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Now it is taken back")
     }
 
     /// iOS takes the title bar away during a search, unless the page asks for it.

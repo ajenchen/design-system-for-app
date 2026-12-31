@@ -34,7 +34,6 @@ private struct Favorites: View {
                     }
                     .navigationTitle("喜好項目")
                     .undoButton($undos)
-                    .background { ShakeListener(hasUndo: !undos.isEmpty) }
                     .navigationDestination(for: Equipment.self) { item in
                         EquipmentPage(item: item) {
                             path = []
@@ -73,7 +72,8 @@ private struct EquipmentPage: View {
 
 /// A small title with something else beside it.
 private struct BorrowedItem: View {
-    @State private var undos = [Undo("歸還") {}]
+    @State private var isReturned = true
+    @State private var undos: [Undo] = []
     @State private var path = [SampleData.equipment[2]]
 
     var body: some View {
@@ -85,14 +85,15 @@ private struct BorrowedItem: View {
             .navigationDestination(for: Equipment.self) { item in
                 List {
                     LabeledContent("取件地點", value: item.place.name)
-                    LabeledContent("狀態", value: "已歸還")
+                    LabeledContent("狀態", value: isReturned ? "已歸還" : LoanStatus.onLoan.rawValue)
                 }
                 .navigationTitle(item.name)
                 .navigationBarTitleDisplayMode(.inline)
-                .navigationSubtitle("\(SampleData.day(4, .long))歸還")
+                .navigationSubtitle(isReturned ? "\(SampleData.day(0, .long))歸還" : "\(SampleData.day(4, .long))到期")
                 .undoButton($undos) { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: item.name) } }
             }
         }
+        .onAppear { undos = [Undo("歸還") { isReturned = false }] }
     }
 }
 
@@ -112,7 +113,7 @@ private struct Searching: View {
 
     var body: some View {
         NavigationStack {
-            if keepsBar { searchable(list).undoButton($undos).background { ShakeListener(hasUndo: !undos.isEmpty) } } else { searchable(list.undoButton($undos)) }
+            if keepsBar { searchable(list).undoButton($undos) } else { searchable(list.undoButton($undos)) }
         }
         .onChange(of: isSearching) {
             if isSearching { remove(["projector"]) }
@@ -167,7 +168,6 @@ private struct LoanSheet: View {
                         Button("借用", systemImage: "checkmark", role: .confirm) {}
                     }
                 }
-                .background { ShakeListener(hasUndo: !undos.isEmpty) }
             }
             .specSurface()
             .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }

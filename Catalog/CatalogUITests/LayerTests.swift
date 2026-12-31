@@ -18,7 +18,7 @@ final class LayerTests: XCTestCase {
         return try ScreenRecorder("layout-\(example)-measured", scene: "Layout/\(example)")
     }
 
-    func testNothingMovesForWhatIsBehind() throws { try compare("layers-behind", most: 17) }
+    func testNothingMovesForWhatIsBehind() throws { try compare("layers-behind", most: 18) }
 
     func testNothingMovesForWhatIsAround() throws { try compare("layers-around", most: 25) }
 

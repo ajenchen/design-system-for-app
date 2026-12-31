@@ -105,6 +105,8 @@ private struct LayersBehind: View {
             .with(has) { $0.onFloatingPlaceChange { _ in } }
         Label("帳篷", systemImage: "tent")
             .with(has) { $0.background { SheetPull {} } }
+        Label("望遠鏡", systemImage: "binoculars")
+            .with(has) { $0.background { ShakeListener(hasUndo: true) { _ in } } }
         TextField("備註", text: .constant("週六下午還回來，少一條電源線"), axis: .vertical)
             .with(has) { $0.background { StaysInSight() } }
         TextField("名稱", text: .constant("相機腳架"))
