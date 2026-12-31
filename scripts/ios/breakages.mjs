@@ -36,6 +36,8 @@ export const breakages = [
   ['not-native', '自己的東西沒有依據', `${tag}.spec.md`, put('| 使用者：分類色 |', '| 比較好看 |')],
   ['not-native', '有橫條的清單沒有補兩邊', examples, inList('List { Text("可借") }.safeAreaBar(edge: .bottom) { CommentComposer(text: .constant("")) {} }')],
   ['not-native', '底部單獨一顆站在正中間', examples, inList('List {}.toolbar { ToolbarItem(placement: .bottomBar) { Button("登記", systemImage: "plus") {} } }')],
+  ['not-native', '會刪掉東西的在選單最上面', examples, inList('Menu("更多") { Button("刪除", role: .destructive) {}; Button("分享") {} }')],
+  ['not-native', '字最大時少了一顆按鈕', 'Sources/AppDesignSystem/Components/Welcome/WelcomePage.swift', put(/if endsWithButton, hasButton \{ button \}\n/, '\n')],
   ['rows', '自己排一列', examples, inList('HStack(alignment: .top) { Image(systemName: "bell"); Text("提醒") }')],
   ['rows', '列的底寫在別的東西前面', examples, inList('ItemRow("投影機").listRowBackground(Color.clear).swipeActions {}')],
   ['rows', '錄到的字往下掉了 6', 'build/recordings/itemrow-lines/standard.json', frame(({ type }) => type === 'Text', (at) => { at[1] += 6 })],

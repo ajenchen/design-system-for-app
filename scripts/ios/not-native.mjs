@@ -12,7 +12,8 @@
 // a part of iOS and does not stand beside that part alone: 「看不見的東西」 in Layout.spec.md; and when a modifier chooses in the place of iOS and no comment
 // above it says why: Apple's sentence, a page of its apps, or the fault that it goes round; and when a table says where
 // something stands as on a screen of iOS, and nobody measured how far from the thing beside it; and when a sheet or a
-// question belongs to a section, and so to each of its rows.
+// question belongs to a section, and so to each of its rows; and when something is wrong that would be wrong in every app
+// (`wrongAnywhere`): a size that does not grow, an action that only one size of text has, a picture that VoiceOver cannot read.
 //
 //   node scripts/ios/not-native.mjs [component …]     only these components
 //   node scripts/ios/not-native.mjs --selftest        breaks what it looks for in Swift, and fails unless it is found
@@ -28,7 +29,7 @@ import { codeOf, components, recordings } from './definitions.mjs'
 import { isDistance, measureAll, readMeasures } from './measures.mjs'
 import { root, specs } from './project.mjs'
 import { hasProof, hasScreen } from './proofs.mjs'
-import { barsWithoutDistance, barsWithoutMargins, buttonsInTheMiddle, choicesOfOurs, controlsInBars, dayAndTimeJoined, distance, listStyles, openedByRows, unseenAlone, valuesWithMoreThanWords } from './swift-rules.mjs'
+import { barsWithoutDistance, barsWithoutMargins, buttonsInTheMiddle, choicesOfOurs, controlsInBars, dayAndTimeJoined, distance, listStyles, openedByRows, unseenAlone, valuesWithMoreThanWords, wrongAnywhere } from './swift-rules.mjs'
 
 const isSelftest = process.argv.includes('--selftest')
 const wanted = process.argv.slice(2).filter((one) => !one.startsWith('--'))
@@ -232,6 +233,28 @@ function selftest() {
   for (const one of left) assert.deepEqual(chosenIn(one), [])
   for (const one of ours) assert.equal(chosenIn(one).length, 1, one)
 
+  const image = 'Button {\n    choose()\n} label: {\n    Image(systemName: "star").font(.title)\n}'
+  const inView = (code, more = '') => `struct Page: View {\n    ${more}\n    var body: some View {\n${code}\n    }\n}`
+  const anyApp = [
+    '// The disc is 18 wide in Messages, “The number stays the same with larger text”.\nMark()\n    .font(.system(size: 18))', 'Text(value).lineLimit(1)', 'Text("可借").foregroundStyle(dark ? .white : .black)',
+    'Menu("更多") {\n    Button("分享") {}\n    Section { Button("刪除", role: .destructive) { asks = true } }\n}', 'row.swipeActions {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("搬移⋯") {}\n}',
+    'list.confirmationDialog("要刪除嗎？", isPresented: Binding { asks } set: { asks = $0 }) {\n    Button("刪除", role: .destructive) { store.delete(id) }\n}',
+    'Picker("狀態", selection: $state) {\n    Text("全部").tag(nil)\n    Text("是").tag(true)\n    Text("否").tag(false)\n}', 'TextField("天數", value: $days, format: .number)\n    .keyboardType(.numberPad)',
+    inView(`${image}\n.touchTarget()\n.accessibilityLabel("一顆星")`), inView('if isLarge { button } else { menu }\nif !isLarge { Text("多一行") }', '@Environment(\\.dynamicTypeSize.isAccessibilitySize) private var isLarge'),
+    'List { row }.overlay(alignment: .bottom) { Text("3件") }', inView('mark.accessibilityAddTraits(isChosen ? .isSelected : [])', 'let isChosen: Bool'), 'Tab("喜好項目", systemImage: "star") {}', 'Text("無法載入器材")',
+  ]
+  const noApp = [
+    'Text("可借").font(.system(size: 13))', 'Text(name).lineLimit(1)', 'Text("可借").foregroundStyle(.black)', '[GridItem(.fixed(130))]', 'row.contentState(.ready)', 'row.padding(.horizontal, 0)', 'page.id(UUID())',
+    'Slider(value: $light) {} minimumValueLabel: { Image(systemName: "sun.max") }', 'Tab("新增預約", systemImage: "calendar") {}', 'Tab("預約", systemImage: "plus") {}', 'Button("允許") {}', 'Text("載入失敗")',
+    'Menu("更多") {\n    Button("刪除", role: .destructive) { asks = true }\n    Button("分享") {}\n}', 'row.swipeActions {\n    Button("搬移⋯") {}\n    Button("刪除", role: .destructive) { asks = true }\n}',
+    'Button("刪除", role: .destructive) { store.delete(id) }', 'Picker("提醒", selection: $reminds) {\n    Text("開").tag(true)\n    Text("關").tag(false)\n}', 'TextField("天數", value: $days, format: .number)',
+    inView('Form { TextField("用途", text: $purpose) }\n.sheetCancelButton()'), inView(`${image}\n.touchTarget()`), inView(`${image}\n.accessibilityLabel("一顆星")`), inView('mark', 'let isChosen: Bool'),
+    inView('if !isLarge { Button("加入") {} }', '@Environment(\\.dynamicTypeSize.isAccessibilitySize) private var isLarge'), 'List { row }.overlay(alignment: .bottom) { Button("加入") {} }',
+  ]
+  const wrongIn = (text) => wrongAnywhere([{ file: 'Page.swift', text }], hasReason).map(({ fault }) => fault)
+  for (const one of anyApp) assert.deepEqual(wrongIn(one), [], one)
+  for (const one of noApp) assert.equal(wrongIn(one).length, 1, `${one}: ${wrongIn(one)}`)
+
   const alone = (text, page, recorded = '') => unseenAlone([{ file: 'X.swift', text }], [{ file: 'Recorder.swift', text: recorded }], page)
   const reader = 'struct Finder: UIViewRepresentable {\n    func makeUIView() {}\n}'
   const compared = [
@@ -294,7 +317,7 @@ function selftest() {
   ]
   for (const [index, one] of far.entries()) assert.deepEqual(one, [], `far ${index}`)
   for (const [index, one] of near.entries()) assert.equal(one.length, 1, `near ${index}`)
-  console.log(`自我檢查：${right.length + words.length + sided.length + left.length + compared.length + placed.length + far.length} 種對的沒事，弄壞的 ${broken.length + more.length + narrow.length + ours.length + neverCompared.length + silent.length + near.length} 種都找到`)
+  console.log(`自我檢查：${right.length + words.length + sided.length + left.length + anyApp.length + compared.length + placed.length + far.length} 種對的沒事，弄壞的 ${broken.length + more.length + narrow.length + ours.length + noApp.length + neverCompared.length + silent.length + near.length} 種都找到`)
 }
 
 if (isSelftest) {
@@ -340,6 +363,7 @@ const inCode = wanted.length > 0 ? [] : [
   ['貼住清單的一排（Layout.spec.md「左右邊距」）', barsWithoutDistance(pages())],
   ['有橫條、卡片會太靠邊的清單（Layout.spec.md「左右邊距」）', barsWithoutMargins(code.filter(isNoTrial))],
   ['替 iOS 決定的，上面要有註解寫 Apple 的一句話、iosfaults-… 或 iOS 自己這樣做的畫面', choicesOfOurs([...library(), ...catalog()], { hasReason, stylesOfButton })],
+  ['在哪個 app 都不對的，真的要就在上面寫依據', wrongAnywhere([...library(), ...catalog()].filter((one) => isNoTrial(one) && one.file !== layers), hasReason)],
   ['自己放進上下緣的', controlsInBars(catalog().filter(isNoTrial), libraryViews)],
   ['底部單獨一顆（NavigationBar.spec.md「動作放哪裡」）', buttonsInTheMiddle(code)],
   ['每一列都會打開的', openedByRows(code)],

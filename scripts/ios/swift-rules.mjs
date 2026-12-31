@@ -304,6 +304,128 @@ export const madeAgain = (sources, libraryViews) => sources.flatMap(({ file, tex
   return same && (name === same || !new RegExp(`\\b${same}\\b`).test(inner)) ? [{ file, index: from, fault: `元件庫有 \`${same}\`，不自己做一個` }] : []
 }))
 
+// ── What is wrong in every app, whatever it is about ──────────────────────────────────────────────────────────────────
+
+/** The texts of the code stay, its comments are gone. */
+const said = (text) => text.replace(/(^|\s)\/\/.*/g, (found) => ' '.repeat(found.length))
+const filledIn = /\b(?:TextField\w*|TextEditor|SecureField|NumberField|Toggle|Picker|DatePicker|Stepper|Slider)\(/
+const pressed = /\b(?:Button|Menu|Toggle|Picker|Link|TextField|\w*(?:Button|Composer|Bar))\b|\b(?:button|action)\b/
+
+/** Each rests on one sentence of iOS and names no page: what stands in the code, and what iOS wants. */
+const everywhere = [
+  // Apple's own apps follow the size of the words, light and dark, and the width of every window.
+  [/(?<!" "\)\.font\()\.system\(size: [\d.]+\b|(?<!\bvalue\w*\)?)\.lineLimit\(1\)(?!\s*\.(?:minimumScaleFactor|accessibilityShowsLargeContentViewer))|\bGridItem\(\.fixed\b|\.frame\(width: \d{3}|\bUIScreen\.main\b/g, '大小寫死了：人把字調大、手機轉向或打開時不會跟著變'],
+  [/(?<!\? |: |\w)(?:\b(?:UI)?Color)?\.black\b(?!\.opacity)|\.(?:background|fill|tint|listRowBackground)\((?:Color)?\.white\)/g, '顏色寫死了：深色時看不見。用 iOS 的系統色'],
+  // What iOS does anyway needs no line, so whatever decided it is gone.
+  [/\.(?:contentState\(\.ready|keyboardType\(\.default|opacity\(1(?:\.0)?|disabled\(false|hidden\(false|lineLimit\(nil|padding\([^()]*(?<![\w.])0(?:\.0)?)\)/g, '寫了跟沒寫一樣：決定它的條件不見了'],
+  [/\.id\([^()\n]*\b(?:UUID\(|Date\(|random\()/g, '每畫一次就是新的一個：捲到哪裡、打到一半的字都會不見'],
+  [/\b(?:minimum|leading|decrement)\w*: \{[^{}]*?"[^"]*\b(?:max|plus|forward)\b|\b(?:maximum|trailing|increment)\w*: \{[^{}]*?"[^"]*\b(?:min|minus|backward)\b/g, '符號和它的位置說相反的話'],
+  [/\bTab\((?:"(?:新增|加入|建立|掃描|拍|登出|傳送)[^"]*"|[^()\n]*systemImage: "(?:plus|trash|checkmark|xmark|pencil|arrow\.|square\.and)[\w.]*")/g, '分頁是去哪裡，不是做什麼：動作放工具列'],
+  [/\bButton\("(?:允許|不允許|確定|是|否|OK|Yes|No|點[^"]*|按[^"]*)"/g, '按鈕寫會發生什麼的動詞。「允許」只有 iOS 自己問的時候能寫'],
+  [/(?<!bad: )"(?:[^"，。\n]{2,}(?:失敗|錯誤|無效|有誤)[。！]?|(?:哎呀|抱歉|請稍候|請輸入|是否)[^"\n]*|載入中[^"\n]*)"/g, '說發生什麼事和怎麼辦：Writing.spec.md「每個地方怎麼寫」'],
+]
+
+/** What stands at the top of a block of a menu, one after the other: the whole of each. */
+function itemsOf(inner) {
+  const items = []
+  for (let at = 0, next; (next = /(?<![\w.])(?:[A-Za-z]\w*)(?=\s*[({])/.exec(inner.slice(at)));) {
+    const start = at + next.index
+    at = Math.max(endOfCall(inner, start + next[0].length), start + next[0].length)
+    items.push({ start, name: next[0], text: inner.slice(start, at) })
+  }
+  return items
+}
+
+/** What a rule needs the whole block for: a menu, a sheet, a question. */
+function inBlocks(text) {
+  const code = bare(text)
+  const blocks = blocksOf(code)
+  const holders = (at) => blocks.filter((one) => one.at < at && at < one.at + one.inner.length)
+  const memberOf = (opener) => /\b(?:var|func) (\w+)/.exec(opener)?.[1]
+  const destroys = new Set(blocks.filter(({ opener, inner }) => memberOf(opener) && /^\{\s*Button\([^\n]*role: \.destructive/.test(inner)).map(({ opener }) => memberOf(opener)))
+  const isDestructive = ({ name, text: item }) => destroys.has(name) || /role: \.destructive/.test(item) || [...destroys].some((one) => new RegExp(`\\b${one}\\b`).test(item))
+  const questions = [...code.matchAll(/\.(?:alert|confirmationDialog|confirmsDeletion)(?=\s*\()/g)].map(({ index, 0: { length } }) => [index, endOfCall(code, index + length)])
+  /** With what it names of the same file. */
+  const withMembers = (part) => [part, ...blocks.filter(({ opener }) => /\b(?:var|func) \w+.*\bsome View$/.test(opener) && new RegExp(`\\b${memberOf(opener)}\\b`).test(part)).map(({ inner }) => inner)].join('\n')
+  const holds = (part) => pressed.test(withMembers(part))
+  const sizes = ['isAccessibilitySize', ...[...text.matchAll(/@Environment\(\\\.(?:dynamicTypeSize\.isAccessibilitySize|\w+SizeClass)\)\s+(?:private )?var (\w+)/g)].map(([, name]) => name)].join('|')
+  const bySize = blocks.flatMap((one) => {
+    const [, not, name, is] = new RegExp(`\\bif\\b[^\\n]*?(!?)(?:\\w+\\.)*\\b(${sizes})\\b( == \\.\\w+)?`).exec(one.opener) ?? []
+    return name && holds(one.inner) ? [{ ...one, name, side: `${not}${is}` }] : []
+  })
+  const found = []
+  const add = (at, fault) => found.push([at, fault])
+
+  for (const one of bySize) {
+    const hasOther = /^\s*else\b/.test(code.slice(one.at + one.inner.length + 1)) || bySize.some(({ name, side }) => name === one.name && side !== one.side)
+    if (!hasOther) add(one.at, '只有一種字級或寬度有這顆：另一種時也要按得到')
+  }
+  for (const { opener, at, inner } of blocks) {
+    const kind = /\b(Menu|contextMenu|swipeActions)\b[^{}]*$/.exec(opener)?.[1]
+    const items = kind ? itemsOf(inner.slice(1)).filter(({ name }) => !['if', 'else', 'switch', 'let'].includes(name)) : []
+    const wrong = items.find((item, index) => isDestructive(item) && items.slice(...(kind === 'swipeActions' ? [0, index] : [index + 1])).some((other) => !isDestructive(other)))
+    if (wrong) add(at + 1 + wrong.start, kind === 'swipeActions' ? '會刪掉東西的，滑動時放最外面：寫在第一個' : '會刪掉東西的，在選單放最後面')
+    if (/(?<![\w.])Picker\b/.test(opener) && [...inner.matchAll(/\.tag\(/g)].length === 2 && /\.tag\(true\)/.test(inner) && /\.tag\(false\)/.test(inner)
+      && !/^\s*\.pickerStyle\(\.inline\)/.test(code.slice(at + inner.length + 1))) add(at, '開或關用 Toggle，不用兩個選項的 Picker')
+  }
+  for (const { index, 0: { length } } of said(text).matchAll(/\bButton\("刪除[^\n]*role: \.destructive[^\n]*?\) \{/g)) {
+    const action = blockAt(code, index + length)
+    const members = holders(index).map(({ opener }) => memberOf(opener)).filter(Boolean)
+    const isAsked = questions.some(([start, end]) => (start < index && index < end) || members.some((one) => new RegExp(`\\b${one}\\b`).test(code.slice(start, end))))
+    if (!isAsked && !/^\s*(?:\w+ = [^\n]*)?$/.test(action)) add(index, '按一下就刪掉：先問，或能還原')
+  }
+  for (const { index } of code.matchAll(/\.sheetCancelButton\(\)/g)) {
+    const type = holders(index).toSorted((a, b) => a.at - b.at)[0]
+    if (filledIn.test(type?.inner)) add(index, '填到一半按取消就全部不見：寫 hasChanges')
+  }
+  for (const { index, 0: name } of code.matchAll(/(?<![\w.])TextField(?=\([^\n]*\b(?:value|format): )/g)) {
+    if (!/\.keyboardType\(/.test(code.slice(index, endOfCall(code, index + name.length) + 200).split(/\n\s*\n|\n\s*\}/)[0])) add(index, '填數字的欄位要數字鍵盤')
+  }
+  for (const { index, 0: name } of code.matchAll(/(?<![\w.])(?:List|Form|ScrollView)(?=\s*[({])/g)) {
+    let end = endOfCall(code, index + name.length)
+    for (let next; (next = /^\s*\.(\w+)/.exec(code.slice(end)));) {
+      const start = end + next[0].length
+      end = endOfCall(code, start)
+      if (next[1] === 'overlay' && /^\(alignment: \.(?:top|bottom)/.test(code.slice(start)) && holds(code.slice(start, end))) add(start, '會蓋住清單最後一列：用 .safeAreaBar')
+    }
+  }
+  // What one sees has to be heard.
+  for (const { opener, at, inner } of blocks.filter(({ opener, around }) => around.length === 0 && /\bstruct \w+[^{]*:[^{]*\bView\b/.test(opener))) {
+    if (/\blet is(?:Chosen|Selected|Checked): Bool\b/.test(inner) && !/\.isSelected\b|\baccessibilityValue\(|(?<![\w.])Toggle\(/.test(inner)) add(at, '看得到有沒有選，旁白聽不到：加 .accessibilityAddTraits(.isSelected)')
+    for (const { index, 0: { length } } of inner.matchAll(/(?<![\w.])Button(?:\(action: [^()\n]*\)|\([^()\n]*role: [^()\n]*\)|) \{/g)) {
+      const first = blockAt(inner, index + length)
+      const after = inner.slice(index + length + first.length + 1)
+      const label = /^\s*label: \{/.exec(after)
+      const shown = label ? blockAt(after, label[0].length) : /\(action:/.test(inner.slice(index, index + length)) ? first : 'Text'
+      const chain = code.slice(at + index, endOfChain(code, at + index + 'Button'.length))
+      if (/\b(?:Image|\w*Mark|\w*Icon)\(/.test(shown) && !/(?<!\.)\b(?:Text|Label|\w*[rR]ow|[A-Z]\w*Name|title|label|content)\b/.test(shown) ) {
+        if (!/\.accessibilityLabel\(/.test(chain)) add(at + index, '只有圖的按鈕，旁白說不出它是什麼：加 .accessibilityLabel')
+        if (!/\w*[tT]ouchTarget\b|\.contentShape\(|\.buttonStyle\(\.(?:border|glass)/.test(withMembers(chain))) add(at + index, '只有圖的按鈕比手指小：加 .touchTarget()')
+      }
+    }
+  }
+  return found
+}
+
+/** Where a call ends with everything that is said about it. */
+function endOfChain(code, start) {
+  let end = endOfCall(code, start)
+  for (let next; (next = /^\s*\.\w+/.exec(code.slice(end)));) end = endOfCall(code, end + next[0].length)
+  return end
+}
+
+/** A comment that says why stands above the line, above the view that it changes, or above the member with both. A drawing has its own sizes. */
+export const wrongAnywhere = (sources, hasReason) => sources.flatMap(({ file, text }) => {
+  const lines = text.split('\n')
+  const code = said(text)
+  const drawings = blocksOf(bare(text)).filter(({ around, inner }) => around.length === 0 && drawing.test(inner) && !words.test(inner))
+  const above = (index) => lines.slice(0, index).findLastIndex((line) => !/^\s*(?:\.|\/\/|$)/.test(line))
+  const member = (index) => lines.slice(0, index).findLastIndex((line) => /^\s*(?:@\w+ )*(?:private |public |static )*(?:var|func|let) .*\{\s*$/.test(line))
+  const isReasoned = (index) => [index, above(index), member(index)].some((at) => at >= 0 && hasReason(lines, at)) || drawings.some(({ from, to }) => from <= index && index <= to)
+  return [...everywhere.flatMap(([rule, fault]) => [...code.matchAll(rule)].map(({ index }) => [index, fault])), ...inBlocks(text)]
+    .map(([at, fault]) => ({ file, index: lineAt(text, at), fault })).filter(({ index }) => !isReasoned(index))
+})
+
 // ── What iOS decides ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Values of a field with a symbol, a picture, a tag, or a colour or size of their own. A control is not a value. */
@@ -451,7 +573,7 @@ export function choicesOfOurs(sources, { hasReason, stylesOfButton }) {
       if (/^\s*\/\//.test(line)) return []
       const found = Object.entries(choices).filter(([name]) => new RegExp(`\\.${name}\\b(?![).])`).test(code)).map(([, what]) => what)
         .filter((what) => what !== '按鈕的樣子' || !stylesOfButton.has(/\.buttonStyle\(\.(\w+)/.exec(code)?.[1]))
-        .filter((what) => what !== '標題的大小' || isFirstPage(lines, index))
+        .filter((what) => what !== '標題的大小' || isFirstPage(lines, index) || /\(\.large\)/.test(code))
         .filter((what) => !['按鈕的形狀', '控制項的大小'].includes(what) || !/\.iconOnly/.test(lines.slice(Math.max(0, index - 4), index + 5).join()))
       if (/^\s*\.background\((?!.*, in: )(?:Color|\.)[^\n]*\)$/.test(code)) found.push('底色')
       if (/\.frame\((?:min|ideal|max)?[hH]eight:/.test(code) && !hasNamedReason(code, sources, hasReason)) found.push('高度')

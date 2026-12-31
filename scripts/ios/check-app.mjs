@@ -26,7 +26,7 @@ import { recordedRows } from './row-places.mjs'
 import { missingStates } from './states.mjs'
 import {
   barsWithoutDistance, barsWithoutMargins, buttonsInTheMiddle, byHand, choicesOfOurs, controlsInBars, itemsBesideUndo, linesNotForProducts, listStyles, lookNotTaught,
-  madeAgain, notLast, openedByRows, rowsThatTell, taughtBy, typedByHand, valuesWithMoreThanWords,
+  madeAgain, notLast, openedByRows, rowsThatTell, taughtBy, typedByHand, valuesWithMoreThanWords, wrongAnywhere,
 } from './swift-rules.mjs'
 import { webReasonIn } from './web-names.mjs'
 
@@ -68,7 +68,7 @@ function faultsInSwift(sources) {
   return [
     // ios:duo looks at the products of the library.
     ...(isLibrary ? [] : onDuo(sources, hasPageOfApple)),
-    ...linesNotForProducts(sources), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews), ...ofLines, ...itemsBesideUndo(sources, hasPageOfApple),
+    ...linesNotForProducts(sources), ...wrongAnywhere(sources, mayColour), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews), ...ofLines, ...itemsBesideUndo(sources, hasPageOfApple),
     ...barsWithoutDistance(sources), ...barsWithoutMargins(sources), ...buttonsInTheMiddle(sources), ...controlsInBars(sources, libraryViews), ...valuesWithMoreThanWords(sources), ...openedByRows(sources),
     ...listStyles(sources, hasPageOfApple), ...choicesOfOurs(sources, { hasReason: mayColour, stylesOfButton }),
   ]
