@@ -257,6 +257,7 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.step(from: "people-chosen", to: "assigned", on: button("儲存")) {
             $0.tap()
             XCTAssertTrue(self.app.staticTexts["3件的負責人"].waitForNonExistence(timeout: 10))
+            XCTAssertFalse(self.app.staticTexts["未選取工作"].exists, "The open item closes when choosing is over")
         }
 
         try recorder.restart()

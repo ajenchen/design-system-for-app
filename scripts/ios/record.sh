@@ -141,7 +141,11 @@ if [ -n "${hinge:-}" ]; then
   while kill -0 $$ 2> /dev/null; do
     sleep 0.3
     [ -f build/hinge-next ] || continue
+    begun=$SECONDS
+    echo "$(date +%T) $(cat build/hinge-next)"
     xcrun simctl spawn "$udid" "$PWD/build/hinge" "$(cat build/hinge-next)" || true
+    # Usually a second or two. Twice it took more than a minute, and nothing said what kept the Mac busy.
+    [ $((SECONDS - begun)) -lt 20 ] || { echo "It took $((SECONDS - begun)) s. $(uptime)"; ps -Ao %cpu,comm -r | sed -n 2,7p; }
     rm -f build/hinge-next
   done > build/hinge.log 2>&1 < /dev/null &
 fi

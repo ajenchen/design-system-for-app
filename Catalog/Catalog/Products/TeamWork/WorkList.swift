@@ -149,6 +149,9 @@ struct WorkList: View {
                 // With a keyboard or a trackpad people choose several rows without edit mode.
                 chosen = ids
                 editMode = .active
+            } else if ids.isEmpty, isBesideItem {
+                // iOS empties it when choosing is over. Nobody has closed the item that is open.
+                return
             } else {
                 // An item is read when somebody opens it, not when the app does.
                 if let id = ids.first { store.update(id) { $0.isUnread = false } }
