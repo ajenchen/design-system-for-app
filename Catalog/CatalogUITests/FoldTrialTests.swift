@@ -12,22 +12,28 @@ final class FoldTrialTests: XCTestCase {
         )
         let recorder = try ScreenRecorder("\(name)-walk", scene: "TextField/trial-fold"), app = recorder.app
         addTeardownBlock { @MainActor in try? recorder.turnHinge(to: 180) }
+        /// A slow machine needs more than the minute that the recorder waits.
+        func fold(to degrees: Double) throws {
+            for _ in 1...3 { if (try? recorder.turnHinge(to: degrees)) != nil { return } }
+            try recorder.turnHinge(to: degrees)
+        }
         func say(_ when: String) {
-            for wait in [0, 3] {
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: Double(wait)))
+            for wait in [0.0, 3, 6] {
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: wait))
                 let fields = app.textFields.allElementsBoundByIndex.map { field in
                     "\(field.identifier.isEmpty ? field.label : field.identifier) \(Int(field.frame.width))x\(Int(field.frame.height))"
                 }
-                print("TRIAL fold \(when) +\(wait): \(fields.joined(separator: ", "))")
+                print("TRIAL fold \(when) +\(Int(wait)): \(fields.joined(separator: ", "))")
             }
         }
-        try recorder.turnHinge(to: 0)
+        try fold(to: 0)
         try recorder.restart()
         say("folded at first")
+        try recorder.shoot("folded-0")
         for time in 1...3 {
-            try recorder.turnHinge(to: 180)
+            try fold(to: 180)
             say("open \(time)")
-            try recorder.turnHinge(to: 0)
+            try fold(to: 0)
             say("folded \(time)")
             try recorder.shoot("folded-\(time)")
         }

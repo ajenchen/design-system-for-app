@@ -7,11 +7,19 @@ struct FoldTrial: View {
     @State private var name = "驗證碼第二次寄送沒有收到"
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(preferredCompactColumn: .constant(.detail)) {
             List { Text("工作") }.navigationTitle("會員 app")
         } detail: {
             List {
                 Section {} header: { field.accessibilityIdentifier("ios-header").foregroundStyle(.primary) }
+                Section {} header: {
+                    field.fixedSize(horizontal: false, vertical: true).foregroundStyle(.primary)
+                        .accessibilityIdentifier("ios-header-fixed")
+                }
+                Section {} header: {
+                    field.modifier(LinesByWidth()).fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(.primary).accessibilityIdentifier("header-lines")
+                }
                 Section { field.accessibilityIdentifier("ios-row") }
                 Section { HStack { Image(systemName: "ladybug"); field.accessibilityIdentifier("ios-beside") } }
                 Section { field.modifier(LinesByWidth()).accessibilityIdentifier("lines") }
