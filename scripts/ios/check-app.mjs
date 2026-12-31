@@ -24,7 +24,7 @@ import { faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, definitions, root, specs } from './project.mjs'
 import { recordedRows } from './row-places.mjs'
 import { missingStates } from './states.mjs'
-import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, typedByHand } from './swift-rules.mjs'
+import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, symbolsOf, taughtBy, typedByHand } from './swift-rules.mjs'
 import { webReasonIn } from './web-names.mjs'
 
 const library = specs ? dirname(specs) : join(root, 'node_modules/@qijenchen/app-design-system/Sources/AppDesignSystem')
@@ -50,6 +50,7 @@ const repairsIOS = (lines, index) => isLibrary && [...(lines[index - 1]?.matchAl
 const mayColour = (lines, index) => hasPageOfApple(lines, index) || repairsIOS(lines, index) || /\.tint\((?:ColorToken|Hue)\b/.test(lines[index])
 
 const looksOfApple = JSON.parse(readFileSync(new URL('./look.json', import.meta.url), 'utf8'))
+const symbols = symbolsOf(readFileSync(join(library, 'Components/Icon/Icon.spec.md'), 'utf8'))
 const taught = taughtBy([
   ...readdirSync(library, { recursive: true }).filter((file) => file.endsWith('.spec.md')).map((file) => join(library, file)),
   // In the package it stands beside `Sources`.
@@ -60,7 +61,7 @@ function faultsOf(sources) {
   const styles = readFileSync(join(library, 'Components/Button/Button.spec.md'), 'utf8').matchAll(/`\.(glass\w*|border\w*)`/g)
   return [
     // ios:duo and ios:not-native look at the products of the library.
-    ...(isLibrary ? [] : [...onDuo(sources, hasPageOfApple), ...faultsInSwift(sources, { libraryViews, stylesOfButton: new Set([...styles].map(([, style]) => style)), hasProof: hasPageOfApple, hasReason: mayColour })]),
+    ...(isLibrary ? [] : [...onDuo(sources, hasPageOfApple), ...faultsInSwift(sources, { libraryViews, stylesOfButton: new Set([...styles].map(([, style]) => style)), symbols, hasProof: hasPageOfApple, hasReason: mayColour })]),
     ...linesNotForProducts(sources), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews),
   ]
 }
