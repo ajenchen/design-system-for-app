@@ -111,7 +111,8 @@
         "實測：undo-beside-width": [
           "Button(分享⋯)｜寬"
         ]
-      }
+      },
+      "seen": "33e669d497"
     },
     {
       "state": "在面板裡，還原在「借用」前面",
@@ -258,7 +259,7 @@
     "undo-detail/standard NavigationBar": {
       "iOS 的 `.navigationTitle` 和 `.navigationSubtitle`": [
         "Text(投影機)",
-        "Text(2027年3月12日歸還)"
+        "Text(今天歸還)"
       ],
       "`ShareLink` 的符號，由 iOS 畫": [
         "Button(分享⋯) 的符號"
