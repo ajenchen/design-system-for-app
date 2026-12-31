@@ -21,8 +21,9 @@
 ```swift
 List(found) { … }
     .contentState(found.isEmpty ? .noSearchResults(query) : .ready)
-    .searchable(text: $query, prompt: "搜尋器材")
+    .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
     .searchScopes($scope, activation: .onSearchPresentation) { … }
+    .onChange(of: isSearching) { if !isSearching { scope = .all } }
     .searchSuggestions { … }
 ```
 
@@ -48,7 +49,7 @@ List(found) { … }
 | 加上 | 規則 | 依據 |
 |---|---|---|
 | 建議 | 用 `.searchCompletion("…")`，點了直接填進去 | Suggesting search terms：「When someone chooses a suggestion, SwiftUI replaces the text in the search field with the search completion string」 |
-| 範圍 | 分類清楚時用，預設最大的範圍 | Search fields：「Use a scope bar to filter among clearly defined search categories」；Search fields：「Default to a broader scope and let people refine it as they need」 |
+| 範圍 | 分類清楚時用，預設最大的範圍。關掉搜尋就回到最大的：iOS 把範圍一起收走，清單還少幾件就沒有人說為什麼 | Search fields：「Use a scope bar to filter among clearly defined search categories」；Searching：「Clearly display the current scope of a search」；Search fields：「Default to a broader scope and let people refine it as they need」 |
 | 條件（`tokens`） | 條件是一筆資料，例如地點、人；跟建議一起用，不然沒人知道有這個條件 | Search fields：「Tokens can clarify a search term, like filtering by a specific contact in Mail」；Search fields：「People may not know which tokens are available, so pairing them with search suggestions can help people learn how to use them」 |
 
 ## 找不到

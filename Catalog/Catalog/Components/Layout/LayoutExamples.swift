@@ -96,6 +96,7 @@ private struct Columns: View {
     @State private var status = LoanStatus.available
 
     private var place: Place? { SampleData.places.first { $0.id == selection } }
+    private var items: [Equipment] { SampleData.equipment.filter { $0.place.id == selection && $0.status == status } }
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
@@ -107,9 +108,8 @@ private struct Columns: View {
         } detail: {
             List {
                 Section("這裡的器材") {
-                    ForEach(SampleData.equipment.filter { $0.place.id == selection && $0.status == status }) {
-                        EquipmentRow(item: $0)
-                    }
+                    ForEach(items) { EquipmentRow(item: $0) }
+                    if items.isEmpty { ContentStateRow(.empty("這裡沒有\(status.rawValue)的器材")) }
                 }
                 Section("場地") {
                     LabeledContent("開放時間", value: place?.hours ?? "未設定")

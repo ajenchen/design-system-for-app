@@ -12,6 +12,8 @@ struct EquipmentDetail: View {
     }
 
     let item: Equipment
+    /// Whether the person waits for it, where somebody else has it. Without it, what is lent out is their own loan.
+    var isQueued: Binding<Bool>?
     let update: (LoanStatus, Loan?) -> Void
 
     @State private var showsForm = false
@@ -32,7 +34,9 @@ struct EquipmentDetail: View {
                     cancelButton
                 } else {
                     Group {
-                        if item.status == .onLoan {
+                        if item.status == .onLoan, let isQueued {
+                            QueueButton(isQueued: isQueued)
+                        } else if item.status == .onLoan {
                             Button("歸還", action: giveBack)
                         } else {
                             Button("借用") { showsForm = true }
@@ -86,6 +90,15 @@ struct EquipmentDetail: View {
             .confirmationDialog("要取消這筆預約嗎？", isPresented: $asksToCancel, titleVisibility: .visible) {
                 Button("取消預約", role: .destructive) { update(.available, nil) }
             }
+    }
+}
+
+/// Waits for something that somebody else has, or no longer.
+struct QueueButton: View {
+    @Binding var isQueued: Bool
+
+    var body: some View {
+        Button(isQueued ? "取消候補" : "候補", systemImage: "person.badge.clock") { isQueued.toggle() }
     }
 }
 

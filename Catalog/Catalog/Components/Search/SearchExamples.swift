@@ -26,6 +26,11 @@ private struct Results: View {
         List(items) { EquipmentRow(item: $0) }
             .contentState(items.isEmpty ? .noSearchResults(query) : .ready)
             .navigationTitle("器材")
+            // That nothing was found says `contentState`.
+            .onChange(of: items.map(\.id)) {
+                guard !items.isEmpty, items.count < SampleData.equipment.count else { return }
+                AccessibilityNotification.Announcement("找到\(items.count)件").post()
+            }
     }
 }
 
@@ -96,14 +101,17 @@ private struct SearchScopes: View {
 
     @State private var query = "機"
     @State private var scope = Scope.all
+    @State private var isSearching = false
 
     var body: some View {
         NavigationStack {
             Results(items: found, query: query)
-                .searchable(text: $query, prompt: "搜尋器材")
+                .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
                 .searchScopes($scope, activation: .onSearchPresentation) {
                     ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
                 }
+                // iOS takes the scopes away with the search, and nothing would say why things are missing.
+                .onChange(of: isSearching) { if !isSearching { scope = .all } }
         }
     }
 

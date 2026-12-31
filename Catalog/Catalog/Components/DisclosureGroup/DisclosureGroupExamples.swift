@@ -92,7 +92,9 @@ private struct CollapsibleSidebar: View {
             .navigationTitle("器材借用")
         } detail: {
             let shown = group ?? .all
-            List(SampleData.equipment.filter(shown.has)) { EquipmentRow(item: $0) }
+            let items = SampleData.equipment.filter(shown.has)
+            List(items) { EquipmentRow(item: $0) }
+                .contentState(items.isEmpty ? .empty("這裡沒有器材", systemImage: "shippingbox") : .ready)
                 .navigationTitle(shown.name)
         }
         // Beside the list its first row is open. Where the pages come one after the other, people start with the list.

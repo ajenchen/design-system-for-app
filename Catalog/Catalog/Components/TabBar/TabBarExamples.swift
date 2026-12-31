@@ -45,7 +45,7 @@ private struct SearchTab: View {
             }
             Tab(role: .search) {
                 NavigationStack {
-                    OftenSearched(query: $query)
+                    SearchOfApp(query: $query)
                         // Without a place iOS 27.1 shows no field on iPhone.
                         .searchable(
                             text: $query, placement: .navigationBarDrawer(displayMode: .always),
@@ -70,7 +70,7 @@ private struct SearchAtOnce: View {
                 Screen("課程") { CourseList(courses: Course.all) }
             }
             Tab(role: .search) {
-                NavigationStack { OftenSearched(query: $query) }
+                NavigationStack { SearchOfApp(query: $query) }
             }
         }
         .searchable(text: $query, prompt: "器材、課程、場地")
@@ -78,19 +78,31 @@ private struct SearchAtOnce: View {
     }
 }
 
-private struct OftenSearched: View {
+/// What people often look for, and what was found as soon as there is a word.
+private struct SearchOfApp: View {
     @Binding var query: String
+
+    private var items: [Equipment] { SampleData.equipment.filter { has($0.name) || has($0.place.name) } }
+    private var courses: [Course] { Course.all.filter { has($0.name) || has($0.topic) } }
 
     var body: some View {
         List {
-            Section("常找的") {
-                ForEach(["三腳架", "望遠鏡", "木工", "週末課程"], id: \.self) { word in
-                    Button(word, systemImage: "magnifyingglass") { query = word }
+            if query.isEmpty {
+                Section("常找的") {
+                    ForEach(["三腳架", "望遠鏡", "木工", "星空"], id: \.self) { word in
+                        Button(word, systemImage: "magnifyingglass") { query = word }
+                    }
                 }
+            } else {
+                if !items.isEmpty { Section("器材") { EquipmentList(items: items) } }
+                if !courses.isEmpty { Section("課程") { CourseList(courses: courses) } }
             }
         }
+        .contentState(query.isEmpty || !items.isEmpty || !courses.isEmpty ? .ready : .noSearchResults(query))
         .navigationTitle("搜尋")
     }
+
+    private func has(_ text: String) -> Bool { text.localizedStandardContains(query) }
 }
 
 private struct Sidebar: View {
@@ -183,8 +195,10 @@ private struct Screen<Rows: View>: View {
 }
 
 private struct EquipmentList: View {
+    var items = SampleData.equipment
+
     var body: some View {
-        ForEach(SampleData.equipment) { EquipmentRow(item: $0) }
+        ForEach(items) { EquipmentRow(item: $0) }
     }
 }
 

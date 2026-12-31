@@ -16,6 +16,32 @@ extension XCUIApplication {
 
     /// The way back from the page on top. A folded iPhone Duo has it in the column of buttons at the side.
     var back: XCUIElement { buttons.matching(identifier: "BackButton").onTop }
+
+    /// One of the segments below a title. It is a tab since iOS 27, and a button before.
+    func segment(_ label: String) -> XCUIElement {
+        let types = [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.tab.rawValue]
+        return descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
+    }
+
+    /// Pulls a sheet down by its title bar, and waits until it is gone or back in its place.
+    func pullDown(_ bar: XCUIElement) {
+        let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        _ = bar.waitForNonExistence(timeout: 3)
+    }
+
+    /// The question before changes are thrown away. By tapping next to it, as people do. Where it stands depends on the
+    /// device.
+    func closeQuestion() {
+        let discard = buttons["捨棄所作更動"].firstMatch
+        for place in [CGVector(dx: 0.75, dy: 0.1), CGVector(dx: 0.2, dy: 0.1), CGVector(dx: 0.5, dy: 0.6)]
+        where discard.exists {
+            coordinate(withNormalizedOffset: place).tap()
+            _ = discard.waitForNonExistence(timeout: 2)
+        }
+    }
 }
 
 @MainActor

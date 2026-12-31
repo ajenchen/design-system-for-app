@@ -504,12 +504,7 @@ final class WorkHandleTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "再試一次")).firstMatch
     }
 
-    /// From iOS 27 the segments below a title are tabs.
-    private func segment(_ label: String) -> XCUIElement {
-        let types = [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.tab.rawValue]
-        return app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
-    }
+    private func segment(_ label: String) -> XCUIElement { app.segment(label) }
 
     /// An item in the list. Before its title it can say that it is unread or important.
     private func item(_ title: String) -> XCUIElement {

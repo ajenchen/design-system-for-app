@@ -21,6 +21,7 @@ private struct NextWorkshop: View {
                         HStack { buttons }
                         VStack(alignment: .leading) { buttons }
                     }
+                    .touchTarget()
                 }
             }
             .scenePadding(.vertical)

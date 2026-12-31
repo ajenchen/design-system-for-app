@@ -53,7 +53,7 @@ private struct FirstScreen: View {
 /// Opens at the second level, so that the picture has a back button.
 private struct PushedScreen: View {
     @State private var path = [SampleData.equipment[2].id]
-    @State private var isSaved = false
+    @State private var saved: Set<Equipment.ID> = []
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -67,13 +67,19 @@ private struct PushedScreen: View {
                         .navigationSubtitle(subtitle(of: item))
                         .toolbar {
                             ToolbarItemGroup {
-                                Toggle("喜好項目", systemImage: isSaved ? "star.fill" : "star", isOn: $isSaved)
+                                Toggle(
+                                    "喜好項目", systemImage: saved.contains(id) ? "star.fill" : "star", isOn: isSaved(id)
+                                )
                                 ShareLink(item: item.name)
                             }
                         }
                 }
             }
         }
+    }
+
+    private func isSaved(_ id: Equipment.ID) -> Binding<Bool> {
+        Binding { saved.contains(id) } set: { if $0 { saved.insert(id) } else { saved.remove(id) } }
     }
 
     private func subtitle(of item: Equipment) -> String {

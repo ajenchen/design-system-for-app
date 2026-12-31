@@ -8,6 +8,7 @@ enum SheetExamples: ExampleSet {
         switch id {
         case "form": Behind { BookingForm(purpose: "") }
         case "unsaved": Behind { BookingForm(purpose: "拍攝社區小旅行") }
+        case "next-page": Behind { SharedBookingForm() }
         case "pulled-ios": Behind { AskingForm() }
         default: MissingExample(id: id)
         }
@@ -67,6 +68,41 @@ private struct BookingForm: View {
                 }
             }
         }
+    }
+}
+
+/// What there is more to choose is the next page of the same sheet. Pulling it down there asks as well.
+private struct SharedBookingForm: View {
+    private enum Page { case people }
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var path: [Page] = []
+    @State private var people: [PersonItem] = []
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Form {
+                LabeledContent("取件日", value: SampleData.day(2))
+                NavigationLink(value: Page.people) {
+                    LabeledContent(
+                        "一起借的人", value: people.isEmpty ? "未設定" : people.map(\.name).formatted(.list(type: .and))
+                    )
+                }
+            }
+            .navigationTitle("借用投影機")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: Page.self) { _ in
+                PeoplePicker(Volunteers.all, selection: $people).navigationTitle("一起借的人")
+            }
+            .sheetCancelButton(hasChanges: !people.isEmpty, question: "確定要捨棄這次借用嗎？")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("確認借用", systemImage: "checkmark", role: .confirm) { dismiss() }
+                }
+            }
+        }
+        // The first page comes first, as for everybody who opens the sheet.
+        .task { path = [.people] }
     }
 }
 

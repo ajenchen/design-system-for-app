@@ -31,12 +31,20 @@ private struct Account {
     )
 }
 
+private struct Choices {
+    var addsToCalendar = true
+    var remindsBeforeReturn = true
+    var tellsAboutQueue = true
+}
+
 /// Opens from the button at the top of the first tab.
 private struct SettingsSheet: View {
     var account: Account? = Account()
-    var place = SampleData.places[0]
+    @State var place = SampleData.places[0]
     @State var path: [Page] = []
     @State var isShown = true
+    /// Here and not in the sheet, which forgets everything when it closes.
+    @State private var choices = Choices()
 
     var body: some View {
         NavigationStack {
@@ -44,9 +52,10 @@ private struct SettingsSheet: View {
                 .navigationTitle("器材")
                 .toolbar { entry }
         }
-        .sheet(isPresented: $isShown) {
+        // Whoever opens the settings again starts with their first page.
+        .sheet(isPresented: $isShown, onDismiss: { path = [] }) {
             NavigationStack(path: $path) {
-                SettingsOverview(account: account, place: place)
+                SettingsOverview(account: account, place: $place, choices: $choices)
                     .navigationDestination(for: Page.self) { page in
                         switch page {
                         case .account: AccountPage(account: account ?? Account())
@@ -83,11 +92,9 @@ private extension SettingsSheet {
 
 private struct SettingsOverview: View {
     let account: Account?
-    @State var place: Place
+    @Binding var place: Place
+    @Binding var choices: Choices
 
-    @State private var addsToCalendar = true
-    @State private var remindsBeforeReturn = true
-    @State private var tellsAboutQueue = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -111,11 +118,11 @@ private struct SettingsOverview: View {
                     Picker("常用的取件地點", selection: $place) {
                         ForEach(places) { Text($0.name).tag($0) }
                     }
-                    Toggle("把歸還日加入行事曆", isOn: $addsToCalendar)
+                    Toggle("把歸還日加入行事曆", isOn: $choices.addsToCalendar)
                 }
                 Section {
-                    Toggle("歸還前提醒", isOn: $remindsBeforeReturn)
-                    Toggle("候補輪到我", isOn: $tellsAboutQueue)
+                    Toggle("歸還前提醒", isOn: $choices.remindsBeforeReturn)
+                    Toggle("候補輪到我", isOn: $choices.tellsAboutQueue)
                     Button("前往「設定」") {
                         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                     }

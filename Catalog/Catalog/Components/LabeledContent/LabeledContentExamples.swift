@@ -1,3 +1,4 @@
+import AppDesignSystem
 import SwiftUI
 
 enum LabeledContentExamples: ExampleSet {
@@ -47,6 +48,7 @@ private struct FieldValues: View {
 private struct FieldEditing: View {
     @State private var place = SampleData.places[0].id
     @State private var purpose = ""
+    @State private var helpers = SampleData.people.map(\.item)
 
     var body: some View {
         List {
@@ -78,9 +80,11 @@ private struct FieldEditing: View {
 
     private var helpersLink: some View {
         NavigationLink {
-            List(SampleData.people) { Text($0.name) }.navigationTitle("幫忙的人")
+            PeoplePicker(Volunteers.all, selection: $helpers).navigationTitle("幫忙的人")
         } label: {
-            LabeledContent("幫忙的人", value: SampleData.people.map(\.name).formatted(.list(type: .and)))
+            LabeledContent(
+                "幫忙的人", value: helpers.isEmpty ? "未設定" : helpers.map(\.name).formatted(.list(type: .and))
+            )
         }
     }
 }

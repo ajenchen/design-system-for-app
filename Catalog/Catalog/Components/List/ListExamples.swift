@@ -19,6 +19,8 @@ enum ListExamples: ExampleSet {
 private struct GroupedList: View {
     private let available = SampleData.equipment.filter { $0.status == .available }
     private let others = SampleData.equipment.filter { $0.status != .available }
+    /// What this person waits for.
+    @State private var queued: Set<Equipment.ID> = []
 
     var body: some View {
         List {
@@ -35,16 +37,29 @@ private struct GroupedList: View {
             } footer: {
                 Text("借用前請先看每件器材的最長天數。")
             }
-            Section("暫時不能借") {
+            Section {
                 ForEach(others) { item in
                     NavigationLink(value: item) { EquipmentRow(item: item) }
                         .swipeActions {
-                            Button("到貨通知", systemImage: "bell") {}
+                            if item.status == .onLoan { QueueButton(isQueued: isQueued(for: item)) }
                         }
+                }
+            } header: {
+                Text("暫時不能借")
+            } footer: {
+                if !queued.isEmpty {
+                    let names = others.filter { queued.contains($0.id) }.map(\.name)
+                    Text("正在候補\(names.formatted(.list(type: .and)))，輪到你就通知你。")
                 }
             }
         }
-        .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0) { _, _ in } }
+        .navigationDestination(for: Equipment.self) { item in
+            EquipmentDetail(item: item, isQueued: isQueued(for: item)) { _, _ in }
+        }
+    }
+
+    private func isQueued(for item: Equipment) -> Binding<Bool> {
+        Binding { queued.contains(item.id) } set: { if $0 { queued.insert(item.id) } else { queued.remove(item.id) } }
     }
 }
 
@@ -89,6 +104,7 @@ private struct EditList: View {
     @State private var items = Array(SampleData.equipment.prefix(6))
     @State private var selection: Set<Equipment.ID> = ["lantern", "microphone"]
     @State private var editMode = EditMode.active
+    @State private var undos: [Undo] = []
 
     var body: some View {
         NavigationStack {
@@ -101,13 +117,18 @@ private struct EditList: View {
                 }
                 .onMove { items.move(fromOffsets: $0, toOffset: $1) }
             }
+            .contentState(
+                items.isEmpty
+                    ? .empty("沒有喜好項目", systemImage: "star", description: "加入常借的器材，下次從這裡直接借。") : .ready
+            )
             .navigationTitle(selection.isEmpty ? "喜好項目" : "已選取\(selection.count)件")
-            .toolbar {
+            .undoButton($undos) {
                 ToolbarItem(placement: .topBarLeading) {
                     if editMode.isEditing {
-                        let hasAll = selection.count == items.count
+                        let hasAll = !items.isEmpty && selection.count == items.count
                         // Only words, as in Files: files-selected.
                         Button(hasAll ? "取消全選" : "全選") { selection = hasAll ? [] : Set(items.map(\.id)) }
+                            .disabled(items.isEmpty)
                     }
                 }
                 EditListButton()
@@ -117,16 +138,20 @@ private struct EditList: View {
                     }
                     ToolbarSpacer(.flexible, placement: .bottomBar)
                     ToolbarItem(placement: .bottomBar) {
-                        Button("從喜好項目中移除", systemImage: "star.slash") {
-                            items.removeAll { selection.contains($0.id) }
-                            selection = []
-                        }
-                        .disabled(selection.isEmpty)
+                        Button("從喜好項目中移除", systemImage: "star.slash", action: remove)
+                            .disabled(selection.isEmpty)
                     }
                 }
             }
             .environment(\.editMode, $editMode)
         }
+    }
+
+    private func remove() {
+        let before = items
+        withAnimation { items.removeAll { selection.contains($0.id) } }
+        selection = []
+        undos.append(Undo("移除") { withAnimation { items = before } })
     }
 }
 
@@ -206,12 +231,16 @@ private struct SidebarList: View {
             .navigationTitle("器材借用")
         } detail: {
             NavigationStack {
-                List(items(in: group ?? .all)) { item in
+                let items = items(in: group ?? .all)
+                List(items) { item in
                     NavigationLink(value: item) { EquipmentRow(item: item) }
                 }
+                .contentState(items.isEmpty ? .empty("這裡沒有器材", systemImage: "shippingbox") : .ready)
                 .navigationTitle(title)
                 .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0) { _, _ in } }
             }
+            // Another group begins with its own list, also when something of the one before is open.
+            .id(group)
         }
         // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
         .onChange(of: width, initial: true) {

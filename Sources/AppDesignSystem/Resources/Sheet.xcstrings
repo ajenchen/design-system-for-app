@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "zh-Hant",
   "strings" : {
+    "取消" : {
+      "comment" : "Closes the question and leaves the sheet as it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "捨棄所作更動" : {
       "comment" : "Closes the sheet and throws the changes away.",
       "localizations" : {

@@ -20,6 +20,16 @@
       "waitFor": "捨棄所作更動"
     },
     {
+      "id": "next-page",
+      "title": "下一頁",
+      "detail": "還要再選東西，就推到面板裡的下一頁。在那一頁往下拉也會問，選好的人不會不見。",
+      "fullScreen": true,
+      "tap": "許家禾",
+      "pull": "一起借的人",
+      "waitFor": "捨棄所作更動",
+      "devices": ["ipad", "duo", "duo-folded"]
+    },
+    {
       "id": "pulled-ios",
       "title": "只用 iOS，往下拉",
       "detail": "表單填了用途，加上 iOS 27 的 `dismissalConfirmationDialog`。往下拉之後沒有問，面板就關掉了，只剩後面的清單。",

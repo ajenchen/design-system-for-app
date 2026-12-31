@@ -34,14 +34,14 @@ final class EquipmentLoanTests: XCTestCase {
         }
         let bar = app.navigationBars["借用天文望遠鏡"].firstMatch
         let discard = app.buttons["捨棄所作更動"].firstMatch
-        try recorder.step(from: "purpose", to: "leaving", on: bar) { pullDown($0, in: app) }
+        try recorder.step(from: "purpose", to: "leaving", on: bar) { app.pullDown($0) }
         XCTAssertTrue(discard.exists, "Nothing asks when the sheet is pulled down")
-        closeQuestion(in: app)
+        app.closeQuestion()
         XCTAssertTrue(bar.isHittable, "What was filled in is gone after the sheet was pulled down")
         // A folded iPhone Duo has it in the column of buttons at the side.
         app.buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
         XCTAssertTrue(discard.waitForExistence(timeout: 5), "The cancel button does not ask")
-        closeQuestion(in: app)
+        app.closeQuestion()
         try recorder.step(from: "purpose", to: "borrowed", on: app.buttons["確認借用"].firstMatch)
 
         try recorder.restart()
@@ -118,22 +118,5 @@ final class EquipmentLoanTests: XCTestCase {
 
     private func text(_ words: String, in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
-    }
-
-    private func pullDown(_ bar: XCUIElement, in app: XCUIApplication) {
-        let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
-        _ = bar.waitForNonExistence(timeout: 3)
-    }
-
-    /// By tapping next to it, as people do. Where it stands depends on the device.
-    private func closeQuestion(in app: XCUIApplication) {
-        let discard = app.buttons["捨棄所作更動"].firstMatch
-        for place in [CGVector(dx: 0.75, dy: 0.1), CGVector(dx: 0.2, dy: 0.1), CGVector(dx: 0.5, dy: 0.6)]
-        where discard.exists {
-            app.coordinate(withNormalizedOffset: place).tap()
-            _ = discard.waitForNonExistence(timeout: 2)
-        }
     }
 }

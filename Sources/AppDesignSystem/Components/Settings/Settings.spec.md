@@ -39,6 +39,7 @@ Form {
 }
 ```
 
+- 選了馬上有效，關掉再打開還在：值不放在面板裡，用 [`@AppStorage`](https://developer.apple.com/documentation/swiftui/appstorage)「A property wrapper type that reflects a value from UserDefaults」。
 - 看名稱不懂才在下面加說明。Writing：「If the setting label isn’t enough, add an explanation」。
 - 通知用 `openNotificationSettingsURLString`，其他用 [`openSettingsURLString`](https://developer.apple.com/documentation/uikit/uiapplication/opensettingsurlstring)。
 - 要先答應才能用的：`PermissionRequest.spec.md`。

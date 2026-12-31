@@ -83,11 +83,10 @@ struct FieldAtBottom: View {
 }
 
 /// A page with a field for comments in an app with tabs. A tab bar at the bottom gives way, as in Photos where one
-/// photo is open. On an open iPhone Duo it stands at the side and stays: TabBar.spec.md.
+/// photo is open. At the side of an iPhone Duo it stays: TabBar.spec.md.
 struct FieldInTabs: View {
     @State private var path = ["投影機"]
     @State private var draft = ""
-    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         TabView {
@@ -103,7 +102,7 @@ struct FieldInTabs: View {
                                         Button("加入照片", systemImage: "plus") {}
                                     }
                                 }
-                                .toolbarVisibility(width == .compact ? .hidden : .automatic, for: .tabBar)
+                                .hidesTabBarAtBottom()
                                 .navigationTitle(name)
                                 .navigationBarTitleDisplayMode(.inline)
                         }

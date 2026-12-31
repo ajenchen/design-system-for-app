@@ -46,6 +46,7 @@ Form { … }
 
 標題下面的不加玻璃，後面的底色和那條線是 iOS 自己畫的：字不在玻璃上時，iOS 墊得比較不透明（[Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views)「This style provides a more opaque visual separation for top toolbars that contain a large number of controls, text that appears outside of Liquid Glass controls, and pinned table headers.」）。
 
+- 換了一頁或一種狀態，從最上面看起，不停在上一頁捲到的地方：幾頁寫在同一個 `List` 裡時加 `.id(page)`，放在 `.segmentedBar` 前面（測試：testAnotherPageBeginsAtItsTop）。
 - 名稱只寫名詞，長短接近。全部用文字或全部用圖示，不混用（[Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)）。
 
 ## 不是 iOS 給的

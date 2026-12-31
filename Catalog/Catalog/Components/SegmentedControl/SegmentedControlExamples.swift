@@ -60,6 +60,8 @@ private struct SwitchingViews: View {
                     LoanRows()
                 }
             }
+            // Another page begins at its top, and not as far down as the one before.
+            .id(page)
             .segmentedBar {
                 Picker("內容", selection: $page) {
                     ForEach(Page.allCases) { Text($0.rawValue).tag($0) }
@@ -94,7 +96,8 @@ private struct SegmentsAsTitle: View {
                 Form {
                     LabeledContent("器材", value: "三腳架")
                     if kind == .booking { DatePickerRow("取件日", selection: $day, displayedComponents: .date) }
-                    LabeledContent("歸還日", value: day.addingTimeInterval(7 * 86_400), format: .fullDay)
+                    let start = kind == .booking ? day : SampleData.today
+                    LabeledContent("歸還日", value: start.addingTimeInterval(7 * 86_400), format: .fullDay)
                 }
                 // Not seen, but VoiceOver and the way back need it.
                 .navigationTitle("借用或預約")
@@ -108,7 +111,9 @@ private struct SegmentsAsTitle: View {
                         }
                         .pickerStyle(.segmented)
                     }
-                    ToolbarItem(placement: .confirmationAction) { Button(role: .confirm) {} }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(kind == .loan ? "確認借用" : "確認預約", systemImage: "checkmark", role: .confirm) {}
+                    }
                 }
             }
         }
@@ -127,6 +132,7 @@ private struct OneState: View {
                     Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
                 }
             }
+            .id(status)
             .segmentedBar {
                 Picker("狀態", selection: $status) {
                     ForEach(LoanStatus.allCases) { Text($0.rawValue).tag($0) }
@@ -171,6 +177,8 @@ private struct SegmentsInForm: View {
 private struct ManyChoices: View {
     @State private var place: Place.ID?
 
+    private var items: [Equipment] { SampleData.equipment.filter { place == nil || $0.place.id == place } }
+
     var body: some View {
         List {
             Section {
@@ -180,7 +188,8 @@ private struct ManyChoices: View {
                 }
             }
             Section {
-                ForEach(SampleData.equipment.filter { place == nil || $0.place.id == place }) { EquipmentRow(item: $0) }
+                ForEach(items) { EquipmentRow(item: $0) }
+                if items.isEmpty { ContentStateRow(.empty("這裡沒有器材")) }
             }
         }
     }

@@ -241,7 +241,9 @@ struct WorkList: View {
         ToolbarItem(placement: .topBarLeading) {
             let all = Set(shown.map(\.id))
             // Only words, as in Files: files-selected.
-            Button(chosen == all ? "取消全選" : "全選") { chosen = chosen == all ? [] : all }
+            let hasAll = !all.isEmpty && chosen == all
+            Button(hasAll ? "取消全選" : "全選") { chosen = hasAll ? [] : all }
+                .disabled(all.isEmpty)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button("完成", systemImage: "checkmark", role: .confirm) { edit(false) }
