@@ -11,7 +11,7 @@
 | 還沒好 | `.loading("正在載入器材")` | 沒有。改用灰色的列見 `Progress.spec.md` |
 | 第一次使用，還沒有東西 | `.empty("沒有喜好項目", systemImage: …)` | 去加第一筆的按鈕；畫面上已經有加號就不放（`reminders-empty`） |
 | 過濾後沒有 | `.empty("沒有符合的器材", …)` | 移除過濾條件 |
-| 搜尋不到 | `.noSearchResults(文字)` | 沒有，字由 iOS 提供 |
+| 搜尋不到 | `.noSearchResults(文字)` | 沒有，字由 iOS 提供。給得出下一步的，例如到貨時通知我，改用 `.empty(…)` |
 | 寬螢幕的右邊，沒有打開任何一筆。什麼時候會這樣，見 NavigationBar 規格的「寬螢幕」 | `NoSelection("未選取器材")`，見 NavigationBar 規格的「不是 iOS 給的」 | 沒有，也不加圖示和說明 |
 | 沒有網路，而且沒有存過的資料 | `.offline` | 元件放「再試一次」 |
 | 載入失敗 | `.failed("無法載入器材")` | 元件放「再試一次」 |
@@ -22,7 +22,7 @@
 
 - 沒有網路，但有存過的資料 → 留著內容，標題下面一行說沒有連線、是什麼時候的資料：`.navigationSubtitle("離線 · 1小時前更新")`。[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)：「you could show cached or placeholder data and a nonintrusive label that describes the problem」。
 - 內容還在，但有一件事失敗了 → 留著內容，用 `Notice`，[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「display it as close to the problem as possible」。
-- 表單送出了 → 關掉面板，新的那一筆出現在畫面上，跟「行事曆」（`calendar-saved` 的畫面）和「聯絡人」（`contacts-new-saved` 的畫面）一樣，不另外給一頁「完成了」。
+- 表單送出了 → 關掉面板，新的那一筆出現在畫面上，跟「行事曆」（`calendar-saved` 的畫面）和「聯絡人」（`contacts-new-saved` 的畫面）一樣，不另外給一頁「完成了」。一台裝置輪流用的，下一個人也看得到，所以回到空的第一頁。
 - 剛做完一件事 → 不用說，[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)：「they only need to know when it doesn’t」。要能還原用 `Undo`。
 - 下拉更新 → 用系統的 `.refreshable`，不要換成 `.loading`，[Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)：「A refresh control lets people immediately reload content」。
 

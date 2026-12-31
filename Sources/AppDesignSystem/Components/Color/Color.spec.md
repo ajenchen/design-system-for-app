@@ -49,7 +49,7 @@ Text("逾期兩天").foregroundStyle(ColorToken.errorText)
 Tag("天文", hue: .indigo)
 ```
 
-- **產品換主色**：在 Xcode 改 app 的 [`AccentColor`](https://developer.apple.com/documentation/xcode/specifying-your-apps-color-scheme)，深淺各一個，「增強對比」再各一個，元件會跟著換；所以 `ColorToken` 裡沒有主色。
+- **產品換主色**：在 Xcode 改 app 的 [`AccentColor`](https://developer.apple.com/documentation/xcode/specifying-your-apps-color-scheme)，深淺各一個，「增強對比」再各一個，元件會跟著換；所以 `ColorToken` 裡沒有主色。品牌色先算過才用，淺色和深色都算：17點以下的字和它的底要 4.5:1，18點以上或粗體 3:1（[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) 的表）。不到的，拿同一個色系深一點的給使用者選，淡的那個放在內容裡。「增強對比」時才到，只能是真的做不到時的最低要求；iOS 的藍底白字平常是 3.5:1，就是這樣。
 - **元件庫換顏色**：設計系統換版本後，在元件庫的 repo 跑 `npm run ios:colors`。`ColorToken+Generated.swift` 和 `AccentColor` 都由它寫，不手改。
 - 最外層不加 [`.tint(…)`](https://developer.apple.com/documentation/swiftui/view/tint(_:))：iOS 會連工具列的圖示和玻璃按鈕的字一起染色。
 

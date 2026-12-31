@@ -7,7 +7,8 @@
 | 情況 | 用 | 依據 |
 |---|---|---|
 | 做一件事：建立、編輯、挑選 | `.sheet` | Sheets：「A sheet helps people perform a scoped task that’s closely related to their current context」 |
-| 拍照、看影片、很多步驟 | `.fullScreenCover` | Sheets：「a full-screen style of modal view that can work well to display content like videos, photos, or camera views or to help people perform multistep tasks」 |
+| 拍照、看影片、一次做完的很多步驟 | `.fullScreenCover` | Sheets：「a full-screen style of modal view that can work well to display content like videos, photos, or camera views or to help people perform multistep tasks」 |
+| 一次做不完，改天或換一台裝置再繼續 | 不用面板：它是清單裡的一筆，推進去一頁，邊寫邊存 | Modality：「Aim to keep modal tasks simple, short, and streamlined」；File management：「automatically perform periodic saves while they’re editing」 |
 | 只是確認 | 見 `Alert.spec.md` | Action sheets：「Use an action sheet — not an alert — to offer choices related to an intentional action」 |
 | 面板裡還要再選東西 | 推到面板裡的下一頁，不再開一個面板 | Sheets：「Display only one sheet at a time from the main interface」 |
 

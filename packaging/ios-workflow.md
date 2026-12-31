@@ -20,19 +20,19 @@
 | `以後做：為什麼` | 有用，但第一版不需要 |
 | `留在網頁：為什麼` | 很少做、要大螢幕、要鍵盤，或只有管理的人用 |
 
-把整張表給使用者看，問一次。iOS 不決定的事帶著建議一起問：誰可以做、誰看得到、兩個人改了同一樣留哪一個、要緊的事用哪個詞。他說可以以後，把原話和日期寫進 `確認：` 那一行。表後來改了，要再給他看。
+把整張表給使用者看，問一次。iOS 不決定的事帶著建議一起問：誰可以做、誰看得到（一台裝置輪流用的，下一個人也算）、兩個人改了同一樣留哪一個、要緊的事對每一種人各用哪個詞。他說可以，就把原話和日期寫進 `確認：` 那一行。表後來改了，要再給他看。
 
 ## 3. 每個畫面找一個 iOS 做同一件事的地方
 
-找 iOS 哪裡也在做這件事，只選一個。長得像不算：傳檔案失敗要看 iOS 哪裡在傳檔案，不看訊息的輸入欄。
+只選一個，長得像不算：傳檔案失敗要看 iOS 哪裡在傳檔案，不看訊息的輸入欄。
 
 1. 先看要用的元件：規格的「在 iOS 哪裡做同一件事」找過的，直接用。沒有的，找 Apple 的使用手冊和 App Store 的圖。
 2. 真的沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
-3. 沒有元件的事（通知、鎖定畫面、錢包、鍵盤、品牌⋯），先讀[指南的目錄](https://developer.apple.com/design/human-interface-guidelines)裡那一頁。直覺和別的 app 都不算。
+3. 沒有元件的事（通知、鎖定畫面、錢包、鍵盤、品牌⋯），先讀[指南的目錄](https://developer.apple.com/design/human-interface-guidelines)裡那一頁。
 
 ## 4. 共用的東西只寫一次
 
-主色、分類和狀態的顏色、用字、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
+主色、分類和狀態的顏色、用字（每一種人的說法）、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
 - 分類和狀態寫 `Hue` 的名稱（`ColorToken+Generated.swift`），例如 `"green"`；兩邊是同一組。
 - 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。不用寫進 `custom.json`。
@@ -87,7 +87,7 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 
 | 在 Mac | 用途 |
 |---|---|
-| `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。只要 Xcode 27 和它的 iOS 模擬器，缺哪個它會說；不需要 Node.js、npm、git 或網路。怎麼裝在套件的 `README.md` |
+| `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。只要 Xcode 27 和它的 iOS 模擬器，不需要 Node.js、npm、git 或網路。怎麼裝在套件的 `README.md` |
 | Xcode 的 Product → Archive | 上傳 |
 
 在 Mac 上改了程式（建置時的錯、簽署的團隊、版本），要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在那台 Mac 上的，不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert` 轉成 Storybook 的格式。
