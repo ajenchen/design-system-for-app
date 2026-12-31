@@ -11,20 +11,19 @@
 //             「卡片上面留多少」 in Layout.spec.md
 //   卡片左右  the cards of a list stand nearer to its sides than iOS puts them: the table 「左右邊距」 there. iOS does it to
 //             every list with a bar
-//   蓋住      a control, a picture or a tag lies partly on another one. A list may lie below everything, because it scrolls.
 //   浮在字上  a button that floats at the bottom lies on the words of a list that cannot be scrolled any further
-//   換了大小  the title of a page, or a row with the same words, has another height in another picture of the same recording,
-//             although nobody scrolled, typed or turned anything
 //   切掉      words that end with ⋯, or leave the screen
 //   值不一樣  the values in the rows of one card differ in size or colour, or only some have a picture before them
 //
-// Where something stands in its row is the job of rows.mjs, and how far the parts of a component are from each other that of
-// pairs.mjs. The dark pictures have the same places as the light ones, so it leaves them out.
+// 換了樣子, 不在一條線, 疊在一起 and 出去的路 are the rules of alike.mjs, which need no picture and hold for every screen, the dark ones too.
+// Where something stands in its row is the job of rows.mjs, and how far the parts of a component are from each other that of pairs.mjs.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { join, resolve } from 'node:path'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
+import { devices } from '../../apps/template/src/ios/graph.ts'
+import { box, controls, covers, gapX, gapY, holds, isSame, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
 import { selftest as provesGaps, wrongGaps } from './card-gaps.mjs'
 import { selftest as provesSides, wrongSides } from './card-sides.mjs'
 import { recordings } from './definitions.mjs'
@@ -36,83 +35,9 @@ import { root, specs } from './project.mjs'
 /** Smaller is noise of the pictures. */
 const least = 8
 
-const controls = new Set([
-  'Button', 'Toggle', 'TextField', 'SecureTextField', 'SearchField', 'SegmentedControl', 'DatePicker', 'Stepper', 'Picker',
-  'PopUpButton', 'MenuButton',
-])
-const ownShapes = new Set([
-  'Avatar', 'Tag', 'Photo', 'Card', 'Notice', 'AttachmentThumbnail', 'CommentComposer',
-])
 const leaves = new Set([...controls, 'Text', 'Image', 'ProgressView', 'Slider', 'Link'])
-const bars = new Set(['NavigationBar', 'Toolbar', 'TabBar'])
-const overlays = new Set(['Popover', 'Alert', 'Sheet', 'Menu'])
-/** Things of one kind that belong together, so they are allowed to touch. */
-const groups = new Set(['SegmentedControl', 'Stepper', 'Keyboard', 'DatePicker', 'Gallery', 'PhotoGrid'])
 
-const box = ([x, y, width, height]) => ({ x, y, width, height, right: x + width, bottom: y + height })
-const middle = (one) => one.y + one.height / 2
-const holds = (a, b, slack = 1.5) =>
-  a.x <= b.x + slack && a.y <= b.y + slack && a.right >= b.right - slack && a.bottom >= b.bottom - slack
-const isSame = (a, b) => holds(a, b) && holds(b, a)
-const gapX = (a, b) => Math.max(a.x - b.right, b.x - a.right)
-const gapY = (a, b) => Math.max(a.y - b.bottom, b.y - a.bottom)
-/** Whether two things are at one place, or one in the other. */
-const covers = (a, b) => gapX(a, b) < 0 && gapY(a, b) < 0
-  && gapX(a, b) * gapY(a, b) > Math.min(a.width * a.height, b.width * b.height) * 0.8
 const round = (number) => Math.round(number * 10) / 10
-
-function read({ system, own, rows, screen }) {
-  const things = []
-  const edges = []
-  const visit = (element, inside) => {
-    const { type, label = '', value, frame, children = [] } = element
-    const here = { type, label, value, ...box(frame), ...inside }
-    if (type !== 'Other') things.push(here)
-    // The scroll bar of a list begins where the bar above it ends, whether the edge is seen or not.
-    // iOS names it twice.
-    if (/^垂直捲軸/.test(label) && !edges.some((other) => isSame(here, other))) {
-      edges.push({ ...here, of: inside.scrollers?.at(-1), isAtStart: element.value === '0%', isAtEnd: element.value === '100%' || / 1頁$/.test(label) })
-    }
-    const next = { ...inside }
-    if (type === 'List' || type === 'ScrollView') next.scrollers = [...(inside.scrollers ?? []), here]
-    if (type === 'Cell') next.cell = here
-    if (type === 'List') next.list = here
-    if (bars.has(type)) next.bar = here
-    if (overlays.has(type)) next.overlay = here
-    if (groups.has(type)) next.group = here
-    if (type === 'ScrollView') next.scroll = here
-    children.forEach((one) => visit(one, next))
-  }
-  if (system) visit(system, {})
-  // The words that the keyboard offers are a low list above it, and the button for more of them reaches down to its keys.
-  const keyboard = things.find((one) => one.type === 'Keyboard' && one.height > 0)
-  const offers = keyboard && things.find((one) => one.type === 'List' && one.height < 60 && Math.abs(one.bottom - keyboard.y) < 60)
-  const isOfKeyboard = (one) => keyboard && (one.y >= keyboard.y - 1 || (one.type === 'Button' && one.bottom > keyboard.y + 1) || (one.list && one.list.height < 60))
-  const cells = things.filter((one) => one.type === 'Cell' && !isOfKeyboard(one))
-  const ours = (own ?? []).filter((one) => one.frame).map(({ facts, frame }) => ({ type: facts.name, label: facts.label ?? '', facts, ...box(frame) }))
-  for (const one of ours) {
-    one.isOwn = true
-    one.cell = cells.find((cell) => holds(cell, one))
-    one.group = ours.find((group) => groups.has(group.type) && group !== one && holds(group, one))
-  }
-  const groupsOfOurs = ours.filter((one) => groups.has(one.type))
-  for (const one of things) one.group ??= groupsOfOurs.find((group) => holds(group, one))
-  // iOS does not name what a sheet or a menu covers.
-  // It names what somebody has written into a field as its value.
-  const isNamed = (one) => one.label && things.some((other) => [other.label, other.value].some((words) => String(words ?? '').includes(one.label)) && covers(one, other))
-  const texts = ours.filter((one) => one.type === 'Text' && one.label)
-  const isCovered = texts.filter((one) => !isNamed(one)).length > texts.length / 4
-  return {
-    things: things.filter((one) => !isOfKeyboard(one)), edges,
-    ours: ours.filter((one) => !isCovered || isNamed(one)),
-    // A list in the middle may cut a name that can be read in full elsewhere: 「一列的排法」 in Layout.spec.md.
-    mayBeCut: (rows ?? []).filter(({ placement }) => placement === 'centered').flatMap(({ parts }) => parts)
-      .filter(({ kind }) => ['name', 'note'].includes(kind)).map(({ frame }) => box(frame)),
-    // What is written through these is paler, or not seen at all.
-    onTop: [keyboard, offers, ...ours.filter((one) => one.type === 'CommentComposer' && !one.cell)].filter(Boolean),
-    cells, screen: box(screen),
-  }
-}
 
 /** Whether something is drawn around this place on most of its sides: a ground, a rim or a shadow. */
 function hasEdge(picture, one, screen) {
@@ -173,24 +98,7 @@ function shapesOf(picture, { things, ours, cells, screen }) {
   return shapes
 }
 
-const name = (one) => `${one.type}${one.label ? `「${one.label.slice(0, 16)}」` : ''}`
-
-function touching(shapes) {
-  const found = []
-  shapes.forEach((a, index) => shapes.slice(index + 1).forEach((b) => {
-    if ((a.group && a.group === b.group) || shapes.includes(a.group) || shapes.includes(b.group)) return
-    if ((a.overlay ?? null) !== (b.overlay ?? null)) return
-    if (holds(a, b) || holds(b, a)) return
-    // The photos in a composer scroll sideways.
-    if ([[a, b], [b, a]].some(([photo, composer]) => composer.type === 'CommentComposer' && photo.y >= composer.y && photo.bottom <= composer.bottom)) return
-    // A bar and what is fixed lie on what scrolls below them.
-    if (!a.bar !== !b.bar || a.isCard || b.isCard || a.cell || b.cell) return
-    // iOS itself puts the tabs at the side of an iPhone Duo so close that their places overlap by 8. What is drawn does not.
-    if (a.bar && a.bar === b.bar && a.type === 'Button' && b.type === 'Button' && a.x === b.x && a.width === b.width && a.height === b.height) return
-    if (gapX(a, b) < -2 && gapY(a, b) < -2) found.push({ kind: '蓋住', a, b, by: Math.max(gapX(a, b), gapY(a, b)) })
-  }))
-  return found
-}
+const name = ({ type, label, identifier }) => `${type}${label || identifier ? `「${String(label || identifier).slice(0, 26)}」` : ''}`
 
 /** Whether the words end with ⋯. What is read out can be longer than what is written: 「期限後天」 for 「後天」. */
 function endsInDots(picture, { x, width, bottom, height }, lineHeight) {
@@ -293,34 +201,6 @@ function floating({ things, edges, screen }, shapes) {
   })
 }
 
-/** What a row says: two rows with the same words are the same row. */
-const saysOf = (cell, things) => things.filter((one) => one.cell === cell && one.label && !/捲軸/.test(one.label)).map(({ type, label, value }) => `${type} ${label} ${value ?? ''}`).join('/')
-
-/**
- * What changes its size between two pictures of one recording although nothing did that to it: the title of a page whose list stands
- * at its start, and a row with the same words. The width of the screen, of the list and the size of the letters are the same.
- */
-function unsteady(pages) {
-  const seen = new Map()
-  const found = []
-  for (const { state, page } of pages) {
-    const { things, cells, edges, screen, onTop } = page
-    const isAtStart = (bar) => !onTop.some(({ type }) => type === 'Keyboard') && edges.some(({ of, isAtStart: is }) => is && of && Math.abs(of.x - bar.x) + Math.abs(of.width - bar.width) < 2)
-    // iOS writes the title smaller above a second line.
-    const titles = things.filter(({ type, bar, label }) => type === 'Text' && label?.trim() && bar?.type === 'NavigationBar' && isAtStart(bar))
-      .map((one) => [[one.bar.x, one.bar.width, one.label, things.filter(({ type, bar }) => type === 'Text' && bar === one.bar).length], one])
-    const rows = cells.filter(({ list }) => list).map((one) => [[one.list.x, one.list.width, one.x, one.width, saysOf(one, things)], one]).filter(([key]) => key.at(-1))
-    const all = [...titles, ...rows].map(([key, one]) => [[screen.width, one.type, ...key].join('|'), one])
-    for (const [key, one] of all) {
-      if (all.filter(([other]) => other === key).length > 1) continue
-      const first = seen.get(key)
-      if (!first) seen.set(key, { ...one, state })
-      else if (Math.abs(first.height - one.height) > 1.6) found.push({ kind: '換了大小', state, a: one, b: { ...first, label: `${first.state} 裡` }, by: one.height - first.height })
-    }
-  }
-  return found
-}
-
 const lowest = (things) => things.toSorted((a, b) => b.bottom - a.bottom)[0]
 
 /** Whether somebody put it above the list, outside of it and of the bars of iOS. */
@@ -373,7 +253,7 @@ function lookAt(folder, example, state, room) {
   const cards = shapes.filter((one) => one.isCard)
   const isSeen = (one) => ['SegmentedControl', 'Toggle'].includes(one.type) || shapes.some((shape) => isSame(shape, one))
   const found = [
-    ...onEdge(page, room, isSeen, example), ...offGaps(example, page, cards), ...offSides(example, page, cards), ...touching(shapes),
+    ...onEdge(page, room, isSeen, example), ...offGaps(example, page, cards), ...offSides(example, page, cards),
     ...floating(page, shapes), ...cut(page, picture), ...unevenCards(picture, page, cards, state === 'mirrored'),
   ]
   return found.map((one) => named(example, { state, ...one }))
@@ -430,12 +310,6 @@ function selftest() {
 
   const place = (type, x, y, width, height, more) => ({ type, label: '', ...box([x, y, width, height]), ...more })
   const kinds = (found) => found.map(({ kind }) => kind)
-  assert.deepEqual(kinds(touching([place('Button', 300, 700, 60, 44), place('Toggle', 340, 720, 60, 44)])), ['蓋住'])
-  assert.deepEqual(kinds(touching([place('Button', 300, 700, 40, 44), place('Toggle', 340, 700, 60, 44)])), [])
-  // The tabs of layout-field-in-tabs on an open iPhone Duo, and a button of another size among them.
-  const bar = place('Toolbar', 0, 0, 951, 669)
-  const tabs = (height) => kinds(touching([place('Button', 881, 535, 44, 58, { bar }), place('Button', 881, 585, 44, height, { bar })]))
-  assert.deepEqual([tabs(58), tabs(40)], [[], ['蓋住']])
 
   // The last row of a list below a button that floats, before and after somebody scrolled to the end.
   const list = place('List', 0, 0, 402, 874)
@@ -443,17 +317,6 @@ function selftest() {
   const plus = place('Button', 330, 780, 48, 48)
   const lies = (isAtEnd) => kinds(floating({ things: [last], edges: [{ of: list, isAtEnd }], screen: list }, [plus]))
   assert.deepEqual([lies(true), lies(false)], [['浮在字上'], []])
-
-  // The same page as somebody opened it and after a tap, and scrolled; a row whose words are the same, and other ones.
-  const column = (state, { tall = 21, by = '0%', row = 52, says = '活動室' }) => ({ state, page: read({ screen: [0, 0, 820, 1180], system: { type: 'Application', frame: [0, 0, 820, 1180], children: [
-    { type: 'NavigationBar', frame: [0, 32, 340, 108], children: [{ type: 'Text', label: '借用紀錄', frame: [16, 80, 129, tall] }] },
-    { type: 'List', frame: [0, 0, 340, 1180], children: [
-      { type: 'Cell', frame: [16, 160, 308, row], children: [{ type: 'Text', label: says, frame: [36, 170, 68, 20] }] }, { type: 'Other', label: '垂直捲軸, 3頁', value: by, frame: [310, 140, 30, 900] },
-    ] },
-  ] } }) })
-  const changes = (change) => kinds(unsteady([column('list', {}), column('detail', change)]))
-  assert.deepEqual([changes({}), changes({ tall: 41 }), changes({ row: 80 })], [[], ['換了大小'], ['換了大小']])
-  assert.deepEqual([changes({ tall: 41, by: '30%' }), changes({ row: 80, says: '攝影棚' })], [[], []])
 
   const leaves = (x) => cut(read({ screen: [0, 0, 402, 874], system: { type: 'Text', label: '搬到中庭', frame: [x, 128, 68, 20.3] } }), writes('人', x, 128, 68, 20.3)).map(({ b }) => b.type)
   assert.deepEqual([leaves(360), leaves(300)], [['螢幕'], []])
@@ -470,9 +333,10 @@ function selftest() {
   }
   const avatar = { frame: [290, 228, 20, 20], facts: { name: 'Avatar' } }
   assert.deepEqual([values({}), values({ height: 24 }), values({ ink: 140 }), values({ own: [avatar] })], [[], ['值不一樣（大小）'], ['值不一樣（顏色）'], ['值不一樣（前面的圖）']])
+  provesAlike()
   provesGaps()
   provesSides()
-  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、蓋住、浮在字上、切掉、值不一樣、換了大小')
+  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、浮在字上、切掉、值不一樣，和 alike.mjs 的四種')
 }
 
 if (process.argv.includes('--selftest')) selftest()
@@ -487,9 +351,9 @@ else if (isMainThread) {
   }
   // Pages of iOS alone, and pages that only prove something, nobody sees.
   const isOurs = ({ isProof, isOfIOS, page }) => !isProof && !isOfIOS && !/^iosfaults-(?!.*-ours$)/.test(page)
-  const work = recordings.filter((one) => isOurs(one) && existsSync(join(folder, one.name))).map(({ name }) => name)
-    .filter((example) => wanted.length === 0 || wanted.some((one) => example === one || example.startsWith(`${one}-`)))
-    .flatMap((example) => readdirSync(join(folder, example)).filter((file) => /^(?!recording|dark).*\.json$/.test(file))
+  const shows = recordings.filter((one) => isOurs(one) && existsSync(join(folder, one.name)))
+    .filter(({ name }) => wanted.length === 0 || wanted.some((one) => name === one || name.startsWith(`${one}-`)))
+  const work = shows.flatMap(({ name: example }) => readdirSync(join(folder, example)).filter((file) => /^(?!recording|dark).*\.json$/.test(file))
       .map((file) => [example, file.replace('.json', '')]))
   const found = []
   let next = 0
@@ -501,9 +365,12 @@ else if (isMainThread) {
     worker.on('error', failed)
     give()
   })))
-  for (const [example, states] of Map.groupBy(work, ([example]) => example)) {
-    const pages = states.filter(([, state]) => !/^(?:largest|accessibility)/.test(state)).map(([, state]) => ({ state, json: JSON.parse(readFileSync(join(folder, example, `${state}.json`), 'utf8')) }))
-    found.push(...unsteady(pages.filter(({ json }) => json.screen).map(({ state, json }) => ({ state, page: read(json) }))).map((one) => named(example, one)))
+  const pagesOf = (example) => (existsSync(join(folder, example)) ? readdirSync(join(folder, example)) : []).filter((file) => /^(?!recording).*\.json$/.test(file))
+    .map((file) => [file.replace('.json', ''), JSON.parse(readFileSync(join(folder, example, file), 'utf8'))])
+    .filter(([, json]) => json.screen && json.system).map(([state, json]) => ({ state, page: read(json) }))
+  for (const { name: example, device = 'iphone', graph } of shows) {
+    const phone = device === 'iphone' ? [] : pagesOf(example.slice(0, -devices[device].suffix.length))
+    found.push(...unlike({ pages: pagesOf(example), base: graph?.nodes.dark?.from, phone }).map((one) => named(example, one)))
   }
   if (options.includes('--json')) console.log(JSON.stringify(found))
   else {

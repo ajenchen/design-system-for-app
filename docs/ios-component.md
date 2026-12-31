@@ -141,7 +141,7 @@
 | `npm run ios:rows` | 每一列有沒有照「一列的排法」 |
 | `npm run ios:clean` | 什麼寫了兩次、指不到、沒有人用，和改過的規則 |
 | `npm run ios:duo` | 哪裡沒照 iPhone Duo 規範 |
-| `npm run ios:look` | 哪裡太近、太遠、蓋住、切掉 |
+| `npm run ios:look` | 哪裡太近、太遠、疊住、切掉，跟深色或 iPhone 不一樣 |
 | `npm run ios:compare -- <改之前> <改之後>` | 兩次錄影差在哪裡 |
 | `npm run storybook` | 看元件和流程。開著時改了定義檔，執行 `npm run ios:stories`；`npm run ios:check-storybook` 用瀏覽器檢查 |
 | `npm run ios:typecheck`、`npm run ios:record` | 在 Mac 上編譯，和錄影（要 Xcode 27）。`-- --only <名稱>` 只用 iPhone 錄這些，`-- --device ipad` 換裝置 |

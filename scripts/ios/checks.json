@@ -18,7 +18,7 @@
     "pairs": {"run":"npm run -s ios:pairs -- --release","files":["pairs.mjs","parts.mjs","pixels.mjs"],"seconds":0.9,"finds":["我們的圖換成了別的"],"code":"febaa935","red":"量不到"},
     "rows": {"run":"npm run -s ios:rows -- --release","files":["rows.mjs","row-places.mjs"],"seconds":0.8,"finds":["自己排一列","列的底寫在別的東西前面","錄到的字往下掉了 6"],"code":"a7c01bfb","red":"量不到"},
     "duo": {"run":"npm run -s ios:duo","files":["duo.mjs"],"finds":[],"code":"","red":"0/0"},
-    "look": {"run":"npm run -s ios:look -- button-levels itemrow-lines comment-thread tag-token","files":["look.mjs","card-gaps.mjs","card-sides.mjs"],"cloud":true,"red":"量不到","reads":"build/","seconds":0.7,"finds":["錄到的字往下掉了 6","一張卡片低了 8"],"code":"edd5dbae"},
+    "look": {"run":"npm run -s ios:look -- button-levels itemrow-lines comment-thread tag-token team-work-act settings-overview sheet-form","files":["look.mjs","alike.mjs","card-gaps.mjs","card-sides.mjs"],"cloud":true,"red":"量不到","reads":"build/","seconds":0.7,"finds":["錄到的字往下掉了 6","一張卡片低了 8"],"code":"edd5dbae"},
     "origins": {"run":"npm run -s ios:clean -- --release origins","files":["origins.mjs"],"seconds":0.1,"finds":["一張圖沒有說從哪裡來"],"code":"78ace229","red":"0/17"},
     "convert": {"files":["convert-recordings.mjs","own-specs.mjs"],"cloud":true,"red":"3/3","keep":"留：只有它看每一個錄影是不是齊的、是不是我們自己的 app。Storybook 的圖是它做的"},
     "storybook": {"files":["check-storybook.mjs"],"cloud":true,"red":"量不到","keep":"留：只有它打開做好的 Storybook，點每一種東西、把流程走完，看有沒有連到外面"},

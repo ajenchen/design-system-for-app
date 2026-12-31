@@ -136,19 +136,15 @@ export const notHeld = (flows) => {
 // ── The recorded screens ──────────────────────────────────────────────────────────────────────────────────────────────
 
 const always = ['完成', '取消', '關閉']
-/** Buttons in the bars, and those at the side. */
+/** The bars at the top, their buttons, and those of every bar. */
 function buttonsOf({ system }) {
-  const found = { bars: [], horizontal: [], side: [], all: new Set(), hasOverflow: false, navigation: [] }
+  const found = { bars: [], horizontal: [], navigation: [] }
   const visit = (one, inside) => {
     const { type, label, identifier, frame = [0, 0, 0, 0], children = [] } = one
     if (type === 'NavigationBar') found.navigation.push({ frame })
     if (type === 'Button') {
       const button = { label, identifier, frame }
-      if (label) found.all.add(label)
-      if (identifier === 'BottomOverflowBarButtonItem') found.hasOverflow = true
       if (inside === 'NavigationBar') found.horizontal.push(button)
-      // The row above the keyboard is a toolbar too, and stays above it.
-      if (inside === 'Toolbar' && frame[2] <= 48) found.side.push(button)
       if (inside) found.bars.push(button)
     }
     const next = ['NavigationBar', 'Toolbar'].includes(type) ? type : ['List', 'Cell', 'ScrollView', 'Keyboard'].includes(type) ? undefined : inside
@@ -157,10 +153,9 @@ function buttonsOf({ system }) {
   for (const one of [system ?? []].flat()) visit(one)
   return found
 }
-const isBack = ({ identifier, label, frame }) => identifier === 'BackButton' || (frame[0] <= 24 && frame[2] >= 40 && frame[2] <= 48 && !always.includes(label))
 
-/** What is wrong with one step on a Duo. `phone` is the same step on an iPhone, if there is one. */
-function wrongOnDuo(screen, phone, device) {
+/** What is wrong with one step on a Duo. That it has the buttons of the iPhone, and the way out first, is the job of alike.mjs. */
+function wrongOnDuo(screen, device) {
   const [, , width, height] = screen.screen
   const own = buttonsOf(screen)
   const faults = []
@@ -168,24 +163,8 @@ function wrongOnDuo(screen, phone, device) {
     faults.push('打開時清單不在旁邊，只看得到一件')
   }
   if (device === 'duo-folded' && width < height * 1.2) {
-    const side = own.side.filter(({ frame }) => frame[0] > width * 0.8).toSorted((a, b) => a.frame[1] - b.frame[1])
-    const first = side.findIndex((one) => one.identifier === 'BackButton' || ['取消', '關閉'].includes(one.label))
-    if (first > 0) faults.push(`旁邊最上面要是返回或關閉，現在是「${side[0].label ?? side[0].identifier}」`)
     for (const { label, frame } of own.horizontal) {
       if (label && frame[2] <= 48 && !always.includes(label) && label !== '清除文字') faults.push(`「${label}」留在上面，沒有跟別的圖示一起到旁邊`)
-    }
-  }
-  // While somebody searches, iOS puts the other buttons away.
-  if (phone && !own.all.has('清除文字')) {
-    const theirs = buttonsOf(phone)
-    const alike = (label) => label.replace(/\d+/g, '#')
-    const all = new Set([...own.all].map(alike))
-    for (const button of theirs.bars) {
-      if (!button.label || all.has(alike(button.label))) continue
-      if (isBack(button)) {
-        if (device === 'duo-folded' && !own.bars.some(isBack)) faults.push('沒有返回')
-      } else if (always.includes(button.label)) faults.push(`「${button.label}」不見了，或被收進「⋯」`)
-      else if (!own.hasOverflow) faults.push(`iPhone 上有「${button.label}」，這裡沒有`)
     }
   }
   return faults
@@ -220,7 +199,7 @@ export function onScreens(folder, wanted = recordings) {
     if (screens.length > 0) signs[name] = signOf(screens)
     return screens.flatMap(([step, screen]) => {
       looked += 1
-      const found = wrongOnDuo(screen, read(flow, step), device)
+      const found = wrongOnDuo(screen, device)
       if (step === 'half') found.push(...acrossFold(screen))
       return [...new Set(found)].map((fault) => `${name}/${step}｜${fault}`)
     })
@@ -253,7 +232,7 @@ const notSeen = (signs, seen) => Object.entries(signs).filter(([name, sign]) => 
 
 const table = fileURLToPath(new URL('./duo-rules.json', import.meta.url))
 /** The parts of this file that a row of the table can name. */
-const ownParts = [...anywhere.map(([rule]) => rule), 'ellipsis', 'spacing', 'jumps', 'text-only', 'no-title', 'arrangement', 'project', 'flows', 'side-by-side', 'order', 'same-controls', 'fold', 'poses']
+const ownParts = [...anywhere.map(([rule]) => rule), 'ellipsis', 'spacing', 'jumps', 'text-only', 'no-title', 'arrangement', 'project', 'flows', 'side-by-side', 'fold', 'poses']
 const others = ['iOS', 'look', 'Layout.spec.md', 'check-on-mac', 'not ours', 'says']
 
 /** The paragraphs of a page of Apple's documentation, without its headings, links and code. */
@@ -321,18 +300,10 @@ function selftest() {
 
   const button = (label, frame, identifier) => ({ type: 'Button', label, identifier, frame })
   const bar = (type, frame, ...children) => ({ type, frame, children })
-  const phone = { screen: [0, 0, 402, 874], system: [bar('NavigationBar', [0, 62, 402, 54], button('訂單', [16, 62, 44, 44]), button('分享', [288, 66, 38, 36]), button('完成', [346, 66, 36, 36]))] }
-  const folded = (...children) => ({ screen: [0, 0, 466, 678], system: [bar('NavigationBar', [0, 24, 466, 58]), bar('Toolbar', [0, 0, 466, 678], ...children)] })
-  const [back, done, share] = [button(undefined, [399, 179, 38, 38], 'BackButton'), button('完成', [399, 239, 38, 38]), button('分享', [399, 299, 38, 38])]
-  const more = button('更多', [399, 299, 38, 38], 'BottomOverflowBarButtonItem')
-  const faults = (screen, device = 'duo-folded') => wrongOnDuo(screen, phone, device).length
-  assert.equal(faults(folded(back, done, share)), 0)
-  assert.equal(faults(folded(back, done, more)), 0, 'the system may put away what is less important')
-  assert.equal(faults(folded(back, more)), 1, 'Done is put away')
-  assert.equal(faults(folded(back, done)), 1, 'Share is gone')
-  assert.equal(faults(folded(done, share)), 1, 'there is no way back')
-  assert.equal(faults(folded(button('分享', [399, 120, 38, 38]), back, done)), 1, 'something stands above Back')
-  assert.equal(faults({ ...folded(back, done), system: [bar('NavigationBar', [0, 24, 466, 58], button('分享', [340, 30, 38, 36])), ...folded(back, done).system] }), 1, 'a symbol stays on top')
+  const [done, share] = [button('完成', [346, 30, 36, 36]), button('分享', [340, 30, 38, 36])]
+  const faults = (screen, device = 'duo-folded') => wrongOnDuo(screen, device).length
+  const folded = (...children) => ({ screen: [0, 0, 466, 678], system: [bar('NavigationBar', [0, 24, 466, 58], ...children)] })
+  assert.deepEqual([faults(folded(done)), faults(folded(done, share))], [0, 1], 'a symbol stays on top')
   const open = (width) => ({ screen: [0, 0, 951, 669], system: [bar('NavigationBar', [0, 24, width, 58], button('顯示側邊欄', [24, 28, 40, 40]), done, share)] })
   assert.equal(faults(open(951), 'duo'), 1, 'the list is hidden')
   assert.equal(faults(open(340), 'duo'), 0)
