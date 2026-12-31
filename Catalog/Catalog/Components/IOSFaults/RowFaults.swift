@@ -48,17 +48,26 @@ struct SpinnerInFilledButton: View {
     }
 }
 
-struct LongButtonInRow: View {
+/// Two buttons below each other in one row, which is how a row gets more than one.
+struct ButtonsInOneRow: View {
     @Environment(\.isOurs) private var isOurs
 
     var body: some View {
         List {
-            if isOurs { button.labelStyle(.titleAndIcon) } else { button }
+            VStack(alignment: .leading) {
+                if isOurs { buttons.labelStyle(.titleAndIcon) } else { buttons }
+            }
         }
     }
 
-    private var button: some View {
-        Button("更新每一間教室的開放時間", systemImage: "arrow.clockwise") {}.buttonStyle(.bordered)
+    @ViewBuilder private var buttons: some View {
+        Group {
+            Button("更新時間", systemImage: "arrow.clockwise") {}
+            Button {} label: {
+                Label { Text("更新中⋯") } icon: { ProgressView() }
+            }
+        }
+        .buttonStyle(.bordered)
     }
 }
 

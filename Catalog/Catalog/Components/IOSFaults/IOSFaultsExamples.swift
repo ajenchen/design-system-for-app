@@ -28,7 +28,7 @@ enum IOSFaultsExamples: ExampleSet {
         switch id {
         case "filled-button": FilledButtonInList()
         case "spinner-in-button": SpinnerInFilledButton()
-        case "small-button": LongButtonInRow()
+        case "small-button": ButtonsInOneRow()
         case "swipe-largest": SwipeAtLargestText()
         case "swipe-question": SwipeThatAsks(asksOnRow: true)
         case "swipe-question-list": SwipeThatAsks(asksOnRow: false)

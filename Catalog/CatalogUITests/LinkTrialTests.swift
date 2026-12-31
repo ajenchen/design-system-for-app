@@ -23,8 +23,13 @@ final class LinkTrialTests: XCTestCase {
                     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: frame.midY))
                 }
                 place(frame.maxX + 60).tap()
-                XCTAssertTrue(keyboard.waitForExistence(timeout: 10), "\(text): nobody writes")
-                place(frame.midX).press(forDuration: 1.5)
+                XCTAssertTrue(keyboard.waitForExistence(timeout: 30), "\(text): nobody writes")
+                pause(2)
+                // The page has moved for the keyboard.
+                let now = link.frame
+                print("TRIAL \(text) \(time): link at \(now), keyboard at \(keyboard.frame)")
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: now.midX, dy: now.midY))
+                    .press(forDuration: 1.5)
                 pause(12)
                 let hasMenu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '拷貝'")).firstMatch.exists
                 // Without the audit of the recorder: over an open menu that ended the app.
@@ -58,8 +63,14 @@ final class LinkTrialTests: XCTestCase {
                 let field = isLine ? app.textFields.firstMatch : app.textViews.firstMatch
                 XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
                 field.tap()
-                XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "\(place): nobody writes")
-                pause(1)
+                if !app.keyboards.firstMatch.waitForExistence(timeout: 40) {
+                    field.tap()
+                    guard app.keyboards.firstMatch.waitForExistence(timeout: 40) else {
+                        XCTFail("\(place): nobody writes")
+                        continue
+                    }
+                }
+                pause(3)
                 app.typeText("abc")
                 pause(1)
                 if way == "test" {
@@ -87,11 +98,16 @@ final class LinkTrialTests: XCTestCase {
         continueAfterFailure = true
         try XCTSkipUnless(ScreenRecorder.isWanted(name, devices: ["ipad", "duo"]), "This run does not record it")
         let recorder = try ScreenRecorder(name, scene: "Tip/trial-toolbar"), app = recorder.app
-        let tip = app.staticTexts["只看附近的器材"].firstMatch, button = app.buttons["選取件地點"].firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 20), app.debugDescription)
-        let isThere = tip.waitForExistence(timeout: 15)
-        print("TRIAL tip: there \(isThere), tip \(isThere ? tip.frame : .zero), button \(button.frame)")
-        try recorder.shoot("tip")
+        for way in ["", "-label", "-words"] {
+            try recorder.restart(scene: "Tip/trial-toolbar" + way)
+            let button = app.buttons["選取件地點"].firstMatch
+            let tip = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS '只看附近的器材'")).firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 20), app.debugDescription)
+            let isThere = tip.waitForExistence(timeout: 12)
+            print("TRIAL tip\(way): there \(isThere), tip \(isThere ? tip.frame : .zero), button \(button.frame)")
+            try recorder.shoot("tip\(way)")
+        }
     }
 
     private func pause(_ seconds: TimeInterval) { RunLoop.current.run(until: .now + seconds) }

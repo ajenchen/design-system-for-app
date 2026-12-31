@@ -138,7 +138,7 @@
     {
       "id": "small-button",
       "title": "字壓在圖示上",
-      "detail": "清單裡的按鈕，最大字級、名稱很長。",
+      "detail": "清單的一列裡有兩顆按鈕，最大字級。",
       "native": "`Button(…, systemImage:) {}.buttonStyle(.bordered)` 放在 `List` 裡",
       "instead": "加 `.labelStyle(.titleAndIcon)`。",
       "usedBy": [
