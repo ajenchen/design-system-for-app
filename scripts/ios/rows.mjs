@@ -227,6 +227,12 @@ const right = {
 
 /** Right too, but iOS places a part of them, so moving it is no fault. */
 const rightAsInIOS = {
+  // The tree says of the button that its words begin before its symbol, so only a picture shows where they do.
+  'a button below rows with a symbol': screen([
+    cell(100, 52.3, [image('ladybug', 42, 116, 24, 20.3), text('補上自動測試', 82, 116, 101.3, 20.3)]),
+    cell(152.3, 52.3, [image('ladybug', 42, 168.3, 24, 20.3), text('兩封之間至少隔 60 秒', 82, 168.3, 170, 20.3)]),
+    cell(204.7, 52.3, [text('新增子任務', 36, 220.7, 330, 20.3), image('plus', 45.3, 222, 17.7, 17.7)]),
+  ]),
   'a head whose name is scrolled away': screen([
     cell(-38.3, 120.3, [image('ladybug', 44.7, -15.7, 68.7, 72.7), text('MEM-128 · 會員app', 154, 21.7, 139, 18), node('Button', 154, 47.7, 125.3, 34.3, { label: '標示為已完成' })]),
   ]),
@@ -307,7 +313,9 @@ function breakInk(problems) {
   const faults = [0, 1, 5].map((past) => found(stars, (box) => ({ ...box, right: 366 + past })).length)
   if (String(faults) !== '0,0,1') problems.push(`A control drawn 0, 1 and 5 past its row: found ${faults} faults`)
   if (found(stars).length !== 1) problems.push('A control past its row was not found without a picture')
-  return 2
+  const words = [77, 83, 90].map((x) => found(rightAsInIOS['a button below rows with a symbol'], (box) => ({ ...box, x })).length)
+  if (String(words) !== '1,0,1') problems.push(`The words of a button 6 before, below and 7 behind those of the rows: found ${words} faults`)
+  return 4
 }
 
 /** Whole rows that are wrong. */
@@ -318,6 +326,7 @@ function breakGroups(problems) {
     ['an arrow on another line', 'from the top', ({ system }) => { system.children[0].children[0].children[0].children.at(-1).frame = [356.7, 151.2, 7, 12] }, 100, '這一組靠上（字比圖高）：箭頭太低 32'],
     ['a text under the arrow', 'in the middle', ({ system }) => { system.children[1].children[0].children[0].children[1].frame = [94, 115, 264, 20.3] }, 100, '「充電電鑽」碰到「arrow」'],
     ['a text past the edge of the list', 'from the top', ({ system }) => { system.children[0].children[0].children[0].children.at(-2).frame = [94, 161.3, 300, 38] }, 100, '「星期六的雲很多。」超出這一列 8'],
+    ['a symbol with its words 6 later', 'a button below rows with a symbol', ({ system }) => { all(system.children[1]).at(-1).frame[0] = 88 }, 152.3, '字沒有對齊同一組的其他列，太後面 6'],
     ['a choice that is too wide', 'a choice without the mark', ({ rows }) => { rows[0].parts[1].frame[2] = 266 }, 199.3, '「note」超出這一列 19.7'],
     ['a reply as wide as if it had an arrow', 'a reply', ({ rows }) => { rows[0].parts[1].frame = [137, 139.3, 270, 38] }, 100, '「note」超出這一列 41'],
     ['a line in the middle of another', 'three lines', ({ system }) => { system.children[0].children[0].children[0].children[2].frame[0] = 113.4 }, 100, '「MEM-128」沒有對齊名字的開頭，太後面 16.4'],
@@ -339,7 +348,7 @@ function breakGroups(problems) {
   const never = [[groups[0]], [groups[0], groups[1]]].map((some) => neverNeeded(some.map((rows) => ({ page: 'page', place: 'here', rows }))).length)
   if (String(never) !== '1,0') problems.push(`A list from the top that nothing needs, and one that something needs: ${never}`)
   for (const [what, name, change, y, ...wanted] of cases) {
-    const copy = structuredClone(right[name])
+    const copy = structuredClone({ ...rightAsInIOS, ...right }[name])
     change(copy)
     const faults = found(copy)
     const isFound = faults.length === wanted.length && wanted.every((fault) => faults.some((one) => one.y === y && one.fault.startsWith(fault)))

@@ -194,6 +194,10 @@ private struct LayersAround: View {
         Button {} label: { Label("印", systemImage: "printer") }
             .with(has) { $0.labelStyle(.fadesWhenDisabled) }
             .disabled(true)
+        // It is meant to stand where the rows with room for a dot stand, and nothing else.
+        Button {} label: { Label("修", systemImage: "wrench") }
+            .with(has) { $0.labelStyle(.besideUnread) }
+            .with(!has) { $0.padding(.leading, 6) }
         if has {
             Toggle("可借", isOn: .constant(true)).toggleStyle(FilterToggleStyle())
             Toggle("借出", isOn: .constant(false)).toggleStyle(FilterToggleStyle())

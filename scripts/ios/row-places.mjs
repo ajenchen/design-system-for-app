@@ -190,6 +190,7 @@ function rowIn(cell, { own = [], rows = [], id = '' }) {
   const start = Math.max(...flat(cell).map(({ frame }) => toBox(frame)).filter(({ height }) => height === box.height).map(({ x }) => x))
   return {
     box, start, largeLine, dot: dot && { box: toBox(dot.frame) }, placement: decided?.placement, reason: decided?.reason, marks: beside, contents: [{ box, parts: all }, ...contents],
+    symbols: flat(cell).filter(({ type }) => type === 'Image').map(({ frame }) => toBox(frame)),
     // The name of a row that is half scrolled away can be above the screen: the tree does not have it any more.
     ...(decided || box.y >= 0 ? partsIn(all, box, largeLine) : {}),
   }
@@ -334,6 +335,28 @@ function offStart({ placement, name, atEnd, below, line }) {
     })
 }
 
+/**
+ * The words behind a symbol begin where those of the other rows with one do, as `Label` does it in iOS. A row that leaves
+ * room for the dot of what is not read begins 6 later than a button below it. Farther apart are things of another size.
+ */
+function offColumn(rows, drawnAt) {
+  const all = rows.filter(({ picture, name, largeLine }) => !largeLine && picture?.box.width < 34 && picture.box.right <= name.box.x)
+  if (all.length === 0) return []
+  const starts = all.map(({ name }) => Math.round(name.box.x))
+  const count = (start) => starts.filter((one) => one === start).length
+  const usual = starts.reduce((best, one) => (count(one) > count(best) ? one : best))
+  // The tree says of the words of a `Label` in a button that they begin before its symbol. The picture knows better.
+  const isLabel = ({ name, symbols = [], largeLine }) => !largeLine && symbols.some((one) => holds(name.box, one) && one.x < name.box.x + 12)
+  const labels = rows.filter(isLabel).map((row) => {
+    const { x } = drawnAt(toBox([usual - 12, row.name.box.y, row.name.box.right - usual, row.name.box.height]))
+    // A letter begins a little behind its place.
+    return { row, by: x > usual && x < usual + 4 ? 0 : x - usual }
+  })
+  return [...all.map((row) => ({ row, by: row.name.box.x - usual })), ...labels]
+    .filter(({ by }) => Math.abs(by) > seen && Math.abs(by) < 11)
+    .map(({ row, by }) => ({ row, fault: `字沒有對齊同一組的其他列，太${by > 0 ? '後面' : '前面'} ${Math.round(Math.abs(by) * 10) / 10}` }))
+}
+
 /** What lies on something else, or touches it. */
 function covered({ name, picture, arrow, atEnd, below, marks }) {
   const text = [name, ...below].filter(({ kind }) => kind === 'text')
@@ -379,7 +402,8 @@ export function faultsIn(rows, drawnAt = (box) => box) {
     }
     return middle.length > 0 ? [`${top.length === 0 ? '靠上，但是這一組沒有一列需要' : '這一組在正中間'}：${middle.join('、')}`] : []
   })
-  return rows.flatMap((row, index) => [...faults[index], ...offDot(row), ...offStart(row), ...covered(row), ...outside(row, drawnAt)].map((fault) => ({ row, fault })))
+  const alone = rows.flatMap((row, index) => [...faults[index], ...offDot(row), ...offStart(row), ...covered(row), ...outside(row, drawnAt)].map((fault) => ({ row, fault })))
+  return [...alone, ...offColumn(rows, drawnAt)]
 }
 
 // ── The recordings ────────────────────────────────────────────────────────────────────────────────────────────────────

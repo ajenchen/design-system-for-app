@@ -203,6 +203,142 @@
         "from": "Cell(林以澄)",
         "to": "Cell(林以澄) > Image(chevron.forward)"
       }
+    },
+    {
+      "id": "item-row-unavailable-button-name",
+      "pair": "停用的按鈕，名字的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "三腳架"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "三腳架"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "item-row-unavailable-button-note",
+      "pair": "停用的按鈕，說明的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "借出中"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "借出中"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "item-row-unavailable-link-name",
+      "pair": "停用的連結，名字的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "投影機"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "投影機"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "item-row-unavailable-link-note",
+      "pair": "停用的連結，說明的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "維修中"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "維修中"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "item-row-unavailable-switch-name",
+      "pair": "停用的開關，名字的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "歸還提醒"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "歸還提醒"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "item-row-unavailable-switch-note",
+      "pair": "停用的開關，說明的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "前一天早上九點"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "前一天早上九點"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "item-row-unavailable-choice-name",
+      "pair": "停用的選項，名字的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "圖書室"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "圖書室"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
+      "id": "item-row-unavailable-choice-note",
+      "pair": "停用的選項，說明的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "今天休館"
+      },
+      "ours": {
+        "example": "itemrow-unavailable",
+        "from": "今天休館"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
     }
   ]
 }

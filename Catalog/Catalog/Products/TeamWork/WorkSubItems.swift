@@ -25,6 +25,7 @@ struct WorkSubItems: View {
             }
             if store.canEdit {
                 Button(isLarge ? "新增工作" : "新增子任務", systemImage: "plus") { adds = true }
+                    .labelStyle(.besideUnread)
             }
         }
         .rows(.fromTop)

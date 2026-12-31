@@ -26,10 +26,11 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12
 | 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中")`、`Text("\(Text("2027/3/5").foregroundStyle(ColorToken.errorText)) · 林以澄")` |
 | 開關 | 列放進開關裡：`Toggle(isOn: …) { ItemRow(…) }` |
 | 收到的東西，例如訊息和通知 | `isUnread: true`，看過了是 `false`。只在 `List` 裡用，樣子是 `.plain`、`.insetGrouped` 或 `.sidebar`：點畫在清單留的邊距裡，清單以外沒有那個地方，就不畫（實測：item-row-unread-room、item-row-unread-column） |
+| 同一組裡的按鈕，例如「新增子任務」 | [`.labelStyle`](https://developer.apple.com/documentation/swiftui/labelstyle)`(.besideUnread)`：上面的列空了點的位置，按鈕的符號和字才跟它們對齊 |
 | 重要性低、中、高 | `priority: .low`、`.medium`、`.high`；叫法不同時 `.high(label: "優先順序最高")`，給旁白讀 |
 | 點進下一頁的箭頭 | 列放進 `NavigationLink`，箭頭由 iOS 畫。列尾已經有按鈕或開關的列不放，跟「電話」的[通話記錄](https://support.apple.com/guide/iphone/make-a-call-iph3c993cbc/ios)一樣。寬螢幕的第一欄 iOS 不畫，iPad 的「設定」也沒有（`signin-settings`） |
 | 目前開著（寬螢幕的第一欄） | 見 List 規格的「怎麼用」 |
-| 不能用 | 外面的連結、按鈕或開關加 [`.disabled(true)`](https://developer.apple.com/documentation/swiftui/view/disabled(_:)) |
+| 不能用 | 外面的連結、按鈕、開關或選項加 [`.disabled(true)`](https://developer.apple.com/documentation/swiftui/view/disabled(_:))，名字和說明就跟 iOS 自己的列一樣淡（實測：item-row-unavailable-button-name、item-row-unavailable-button-note、item-row-unavailable-link-name、item-row-unavailable-link-note、item-row-unavailable-switch-name、item-row-unavailable-switch-note、item-row-unavailable-choice-name、item-row-unavailable-choice-note） |
 | 載入中 | 用長度差不多的假資料畫出幾列，加 `.redacted(reason: .placeholder)` 和 `.accessibilityHidden(true)`（[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)「consider showing placeholder text, graphics, or animations as content loads」） |
 
 `leading`、`trailing` 跟 iOS 的 [`UICellAccessory.Placement`](https://developer.apple.com/documentation/uikit/uicellaccessory-swift.struct/placement) 同名。列尾直接放 `Button`，樣子自動跟 [TestFlight](https://apps.apple.com/tw/app/id899247664) 清單裡的「更新」、「打開」一樣，也不會整列都變成按鈕。字在哪裡折行、在哪裡截，見 Layout「一列的排法」。`details` 裡的一段話，點進去看得到全文時可以限制成兩行，跟郵件一樣（[Mail](https://support.apple.com/guide/iphone/check-your-email-iph461684497/ios)：預設顯示兩行）。

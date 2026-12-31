@@ -12,6 +12,8 @@ enum ItemRowExamples: ExampleSet {
         case "trailing": ItemRowTrailing()
         case "states": ItemRowStates()
         case "open": ItemRowOpen()
+        case "unavailable": ItemRowUnavailable()
+        case "unavailable-ios": UnavailableByIOS()
         case "arrows-in-columns": ArrowsInColumns()
         case "message": MessageBesideIOS()
         case "value-ios": List { LabeledContent("還露營燈", value: "17:30") }
@@ -274,6 +276,51 @@ private struct ItemRowStates: View {
                 }
                 .redacted(reason: .placeholder)
                 .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// The same rows in everything that can be switched off, so that nothing but the row can differ.
+private struct UnavailableRows<Row: View>: View {
+    @ViewBuilder let row: (_ name: String, _ note: String) -> Row
+
+    var body: some View {
+        List {
+            Group {
+                Section("按鈕") { Button {} label: { row("三腳架", "借出中") }.foregroundStyle(.primary) }
+                Section("連結") { NavigationLink {} label: { row("投影機", "維修中") } }
+                Section("開關") { Toggle(isOn: .constant(true)) { row("歸還提醒", "前一天早上九點") } }
+                Section("選項") {
+                    Picker("取件地點", selection: .constant("")) { row("圖書室", "今天休館").tag("圖書室") }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                }
+            }
+            .disabled(true)
+        }
+    }
+}
+
+private struct ItemRowUnavailable: View {
+    var body: some View {
+        UnavailableRows { name, note in
+            ItemRow(name, subtitle: note) { Avatar(.symbol("shippingbox", hue: .blue), shape: .thing, size: .inline) }
+        }
+    }
+}
+
+/// How pale iOS makes the words and the symbol by itself.
+private struct UnavailableByIOS: View {
+    var body: some View {
+        UnavailableRows { name, note in
+            Label {
+                VStack(alignment: .leading) {
+                    Text(name)
+                    Text(note).font(.subheadline).foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "shippingbox").foregroundStyle(.blue)
             }
         }
     }

@@ -20,7 +20,7 @@ final class LayerTests: XCTestCase {
 
     func testNothingMovesForWhatIsBehind() throws { try compare("layers-behind", most: 17) }
 
-    func testNothingMovesForWhatIsAround() throws { try compare("layers-around", most: 24) }
+    func testNothingMovesForWhatIsAround() throws { try compare("layers-around", most: 25) }
 
     func testNothingMovesForATouch() throws { try compare("layers-touch", most: 14) }
 
