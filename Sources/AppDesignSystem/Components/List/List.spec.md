@@ -34,6 +34,7 @@ List {
 | 滑動動作 | 刪除放右邊的最外面，切換的放左邊 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))「toggle a message as unread on a swipe from the leading edge, and actions to delete or flag messages on a trailing edge swipe」 |
 | 滑動裡的動作，別處也找得到 | 詳情頁的按鈕 | [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Offer alternatives to gestures」 |
 | 選好幾列 | `List(selection:)` 加 `.toolbar { EditListButton() }` | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「people must enter an edit mode before they can select table items」 |
+| 有的列不能選 | `.selectionDisabled(…)`，用 `Section` 的說明寫為什麼。iOS 不在那一列畫圓圈，也不留空位，照它的；選東西的 `SelectionList` 才留著圓圈 | 只有 iOS 的列，測試：testRowsThatIOSDoesNotChoose |
 | 「編輯」和 ✓ | `EditListButton`：iOS 的 `EditButton`，按鈕排在旁邊的 iPhone Duo 上，兩個都留在上面 | [Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「keep both states in horizontal bars by setting the item’s axis behavior」 |
 | 排序、刪除 | `ForEach` 加 `.onMove`、`.onDelete` | [EditMode](https://developer.apple.com/documentation/swiftui/editmode)「provides controls to delete or move list items while in edit mode」 |
 | 編輯的時候，列尾的東西 | 不用寫：出現把手時，時間、標籤、按鈕全部讓位；箭頭由 iOS 畫，編輯時還留著 | [`showsReorderControl`](https://developer.apple.com/documentation/uikit/uitableviewcell/showsreordercontrol)「the reordering control temporarily replaces any accessory view」；箭頭，測試：testEditing |

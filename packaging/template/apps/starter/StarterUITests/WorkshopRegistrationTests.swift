@@ -12,9 +12,7 @@ final class WorkshopRegistrationTests: XCTestCase {
         let recorder = try ScreenRecorder.flow("workshop-registration")
         let app = recorder.app
         try recorder.shoot("list")
-        // A row in a list is one button whose label holds all its text.
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "修理腳踏車")).firstMatch
-        try recorder.step(from: "list", to: "detail", on: row)
+        try recorder.step(from: "list", to: "detail", on: app.row("修理腳踏車"))
         try recorder.step(from: "detail", to: "registered", on: app.buttons["報名"].firstMatch)
 
         try recorder.shootSettings(from: "list")

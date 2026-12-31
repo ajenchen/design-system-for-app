@@ -68,7 +68,9 @@ final class ChoosingTests: XCTestCase {
             let text = recorder.app.staticTexts[name].firstMatch
             XCTAssertTrue(text.waitForExistence(timeout: 10))
             text.tap()
-            print("MARK \(name): \(cell(name, in: recorder.app).isSelected) \(text.frame)")
+            let isSelected = cell(name, in: recorder.app).isSelected
+            print("MARK \(name): \(isSelected) \(text.frame)")
+            if name.hasSuffix("isabled") { XCTAssertFalse(isSelected, name) }
         }
         try recorder.shoot("touched")
         try recorder.finish()

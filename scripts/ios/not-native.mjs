@@ -28,7 +28,7 @@ import { codeOf, components, recordings } from './definitions.mjs'
 import { isDistance, measureAll, readMeasures } from './measures.mjs'
 import { root, specs } from './project.mjs'
 import { hasProof, hasScreen } from './proofs.mjs'
-import { barsWithoutDistance, barsWithoutMargins, choicesOfOurs, controlsInBars, dayAndTimeJoined, distance, listStyles, openedByRows, unseenAlone, valuesWithMoreThanWords } from './swift-rules.mjs'
+import { barsWithoutDistance, barsWithoutMargins, buttonsInTheMiddle, choicesOfOurs, controlsInBars, dayAndTimeJoined, distance, listStyles, openedByRows, unseenAlone, valuesWithMoreThanWords } from './swift-rules.mjs'
 
 const isSelftest = process.argv.includes('--selftest')
 const wanted = process.argv.slice(2).filter((one) => !one.startsWith('--'))
@@ -201,6 +201,11 @@ function selftest() {
   for (const one of narrow) assert.equal(nearIn(one).length, 1, one)
   assert.equal(nearIn(narrow[0])[0].index, 2)
 
+  const atEnd = 'ToolbarSpacer(.flexible, placement: .bottomBar)\n', plus = 'ToolbarItem(placement: .bottomBar) {\n  Button("登記") {}\n}'
+  const loneIn = (inner) => buttonsInTheMiddle([{ file: 'Page.swift', text: `List {}\n.toolbar {\n${inner}\n}` }])
+  for (const one of [`${atEnd}${plus}`, 'ToolbarItem(placement: .bottomBar) { Text("剛剛更新") }', 'ToolbarItem { Button("登記") {} }', 'ToolbarItemGroup(placement: .bottomBar) { first\nsecond }']) assert.deepEqual(loneIn(one), [], one)
+  assert.equal(loneIn(`if isEditing {\n${plus}\n} else {\n${plus}\n}`)[0]?.index, 3)
+
   for (const one of ['date.dayText(.numeric, today: today) + " " + date.formatted(date: .omitted, time: .shortened)', '"\\(date.dayText()) \\(date.formatted(date: .omitted, time: .shortened))"']) assert.ok(dayAndTimeJoined.test(one), one)
   for (const one of ['date.dayText(withTime: true)', 'isToday ? date.formatted(date: .omitted, time: .shortened) : date.dayText()', 'date.dayText(.numeric) + "歸還"']) assert.ok(!dayAndTimeJoined.test(one), one)
 
@@ -367,6 +372,11 @@ if (chosen.length > 0) {
 const inBars = wanted.length === 0 ? controlsInBars(catalog().filter(isNoTrial), libraryViews) : []
 if (inBars.length > 0) {
   print(`自己放進上下緣的：${inBars.length} 處`, inBars.map(placed))
+  process.exitCode = 1
+}
+const lone = wanted.length === 0 ? buttonsInTheMiddle(swift()) : []
+if (lone.length > 0) {
+  print(`底部單獨一顆：${lone.length} 處（NavigationBar.spec.md「動作放哪裡」）`, lone.map(placed))
   process.exitCode = 1
 }
 const opened = wanted.length === 0 ? openedByRows(swift()) : []

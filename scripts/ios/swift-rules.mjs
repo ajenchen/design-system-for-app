@@ -268,6 +268,10 @@ export const linesNotForProducts = (sources) => sources.flatMap(({ file, text })
     .map(([, fault]) => ({ file, index, fault })))
 })
 
+/** After a picture the keyboard is gone, and typing without it ends the walk on the Mac. */
+export const typedByHand = (tests) => tests.flatMap(({ file, text }) => [...bare(text).matchAll(/\.typeText\(/g)]
+  .map(({ index }) => ({ file, index: lineAt(text, index), fault: '拍過一張，鍵盤就不在了：打字用 `write("…")`，它會等輸入框準備好' })))
+
 const saysNot = /不(?:寫|用|要|准|加)[^。；|\n]*/g
 /** What a specification tells people to write: every name in its code, but for a sentence or a line that says not to. */
 export const taughtBy = (specifications) => new Set(specifications.flatMap((text) => {
@@ -352,6 +356,18 @@ export const barsWithoutMargins = (sources) => sources.flatMap(({ file, text }) 
       end = endOfCall(code, end)
     }
     return []
+  })
+})
+
+/** iOS puts what stands alone at the bottom in the middle. In its own apps a button there stands at the end: reminders-empty. */
+export const buttonsInTheMiddle = (sources) => sources.flatMap(({ file, text }) => {
+  const code = bare(text)
+  return [...code.matchAll(/\.toolbar(?:\([^()]*\))? \{|\bsome ToolbarContent \{/g)].flatMap((match) => {
+    const start = match.index + match[0].length, block = blockAt(code, start)
+    if (/\b(?:ToolbarSpacer\(\.flexible|DefaultToolbarItem\(|ToolbarItemGroup\()[^()]*\.bottomBar/.test(block)) return []
+    // Words belong into the middle: `ToolbarItemPlacement.status`.
+    const item = [...block.matchAll(/\bToolbarItem\([^()]*\.bottomBar[^()]*\) \{/g)].find((one) => !/^\s*Text\b/.test(blockAt(block, one.index + one[0].length)))
+    return item ? [{ file, index: lineAt(code, start + item.index), fault: '底部單獨一顆會站在正中間：前面加 ToolbarSpacer(.flexible, placement: .bottomBar)，才會在最後面' }] : []
   })
 })
 

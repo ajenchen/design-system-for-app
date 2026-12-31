@@ -50,7 +50,7 @@ final class EquipmentLoanTests: XCTestCase {
             field.typeText("燈")
         }
         try recorder.step(from: "search", to: "no-results", on: field) {
-            $0.typeText(XCUIKeyboardKey.delete.rawValue + "帳篷")
+            $0.write(XCUIKeyboardKey.delete.rawValue + "帳篷")
         }
 
         try recorder.change(from: "detail", to: "dark") {

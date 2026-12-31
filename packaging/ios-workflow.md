@@ -1,6 +1,6 @@
 # 做 iOS app 的步驟
 
-新的 app 和從網頁來的 app 都照這個順序。前四步寫在 `apps/<app>/plan.md`，格式在最後一節。`npm run ios:check` 會檢查，錯了會說要怎麼寫。一定要守的規則在 `governance/overlay.md` 的「iOS app 的規則」。
+前四步寫在 `apps/<app>/plan.md`，格式在最後。`npm run ios:check` 會檢查，錯了會說要怎麼寫。要守的規則在 `governance/overlay.md` 的「iOS app 的規則」。
 
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 有兩條界線：
 
@@ -24,7 +24,7 @@
 
 ## 3. 每個畫面找一個 iOS 做同一件事的地方
 
-先說清楚人在這個畫面做什麼，再找 iOS 哪裡也在做這件事。長得像不算：傳檔案失敗要看 iOS 哪裡在傳檔案，不看訊息的輸入欄。
+找 iOS 哪裡也在做這件事。長得像不算：傳檔案失敗要看 iOS 哪裡在傳檔案，不看訊息的輸入欄。
 
 1. 先看要用的元件：規格的「在 iOS 哪裡做同一件事」找過的，直接用。沒有的，找 Apple 的使用手冊和 App Store 的圖。
 2. 只選一個地方。一個畫面從三個 app 各拿一點，湊起來就不像 iOS。
@@ -64,7 +64,7 @@
 
 1. 每個流程一個資料夾，放畫面和 `<流程>.flow.json`；共用的放外面。flow.json 寫畫面（`nodes`）、從哪裡來、做什麼，和要展示的路線（`journeys`）。`settingsOf` 是也要錄深色和最大字級的畫面，`order` 是第幾個，`links` 是不在路線上的動作，例如「取消」。
 2. 每個流程都加上 `"devices": ["ipad", "duo", "duo-folded"]`，做不到的寫 `"without": { "duo": "原因" }`。寬螢幕上清單和內容並排，不用返回：那一步在 `"wide"` 裡寫另一個動作和說明。摺手機的流程寫 `"iphone": false`，測試裡用 `turnHinge`、`turn`。其中一條走過 `half`（110 度）、`upright`（打開直拿）、`sideways`（摺著橫拿）。
-3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
+3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
 4. 錄影，打開 Storybook（下面的指令）。每個畫面跟第 3 步寫的 iOS 畫面並排看：有哪些東西、放在哪一邊、先後順序。使用者沒要求的差別就改掉。
 5. 標準、深色、最大字級、最長的字、捲到一半，和每一種裝置都看過，`npm run ios:check -- --release` 沒有問題，才算完成。
 

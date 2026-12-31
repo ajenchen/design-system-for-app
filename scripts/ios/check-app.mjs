@@ -24,8 +24,8 @@ import { app, definitions, root, specs } from './project.mjs'
 import { recordedRows } from './row-places.mjs'
 import { missingStates } from './states.mjs'
 import {
-  barsWithoutDistance, barsWithoutMargins, byHand, choicesOfOurs, controlsInBars, itemsBesideUndo, linesNotForProducts, listStyles, lookNotTaught,
-  madeAgain, notLast, openedByRows, rowsThatTell, taughtBy, valuesWithMoreThanWords,
+  barsWithoutDistance, barsWithoutMargins, buttonsInTheMiddle, byHand, choicesOfOurs, controlsInBars, itemsBesideUndo, linesNotForProducts, listStyles, lookNotTaught,
+  madeAgain, notLast, openedByRows, rowsThatTell, taughtBy, typedByHand, valuesWithMoreThanWords,
 } from './swift-rules.mjs'
 import { webReasonIn } from './web-names.mjs'
 
@@ -68,7 +68,7 @@ function faultsInSwift(sources) {
     // ios:duo looks at the products of the library.
     ...(isLibrary ? [] : onDuo(sources, hasPageOfApple)),
     ...linesNotForProducts(sources), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews), ...ofLines, ...itemsBesideUndo(sources, hasPageOfApple),
-    ...barsWithoutDistance(sources), ...barsWithoutMargins(sources), ...controlsInBars(sources, libraryViews), ...valuesWithMoreThanWords(sources), ...openedByRows(sources),
+    ...barsWithoutDistance(sources), ...barsWithoutMargins(sources), ...buttonsInTheMiddle(sources), ...controlsInBars(sources, libraryViews), ...valuesWithMoreThanWords(sources), ...openedByRows(sources),
     ...listStyles(sources, hasPageOfApple), ...choicesOfOurs(sources, { hasReason: mayColour, stylesOfButton }),
   ]
 }
@@ -145,7 +145,8 @@ const duo = () => [
 
 const sources = swiftIn(isLibrary ? join(definitions, 'Products') : definitions)
 const print = (title, lines) => lines.length > 0 && console.log(`\n${title}：${lines.length}\n${lines.map((line) => `  ${line}`).join('\n')}`)
-const { left, wrong, used } = withoutCustom(faultsInSwift(sources), sources)
+const tests = !isLibrary && existsSync(`${definitions}UITests`) ? swiftIn(`${definitions}UITests`) : []
+const { left, wrong, used } = withoutCustom([...faultsInSwift(sources), ...typedByHand(tests)], sources)
 // The library checks its own recordings in ios:rows, ios:states and ios:look, and its products have a specification each.
 const plan = isLibrary ? { faults: [], says: '元件庫自己的產品' } : faultsOfPlan({ file: join(app, 'plan.md'), products, libraryViews, workflow })
 const reasons = webReasons(sources)

@@ -99,6 +99,8 @@ const broken = {
   '自己排的一列': [swift('let a = List { HStack(alignment: .top) { Image(systemName: "bell"); Text("提醒") } }'), /自己對齊|自己排/],
   '自己放進標題下面': [of(view, after('            .safeAreaBar(edge: .top) { Picker("", selection: $page) {} }')), /貼住清單/],
   '自己放進下緣': [of(view, after('            .safeAreaInset(edge: .bottom) { Button("報名") {} }')), /上下緣只放/],
+  '測試打字不等輸入框': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'app.textFields.firstMatch.typeText("172")\n'), /等輸入框準備好/],
+  '底部單獨一顆站在正中間': [of(view, after('            .toolbar { ToolbarItem(placement: .bottomBar) { Button("登記", systemImage: "plus") {} } }')), /站在正中間/],
   '有橫條的清單沒有補兩邊': [of(view, after('            .safeAreaBar(edge: .bottom) { CommentComposer(text: $text) {} }')), /卡片會太靠邊/],
   '每一列都會打開的': [swift('let a = Section { row }.sheet(isPresented: $adds) { form }'), /接在 Section 後面/],
   '按鈕的大小': [swift('let a = Button("報名") {}.controlSize(.large)'), /控制項的大小/],
