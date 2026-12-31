@@ -50,7 +50,7 @@ final class FirstRowTests: XCTestCase {
 
     /// When people can fetch the first one. Only its own page says so.
     private func hoursOfFirst(in app: XCUIApplication) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "13:00–21:00")).firstMatch
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "下午1:00")).firstMatch
     }
 
     private func expectFirstRow(in app: XCUIApplication) {

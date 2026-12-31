@@ -65,6 +65,61 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.finish()
     }
 
+    /// 「歸還」 asks nothing, so one tap brings back all that was written.
+    func testTakingBackAReturn() throws {
+        let app = try openForm("equipment-loan-returned")
+        app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "選填")).firstMatch.write("看月全食")
+        app.buttons["確認借用"].firstMatch.tap()
+        let purpose = text("看月全食", in: app)
+        XCTAssertTrue(purpose.waitForExistence(timeout: 10), "What it is for")
+        app.buttons["歸還"].firstMatch.tap()
+        XCTAssertTrue(purpose.waitForNonExistence(timeout: 5), "It is given back")
+        let undo = app.buttons["還原歸還"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "The button")
+        undo.tap()
+        XCTAssertTrue(purpose.waitForExistence(timeout: 5), "What it is for is there again")
+    }
+
+    /// What is fetched on a later day is not out yet: there is nothing to give back, and it can be cancelled.
+    func testBookingForLater() throws {
+        let app = try openForm("equipment-loan-booked")
+        app.datePickers.firstMatch.buttons.firstMatch.tap()
+        let day = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "3月15日")).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "The calendar")
+        day.tap()
+        // The calendar stays open after a choice. A tap beside it closes it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        XCTAssertTrue(app.buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
+        app.buttons["確認借用"].firstMatch.tap()
+        let cancel = app.buttons["取消預約"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10), "It can be cancelled")
+        XCTAssertTrue(text("預約中", in: app).exists, "Its state")
+        XCTAssertFalse(app.buttons["歸還"].exists, "Nobody has it yet")
+        cancel.tap()
+        XCTAssertTrue(text("要取消這筆預約嗎？", in: app).waitForExistence(timeout: 5), "It asks")
+        app.buttons.matching(NSPredicate(format: "label == %@", "取消預約")).onTop.tap()
+        XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 5), "It can be borrowed again")
+    }
+
+    /// The form of the telescope, without recording the way to it.
+    private func openForm(_ name: String) throws -> XCUIApplication {
+        let isWanted = try ScreenRecorder.isWanted("equipment-loan-borrow", in: "equipment-loan")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let app = try ScreenRecorder(name, scene: "equipment-loan").app
+        let telescope = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "天文望遠鏡")).firstMatch
+        XCTAssertTrue(telescope.waitForExistence(timeout: 10), "The list")
+        telescope.tap()
+        let borrow = app.buttons["借用"].firstMatch
+        XCTAssertTrue(borrow.waitForExistence(timeout: 5), "The page of the telescope")
+        borrow.tap()
+        XCTAssertTrue(app.buttons["確認借用"].firstMatch.waitForExistence(timeout: 5), "The form")
+        return app
+    }
+
+    private func text(_ words: String, in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+    }
+
     private func pullDown(_ bar: XCUIElement, in app: XCUIApplication) {
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))

@@ -36,7 +36,7 @@ private struct ItemRowLines: View {
                 }
             }
             Section("出發前") {
-                ItemRow("到東館櫃台拿鑰匙", subtitle: "週一到週六 9:00–18:00")
+                ItemRow("到東館櫃台拿鑰匙", subtitle: "週一到週六\(SampleData.hours(9, 18))")
                 ItemRow("把三腳架搬到活動中心，星期五晚上的星空講座要用")
             }
         }
@@ -85,7 +85,7 @@ private struct ItemRowDetails: View {
             }
             Section("工作坊") {
                 ItemRow(
-                    "用回收木料做一張可以收起來的小茶几", subtitle: "\(SampleData.day(5)) 14:00",
+                    "用回收木料做一張可以收起來的小茶几", subtitle: "\(SampleData.day(5)) \(SampleData.time(14))",
                     tag: Tag("報名中", hue: .green)
                 ) {
                     Avatar(.symbol("hammer", hue: .amber), shape: .thing)
@@ -93,7 +93,8 @@ private struct ItemRowDetails: View {
                     Text("木工坊 · 還有4個名額")
                 }
                 ItemRow(
-                    "認識春天的星座", subtitle: "\(SampleData.day(11)) 19:30到21:00", tag: Tag("候補", hue: .orange)
+                    "認識春天的星座", subtitle: "\(SampleData.day(11)) \(SampleData.hours(19, 21))",
+                    tag: Tag("候補", hue: .orange)
                 ) {
                     Avatar(.symbol("moon.stars", hue: .indigo), shape: .thing)
                 } details: {

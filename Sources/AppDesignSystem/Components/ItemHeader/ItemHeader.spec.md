@@ -31,7 +31,7 @@ List {
 - 它自己就是一個 `Section`，不要再包一層。
 - 圖跟清單的列選同一種（ItemRow 規格的「開頭的圖」）：這一件自己的圖用 `.header`；只說它是哪一種的用 `.inline`，站在哪一行見 Layout 規格的「一列的排法」（測試：testNameIsWrittenInPlace）。
 - `actions` 放一顆實心的按鈕，是大家來這一頁最常做的事（[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「use a button that has a prominent visual style for the most likely action in a view」）。沒有這樣的事就不放。
-- 做完以後按鈕不消失，換成接下來能做的事：App Store 也是拿過以後就不寫「取得」（[取得 app](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)「如果看到⋯而非「取得」或價格，表示你之前已購買過此 App」），我們的「借用」變成「歸還」。
+- 做完以後按鈕不消失，換成接下來能做的事：App Store 也是拿過以後就不寫「取得」（[取得 app](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)「如果看到⋯而非「取得」或價格，表示你之前已購買過此 App」），我們的「借用」變成「歸還」。接下來能做的是取消時用 `.bordered`，不用實心的，[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)：「Don’t assign the primary role to a button that performs a destructive action」。
 - 常常改的東西，寫 `ItemHeader("標題", text: $item.title)`：點名字就在原地改，不用先按「編輯」，跟[「備忘錄」](https://support.apple.com/zh-tw/guide/iphone/iph9e04f3be2/ios)的標題一樣（[Create and format notes](https://support.apple.com/guide/iphone/create-and-format-notes-iph1ac0b3a2/ios)「The first line of the note becomes the note's title」）。同一頁一直用這一種，不要點下去才換。`.focused(…)` 寫在外面，正在寫時標題列放一顆 ✓（測試：testNameIsWrittenInPlace）。
 - 名字也寫進 `.navigationTitle`：捲下去、按返回鍵、用旁白時都知道這是誰的頁面（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「The title is the first information someone receives from an assistive technology when arriving on a page or screen in your app.」）。
 

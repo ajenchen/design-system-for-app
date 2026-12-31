@@ -17,7 +17,7 @@ enum SettingsExamples: ExampleSet {
         }
     }
 
-    private static let longestPlace = Place(id: "annex", name: "東館後棟三樓多功能教室外面的櫃台", hours: "9:00–18:00")
+    private static let longestPlace = Place(id: "annex", name: "東館後棟三樓多功能教室外面的櫃台", opens: 9, closes: 18)
 }
 
 private enum Page { case account, deletion, signIn, help, news, privacy }

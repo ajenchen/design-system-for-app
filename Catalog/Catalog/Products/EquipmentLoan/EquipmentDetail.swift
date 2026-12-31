@@ -2,7 +2,8 @@ import AppDesignSystem
 import SpecRecorder
 import SwiftUI
 
-/// One piece of equipment: where to get it, for how long, and the button to borrow it or to give it back.
+/// One piece of equipment: where to get it, for how long, and the button to borrow it, to give it back, or to cancel it
+/// while it is only booked.
 struct EquipmentDetail: View {
     struct Loan {
         let startDate: Date
@@ -14,34 +15,45 @@ struct EquipmentDetail: View {
     let update: (LoanStatus, Loan?) -> Void
 
     @State private var showsForm = false
+    @State private var asksToCancel = false
+    @State private var undos: [Undo] = []
+
+    private var loan: Loan? {
+        guard let startDate = item.startDate, let dueDate = item.dueDate else { return nil }
+        return Loan(startDate: startDate, dueDate: dueDate, purpose: item.purpose)
+    }
 
     var body: some View {
         List {
             ItemHeader(item.name, subtitle: "一次最多借\(item.longestLoan)天") {
                 Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing, size: .header)
             } actions: {
-                Group {
-                    if item.status == .onLoan {
-                        Button("歸還") { update(.available, nil) }
-                    } else {
-                        Button("借用") { showsForm = true }
-                            .disabled(item.status == .repair)
+                if item.isBooked {
+                    cancelButton
+                } else {
+                    Group {
+                        if item.status == .onLoan {
+                            Button("歸還", action: giveBack)
+                        } else {
+                            Button("借用") { showsForm = true }
+                                .disabled(item.status == .repair)
+                        }
                     }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
             }
             Section {
-                LabeledContent("狀態", value: item.status.rawValue)
+                LabeledContent("狀態", value: item.statusText)
                 LabeledContent("取件地點", value: item.place.name)
                 LabeledContent("開放時間", value: item.place.hours)
             } footer: {
                 if item.status == .repair { Text("修好以後才能借。") }
             }
-            if let startDate = item.startDate, let dueDate = item.dueDate {
+            if let loan {
                 Section("這次借用") {
-                    LabeledContent("取件日", value: startDate, format: .dateTime.year().month().day())
-                    LabeledContent("歸還日", value: dueDate, format: .dateTime.year().month().day())
-                    LabeledContent("用途", value: item.purpose.isEmpty ? "未設定" : item.purpose)
+                    LabeledContent("取件日", value: loan.startDate, format: .dateTime.year().month().day())
+                    LabeledContent("歸還日", value: loan.dueDate, format: .dateTime.year().month().day())
+                    LabeledContent("用途", value: loan.purpose.isEmpty ? "未設定" : loan.purpose)
                 }
                 // Somebody writes the purpose, and it stands nowhere else in full.
                 .rows(.fromTop)
@@ -49,9 +61,31 @@ struct EquipmentDetail: View {
         }
         .navigationTitle(item.name)
         .navigationBarTitleDisplayMode(.inline)
+        .undoButton($undos)
         .sheet(isPresented: $showsForm) {
-            LoanForm(item: item) { update(.onLoan, $0) }.specSurface()
+            LoanForm(item: item) { new in
+                // Taking back that the one before was returned would overwrite this one.
+                undos = []
+                update(.onLoan, new)
+            }
+            .specSurface()
         }
+    }
+
+    private func giveBack() {
+        let before = loan
+        update(.available, nil)
+        undos.append(Undo("歸還") { update(.onLoan, before) })
+    }
+
+    /// It asks, because somebody else can take the days as soon as they are free. And it is not filled: Alert.spec.md,
+    /// ItemHeader.spec.md.
+    private var cancelButton: some View {
+        Button("取消預約", role: .destructive) { asksToCancel = true }
+            .buttonStyle(.bordered)
+            .confirmationDialog("要取消這筆預約嗎？", isPresented: $asksToCancel, titleVisibility: .visible) {
+                Button("取消預約", role: .destructive) { update(.available, nil) }
+            }
     }
 }
 
@@ -88,7 +122,7 @@ private struct LoanForm: View {
             }
             .navigationTitle("借用\(item.name)")
             .navigationBarTitleDisplayMode(.inline)
-            .sheetCancelButton(hasChanges: draft != Draft(), question: "確定要捨棄新的預約嗎？")
+            .sheetCancelButton(hasChanges: draft != Draft(), question: "確定要捨棄這次借用嗎？")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("確認借用", systemImage: "checkmark", role: .confirm) {

@@ -44,9 +44,12 @@ public struct Notice<Actions: View>: View {
 
     public var body: some View {
         words
-        if let retry { RetryButton(failure: title, retry: retry) }
+        if let retry { RetryButton(failure: failure, retry: retry) }
         actions
     }
+
+    /// The title alone can be only the name of the thing.
+    private var failure: String { [title, state].compactMap(\.self).joined(separator: "，") }
 
     private var words: some View {
         RowStack(.fromTop) {

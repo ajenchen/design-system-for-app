@@ -58,7 +58,7 @@ private struct BookingForm: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetCancelButton(
                 hasChanges: start != SampleData.today || days != 3 || !purpose.isEmpty,
-                question: "確定要捨棄新的預約嗎？"
+                question: "確定要捨棄這次借用嗎？"
             )
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -76,7 +76,7 @@ private struct AskingForm: View {
     var body: some View {
         NavigationStack {
             if #available(iOS 27, *) {
-                form.dismissalConfirmationDialog("確定要捨棄新的預約嗎？", shouldPresent: !purpose.isEmpty) {
+                form.dismissalConfirmationDialog("確定要捨棄這次借用嗎？", shouldPresent: !purpose.isEmpty) {
                     Button("捨棄所作更動", role: .destructive) {}
                 }
             } else {

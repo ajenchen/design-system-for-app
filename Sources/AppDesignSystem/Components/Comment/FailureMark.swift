@@ -27,7 +27,7 @@ struct FailureMark<Others: View>: View {
 
     var body: some View {
         if isWorking {
-            ProgressView()
+            ProgressView().accessibilityLabel(word("重試中⋯"))
         } else if retry != nil || hasOthers {
             Button { asks = true } label: { mark }
                 .touchTarget()

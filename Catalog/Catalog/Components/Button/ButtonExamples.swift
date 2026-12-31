@@ -101,7 +101,7 @@ private struct PageOfOneThing: View {
                         Label("日期", systemImage: "calendar")
                     }
                     LabeledContent {
-                        Text("14:00–17:00")
+                        Text(SampleData.hours(14, 17))
                     } label: {
                         Label("時間", systemImage: "clock")
                     }

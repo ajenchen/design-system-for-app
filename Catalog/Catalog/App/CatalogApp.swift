@@ -95,11 +95,11 @@ private struct CatalogHome: View {
             .navigationTitle("元件庫")
         }
         .fullScreenCover(isPresented: isFullScreen) {
-            // A whole app: its own bars leave no place for a button to close it.
-            CatalogScene(fullScreen ?? "")
-                .overlay(alignment: .bottom) {
-                    Button("關閉範例") { fullScreen = nil }.buttonStyle(.glass)
-                }
+            // A whole app, with bars of its own at its lower edge: it ends above the button that closes it.
+            VStack {
+                CatalogScene(fullScreen ?? "")
+                Button("關閉範例") { fullScreen = nil }.buttonStyle(.glass)
+            }
         }
     }
 }

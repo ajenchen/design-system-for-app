@@ -25,7 +25,7 @@ private struct SharedWorkshop: View {
                     Avatar(.url(Painting.stars.file(), name: Painting.stars.description), shape: .thing, size: .header)
                 }
                 Section {
-                    LabeledContent("時間", value: "每週五 19:00")
+                    LabeledContent("時間", value: "每週五\(SampleData.time(19))")
                     LabeledContent("地點", value: "圖書室")
                     LabeledContent("名額", value: "還有6個")
                 }

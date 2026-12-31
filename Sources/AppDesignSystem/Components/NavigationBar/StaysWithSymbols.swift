@@ -5,7 +5,11 @@ public extension ToolbarContent {
     /// side the ring would stand on top, so the item would jump there and back. Rules: NavigationBar.spec.md.
     ///
     ///     ToolbarItem(placement: .confirmationAction) {
-    ///         if isSending { ProgressView() } else { Button("傳送", systemImage: "checkmark", role: .confirm) { … } }
+    ///         if isSending {
+    ///             ProgressView().accessibilityLabel("傳送中⋯")
+    ///         } else {
+    ///             Button("傳送", systemImage: "checkmark", role: .confirm) { … }
+    ///         }
     ///     }
     ///     .staysWithSymbols()
     @ToolbarContentBuilder func staysWithSymbols() -> some ToolbarContent {

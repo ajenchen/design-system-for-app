@@ -105,7 +105,12 @@ struct EquipmentLoanApp: View {
         }
         let ascending = switch order {
         case .name: matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        case .status: LoanStatus.allCases.flatMap { status in matching.filter { $0.status == status } }
+        case .status:
+            LoanStatus.allCases.flatMap { status in
+                [false, true].flatMap { isBooked in
+                    matching.filter { $0.status == status && $0.isBooked == isBooked }
+                }
+            }
         }
         return isAscending ? ascending : ascending.reversed()
     }
@@ -127,9 +132,9 @@ struct EquipmentRow: View {
 
     var body: some View {
         if showsReturn {
-            ItemRow(item.name, subtitle: returnText, tag: item.status.tag) { picture }
+            ItemRow(item.name, subtitle: returnText, tag: item.tag) { picture }
         } else {
-            ItemRow(item.name, tag: item.status.tag) { picture }
+            ItemRow(item.name, tag: item.tag) { picture }
         }
     }
 

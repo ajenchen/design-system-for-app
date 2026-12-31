@@ -5,7 +5,7 @@ public extension View {
     /// before it throws them away, and so does pulling the sheet down. Put it on the first screen inside the
     /// `NavigationStack` of the sheet. Rules: Sheet.spec.md.
     ///
-    /// - Parameter question: For something new, with its name: 「確定要捨棄新的預約嗎？」. Without it, the question is
+    /// - Parameter question: For something new, with its name: 「確定要捨棄這次借用嗎？」. Without it, the question is
     ///   about changes.
     func sheetCancelButton(hasChanges: Bool = false, question: LocalizedStringResource? = nil) -> some View {
         modifier(SheetCancelButton(hasChanges: hasChanges, question: question))

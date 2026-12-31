@@ -113,7 +113,7 @@ private struct PeopleOfWorkshop: View {
     var body: some View {
         List {
             Section("認識春天的星座") {
-                LabeledContent("時間", value: "\(SampleData.day(11, .long)) 19:30")
+                LabeledContent("時間", value: "\(SampleData.day(11, .long)) \(SampleData.time(19))")
                 LabeledContent("地點", value: "圖書室")
                 LabeledContent("帶領的人", value: "林以澄")
                 NavigationLink {

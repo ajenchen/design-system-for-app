@@ -292,10 +292,16 @@ private extension CGFloat {
 }
 
 extension View {
-    /// VoiceOver hears that the state changed. What is there when the screen opens is read like everything else.
+    /// VoiceOver hears that the state changed: its title, or the description when only that is new. What is there when
+    /// the screen opens is read like everything else.
     func announces(_ state: ContentState) -> some View {
-        onChange(of: state.spokenTitle) { _, title in
-            if let title { AccessibilityNotification.Announcement(title).post() }
+        onChange(of: state) { before, now in
+            guard let title = now.spokenTitle else { return }
+            if title != before.spokenTitle {
+                AccessibilityNotification.Announcement(title).post()
+            } else if let description = now.description, description != before.description {
+                AccessibilityNotification.Announcement(description).post()
+            }
         }
     }
 }

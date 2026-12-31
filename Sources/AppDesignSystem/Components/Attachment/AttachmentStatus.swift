@@ -41,6 +41,7 @@ struct SendAgainButton: View {
     var body: some View {
         if isWorking {
             filling(ProgressView())
+                .accessibilityLabel(word("\(name)，\(word("重試中⋯"))", in: "Attachment"))
         } else {
             Button {
                 isWorking = true

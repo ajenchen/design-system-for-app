@@ -61,7 +61,7 @@ private struct TextStyles: View {
 private struct TextOnAScreen: View {
     var body: some View {
         List {
-            ItemHeader("認識春天的星座", subtitle: "圖書室 · 每週五 19:00") {
+            ItemHeader("認識春天的星座", subtitle: "圖書室 · 每週五\(SampleData.time(19))") {
                 Avatar(.symbol("moon.stars", hue: .indigo), shape: .thing, size: .header)
             }
             Section("課程") {

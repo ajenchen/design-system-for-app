@@ -22,7 +22,7 @@
 - 馬上顯示：轉圈，或灰色的列。不先等一下，也不留白。Loading：「Show something as soon as possible」
 - 用轉圈還是長條，開始時就決定，中途不從轉圈換成長條。Progress indicators：「Don’t switch from the circular style to the bar style」
 - 看不出在等什麼時，加一句字說在做什麼，不寫「載入中」「請稍候」。Progress indicators：「Avoid vague terms like loading or authenticating」
-- 能停下來就給取消。Progress indicators：「When it’s feasible, let people halt processing」
+- 能停下來就給取消。Progress indicators：「When it’s feasible, let people halt processing」。按鈕自己一列，不寫進 `ProgressView` 的標題：iOS 把標題、進度和按鈕讀成一樣東西，旁白就找不到那顆按鈕；測試：testStoppingALongJob
 - 停了就說停了，不要讓轉圈一直轉：換成 `Notice` 或 `ContentState`。Progress indicators：「If a process stalls for some reason, provide feedback that helps people understand the problem」
 - 做完就拿掉，不留一條滿的。Progress indicators：「disappearing after it completes」
 - 離開 app 也要做完的：用 iOS 26 的 `BGContinuedProcessingTask`，進度由系統顯示，見[背景繼續執行](https://developer.apple.com/documentation/backgroundtasks/performing-long-running-tasks-on-ios-and-ipados)。

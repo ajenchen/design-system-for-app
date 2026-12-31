@@ -118,7 +118,7 @@ private struct EmailStep: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if isWorking {
-                    ProgressView()
+                    ProgressView().accessibilityLabel("傳送中⋯")
                 } else {
                     Button("傳送驗證碼", systemImage: "checkmark", role: .confirm, action: send).disabled(email.isEmpty)
                 }
@@ -149,7 +149,12 @@ private struct CodeStep: View {
                 Text("\(isNew ? "新的驗證碼" : "驗證碼")已傳送到\(email)，10分鐘內有效。")
             }
             Section {
-                Button("傳送新的驗證碼") { isNew = true }
+                Button("傳送新的驗證碼") {
+                    isNew = true
+                    // They belong to the code before.
+                    code = ""
+                    error = nil
+                }
             }
         }
         .navigationTitle("輸入驗證碼")

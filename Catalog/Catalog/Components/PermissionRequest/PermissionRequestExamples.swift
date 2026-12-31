@@ -46,12 +46,14 @@ private struct ExplainNotifications: View {
 
 /// The picture of the page: what people get, drawn like the notifications of iOS.
 private struct SampleNotification: View {
+    private let item = SampleData.equipment[0]
+
     var body: some View {
         ZStack {
             Color(.systemGray4)
             GroupBox {
-                ItemRow("三腳架明天到期", subtitle: "攝影棚開到晚上9:00") {
-                    Avatar(.symbol("camera", hue: .blue), shape: .thing)
+                ItemRow("\(item.name)明天到期", subtitle: "\(item.place.name)開到\(SampleData.time(item.place.closes))") {
+                    Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
                 }
             }
             .backgroundStyle(Color(.systemBackground))
@@ -107,6 +109,8 @@ private struct CameraRefused: View {
 
 /// Only a part does not work: as in the page of Calendar in Settings while Siri is off (`values-settings-app`).
 private struct NotificationsRefused: View {
+    @State private var addsToCalendar = true
+
     var body: some View {
         Form {
             Section {
@@ -124,7 +128,7 @@ private struct NotificationsRefused: View {
                 Text(note)
             }
             Section("行事曆") {
-                Toggle("把歸還日加入行事曆", isOn: .constant(true))
+                Toggle("把歸還日加入行事曆", isOn: $addsToCalendar)
             }
         }
     }

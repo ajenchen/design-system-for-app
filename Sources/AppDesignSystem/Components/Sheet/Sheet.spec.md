@@ -20,7 +20,7 @@
         Form { … }
             .navigationTitle("借用三腳架")
             .navigationBarTitleDisplayMode(.inline)
-            .sheetCancelButton(hasChanges: draft != Draft(), question: "確定要捨棄新的預約嗎？")
+            .sheetCancelButton(hasChanges: draft != Draft(), question: "確定要捨棄這次借用嗎？")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("確認借用", systemImage: "checkmark", role: .confirm) { … }

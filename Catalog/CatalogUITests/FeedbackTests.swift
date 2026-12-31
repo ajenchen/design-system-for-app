@@ -86,6 +86,14 @@ final class FeedbackTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["露營燈"].exists, "A row that is not there yet")
     }
 
+    /// iOS reads the label, the value and a button in the label of a `ProgressView` as one thing.
+    func testStoppingALongJob() throws {
+        try open("progress-long-job", of: "Progress", "long-job")
+        let stop = app.buttons["取消上傳"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 10), "An element of its own")
+        XCTAssertGreaterThan(stop.frame.width, app.frame.width * 0.8, "The whole row")
+    }
+
     /// VoiceOver reads title, state and message in one go. The next step is a row, and all of it can be tapped.
     func testNotices() throws {
         try open("notice-kinds", of: "Notice", "kinds")

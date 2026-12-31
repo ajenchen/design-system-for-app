@@ -12,5 +12,7 @@
 | `equipment-loan-borrow` | 在寬的螢幕打開，旁邊就有一件可以看 | 「聯絡人」（`wide-contacts-root`、`wide-contacts-search-nothing`） | 一打開，第一件就在旁邊；搜尋時旁邊不變 | 「設定」（`signin-settings`）：一打開，旁邊也已經有一頁，是「一般」，不是清單的第一個 |
 | `equipment-loan-borrow` | 用名稱找一件 | 「聯絡人」的搜尋（`contacts-search`、`contacts-search-nothing`） | 邊打邊找，找不到就說沒有結果 | 「提醒事項」：找不到時沒有說 |
 | `equipment-loan-borrow` | 看它是什麼，然後借走，用完還回去 | [App Store 裡一個 app 的頁面](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios) | 圖、名字、一行小字和一顆按鈕；做過以後按鈕換成接下來能做的事 | 「檔案」的「打開」 |
+| `equipment-loan-borrow` | 按錯了「歸還」，把這次借用拿回來 | [備忘錄的還原](https://support.apple.com/zh-tw/118442) | 不先問，做了標題列才有還原；按了，取件日、歸還日和用途都回來 | [「郵件」](https://support.apple.com/zh-tw/guide/iphone/iphb02be90ba/ios)（過後才去「垃圾桶」找）、「訊息」的「最近刪除」（也是過後才去找） |
+| `equipment-loan-borrow` | 取件日還沒到，不借了 | 「聯絡人」的「刪除聯絡人」（`contacts-delete`） | 紅字，不是實心的按鈕；先問，問句從按鈕長出來 | 「提醒事項」的「刪除列表」（`deleting-reminders-question`）：從選單裡選的，問句在畫面中間 |
 | `equipment-loan-borrow` | 選哪一天拿、借幾天 | 「行事曆」的新增行程（`calendar-new`、`calendar-new-discard`） | 一個面板，日期點了在原地選；改過又離開會問要不要捨棄 | 「提醒事項」的日期 |
 | `equipment-loan-borrow` | 記得這一次哪天要還 | [「提醒事項」的列表](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios) | 日期寫在名稱下面，不打開就看得到。加上「歸還」兩個字，因為借用有取件日和歸還日 | [「錢包」的訂單](https://support.apple.com/zh-tw/105065)：什麼時候會送到，不是什麼時候要還、「行事曆」的行程：另外存一份，歸還日改了不會跟著改、[Apple TV app 租借的電影](https://support.apple.com/zh-tw/108816)：30天後自己消失，不用還，也沒有圖 |

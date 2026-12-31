@@ -7,7 +7,11 @@ import SwiftUI
 struct Place: Identifiable, Hashable {
     let id: String
     let name: String
-    let hours: String
+    /// The hours of a day, from 0 to 24.
+    let opens: Int
+    let closes: Int
+
+    var hours: String { SampleData.hours(opens, closes) }
 }
 
 enum LoanStatus: String, CaseIterable, Identifiable, Hashable {
@@ -47,6 +51,16 @@ struct Equipment: Identifiable, Hashable {
     var startDate: Date?
     var dueDate: Date?
     var purpose = ""
+
+    /// Lent out from a day after today on: nobody has it yet.
+    var isBooked: Bool {
+        guard status == .onLoan, let startDate else { return false }
+        return Calendar.current.compare(startDate, to: SampleData.today, toGranularity: .day) == .orderedDescending
+    }
+
+    var statusText: String { isBooked ? "預約中" : status.rawValue }
+
+    @MainActor var tag: Tag { Tag(statusText, hue: status.hue) }
 }
 
 struct Person: Identifiable, Hashable {
@@ -65,13 +79,13 @@ enum SampleData {
     static let today = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2027, month: 3, day: 8, hour: 9))!
 
     static let places = [
-        Place(id: "east", name: "東館櫃台", hours: "9:00–18:00"),
-        Place(id: "west", name: "西館櫃台", hours: "9:00–18:00"),
-        Place(id: "library", name: "圖書室", hours: "10:00–21:00"),
-        Place(id: "studio", name: "攝影棚", hours: "13:00–21:00"),
-        Place(id: "workshop", name: "木工坊", hours: "13:00–17:00"),
-        Place(id: "garden", name: "屋頂菜園", hours: "7:00–11:00"),
-        Place(id: "hall", name: "活動中心", hours: "9:00–22:00"),
+        Place(id: "east", name: "東館櫃台", opens: 9, closes: 18),
+        Place(id: "west", name: "西館櫃台", opens: 9, closes: 18),
+        Place(id: "library", name: "圖書室", opens: 10, closes: 21),
+        Place(id: "studio", name: "攝影棚", opens: 13, closes: 21),
+        Place(id: "workshop", name: "木工坊", opens: 13, closes: 17),
+        Place(id: "garden", name: "屋頂菜園", opens: 7, closes: 11),
+        Place(id: "hall", name: "活動中心", opens: 9, closes: 22),
     ]
 
     static let equipment = [
@@ -140,5 +154,19 @@ extension SampleData {
     /// The day some days after the day the examples take place, such as 2027/3/14. `.long` on the page of one thing.
     static func day(_ days: Int, _ form: Date.FormatStyle.DateStyle = .numeric) -> String {
         (Calendar.current.date(byAdding: .day, value: days, to: today) ?? today).dayText(form, today: today)
+    }
+
+    /// A time of the day as the phone writes it, such as 下午1:30 or 13:30.
+    static func time(_ hour: Int, _ minute: Int = 0) -> String {
+        moment(hour, minute).formatted(.dateTime.hour().minute())
+    }
+
+    /// From one hour to another, such as 上午9:00至下午6:00 or 9:00至18:00.
+    static func hours(_ start: Int, _ end: Int) -> String {
+        (moment(start)..<moment(end)).formatted(.interval.hour().minute())
+    }
+
+    private static func moment(_ hour: Int, _ minute: Int = 0) -> Date {
+        Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: today) ?? today
     }
 }

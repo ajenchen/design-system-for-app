@@ -207,9 +207,14 @@ private struct Course: Identifiable {
     let hue: Hue
 
     static let all = [
-        Course(id: "stars", topic: "星空", name: "認識春天的星座", time: "每週五 19:00", symbol: "moon.stars", hue: .indigo),
-        Course(id: "wood", topic: "木工", name: "做一張小板凳", time: "週六 10:00", symbol: "hammer", hue: .orange),
-        Course(id: "garden", topic: "園藝", name: "陽台種香草", time: "週日 9:00", symbol: "leaf", hue: .green),
+        Course(
+            id: "stars", topic: "星空", name: "認識春天的星座", time: "每週五\(SampleData.time(19))", symbol: "moon.stars",
+            hue: .indigo
+        ),
+        Course(
+            id: "wood", topic: "木工", name: "做一張小板凳", time: "週六\(SampleData.time(10))", symbol: "hammer", hue: .orange
+        ),
+        Course(id: "garden", topic: "園藝", name: "陽台種香草", time: "週日\(SampleData.time(9))", symbol: "leaf", hue: .green),
     ]
 }
 

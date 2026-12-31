@@ -57,7 +57,8 @@ private struct ButtonAtWork: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetCancelButton()
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { ProgressView() }.staysWithSymbols()
+                ToolbarItem(placement: .confirmationAction) { ProgressView().accessibilityLabel("送出中⋯") }
+                    .staysWithSymbols()
             }
         }
     }
@@ -68,10 +69,12 @@ private struct LongJob: View {
         List {
             Section {
                 ProgressView(value: 0.4) {
-                    LabeledContent("正在上傳教學照片") { Button("取消") {}.buttonStyle(.borderless) }
+                    Text("正在上傳教學照片")
                 } currentValueLabel: {
                     Text("還有12張，大約2分鐘")
                 }
+                // Not in the label of the progress: iOS reads that as one thing, and a button in it is gone.
+                Button("取消上傳") {}
             } footer: {
                 Text("可以離開這個畫面，上傳完會通知你。")
             }

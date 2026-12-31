@@ -16,7 +16,7 @@ private struct NextWorkshop: View {
         ScrollView {
             GroupBox("做一個書架") {
                 VStack(alignment: .leading) {
-                    Text("3月13日週六 13:30，木工坊。請穿包腳的鞋子，工具由中心準備。")
+                    Text("3月13日週六\(SampleData.time(13, 30))，木工坊。請穿包腳的鞋子，工具由中心準備。")
                     ViewThatFits(in: .horizontal) {
                         HStack { buttons }
                         VStack(alignment: .leading) { buttons }

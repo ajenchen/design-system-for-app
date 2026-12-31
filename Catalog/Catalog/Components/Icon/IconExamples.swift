@@ -164,7 +164,7 @@ private struct SymbolColors: View {
     var body: some View {
         List {
             Section("清單裡是主色") {
-                Label("14:00–17:00", systemImage: "clock")
+                Label(SampleData.hours(14, 17), systemImage: "clock")
                 Button("加入行事曆", systemImage: "calendar.badge.plus") {}
             }
             Section("寫在文字裡，跟文字同色") {

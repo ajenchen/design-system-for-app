@@ -21,8 +21,8 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
     /// - Parameters:
     ///   - subtitle: Something short, such as who it is from. A description is a section of its own below.
     ///   - picture: An `Avatar` in its `.header` size.
-    ///   - actions: One button with `.buttonStyle(.borderedProminent)`. After it is done it says what comes next. The
-    ///     other actions of the page are in the toolbar.
+    ///   - actions: One button with `.buttonStyle(.borderedProminent)`. After it is done it says what comes next. One
+    ///     that cancels is `.bordered`. The other actions of the page are in the toolbar.
     public init(
         _ title: LocalizedStringResource,
         subtitle: LocalizedStringResource? = nil,

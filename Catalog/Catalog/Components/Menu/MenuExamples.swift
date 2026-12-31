@@ -18,7 +18,7 @@ private struct PlaceActions: View {
     var body: some View {
         List {
             LabeledContent("取件地點", value: "攝影棚")
-            LabeledContent("開放時間", value: "13:00–21:00")
+            LabeledContent("開放時間", value: SampleData.hours(13, 21))
             LabeledContent("最長天數", value: "7天")
         }
         .toolbar {

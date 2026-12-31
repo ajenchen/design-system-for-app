@@ -56,7 +56,7 @@ TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentT
 | 登入服務沒有回應 | `.alert`：說原因，也說可以先用別的方式 | Feedback：「Show people when a command can’t be carried out and help them understand why」 |
 | 人自己取消 | 什麼都不顯示 | Alerts：「Avoid using an alert merely to provide information」 |
 | 電子郵件寫錯、驗證碼不對 | 那一格下面用 `.fieldError`，見 `TextField.spec.md` | Writing：「Show errors right next to the field」 |
-| 傳送了新的驗證碼 | 下面那一行換成「新的驗證碼已傳送到⋯」 | Feedback：「When status feedback is available near the items it describes, people get important information without having to take action」 |
+| 傳送了新的驗證碼 | 下面那一行換成「新的驗證碼已傳送到⋯」，上一個的數字和錯誤清掉 | Feedback：「When status feedback is available near the items it describes, people get important information without having to take action」 |
 
 ## 在 iOS 哪裡做同一件事
 

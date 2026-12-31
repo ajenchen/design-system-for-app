@@ -25,7 +25,7 @@ private struct TextColors: View {
         List {
             Section {
                 line("三腳架", "名稱、內文、標題", "label", Color(.label))
-                line("攝影棚13:00起可以取件", "說明、欄位的值", "secondaryLabel", Color(.secondaryLabel))
+                line("攝影棚\(SampleData.time(13))起可以取件", "說明、欄位的值", "secondaryLabel", Color(.secondaryLabel))
                 line("未設定", "沒有值，跟有值時同一個顏色", "secondaryLabel", Color(.secondaryLabel))
                 line("搜尋器材", "輸入框裡的提示", "placeholderText", Color(.placeholderText))
             }
