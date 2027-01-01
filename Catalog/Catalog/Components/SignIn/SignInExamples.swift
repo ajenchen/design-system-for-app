@@ -19,7 +19,6 @@ private enum Step { case email, code }
 
 /// People can look around without an account. The sheet opens when they want to borrow something.
 private struct SignInSheet: View {
-    var appleFailed = false
     @State var path: [Step] = []
     @State var isWorking = false
     @State var code = ""
@@ -35,7 +34,7 @@ private struct SignInSheet: View {
         }
         .sheet(isPresented: $isShown) {
             NavigationStack(path: $path) {
-                WaysToSignIn(appleFailed: appleFailed)
+                WaysToSignIn()
                     .navigationDestination(for: Step.self) { step in
                         switch step {
                         case .email: EmailStep(email: $email, isWorking: isWorking) { path.append(.code) }
@@ -49,19 +48,12 @@ private struct SignInSheet: View {
 }
 
 private struct WaysToSignIn: View {
-    @State var appleFailed: Bool
-
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         WelcomePage("登入後才能借器材", message: "櫃台要知道是誰借走的，也才能在到期前提醒你。") {
             AppleButton(longestWay: email)
             NavigationLink(value: Step.email) { email }
-        }
-        .alert("無法使用Apple登入", isPresented: $appleFailed) {
-            Button("好") {}
-        } message: {
-            Text("Apple的伺服器沒有回應。過幾分鐘再試，或先用別的方式。")
         }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

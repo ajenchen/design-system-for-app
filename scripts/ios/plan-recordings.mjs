@@ -29,7 +29,8 @@ const logsFolder = join(build, 'logs')
 const planFile = join(build, 'plan.json')
 const target = join(build, 'recordings')
 
-const hash = (texts) => createHash('sha256').update(texts.join('\0')).digest('hex').slice(0, 16)
+/** What stands behind the last line of a declaration changes no picture. */
+const hash = (texts) => createHash('sha256').update(texts.map((text) => text.trimEnd()).join('\0')).digest('hex').slice(0, 16)
 const read = (path) => readFileSync(path, 'utf8')
 const files = (folder) => readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && /\.(swift|xcstrings)$/.test(entry.name))
@@ -329,6 +330,8 @@ function selftest() {
   assert.ok(byLayout.includes('itemrow-open') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
   assert.deepEqual(change('scripts/ios/record.sh', (text) => `${text}\ntrue\n`), all)
   assert.deepEqual(change(iOSFile, () => '99.9\n'), all)
+  // Whoever takes the last declaration of a file away leaves one line less behind the one before it.
+  assert.deepEqual(change(layout, (text) => `${text}\n\n`), [])
 
   const print = (...taken) => ({ all: 'a', states: Object.fromEntries(taken.map((state) => [state, state])) })
   assert.deepEqual([isOld(print('end', 'typing'), print('end')), isOld(print('end'), print('end', 'typing')), isOld(undefined, print())], [false, true, true])
