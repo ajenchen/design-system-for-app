@@ -333,7 +333,7 @@ function selftest() {
 
   assert.deepEqual(change(layout, (text) => `// Another reason.\n${text}`), [])
   const byLayout = change(layout, changed)
-  assert.ok(byLayout.includes('itemrow-open') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
+  assert.ok(byLayout.includes('itemrow-open-ipad') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
   // What a page gets from `.segmentedBar` is called there without a dot: `barAboveList(…)`.
   assert.ok(change('Sources/AppDesignSystem/Common/BarAboveList.swift', (text) => text.replace('max(sides.left', 'min(sides.left')).includes('segmentedcontrol-views'))
   assert.deepEqual(change('scripts/ios/record.sh', (text) => `${text}\ntrue\n`), all)

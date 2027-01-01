@@ -51,11 +51,11 @@
       "title": "目前開著的列",
       "detail": "寬螢幕的清單和內容並排，開著的那一列由 iOS 標示：灰底，接了鍵盤時是主色配白字。",
       "fullScreen": true,
+      "proof": true,
+      "iphone": false,
       "devices": [
-        "ipad",
-        "duo"
-      ],
-      "proof": true
+        "ipad"
+      ]
     },
     {
       "id": "arrows-in-columns",
