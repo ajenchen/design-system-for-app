@@ -53,6 +53,17 @@ final class WorkHandleTests: XCTestCase {
         points.write("100")
         button("新增").tap()
         XCTAssertFalse(button("新增").waitForNonExistence(timeout: 5), "It takes more points than there can be")
+
+        // The list changes the module of every kind, groups by it and filters for it.
+        try recorder.restart()
+        button("新增工作").tap()
+        last(texts("標題")).write("登入不用再記密碼\n")
+        last(row: "類型").tap()
+        // In the list behind, a row begins with the same word.
+        XCTAssertTrue(app.navigationBars["類型"].waitForExistence(timeout: 10))
+        last(row: "專題").tap()
+        reveal(last(row: "模組"))
+        XCTAssertTrue(last(row: "模組").exists, "The largest kind has no module")
         try recorder.finish()
     }
 

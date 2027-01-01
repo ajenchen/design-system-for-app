@@ -29,7 +29,7 @@ extension WorkItem.Kind {
     /// The fields of the project that make sense for this kind.
     var facts: [WorkFact] {
         switch self {
-        case .epic: [.start, .reviewers, .design]
+        case .epic: [.module, .start, .reviewers, .design]
         case .story: [.module, .start, .reviewers, .points, .design]
         case .task: [.version, .steps, .module, .start, .reviewers, .points, .design]
         case .bug: [.version, .steps, .module, .start, .reviewers, .points]
