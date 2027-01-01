@@ -46,6 +46,7 @@ private struct NamesAndPrompts: View {
                 Toggle("也傳簡訊給我", isOn: $wantsMessages.animation())
                 if wantsMessages {
                     TextFieldRow("手機", text: $phone, prompt: "必填")
+                        .textContentType(.telephoneNumber)
                         .keyboardType(.phonePad)
                 }
             } footer: {
@@ -88,6 +89,7 @@ private struct FieldErrors: View {
             Section {
                 TextFieldRow("姓名", text: $name, prompt: "必填")
                     .focused($focus, equals: .name)
+                    .textContentType(.name)
                     .fieldError(errors[.name])
                 TextFieldRow("電子郵件", text: $email, prompt: "name@example.com")
                     .focused($focus, equals: .email)
