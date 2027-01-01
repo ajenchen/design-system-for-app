@@ -105,6 +105,9 @@ function inPlace(node, [x, y] = [0, 0]) {
   const isRemote = (child) => (node.frame[0] !== 0 || node.frame[1] !== 0) && String(child.frame) === String([0, 0, ...node.frame.slice(2)])
   return { ...node, frame, children: node.children?.map((child) => inPlace(child, isRemote(child) ? frame : [x, y])) }
 }
+/** XCUITest gives the app of an open iPhone Duo with its width as its height. The screen of a recording is right. */
+const upright = (app, screen) =>
+  app.type === 'Application' && String(app.frame) === String([0, 0, screen[3], screen[2]]) ? { ...app, frame: screen } : app
 /** A column of a wheel has no label, only a value. */
 const isNamed = (name) => ({ label, identifier, value }) => name.endsWith('…')
   ? [label, identifier].some((one) => one?.startsWith(name.slice(0, -1)))
@@ -231,7 +234,7 @@ export function measureAll(measures, source) {
       const { system, ...screen } = readJson(path)
       let picture
       const show = () => (picture ??= new Picture(path.replace(/json$/, 'png'), screen.screen[2]))
-      pages.set(path, [{ own: [], ...screen, system: system && inPlace(system) }, show])
+      pages.set(path, [{ own: [], ...screen, system: system && inPlace(upright(system, screen.screen)) }, show])
     }
     return pages.get(path)
   }

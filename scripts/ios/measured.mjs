@@ -10,7 +10,8 @@
 // specification says another number or a name that does not exist, or speaks of a device on which nothing was looked at.
 // What nobody recorded yet fails only with --complete and on main.
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { inOneLine, needsProof, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
 import { components, needsAll, recordings } from './definitions.mjs'
@@ -71,6 +72,22 @@ function check(all, measures) {
   return { problems, unchecked, elsewhere, unquoted }
 }
 
+/** How far a button is from the right and the bottom of the screen, where XCUITest gives the app on its side. */
+function toTheEdgesOfAnOpenDuo() {
+  const source = mkdtempSync(join(tmpdir(), 'measured-'))
+  try {
+    mkdirSync(join(source, 'system-screens-duo'))
+    const button = { type: 'Button', label: '傳送', frame: [795, 603, 50, 44] }
+    const page = { screen: [0, 0, 951, 669], system: { type: 'Application', frame: [0, 0, 669, 951], children: [button] } }
+    writeFileSync(join(source, 'system-screens-duo/open.json'), JSON.stringify(page))
+    const end = { example: 'system-screens', screen: 'open', from: 'Application', to: 'Button(傳送)' }
+    return measureAll(['inset-right', 'inset-bottom'].map((what) => ({ what, ios: end, ours: end })), source)
+      .map(({ results }) => results[0]?.ours)
+  } finally {
+    rmSync(source, { recursive: true })
+  }
+}
+
 function selftest() {
   const { id } = readMeasures()[0]
   const link = '[Lists](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「one sentence」'
@@ -94,6 +111,7 @@ function selftest() {
     ['problems', '放在下面', `Apple 規範：${link}；畫面：\`calendar-nothing\``],
   ]
   for (const [expected, ours, basis] of cases) assert.equal(row(ours, basis), expected, `${ours}｜${basis}`)
+  assert.deepEqual(toTheEdgesOfAnOpenDuo(), [106, 22], '打開的 iPhone Duo，到螢幕右邊和下面的距離')
   console.log(`自我檢查：${cases.filter(([expected]) => !expected).length} 種對的沒事，沒有驗證、在別的裝置上驗證和不對的都找到`)
 }
 
