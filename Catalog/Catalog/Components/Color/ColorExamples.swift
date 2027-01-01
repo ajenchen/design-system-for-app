@@ -199,7 +199,7 @@ private struct StatusColors: View {
 private struct HuesAndContrast: View {
     var body: some View {
         List {
-            Section("前面是平常，後面是增強對比") {
+            Section("前面是平常，後面是增加對比") {
                 ForEach(Array(zip(Hue.allCases, SampleData.topics)), id: \.0) { hue, topic in
                     LabeledContent(String(describing: hue)) {
                         ViewThatFits(in: .horizontal) {

@@ -25,7 +25,7 @@
 | 一件東西那一頁的主要動作（借用、報名），不放標題列 | 見 `ItemHeader.spec.md` |
 | 新增 | `Button("登記器材", systemImage: "plus")`，不填色，跟「行事曆」一樣（模擬器的畫面：`calendar-root`）。整頁最主要的事就是新增時，放底部工具列的最後面並填滿主色，跟「提醒事項」一樣（模擬器的畫面：`reminders-empty`）：前面放一個 `ToolbarSpacer(.flexible, placement: .bottomBar)`，單獨一顆 iOS 會排在正中間。兩種都由 `ToolbarItem` 排 |
 | 相關的幾個（過濾條件和「更多」） | `MoreMenu` 寫在最後，過濾條件緊接在它前面，兩顆連成一塊玻璃；新增寫在它們前面，用 `ToolbarSpacer(.fixed)` 隔開。都是按鈕的用 `ToolbarItemGroup`（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Group toolbar items logically by function and frequency of use」） |
-| 按下去換成轉圈的按鈕 | 那個 `ToolbarItem` 加 `.staysWithSymbols()`，在 iPhone Duo 上才不會跳到別的地方。人的照片直接放 `Avatar(…, size: .bar)`，不加，也不包進 `Label`：iOS 只拿走裡面的圖，變成方的，還跑到中間（[Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「keep a sync item on the vertical axis while it shows a progress indicator」） |
+| 按下去換成轉圈的按鈕 | 那個 `ToolbarItem` 加 `.staysWithSymbols()`，在 iPhone Duo 上才不會跳到別的地方。人的照片直接放 `Avatar(…, size: .bar)`，不加，也不包進 `Label`：iOS 只拿走裡面的圖，變成方的，還跑到中間（[Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「keeps a sync item on the vertical axis while it shows a progress indicator」） |
 | 其他，包括排序 | 收進「更多」，跟「檔案」一樣（模擬器的畫面：`files-menu`；[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Prioritize less important actions for inclusion in the More menu」） |
 
 - 最多三組，中間用 `ToolbarSpacer(.fixed)` 分開；有字的自己一組（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「aim for a maximum of three」「Keep actions with text labels separate」）。

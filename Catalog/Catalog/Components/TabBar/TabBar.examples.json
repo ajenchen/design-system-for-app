@@ -6,7 +6,7 @@
     {
       "id": "sidebar",
       "title": "分頁變側欄",
-      "detail": "名稱盡量只有一個詞，配填滿的符號。徽章只給重要的事，處理完就消失。iPad 上分頁可以展開成側欄，課程的分類在同一個標題下。iPhone 和 iPhone Duo 沒有側欄，iOS 把分類也排進分頁列。",
+      "detail": "名稱盡量只有一個詞，符號給外框的那一種，iOS 自己換成填滿的。徽章只給重要的事，處理完就消失。iPad 上分頁可以展開成側欄，課程的分類在同一個標題下。iPhone 和 iPhone Duo 沒有側欄，iOS 把分類也排進分頁列。",
       "fullScreen": true,
       "devices": ["ipad", "duo", "duo-folded"]
     },
