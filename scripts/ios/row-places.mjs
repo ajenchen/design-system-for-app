@@ -454,7 +454,9 @@ const notLoaded = screen([
 ], { rows: [{ frame: [36, 171.3, 330, 45], placement: 'centered', parts: [{ kind: 'name', frame: [97, 183.7, 50.7, 20.3] }] }] })
 
 /** A row of the largest text that shows two arrows below its name, as icon-mirrored. */
-const showsArrows = { ...screen([cell(261.3, 147.7, [text('下一個', 36, 276.3, 150.3, 63.3), image('chevron.forward', 46, 344.3, 25.3, 45), image('chevron.forward', 86, 344.3, 25.3, 45)])]), id: 'largest' }
+const showsArrows = screen([
+  cell(261.3, 147.7, [text('下一個', 36, 276.3, 150.3, 63.3), image('chevron.forward', 46, 344.3, 25.3, 45), image('chevron.forward', 86, 344.3, 25.3, 45)]),
+], { id: 'largest', rows: [{ frame: [36, 276.3, 330, 117.7], placement: 'stacked', reason: 'size', parts: [{ kind: 'name', frame: [36, 276.3, 150.3, 63.3] }, { kind: 'control', frame: [36, 339.7, 85.3, 54.3] }] }] })
 
 const found = (one) => groupsIn(one).flatMap((rows) => faultsIn(rows)).map(({ row, fault }) => ({ y: Math.round(row.box.y * 10) / 10, fault }))
 const all = (one) => [one, ...(one.children ?? []).flatMap(all)]
