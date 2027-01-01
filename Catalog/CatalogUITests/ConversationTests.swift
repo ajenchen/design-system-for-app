@@ -19,8 +19,8 @@ final class ConversationTests: XCTestCase {
         start(messages)
         messages.shoot("empty")
         // The keyboard follows a finger that goes down over it.
-        let end = messages.app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))
-        messages.app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        let end = messages.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))
+        messages.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
             .press(forDuration: 0.05, thenDragTo: end)
         messages.pause(1)
         messages.shoot("rest")
@@ -38,7 +38,7 @@ final class ConversationTests: XCTestCase {
         messages.row("梯子放在門口")?.press(forDuration: 1.2)
         messages.pause(1)
         messages.shoot("menu")
-        messages.app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.7)).tap()
+        messages.app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.7)).tap()
         messages.pause(1)
         // On a phone that opens the message with its answers. Without an account for iMessage it may not.
         messages.row("梯子放在門口")?.swipeRight()

@@ -25,11 +25,11 @@ final class CardMarginsTests: XCTestCase {
                 guard seen.insert(kind).inserted else { break }
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
                 let rows = try places(in: app)
-                print("SIDES \(name) \(kind) \(app.window.frame.size) \(rows)")
+                print("SIDES \(name) \(kind) \(app.frame.size) \(rows)")
                 try recorder.shoot("\(name)-\(kind)")
                 if !kind.contains("With") { alone = rows }
                 if kind.hasPrefix("plain") {
-                    XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, app.window.frame.width, "\(name), \(kind): no line")
+                    XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, app.frame.width, "\(name), \(kind): no line")
                 }
                 let beside: CGFloat = kind.hasSuffix("WithNeighbour") ? 120 : 0
                 for thing in ["投影機", "延長線"] {
@@ -69,8 +69,8 @@ final class CardMarginsTests: XCTestCase {
 
     /// An open iPhone Duo is wide when it is held upright, so what counts is that the screen changes.
     private func turn(_ app: XCUIApplication, to orientation: UIDeviceOrientation) {
-        let before = app.window.frame.size
+        let before = app.frame.size
         XCUIDevice.shared.orientation = orientation
-        for _ in 0..<30 where app.window.frame.size == before { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1)) }
+        for _ in 0..<30 where app.frame.size == before { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1)) }
     }
 }

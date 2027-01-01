@@ -12,7 +12,10 @@
       "id": "sidebar",
       "title": "側欄的一組",
       "detail": "側欄的標題自己會有箭頭，不用另外做。",
-      "fullScreen": true
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
     }
   ]
 }

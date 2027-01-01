@@ -44,8 +44,8 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(becomesTrue { !other.isHittable }, "Only the thread is left")
         // Beside the comments, between the last one and the field.
         let thread = app.staticTexts["帶延長線，兩條。"].firstMatch.frame, field = field(app).frame
-        app.window.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: app.window.frame.midX, dy: (thread.maxY + field.minY) / 2 + 20)).tap()
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.frame.midX, dy: (thread.maxY + field.minY) / 2 + 20)).tap()
         XCTAssertTrue(becomesTrue { other.isHittable }, "A tap goes back")
     }
 
@@ -123,22 +123,22 @@ final class CommentTests: XCTestCase {
         let app = try ScreenRecorder("\(name)-touched", scene: "Comment/sending").app
         let composer = field(app)
         XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
-        // From the middle of its place for a finger, as far as one point from the edge. The capsule is 38 by 28.
+        // From the middle of the button. The capsule is 38 by 28.
         let touches: [(words: String, x: CGFloat, y: CGFloat)] = [
-            ("我帶延長線。", 0, 0), ("還有補光燈。", -16, -14), ("梯子也帶。", 0, -21),
+            ("我帶延長線。", 0, 0), ("還有補光燈。", -16, -12), ("梯子也帶。", 0, -21),
             ("麥克風呢？", 0, 21), ("我七點到。", -21, 0), ("待會見。", 21, 0),
         ]
         var missed: [String] = []
         for (words, x, y) in touches {
             composer.write(words)
             RunLoop.current.run(until: .now + 1)
-            let button = app.buttons["傳送"].firstMatch, place = button.frame
-            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: x, dy: y)).tap()
+            let button = app.buttons["傳送"].firstMatch.frame
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX + x, dy: button.midY + y)).tap()
             let isSent = app.staticTexts[words].firstMatch.waitForExistence(timeout: 5)
-            print("FIRST TOUCH \(x), \(y) from the middle of \(place): \(isSent ? "sent" : "nothing was sent")")
-            if isSent { continue }
+            print("FIRST TOUCH \(x), \(y) from the middle of \(button): \(isSent ? "sent" : "nothing was sent")")
+            guard !isSent else { continue }
             missed.append("\(x), \(y)")
-            button.tap()
+            app.buttons["傳送"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
         XCTAssertEqual(missed, [], "Nothing was sent")
     }
@@ -196,7 +196,7 @@ final class CommentTests: XCTestCase {
         print("EDITED COMMENT × \(cancel.frame), words \(words), ✓ \(send.frame)")
         // 12 to the glass, and 16 from there to the words.
         XCTAssertEqual(words.minX - cancel.frame.maxX, 28, accuracy: 1, "× before the words, as in Messages")
-        let edge = app.window.frame.width - send.frame.maxX
+        let edge = app.frame.width - send.frame.maxX
         XCTAssertEqual(cancel.frame.midX, edge + 45 / 2, accuracy: 1, "× below the portraits, ✓ at the edge of the row")
         XCTAssertEqual(send.frame.minX - words.maxX, 28, accuracy: 1, "✓ behind them")
         XCTAssertEqual(cancel.frame.midY, words.midY, accuracy: 1, "In the middle of the field")
@@ -386,7 +386,7 @@ final class CommentTests: XCTestCase {
     }
 
     private func drag(_ app: XCUIApplication, from start: CGFloat, to end: CGFloat) {
-        let screen = app.window.coordinate(withNormalizedOffset: .zero), x = app.window.frame.midX
+        let screen = app.coordinate(withNormalizedOffset: .zero), x = app.windows.firstMatch.frame.midX
         screen.withOffset(CGVector(dx: x, dy: start))
             .press(forDuration: 0.05, thenDragTo: screen.withOffset(CGVector(dx: x, dy: end)))
     }

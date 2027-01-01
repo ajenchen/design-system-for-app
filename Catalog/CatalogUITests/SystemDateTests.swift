@@ -56,7 +56,7 @@ final class SystemDateTests: XCTestCase {
         calendar.shoot("calendar-end-before-start")
         // Last, because Calendar never comes to rest while its menu is open.
         for (page, name) in [("repeat", "repeat-cell"), ("alert", "alert-cell")] {
-            if page == "alert" { calendar.app.window.swipeUp() }
+            if page == "alert" { calendar.app.swipeUp() }
             calendar.app.buttons.matching(identifier: name).firstMatch.tap()
             calendar.pause(1)
             calendar.shoot("calendar-\(page)")

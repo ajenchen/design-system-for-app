@@ -16,7 +16,7 @@ final class HealthChartTests: XCTestCase {
         health.pause(3)
         health.shoot("chart")
         // In the middle of what is above the first words below the chart.
-        health.app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).press(forDuration: 1.5)
+        health.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).press(forDuration: 1.5)
         health.shoot("touched")
         // The steps are pinned from the start, and get their card on the first page as soon as there are some.
         health.open()

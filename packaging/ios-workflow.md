@@ -1,6 +1,6 @@
 # 做 iOS app 的步驟
 
-前四步寫在 `apps/<app>/plan.md`，格式在最後；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`。
+前四步寫在 `apps/<app>/plan.md`，格式在最後。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`。
 
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 有兩條界線：
 
@@ -9,7 +9,7 @@
 
 ## 1. 列出功能，不是列出畫面
 
-看網頁的程式、規格和用字；沒有網頁，就從使用者說的列。功能是一件人要完成的事，例如「借一台投影機」。別的 app 只看走幾步、每一步留下什麼，不看長相。
+看網頁的程式、規格和用字；沒有網頁，就從使用者說的列。一個功能是一件人要完成的事，例如「借一台投影機」，不是「清單頁」。別的 app 只看走幾步、每一步留下什麼，不看長相。
 
 ## 2. 決定留哪些、哪些要自己做，讓使用者確認一次
 
@@ -20,14 +20,14 @@
 | `以後做：為什麼` | 有用，但第一版不需要 |
 | `留在網頁：為什麼` | 很少做、要大螢幕、要鍵盤，或只有管理的人用 |
 
-讀 `llms.txt`，每個功能查一次：iOS 和元件庫有現成的元件嗎？有就用。沒有，或少了什麼，寫進「iOS 沒有的」那張表，不能只寫「以後做」就帶過。「照誰做」只有兩種：
+每個功能再查一次：iOS 和元件庫有現成的元件嗎？有就用。沒有，或少了什麼，寫進「iOS 沒有的」那張表，不能只寫「以後做」就帶過。「照誰做」只有兩種：
 
-- Apple 自己的 app 有，只是沒有給別的 app 用，例如「行事曆」一週的時間表：照那個畫面。一部分一樣，就照那一部分，其餘照下一條。
+- Apple 自己的 app 有，只是沒有給別的 app 用，例如「行事曆」一週的時間表：照那個畫面，量它的距離、字級和手勢。
 - Apple 也沒有：找三個以上做得最好的產品，只拿它們共同的走法；樣子用 iOS 的元件、字級、顏色、距離和手勢排出來。
 
-兩條路都寫：自己做的話用什麼排、多了哪些要自己顧（旁白、最大字級、轉向⋯）；不自己做的話用什麼代替、少了什麼。建議的寫在「決定」。
+兩條路都寫：自己做的話用什麼排、多了哪些要自己顧（旁白、最大字級、轉向⋯）；不自己做的話用什麼代替、少了什麼。建議的寫在「決定」，加一句為什麼。
 
-把兩張表一起給使用者看，問一次。iOS 不決定的事帶著建議一起問：誰可以做、誰看得到（一台裝置輪流用的，下一個人也算）、兩個人改了同一樣留哪一個、要緊的事對每一種人各用哪個詞。他說可以，就把原話和日期寫進 `確認：` 那一行。決定後來改了，要再給他看；做到一半才發現 iOS 沒有的，也一樣。
+把兩張表一起給使用者看，問一次。iOS 不決定的事帶著建議一起問：誰可以做、誰看得到（一台裝置輪流用的，下一個人也算）、兩個人改了同一樣留哪一個、要緊的事對每一種人各用哪個詞。他說可以，就把原話和日期寫進 `確認：` 那一行。表後來改了，要再給他看；做到一半才發現 iOS 沒有的，也一樣。
 
 ## 3. 每個畫面找一個 iOS 做同一件事的地方
 
@@ -37,25 +37,21 @@
 2. 真的沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
 3. 沒有元件的事（通知、鎖定畫面、錢包、鍵盤、品牌⋯），先讀[指南的目錄](https://developer.apple.com/design/human-interface-guidelines)裡那一頁。別的 app 不算。
 
-照 Apple 的畫面自己做的，先把那個畫面拍齊，量它的距離、字級和手勢：每一種東西、裝置、大一級的字和深色都要。沒有 Mac 就用手機截圖，照螢幕的寬換算成 pt。拍了什麼寫進「量過的」。拿不到圖也能做，照指南和規格推，寫「還沒量：為什麼」。
-
 ## 4. 共用的東西只寫一次
 
-主色、分類和狀態的顏色、用字（每一種人的說法）、資料、權限、驗證規則，網頁和 app 讀同一個檔案；規則寫不成 JSON 的，由伺服器判斷。網頁已經有就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
+主色、分類和狀態的顏色、用字（每一種人的說法）、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
 - 分類和狀態寫設計系統的名稱，例如 `"deep-orange"`，用 `Hue(rawValue:)` 讀。
-- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。
+- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。不用寫進 `custom.json`。
 
 ## 5. 用元件庫的元件做
 
-讀 `llms.txt` 最前面那一組（顏色、字級、版面、用字），和要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
+讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字）每一份都讀，再讀要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
 
-- 比 iOS 26 新的 API 用 `if #available` 包起來，沒有時也要好用。
-- 第一個畫面外面要留著 `RecordingStage`，錄影才能重來。
-- 自己做的放在自己的檔案，檔名寫進「自己做的話」，裡面的距離和樣子就不用逐行寫依據。數字放在一起：量的寫哪張圖，沒有圖的寫照哪個規格。
-- 一次做一個流程，第 6 步看過再做下一個。
+- 較新的 iOS 才有的 API 用 `if #available` 包起來，沒有時的樣子要一樣好用。
+- 畫面寫在 `apps/<app>/<App>/`，Xcode 會自己加入。第一個畫面外面要留著 `RecordingStage`，錄影才能重來。
 
-使用者明確要求跟 iOS 不同的，寫進 `apps/<app>/custom.json`。`code` 是那一整行程式，好幾行寫成 `["…", "…"]`，改掉了就拿掉；`words` 一字不改：
+「決定」是「自己做」的才自己做，用「照誰做」那一格量到的數字。這些，和使用者明確要求的其他不同，寫在 `apps/<app>/custom.json`。`code` 是那一整行程式，`words` 一字不改；好幾行就寫好幾項；那一行改掉了，這一項也拿掉：
 
 ```json
 [
@@ -75,9 +71,9 @@
 2. 每個流程都加上 `"devices": ["ipad", "duo", "duo-folded"]`，做不到的寫 `"without": { "duo": "原因" }`。寬螢幕上清單和內容並排，不用返回：那一步不一樣的欄位寫在 `"wide"` 裡：`action`、`detail`。摺手機的流程寫 `"iphone": false`，測試裡用 `turnHinge`、`turn`。其中一條走過 `half`（110 度）、`upright`（打開直拿）、`sideways`（摺著橫拿）。
 3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
    清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。
-4. 錄影，打開 Storybook。每個畫面跟第 3 步的 iOS 並排看，使用者沒要求的差別就改掉。
+4. 錄影，打開 Storybook。每個畫面跟第 3 步寫的 iOS 畫面並排看，使用者沒要求的差別就改掉。
 
-錄影的語言是 `app-design-system.json` 的 `language`，例如 `"en-US"`；沒寫就是繁體中文。
+app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如 `"en-US"`；沒寫就是繁體中文。
 
 ## 7. 沒參與做的人看每一個改動
 
@@ -89,34 +85,36 @@
 4. 換一種情況還對嗎：最長的字、最大字級、深色、從右到左、轉向、捲過、iPad、iPhone Duo 的每一種拿法；沒有、一個、很多個；離線、載入中、做錯了、沒有權限？
 5. 按下去以後呢：看得到結果、回得去嗎？寫的字會不會不見、會不會做兩次，游標停在哪裡？
 
-圖的下緣切掉一半的不算錯。
+頁面下緣切掉的要捲才看得到，不算不見。
 
 他用 `-- --read <哪些> <誰> <幾處要改>` 記下來，改過的再看一次。沒有要改的，`npm run ios:check -- --release` 也沒有問題，才算完成。
 
 ## 在 Linux 做什麼，在 Mac 做什麼
 
+寫程式和檢查都在 Linux，只要連得到公司的 npm 鏡像。只有錄影和上傳需要 Mac。
+
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
-| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有的名稱（連不到 Apple 就略過）和元件庫沒有的參數；別的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
+| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有人寫過的名稱（要連得到 Apple）和元件庫沒有的參數；別的 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
 | `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
-| `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。開著時改了 flow.json，執行 `npm run ios:stories` |
-| `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`；`-- --package` 裝成一個檔案 |
-| `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 跟錄影一樣；`-- --library` 也看元件庫 |
+| `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
+| `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案，斷網也能打開 |
+| `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 顯示的就是錄到的。元件庫的只看一個，`-- --library` 看全部 |
 | `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 換裝置，`all` 是每一種 |
-| `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影。建置失敗，就說出 Xcode 說的錯 |
+| `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影。那裡建置失敗，就說出 Xcode 說的錯 |
 
 | 在 Mac | 用途 |
 |---|---|
-| `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。Mac 怎麼準備在套件的 `README.md` |
+| `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。只要 Xcode 27 和它的 iOS 模擬器，不需要 Node.js、npm、git 或網路。怎麼裝在套件的 `README.md` |
 | Xcode 的 Product → Archive | 上傳 |
 
-在 Mac 上改了程式，要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在 Mac 上的不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert`。
+在 Mac 上改了程式（建置時的錯、簽署的團隊、版本），要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在那台 Mac 上的，不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert` 轉成 Storybook 的格式。
 
-升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。範本的檔案會跟著升級，產品改過的只列出來。
+升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。範本來的檔案會跟著升級，產品改過的只列出來。只升了一個套件，`ios:check` 會說要跑哪一行；網頁先升級設計系統、顏色真的變了，它會列出來。
 
 ## plan.md
 
-標題和欄位照抄。每一格都要寫，沒有就寫 `—`。
+標題和欄位照抄，檢查用它們認。每一格都要寫，沒有就寫 `—`。
 
 ```markdown
 # 社區活動中心
@@ -135,9 +133,9 @@
 
 ## iOS 沒有的
 
-| 功能 | 少了什麼 | 照誰做 | 自己做的話 | 不自己做的話 | 決定 | 量過的 |
-|---|---|---|---|---|---|---|
-| 看教室哪一段時間空著 | iOS 給 app 的月曆只到日期，沒有一天的時間表 | 「行事曆」的「日」：[頁名](https://support.apple.com/…) | `ScrollView` 裡照時間排，旁白和最大字級自己顧：`GardenClub/Rooms/HoursView.swift` | `List` 列出空的時段，看不出前後隔多久 | 自己做：一眼要看出空多久 | 整天、有時間、重疊的；大一級的字、深色。iPhone、iPad 在模擬器；iPhone Duo 還沒量：沒有圖 |
+| 功能 | 少了什麼 | 照誰做 | 自己做的話 | 不自己做的話 | 決定 |
+|---|---|---|---|---|---|
+| 看教室哪一段時間空著 | iOS 給 app 的月曆只到日期，沒有一天的時間表 | 「行事曆」的「日」：[頁名](https://support.apple.com/…) | `ScrollView` 裡照時間排，旁白和最大字級自己顧 | `List` 列出空的時段，看不出前後隔多久 | 自己做：一眼要看出空多久 |
 
 ## 畫面
 
@@ -153,7 +151,7 @@
 | 分類和狀態的顏色 | `apps/garden-club/GardenClub/workshops.json` |
 | 用字 | `apps/garden-club/GardenClub/workshops.json` |
 | 資料和權限 | `packages/api/workshops.ts` |
-| 驗證規則 | `apps/garden-club/GardenClub/rules.json` |
+| 驗證規則 | `packages/api/register.ts` |
 ```
 
 - 「畫面」的第一欄是 `<流程>/<flow.json 的 nodes>`，每個畫面一列；最後一欄每一樣都寫用哪個元件做。
