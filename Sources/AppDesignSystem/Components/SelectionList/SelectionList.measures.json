@@ -56,15 +56,15 @@
       "ours": { "example": "selectionlist-several", "from": "Cell(圖書室…)" }
     },
     {
-      "id": "selectionlist-circle-width", "pair": "選到的圓圈的寬度；iOS 的整列是主色，圓圈是白的", "what": "width",
-      "ios": { "example": "selectionlist-unavailable-ios", "from": "first white: Cell(可以選)" },
-      "ours": { "example": "selectionlist-several", "from": "tint: Cell(圖書室…)" },
+      "id": "selectionlist-circle-width", "pair": "還沒選的圓圈的寬度。選到的那一列，iOS 有時是灰的，有時整列是主色", "what": "width",
+      "ios": { "example": "selectionlist-unavailable-ios", "from": "first ink: Cell(不收)" },
+      "ours": { "example": "selectionlist-several", "from": "first ink: Cell(東館櫃台…)" },
       "at": ["standard", "dark", "largest"]
     },
     {
       "id": "selectionlist-row-to-circle", "pair": "列的左邊，到圓圈", "what": "inset-left",
-      "ios": { "example": "selectionlist-unavailable-ios", "from": "Cell(可以選)", "to": "first white: Cell(可以選)" },
-      "ours": { "example": "selectionlist-several", "from": "Cell(圖書室…)", "to": "tint: Cell(圖書室…)" },
+      "ios": { "example": "selectionlist-unavailable-ios", "from": "Cell(不收)", "to": "first ink: Cell(不收)" },
+      "ours": { "example": "selectionlist-several", "from": "Cell(東館櫃台…)", "to": "first ink: Cell(東館櫃台…)" },
       "at": ["standard", "dark", "largest"]
     },
     {
