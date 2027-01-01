@@ -194,6 +194,14 @@
     "wrong": 0,
     "sign": "597a0d88a6"
   },
+  "Picker": {
+    "reader": "N",
+    "date": "2027-01-01",
+    "commit": "b66ae194",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "faabebffd3"
+  },
   "Progress": {
     "reader": "P",
     "date": "2027-01-01",

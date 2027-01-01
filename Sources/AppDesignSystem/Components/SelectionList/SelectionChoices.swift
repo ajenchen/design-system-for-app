@@ -67,7 +67,7 @@ struct SelectionRow<Content: View>: View {
 }
 
 /// Drawn like the circle of iOS where people choose several. The one that the edit mode of a `List` has cannot be used
-/// here: a chosen row gets a grey ground there, and with another ground its circle loses its colour.
+/// here: a chosen row gets the accent colour there, and with another ground its circle loses its own.
 private struct SelectionCircle: View {
     let isFilled: Bool
 
