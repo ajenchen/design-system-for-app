@@ -317,10 +317,7 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["有說明書"].waitForExistence(timeout: 5))
         app.navigationBars["有說明書"].buttons.firstMatch.tap()
         XCTAssertTrue(match.waitForExistence(timeout: 5), "Two fields")
-        rule.swipeLeft()
-        // A long swipe deletes at once.
-        let delete = app.buttons["刪除"].firstMatch
-        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        delete(rule, in: app)
         XCTAssertTrue(match.waitForNonExistence(timeout: 5), "One field again")
         XCTAssertFalse(app.staticTexts["狀態"].firstMatch.exists, "The card goes with its last rule")
         XCTAssertTrue(all.exists)
@@ -350,10 +347,7 @@ final class ChoosingTests: XCTestCase {
         let words = app.staticTexts.matching(NSPredicate(format: "label == %@", "符合其中一條規則即可。"))
         XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(words.count, 1, "Only 「名稱」 has more than one rule")
-        app.row("包含「架」").swipeLeft()
-        // A long swipe deletes at once.
-        let delete = app.buttons["刪除"].firstMatch
-        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        delete(app.row("包含「架」"), in: app)
         XCTAssertTrue(words.firstMatch.waitForNonExistence(timeout: 5), "One rule is left")
     }
 
@@ -364,10 +358,7 @@ final class ChoosingTests: XCTestCase {
         let most = app.staticTexts["最多3條規則。"].firstMatch
         XCTAssertTrue(most.waitForExistence(timeout: 10), app.debugDescription)
         for one in adding { XCTAssertFalse(one.isEnabled, one.label) }
-        app.row("包含「燈」").swipeLeft()
-        // A long swipe deletes at once.
-        let delete = app.buttons["刪除"].firstMatch
-        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        delete(app.row("包含「燈」"), in: app)
         for one in adding { XCTAssertTrue(becomesTrue { one.isEnabled }, one.label) }
         XCTAssertTrue(most.exists)
     }
@@ -402,6 +393,13 @@ final class ChoosingTests: XCTestCase {
         XCTAssertFalse(becomesTrue { button.isSelected }, "Still nothing")
         try recorder.shoot("off-closed")
         try recorder.finish()
+    }
+
+    /// A long swipe deletes at once.
+    private func delete(_ rule: XCUIElement, in app: XCUIApplication) {
+        rule.swipeLeft()
+        let button = app.buttons["刪除"].firstMatch
+        if button.waitForExistence(timeout: 2) { button.tap() }
     }
 
     /// A person in the form. VoiceOver reads the minus and the name as one.
