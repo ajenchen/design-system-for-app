@@ -26,7 +26,7 @@
       },
       "ours": {
         "example": "photo-states",
-        "from": "Image(警告)"
+        "from": "Other(屋頂菜園) > Image(警告)"
       },
       "at": [
         "standard",
@@ -44,8 +44,8 @@
       },
       "ours": {
         "example": "photo-states",
-        "from": "Image(警告)",
-        "to": "Button(再試一次)"
+        "from": "Other(屋頂菜園) > Image(警告)",
+        "to": "Other(屋頂菜園) > Button(再試一次)"
       },
       "at": [
         "standard",
@@ -63,8 +63,8 @@
       },
       "ours": {
         "example": "photo-states",
-        "from": "ink: Text(無法載入照片)",
-        "to": "tint: Button(再試一次)"
+        "from": "ink: Other(屋頂菜園) > Text(無法載入照片)",
+        "to": "tint: Other(屋頂菜園) > Button(再試一次)"
       },
       "at": [
         "standard",
@@ -81,7 +81,7 @@
       },
       "ours": {
         "example": "photo-states",
-        "from": "tint: Button(再試一次)"
+        "from": "tint: Other(屋頂菜園) > Button(再試一次)"
       },
       "at": [
         "standard",
@@ -98,7 +98,7 @@
       },
       "ours": {
         "example": "photo-states",
-        "from": "tint: Button(再試一次)"
+        "from": "tint: Other(屋頂菜園) > Button(再試一次)"
       },
       "at": [
         "standard",

@@ -30,18 +30,24 @@ private extension URL {
 private struct PhotoStates: View {
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: Array(repeating: GridItem(alignment: .top), count: 2)) {
-                captioned("正在載入") {
-                    Photo("木工坊的工作桌", url: Painting.workshop.file(), aspectRatio: 1).redacted(reason: .placeholder)
+            VStack(alignment: .leading) {
+                LazyVGrid(columns: Array(repeating: GridItem(alignment: .top), count: 2)) {
+                    captioned("正在載入") {
+                        Photo("木工坊的工作桌", url: Painting.workshop.file(), aspectRatio: 1)
+                            .redacted(reason: .placeholder)
+                    }
+                    captioned("照片來了") {
+                        Photo(Painting.workshop.description, url: Painting.workshop.file(), aspectRatio: 1)
+                    }
+                    captioned("沒有照片") {
+                        Photo("木工坊", url: nil, aspectRatio: 1)
+                    }
+                    captioned("無法載入") {
+                        Photo("東館的工具牆", url: .damaged, aspectRatio: 1)
+                    }
                 }
-                captioned("照片來了") {
-                    Photo(Painting.workshop.description, url: Painting.workshop.file(), aspectRatio: 1)
-                }
-                captioned("沒有照片") {
-                    Photo("木工坊", url: nil, aspectRatio: 1)
-                }
-                captioned("無法載入") {
-                    Photo("東館的工具牆", url: .damaged, aspectRatio: 1)
+                captioned("無法載入，位置比較大") {
+                    Photo("屋頂菜園", url: .damaged, aspectRatio: 3 / 2)
                 }
             }
             .scenePadding(.vertical)

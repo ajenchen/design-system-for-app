@@ -229,7 +229,8 @@
         "Text(正在載入)",
         "Text(照片來了)",
         "Text(沒有照片)",
-        "Text(無法載入)"
+        "Text(無法載入)",
+        "Text(無法載入，位置比較大)"
       ],
       "照片來了，跟還沒來時一樣大": [
         "Photo(木工坊的工作桌) 2"
@@ -238,9 +239,14 @@
         "Photo(木工坊)"
       ],
       "沒載到：三角形、標題和按鈕是 ContentUnavailableView 畫的，跟只有 iOS 的頁面 states-ios 一樣，每一項都量在 photo-failed-symbol、-words、-action、-action-width、-action-colour": [
+        "Photo(屋頂菜園)",
+        "Text(無法載入照片) 2",
+        "Button(再試一次) 2"
+      ],
+      "沒載到，位置比較小：同一個 ContentUnavailableView，只少了三角形": [
         "Photo(東館的工具牆)",
-        "Text(無法載入照片)",
-        "Button(再試一次) 的符號"
+        "Text(無法載入照片) 1",
+        "Button(再試一次) 1"
       ]
     },
     "photo-row/standard": {

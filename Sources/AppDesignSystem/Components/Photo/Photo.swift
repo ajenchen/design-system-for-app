@@ -138,19 +138,23 @@ public struct Photo: View {
             emptyAfterFailure
         } else {
             ViewThatFits {
-                ContentUnavailableView {
-                    Label(failed, systemImage: "exclamationmark.triangle")
-                } actions: {
-                    Button(word("再試一次")) { attempt += 1 }
-                        .touchTarget()
-                        .accessibilityIdentifier("Photo.retry")
-                }
-                // Which photo is missing: VoiceOver says the name of a group when it comes into it.
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(description ?? "")
+                unavailable { Label(failed, systemImage: "exclamationmark.triangle") }
+                // Two photos in a row on iPhone have no room for the symbol, but for the words and the button.
+                unavailable { Text(failed) }
                 emptyAfterFailure
             }
         }
+    }
+
+    private func unavailable(@ViewBuilder label: () -> some View) -> some View {
+        ContentUnavailableView(label: label, actions: {
+            Button(word("再試一次")) { attempt += 1 }
+                .touchTarget()
+                .accessibilityIdentifier("Photo.retry")
+        })
+        // Which photo is missing: VoiceOver says the name of a group when it comes into it.
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(description ?? "")
     }
 
     /// Nobody sees that something is missing here, so VoiceOver says it also for a picture without a description.

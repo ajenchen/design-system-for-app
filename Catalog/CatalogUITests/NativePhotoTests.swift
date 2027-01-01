@@ -19,16 +19,21 @@ final class NativePhotoTests: XCTestCase {
         }
     }
 
-    /// With the largest text the words of a photo that failed have no room. Its place stays empty, but not for VoiceOver.
+    /// A photo that failed says so and can be tried again wherever that fits, without the symbol of iOS if that has no
+    /// room. With the largest text not even the words have it: a small place stays empty, but not for VoiceOver.
     func testFailedPhotoStaysEmptyWhereItsWordsDoNotFit() throws {
         try skipUnlessWanted("photo-states", in: "Photo")
         let recorder = try ScreenRecorder("photo-empty-test", scene: "Photo/states")
-        XCTAssertTrue(recorder.app.staticTexts["無法載入照片"].waitForExistence(timeout: 20), "The words have room")
-        XCTAssertTrue(recorder.app.otherElements["東館的工具牆"].exists, "VoiceOver says which photo is missing")
+        let small = recorder.app.otherElements["東館的工具牆"], large = recorder.app.otherElements["屋頂菜園"]
+        for place in [small, large] {
+            XCTAssertTrue(place.waitForExistence(timeout: 20), "VoiceOver says which photo is missing")
+            XCTAssertTrue(place.staticTexts["無法載入照片"].exists, "The words have room: \(place.debugDescription)")
+            XCTAssertTrue(place.buttons["Photo.retry"].exists)
+        }
+        XCTAssertTrue(large.images.firstMatch.exists, "The symbol has room")
         try recorder.restart(.largest, scene: "Photo/states")
         XCTAssertTrue(photo("東館的工具牆", "無法載入照片", in: recorder.app).waitForExistence(timeout: 20))
-        XCTAssertFalse(recorder.app.staticTexts["無法載入照片"].exists)
-        XCTAssertFalse(recorder.app.buttons["Photo.retry"].exists)
+        XCTAssertFalse(small.exists, "The words do not fit")
     }
 
     /// Nobody can try again where the place only stays empty. So the photo loads again when its page comes back and
