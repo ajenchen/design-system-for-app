@@ -15,17 +15,18 @@
 // urgent ones come first, and what is finished stays when a run is cancelled, so a newer commit can always take over.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
 import { devices, devicesOf, isOnlyForTests } from '../../apps/template/src/ios/graph.ts'
 import { products, recordings, root, sets } from './definitions.mjs'
 import { download, logsOf, newestRecordings } from './fetch-recordings.mjs'
+import { picturesSince, sinceIn, writeSince } from './since.mjs'
 import { plan as planStates } from './states.mjs'
 import { blocksIn, filled, quoted, testsOf, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
 
 const build = join(root, 'build')
 const previousFolder = join(build, 'previous')
-const partsFolder = join(build, 'parts')
 const logsFolder = join(build, 'logs')
 const planFile = join(build, 'plan.json')
 const target = join(build, 'recordings')
@@ -221,8 +222,8 @@ function sources(changes = new Map()) {
   return result
 }
 
-const earlier = () => {
-  const file = join(previousFolder, 'sources.json')
+const earlier = (folder = previousFolder) => {
+  const file = join(folder, 'sources.json')
   return existsSync(file) ? JSON.parse(read(file)) : {}
 }
 
@@ -339,9 +340,10 @@ function plan() {
   }
 }
 
-function merge() {
-  const before = earlier()
-  const now = JSON.parse(read(planFile))
+function merge(build, commit) {
+  const [previousFolder, partsFolder, target] = ['previous', 'parts', 'recordings'].map((name) => join(build, name))
+  const before = earlier(previousFolder)
+  const now = JSON.parse(read(join(build, 'plan.json')))
   rmSync(target, { recursive: true, force: true })
   mkdirSync(target, { recursive: true })
   const kept = {}
@@ -351,15 +353,24 @@ function merge() {
     // Without this file the recorder did not get to the end.
     if (existsSync(join(fresh, 'recording.json'))) {
       cpSync(fresh, join(target, name), { recursive: true })
-      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT }
+      kept[name] = { ...print, commit }
     } else if (existsSync(old) && before[name]) {
       cpSync(old, join(target, name), { recursive: true })
       kept[name] = before[name]
     }
   }
   writeFileSync(join(target, 'sources.json'), JSON.stringify(kept, null, 1))
+  // It only spares readers a look, so no fault in it may cost what the Macs have recorded.
+  let fault = ''
+  try {
+    const known = sinceIn(previousFolder)
+    writeSince(target, Object.fromEntries(Object.entries(kept).map(([name, { commit }]) =>
+      [name, picturesSince(join(target, name), commit, picturesSince(join(previousFolder, name), before[name]?.commit, known[name]))])))
+  } catch (error) {
+    fault = `\nNo since.json, so whoever reads looks at all of them: ${error.message}`
+  }
   const old = Object.keys(kept).filter((name) => isOld(kept[name], now[name]))
-  console.log(`${Object.keys(kept).length} of ${Object.keys(now).length} recordings, ${old.length} with an earlier picture${old.length ? ': ' + old.join(' ') : ''}`)
+  return `${Object.keys(kept).length} of ${Object.keys(now).length} recordings, ${old.length} with an earlier picture${old.length ? ': ' + old.join(' ') : ''}${fault}`
 }
 
 /** The recordings that a change of these texts makes out of date. */
@@ -452,7 +463,37 @@ Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
   assert.deepEqual(countsFor([6000, 1200, 900], 5), [3, 1, 1], 'The longest is shared')
   assert(minutesFor([6000, 1200, 900], [4, 1, 1]) > minutesFor([6000, 1200, 900], [3, 1, 1]), 'A sixth part has to wait for a Mac')
   assert.equal(minutesFor([6000], [1]), Infinity, 'Nobody waits for a part that is too long')
+  provesMerge(print)
   console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過、沒過或比的另一頁改了，它的那一頁就再錄，直到過了')
+}
+
+/** Three runs: what was recorded before anybody wrote since when, a page that changed in one picture, and one that is not recorded again. */
+function provesMerge(print) {
+  const folder = mkdtempSync(join(tmpdir(), 'merge-'))
+  const put = (path, text) => {
+    mkdirSync(dirname(join(folder, path)), { recursive: true })
+    writeFileSync(join(folder, path), text)
+  }
+  const run = (commit, pictures) => {
+    for (const [name, text] of Object.entries({ 'recording.json': '{}', ...pictures })) put(`parts/tag-hues/${name}`, text)
+    merge(folder, commit)
+    const since = sinceIn(join(folder, 'recordings'))
+    for (const old of ['previous', 'parts']) rmSync(join(folder, old), { recursive: true, force: true })
+    cpSync(join(folder, 'recordings'), join(folder, 'previous'), { recursive: true })
+    return Object.values(since).map((one) => Object.entries(one).map(([name, [, commit]]) => `${name} ${commit}`).join())
+  }
+  try {
+    put('plan.json', JSON.stringify({ 'tag-hues': print(), 'tag-long': print() }))
+    put('previous/sources.json', JSON.stringify({ 'tag-hues': { all: 'a', commit: 'first' }, 'tag-long': { all: 'a' } }))
+    for (const name of ['tag-hues/dark.png', 'tag-hues/standard.png', 'tag-long/standard.png']) put(`previous/${name}`, 'as before')
+    assert.deepEqual(run('second', { 'dark.png': 'another', 'standard.png': 'as before' }), ['dark.png second,standard.png first', 'standard.png null'])
+    assert.deepEqual(run('third', { 'dark.png': 'another', 'new.png': 'new' }), ['dark.png second,new.png third', 'standard.png null'])
+    writeFileSync(join(folder, 'previous/since.json'), '{')
+    assert.deepEqual(run('fourth', { 'dark.png': 'another' }), [], 'Nobody knows since when, and the recordings are there')
+    assert.deepEqual(Object.keys(earlier(join(folder, 'recordings'))), ['tag-hues', 'tag-long'])
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
 }
 
 function check() {
@@ -465,7 +506,7 @@ function check() {
 
 const [command, ...rest] = process.argv.slice(2)
 if (command === 'plan') plan()
-else if (command === 'merge') merge()
+else if (command === 'merge') console.log(merge(build, process.env.RECORDED_COMMIT))
 else if (command === 'check') check()
 else if (command === 'cost') cost(rest)
 else if (command === '--selftest') selftest()

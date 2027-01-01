@@ -13,15 +13,19 @@
 // as it can be, and in the files that everybody reads each line has a question: a line that no question needs is not needed.
 //
 //   npm run ios:clean -- --release                                        red while something is not read. In a product: ios:check
-//   node scripts/ios/reading.mjs --ask [part …]                           what the reader gets
+//   node scripts/ios/reading.mjs --ask [part …]                           what the reader gets: what changed, and the pictures that did
 //   node scripts/ios/reading.mjs --read <part,part|all> <who> <how many>  what the reader found: 0 when nothing has to change
 //   In a product the same words stand behind npm run ios:check --
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, relative, sep } from 'node:path'
-import { app, definitions, root, specs } from './project.mjs'
+import { devicesOf, exampleName, productName } from '../../apps/template/src/ios/graph.ts'
+import { products, sets } from './definitions.mjs'
+import { app, build, definitions, root, specs } from './project.mjs'
+import { picturesSince, sinceIn, writeSince } from './since.mjs'
 import { withoutComments } from './swift-names.mjs'
 
 const file = specs ? join(root, 'scripts/ios/read.json') : join(root, app, 'read.json')
@@ -98,6 +102,48 @@ export function notes({ isRelease } = {}) {
 }
 
 const git = (...rest) => spawnSync('git', rest, { cwd: root, encoding: 'utf8' })
+
+const recorded = join(build, 'recordings')
+/** Every recording, with the part that it belongs to. */
+const shown = [
+  ...sets.flatMap(({ file, component, examples }) => examples.flatMap((example) => devicesOf(example).map((device) => [exampleName(component, example.id, device), partOf(file)]))),
+  ...products.flatMap(({ file, name, flow }) => devicesOf(flow).map((device) => [productName(name, device), partOf(file)])),
+]
+/** What has no recordings of its own, such as what several components use, can be seen in all of them. */
+const isSeenIn = (name, part, all) => name === part || name === others || !all.some(([, one]) => one === name)
+
+/** The recordings that show other code than the one here, or are missing. */
+function outdated() {
+  const [tool, ...words] = specs ? ['plan-recordings.mjs', 'check'] : ['record.mjs', '--changed', '--list']
+  const { stdout, stderr } = spawnSync(process.execPath, [join(import.meta.dirname, tool), ...words], { encoding: 'utf8' })
+  assert(stdout, stderr)
+  return stdout.split(/\s/)
+}
+
+const compared = new Map()
+/** Whether what is so since `commit` was so when somebody read at `since`. */
+function wasSeen(commit, since) {
+  const key = `${commit} ${since}`
+  if (!compared.has(key)) compared.set(key, Boolean(commit && since) && git('merge-base', '--is-ancestor', commit, since).status === 0)
+  return compared.get(key)
+}
+
+/** The pictures that look different since somebody read these parts, and those of which nobody can say it. */
+function pictures(parts, { folder = recorded, all = shown, old = outdated(), isSeen = wasSeen } = {}) {
+  const before = sinceIn(folder)
+  const theirs = all.map(([recording, part]) => ({ recording, readings: parts.filter(({ name }) => isSeenIn(name, part, all)) })).filter(({ readings }) => readings.length > 0)
+  const late = theirs.filter(({ recording }) => old.includes(recording)).map(({ recording }) => recording)
+  const changed = theirs.filter(({ recording }) => !late.includes(recording)).flatMap(({ recording, readings }) => {
+    const now = Object.entries(picturesSince(join(folder, recording), undefined, before[recording]))
+    const its = now.filter(([, [, commit]]) => readings.some(({ since }) => !isSeen(commit, since))).map(([name]) => name.replace('.png', ''))
+    return its.length === 0 ? [] : [its.length === now.length ? recording : `${recording}（${its.join('、')}）`]
+  })
+  return [
+    Object.keys(before).length === 0 ? '圖全部都看：沒有資料說哪些變了' : changed.length > 0 && `圖，沒有變的不列：${changed.join('、')}`,
+    late.length > 0 && `還不是這份程式的圖，錄好再看：${late.length === theirs.length ? '全部' : late.join('、')}`,
+  ].filter(Boolean).join('\n') || '圖沒有一張變了'
+}
+
 /** The part with the questions, as it stands in the workflow. */
 const questionsIn = (text) => /^## [^\n]*沒參與做的人[^\n]*\n+([\s\S]*?)(?=^## )/m.exec(text)?.[1].match(/^1\. [\s\S]*?(?=\n\n.*--read)/m)?.[0].split(/\n+/) ?? []
 
@@ -126,7 +172,7 @@ function ask(words) {
   const folderOf = (paths) => [...new Set(paths.map((path) => dirname(path)))]
   const duo = Object.values(JSON.parse(readFileSync(new URL('./duo-rules.json', import.meta.url), 'utf8'))).flat().filter(([, , by]) => by === 'look')
   return [
-    '你沒有參與做這些，也不問做的人為什麼。只看下面的改動、它們的規格、build/recordings 裡的圖和 Apple 的《人機介面指南》。每一個改動都問：',
+    '你沒有參與做這些，也不問做的人為什麼。只看下面的改動和圖（在 build/recordings）、它們的規格和 Apple 的《人機介面指南》。每一個改動都問：',
     ...questionsIn(readFileSync(workflow, 'utf8')),
     `有 iPhone Duo 的圖，也對著 Apple 的這幾句看：\n${duo.map(([, says]) => `  ${says}…`).join('\n')}`,
     '回答：哪一行、誰會遇到什麼事、是哪一題看出來的。只寫你會擋下來的。',
@@ -134,6 +180,7 @@ function ask(words) {
       const its = folderOf(all[name].files).join(' ')
       return `\n${name}｜${why}\n  ${since && git('cat-file', '-e', since).status === 0 ? `git diff ${since} -- ${its}` : `全部都看：${its}`}`
     }),
+    `\n${pictures(what)}`,
     `\n看完由看的人記下來：${command} --read <哪幾個，或 all> <誰> <幾處要改>`,
     theirs && `\n── ${rules}，給另一個沒看過的人 ──\n${theirs}`,
   ].filter(Boolean).join('\n')
@@ -147,6 +194,14 @@ function write([names, reader, wrong]) {
   assert(!changed, `先 commit，才說得出看的是哪一個：\n${changed}`)
   const commit = git('rev-parse', '--short', 'HEAD').stdout.trim()
   const now = { ...readings(), ...Object.fromEntries(wanted.map((name) => [name, { reader, date: new Date().toISOString().slice(0, 10), commit, iOS, wrong: Number(wrong), sign: all[name].sign }])) }
+  // Where no run in the cloud says since when a picture looks like this, whoever has seen it does.
+  if (existsSync(recorded)) {
+    const since = sinceIn(recorded)
+    for (const [name] of shown.filter(([, part]) => wanted.some((one) => isSeenIn(one, part, shown)))) {
+      since[name] = picturesSince(join(recorded, name), commit, Object.fromEntries(Object.entries(since[name] ?? {}).filter(([, [, then]]) => wasSeen(then, commit))))
+    }
+    writeSince(recorded, since)
+  }
   writeFileSync(file, `${JSON.stringify(Object.fromEntries(Object.entries(now).filter(([name]) => all[name]).toSorted(([a], [b]) => a.localeCompare(b))), null, 2)}\n`)
   return `${wanted.length} 個記下來了，在 ${relative(root, file)}`
 }
@@ -163,6 +218,24 @@ export function selftest() {
   const count = (read) => open(all, read).length
   assert.deepEqual([count({ Avatar: last }), count({}), count({ Avatar: { ...last, sign: 'b' } }), count({ Avatar: { ...last, wrong: 2 } }), count({ Avatar: { ...last, iOS: '26.0' } })], [0, 1, 1, 1, 1])
   assert.equal(questionsIn(readFileSync(workflow, 'utf8')).length, 6, 'The questions are not where the reader gets them from')
+  const folder = mkdtempSync(join(tmpdir(), 'reading-'))
+  try {
+    for (const name of ['avatar-people', 'badge-row']) {
+      mkdirSync(join(folder, name))
+      for (const picture of ['dark.png', 'standard.png']) writeFileSync(join(folder, name, picture), name)
+    }
+    const says = (since, old = [], name = 'Avatar') => pictures([{ name, since }], { folder, all: [['avatar-people', 'Avatar'], ['badge-row', 'Badge']], old, isSeen: (commit, read) => commit <= read })
+    assert.match(says(2), /^圖全部都看/, 'Nobody has written since when')
+    const since = Object.fromEntries(['avatar-people', 'badge-row'].map((name) => [name, picturesSince(join(folder, name), 2)]))
+    since['avatar-people']['dark.png'][1] = 3
+    writeSince(folder, since)
+    assert.deepEqual([says(3), says(2), says(1), says(undefined), says(2, [], 'Common'), says(3, ['avatar-people'])].map((one) => one.split('：').at(-1)),
+      ['圖沒有一張變了', 'avatar-people（dark）', 'avatar-people', 'avatar-people', 'avatar-people（dark）', '全部'])
+    writeFileSync(join(folder, 'avatar-people/standard.png'), 'another')
+    assert.match(says(3), /avatar-people（standard）$/, 'Another picture than the one that somebody wrote it of')
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
   const text = '- 名單沒有放好就不能推，要先向使用者要來放好。\n- 改了距離就拿改之前和改之後的圖來比一次。\n'
   const wrong = (now, on = ['不能推', '來比一次']) => wrongRules({ library: { files: { 'a.md': { limit: Buffer.byteLength(text), everyLine: true } }, questions: [{ q: '', on }] } }, () => now).length
   assert.deepEqual([wrong(text), wrong(`${text} `), wrong(text, ['不能推']), wrong(text.slice(text.indexOf('\n')))], [0, 1, 1, 1], 'A rule that is too long, without a question, or gone')
@@ -170,7 +243,7 @@ export function selftest() {
   assert.throws(() => named(['Avatr'], all), /沒有 Avatr/)
   const names = Object.keys(parts())
   assert(names.length > 1 && !names.includes('Components') && !names.includes('Products'), `A folder of parts is one part: ${names}`)
-  return '自我檢查：沒有人看過的、看過以後又改的、看的是別版 iOS 的、還有地方要改的、太長和沒有題目的規則都找到'
+  return '自我檢查：沒有人看過的、看過以後又改的、看的是別版 iOS 的、還有地方要改的、太長和沒有題目的規則都找到；看過以後變了的圖才列，沒有資料就全部看'
 }
 
 if (import.meta.filename === process.argv[1]) console.log(reading(process.argv.slice(2)) ?? `${command} --ask | --read。檢查是 npm run ios:clean`)
