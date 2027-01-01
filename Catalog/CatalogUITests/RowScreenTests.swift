@@ -65,8 +65,7 @@ final class RowScreenTests: XCTestCase {
         print("recorded system-screens-tags")
     }
 
-    /// The columns of the list in Files on an iPad: how many of them are left with the largest text? And the row of a file,
-    /// when `testFileOfEvent` has downloaded one.
+    /// The columns of the list in Files on an iPad: how many of them are left with the largest text?
     func testColumnsInFiles() throws {
         let files = try SystemApp.start("files-columns", "DocumentsApp", self)
         for look in ["standard", "largest"] {
@@ -86,8 +85,6 @@ final class RowScreenTests: XCTestCase {
             }
             files.shoot(look)
         }
-        files.open()
-        if files.tap("Downloads", "下載項目", isNeeded: false) { files.shoot("downloads") }
         print("recorded system-screens-files-columns")
     }
 
