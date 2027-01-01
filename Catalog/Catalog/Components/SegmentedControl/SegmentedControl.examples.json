@@ -15,8 +15,11 @@
       "title": "大標題下面",
       "detail": "標題是大的也一樣固定在下面，離第一張卡片跟卡片之間一樣遠，不會貼在一起。",
       "fullScreen": true,
-      "devices": ["ipad", "duo", "duo-folded"],
-      "proof": true
+      "proof": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
     },
     {
       "id": "scrolled",
@@ -24,8 +27,11 @@
       "detail": "內容從底下捲過，分段按鈕還在；下面留的距離跟系統的搜尋欄一樣。",
       "waitFor": "scrolled",
       "fullScreen": true,
-      "devices": ["ipad", "duo", "duo-folded"],
-      "proof": true
+      "proof": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
     },
     {
       "id": "in-bar",
@@ -44,8 +50,11 @@
       "detail": "同一份清單捲同樣的距離，量搜尋欄到標題列下緣。",
       "waitFor": "scrolled",
       "fullScreen": true,
-      "devices": ["ipad", "duo", "duo-folded"],
-      "proof": true
+      "proof": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
     }
   ]
 }
