@@ -342,6 +342,8 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
     /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
+    /// iOS notes what it pastes before it asks whether it may. So we are in front of it, and never between it or against it.
+    @ObservationIgnored private var isPaste = false
     /// The last pasted line when it is only a marker: how it looks, and how much is behind it.
     @ObservationIgnored private var bare: (look: [NSAttributedString.Key: Any], rest: Int)?
 
@@ -658,8 +660,8 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         textViewDidChange(view)
     }
 
-    private var hasLists: Bool {
-        guard let storage = view?.textStorage else { return false }
+    private func hasLines(_ words: NSRange) -> Bool {
+        guard let storage = view?.textStorage, text(in: words).contains(where: \.isNewline) else { return false }
         var hasLists = false
         storage.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: storage.length)) { style, _, _ in
             hasLists = hasLists || (style as? NSParagraphStyle)?.textLists.isEmpty == false
@@ -678,7 +680,7 @@ extension RichTextModel: UITextViewDelegate {
     /// What touches one line is left to iOS. Of several lines it does not give back which list each of them was in: there
     /// Return, Delete and Cut are ours, and what is typed or pasted takes the text along as it was.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
-        guard let view, view.markedTextRange == nil, !isStep else { return true }
+        guard let view, view.markedTextRange == nil, !isStep, !isPaste else { return true }
         if typed == "\n", view.typingAttributes.list != nil {
             // Return ends the list in an item without words, and begins the next item everywhere else.
             let line = text(in: (view.text as NSString).paragraphRange(for: words))
@@ -693,24 +695,30 @@ extension RichTextModel: UITextViewDelegate {
             return false
         }
         let gone = text(in: words), line = (view.text as NSString).paragraphRange(for: words)
-        let hasLines = gone.contains(where: \.isNewline) && hasLists
-        // iOS puts a space into an item that loses its last word, and does not note it.
+        // iOS puts a space into an item that loses its last word, and does not note it. It also asks when nothing goes.
         let item = text(in: NSRange(location: line.location, length: min(NSMaxRange(line), end) - line.location))
-        let isEmptied = view.list(of: line) != nil && item.trimmingCharacters(in: .newlines) == gone
-        if hasLines || isEmptied, typed.isEmpty {
+        let isEmptied = !gone.isEmpty && view.list(of: line) != nil && item.trimmingCharacters(in: .newlines) == gone
+        if typed.isEmpty, isEmptied || hasLines(words) {
             edit(words, typing: "")
             return false
         }
+        prepare(words, for: typed)
+        return true
+    }
+
+    /// Before iOS writes over several lines, or several of them.
+    private func prepare(_ words: NSRange, for typed: String) {
+        guard let view else { return }
         if typed.contains(where: \.isNewline) {
-            if hasLines || typed.count > 1 { view.change {} }
-        } else if hasLines {
+            if isPaste || typed.count > 1 || hasLines(words) { view.change {} }
+        } else if hasLines(words) {
             // The last line comes to the first and looks like it, also when iOS does this again together with a Return.
+            let line = (view.text as NSString).paragraphRange(for: words)
             let last = (view.text as NSString).paragraphRange(for: NSRange(location: NSMaxRange(words), length: 0))
             let style = NSParagraphStyle.line(of: view.list(of: line)), lines = NSUnionRange(line, last)
             view.change { view.textStorage.addAttribute(.paragraphStyle, value: style, range: lines) }
         }
         view.addSpace()
-        return true
     }
 
     func textViewDidChange(_ view: UITextView) {
@@ -720,6 +728,7 @@ extension RichTextModel: UITextViewDelegate {
             // Outside of a step it would make iOS forget all of them, and what comes back is arranged already.
             if !isStep, view.undoManager?.groupingLevel != 0 { view.arrangeLists(isOurs: false) }
         }
+        isPaste = false
         if let bare, !isStep { begin(bare.look, rest: bare.rest) }
         bare = nil
         var stored = view.stored
@@ -824,8 +833,15 @@ extension RichTextModel: UITextPasteDelegate {
         let isInList = look.list != nil
         let isAtStart = inFront.isEmpty
         let above = list(before: line)
-        let rest = max(0, view.endOfWords - cursor - (view.text(in: textRange)?.utf16.count ?? 0))
+        let gone = NSRange(location: cursor, length: view.text(in: textRange)?.utf16.count ?? 0)
+        let rest = max(0, view.endOfWords - NSMaxRange(gone))
         let words = NSMutableAttributedString(attributedString: new.shown(at: size, after: above))
+        defer {
+            isPaste = words.length + gone.length > 0
+            if isPaste { prepare(gone, for: words.string) }
+            // An item has its own marker: nothing is left of one that is pasted into it.
+            if words.length == 0, isInList { bare = (look, rest) }
+        }
         let hasWholeLines = words.string.contains(where: \.isNewline)
         let last = self.look(ofMarkerBehind: words, in: new, after: above)
         bare = hasWholeLines ? last.map { ($0, rest) } : nil
