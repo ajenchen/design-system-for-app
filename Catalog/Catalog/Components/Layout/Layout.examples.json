@@ -253,6 +253,30 @@
       "only": "test",
       "devices": ["ipad", "duo", "duo-folded"],
       "fullScreen": true
+    },
+    {
+      "id": "trial-menus",
+      "title": "試驗：選單自己是一列",
+      "detail": "一列裡哪裡按得開 iOS 的選單。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-fields",
+      "title": "試驗：捲動框裡的輸入框",
+      "detail": "同一個輸入框，直接放、放進 iOS 的捲動框、再包一層，各有多高。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-fields-large",
+      "title": "試驗：捲動框裡的輸入框，一般字級",
+      "detail": "同一個輸入框，直接放、放進 iOS 的捲動框、再包一層，各有多高。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-list",
+      "title": "試驗：iOS 自己的清單",
+      "detail": "只有 iOS 的文字畫面，收回清單裡打的字。量完就拿掉。",
+      "only": "test"
     }
   ]
 }
