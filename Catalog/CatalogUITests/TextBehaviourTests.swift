@@ -10,8 +10,8 @@ import XCTest
 @MainActor
 final class TextBehaviourTests: XCTestCase {
     /// The number pad has no key that closes it, and scrolling does not close it on a page of iOS that is not longer than
-    /// the screen. So a button above it does, also where the field stands in a `Stepper`. Once scrolling does it again,
-    /// this test says so, and the button can go.
+    /// the screen. So a button above it does, also where the field stands in a `Stepper` or in a rule of a filter. Once
+    /// scrolling does it again, this test says so, and the button can go.
     func testNumberPadHasAButtonThatClosesIt() throws {
         let recorder = try show("TextField/ios", as: "number-pad"), app = recorder.app, keyboard = app.keyboards.firstMatch
         app.textFields["percent"].tap()
@@ -22,8 +22,15 @@ final class TextBehaviourTests: XCTestCase {
             finger.press(forDuration: 0.1, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -150)))
             XCTAssertFalse(keyboard.waitForNonExistence(timeout: 3), "Scrolling closes the number pad of iOS")
         }
-        for (scene, name) in [("TextField/units", "名額"), ("TextField/units", "重量"), ("Stepper/typing", "傳單")] {
+        for (scene, page, name) in [
+            ("TextField/units", nil, "名額"), ("TextField/units", nil, "重量"), ("Stepper/typing", nil, "傳單"),
+            ("FilterEditor/conditions", "大於或等於7天", "最長天數"),
+        ] as [(String, String?, String)] {
             try recorder.restart(scene: scene)
+            if let page {
+                XCTAssertTrue(app.buttons[page].waitForExistence(timeout: 20), app.debugDescription)
+                app.buttons[page].tap()
+            }
             XCTAssertTrue(app.textFields[name].waitForExistence(timeout: 20), app.debugDescription)
             app.textFields[name].tap()
             XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout: 20), "\(name)\n\(app.debugDescription)")
@@ -32,6 +39,9 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
             XCTAssertFalse(app.buttons["完成"].exists, app.debugDescription)
         }
+        app.textFields["最長天數"].tap()
+        XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout: 20), app.debugDescription)
+        try recorder.shoot("filter")
     }
 
     /// The unit that iOS writes itself stands behind the number.
