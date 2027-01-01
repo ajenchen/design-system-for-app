@@ -157,6 +157,67 @@ final class UndoTests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The button is grey, and iOS asks nothing")
     }
 
+    /// Only for a trial: twenty shakes, answered at once or when the question stands still, and what the app did.
+    func testShakeTrial() throws {
+        try open("sheet")
+        continueAfterFailure = true
+        let trace = URL(fileURLWithPath: (app.launchEnvironment["SPEC_RECORDER_OUTPUT"] ?? "") + ".trace")
+        let row = app.staticTexts["投影機"].firstMatch, question = app.alerts.firstMatch
+        let note = { (words: String) in
+            print("SHAKE \(String(format: "%.3f", Date().timeIntervalSince1970)) test: \(words)")
+        }
+        let look = { () -> String in
+            let named = self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH '還原'"))
+            return "alert \(question.exists), buttons \(named.allElementsBoundByIndex.map(\.label)), row \(row.exists)"
+        }
+        var results: [String: [String]] = [:]
+        for time in 0..<20 {
+            let waits = time % 2 == 1, hasKey = time % 4 > 1
+            let kind = "\(waits ? "stands still" : "at once")\(hasKey ? " after ⌘Z" : "")"
+            try recorder.restart(scene: "Undo/list")
+            XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
+            if hasKey {
+                delete("露營燈")
+                XCTAssertTrue(app.staticTexts["露營燈"].firstMatch.waitForNonExistence(timeout: 5))
+                app.typeKey("z", modifierFlags: .command)
+                XCTAssertTrue(app.staticTexts["露營燈"].firstMatch.waitForExistence(timeout: 5))
+            }
+            note("round \(time), \(kind)")
+            shake()
+            guard question.waitForExistence(timeout: 5) else {
+                results[kind, default: []].append("nobody asked")
+                continue
+            }
+            let answer = question.buttons["還原"].firstMatch
+            note("asked, at \(answer.frame)")
+            if waits {
+                var before = CGRect.zero
+                for _ in 0..<20 where before != answer.frame || !answer.isHittable { before = answer.frame }
+                pause(1)
+                note("still, at \(answer.frame)")
+            }
+            answer.tap()
+            note("tapped: \(look())")
+            let isBack = row.waitForExistence(timeout: 3)
+            note("later: \(look())")
+            results[kind, default: []].append(isBack ? "back" : "NOT BACK")
+            if !isBack, !question.exists {
+                shake()
+                let asks = question.waitForExistence(timeout: 3)
+                note("shaken again: asks \(asks)")
+                if asks {
+                    question.buttons["還原"].firstMatch.tap()
+                    note("tapped again: back \(row.waitForExistence(timeout: 3)), \(look())")
+                }
+            }
+            for line in (try? String(contentsOf: trace, encoding: .utf8))?.split(separator: "\n") ?? [] {
+                print("SHAKE \(line)")
+            }
+            try? FileManager.default.removeItem(at: trace)
+        }
+        for (kind, said) in results { print("SHAKE RESULT \(kind): \(said)") }
+    }
+
     private func takeBackByShaking(_ name: String) {
         shake()
         let question = app.alerts.firstMatch

@@ -53,6 +53,29 @@ public extension View {
     }
 }
 
+/// Only for a trial: what happens in the app, and when.
+enum Trace {
+    static func note(_ words: String) {
+        guard let path = ProcessInfo.processInfo.environment["SPEC_RECORDER_OUTPUT"] else { return }
+        let file = URL(fileURLWithPath: path + ".trace")
+        let line = Data("\(String(format: "%.3f", Date().timeIntervalSince1970)) app: \(words)\n".utf8)
+        guard let handle = try? FileHandle(forWritingTo: file) else {
+            try? line.write(to: file)
+            return
+        }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: line)
+        try? handle.close()
+    }
+
+    @MainActor
+    static func name(_ manager: UndoManager?) -> String {
+        guard let manager else { return "no manager" }
+        let id = UInt(bitPattern: ObjectIdentifier(manager).hashValue) % 10000
+        return "manager \(id) can undo \(manager.canUndo) '\(manager.undoActionName)' level \(manager.groupingLevel)"
+    }
+}
+
 private struct UndoButton: ToolbarContent {
     @Binding var undos: [Undo]
     let stays: Bool
@@ -106,19 +129,27 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
                 offer()
             }
             .onChange(of: undos.last?.id) { offer() }
-            .onChange(of: isCovered) { offer() }
-            .onChange(of: undoManager) { before, _ in
+            .onChange(of: isCovered) {
+                Trace.note("covered \(isCovered)")
+                offer()
+            }
+            .onChange(of: undoManager) { before, now in
+                Trace.note("another manager: \(Trace.name(before)) -> \(Trace.name(now))")
                 before?.removeAllActions(withTarget: page)
                 offer()
             }
     }
 
     private func offer() {
+        defer { Trace.note("offered: shown \(page.isShown), \(undos.count) undos, covered \(isCovered), \(Trace.name(undoManager))") }
         undoManager?.removeAllActions(withTarget: page)
         guard page.isShown, let undo = undos.last else { return }
         hadUndo = true
         guard !isCovered else { return }
-        undoManager?.registerUndo(withTarget: page) { _ in $undos.takeBackLast() }
+        undoManager?.registerUndo(withTarget: page) { _ in
+            Trace.note("taken back by iOS")
+            $undos.takeBackLast()
+        }
         undoManager?.setActionName(undo.name)
     }
 }
@@ -151,9 +182,26 @@ struct ShakeListener: UIViewRepresentable {
         override init(frame: CGRect) {
             super.init(frame: frame)
             let endings = [UITextField.textDidEndEditingNotification, UITextView.textDidEndEditingNotification]
+            let steps: [Notification.Name] = [.NSUndoManagerWillUndoChange, .NSUndoManagerDidUndoChange]
+            for name in steps {
+                NotificationCenter.default.addObserver(self, selector: #selector(note), name: name, object: nil)
+            }
             for name in endings + [Self.hasLeft] {
                 NotificationCenter.default.addObserver(self, selector: #selector(listen), name: name, object: nil)
             }
+        }
+
+        @objc private func note(_ step: Notification) {
+            Trace.note("\(step.name.rawValue) \(Trace.name(step.object as? UndoManager))")
+        }
+
+        private var above: String {
+            var names: [String] = [], one = controllerAround?.presentedViewController
+            while let next = one {
+                names.append("\(type(of: next)) alert \(next is UIAlertController) going \(next.isBeingDismissed) coming \(next.isBeingPresented)")
+                one = next.presentedViewController
+            }
+            return names.isEmpty ? "nothing above" : names.joined(separator: " > ")
         }
 
         @available(*, unavailable)
@@ -167,7 +215,9 @@ struct ShakeListener: UIViewRepresentable {
         /// iOS pales the page below everything that has to be answered first, and tells every view.
         override func tintColorDidChange() {
             super.tintColorDidChange()
+            Trace.note("tint: dimmed \(tintAdjustmentMode == .dimmed), \(above)")
             Task {
+                Trace.note("a moment later: dimmed \(tintAdjustmentMode == .dimmed), \(above), first \(isFirstResponder), own \(Trace.name(undoManager))")
                 let isCovered = tintAdjustmentMode == .dimmed && hasSheetAbove
                 guard isCovered != wasCovered else { return }
                 wasCovered = isCovered
