@@ -167,7 +167,7 @@
       "id": "attachment-photo-height",
       "pair": "輸入欄裡，照片的高",
       "what": "height",
-      "ios": { "example": "system-screens", "screen": "conversation-photo", "from": "ScrollView(scroll_view)" },
+      "ios": { "example": "system-screens", "screen": "photo-messages-field", "from": "ScrollView(scroll_view)" },
       "ours": { "example": "comment-composer", "from": "AttachmentThumbnail(樓梯)" }
     },
     {
@@ -175,7 +175,7 @@
       "pair": "輸入欄的上緣到照片",
       "what": "inset-top",
       "ios": {
-        "example": "system-screens", "screen": "conversation-photo",
+        "example": "system-screens", "screen": "photo-messages-field",
         "from": "Other(MessageEntryView)", "to": "ScrollView(scroll_view)"
       },
       "ours": { "example": "comment-composer", "from": "CommentComposer(留言)", "to": "AttachmentThumbnail(樓梯)" }
@@ -184,7 +184,7 @@
       "id": "attachment-remove-size",
       "pair": "照片上的叉叉，兩條白線的寬",
       "what": "width",
-      "ios": { "example": "system-screens", "screen": "conversation-photo", "from": "white: Button(取消按鈕)" },
+      "ios": { "example": "system-screens", "screen": "photo-messages-field", "from": "white: Button(取消按鈕)" },
       "ours": { "example": "comment-composer", "from": "white: Button(移除壞掉的燈)" }
     },
     {
@@ -192,7 +192,7 @@
       "pair": "照片的中間到叉叉的中間",
       "what": "middle-y",
       "ios": {
-        "example": "system-screens", "screen": "conversation-photo",
+        "example": "system-screens", "screen": "photo-messages-field",
         "from": "ScrollView(scroll_view)", "to": "Button(取消按鈕)"
       },
       "ours": { "example": "comment-composer", "from": "AttachmentThumbnail(樓梯)", "to": "Button(移除樓梯)" }

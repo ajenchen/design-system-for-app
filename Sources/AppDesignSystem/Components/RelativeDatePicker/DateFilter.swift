@@ -66,8 +66,8 @@ public enum DateFilter: Hashable, Codable, Sendable {
         }
     }
 
-    /// iOS leaves out what both days have in common, and always writes the year, as Health does above a chart:
-    /// `segments-health-steps`.
+    /// Always with the year, as Health writes above a chart: `segments-health-steps`. The format itself leaves out what both
+    /// days have in common.
     private func text(_ first: Date, _ last: Date) -> String {
         (first..<last).formatted(.interval.year().month().day())
     }

@@ -106,7 +106,7 @@ struct ScrolledSegments: View {
                     }
                 }
                 .navigationTitle("三腳架")
-                // The page of one thing has a small title: `settings-general`.
+                // The page of one thing has a small title: `settings-about`.
                 .navigationBarTitleDisplayMode(.inline)
                 .sharesTheThing()
         }
@@ -122,7 +122,7 @@ struct ScrolledSearch: View {
             List { LoanRows() }
                 .scrolled(by: LoanHistory.distance)
                 .navigationTitle("三腳架")
-                // The page of one thing has a small title: `settings-general`.
+                // The page of one thing has a small title: `settings-about`.
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜尋")
                 .sharesTheThing()

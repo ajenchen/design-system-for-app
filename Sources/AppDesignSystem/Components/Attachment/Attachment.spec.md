@@ -52,7 +52,7 @@ List {
 | 規則 | 依據 |
 |---|---|
 | 沒傳成就寫原因和怎麼辦，不只變紅：「超過50 MB，請換小一點的檔案」。這時再試一次也沒用，所以不給 `retry` | [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「When an error message is necessary, display it as close to the problem as possible, avoid blame, and be clear about what someone can do to fix it.」；[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Convey information with more than color alone.」 |
-| 移除一張照片：照片角落的叉叉。還沒送出的直接拿掉；已經存檔的回不來，先問，見 Alert 規格的「選哪一種」 | 表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`conversation-photo`） |
+| 移除一張照片：照片角落的叉叉。還沒送出的直接拿掉；已經存檔的回不來，先問，見 Alert 規格的「選哪一種」 | 表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`photo-messages-field`） |
 
 ## 在 iOS 哪裡做同一件事
 
@@ -88,7 +88,7 @@ List {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 檔案列的排法 | 圖示、檔名，第二行是日期和大小，或是狀態，後面是叉叉或箭頭。見 Layout 規格的「一列的排法」 | 沒有 | 跟旁邊的列同一種排法 | 從 iOS 推導：「檔案」的清單，圖示、檔名，下面是日期和大小；那裡沒有：附件在「行事曆」裡的樣子看不到，模擬器的「行事曆」不收我們下載的檔案（`calendar-attachment-folder`），使用手冊也只有字，所以照「檔案」：一樣是一列一個檔案，人用圖示、檔名、日期和大小認出要的那一個；怎麼對齊見 Layout 規格；上下的空白由 `List` 留，所以列高78，跟「下載項目」一樣，比「檔案」的64高；實測：file-name-start、file-note-gap、transfer-row-height；位置：跟「檔案」的清單一樣，圖示在前面，檔名在上、大小在下（`files-columns-standard`）；按鈕跟 Safari 的「下載項目」一樣在最後面。那裡最後還有一個放大鏡，帶人去看檔案存在哪裡；附件就在這一頁，所以沒有，進度條寬226，比那裡的219長 |
+| 檔案列的排法 | 圖示、檔名，第二行是日期和大小，或是狀態，後面是叉叉或箭頭。見 Layout 規格的「一列的排法」 | 沒有 | 跟旁邊的列同一種排法 | 從 iOS 推導：「檔案」的清單，圖示、檔名，下面是日期和大小；那裡沒有：附件在「行事曆」裡的樣子還沒看到，使用手冊也只有字，所以照「檔案」：一樣是一列一個檔案，人用圖示、檔名、日期和大小認出要的那一個；怎麼對齊見 Layout 規格；上下的空白由 `List` 留，所以列高78，跟「下載項目」一樣，比「檔案」的64高；實測：file-name-start、file-note-gap、transfer-row-height；位置：跟「檔案」的清單一樣，圖示在前面，檔名在上、大小在下（`files-columns-standard`）；按鈕跟 Safari 的「下載項目」一樣在最後面。那裡最後還有一個放大鏡，帶人去看檔案存在哪裡；附件就在這一頁，所以沒有，進度條寬226，比那裡的219長 |
 | 停下來的進度條的顏色 | `systemGray`，`#8E8E93` | 有：Safari 的是 `#989898`，沒有名字 | 自己寫一個數字，深色模式和「增加對比」就不會跟著變 | 從 iOS 推導：Safari 的「下載項目」停下來時變成灰色（`downloads-stopped`）；[Color](https://developer.apple.com/design/human-interface-guidelines/color)「Avoid hard-coding system color values in your app.」；位置：跟「下載項目」一樣，還是同一條進度條（`downloads-stopped`） |
 | 沒傳成的原因 | 檔案寫在「傳了多少」的那一行，沒有進度條時就在檔名下面；照片寫在照片下面、對中間；都是 `caption`，顏色是 `ColorToken.errorText` | 沒有：Safari 停下來的只寫傳了多少，不寫為什麼 | 看不到原因，就不知道再試一次有沒有用 | Apple 規範：[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「When an error message is necessary, display it as close to the problem as possible」；使用者：狀態色；實測：transfer-amount-gap、transfer-note-gap、photo-reason-height、photo-reason-middle；位置：跟 Safari 的「下載項目」的「傳了多少」一樣，在進度條下面（`downloads-stopped`）；照片的跟「檔案」的圖像檢視一樣，在圖的下面、對中間（`files-folders`） |
 | 照片上的再試一次 | 跟上傳進度同一層霧面，中間是檔案列的那個箭頭，整張照片都能點 | 沒有：「照片」把沒傳成的放進「無法上傳」相簿，沒有再試一次的按鈕，要先存到「檔案」再重新輸入 | 再傳一次不該要離開這一頁 | 從 iOS 推導：Safari 的「下載項目」停下來時的箭頭；那裡沒有：[「無法上傳」相簿](https://support.apple.com/zh-tw/101984)的步驟裡沒有按鈕；測試：testOneTapSendsAgain；位置：跟「下載項目」不一樣，那裡箭頭在列的最後面，照片的旁邊是下一張照片，所以在進度圈原來的地方 |

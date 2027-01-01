@@ -35,8 +35,8 @@ extension PersonItem {
 }
 
 /// The row of a person to choose. The second line is as large as the name and stands right below it, as in Contacts:
-/// `peoplepicker-ios-chosen`, `people-contacts`. A tap chooses, so no page behind it has the whole name, and none is
-/// cut: `people-contacts-long`.
+/// `peoplepicker-ios-chosen`, `people-contacts-long`. A tap chooses, so no page behind it has the whole name, and none
+/// is cut.
 struct PersonRow: View {
     let person: PersonItem
 

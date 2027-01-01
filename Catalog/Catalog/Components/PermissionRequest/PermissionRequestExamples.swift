@@ -110,7 +110,7 @@ private struct CameraRefused: View {
     }
 }
 
-/// Only a part does not work: as in the page of Calendar in Settings while Siri is off (`values-settings-app`).
+/// Only a part does not work: as in the page of Calendar in Settings while Siri is off (`values-settings-app-2`).
 private struct NotificationsRefused: View {
     @State private var addsToCalendar = true
 

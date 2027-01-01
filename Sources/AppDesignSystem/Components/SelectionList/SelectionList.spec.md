@@ -44,7 +44,7 @@ SelectionList(from: .search { text in
 | 一打開 | 從第一個開始列，離標題列35；選好的那個在很後面也不會自己捲過去 | 系統的 `Picker` 推進去的一頁也一樣，40個選項選好第35個，打開還是第1個在最上面。實測：selectionlist-opens-at-first |
 | 分區 | 猜得到的先列，寫「建議」；其他的在下面。標題和列的距離由 `Section` 排 | 「設定」：加入語言的第一區是系統的語言（`long-lists-languages`），搜尋一打開先列「建議」（`recent-search-settings`） |
 | 打字問伺服器 | 每打一個字就問，前一次的取消 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「If possible, start search immediately when a person types」 |
-| 一層包一層 | 原地展開，箭頭在列尾，有選到的那幾層一開始就開著。只有箭頭會收起一層，選了別的不會；從搜尋選的，那一層跟著打開 | 「行事曆」的每一組也是點了標題尾端的箭頭，原地打開：`calendar-calendars`。SwiftUI 的 [`List`](https://developer.apple.com/documentation/swiftui/list) 給一層包一層的資料時也是：「uses collapsing cells to allow the user to navigate the tree structure」。先開好選到的那幾層，跟「檔案」一打開就在東西現在的地方一樣：`files-move-folders`；測試：testAChoiceClosesNoLevel |
+| 一層包一層 | 原地展開，箭頭在列尾，有選到的那幾層一開始就開著。只有箭頭會收起一層，選了別的不會；從搜尋選的，那一層跟著打開 | 「行事曆」的每一組也是點了標題尾端的箭頭，原地打開：`calendar-calendars`。SwiftUI 的 [`List`](https://developer.apple.com/documentation/swiftui/list) 給一層包一層的資料時也是：「uses collapsing cells to allow the user to navigate the tree structure」。先開好選到的那幾層，跟 Safari 書籤的「位置」一樣，選到的一打開就看得到：`bookmark-folder-places-春季`；測試：testAChoiceClosesNoLevel |
 | 在一層包一層裡搜尋 | 列出每一層的結果，照它在哪裡分區：「本館 › 三樓」。找到的那一層自己不能選時，列出它裡面的：找「屋頂」，在「屋頂」下面列「菜園」 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「consider categorizing them to help people find what they want」；測試：testSearchShowsWhatIsInsideALevel |
 | 載入中、失敗、找不到 | ContentState，失敗可以再試一次。沒有網路時才說網路，網路回來就自己再試。用 iOS 的字：「正在載入項目」「無法載入」「沒有項目」（測試：testWordsOfSelectionList） | [Loading](https://developer.apple.com/design/human-interface-guidelines/loading)「Clearly communicate that content is loading」 |
 
@@ -57,7 +57,7 @@ SelectionList(from: .search { text in
 | `loading` | 等清單從伺服器來 | News 第一次打開（`loading-news-start-3`）：一個轉圈和一行字 | `ContentState` 的載入中 | 「地圖」 |
 | `failed` | 清單沒載到，再試一次 | 「捷徑」沒有網路時的「捷徑資料庫」（`offline-shortcuts-gallery`），有一顆按鈕；News 沒有網路的頁（`offline-news-tab-2-after`），只有字 | `ContentState` 的「再試一次」 | — |
 | `limit` | 知道最多能選幾個 | iOS 選照片的畫面（`peoplepicker-ios-photos`） | 選滿了 | — |
-| `levels` | 從一層包一層的檔案夾裡選一個放進去 | Safari 書籤的[「位置」](https://support.apple.com/zh-tw/guide/iphone/iph42ab2f3a7/ios)：「點選一個檔案夾，然後點一下「儲存」」；那個畫面還沒有看過 | `List` | 「檔案」的「搬移」（`files-move-nested`，要走進檔案夾，再按「搬移」） |
+| `levels` | 從一層包一層的檔案夾裡選一個放進去 | Safari 書籤的[「位置」](https://support.apple.com/zh-tw/guide/iphone/iph42ab2f3a7/ios)：「點選一個檔案夾，然後點一下「儲存」」（`bookmark-folder-places-春季`） | `List` | 「檔案」的「搬移」（`files-move-inside`，要走進檔案夾，再按「搬移」） |
 | `levels`、`near-end` | 只打開要看的那一層 | [「行事曆」的行事曆清單](https://support.apple.com/zh-tw/guide/iphone/iph3d1110d4/27/ios/27)，每一組都能收起來（`calendar-calendars`） | `DisclosureGroup` | 「檔案」的「搬移」、「螢幕使用時間」選類別 |
 
 ## 不是 iOS 給的

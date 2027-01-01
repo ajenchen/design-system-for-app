@@ -220,38 +220,17 @@ private struct NameOnPhoto: View {
 
     let name: String
 
-    @State private var height: CGFloat = 0
-    @State private var oneLine: CGFloat = 0
-
     var body: some View {
-        GeometryReader { shadow(on: $0.size.height) }
+        LinearGradient(colors: [.clear, .black.opacity(Self.shade)], startPoint: .center, endPoint: .bottom)
             .overlay(alignment: .bottomLeading) {
-                words(name)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-                    .background {
-                        words(String(name.prefix(1))).hidden()
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { oneLine = $0 }
-                    }
+                Text(name)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.leading)
                     .padding(Self.inset)
             }
             .accessibilityIgnoresInvertColors()
             .allowsHitTesting(false)
-    }
-
-    private func words(_ text: String) -> some View {
-        Text(text)
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.leading)
-    }
-
-    /// Photos has one line. With more the shadow stands higher by those, so the first one is as easy to read as that line.
-    private func shadow(on photo: CGFloat) -> LinearGradient {
-        let higher = max(height - oneLine, 0) / max(photo, 1)
-        return LinearGradient(
-            colors: [.clear, .black.opacity(Self.shade)],
-            startPoint: UnitPoint(x: 0.5, y: 0.5 - higher), endPoint: UnitPoint(x: 0.5, y: 1 - higher)
-        )
     }
 }
 

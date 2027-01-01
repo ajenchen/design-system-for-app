@@ -66,7 +66,7 @@ private struct SwitchingViews: View {
                 }
             }
             .navigationTitle("三腳架")
-            // The page of one thing has a small title: `settings-general`. One example has the row below a large one.
+            // The page of one thing has a small title: `settings-about`. One example has the row below a large one.
             .navigationBarTitleDisplayMode(title)
         }
     }
@@ -99,7 +99,7 @@ private struct SegmentsAsTitle: View {
                 }
                 // Not seen, but VoiceOver and the way back need it.
                 .navigationTitle("借用或預約")
-                // A sheet has a small title (`calendar-new`), and a large one would stand below the choices.
+                // A sheet has a small title (`reminders-new-list`), and a large one would stand below the choices.
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) {} }

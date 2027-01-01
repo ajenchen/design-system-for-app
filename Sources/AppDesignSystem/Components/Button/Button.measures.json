@@ -57,8 +57,8 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "contacts-new",
-        "from": "Button(移除照片)"
+        "screen": "reminders-writing",
+        "from": "Button(編輯詳細資訊)"
       },
       "ours": {
         "example": "button-levels",

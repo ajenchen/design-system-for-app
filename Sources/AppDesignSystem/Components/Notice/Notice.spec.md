@@ -53,7 +53,7 @@ Section {
 | 標題 | 第一行、粗體：[電池健康度](https://support.apple.com/zh-tw/101575)。大小和距離：清單的列（`values-settings-language`、`restricted-screen-time`）。那裡沒有：圖是 iOS 18 的，量不到 iOS 27 的大小，模擬器也沒有電池；實測：notice-title-left、notice-title-top、notice-title-height | `headline`，離左邊 20，離上緣 15，一行高 20 |
 | 現況 | 灰色、在標題那一行的最後面：[電池健康度](https://support.apple.com/zh-tw/101575)。大小和距離：清單的列（`settings-about`）。那裡沒有：圖是 iOS 18 的，量不到 iOS 27 的大小，模擬器也沒有電池；實測：notice-state-right、notice-state-line、notice-state-height、notice-state-colour | 灰色，在標題那一行的最後面，離右邊 20，上下的中間差 0；放不下時換到標題下面，跟清單的 `LabeledContent` 一樣 |
 | 說明 | 黑色、比標題小、在標題下面：[電池健康度](https://support.apple.com/zh-tw/101575)。大小和距離：清單的列（`restricted-screen-time`）。那裡沒有：圖是 iOS 18 的，量不到 iOS 27 的大小，模擬器也沒有電池；實測：notice-title-message、notice-message-height、notice-message-bottom | `subheadline`，黑色，一行高 18，在標題下面 4，離下緣 15 |
-| 動作 | 主色的字、自己一列：[電池健康度](https://support.apple.com/zh-tw/101575)。大小和距離：清單的一列（「加入附件⋯」`calendar-new`、「加入語言⋯」`values-settings-language`）。那裡沒有：圖是 iOS 18 的，量不到 iOS 27 的大小，模擬器也沒有電池；實測：notice-action-height、notice-action-left、notice-action-top、notice-action-bottom | 主色的字，畫出來的筆畫離左邊 20.7，離線 18.7，離下緣 18，整列都按得到，高 52 |
+| 動作 | 主色的字、自己一列：[電池健康度](https://support.apple.com/zh-tw/101575)。大小和距離：清單的一列（「加入附件⋯」`values-calendar-empty-2`、「加入語言⋯」`values-settings-language`）。那裡沒有：圖是 iOS 18 的，量不到 iOS 27 的大小，模擬器也沒有電池；實測：notice-action-height、notice-action-left、notice-action-top、notice-action-bottom | 主色的字，畫出來的筆畫離左邊 20.7，離線 18.7，離下緣 18，整列都按得到，高 52 |
 
 ## 不是 iOS 給的
 

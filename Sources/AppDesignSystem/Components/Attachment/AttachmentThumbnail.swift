@@ -82,7 +82,7 @@ public struct AttachmentThumbnail<Content: View>: View {
         Group {
             switch place {
             case .field:
-                // As high as in the field of Messages: `conversation-photo`.
+                // As high as in the field of Messages: `photo-messages-field`.
                 content.frame(height: .photoInField)
             case .aloneInComment:
                 WithinSquare(side: .photoInComment) { content }
@@ -298,7 +298,7 @@ private extension View {
 extension CGFloat {
     /// How wide a photo in a comment is at least: room for two buttons, the photo itself and the × in its corner.
     fileprivate static let attachedPhoto = 2 * touchTarget
-    /// Both as in the field of Messages: `conversation-photo`, `attachment-photo-height`.
+    /// Both as in the field of Messages: `photo-messages-field`, `attachment-photo-height`.
     static let photoInField: CGFloat = 155
     fileprivate static let cornerInField: CGFloat = 12
     /// Both as after sending it in Messages: `photo-messages-sent`, `comment-photo-width`.

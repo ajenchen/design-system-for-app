@@ -114,7 +114,7 @@ final class AttachmentTests: XCTestCase {
         print("recorded system-screens-calendar-attachment")
     }
 
-    /// Answers everything with a page of a PDF, which Safari puts into the downloads.
+    /// Answers everything with a page of a PDF. Safari asks to download it, and would open it if it knew what it is.
     private func fileServer(_ name: String, port: NWEndpoint.Port) throws -> NWListener {
         let page = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
             context.beginPage()
@@ -122,7 +122,7 @@ final class AttachmentTests: XCTestCase {
         }
         let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name
         let head = [
-            "HTTP/1.1 200 OK", "Content-Type: application/pdf", "Content-Length: \(page.count)",
+            "HTTP/1.1 200 OK", "Content-Type: application/octet-stream", "Content-Length: \(page.count)",
             "Content-Disposition: attachment; filename*=UTF-8''\(encoded)", "Connection: close", "", "",
         ]
         let answer = Data(head.joined(separator: "\r\n").utf8) + page

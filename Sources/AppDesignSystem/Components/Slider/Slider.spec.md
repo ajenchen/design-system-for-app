@@ -7,7 +7,7 @@
 
 ## 怎麼用
 
-名稱寫在區段的標題，兩端各一個圖示（[Sliders](https://developer.apple.com/design/human-interface-guidelines/sliders)「A slider can optionally display left and right icons that illustrate the meaning of the minimum and maximum values」）。「設定」的「放大文字」也是這樣：滑桿自己一列，兩端是小的和大的「大」，旁邊沒有值（`sliders-larger-text`）。
+名稱寫在區段的標題，兩端各一個圖示（[Sliders](https://developer.apple.com/design/human-interface-guidelines/sliders)「A slider can optionally display left and right icons that illustrate the meaning of the minimum and maximum values」）。「設定」的「放大文字」也是這樣：滑桿自己一列，兩端是「小」和「大」，旁邊沒有值（`sliders-larger-text`）。
 
 ```swift
 Section("補光燈亮度") {

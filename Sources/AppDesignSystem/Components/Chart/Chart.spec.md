@@ -67,9 +67,9 @@ Chart(places) { place in                                       // 名稱長：�
 - 疊起來的長條，段和段中間空一條縫，每一段裡再放一個 `PointMark`，圖例就有同樣的形狀；`BarMark` 加 `.symbol(by:)`，圖例還是圓點。[Charts](https://developer.apple.com/design/human-interface-guidelines/charts)：「in a bar chart that stacks marks in a single row or column, it’s common to assign a different color to each mark. In this design, adding separators between the marks can help people distinguish individual ones.」「One way to supplement color is to use different shapes or patterns to depict different parts of data.」縫寬1，是在那一頁的圖上量的，iPhone 的儲存空間：卡片寬492點陣是370，縫1點陣多一點。形狀的大小是 iOS 給點的；黑色：[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「it’s important that there’s enough contrast between foreground text and icons and background colors.」白色在系統的綠色和橘色上不到3:1。
 - 同一份資料在每張圖都用[同一種圖和同樣的顏色](https://developer.apple.com/design/human-interface-guidelines/charting-data)。
 - 標題寫量的是什麼。看得出結論時，[在下面用一句話寫出來](https://developer.apple.com/design/human-interface-guidelines/charting-data)。
-- 圖的上面先寫數字，數字下面寫是哪段時間，都跟「健康」一樣（`segments-health-steps`）：數字 `largeTitle`，單位小而灰，時間是灰色的 `subheadline`，字都是 `medium`。實測：chart-number、chart-period-size、chart-period-colour、chart-period。
+- 圖的上面先寫數字，數字下面寫是哪段時間，都跟「健康」一樣（`segments-health-steps`）：數字 `largeTitle`，單位小而灰（[圖](https://support.apple.com/zh-tw/guide/iphone/iphe3d379c32/ios)），時間是灰色的 `subheadline`，字都是 `medium`。實測：chart-number、chart-period-size、chart-period-colour、chart-period。
 - 只看一眼的[小圖](https://developer.apple.com/design/human-interface-guidelines/charting-data)也照「[健康](https://support.apple.com/zh-tw/guide/iphone/iphe3d379c32/ios)」，釘選的卡片：數字 `title` 在前，圖在後，寬78、高52，數字和長條站在同一條線上；長條是 `systemGray5`，只有最後一條有顏色；沒有軸。模擬器量不到：數字是從 Apple 的圖量的，模擬器的「健康」沒有資料。
-- 一打開時沒有選哪一天，寫整段時間的數字，跟「健康」一樣（`segments-health-steps`）。
+- 一打開時沒有選哪一天，寫的是整段時間，跟「健康」一樣（`segments-health-steps`）。
 - 手指在圖上移動時，用 `.chartXSelection` 在那一點加一條 `RuleMark`，並寫出那一點的數字。Apple 的「股市」就是[拖一條直線看那個時間的數字](https://developer.apple.com/design/human-interface-guidelines/charts)。
 
 ## 不是 iOS 給的

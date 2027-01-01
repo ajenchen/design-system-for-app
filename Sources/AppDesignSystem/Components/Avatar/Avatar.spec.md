@@ -25,7 +25,7 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
 | `names` | 在清單裡認出是哪個人、哪家公司 | 「聯絡人」的清單（`people-contacts`） | 整個元件；有人的列；形狀；人和公司的顏色；沒有照片時；圓裡的字；公司的符號；字級改變時，列裡的 | — |
-| `people` | 看有幾個人參加，要知道是誰就打開名單 | 「聯絡人」的「列表」（`contacts-lists`）：名字、灰色的數字、箭頭，點了打開那一群人。數字後面不寫單位，旁白讀「6位聯絡人」 | `LabeledContent` | 「行事曆」裡一個行程的[「邀請對象」](https://support.apple.com/zh-tw/guide/iphone/iph82c5721ca/27/ios/27)（點了打開名單，那個畫面沒有看過） |
+| `people` | 看有幾個人參加，要知道是誰就打開名單 | 「聯絡人」的「列表」（`contacts-lists`）：名字、灰色的數字、箭頭，點了打開那一群人。數字後面不寫單位，旁白也讀單位 | `LabeledContent` | 「行事曆」裡一個行程的[「邀請對象」](https://support.apple.com/zh-tw/guide/iphone/iph82c5721ca/27/ios/27)（點了打開名單，那個畫面沒有看過） |
 | `shapes` | 從圖案和顏色認出是哪一種東西 | 「設定」的清單（`settings-root`）和「聯絡人」的公司（`people-contacts`）：圓角方形裡一個符號 | 形狀；符號 | 提醒事項的「我的列表」（圓的。iOS 兩種都有；圓形我們留給人，跟「聯絡人」、「訊息」一樣）、App Store Connect、TestFlight（放的是那個 app 自己的圖） |
 | `shapes` | 看得出這一件有照片，只是還沒來 | 「地圖」裡地點的照片（`unreachable-maps-place-3-below-1`） | 東西的照片還沒來、沒載到 | News（標題旁邊的圖一直是一塊灰，不說）、「聯絡人」（公司沒有照片時是建築物，說的是那是公司） |
 | `sizes` | 打開一件東西的頁面，確定是這一件 | [App Store 裡一個 app 的頁面](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios) | 詳情頁開頭 | 「聯絡人」的卡片（人的照片） |

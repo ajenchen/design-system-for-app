@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 內容裡 | `.borderedProminent` | `.bordered`，再次要的只有文字：`.touchTarget()`，就是 `.borderless` 加上夠大的範圍，見 Layout 規格的「無障礙」 | Buttons：「use a button that has a prominent visual style for the most likely action in a view」 |
 | 一件東西那一頁，例如報名 | 見 `ItemHeader.spec.md` | — | — |
-| 清單自己一列 | 不用樣式，文字是主色 | 同左 | 模擬器的畫面：`contacts-delete`、`contacts-card` |
+| 清單自己一列 | 不用樣式，文字是主色 | 同左 | 模擬器的畫面：`values-settings-language` |
 | 浮在內容上 | `.glassProminent` | `.glass` | Materials：「Don’t use Liquid Glass in the content layer」 |
 
 標題列和底部工具列的按鈕，見 `NavigationBar.spec.md`。

@@ -21,7 +21,7 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
     private let sendWidth: CGFloat = 38
     private let sendSymbol: CGFloat = 18
     private let sendMargin: CGFloat = 6
-    /// Between a photo and the glass, and the line below it: `conversation-photo`.
+    /// Between a photo and the glass, and the line below it: `photo-messages-field`.
     private let aroundPhoto: CGFloat = 6.67
 
     /// - Parameters:

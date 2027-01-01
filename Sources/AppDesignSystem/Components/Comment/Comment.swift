@@ -116,7 +116,7 @@ public struct Comment<Actions: View, Attachments: View>: View {
         date.dayText(.numeric, withTime: true, today: today)
     }
 
-    /// Below the comment, where Messages says “Delivered”, “Edited” and “Not Delivered”: `conversation-sent`.
+    /// Below the comment, where Messages says “Delivered” (`conversation-sent`), “Edited” and “Not Delivered”.
     @ViewBuilder
     private var state: some View {
         switch status {

@@ -40,7 +40,7 @@ private struct LoansPerDay: View {
         List {
             Section("借出的器材") {
                 VStack(alignment: .leading, spacing: .periodToChart + above - .halfOfNumber) {
-                    // The number, and right below it the time that it is about, as in Health: `segments-health-steps`.
+                    // Right below the number stands the time that it is about, as in Health: `segments-health-steps`.
                     VStack(alignment: .leading, spacing: 0) {
                         Count(selected?.count ?? Self.total, font: .largeTitle, unitFont: .body)
                         Text(selected.map(name) ?? "最近7天")
@@ -331,7 +331,8 @@ private struct Shapes: View {
 
     private func card(_ title: String, _ counts: [Int]) -> some View {
         Section(title) {
-            // The number first and the chart behind it, on the line of the number: `health-steps-card`.
+            // The number first and the chart behind it, on the line of the number, as in Health:
+            // https://support.apple.com/zh-tw/guide/iphone/iphe3d379c32/ios
             HStack(alignment: .lastTextBaseline) {
                 Count(counts.reduce(0, +), font: .title, unitFont: .subheadline)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -50,7 +50,7 @@
       "id": "filtereditor-text-height",
       "pair": "一行字的高",
       "what": "height",
-      "ios": { "example": "system-screens", "screen": "calendar-new", "from": "Text(提示)" },
+      "ios": { "example": "system-screens", "screen": "calendar-event", "from": "Text(提示)" },
       "ours": { "example": "filtereditor-conditions", "from": "Text(符合)" }
     },
     {
@@ -71,14 +71,14 @@
       "id": "filtereditor-match-right",
       "pair": "「符合」後面的字，到卡片的右邊",
       "what": "inset-right",
-      "ios": { "example": "system-screens", "screen": "calendar-new", "from": "Cell(提示、無)", "to": "Cell(提示、無) > Text(無)" },
+      "ios": { "example": "system-screens", "screen": "calendar-event", "from": "around: Button(提示、無)", "to": "Button(提示、無) > Text(無)" },
       "ours": { "example": "filtereditor-conditions", "from": "Cell(符合、所有過濾條件)", "to": "Text(所有過濾條件)" }
     },
     {
       "id": "filtereditor-match-symbol",
       "pair": "「符合」後面的上下箭頭，寬",
       "what": "width",
-      "ios": { "example": "system-screens", "screen": "calendar-new", "from": "Image(上下山形符號)" },
+      "ios": { "example": "system-screens", "screen": "calendar-event", "from": "Image(上下山形符號)" },
       "ours": { "example": "filtereditor-conditions", "from": "last ink: Cell(符合、所有過濾條件)" }
     }
   ]
