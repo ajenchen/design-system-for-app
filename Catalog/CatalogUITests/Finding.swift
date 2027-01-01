@@ -50,6 +50,21 @@ extension XCUIApplication {
         buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
     }
 
+    /// Opens the calendar of a date, counted from the top of the page, and finds a day in it.
+    func openCalendar(of date: Int, at day: String) -> XCUIElement {
+        datePickers.element(boundBy: date).buttons.firstMatch.tap()
+        let button = button(beginningWith: day)
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "The calendar has \(day)")
+        return button
+    }
+
+    /// The calendar stays open after a choice. A tap beside it closes it.
+    func choose(day: String, of date: Int) {
+        openCalendar(of: date, at: day).tap()
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        XCTAssertTrue(buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
+    }
+
     /// A quick finger, after which a list goes on to its end.
     func flickUp() {
         let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))

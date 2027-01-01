@@ -123,13 +123,7 @@ final class EquipmentLoanTests: XCTestCase {
     /// What is fetched on a later day is not out yet: there is nothing to give back, and it can be cancelled.
     func testBookingForLater() throws {
         let app = try openForm("equipment-loan-booked")
-        app.datePickers.firstMatch.buttons.firstMatch.tap()
-        let day = app.button(beginningWith: "3月15日")
-        XCTAssertTrue(day.waitForExistence(timeout: 5), "The calendar")
-        day.tap()
-        // The calendar stays open after a choice. A tap beside it closes it.
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
-        XCTAssertTrue(app.buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
+        app.choose(day: "3月15日", of: 0)
         app.buttons["確認借用"].firstMatch.tap()
         let cancel = app.buttons["取消預約"].firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 10), "It can be cancelled")
