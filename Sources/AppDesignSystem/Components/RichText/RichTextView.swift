@@ -179,12 +179,18 @@ final class TextView: UITextView {
     }
 
     /// iOS puts a space into the item that Return begins, and leaves it there when the Return is taken back. What it takes
-    /// back next would be somewhere else, and can stop the app. So the space goes and comes in the same step.
+    /// back next would be somewhere else, and can stop the app. So the space goes and comes in the same step. In front of
+    /// words it goes at once: their marker needs none, and the app would get it as one of them.
     /// - Parameter typed: The text with the Return, and without that space.
     func takeAlong(spaceBeside typed: String) {
         let place = zip(typed.utf16, text.utf16).prefix { $0 == $1 }.count
         guard text.utf16.count == typed.utf16.count + 1, isSpace(at: place) else { return }
-        offerToTurn(textStorage.attributedSubstring(from: NSRange(location: place, length: 1)), at: place, isThere: true)
+        let space = NSRange(location: place, length: 1)
+        if let next = (text as NSString).substring(from: place + 1).first, !next.isNewline {
+            textStorage.deleteCharacters(in: space)
+        } else {
+            offerToTurn(textStorage.attributedSubstring(from: space), at: place, isThere: true)
+        }
     }
 
     private func isSpace(at place: Int) -> Bool {
