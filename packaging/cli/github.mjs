@@ -100,6 +100,8 @@ export async function recordOnGitHub({ stage, apps, repo, mayCost, answer }) {
   tidy(branch)
   const branches = need(git(['ls-remote', address(repo)]), `${repo} does not answer.`).split('\n').filter(Boolean).map((line) => line.split('\t'))
   let commit = branches.find(([, name]) => name === `refs/heads/${branch}`)?.[0]
+  // Also of what another computer sent, because whoever takes it in deletes the branch.
+  writeFileSync(sent, JSON.stringify({ repo, branch }))
   if (commit) console.log('This was sent already, so it goes on from there.')
   else {
     for (const app of apps) run(app, [process.execPath, file('../tools/check-app.mjs')])
@@ -114,7 +116,6 @@ export async function recordOnGitHub({ stage, apps, repo, mayCost, answer }) {
     }
     // The first branch of an empty repository becomes its main one, and that cannot be deleted.
     if (branches.length === 0) send(git(['mktree'], { input: '' }), 'Each recording has a branch of its own for as long as it takes', 'main')
-    writeFileSync(sent, JSON.stringify({ repo, branch }))
     commit = send(tree, `Record with ${own.name} ${own.version}`, branch)
   }
 
