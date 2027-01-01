@@ -56,18 +56,23 @@ private struct SettingsSheet: View {
         .sheet(isPresented: $isShown, onDismiss: { path = [] }) {
             NavigationStack(path: $path) {
                 SettingsOverview(account: account, place: $place, choices: $choices)
-                    .navigationDestination(for: Page.self) { page in
-                        switch page {
-                        case .account: AccountPage(account: account ?? Account())
-                        case .deletion: DeletionPage()
-                        case .signIn: SignInPage()
-                        case .help: TextPage(title: "使用說明", text: "器材最多借14天，到期前一天會提醒你。")
-                        case .news: NewsPage()
-                        case .privacy: TextPage(title: "隱私權政策", text: "只保存借用需要的姓名、電子郵件和紀錄。")
-                        }
-                    }
+                    // Each page says it too: one that is open from the start does not always hear it from the page before
+                    // it, and then its large title lay on the first row.
+                    .navigationDestination(for: Page.self) { next($0).navigationBarTitleDisplayMode(.inline) }
             }
             .specSurface()
+        }
+    }
+
+    @ViewBuilder
+    private func next(_ page: Page) -> some View {
+        switch page {
+        case .account: AccountPage(account: account ?? Account())
+        case .deletion: DeletionPage()
+        case .signIn: SignInPage()
+        case .help: TextPage(title: "使用說明", text: "器材最多借14天，到期前一天會提醒你。")
+        case .news: NewsPage()
+        case .privacy: TextPage(title: "隱私權政策", text: "只保存借用需要的姓名、電子郵件和紀錄。")
         }
     }
 }

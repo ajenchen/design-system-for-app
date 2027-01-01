@@ -12,6 +12,7 @@
 //             every list with a bar
 //   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
 //   出了那一列 something in a row reaches over the edge of that row, so it is cut or lies on the next one
+//   標題兩次  a bar shows its small title and keeps the room of the large one, which iOS then draws over the first row
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //
@@ -115,6 +116,14 @@ function outOfRow({ things }) {
   return [...out.values()]
 }
 
+/** iOS names only one of the two titles, so the other one shows only as room in which nothing stands. */
+const titledTwice = ({ things }) => things.filter((one) => one.type === 'NavigationBar' && one.height > 90).flatMap((bar) => {
+  const parts = things.filter((one) => one.bar === bar && one !== bar && one.height > 0)
+  const title = parts.find((one) => one.type === 'Text' && one.label)
+  const by = bar.bottom - Math.max(...parts.map(({ bottom }) => bottom))
+  return title && by > 30 ? [{ kind: '標題兩次', a: title, b: { type: '第一列', label: '' }, by }] : []
+})
+
 /** iOS says of the scroll bar how many pages a list has, and how far it is scrolled. */
 function stopsEarly(system) {
   const all = [system]
@@ -135,7 +144,7 @@ function lookAt(folder, example, state, { room, isShown }) {
   if (!recording.screen) return found
   const page = read(recording)
   // Also on a page that only proves something: the longest dates were cut on one of them, and nobody looked there.
-  found.push(...outOfRow(page).map((one) => named(example, { state, ...one })))
+  found.push(...[...outOfRow(page), ...titledTwice(page)].map((one) => named(example, { state, ...one })))
   if (!isShown || !existsSync(join(folder, example, `${state}.png`))) return found
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
@@ -182,6 +191,7 @@ function selftest() {
   provesOwnBar()
   provesGround()
   provesOutOfRow()
+  provesTitledTwice()
   provesAlike()
   provesCards()
   provesSpoken()
@@ -214,6 +224,16 @@ function provesOutOfRow() {
   assert.deepEqual(cell([words, { type: 'DatePicker', frame: [36, 232, 220, 34] }]), [])
   assert.deepEqual(cell([{ type: 'Toggle', label: '提醒', frame: [16, 168, 370, 113], children: [{ type: 'Toggle', label: '提醒', frame: [36, 150, 330, 119] }] }]), [])
   assert.deepEqual(cell([{ type: 'Picker', frame: [36, 146, 330, 216] }]), [])
+}
+
+/** The bar of a page in a sheet, as it was, with one title, with the large one, and with a search field below it. */
+function provesTitledTwice() {
+  const bar = (height, title, ...more) => titledTwice(read({ screen: [0, 0, 402, 874], system: { type: 'Application', frame: [0, 0, 402, 874], children: [
+    { type: 'NavigationBar', frame: [0, 78, 402, height], children: [{ type: 'Text', label: '帳號', frame: title }, ...more] },
+  ] } })).length
+  const small = [184, 90, 34, 21]
+  const search = { type: 'SearchField', label: '搜尋', frame: [16, 126, 370, 44] }
+  assert.deepEqual([bar(106, small), bar(54, small), bar(106, [16, 136, 97, 41]), bar(108, small, search)], [1, 0, 0, 0])
 }
 
 /** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */
