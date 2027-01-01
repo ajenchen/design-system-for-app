@@ -4,8 +4,7 @@ import XCTest
 /// A sheet that leads to more pages of its own: Sheet.spec.md.
 @MainActor
 final class SheetPagesTests: XCTestCase {
-    private var recorder: ScreenRecorder!
-    private var app: XCUIApplication { recorder.app }
+    private var app: XCUIApplication!
     private var bar: XCUIElement { app.navigationBars["一起借的人"].firstMatch }
 
     /// The first thing that somebody fills in is on the second page, where the page with the cancel button is not on the
@@ -29,7 +28,7 @@ final class SheetPagesTests: XCTestCase {
         XCTAssertTrue(bar.isHittable, "What was chosen is gone")
         app.pullDown(bar)
         XCTAssertTrue(discard.waitForExistence(timeout: 5), "It asks only once")
-        recorder.answer(discard)
+        discard.tap()
         XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "The sheet is still there")
     }
 
@@ -44,7 +43,7 @@ final class SheetPagesTests: XCTestCase {
     private func openSecondPage(_ name: String) throws {
         continueAfterFailure = false
         try skipUnlessWanted("sheet-next-page", in: "Sheet", devices: ["ipad", "duo", "duo-folded"])
-        recorder = try ScreenRecorder(name, scene: "Sheet/next-page")
+        app = try ScreenRecorder(name, scene: "Sheet/next-page").app
         goToSecondPage()
     }
 
