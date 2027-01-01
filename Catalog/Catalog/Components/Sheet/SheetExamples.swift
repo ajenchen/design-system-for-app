@@ -8,7 +8,7 @@ enum SheetExamples: ExampleSet {
         switch id {
         case "form": Behind { BookingForm() }
         case "next-page": Behind { SharedBookingForm() }
-        case "popover": BesideItsButton { $0.frame(idealWidth: 320, idealHeight: 300) }
+        case "popover": BesideItsButton { $0.frame(idealWidth: 320, idealHeight: 240) }
         case "popover-ios": BesideItsButton { $0 }
         case "pulled-ios": Behind { AskingForm() }
         default: MissingExample(id: id)
