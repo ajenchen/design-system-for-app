@@ -103,7 +103,7 @@
 
 ## 寬螢幕
 
-照容器有多寬來排，不看是哪一種裝置、怎麼拿（[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「Determine layout based on size classes, not device type or orientation」）。
+照容器有多寬來排，不看是哪一種裝置、怎麼拿（[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「Determine layout based on size classes, not device type or orientation」）。只有兩處例外，因為 iOS 自己也照裝置分：NavigationBar 規格的「iPad 三欄時，第二欄的清單」、Search 規格的「底部還有別的按鈕」。
 
 | 內容 | 做法 |
 |---|---|

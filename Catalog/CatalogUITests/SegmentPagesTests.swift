@@ -10,7 +10,7 @@ final class SegmentPagesTests: XCTestCase {
         let isWanted = try ScreenRecorder.isWanted("segmentedcontrol-views", in: "SegmentedControl")
         try XCTSkipUnless(isWanted, "This run does not record it")
         let app = try ScreenRecorder("segmentedcontrol-views-switched", scene: "SegmentedControl/views").app
-        let place = app.staticTexts["攝影棚"].firstMatch
+        let place = app.staticTexts["取件地點"].firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 20), app.debugDescription)
         app.window.swipeUp()
         XCTAssertFalse(place.exists && place.isHittable, "The page has not moved")
