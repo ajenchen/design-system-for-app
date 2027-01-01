@@ -245,9 +245,27 @@ struct LateRows: View {
                 Button("說明來了", systemImage: "text.append") { note = "下午才有人在櫃台，要先打電話" }
                 Button("量", systemImage: "ruler") { log = ArrowPlaces.shared.text }
             }
-            .safeAreaInset(edge: .bottom) { Text(log).font(.caption2).accessibilityIdentifier("arrow-places") }
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Text(log).font(.caption2).accessibilityIdentifier("arrow-places")
+                    // Without the day of the examples.
+                    Midnight().environment(\.self, EnvironmentValues())
+                }
+            }
         }
         .onAppear { ArrowPlaces.shared.start() }
+    }
+}
+
+/// What the components take for now. A tap is midnight.
+private struct Midnight: View {
+    @Environment(\.today) private var today
+
+    var body: some View {
+        Button(today.formatted(date: .omitted, time: .standard)) {
+            NotificationCenter.default.post(name: UIApplication.significantTimeChangeNotification, object: nil)
+        }
+        .accessibilityIdentifier("midnight")
     }
 }
 
