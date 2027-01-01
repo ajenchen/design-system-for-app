@@ -42,9 +42,9 @@ const goodPlan = `# 工作坊
 
 ## iOS 沒有的
 
-| 功能 | 少了什麼 | 照誰做 | 自己做的話 | 不自己做的話 | 決定 |
-|---|---|---|---|---|---|
-| 找工作坊 | iOS 給 app 的月曆只到日期，沒有一天的時間表 | 「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios) | \`ScrollView\` 裡照時間排，旁白和最大字級自己顧 | \`List\` 照時間列出來，看不出中間隔多久 | 自己做：要看得出兩場有沒有撞到 |
+| 功能 | 少了什麼 | 照誰做 | 自己做的話 | 不自己做的話 | 決定 | 量過的 |
+|---|---|---|---|---|---|---|
+| 找工作坊 | iOS 給 app 的月曆只到日期，沒有一天的時間表 | 「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios) | \`ScrollView\` 裡照時間排，旁白和最大字級自己顧 | \`List\` 照時間列出來，看不出中間隔多久 | 自己做：要看得出兩場有沒有撞到 | 整天、有時間、重疊的；大一級的字、深色。iPhone 在模擬器 |
 
 ## 畫面
 
@@ -74,6 +74,7 @@ const yellow = of(view, after('            .listRowBackground(Color.yellow)'))
 const right = {
   '範例，還沒有計畫': {},
   '有計畫': of(plan, () => goodPlan),
+  '自己做，拿不到 iOS 的圖': of(plan, () => goodPlan.replace('整天、有時間、重疊的；大一級的字、深色。iPhone 在模擬器', '還沒量：封閉網路，拿不到圖')),
   '有計畫，每個功能都有現成的': of(plan, () => goodPlan.replace('、自己做 1', '').replace(/(?<=## iOS 沒有的\n\n)[^]*?(?=\n## 畫面)/, '沒有：每個功能都有現成的元件\n')),
   '有計畫，Apple 也沒有的': of(plan, () => goodPlan.replace(/「行事曆」的「日」：\[[^|]+\)/, 'Apple 也沒有：Google 日曆、Outlook、Notion 日曆都把一天直著排')),
   '使用者要求的': { ...yellow, [custom]: () => asked() },
@@ -177,6 +178,7 @@ const broken = {
   '自己做，沒說照誰': [planWith('「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)', '自己想的'), /三個以上做得最好的產品/],
   '自己做，只看一家': [planWith('「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)', 'Apple 也沒有：Google 日曆'), /三個以上做得最好的產品/],
   '自己做，沒說用什麼排': [planWith('\`ScrollView\` 裡照時間排，', '照時間排，'), /用哪些 iOS 或元件庫的元件排/],
+  '自己做，沒說量過什麼': [planWith('整天、有時間、重疊的；大一級的字、深色。iPhone 在模擬器', '—'), /沒寫：量過的/],
   '沒說不自己做會怎樣': [planWith('\`List\` 照時間列出來，看不出中間隔多久', '—'), /沒寫：不自己做的話/],
   '自己做，功能說留在網頁': [planWith('\n| 找工作坊 | iOS 給', '\n| 匯出名單 | iOS 給'), /這裡要做，「功能」那張表是「留在網頁」/],
   '沒有決定要不要自己做': [planWith('| 自己做：要看得出兩場有沒有撞到 |', '| 再看看 |'), /決定是：自己做/],

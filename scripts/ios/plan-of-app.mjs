@@ -7,7 +7,7 @@ import { app, root } from './project.mjs'
 import { webReasonIn } from './web-names.mjs'
 
 const functions = { title: '功能', columns: ['功能', '給誰、為了什麼', '多常用', '資料、權限、用字', '網頁在哪裡', '別家怎麼走', '在 iOS'] }
-const lacking = { title: 'iOS 沒有的', columns: ['功能', '少了什麼', '照誰做', '自己做的話', '不自己做的話', '決定'] }
+const lacking = { title: 'iOS 沒有的', columns: ['功能', '少了什麼', '照誰做', '自己做的話', '不自己做的話', '決定', '量過的'] }
 const screens = { title: '畫面', columns: ['畫面', '功能', 'iOS 裡做同一件事的地方', '從那裡拿的'] }
 const shared = { title: '跟網頁共用', columns: ['什麼', '正本在哪裡'] }
 const wanted = ['主色', '分類和狀態的顏色', '用字', '資料和權限', '驗證規則']
@@ -41,11 +41,13 @@ function faultsOfLacking({ section, rows }, functionRows) {
   const known = new Map(functionRows.map((row) => [row.功能, decisionOf(row['在 iOS'])]))
   return rows.flatMap((row) => {
     const say = (fault) => `iOS 沒有的「${row.功能}」｜${fault}`
-    const empty = lacking.columns.filter((column) => !row[column] || row[column] === '—')
     const answer = answerOf(row.決定)
+    // Only a page of Apple is measured, and only for what the app draws itself.
+    const isMeasured = answer === '自己做' && pagesOfApple.test(row.照誰做)
+    const empty = lacking.columns.filter((column) => !row[column] || (row[column] === '—' && (column !== '量過的' || isMeasured)))
     const products = /^Apple 也沒有：(.+)/.exec(row.照誰做)?.[1].split('、').filter((one) => one.trim().length > 1) ?? []
     return [
-      empty.length > 0 && say(`沒寫：${empty.join('、')}`),
+      empty.length > 0 && say(`沒寫：${empty.join('、')}${empty.includes('量過的') ? '。照 Apple 畫的，寫拍了什麼、在哪裡量的；還沒有圖，寫「還沒量：為什麼」' : ''}`),
       !known.has(row.功能) && say('不在「功能」那張表裡'),
       !pagesOfApple.test(row.照誰做) && products.length < 3 && say('照誰做，要有 Apple 那一頁的連結；Apple 也沒有，寫「Apple 也沒有：」和三個以上做得最好的產品'),
       !/`[^`]+`/.test(row.自己做的話) && say('自己做的話，要寫用哪些 iOS 或元件庫的元件排'),
