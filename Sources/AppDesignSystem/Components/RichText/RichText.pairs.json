@@ -155,10 +155,7 @@
       "ours": {
         "example": "richtext-empty",
         "in": [
-          18,
-          158,
-          366,
-          48
+          "Text(借用須知)"
         ]
       },
       "ios": {
@@ -168,7 +165,7 @@
         ]
       },
       "same": {
-        "Text(借用的人要知道什麼)": "TextField(prompt) 的字"
+        "Text(借用須知)": "TextField(prompt) 的字"
       }
     }
   ],
@@ -210,8 +207,7 @@
       ]
     },
     "richtext-empty/standard": {
-      "`Section` 的標題和下面的說明": [
-        "Text(借用須知)",
+      "`Section` 下面的說明": [
         "Text(會出現在預約的頁面。)"
       ]
     },
@@ -230,8 +226,6 @@
       "`TextField` 的別的樣子，在 TextField 比": [
         "Text(折扣)",
         "TextField(折扣) 的字",
-        "Image(填滿圓圈中的驚嘆號) 的符號 1",
-        "Image(填滿圓圈中的驚嘆號) 的符號 2",
         "Text(會員才有折扣。)",
         "TextField(屋頂菜園) 的字",
         "Button(清除文字) 的符號",
@@ -239,7 +233,12 @@
         "線 2",
         "Text(最多30人。)",
         "底(天文)",
+        "Button(天文)",
+        "Button(露營)",
+        "Button(天文) 的字",
+        "Button(露營) 的字",
         "Text(會出現在活動清單上。)",
+        "Image(錯誤) 的符號",
         "Text(請先登入會員。)"
       ]
     }
