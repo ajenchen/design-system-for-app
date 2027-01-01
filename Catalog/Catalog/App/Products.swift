@@ -12,7 +12,7 @@ enum Products {
     static func view(_ name: String) -> AnyView? {
         switch name {
         case "equipment-loan": AnyView(EquipmentLoanApp())
-        case "team-work": AnyView(WorkApp())
+        case "team-work", "team-work/list": AnyView(WorkApp())
         case "team-work/detail": AnyView(WorkApp(selection: "MEM-128"))
         case "team-work/older-fails": AnyView(WorkApp(store: WorkStore(olderFails: 1)))
         case "team-work/rate": AnyView(WorkApp(selection: "MEM-121"))
@@ -34,6 +34,6 @@ enum Products {
 
     /// An item that people come to with a link, and that is not there.
     private static func item(_ id: WorkItem.ID, problem: WorkDetail.Problem? = nil) -> AnyView {
-        AnyView(NavigationStack { WorkDetail(id: id, problem: problem) }.environment(WorkStore()))
+        AnyView(NavigationStack { WorkDetail(id: id, problem: problem) }.workStore(WorkStore()))
     }
 }

@@ -22,7 +22,8 @@ struct WorkHistory: View {
     /// The values are words, as in their field.
     private func field(_ change: WorkItem.Change) -> FieldChange {
         switch WorkFact(rawValue: change.field) {
-        case .assignees, .reviewers, .watchers, .labels:
+        // Photos have no row of their own. They come and go like people.
+        case .assignees, .reviewers, .watchers, .labels, nil:
             let (before, after) = (names(change.before), names(change.after))
             return FieldChange(
                 change.field, added: after.filter { !before.contains($0) },

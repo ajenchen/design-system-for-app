@@ -9,6 +9,7 @@ struct WorkContent: View {
     /// Opens the form for a new sub-item.
     @Binding var addsPart: Bool
 
+    @Environment(\.today) private var today
     @Environment(WorkStore.self) private var store
     /// What is written on this page counts as one change from here on.
     @State private var start: WorkItem
@@ -34,7 +35,7 @@ struct WorkContent: View {
             rating
             // From here on the order of 「詳細資訊」 in Reminders: date, tags, sub-items, priority, people, pictures.
             Section {
-                WorkFactLink(fact: .due, item: item)
+                WorkFactLink(fact: .due, item: item, start: start)
                 WorkFactLink(fact: .labels, item: item)
             }
             if item.kind != .sub, store.canEdit || !store.children(of: item.id).isEmpty {
@@ -127,7 +128,7 @@ struct WorkContent: View {
     }
 
     private func time(_ date: Date) -> String {
-        date.dayText(withTime: true, today: SampleData.today)
+        date.dayText(withTime: true, today: today)
     }
 }
 
@@ -147,7 +148,7 @@ struct WorkMoreFacts: View {
             let steps = store.binding(item, .steps, since: start)
             List {
                 Section {
-                    ForEach(item.kind.facts.filter { $0 != .steps }) { WorkFactLink(fact: $0, item: item) }
+                    ForEach(item.kind.facts.filter { $0 != .steps }) { WorkFactLink(fact: $0, item: item, start: start) }
                 }
                 if item.kind.facts.contains(.steps), WorkWords.areShown(steps.wrappedValue, in: store) {
                     Section("重現步驟") {
@@ -168,6 +169,8 @@ struct WorkMoreFacts: View {
 struct WorkFactLink: View {
     let fact: WorkFact
     let item: WorkItem
+    /// The item when the page opened. Several taps in a calendar are one change.
+    var start: WorkItem?
 
     @Environment(WorkStore.self) private var store
 
@@ -177,11 +180,13 @@ struct WorkFactLink: View {
             // Nothing is due before it starts.
             case .due:
                 OptionalDatePicker(
-                    fact.rawValue, selection: store.binding(item, .due), in: (item.start ?? .distantPast)...
+                    fact.rawValue, selection: store.binding(item, .due, since: start),
+                    in: (item.start ?? .distantPast)...
                 )
             case .start:
                 OptionalDatePicker(
-                    fact.rawValue, selection: store.binding(item, .start), in: ...(item.due ?? .distantFuture)
+                    fact.rawValue, selection: store.binding(item, .start, since: start),
+                    in: ...(item.due ?? .distantFuture)
                 )
             case .status: WorkStatusPicker(status: store.binding(item, .status))
             case .priority: WorkPriorityPicker(priority: store.binding(item, .priority))

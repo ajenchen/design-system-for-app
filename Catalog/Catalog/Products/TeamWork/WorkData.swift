@@ -108,7 +108,7 @@ enum WorkData {
                 .init(id: "c3", author: person("si"), date: hours(-2.4), field: "負責人", before: nil, after: "張哲宇、魏廷安"),
                 .init(id: "c4", author: me, date: hours(-2), field: "狀態", before: "等待確認", after: "進行中"),
                 .init(id: "c5", author: me, date: hours(-1.8), field: "上層工作", before: nil, after: "MEM-110"),
-                .init(id: "c6", author: person("kai"), date: hours(-1), field: "照片", before: nil, after: "等不到的驗證碼.png"),
+                .init(id: "c6", author: person("kai"), date: hours(-1), field: "照片", before: nil, after: "等不到的驗證碼"),
                 .init(
                     id: "c7", author: person("na"), date: hours(-0.5), field: "標題", before: "收不到驗證碼",
                     after: "驗證碼第二次寄送沒有收到"

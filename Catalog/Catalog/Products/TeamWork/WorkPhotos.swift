@@ -74,7 +74,10 @@ struct WorkPhotos: View {
         withAnimation {
             // Only what everybody could see already can be missed.
             if let page, photo.state == .ready {
-                store.act(on: "移除", of: [page], page: page) { _ in remove() }
+                store.act(on: "移除", of: [page], page: page) { _ in
+                    remove()
+                    log(from: photo.name, to: nil)
+                }
             } else {
                 remove()
             }
@@ -90,8 +93,18 @@ struct WorkPhotos: View {
             try? await WorkNetwork.wait()
             withAnimation {
                 update { $0.change(photo.id) { $0.state = isRetry && url != nil ? .ready : .failed } }
+                // From now on everybody sees it, unless somebody has removed it on the way.
+                let pictures = page.flatMap(store.item)?.pictures ?? []
+                if pictures.contains(where: { $0.id == photo.id && $0.state == .ready }) { log(from: nil, to: photo.name) }
             }
         }
+    }
+
+    /// The photos of a form came with the item, and need no words of their own.
+    private func log(from before: String?, to after: String?) {
+        guard let page else { return }
+        let now = store.now
+        store.update(page) { $0.log("照片", from: before, to: after, at: now) }
     }
 }
 

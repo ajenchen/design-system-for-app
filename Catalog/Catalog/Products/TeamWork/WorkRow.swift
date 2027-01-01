@@ -33,6 +33,7 @@ private struct WorkRowFacts: View {
     let grouping: WorkOptions.Grouping
 
     @Environment(\.backgroundProminence) private var prominence
+    @Environment(\.today) private var today
 
     private typealias Fact = (words: String, text: Text)
 
@@ -51,10 +52,11 @@ private struct WorkRowFacts: View {
         if grouping != .priority, let marks = item.priority.marks(on: prominence) {
             facts.append(("優先順序\(item.priority.rawValue)", marks))
         }
-        if let due = item.dueText {
-            let words = "期限\(due)" + (item.isOverdue ? "，已逾期" : "")
+        if let due = item.dueText(on: today) {
+            let isLate = item.isOverdue(on: today)
+            let words = "期限\(due)" + (isLate ? "，已逾期" : "")
             // On the blue ground of an open row it is as white as the text around it.
-            let isRed = item.isOverdue && prominence != .increased
+            let isRed = isLate && prominence != .increased
             facts.append((words, isRed ? Text(due).foregroundStyle(ColorToken.errorText.color) : Text(due)))
         }
         return facts
@@ -111,10 +113,10 @@ extension WorkItem.Priority {
 
 extension WorkItem {
     /// From the day after the due date.
-    var isOverdue: Bool {
-        !status.isClosed && due.map { $0 < Calendar.current.startOfDay(for: SampleData.today) } ?? false
+    func isOverdue(on today: Date) -> Bool {
+        !status.isClosed && due.map { $0 < Calendar.current.startOfDay(for: today) } ?? false
     }
 
     /// Only the day. Nothing once nobody works on it any more.
-    var dueText: String? { status.isClosed ? nil : due?.dayText(.numeric, today: SampleData.today) }
+    func dueText(on today: Date) -> String? { status.isClosed ? nil : due?.dayText(.numeric, today: today) }
 }
