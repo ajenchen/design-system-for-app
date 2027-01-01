@@ -49,6 +49,18 @@ final class UntilStill {
     }
 }
 
+extension UIView {
+    /// What scrolls around this, and the row of a list that this is in.
+    func listAround() -> (list: UIScrollView?, row: UIView?) {
+        var view = superview, row: UIView?
+        while let current = view, !(current is UIScrollView) {
+            if current is UICollectionViewCell { row = current }
+            view = current.superview
+        }
+        return (view as? UIScrollView, row)
+    }
+}
+
 /// What scrolls does not follow a field in it that grows while somebody writes, nor when somebody turns the phone.
 /// Behind the field, this shows all of it and what is below it in the row of a list. Without room for that it shows the
 /// line that is being written.
@@ -82,13 +94,9 @@ struct StaysInSight: UIViewRepresentable {
         @objc private func showSoon() { sight.look { [weak self] in self?.show() } }
 
         private func show() -> [CGRect]? {
-            var view = superview, row: UIView?
-            while let current = view, !(current is UIScrollView) {
-                if current is UICollectionViewCell { row = current }
-                view = current.superview
-            }
+            let (list, row) = listAround()
             // Another field on the page may be the one that is written in.
-            guard let list = view as? UIScrollView, let text = written(in: row ?? list) else { return nil }
+            guard let list, let text = written(in: row ?? list) else { return nil }
             guard !list.isTracking, !list.isDecelerating else { return nil }
             list.layoutIfNeeded()
             let seen = list.bounds.inset(by: list.adjustedContentInset)
