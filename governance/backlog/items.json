@@ -117,6 +117,13 @@
       "doneRef": "ae663ef8",
       "evidence": ["packaging/cli/app.mjs、add.mjs、init.mjs 只做 apps/<名稱>；忽略的路徑也只有 apps/*/.storybook/ui-flow/、apps/*/.storybook/flows/"],
       "notes": "`app-design-system add <名稱> --in apps/<產品>/app`。check-closed.mjs 在一個有網頁的產品、沒有網路時試過：裝、verify:consumer、Storybook、打包、升級都過。放在這個位置的 app 還沒在 Mac 上建置過，跟 TASK-12 的下一次試做一起。"
+    },
+    {
+      "id": "TASK-17",
+      "title": "下一版：錄影工具更快、更穩（改了要全部重錄，所以不放進第一版）",
+      "status": "open",
+      "evidence": ["scripts/ios/record.sh；Sources/SpecRecorderTesting/ScreenRecorder.swift 的 settledPicture；Catalog/CatalogUITests/ExampleTests.swift 的 answerRatingWindow"],
+      "notes": "1. Mac 很忙時，app 第一次打開會逾時；現在資料夾已經建好，就被當成錄過，不會自動再錄：改成看有沒有圖，只有這一種錯而且補錄成功才算過。2. 等畫面靜止時，每拍一張都重新找一次視窗，打開的 Duo 找三次：改成整段只找一次，量到的約佔錄影時間的一成。3. 評分視窗關掉一個以後等一秒，再看還有沒有下一個。"
     }
   ],
   "dsUpgrade": {
