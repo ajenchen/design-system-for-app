@@ -35,7 +35,7 @@ export const recordings = [
   ...components.flatMap((component) => component.examples.flatMap((example) => devicesOf(example).map((device) => ({
     name: exampleName(component.component, example.id, device),
     story: exampleStoryId(component.component, example.id, device),
-    graph: exampleGraph(component, example.id),
+    graph: exampleGraph(component, example.id, device),
     component: component.component,
     page: exampleName(component.component, example.id),
     isProof: isProof(component, example),

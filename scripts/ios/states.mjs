@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { devices, devicesOf, exampleName, productName } from '../../apps/template/src/ios/graph.ts'
 import { flat, isMirrored } from './boxes.mjs'
 import { codeOf, components, products, recordings } from './definitions.mjs'
-import { definitions, root, scheme, specs } from './project.mjs'
+import { besideComponents, definitions, readJson, root, scheme, specs } from './project.mjs'
 
 /** Before a release every state has a picture. Until then what has none is listed. */
 const isRelease = process.argv.includes('--release')
@@ -159,13 +159,41 @@ const needlessIn = (unit) => (unit.without ?? []).filter((title) => !statesOf({ 
 const isOpened = ({ tap, press, swipe, pull }) => Boolean(tap || press || swipe || pull)
 
 const withText = new RegExp(`\\btext: \\$|${traits.types.source}`)
-/** Where neither the example nor its code says that it shows a field. The recorder fails when there is none. */
-const exampleWithField = { FilterEditor: 'typing' }
+/**
+ * Where the code does not say which example can show a state: that it has a field, or that it is longer than the screen. The
+ * recorder fails without a field, and a page that does not scroll is missed here.
+ */
+const exampleWith = { typing: { FilterEditor: 'typing' }, scrolled: { Comment: 'composer', FilterBar: 'scrolled', Welcome: 'longest' } }
 
 /**
- * The examples in which a state is recorded: all whose own code does what the state is about, and one when none does,
- * because then the component does it everywhere. Larger text moves something in every example. Turning and scrolling
- * close what a tap has opened.
+ * One example for each arrangement: as few as together use everything of the component that all of them use. What another
+ * page arranges in the same way looks the same there, and with the largest text and in the dark every example is recorded.
+ * A picture that somebody compares with one of iOS stays.
+ */
+function oneForEach(code, examples, codeOfOne, isCompared = () => false) {
+  const names = new Set([...code.matchAll(/\b(?:struct|class|enum|func)\s+(\w+)/g)].map(([, name]) => name))
+  const uses = new Map(examples.map((one) => [one, new Set((codeOfOne(one).match(/\w+/g) ?? []).filter((word) => names.has(word)))]))
+  const kept = examples.filter(isCompared)
+  const left = new Set([...uses.values()].flatMap((words) => [...words]))
+  const keep = (one) => uses.get(one).forEach((word) => left.delete(word))
+  kept.forEach(keep)
+  while (examples.length > 0 && (left.size > 0 || kept.length === 0)) {
+    const size = (one) => uses.get(one).intersection(left).size
+    const next = examples.reduce((best, one) => (size(one) > size(best) ? one : best))
+    kept.push(next)
+    keep(next)
+  }
+  return examples.filter((one) => kept.includes(one))
+}
+
+const compared = new Set(!specs ? [] : [
+  ...besideComponents('.pairs.json').flatMap(([, file]) => readFileSync(file, 'utf8').match(/(?<=")[\w-]+\/\w+(?=")/g) ?? []),
+  ...besideComponents('.measures.json').flatMap(([, file]) => readJson(file).measures.map(({ ours }) => `${ours.example}/${ours.screen}`)),
+])
+
+/**
+ * The examples in which a state is recorded: one for each arrangement of those whose own code does what the state is about,
+ * and one when none does, because then the component does it everywhere. Turning and scrolling close what a tap has opened.
  */
 function examplesFor(unit, { of, all, on, take }) {
   const { examples } = unit
@@ -173,16 +201,19 @@ function examplesFor(unit, { of, all, on, take }) {
   const searches = (one) => take === 'searching' && has(codeOfExample(unit, one), ['searches'])
   // Whether an example is public (`proof`) is no question here, or a mark in the definitions would make a recording out of date.
   const usable = examples.filter((one) => !isOfIOS(one) && devicesOf(one).includes(on) && (take === 'typing' || !isOpened(one) || searches(one)))
+  const few = (some) => oneForEach(unit.code, some, (one) => codeOfExample(unit, one), ({ id }) => compared.has(`${exampleName(unit.name, id, on)}/${take}`))
   if (all) {
     const searching = usable.filter((one) => has(codeOfExample(unit, one), all.slice(1)))
-    return searching.length > 0 ? searching : usable.slice(0, 1)
+    return searching.length > 0 ? few(searching) : usable.slice(0, 1)
   }
-  if (!of) return usable
+  if (!of) return few(usable)
   if (take === 'mirrored') return usable.slice(0, 1)
   // A field is the same everywhere, what lies around it is not.
   const doing = usable.filter((one) => has(codeOfExample(unit, one), take === 'typing' ? ['floats'] : of))
-  if (doing.length > 0) return doing
-  const withField = take === 'typing' ? usable.filter((one) => exampleWithField[unit.name] === one.id || withText.test(codeOfExample(unit, one))) : []
+  const long = ['scrolled', 'end'].includes(take) && usable.find(({ id }) => id === exampleWith.scrolled[unit.name])
+  if (long) return [long]
+  if (doing.length > 0) return few(doing)
+  const withField = take === 'typing' ? usable.filter((one) => exampleWith.typing[unit.name] === one.id || withText.test(codeOfExample(unit, one))) : []
   return (withField.length > 0 ? withField : usable).slice(0, 1)
 }
 
@@ -319,9 +350,12 @@ function selftest() {
   assert.ok(statesOf({ ...bar, isProduct: true, code: `${bar.code} .searchable(text: $query)` }).some(([id]) => id === 'searching'))
   assert.deepEqual(statesOf({ name: 'App', isProduct: true, code: 'TextField("", text: $text)' }), [])
   // A mark that an example is only proof changes no recording.
-  const marked = (proof) => ({ name: 'Marked', code: says.code, examples: [{ id: 'names' }, { id: 'longest', proof }] })
-  assert.deepEqual(examplesFor(marked(true), states.accessibility), marked(true).examples)
-  assert.deepEqual(examplesFor(marked(true), states.accessibility).map(({ id }) => id), examplesFor(marked(false), states.accessibility).map(({ id }) => id))
+  const marked = (proof) => ({ name: 'Marked', code: says.code, examples: [{ id: 'names', proof }, { id: 'longest' }] })
+  assert.deepEqual([true, false].map((proof) => examplesFor(marked(proof), states.accessibility).map(({ id }) => id)), [['names'], ['names']])
+  // The same arrangement once, another one too, and what is compared with iOS always.
+  const pages = { rows: 'rows()', bar: 'Bar()', both: 'rows() Bar()', other: 'Card()' }
+  const each = (isCompared) => oneForEach('struct Bar {} struct Card {} func rows() {}', Object.keys(pages), (id) => pages[id], isCompared)
+  assert.deepEqual([each(), each((id) => id === 'rows')], [['both', 'other'], ['rows', 'bar', 'other']])
   // Nothing is recorded in an empty folder, so every state of every component is missing.
   const empty = units().flatMap((unit) => find(unit, [], plan()))
   assert.ok(empty.length > 0 && empty.every(({ shown }) => !shown))

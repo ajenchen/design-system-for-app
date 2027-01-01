@@ -54,7 +54,8 @@ final class ExampleTests: XCTestCase {
 
     private func record(_ component: String, _ example: Component.Example) throws {
         let recorder = try ScreenRecorder(name(component, example), scene: "\(component)/\(example.id)")
-        for (index, look) in ScreenRecorder.Look.allCases.enumerated() {
+        let looks = try ScreenRecorder.looks
+        for (index, look) in looks.enumerated() {
             // With the largest text iOS leaves the place of the last action empty: iosfaults-swipe-largest.
             let isEmpty = example.swipe != nil && look == .largest
             let waitFor = isEmpty ? nil : example.waitFor, thenTap = isEmpty ? nil : example.thenTap
@@ -89,7 +90,7 @@ final class ExampleTests: XCTestCase {
                 try recorder.shoot(look.rawValue)
                 recorder.shootStates(typing: "週三傍晚借的投影機少了一條電源線，麻煩先不要借給別人，等找到了再通知大家一起來拿。", prepare)
             } else {
-                try recorder.change(from: ScreenRecorder.Look.allCases[index - 1].rawValue, to: look.rawValue) {
+                try recorder.change(from: looks[index - 1].rawValue, to: look.rawValue) {
                     try recorder.restart(look)
                     try prepare()
                 }

@@ -29,6 +29,15 @@ public final class ScreenRecorder {
         }
     }
 
+    /// The looks in which this device shows an example. The dark changes only the colours, and those are the same on every
+    /// device, so the iPhone alone shows it.
+    public static var looks: [Look] {
+        get throws {
+            let hasDark = try AppDriver.shared.device == "iphone"
+            return Look.allCases.filter { $0 != .dark || hasDark }
+        }
+    }
+
     /// Whether this run records it. Everything is recorded on the iPhone. The other devices are for screens whose layout
     /// changes with the width. A run can also be asked for a few names only.
     ///
