@@ -71,27 +71,21 @@ final class UndoTests: XCTestCase {
 
     /// What a sheet covers does not change behind it.
     func testNothingIsTakenBackBehindASheet() throws {
-        try open("detail")
-        let undo = app.buttons["還原歸還"].firstMatch
+        try open("behind-sheet")
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
-        app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH '分享'")).firstMatch.tap()
-        let sheet = app.otherElements["ActivityListView"].firstMatch
-        XCTAssertTrue(sheet.waitForExistence(timeout: 30), app.debugDescription)
+        app.buttons["查看借用規則"].firstMatch.tap()
+        let sheet = app.navigationBars["借用規則"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10), "The sheet")
         app.typeKey("z", modifierFlags: .command)
         shake()
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "iOS asks nothing about the page behind")
-        let close = app.buttons.matching(NSPredicate(format: "identifier == 'header.closeButton' OR label == '關閉'"))
-        if close.firstMatch.exists {
-            close.firstMatch.tap()
-        } else {
-            // The page above the sheet, below its title bar.
-            app.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: app.frame.midX, dy: sheet.frame.minY * 0.75)).tap()
-        }
-        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "The sheet is gone: \(app.debugDescription)")
+        sheet.buttons.firstMatch.tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "The sheet is gone")
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "Nothing was taken back behind it")
+        let row = app.staticTexts["投影機"].firstMatch
+        XCTAssertFalse(row.exists, "Nothing came back behind it")
         app.typeKey("z", modifierFlags: .command)
-        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Now it is taken back")
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Now it is taken back")
     }
 
     /// iOS takes the title bar away during a search, unless the page asks for it.

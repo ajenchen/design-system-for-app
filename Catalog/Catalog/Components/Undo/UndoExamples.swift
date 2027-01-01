@@ -11,6 +11,7 @@ enum UndoExamples: ExampleSet {
         case "searching": Searching(keepsBar: true)
         case "searching-ios": Searching(keepsBar: false)
         case "sheet": LoanSheet()
+        case "behind-sheet": BehindSheet()
         default: MissingExample(id: id)
         }
     }
@@ -172,5 +173,32 @@ private struct LoanSheet: View {
             .specSurface()
             .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }
         }
+    }
+}
+
+/// Something was taken out, and then a sheet covers the list.
+private struct BehindSheet: View {
+    @State private var items = SampleData.equipment.filter { $0.id != "projector" }
+    @State private var undos: [Undo] = []
+    @State private var showsRules = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section { Button("查看借用規則") { showsRules = true } }
+                ForEach(items) { EquipmentRow(item: $0) }
+            }
+            .navigationTitle("喜好項目")
+            .undoButton($undos)
+        }
+        .sheet(isPresented: $showsRules) {
+            NavigationStack {
+                List { Text("一次最多借7天，逾期每天扣50元。") }
+                    .navigationTitle("借用規則")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .sheetCancelButton(hasChanges: false)
+            }
+        }
+        .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }
     }
 }
