@@ -22,7 +22,7 @@
 | 只有圖示 | `.labelStyle(.iconOnly)`、`.buttonBorderShape(.circle)`、`.controlSize(.large)`，圓形才有 44。名稱照寫，旁白會讀 | Buttons：「a button needs a hit region of at least 44x44 pt」；VoiceOver：「Provide alternative labels for all key interface elements」 |
 | 開和關 | 見 `Toggle.spec.md` | — |
 | 不能按：還不行，或這個人沒有權限 | 留在原來的地方變灰：`.disabled(true)`，下面寫原因；只有長按選單不列。沒有權限的人該不該知道有這件事，Apple 沒有寫，先問決定權限的人 | Feedback：「Show people when a command can’t be carried out and help them understand why」；Menus：「Show people when a menu item is unavailable」；Context menus：「Hide unavailable menu items, don’t dim them」 |
-| 同一頁有好幾顆「借用」 | `.accessibilityLabel("借用三腳架")` | VoiceOver：「you should provide more descriptive labels that convey your app’s functionality」 |
+| 同一頁有好幾顆「借用」 | `.accessibilityLabel("借用三腳架")`。兩三個選一個時，看得到的字也寫名稱，例如「選599方案」，不是每一顆都寫「選這個方案」 | VoiceOver：「you should provide more descriptive labels that convey your app’s functionality」；看得到的字是從這一句推的，Apple 沒有寫 |
 
 ## 處理中
 

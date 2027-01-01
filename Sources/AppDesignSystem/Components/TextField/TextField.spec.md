@@ -5,7 +5,7 @@
 ## 何時不用
 
 - 答案列得出來 → `Picker` 或 `SelectionList`；日期 → `DatePicker`；數量只差一兩個 → `Stepper`。Entering data：「When possible, offer choices instead of requiring text entry」
-- 會超過一行 → TextEditor。Text fields：「To let people input larger amounts of text, use a text view instead」
+- 會超過一行 → 見 `TextEditor.spec.md`，表單裡還是 `TextField`，多一個 `axis: .vertical`。Text fields：「To let people input larger amounts of text, use a text view instead」
 
 ## 怎麼用
 
@@ -67,8 +67,8 @@ List {
 
 ## 填錯時
 
-1. 離開那一格才檢查，所以錯誤也要改好、離開了才消失。取新的帳號或密碼時例外，還在那一格就檢查。Text fields：「it’s best to validate when people switch to another field」
-2. 必填的都填了，送出鈕才能按。Entering data：「make the button available only after people enter the data you require」。還不能按時，表單最下面的 footer 寫還缺什麼：「還缺電子郵件，填好才能送出。」
+1. 離開那一格才檢查，所以改好以後，離開那一格錯誤才會消失。取新的帳號或密碼時例外，還在那一格就檢查。Text fields：「it’s best to validate when people switch to another field」
+2. 必填的都填了，送出鈕才能按。Entering data：「make the button available only after people enter the data you require」。還不能按時，表單最下面的 footer 寫還缺什麼：「還缺電子郵件，填好才能送出。」只有一格要填的不用寫，跟「提醒事項」的「新增列表」一樣（`reminders-new-list`）。
 3. 按送出時檢查全部填得對不對，把游標放到第一個錯的欄位，跟 Apple 的 [FocusState](https://developer.apple.com/documentation/swiftui/focusstate) 範例一樣。
 
 錯誤說明怎麼寫見 Writing 規格的「每個地方怎麼寫」。

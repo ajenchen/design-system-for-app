@@ -4,7 +4,7 @@
 
 ## 左右邊距
 
-邊距照系統給這個畫面的，不自己定：先放進 `List`，它自己就對；放在清單外面的只有兩種，捲動時要留在畫面上的，和整頁都不是一列一列的，例如照片格、圖表、卡片（[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」）。
+邊距照系統給這個畫面的，不自己定：先放進 `List`，它自己就對；放在清單外面的只有兩種，捲動時要留在畫面上的，和整頁都不是一列一列的，例如圖表、卡片、名稱寫在照片上的格子；只有照片的格子沒有邊距，見 Gallery 規格的「格子」（[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」）。
 
 | 內容 | 做法 |
 |---|---|
@@ -143,7 +143,7 @@
 | 底部有自己的東西的那一頁，收起下面的分頁列 | `.hidesTabBarAtBottom()`：只收那一頁的，回上一頁就回來。別的頁都不收 | 有：分頁列一直在，頁面自己的東西疊在它上面 | Apple 的規範只准面板蓋住分頁列，怕人忘了在哪一區。它自己的 app 在這種頁還是收起來：底部只有一排，都是這一頁的；左上角的返回還在 | 從 iOS 推導：「照片」打開一張照片、「檔案」選取時，分頁列都換成那一頁的按鈕。寫字的一頁沒有圖可以比：有分頁的 app 只有「照片」的[共享相簿](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)有留言，是從打開的照片進去的，那一頁已經沒有分頁列；畫面：files-selected；實測：floating-bottom-in-tabs；測試：testFieldTakesThePlaceOfTheTabs；位置：跟「照片」一樣，在分頁列原來的地方（[圖](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios)） |
 | 鍵盤有沒有打開 | 這個東西下面的安全區比整個視窗的大，就算打開 | 沒有：SwiftUI 只給安全區，不說是誰佔的 | 鍵盤打開時離邊的距離不一樣 | 從 iOS 推導：鍵盤會讓安全區變大（[`safeAreaInsets`](https://developer.apple.com/documentation/uikit/uiview/safeareainsets)）。實測：floating-bottom、composer-above-keyboard |
 | 小按鈕按得到的範圍 | `.touchTarget()`：補到 44×44，看起來不變，旁邊的東西不會被推開 | 有：`.borderless` 只有字或符號本身那麼大；「訊息」的傳送鈕是 38×28，點在旁邊什麼都沒送出 | 手指按得到 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「a button needs a hit region of at least 44x44 pt」；實測：button-touch-height；測試：testTargetOfTextButton、testRetryOfLastRow、testFirstTouchSends、testButtonIsEasyToTouch、testStarsAreButtonsWithNames |
-| 畫面自己變了 | 旁白主動說一次：沒送到、上傳失敗、填錯、後來才出現的 `Notice`。元件自己會說；自己加上去的，加的那一行程式也寫 `AccessibilityNotification.Announcement("無法同步借用紀錄").post()` | 沒有 | 看不到的人也要知道 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話；位置：不放東西 |
+| 畫面自己變了 | 旁白主動說一次。留言沒送到、檔案上傳失敗、`.fieldError`、`.contentState` 自己會說。其他的都不會，後來才加上去的 `Notice` 也不會：在加它的那一行程式後面寫 `AccessibilityNotification.Announcement("無法同步借用紀錄").post()` | 沒有 | 看不到的人也要知道 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話；位置：不放東西 |
 | 兩塊並排，iOS 26.0 到 27.0 | 寬大於高就左右排，不然上下排 | 沒有。27.1 才有 `ArrangementView` | 舊版也要能看 | Apple 規範：[`ArrangementView`](https://developer.apple.com/documentation/swiftui/arrangementview)「next to each other horizontally when someone is holding a device in landscape orientation or above and below each other when someone is holding a device in portrait orientation」；實測：arrangement-width、arrangement-height |
 
 ## 無障礙

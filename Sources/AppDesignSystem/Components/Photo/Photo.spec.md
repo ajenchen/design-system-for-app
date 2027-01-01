@@ -66,7 +66,3 @@ Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtens
 
 - `description` [寫圖片裡有什麼](https://developer.apple.com/design/human-interface-guidelines/voiceover)。旁邊的字已經說了，或只是裝飾 → 給 `nil`，旁白跳過。沒載到時還是會說「無法載入照片」，因為空的位置看不出來；自己一張的，先說是哪一張（`description`），再說「無法載入照片」和「再試一次」。測試：testFailedPhotoStaysEmptyWhereItsWordsDoNotFit
 - 打開「智慧型反相」時，照片、臉和縮圖維持原來的顏色，不變成負片；縮寫和符號跟介面一起反（[accessibilityIgnoresInvertColors](https://developer.apple.com/documentation/uikit/uiview/accessibilityignoresinvertcolors)「this behavior can have a destructive impact on images and videos」）
-
-## 參考
-
-- Apple：[Images](https://developer.apple.com/design/human-interface-guidelines/images)、[Image views](https://developer.apple.com/design/human-interface-guidelines/image-views)

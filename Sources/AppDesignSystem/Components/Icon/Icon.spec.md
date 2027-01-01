@@ -68,6 +68,8 @@ Apple 沒有指定的，從 SF Symbols 挑一個，挑了就一直用它（[Icon
 | 有方向的 | 用 `forward`、`backward` 的名字，從右到左的語言會自己翻 | [Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)「When you use SF Symbols to supply interface icons for your app, you get variants for the RTL context」 |
 | 要不要文字 | 每個人都認得的才只放圖示：關閉、搜尋、喜好項目、分享、更多 | [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Consider using text when a short label communicates more clearly than an icon」 |
 
+固定的點數只有一種情況才寫：iOS 自己也不跟字級變大，例如留言輸入列的圓鈕和傳送鈕（實測：composer-button-symbol），見 Comment 規格的「旁邊的圓鈕」。
+
 ## 怎麼用
 
 ```swift
