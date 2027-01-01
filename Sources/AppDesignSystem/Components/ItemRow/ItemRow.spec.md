@@ -11,7 +11,7 @@
 
 ```swift
 ItemRow("三腳架", tag: Tag("可借用", hue: .green)) { Avatar(…) }
-ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12", isUnread: message.isUnread) { Avatar(…) } details: { Text(…) }
+ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: message.date.formatted(.dateTime.hour().minute()), isUnread: message.isUnread) { Avatar(…) } details: { Text(…) }
 ```
 
 | 要放的東西 | 寫在哪裡 |
@@ -22,8 +22,8 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12
 | 誰負責 | `people: [Avatar(…, size: .inline, label: "負責人林以澄")]`，一個人一張；這一列沒有人時給 `[]`。最大的五種字級放不下頭像，元件自己把名字寫成最後一行，旁白還是讀「負責人林以澄」 |
 | 對整列做的一個動作 | `trailing`：一顆按鈕 |
 | 一段話、進度 | `details`，字自動用說明的樣子 |
-| 幾件小事，例如日期和人數 | `details` 裡的一段 `Text("2027/3/13 下午2:00 · 還有4個名額")`，由 iOS 換行 |
-| 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中")`、`Text("\(Text("2027/3/5").foregroundStyle(ColorToken.errorText)) · 林以澄")` |
+| 幾件小事，例如日期和人數 | `details` 裡的一段 `Text("\(workshop.start.dayText(.numeric, withTime: true)) · 還有4個名額")`，由 iOS 換行 |
+| 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中")`、`Text("\(Text(loan.dueDate.dayText(.numeric)).foregroundStyle(ColorToken.errorText)) · 林以澄")` |
 | 開關 | 列放進開關裡：`Toggle(isOn: …) { ItemRow(…) }` |
 | 收到的東西，例如訊息和通知 | `isUnread: true`，看過了是 `false`。只在 `List` 裡用，樣子是 `.plain`、`.insetGrouped` 或 `.sidebar`：點畫在清單留的邊距裡，清單以外沒有那個地方，就不畫（實測：item-row-unread-room、item-row-unread-column） |
 | 同一組裡的按鈕，例如「新增子任務」 | [`.labelStyle`](https://developer.apple.com/documentation/swiftui/labelstyle)`(.besideUnread)`：上面的列空了點的位置，按鈕的符號和字才跟它們對齊 |

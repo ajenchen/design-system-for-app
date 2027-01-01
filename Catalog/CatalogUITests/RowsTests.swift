@@ -318,7 +318,11 @@ final class RowsTests: XCTestCase {
         guard rows.count >= 3 else { return XCTFail("3 rows expected: \(rows)") }
         let group = rows[0]
         XCTAssertNil(group["leaf"], "The picture of a group is left out")
-        XCTAssertEqual(group.texts.map(\.name), ["屋頂菜園", "9:12", "澆水"], "The time comes right below the name")
+        let words = group.texts.map(\.name)
+        XCTAssertEqual(words.count, 3, "The name, the time and the note: \(words)")
+        XCTAssertEqual([words.first, words.last], ["屋頂菜園", "澆水"])
+        // The phone says whether it is 上午9:12 or 9:12.
+        XCTAssertTrue(words.count > 1 && words[1].contains("9:12"), "The time comes right below the name: \(words)")
         let left = Set(group.texts.map { $0.frame.minX.rounded() })
         XCTAssertEqual(left.count, 1, "One below the other: \(group)")
         let line = try XCTUnwrap(group.texts.first).frame

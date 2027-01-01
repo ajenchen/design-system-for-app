@@ -107,11 +107,11 @@ private struct SelectLongest: View {
     private let events = [
         Event(
             id: "open-day", name: "2027年春季社區開放日：親子木工、麵包烘焙、星空觀察和舊物市集的器材借用",
-            place: "\(SampleData.day(4))上午9時到下午5時，大禮堂、木工坊、烘焙教室和屋頂菜園"
+            place: "\(SampleData.day(4)) \(SampleData.hours(9, 17))，大禮堂、木工坊、烘焙教室和屋頂菜園"
         ),
         Event(
             id: "evening", name: "水電志工的進階訓練：從認識配電箱到自己更換浴室的水龍頭和蓮蓬頭",
-            place: "4月每週三晚上7時，地下室的維修教室，雨天照常"
+            place: "4月每週三\(SampleData.time(19))，地下室的維修教室，雨天照常"
         ),
         Event(id: "market", name: "舊物市集", place: SampleData.day(55)),
     ]

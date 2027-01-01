@@ -15,7 +15,7 @@
 
 ```swift
 .sheet(isPresented: $explains) {
-    WelcomePage("快到期時通知你", message: "到期前一天早上9:00通知一次，還來得及安排或延長。", picture: SampleNotification()) {
+    WelcomePage("快到期時通知你", message: "到期前一天\(reminder, format: .dateTime.hour().minute())通知一次，還來得及安排或延長。", picture: SampleNotification()) {
         Button("繼續") { Task { try? await center.requestAuthorization(options: [.alert, .sound]); close() } }
     }
     .interactiveDismissDisabled()

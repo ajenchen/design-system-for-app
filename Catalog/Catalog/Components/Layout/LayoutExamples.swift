@@ -174,7 +174,7 @@ private struct Gaps: View {
                 HStack(spacing: 0) {
                     Text("三腳架")
                     gap(length, .horizontal)
-                    Text("9:12").font(.subheadline).foregroundStyle(Color(.secondaryLabel))
+                    Text(SampleData.time(9, 12)).font(.subheadline).foregroundStyle(Color(.secondaryLabel))
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }

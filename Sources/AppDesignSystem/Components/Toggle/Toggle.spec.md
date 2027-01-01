@@ -15,7 +15,7 @@
 Section {
     Toggle("歸還前提醒", isOn: $remindsMe)
 } footer: {
-    Text("到期前一天早上9:00通知一次。")
+    Text("到期前一天\(reminder, format: .dateTime.hour().minute())通知一次。")
 }
 
 ForEach(days, id: \.self) { day in
