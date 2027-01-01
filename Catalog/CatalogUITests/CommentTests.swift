@@ -76,7 +76,16 @@ final class CommentTests: XCTestCase {
         menu.tap()
         app.buttons["編輯"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        let changed = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "value == '帶延長線，兩條。還有燈。'")).firstMatch
         app.typeText("還有燈。")
+        // A simulator whose keyboard opens for the first time can drop what is typed into it. That the first words
+        // arrive is checked in `testChangingACommentOpensTheKeyboard`.
+        if !changed.waitForExistence(timeout: 5) {
+            print("KEYS LOST \(app.keyboards.firstMatch.exists)")
+            app.typeText("還有燈。")
+        }
+        XCTAssertTrue(changed.waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["傳送編輯項目"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["帶延長線，兩條。還有燈。"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["林以澄的留言選項"].firstMatch.tap()

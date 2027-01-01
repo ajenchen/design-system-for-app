@@ -148,7 +148,8 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertFalse(button.exists)
         XCTAssertTrue(panel.exists)
         // Pulled down it closes too. The next tap in the text brings the keyboard back.
-        panel.swipeDown()
+        let top = panel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        top.press(forDuration: 0.05, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 180)))
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
         print("FORMAT keyboard after a pull: \(button.exists)")
         editor.tap()
