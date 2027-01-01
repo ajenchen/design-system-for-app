@@ -173,6 +173,11 @@
         "底(整日)",
         "Toggle(整日) 的字"
       ]
+    },
+    "relativedatepicker-longest/standard": {
+      "同一個選單，只有名字比較長": [
+        "Button(整組露營器材最晚要歸還到東館櫃台的日期、指定範圍) 的符號"
+      ]
     }
   },
   "without": {
