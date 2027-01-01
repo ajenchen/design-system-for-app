@@ -24,31 +24,70 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     let bar: Bar
 
     /// Until the list has its rows, it is taken for what most lists are.
-    @State private var top = ListTop(isSidebar: false, isCard: true)
+    @State private var top = ListTop(isSidebar: false, hasCards: true, isCard: true)
     /// The first group can change while the list stays, and then the list is higher or less high.
-    @State private var height: CGFloat = 0
+    @State private var length = ListLength()
+    @State private var barHeight: CGFloat = 0
+    @State private var shrinking: CGFloat = 0
+    @State private var bottom: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
             .contentMargins(
                 .top, isPresented && top.isCard ? BarMetrics.toCard - BarMetrics.toEdge : nil, for: .scrollContent
             )
+            .safeAreaPadding(.bottom, missing)
             // In front of the list, so it is asked after the list has put its rows, before anybody sees them.
             .overlay {
-                SystemReader(after: height, read: topOfList(around:), changed: { top = $0 })
+                SystemReader(after: length.content, read: topOfList(around:), changed: { top = $0 })
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { height = $1 }
+            .background {
+                SystemReader(read: shrinkingPart(ofBarAbove:), changed: { shrinking = max(shrinking, $0) })
+                    .accessibilityHidden(true)
+            }
+            .onScrollGeometryChange(for: ListLength.self) { place in
+                ListLength(content: place.contentSize.height, top: place.contentInsets.top, screen: place.containerSize)
+            } action: { length = $1.after(length) }
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
             .modifier(CardMargins(isSidebar: top.isSidebar))
             .safeAreaBar(edge: .top) {
-                if isPresented { bar.padding(.bottom, BarMetrics.toEdge) }
+                if isPresented {
+                    bar.padding(.bottom, BarMetrics.toEdge)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+                }
             }
+    }
+
+    /// What a list that is only a little too long needs below its last row, or nobody can read that row. When people
+    /// let go, iOS brings the large title back unless more than half of it is gone, and the list comes back with it. It
+    /// does not count the bar, so the list ends too early by the height of the bar: `iosfaults-list-comes-back`.
+    private var missing: CGFloat {
+        guard isPresented, shrinking > 0 else { return 0 }
+        let tooLong = length.content + length.top + bottom - length.screen.height
+        // What iOS keeps free below the last card may stay out of sight.
+        let hidden = tooLong - (top.hasCards ? 20 : 0)
+        let needed = shrinking / 2 + barHeight + 1
+        return hidden > 0.5 && tooLong < needed ? needed - tooLong : 0
+    }
+}
+
+private struct ListLength: Equatable {
+    var content: CGFloat = 0
+    /// What stands above the list while the title is large.
+    var top: CGFloat = 0
+    var screen = CGSize.zero
+
+    /// A large title becomes small while the list scrolls. On another screen it starts again.
+    func after(_ last: ListLength) -> ListLength {
+        ListLength(content: content, top: screen == last.screen ? max(top, last.top) : top, screen: screen)
     }
 }
 
 private struct ListTop: Equatable {
     let isSidebar: Bool
+    let hasCards: Bool
     /// Whether the list begins with a card: a sidebar and a plain list have none, and above the title of a group iOS
     /// leaves nothing.
     let isCard: Bool
@@ -63,9 +102,22 @@ private struct ListTop: Equatable {
     guard let first else { return nil }
     let style = row.traitCollection.listEnvironment
     return ListTop(
-        isSidebar: style == .sidebar || style == .sidebarPlain,
+        isSidebar: style == .sidebar || style == .sidebarPlain, hasCards: style == .insetGrouped,
         isCard: style == .insetGrouped && first.representedElementCategory == .cell
     )
+}
+
+/// How much of the bar with the title goes away while people scroll: what a large title has more than a small one, or
+/// the whole bar on a folded iPhone Duo, where the clock stands beside the page.
+@MainActor private func shrinkingPart(ofBarAbove view: UIView) -> CGFloat? {
+    var responder = view.next
+    while let current = responder, !(current is UIViewController) { responder = current.next }
+    let screen = responder as? UIViewController
+    guard let window = view.window, let bar = screen?.navigationController?.navigationBar else { return nil }
+    let sides = window.safeAreaInsets
+    if window.bounds.width < 500, max(sides.left, sides.right) > 60 { return bar.frame.height }
+    // A small title has 54, and 58 on an open iPhone Duo.
+    return bar.frame.height > 60 ? bar.frame.height - 54 : 0
 }
 
 /// In front of a list, so the list is beside it or beside one of the views around it, on the same screen.

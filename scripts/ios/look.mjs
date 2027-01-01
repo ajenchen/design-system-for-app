@@ -11,6 +11,7 @@
 //   卡片左右  the cards of a list stand nearer to its sides than iOS puts them: the table 「左右邊距」 there. iOS does it to
 //             every list with a bar
 //   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
+//   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //
 // 換了樣子 and 不在一條線 are the rules of alike.mjs. All of them are too small for the eye, or show only beside another picture. What one picture
@@ -97,12 +98,23 @@ const offGaps = (example, page, cards) => wrongGaps({ example, ...page, cards, t
 const offSides = (example, { things, screen }, cards) => wrongSides({ example, screen, lists: things.filter(({ type }) => type === 'List'), cards })
   .map(({ card, list, side, by, wanted }) => ({ kind: '卡片左右', a: card, b: { ...list, label: `的${side}邊，iOS 是 ${wanted}` }, by }))
 
+/** iOS says of the scroll bar how many pages a list has, and how far it is scrolled. */
+function stopsEarly(system) {
+  const all = [system]
+  for (const one of all) all.push(...(one.children ?? []))
+  const places = all.filter(({ frame }) => frame[3] > system.frame[3] / 3)
+    .map(({ label, value }) => [Number(/^垂直捲軸, (\d+)頁/.exec(label ?? '')?.[1]), value])
+  return places.find(([pages, value]) => pages > 1 && value !== '100%')?.[1]
+}
+
 function lookAt(folder, example, state, { room, isShown }) {
   const recording = readJson(join(folder, example, `${state}.json`))
   const { system } = recording
   if (!system) return []
   const found = saidTwice(system).map(({ type, label, part }) => ({ kind: '讀兩次', example, state, a: name({ type, label }), b: `「${part}」`, by: 0, types: label }))
     .concat(faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
+  const stop = state === 'end' && stopsEarly(system)
+  if (stop) found.push({ kind: '捲不到底', example, state, a: '最後一列', b: `停在 ${stop}`, by: 0, types: '' })
   if (!isShown || !recording.screen || !existsSync(join(folder, example, `${state}.png`))) return found
   const page = read(recording)
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
@@ -143,6 +155,10 @@ function selftest() {
   assert.deepEqual(hits(139), ['SegmentedControl 8'])
   assert.deepEqual(hits(137), [])
   assert.deepEqual(onEdge(page(148), 10, 'loans-detail-duo-folded'), [])
+  const scrolled = (pages, value) => stopsEarly({ frame: [0, 0, 402, 874], children: [
+    { type: 'List', frame: [0, 0, 402, 874], children: [{ label: `垂直捲軸, ${pages}頁`, value, frame: [369, 116, 30, 696] }] },
+  ] })
+  assert.deepEqual([scrolled(2, '0%'), scrolled(2, '100%'), scrolled(1, '0%')], ['0%', undefined, undefined])
   provesOwnBar()
   provesAlike()
   provesCards()

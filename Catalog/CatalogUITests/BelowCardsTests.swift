@@ -1,11 +1,11 @@
 import SpecRecorderTesting
 import XCTest
 
-/// People can scroll until the last row of a list stands above the search field, whatever is fixed above the list, and
-/// whether the list is a little too long for the screen or much.
+/// People can scroll until they see the whole last row of a list, also when the list is only a little too long for the
+/// screen. Below a row of controls iOS lets such a list come back as soon as they let go, with its large title.
 @MainActor
 final class BelowCardsTests: XCTestCase {
-    func testLastRowComesOutFromBehindTheSearchField() throws {
+    func testLastRowCanBeSeen() throws {
         continueAfterFailure = true
         let isWanted = try ScreenRecorder.isWanted(
             "ioslayout-below-cards", in: "IOSLayout", devices: ["ipad", "duo", "duo-folded"]
@@ -17,30 +17,29 @@ final class BelowCardsTests: XCTestCase {
         while true {
             let next = app.buttons["next"].firstMatch
             guard next.waitForExistence(timeout: 10) else { return XCTFail("No button: \(app.debugDescription)") }
-            let name = said(by: next).components(separatedBy: " | ")[0]
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 1.2))
+            let before = next.value as? String ?? "?"
+            let name = before.components(separatedBy: " | ")[0]
             guard seen.insert(name).inserted else { break }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 1.5))
-            let (before, first) = (end(in: app), said(by: next))
-            for _ in 0..<2 { app.swipeUp(velocity: .fast) }
+            for _ in 0..<2 {
+                let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
+                let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
+                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+            }
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
-            let after = end(in: app)
             let field = app.searchFields.firstMatch
-            let search = field.exists && field.frame.midY > app.frame.midY ? field.frame.minY : app.frame.maxY
-            print("BELOW \(name) before \(before) after \(after) search \(search) | \(first) | \(said(by: next))")
-            if after > search || name.hasSuffix("-40") { try recorder.shoot(name) }
+            let isBelow = field.exists && field.frame.midY > app.frame.midY
+            // The glass of the field begins 20 above it, and the bar at the bottom of the screen has 34.
+            let free = isBelow ? field.frame.minY - 20 : app.frame.maxY - 34
+            let row = app.cells.containing(.staticText, identifier: "最後一列").firstMatch
+            let last = row.exists ? row.frame.maxY : .infinity
+            print("BELOW \(name) last \(last) free \(free) | \(before) | \(next.value as? String ?? "?")")
+            if last > free + 1 || name.hasSuffix("-30") { try recorder.shoot(name) }
             if name.hasPrefix("filters") || name.hasPrefix("segments") {
-                XCTAssertLessThanOrEqual(after, search, "\(name): the last row stays behind the search field")
+                XCTAssertLessThanOrEqual(last, free + 1, "\(name): nobody can read the last row")
             }
             next.tap()
         }
         try recorder.finish()
-    }
-
-    private func said(by next: XCUIElement) -> String { next.value as? String ?? "?" }
-
-    /// The lower edge of the last row. A list does not make a row that is far below the screen.
-    private func end(in app: XCUIApplication) -> CGFloat {
-        let row = app.cells.containing(.staticText, identifier: "最後一列").firstMatch
-        return row.exists ? row.frame.maxY : .infinity
     }
 }

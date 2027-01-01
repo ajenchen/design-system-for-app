@@ -1,8 +1,8 @@
 import AppDesignSystem
 import SwiftUI
 
-/// Whether the last row of a list comes out from behind the search field of iOS: alone, with a row of controls that is
-/// fixed there in every way that iOS has, and in ours. `BelowCardsTests` reads it; the button goes to the next page.
+/// Whether people can scroll to the last row of a list that is a little too long for the screen: alone, below a row of
+/// controls that iOS fixes there, and below ours. `BelowCardsTests` reads it; the button goes to the next page.
 struct BelowCardsPage: View {
     @State private var index = 0
     @State private var says = ""
@@ -27,7 +27,7 @@ struct BelowCardsPage: View {
     }
 
     private var page: some View {
-        BelowCardsList(tooLong: kind.tooLong, says: $says)
+        BelowCardsList(kind: kind, says: $says)
             .navigationTitle("器材借用")
             .navigationBarTitleDisplayMode(kind.way.isSmall ? .inline : .large)
             .modifier(FixedAndSearch(way: kind.way))
@@ -35,60 +35,66 @@ struct BelowCardsPage: View {
 }
 
 struct BelowCards {
-    /// `bar` and `inset` are put on before the search, `barLast` after it. `margin` and `padding` are a `bar` with more
-    /// room below the last row.
+    /// `bar` is a row of iOS alone with that height, `inset` another way of iOS to put one there. What begins with
+    /// `filters` or `segments` is ours.
     enum Way: String, CaseIterable {
-        case plain, plainSmall, plainColumn
-        case bar, barSmall, barColumn, barLast, inset, margin, padding
-        case filters, filtersColumn, segments
-        case below
+        case plain, bar31, bar44, bar100, inset44
+        case bar44Small, bar44Free, bar44Plain
+        case filters, segments
+        case filtersSmall, filtersFree, filtersPlain, filtersColumn
 
-        var isInColumn: Bool { rawValue.hasSuffix("Column") }
+        var bar: CGFloat { CGFloat(Int(rawValue.filter(\.isNumber)) ?? 0) }
         var isSmall: Bool { rawValue.hasSuffix("Small") }
+        /// Without a search field below the list.
+        var isFree: Bool { rawValue.hasSuffix("Free") }
+        var isPlain: Bool { rawValue.hasSuffix("Plain") }
+        var isInColumn: Bool { rawValue.hasSuffix("Column") }
+        var isOurs: Bool { rawValue.hasPrefix("filters") || rawValue.hasPrefix("segments") }
     }
 
     let way: Way
-    /// How many points of the list lie below the upper edge of the search field. A large title takes 52 more than a
-    /// small one.
+    /// How many points the list is too long for the screen while its title is large.
     let tooLong: CGFloat
 
     var name: String { "\(way.rawValue)-\(Int(tooLong))" }
 
     static let all: [BelowCards] = Way.allCases.flatMap { way in
-        [15, 40, 90, 500].map { BelowCards(way: way, tooLong: $0) }
+        // iOS lets a list come back that is less than half of the large title and the bar too long: 26 on an iPhone.
+        let limit = way.bar + 26
+        let lengths: [CGFloat] = way.isOurs ? [10, 30, 50, 65, 80, 200] : [limit - 12, limit - 4, limit + 4, limit + 12]
+        return lengths.map { BelowCards(way: way, tooLong: $0) }
     }
 }
 
 private struct BelowCardsList: View {
-    let tooLong: CGFloat
+    let kind: BelowCards
     @Binding var says: String
     /// The height of the row in the middle, which makes the list as long as it has to be.
     @State private var middle: CGFloat = 60
-    @State private var end: CGFloat = 0
-    @State private var screen: CGFloat = 0
+    @State private var tooLong: CGFloat = 0
 
     var body: some View {
-        List {
+        let list = List {
             Text("投影機")
             Color(.tertiarySystemFill).frame(height: middle)
             Text("最後一列")
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { end = $0 }
         }
-        .onGeometryChange(for: CGFloat.self) { list in
-            list.size.height + list.safeAreaInsets.top + list.safeAreaInsets.bottom
-        } action: { screen = $0 }
-        .onScrollGeometryChange(for: String.self) { place in
+        Group {
+            if kind.way.isPlain { list.listStyle(.plain) } else { list }
+        }
+        .onScrollGeometryChange(for: [CGFloat].self) { place in
             let insets = place.contentInsets
-            let numbers: [CGFloat] = [
+            return [
                 insets.top, insets.bottom, place.contentSize.height, place.contentOffset.y, place.containerSize.height,
             ]
-            return "top, bottom, high, at, of: \(numbers.map { Int($0) })"
-        } action: { says = $1 }
+        } action: { _, now in
+            tooLong = now[0] + now[1] + now[2] - now[4]
+            says = "top, bottom, high, at, of: \(now.map { Int($0) })"
+        }
         .task {
             // After iOS has put the title, the row of controls and the search field in their places.
             try? await Task.sleep(for: .seconds(0.7))
-            // The search field and what is below it take 86. Below its words a row has 15 more.
-            middle = max(44, middle + screen - 86 - (end + 15) + tooLong)
+            middle = max(20, middle + kind.tooLong - tooLong)
         }
     }
 }
@@ -100,21 +106,20 @@ private struct FixedAndSearch: ViewModifier {
     @State private var isAvailable = false
 
     func body(content: Content) -> some View {
-        switch way {
-        case .plain, .plainSmall, .plainColumn: search(content)
-        case .bar, .barSmall, .barColumn: search(content.safeAreaBar(edge: .top) { places })
-        case .barLast: search(content).safeAreaBar(edge: .top) { places }
-        case .inset: search(content.safeAreaInset(edge: .top) { places })
-        case .margin:
-            search(content.contentMargins(.bottom, 60, for: .scrollContent).safeAreaBar(edge: .top) { places })
-        case .padding: search(content.safeAreaPadding(.bottom, 60).safeAreaBar(edge: .top) { places })
-        case .filters, .filtersColumn: search(content.filterBar { Toggle("可借用", isOn: $isAvailable) })
-        case .segments: search(content.segmentedBar { places })
-        case .below: search(content.safeAreaBar(edge: .bottom) { places })
-        }
+        if way.isFree { fixed(content) } else { fixed(content).searchable(text: $query, prompt: "搜尋器材") }
     }
 
-    private func search(_ list: some View) -> some View { list.searchable(text: $query, prompt: "搜尋器材") }
+    @ViewBuilder private func fixed(_ list: some View) -> some View {
+        switch way {
+        case .plain: list
+        case .bar31, .bar44, .bar100, .bar44Small, .bar44Free, .bar44Plain:
+            list.safeAreaBar(edge: .top) { places.frame(height: way.bar) }
+        case .inset44: list.safeAreaInset(edge: .top, spacing: 0) { places.frame(height: way.bar) }
+        case .filters, .filtersSmall, .filtersFree, .filtersPlain, .filtersColumn:
+            list.filterBar { Toggle("可借用", isOn: $isAvailable) }
+        case .segments: list.segmentedBar { places }
+        }
+    }
 
     private var places: some View {
         Picker("地點", selection: $choice) {
