@@ -56,11 +56,10 @@ struct RichTextView: UIViewRepresentable {
 final class TextView: UITextView {
     // MARK: The prompt
 
-    /// A text view of iOS has none.
+    /// A text view of iOS has none. In one line that is cut off, as in a `TextField` with `axis: .vertical`.
     let prompt: UILabel = {
         let label = UILabel()
         label.textColor = .placeholderText
-        label.numberOfLines = 0
         return label
     }()
 
@@ -72,7 +71,7 @@ final class TextView: UITextView {
         height = bounds.height
     }
 
-    /// A long prompt is there as a whole.
+    /// A prompt can be a little higher than a line that is written.
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         var fitting = super.sizeThatFits(size)
         if !prompt.isHidden { fitting.height = max(fitting.height, prompt.sizeThatFits(size).height) }
