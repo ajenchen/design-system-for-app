@@ -6,7 +6,7 @@ extension EnvironmentValues {
     @Entry var isOurs = false
 }
 
-/// Everything of the library that the pages of `IOSFaultsExamples` with `-ours` use.
+/// Everything of the library that the pages of `IOSFaultsExamples` with `-ours` use, and one of `IOSLayoutExamples`.
 /// The other files do not import it, so what they show without this is iOS alone.
 @MainActor
 enum Ours {
@@ -22,6 +22,10 @@ enum Ours {
         ItemRow(item.name, subtitle: item.place.name, tag: Tag(item.status.rawValue, hue: item.status.hue)) {
             Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
         }
+    }
+
+    static func writtenName(_ name: Binding<String>) -> some View {
+        ItemHeader("標題", text: name)
     }
 
     static func segmentedBar(_ list: some View, isPresented: Bool, _ picker: some View) -> some View {

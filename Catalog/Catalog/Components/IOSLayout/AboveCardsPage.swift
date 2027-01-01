@@ -45,8 +45,8 @@ struct AboveCardsPage: View {
 }
 
 struct AboveCards {
-    /// `changing` has a title, and loses it when somebody asks.
-    enum Group: String, CaseIterable { case plain, titled, changing }
+    /// `changing` has a title, and loses it when somebody asks. `written` is a name that people change.
+    enum Group: String, CaseIterable { case plain, titled, changing, written }
     enum Context: String { case first, pushed, column, sheet }
 
     var title = NavigationBarItem.TitleDisplayMode.inline
@@ -101,9 +101,12 @@ private struct AboveCardsList: View {
 private struct FirstGroup: View {
     let kind: AboveCards
     @State private var hasTitle = true
+    @State private var name = "投影機"
 
     var body: some View {
-        if kind.group == .plain || !hasTitle {
+        if kind.group == .written {
+            Ours.writtenName($name)
+        } else if kind.group == .plain || !hasTitle {
             Section { Text("投影機") }
         } else {
             Section("攝影") {

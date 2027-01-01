@@ -104,7 +104,9 @@ private struct ListTop: Equatable {
     let first = parts.filter { $0.representedElementCategory != .decorationView }.min { $0.frame.minY < $1.frame.minY }
     guard let first else { return nil }
     let hasCards = row.traitCollection.listEnvironment == .insetGrouped
-    return ListTop(hasCards: hasCards, isCard: hasCards && first.representedElementCategory == .cell)
+    // A row that begins at the edge of the list has no card: a name that people change, `ItemHeader`.
+    let isCard = first.representedElementCategory == .cell && first.frame.minX > 0
+    return ListTop(hasCards: hasCards, isCard: hasCards && isCard)
 }
 
 /// Whether part of the title bar goes away while people scroll: a large title, or the whole bar on a folded iPhone Duo,
