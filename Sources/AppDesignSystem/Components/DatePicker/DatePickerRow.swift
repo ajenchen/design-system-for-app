@@ -65,7 +65,7 @@ public struct DatePickerRow: View {
 extension DatePicker {
     /// `.rows(.fromTop)` also reaches the name inside a date picker, and says that the middle of it is its first line.
     /// iOS puts that line in the middle of the cell, so the date would go over the lower edge.
-    func staysInRow() -> some View { labeledContentStyle(.automatic) }
+    @MainActor func staysInRow() -> some View { labeledContentStyle(.automatic) }
 }
 
 public extension Date {
