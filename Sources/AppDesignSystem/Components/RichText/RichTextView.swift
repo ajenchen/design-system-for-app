@@ -102,6 +102,8 @@ final class TextView: UITextView {
               !page.isTracking, !page.isDecelerating
         else { return nil }
         guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
+        // Before that the text may be a line longer while the keyboard comes, and the page would stay a line too far down.
+        page.layoutIfNeeded()
         // As far above the keyboard as there. The cursor ends a little below the words.
         let line = convert(caretRect(for: cursor), to: page).insetBy(dx: 0, dy: -3)
         let seen = page.bounds.inset(by: page.adjustedContentInset)
