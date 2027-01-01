@@ -7,6 +7,14 @@ extension XCUIApplication {
     /// Duo, so a finger that counts from it goes elsewhere, and a test passes that has touched nothing.
     var window: XCUIElement { windows.firstMatch }
 
+    /// Where the keyboard begins. The element that is called a keyboard has only the keys, without the row of suggestions
+    /// above them, which covers what is behind it as well.
+    var keyboardTop: CGFloat {
+        let suggestions = descendants(matching: .any)["SystemInputAssistantView"].firstMatch
+        let keys = keyboards.firstMatch.frame.minY
+        return suggestions.exists ? min(suggestions.frame.minY, keys) : keys
+    }
+
     /// What opens the search: the field itself, or on a folded iPhone Duo a button in its place.
     var search: XCUIElement {
         let field = searchFields.firstMatch
