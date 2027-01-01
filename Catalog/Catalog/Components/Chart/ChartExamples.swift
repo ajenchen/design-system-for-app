@@ -103,17 +103,20 @@ private struct VisitorsPerMonth: View {
         }
     }
 
+    private var values: [Date: [String]] {
+        Dictionary(grouping: months, by: \.month).mapValues { $0.map { "\($0.place)\($0.count.formatted())人次" } }
+    }
+
     var body: some View {
         List {
             Section {
-                Chart(months) { month in
-                    LineMark(x: .value("月", month.month, unit: .month), y: .value("人次", month.count))
-                        .foregroundStyle(by: .value("地點", month.place))
-                        .symbol(by: .value("地點", month.place))
-                        .accessibilityLabel("\(month.place)，\(month.month.formatted(.dateTime.year().month(.wide)))")
-                        .accessibilityValue("\(month.count)人次")
+                MonthByMonth(values: values, step: 2, stepOfLargeText: 3) {
+                    Chart(months) { month in
+                        LineMark(x: .value("月", month.month, unit: .month), y: .value("人次", month.count))
+                            .foregroundStyle(by: .value("地點", month.place))
+                            .symbol(by: .value("地點", month.place))
+                    }
                 }
-                .frame(height: .chartToRead)
             } header: {
                 Text("每個月的人次")
             } footer: {
@@ -182,34 +185,83 @@ private struct LoansPerTopic: View {
         return parts
     }()
 
+    private var values: [Date: [String]] {
+        Dictionary(grouping: Self.parts, by: \.month).mapValues { $0.map { "\($0.topic)\($0.count.formatted())件" } }
+    }
+
     var body: some View {
         List {
             Section("每個月借了什麼") {
-                Chart(Self.parts) { part in
-                    BarMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.count))
-                        .foregroundStyle(by: .value("主題", part.topic))
-                        // The upper edge of each part comes down: 「adding separators between the marks can help people
-                        // distinguish individual ones」,
-                        // https://developer.apple.com/design/human-interface-guidelines/charts
-                        .offset(x: 0, yStart: 0, yEnd: Self.gap)
-                        .accessibilityLabel("\(part.month.formatted(.dateTime.month(.wide)))，\(part.topic)")
-                        .accessibilityValue("\(part.count)件")
-                    // In the middle of its part. A bar has no shape of its own, and only a point gives the legend one.
-                    PointMark(
-                        x: .value("月", part.month, unit: .month), y: .value("借出", part.below + part.count / 2)
-                    )
-                    .symbol(by: .value("主題", part.topic))
-                    // White is below 3:1 on the green and the orange of iOS, in light and in dark mode: 「it’s important
-                    // that there’s enough contrast between foreground text and icons and background colors」,
-                    // https://developer.apple.com/design/human-interface-guidelines/accessibility
-                    .foregroundStyle(.black)
-                    .accessibilityHidden(true)
+                MonthByMonth(values: values, step: 1, stepOfLargeText: 2) {
+                    Chart(Self.parts) { part in
+                        BarMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.count))
+                            .foregroundStyle(by: .value("主題", part.topic))
+                            // The upper edge of each part comes down: 「adding separators between the marks can help
+                            // people distinguish individual ones」,
+                            // https://developer.apple.com/design/human-interface-guidelines/charts
+                            .offset(x: 0, yStart: 0, yEnd: Self.gap)
+                        // In the middle of its part. A bar has no shape of its own, and only a point gives the legend
+                        // one.
+                        PointMark(
+                            x: .value("月", part.month, unit: .month), y: .value("借出", part.below + part.count / 2)
+                        )
+                        .symbol(by: .value("主題", part.topic))
+                        // White is below 3:1 on the green and the orange of iOS, in light and in dark mode: 「it’s
+                        // important that there’s enough contrast between foreground text and icons and background
+                        // colors」,
+                        // https://developer.apple.com/design/human-interface-guidelines/accessibility
+                        .foregroundStyle(.black)
+                        .accessibilityHidden(true)
+                    }
+                    .chartSymbolScale(domain: Self.topics.map(\.name), range: Self.topics.map(\.shape))
                 }
-                .chartSymbolScale(domain: Self.topics.map(\.name), range: Self.topics.map(\.shape))
-                .frame(height: .chartToRead)
             }
         }
     }
+}
+
+/// A chart with several marks for each month, and a legend.
+private struct MonthByMonth<Content: View>: View {
+    /// What VoiceOver says of each month.
+    let values: [Date: [String]]
+    /// How many months lie between two names on the axis.
+    let step: Int
+    let stepOfLargeText: Int
+    @ViewBuilder let chart: Content
+
+    @Environment(\.dynamicTypeSize) private var size
+    /// Grows with its text, so that the plot keeps its height and the numbers beside it do not touch.
+    @ScaledMetric(relativeTo: .caption2) private var below = CGFloat.monthsAndLegend
+
+    private var months: [Date] { values.keys.sorted() }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: .periodToChart) {
+            // The year stands here. On the axis iOS writes it with every month, and cuts it to 「2…」 when the text is
+            // large. Health says above the chart, too, what time it is about: `segments-health-steps`.
+            if let first = months.first, let last = months.last {
+                Text((first..<last).formatted(.interval.year().month()))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color(.secondaryLabel))
+            }
+            chart
+                .chartXAxis { AxisMarks(format: .dateTime.month(), values: .stride(by: .month, count: every)) }
+                .frame(height: CGFloat.chartToRead - CGFloat.monthsAndLegend + below)
+                // Of several marks in one place iOS makes one sentence with wrong days. What is written at the marks is
+                // not in it: `chart-lines`.
+                .accessibilityChildren {
+                    HStack(spacing: 0) {
+                        ForEach(months, id: \.self) { month in
+                            Rectangle()
+                                .accessibilityLabel(month.formatted(.dateTime.year().month()))
+                                .accessibilityValue(values[month, default: []].joined(separator: "、"))
+                        }
+                    }
+                }
+        }
+    }
+
+    private var every: Int { size.isAccessibilitySize ? stepOfLargeText : step }
 }
 
 private struct NoAnswersYet: View {
@@ -247,6 +299,8 @@ extension CGFloat {
     /// As high as the chart of steps in Health: `system-screens-segments`. iOS alone makes every chart 100 high, and
     /// then the numbers of its axis cannot be read with the largest text: `iosfaults-chart-height`.
     static let chartToRead: CGFloat = 290
+    /// The names of the months and the legend below the plot, with the usual text.
+    static let monthsAndLegend: CGFloat = 40
     /// Between the period and the chart below it, as in Health. Measured: `chart-period`.
     static let periodToChart: CGFloat = 2
 }

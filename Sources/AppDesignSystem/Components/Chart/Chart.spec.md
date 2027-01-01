@@ -31,9 +31,14 @@ Section("借出的器材") {
     .frame(height: 290)
 }
 
-LineMark(…)
-    .foregroundStyle(by: .value("地點", place))
-    .symbol(by: .value("地點", place))
+Text((first..<last).formatted(.interval.year().month()))      // 「2026年9月至2027年2月」，軸上就不用寫哪一年
+Chart(months) { month in                                       // 一個月一個月的折線
+    LineMark(x: .value("月", month.date, unit: .month), y: .value("人次", month.count))
+        .foregroundStyle(by: .value("地點", month.place))
+        .symbol(by: .value("地點", month.place))
+}
+.chartXAxis { AxisMarks(format: .dateTime.month(), values: .stride(by: .month, count: isLargeText ? 3 : 2)) }
+.frame(height: 250 + below)                                    // @ScaledMetric(relativeTo: .caption2) var below = 40
 
 Chart(parts) { part in                                         // 疊起來的長條
     BarMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.count))
@@ -44,6 +49,7 @@ Chart(parts) { part in                                         // 疊起來的�
         .foregroundStyle(.black)
 }
 .chartSymbolScale(domain: topics.map(\.name), range: topics.map(\.shape))
+.chartXAxis { … }                                              // 月份和高度跟上面的折線一樣，一個月或兩個月寫一個
 
 Chart(places) { place in                                       // 名稱長：橫的長條
     BarMark(x: .value("借出", place.count), y: .value("地點", place.name))
@@ -68,11 +74,13 @@ Chart(places) { place in                                       // 名稱長：�
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 要讀數字的圖 | 高290，跟「健康」的步數圖一樣（`system-screens-segments`）。長條旁邊有名稱的，用 `@ScaledMetric` 跟著字變高 | 有：100，不管多寬。字最大時也是 | 刻度的數字疊在一起，讀不到 | iOS 壞掉：iosfaults-chart-height |
+| 要讀數字的圖 | 高290，跟「健康」的步數圖一樣（`system-screens-segments`）。長條有名稱的，用 `@ScaledMetric` 跟著字變高；下面有圖例的，只有月份和圖例那40跟著字變高 | 有：100，不管多寬。字最大時也是 | 刻度的數字疊在一起，讀不到 | iOS 壞掉：iosfaults-chart-height |
+| 一個月一個月的圖，軸上的字 | 只寫「9月」，從哪一年到哪一年寫在圖的上面；字最大時隔一個月以上才寫一個 | 有：每個月都寫「2026年9月」 | 字最大時變成「2…」，讀不到是哪個月 | Apple 規範：[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Keep text truncation to a minimum as font size increases.」；位置：跟「健康」一樣，時間在圖的上面（`segments-health-steps`） |
 
 ## 無障礙
 
 - 每個點都要有[名稱和數值](https://developer.apple.com/design/human-interface-guidelines/charts)，日期寫全名，不寫「一」「二」。
+- 同一個位置有好幾個 mark 時，例如幾條折線、疊起來的長條，寫在 mark 上的名稱不會被唸：iOS 合成一句「介於820到310之間，3個系列」，日期也不對（`chart-lines`）。在 `Chart` 上加 [`.accessibilityChildren`](https://developer.apple.com/documentation/swiftui/view/accessibilitychildren(children:))，一個月一個元素：「2026年9月」，「圖書室820人次、木工坊310人次、攝影棚540人次」。
 
 ## 參考
 
