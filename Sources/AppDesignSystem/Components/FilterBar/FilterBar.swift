@@ -38,8 +38,9 @@ extension EnvironmentValues {
     @Entry var isInFilterBar = false
 }
 
-/// A button that is filled while it is on and grey while it is off. The button that iOS makes of a toggle has no ground
-/// while it is off in the style of `FilterGround`. For VoiceOver it is the toggle of iOS.
+/// A button that is filled while it is on and grey while it is off. The button that iOS makes of a toggle in the style of
+/// `FilterGround` has no ground while it is off, except in the first column of an open iPhone Duo. For VoiceOver it is the
+/// toggle of iOS.
 struct FilterToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
