@@ -48,28 +48,26 @@ private struct FirstScreen: View {
 
 /// Opens at the second level, so that the picture has a back button.
 private struct PushedScreen: View {
-    @State private var path = [SampleData.equipment[2].id]
+    @State private var path = [SampleData.equipment[2]]
     @State private var saved: Set<Equipment.ID> = []
 
     var body: some View {
         NavigationStack(path: $path) {
             List(SampleData.equipment) { item in
-                NavigationLink(value: item.id) { EquipmentRow(item: item) }
+                NavigationLink(value: item) { EquipmentRow(item: item) }
             }
             .navigationTitle("器材")
-            .navigationDestination(for: Equipment.ID.self) { id in
-                if let item = SampleData.equipment.first(where: { $0.id == id }) {
-                    EquipmentFacts(item: item)
-                        .navigationSubtitle(subtitle(of: item))
-                        .toolbar {
-                            ToolbarItemGroup {
-                                Toggle(
-                                    "喜好項目", systemImage: saved.contains(id) ? "star.fill" : "star", isOn: isSaved(id)
-                                )
-                                ShareLink(item: item.name)
-                            }
+            .navigationDestination(for: Equipment.self) { item in
+                EquipmentFacts(item: item)
+                    .navigationSubtitle(subtitle(of: item))
+                    .toolbar {
+                        ToolbarItemGroup {
+                            Toggle(
+                                "喜好項目", systemImage: saved.contains(item.id) ? "star.fill" : "star", isOn: isSaved(item.id)
+                            )
+                            ShareLink(item: item.name)
                         }
-                }
+                    }
             }
         }
     }
@@ -86,33 +84,31 @@ private struct PushedScreen: View {
 private struct ManyActions: View {
     /// What iOS 26 shows.
     var isOlder = false
-    @State private var path = [SampleData.equipment[6].id]
+    @State private var path = [SampleData.equipment[6]]
 
     var body: some View {
         NavigationStack(path: $path) {
             List(SampleData.equipment) { item in
-                NavigationLink(value: item.id) { EquipmentRow(item: item) }
+                NavigationLink(value: item) { EquipmentRow(item: item) }
             }
             .navigationTitle("器材")
-            .navigationDestination(for: Equipment.ID.self) { id in
-                if let item = SampleData.equipment.first(where: { $0.id == id }) {
-                    EquipmentFacts(item: item)
-                        .toolbar {
-                            if #available(iOS 27, *), !isOlder {
-                                ToolbarItem {
-                                    ShareLink(item: item.name)
-                                }
-                                .visibilityPriority(.high)
-                                ToolbarOverflowMenu { MoreActions() }
-                            } else {
-                                ToolbarItemGroup {
-                                    ShareLink(item: item.name)
-                                    // What MoreMenu draws before iOS 27: navigationbar-overflow-older.
-                                    Menu("更多", systemImage: "ellipsis") { MoreActions() }
-                                }
+            .navigationDestination(for: Equipment.self) { item in
+                EquipmentFacts(item: item)
+                    .toolbar {
+                        if #available(iOS 27, *), !isOlder {
+                            ToolbarItem {
+                                ShareLink(item: item.name)
+                            }
+                            .visibilityPriority(.high)
+                            ToolbarOverflowMenu { MoreActions() }
+                        } else {
+                            ToolbarItemGroup {
+                                ShareLink(item: item.name)
+                                // What MoreMenu draws before iOS 27: navigationbar-overflow-older.
+                                Menu("更多", systemImage: "ellipsis") { MoreActions() }
                             }
                         }
-                }
+                    }
             }
         }
     }
