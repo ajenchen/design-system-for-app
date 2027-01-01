@@ -54,7 +54,10 @@ final class FirstScreenTests: XCTestCase {
             reminders.open(largest: isLargest)
             reminders.tap("新增提醒事項", "新的提醒事項")
             reminders.type("歸還投影機")
-            reminders.tap("編輯詳細資訊", "詳細資訊", "資訊")
+            // On an iPhone the page of a new reminder has the switch itself, at the largest text behind the keyboard.
+            if !reminders.tap("編輯詳細資訊", "詳細資訊", "資訊", isNeeded: false), isLargest {
+                reminders.app.window.swipeUp(velocity: .slow)
+            }
             reminders.switchOn("日期")
             reminders.pause(1)
             reminders.shoot(page)

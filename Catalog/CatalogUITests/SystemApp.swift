@@ -261,7 +261,9 @@ struct SystemApp {
                 }
                 return
             }
-            app.window.swipeUp(velocity: .slow)
+            // A finger beside a popover would close it.
+            let popover = app.popovers.firstMatch
+            (popover.exists ? popover : app.window).swipeUp(velocity: .slow)
             pause(0.7)
         }
         print("SYSTEM \(name): there is no switch \(name)")

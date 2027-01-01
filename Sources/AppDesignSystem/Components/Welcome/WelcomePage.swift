@@ -171,12 +171,11 @@ public struct WelcomePage<Points: View, Action: View>: View {
             .controlSize(.large)
             .buttonSizing(.flexible)
             .fontWeight(.semibold)
-            .frame(maxWidth: WelcomeMetrics.widestButton)
+            .frame(maxWidth: isPicture ? WelcomeMetrics.widestBelowPicture : WelcomeMetrics.widestButton)
             .specContent()
             .padding(.horizontal, WelcomeMetrics.edge)
-            .padding(.top, WelcomeMetrics.contentToButton)
-            // Reminders counts from the safe area on its page with a picture.
-            .padding(.bottom, isPicture ? WelcomeMetrics.edge : sheet.buttonToSafeArea)
+            .padding(.top, isPicture ? WelcomeMetrics.sentenceToButton : WelcomeMetrics.contentToButton)
+            .padding(.bottom, sheet.buttonToSafeArea)
     }
 }
 
@@ -317,4 +316,8 @@ enum WelcomeMetrics {
     static let pictureToTitle: CGFloat = 32
     static let titleToSentence: CGFloat = 4
     static let sentenceEdge: CGFloat = 72
+    /// At the largest sizes of text, where the button follows the sentence: `permission-sentence-button`.
+    static let sentenceToButton: CGFloat = 16
+    /// Only a wide sheet has room for it: `permission-button-width-duo`.
+    static let widestBelowPicture: CGFloat = 360
 }

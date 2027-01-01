@@ -91,6 +91,39 @@
         "from": "ScrollView",
         "to": "Button(繼續)"
       }
+    },
+    {
+      "id": "permission-button-width-duo",
+      "pair": "按鈕的寬，面板比較寬時",
+      "what": "width",
+      "ios": {
+        "example": "system-screens-duo",
+        "screen": "permission-notifications",
+        "from": "Button(繼續)"
+      },
+      "ours": {
+        "example": "permissionrequest-explain-duo",
+        "from": "Button(繼續)"
+      }
+    },
+    {
+      "id": "permission-sentence-button",
+      "pair": "那一句到按鈕，最大字級",
+      "what": "gap-y",
+      "at": [
+        "largest"
+      ],
+      "ios": {
+        "example": "system-screens-duo",
+        "screen": "permission-notifications",
+        "from": "在提醒事項到期…",
+        "to": "Button(繼續)"
+      },
+      "ours": {
+        "example": "permissionrequest-explain-duo",
+        "from": "到期前一天…",
+        "to": "Button(繼續)"
+      }
     }
   ]
 }
