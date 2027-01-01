@@ -1,0 +1,83 @@
+{
+  "title": "換一種看法",
+  "product": "團隊工作",
+  "order": 3,
+  "devices": ["ipad", "duo", "duo-folded"],
+  "start": "list",
+  "nodes": {
+    "list": {
+      "title": "照更新時間排",
+      "detail": "打開就是最近有人動過的在最上面；沒看過的有藍點。"
+    },
+    "more": {
+      "title": "更多",
+      "detail": "跟「檔案」一樣：選取在最上面，排序在最下面；現在的排序打勾，下面寫著方向。",
+      "from": "list",
+      "action": "點「更多」",
+      "trigger": { "name": "更多" }
+    },
+    "with-done": {
+      "title": "顯示已完成",
+      "detail": "完成和已取消的平常不在清單裡，選了才回來，跟「提醒事項」一樣。",
+      "from": "more",
+      "action": "選「顯示已完成」",
+      "trigger": { "name": "顯示已完成" }
+    },
+    "groups": {
+      "title": "選分組方式",
+      "detail": "在同一個選單裡打開，不用再開一頁。",
+      "from": "more",
+      "action": "點「分組方式」",
+      "trigger": { "name": "分組方式" }
+    },
+    "by-person": {
+      "title": "照負責人看",
+      "detail": "一個人手上的工作排在一起，誰太多一眼就看得到。好幾個人的那一件排在第一個人下面，頭像說還有誰。",
+      "from": "groups",
+      "action": "選「負責人」",
+      "trigger": { "name": "負責人" }
+    },
+    "by-due": {
+      "title": "照期限排",
+      "detail": "快到期的在最上面，沒有期限的在最後。",
+      "from": "more",
+      "action": "選「期限」",
+      "trigger": { "name": "期限" }
+    },
+    "order": {
+      "title": "現在的排序",
+      "detail": "「期限」打勾，下面寫著升冪排序。",
+      "from": "by-due",
+      "action": "再點「更多」",
+      "trigger": { "name": "更多" }
+    },
+    "turned": {
+      "title": "反過來排",
+      "detail": "再點一次同一個，順序就反過來。",
+      "from": "order",
+      "action": "再點「期限」",
+      "trigger": { "name": "期限" }
+    }
+  },
+  "journeys": [
+    {
+      "id": "group",
+      "title": "照負責人看",
+      "goal": "開會時一個一個看。",
+      "path": ["list", "more", "groups", "by-person"]
+    },
+    {
+      "id": "done",
+      "title": "看做完的",
+      "goal": "回頭看之前做過什麼。",
+      "path": ["list", "more", "with-done"]
+    },
+    {
+      "id": "order",
+      "title": "換排序",
+      "goal": "先看快到期的，再看還很久的。",
+      "path": ["list", "more", "by-due", "order", "turned"]
+    }
+  ],
+  "links": []
+}
