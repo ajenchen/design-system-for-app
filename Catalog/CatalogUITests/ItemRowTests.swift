@@ -105,11 +105,11 @@ final class ItemRowTests: XCTestCase {
         let app = recorder.app
         let name = "驗證碼第二次寄送沒有收到"
         XCTAssertTrue(title(name, in: app).waitForExistence(timeout: 20), app.debugDescription)
-        for (index, order) in ["標題", "建立時間"].enumerated() {
+        for (index, order) in ["期限", "建立時間"].enumerated() {
             // The page beside the list has one too.
             let menus = app.buttons.matching(identifier: "更多").allElementsBoundByIndex
             try XCTUnwrap(menus.min { $0.frame.minX < $1.frame.minX }, app.debugDescription).tap()
-            app.buttons[order].firstMatch.tap()
+            app.buttons.matching(identifier: order).onTop.tap()
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
             try recorder.shoot("after-\(index + 1)")
             try checkWords([(name, ["MEM-128", "進行中"])], in: recorder)
