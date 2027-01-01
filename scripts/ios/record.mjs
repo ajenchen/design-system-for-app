@@ -65,7 +65,7 @@ else {
 
 function pack() {
   const made = [build, join(storybook, 'ui-flow'), stories]
-  cpSync(join(root, app), join(into, app), { recursive: true, filter: (from) => !made.includes(from) && basename(from) !== 'node_modules' })
+  cpSync(join(root, app), join(into, app), { recursive: true, dereference: true, filter: (from) => !made.includes(from) && basename(from) !== 'node_modules' })
   const toMac = join(into, app, 'build')
   // The Mac says when somebody has changed one of them there.
   const sums = readdirSync(join(into, app), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))

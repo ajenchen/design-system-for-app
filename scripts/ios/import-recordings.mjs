@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Takes in the file that a Mac made with what npm run ios:handoff had packed, and converts the recordings for Storybook. Each
-// app takes what is its own.
-// When something did not work there, it says what: nobody here can ask Xcode.
+// app takes what is its own. When something did not work there, it says what: nobody here can ask Xcode.
 //
 //   npm run ios:import -- <product>-from-mac.tgz
 import { spawnSync } from 'node:child_process'
