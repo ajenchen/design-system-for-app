@@ -456,10 +456,11 @@
     "sign": "a4748c1b09"
   },
   "規則": {
-    "reader": "K",
+    "reader": "Q",
     "date": "2027-01-01",
-    "commit": "29bc1b5a",
+    "commit": "235b7c24",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "e06f3e11da"
+    "sign": "8a81c21163"
   }
 }
