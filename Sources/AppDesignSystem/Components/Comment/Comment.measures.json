@@ -13,7 +13,10 @@
       "what": "height",
       "ios": { "example": "system-screens", "screen": "conversation-lines-3", "from": "around: TextField(訊息)" },
       "ours": { "example": "comment-typing", "screen": "typing", "from": "CommentComposer(留言)" },
-      "except": { "ipad": "寫滿三行的樣子只在 iPhone 錄；iPad 的圓角量在 composer-corner" }
+      "except": {
+        "ipad": "寫滿三行的樣子只在 iPhone 錄；iPad 的圓角量在 composer-corner",
+        "duo-folded": "寫滿三行的樣子只在 iPhone 錄；摺起時一行的高量在 composer-height"
+      }
     },
     {
       "id": "composer-corner",
