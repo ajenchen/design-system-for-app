@@ -116,10 +116,18 @@ private struct LongPrompt: View {
 }
 
 private struct RichTextEmpty: View {
-    @State private var text = AttributedString()
+    // Trial, not for the work branch: words of another field are dragged into the text.
+    private static var hasField: Bool {
+        (try? String(contentsOfFile: "/tmp/richtext-way", encoding: .utf8))?.contains("field") == true
+    }
+
+    @State private var text = Self.hasField ? AttributedString("- 鞋子\n- 雨衣") : AttributedString()
+    @State private var other = "圍巾手套帽子"
+    @State private var hasField = Self.hasField
 
     var body: some View {
         Form {
+            if hasField { TextField("別的欄位", text: $other).accessibilityLabel("別的欄位") }
             Section {
                 RichTextEditor("借用須知", text: $text)
             } footer: {

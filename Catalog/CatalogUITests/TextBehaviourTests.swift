@@ -124,6 +124,7 @@ final class TextBehaviourTests: XCTestCase {
 
     /// The formats of iOS are in the menu of the selected text.
     func testSelectedTextHasTheFormatsOfIOS() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/writing", as: "format"), app = recorder.app
         selectAWord(in: app)
         openInMenu("格式", of: app)
@@ -137,6 +138,7 @@ final class TextBehaviourTests: XCTestCase {
 
     /// The panel of iOS, behind 「更多」 of the formats, has the lists.
     func testPanelOfIOSStartsAList() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/empty", as: "panel"), app = recorder.app
         let editor = app.textViews["借用須知"], panel = app.navigationBars["格式"]
         let more = first("label BEGINSWITH '更多' OR label BEGINSWITH '顯示更多'", in: app)
@@ -197,6 +199,7 @@ final class TextBehaviourTests: XCTestCase {
     /// While somebody writes, 「格式」 is above the keyboard, as in Mail. It opens the panel of iOS, and afterwards the
     /// text has the keyboard again. The app gets what was chosen.
     func testFormatButtonOpensThePanel() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/empty", as: "format-button"), app = recorder.app
         let editor = app.textViews["借用須知"], keyboard = app.keyboards.firstMatch
         let button = app.toolbars.buttons["格式"], panel = app.navigationBars["格式"]
@@ -247,6 +250,7 @@ final class TextBehaviourTests: XCTestCase {
 
     /// ⌘Z takes back a list from the panel like typed words, and ⇧⌘Z brings it again.
     func testListIsTakenBack() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/empty", as: "taken-back"), app = recorder.app
         let editor = app.textViews["借用須知"], panel = app.navigationBars["格式"]
         begin(editor, in: app)
@@ -271,6 +275,7 @@ final class TextBehaviourTests: XCTestCase {
     /// A list that a typed marker has begun is a step of its own. ⌘Z brings the marker as it was written, and it stays
     /// one, whatever is typed behind it. Step by step the text gets empty, and ⇧⌘Z does everything again.
     func testTypedListIsTakenBack() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/empty", as: "typed-back"), app = recorder.app
         let editor = app.textViews["借用須知"]
         // iOS has a space in an item without words.
@@ -330,6 +335,7 @@ final class TextBehaviourTests: XCTestCase {
     /// Whatever somebody does with a list is taken back until nothing is there, and done again until everything is. iOS
     /// stops the app when a step does not find the text as it left it.
     func testEveryListIsTakenBack() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/empty", as: "every-list"), app = recorder.app
         let editor = app.textViews["借用須知"], end = (XCUIKeyboardKey.rightArrow, XCUIElement.KeyModifierFlags.command)
         let press = { (keys: [(XCUIKeyboardKey, XCUIElement.KeyModifierFlags)]) in
@@ -445,6 +451,7 @@ final class TextBehaviourTests: XCTestCase {
     /// A list has its marker before there is a word behind it, however it begins, and the prompt is gone. At the end of a
     /// text iOS draws it only when something stands there.
     func testMarkerStandsThereBeforeTheFirstWord() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/empty", as: "marker"), app = recorder.app
         let editor = app.textViews["借用須知"]
         let delete = { app.typeText(XCUIKeyboardKey.delete.rawValue) }
@@ -479,6 +486,7 @@ final class TextBehaviourTests: XCTestCase {
     /// again afterwards. When nobody writes any more, a finger that stays on the same word brings a menu with
     /// 「編輯連結」.
     func testLinkIsAddedFromTheMenu() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/writing", as: "add-link"), app = recorder.app
         let sheet = app.navigationBars["加入連結"], address = app.textFields["連結至"], name = app.textFields["名稱"]
         selectAWord(in: app)
@@ -669,6 +677,7 @@ final class TextBehaviourTests: XCTestCase {
     /// does, and no line comes in front of it. In the middle of a line it stays as it is written. An item of a list has
     /// its own.
     func testPastedLineKeepsItsNumber() throws {
+        try XCTSkipIf(true, "Not in this trial")
         let recorder = try show("RichText/empty", as: "pasted"), app = recorder.app
         let editor = app.textViews["借用須知"]
         let isShown = { (words: String) in
@@ -873,6 +882,100 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertEqual(kept(in: app), stored)
         }
         return after
+    }
+
+    /// Trial, not for the work branch: what iOS does after a drop in a text of its own and in ours, and what it does with
+    /// words of another field and with a link.
+    func testTrialAfterADrop() throws {
+        let recorder = try show("RichText/empty", as: "trial-drop"), app = recorder.app
+        let editor = app.textViews["借用須知"], field = app.textFields["別的欄位"]
+        defer { try? FileManager.default.removeItem(atPath: "/tmp/richtext-way") }
+        let ofIOS = [("TextEditor of iOS", app.textViews.element(boundBy: 0)), ("UITextView of iOS", app.textViews["text"])]
+        for (name, text) in ofIOS {
+            try tryDrag(name, scene: "RichText/lists-swiftui", text, recorder) {
+                print("TRIAL writes \(text.startWriting(at: CGVector(dx: 0.5, dy: 0.15)))")
+                app.typeKey(.rightArrow, modifierFlags: [])
+                app.typeKey(.upArrow, modifierFlags: .command)
+                app.typeKey(.rightArrow, modifierFlags: [.command, .shift])
+                return (self.place(CGVector(dx: 39, dy: 19), in: text), self.place(CGVector(dx: 200, dy: 66), in: text))
+            }
+        }
+        for flags in ["", "stay"] {
+            try tryDrag("ours \(flags)", flags, editor, recorder) {
+                self.begin(editor, in: app)
+                app.typeText("手套\n雨衣\n鞋子\n帽子\n- 圍巾\n外套\n口罩")
+                app.typeKey(.upArrow, modifierFlags: .command)
+                for _ in 0..<4 { app.typeKey(.downArrow, modifierFlags: []) }
+                for _ in 0..<2 { app.typeKey(.downArrow, modifierFlags: .shift) }
+                return (self.place(CGVector(dx: 110, dy: 112), in: editor), self.place(CGVector(dx: 150, dy: 50), in: editor))
+            }
+        }
+        try tryDrag("from another field", "tall field", editor, recorder) {
+            print("TRIAL writes \(field.startWriting())")
+            app.typeKey(.rightArrow, modifierFlags: [])
+            self.selectAll(in: app)
+            let from = self.place(CGVector(dx: 51, dy: field.frame.height / 2), in: field)
+            return (from, self.place(CGVector(dx: 150, dy: 58), in: editor))
+        }
+        let last = { (x: CGFloat, height: CGFloat) in
+            self.place(CGVector(dx: x, dy: height), in: editor, from: CGVector(dx: 0, dy: 1))
+        }
+        try tryDrag("a selected link", scene: "RichText/writing", editor, recorder) {
+            print("TRIAL writes \(editor.startWriting())")
+            app.typeKey(.rightArrow, modifierFlags: [])
+            app.typeKey(.downArrow, modifierFlags: .command)
+            app.typeKey(.leftArrow, modifierFlags: .command)
+            for _ in 0..<4 { app.typeKey(.rightArrow, modifierFlags: .shift) }
+            return (last(34, -11), last(150, -55))
+        }
+        try tryDrag("a link that is only touched", scene: "RichText/editing", editor, recorder) {
+            (last(34, -11), last(150, -55))
+        }
+    }
+
+    private func tryDrag(
+        _ name: String, _ flags: String = "", scene: String = "RichText/empty", _ text: XCUIElement,
+        _ recorder: ScreenRecorder, _ start: () -> (from: XCUICoordinate, to: XCUICoordinate)
+    ) throws {
+        let app = recorder.app
+        try? FileManager.default.removeItem(atPath: "/tmp/richtext-trial.log")
+        try flags.write(toFile: "/tmp/richtext-way", atomically: true, encoding: .utf8)
+        print("TRIAL === \(name)")
+        try recorder.restart(scene: scene)
+        XCTAssertTrue(text.waitForExistence(timeout: 20))
+        pause(1)
+        let (from, to) = start()
+        pause(1)
+        let say = { (what: String) in
+            self.sayTrial("\(what), the app is there \(app.state == .runningForeground)")
+            guard app.state == .runningForeground else { return }
+            print("TRIAL keyboard \(app.keyboards.firstMatch.exists), somebody sees \((text.value as? String ?? "").debugDescription)")
+        }
+        say("selected")
+        from.press(forDuration: 1.2, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 1)
+        pause(1)
+        say("dragged")
+        let keys: [(String, XCUIElement.KeyModifierFlags)] = [
+            ("back at once", .command), ("back", .command), ("back", .command), ("again", [.command, .shift]), ("again", [.command, .shift])
+        ]
+        for (number, (said, key)) in keys.enumerated() where app.state == .runningForeground {
+            // Only the first key comes without a finger.
+            if number == 1 {
+                print("TRIAL writes again \(text.startWriting())")
+                say("touched")
+            }
+            app.typeKey("z", modifierFlags: key)
+            pause(0.5)
+            say(said)
+        }
+        guard app.state == .runningForeground else { return }
+        try recorder.shoot(name.replacing(" ", with: "-"))
+    }
+
+    private func sayTrial(_ what: String, of file: String = "/tmp/richtext-trial.log") {
+        for line in ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n") { print("TRIAL   \(line)") }
+        try? FileManager.default.removeItem(atPath: file)
+        print("TRIAL \(what)")
     }
 
     /// What the app has. The page shows it below the text. The words that the keyboard suggests are in another window.
