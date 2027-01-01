@@ -41,6 +41,21 @@ final class LoadMoreRowTests: XCTestCase {
         }
     }
 
+    /// The row that loads leaves the screen and comes back before its page is there.
+    func testLoadsPageOnceWhenRowComesBack() throws {
+        try skipUnlessWanted("loadmorerow-slow")
+        let app = try ScreenRecorder("loadmorerow-slow-measured", scene: "LoadMoreRow/slow").app
+        func list(_ shown: Int) -> XCUIElement { app.collectionViews["shown-\(shown)"] }
+        XCTAssertTrue(list(20).waitForExistence(timeout: 10))
+        for _ in 0..<2 { app.swipeUp(velocity: .fast) }
+        for _ in 0..<2 { app.swipeDown(velocity: .fast) }
+        for _ in 0..<2 { app.swipeUp(velocity: .fast) }
+        XCTAssertTrue(list(40).waitForExistence(timeout: 20), "The page comes")
+        // As long as a second one would need.
+        wait(10)
+        XCTAssertTrue(list(40).exists, "One page, not two")
+    }
+
     private func skipUnlessWanted(_ name: String) throws {
         let isWanted = try ScreenRecorder.isWanted(name, in: "LoadMoreRow")
         try XCTSkipUnless(isWanted, "This run does not record it")

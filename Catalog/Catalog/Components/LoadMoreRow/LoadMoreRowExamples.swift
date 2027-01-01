@@ -8,6 +8,7 @@ enum LoadMoreRowExamples: ExampleSet {
         case "loading": LoadMoreOnce(isOffline: false)
         case "failed": LoadMoreOnce(isOffline: true)
         case "paging": LoadMorePaging()
+        case "slow": LoadMorePaging(wait: .seconds(8))
         default: MissingExample(id: id)
         }
     }
@@ -33,6 +34,8 @@ private struct LoadMorePaging: View {
     private static let names = ["把手", "書架層板", "延長線", "投影布幕", "掛鉤", "百葉窗", "水龍頭", "門擋"]
     private static let page = 20
 
+    var wait = Duration.milliseconds(200)
+
     @State private var shown = page
 
     var body: some View {
@@ -42,7 +45,7 @@ private struct LoadMorePaging: View {
                     ItemRow(Self.names[number % Self.names.count], subtitle: "第\(number + 1)筆，已修好")
                 }
                 LoadMoreRow(hasMore: shown < Self.page * 4) {
-                    try await Task.sleep(for: .milliseconds(200))
+                    try await Task.sleep(for: wait)
                     shown += Self.page
                 }
             }
