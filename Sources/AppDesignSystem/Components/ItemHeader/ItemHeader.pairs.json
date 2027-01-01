@@ -119,7 +119,8 @@
     },
     "itemheader-write/standard": {
       "下面是 iOS 的清單，不是這個元件": [
-        "底(日期)"
+        "底(日期)",
+        "底(三腳架)"
       ],
       "名字前面的小圖示，量過（avatar-inline-symbol、item-row-picture-to-name）；站在哪裡是使用者決定的": [
         "Avatar(leaf)"

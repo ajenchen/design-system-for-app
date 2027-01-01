@@ -50,13 +50,14 @@
     },
     {
       "id": "segmentedcontrol-to-side",
-      "pair": "標題下面的分段按鈕，到螢幕左邊",
+      "pair": "標題下面的分段按鈕的左邊，跟清單的左邊",
       "what": "inset-left",
       "ios": {
         "example": "system-screens", "screen": "recent-search-reminders-found",
-        "from": "Application", "to": "SegmentedControl"
+        "from": "已完成0個", "to": "SegmentedControl"
       },
-      "ours": { "example": "segmentedcontrol-views", "from": "Application", "to": "SegmentedControl" }
+      "ours": { "example": "segmentedcontrol-views", "from": "Cell(取件地點…)", "to": "SegmentedControl" },
+      "except": { "duo-folded": "「提醒事項」在摺起的 iPhone Duo 上搜尋時，沒有分段按鈕" }
     },
     {
       "id": "segmentedcontrol-in-row-side",

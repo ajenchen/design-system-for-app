@@ -27,7 +27,7 @@
       "id": "avatar-top",
       "pair": "圓圈的顏色，靠上面",
       "what": "colour-top",
-      "ios": { "example": "system-screens", "screen": "people-contacts", "from": "Cell(陳小明) > Image" },
+      "ios": { "example": "system-screens", "screen": "people-contacts", "from": "Cell(John Appleseed) > Image" },
       "ours": { "example": "avatar-names", "from": "Avatar(陳小明)" },
       "at": ["standard", "dark"]
     },
@@ -35,7 +35,7 @@
       "id": "avatar-bottom",
       "pair": "圓圈的顏色，靠下面",
       "what": "colour-bottom",
-      "ios": { "example": "system-screens", "screen": "people-contacts", "from": "Cell(陳小明) > Image" },
+      "ios": { "example": "system-screens", "screen": "people-contacts", "from": "Cell(John Appleseed) > Image" },
       "ours": { "example": "avatar-names", "from": "Avatar(陳小明)" },
       "at": ["standard", "dark"]
     },

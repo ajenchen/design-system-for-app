@@ -52,11 +52,18 @@ final class FirstScreenTests: XCTestCase {
         continueAfterFailure = true
         reminders.open()
         for (page, isLargest) in [("notifications-largest", true), ("notifications", false)] {
-            for number in 1...6 {
+            var isThere = false
+            for number in 1...6 where !isThere {
                 reminders.open(largest: isLargest)
-                let title = "歸還第\(number)台\(isLargest ? "投影機" : "相機")"
-                if asks(reminders, afterDating: title, isSaved: !number.isMultiple(of: 2)) { break }
-                print("SYSTEM permission: no page after \(title)")
+                // Short: at the largest text a second line puts the notes under the finger, and those do not scroll the page.
+                let title = "\(isLargest ? "還投影機" : "還相機")\(number)"
+                isThere = asks(reminders, afterDating: title, isSaved: !number.isMultiple(of: 2))
+                if !isThere { print("SYSTEM permission: no page after \(title)") }
+            }
+            // Nobody should take another page for this one.
+            guard isThere else {
+                reminders.shoot("without-\(page)")
+                continue
             }
             reminders.pause(1)
             reminders.shoot(page)
@@ -69,16 +76,25 @@ final class FirstScreenTests: XCTestCase {
 
     private func asks(_ reminders: SystemApp, afterDating title: String, isSaved: Bool) -> Bool {
         reminders.tap("新增提醒事項", "新的提醒事項")
+        // On an open iPhone Duo the keyboard sometimes comes without the line of the new reminder. Only the next start of the
+        // app helps, and typing would end the test.
+        let hasFocus = NSPredicate(format: "hasKeyboardFocus == true")
+        guard reminders.app.descendants(matching: .any).matching(hasFocus).firstMatch.waitForExistence(timeout: 5) else {
+            return false
+        }
         reminders.type(title)
-        if isSaved {
+        // On an iPhone the page of a new reminder has the switches itself, and a saved one is in a list that is not open.
+        if isSaved, reminders.device != "iphone" {
             reminders.tap("完成", isNeeded: false)
-            reminders.row(title)?.tap()
+            guard let row = reminders.row(title) else { return false }
+            row.tap()
             reminders.pause(1)
         }
-        // On an iPhone the page of a new reminder has the switch itself, at the largest text behind the keyboard.
         reminders.tap("編輯詳細資訊", "詳細資訊", "資訊", isNeeded: false)
-        reminders.switchOn("日期")
-        return reminders.app.buttons["繼續"].waitForExistence(timeout: 6)
+        return ["日期", "時間"].contains { name in
+            reminders.switchOn(name)
+            return reminders.app.buttons["繼續"].waitForExistence(timeout: 6)
+        }
     }
 
     /// Where iOS itself asks somebody to sign in.

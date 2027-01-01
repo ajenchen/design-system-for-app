@@ -70,6 +70,10 @@
         "example": "undo-detail",
         "from": "Button(還原歸還)",
         "to": "Button(分享⋯)"
+      },
+      "except": {
+        "duo": "按鈕在時間那一欄裡上下排，中間由系統空：「提醒事項」的 `reminders-list` 和我們的都是22",
+        "duo-folded": "按鈕在時間那一欄裡上下排，中間由系統空：「提醒事項」的 `reminders-list` 和我們的都是22"
       }
     }
   ]

@@ -109,9 +109,12 @@ function inPlace(node, [x, y] = [0, 0]) {
 const upright = (app, screen) =>
   app.type === 'Application' && String(app.frame) === String([0, 0, screen[3], screen[2]]) ? { ...app, frame: screen } : app
 /** A column of a wheel has no label, only a value. */
-const isNamed = (name) => ({ label, identifier, value }) => name.endsWith('…')
-  ? [label, identifier].some((one) => one?.startsWith(name.slice(0, -1)))
-  : label === name || identifier === name || (!label && !identifier && value === name)
+const isNamed = (name) => {
+  const [start, end] = name.split('…')
+  return ({ label, identifier, value }) => end === undefined
+    ? label === name || identifier === name || (!label && !identifier && value === name)
+    : [label, identifier].some((one) => one?.startsWith(start) && one.endsWith(end))
+}
 const says = ({ type, name, label, identifier, frame }) =>
   `${type ?? name}(${label || identifier || ''}) 在 ${frame.map((one) => Math.round(one * 10) / 10).join(', ')}`
 
@@ -125,7 +128,7 @@ function inner(nodes) {
 /**
  * The element that `end` names, and where it is.
  *
- * `到期前收到提醒` is the text that says this, `…` at its end stands for the rest. `Button(關閉)` has a type and its label or
+ * `到期前收到提醒` is the text that says this, `…` in it stands for the rest. `Button(關閉)` has a type and its label or
  * identifier; for `Cell(投影機)`, that has none, it is the smallest that holds something with that name. `Tag(可借用)` is a
  * component of ours. `Cell(投影機) > Image` is the picture in that cell. Exactly one has to fit.
  */

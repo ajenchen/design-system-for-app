@@ -611,7 +611,7 @@ export function nested(parts) {
 
 /**
  * What a part is called: by the recording, a shape without a name by the first words in it, everything else by its kind.
- * The same name again gets a number, from the top and the left.
+ * In their order from the top and the left.
  */
 export function withNames(parts) {
   const sorted = [...parts].sort((a, b) => (Math.abs(a.ink.y - b.ink.y) > 4 ? a.ink.y - b.ink.y : a.ink.x - b.ink.x))
@@ -626,11 +626,15 @@ export function withNames(parts) {
     // The words in a field and the symbol in a button are something else than its shape.
     return is.type === 'Text' || (isPicture(is) && kind === '圖') || kind === '底' ? own : `${own} 的${kind}`
   }
-  const names = sorted.map(nameOf)
+  const names = numbered(sorted.map(nameOf))
+  return sorted.map((one, index) => ({ ...one, name: names[index] }))
+}
+
+/** The same name again gets a number. */
+export function numbered(names) {
   const used = new Map()
-  return sorted.map((one, index) => {
-    const name = names[index]
+  return names.map((name) => {
     used.set(name, (used.get(name) ?? 0) + 1)
-    return { ...one, name: names.filter((other) => other === name).length > 1 ? `${name} ${used.get(name)}` : name }
+    return names.filter((other) => other === name).length > 1 ? `${name} ${used.get(name)}` : name
   })
 }

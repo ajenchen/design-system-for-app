@@ -24,7 +24,7 @@ import { jobHeading, levelIn, numbersIn } from '../../apps/template/src/ios/not-
 import { bottom, flat, holds, right, round, toRect } from './boxes.mjs'
 import { components } from './definitions.mjs'
 import { keeper } from './kept.mjs'
-import { contains, nested, paintCaret, partsIn, withEdges, withNames } from './parts.mjs'
+import { contains, nested, numbered, paintCaret, partsIn, withEdges, withNames } from './parts.mjs'
 import { apart, hex, Picture } from './pixels.mjs'
 import { columns, nothing, tableIn } from './job-table.mjs'
 import { isColour as isOfColour, isDistance, measureAll, readMeasures } from './measures.mjs'
@@ -524,7 +524,9 @@ const namesBeside = (beside = {}, screen) => Object.values(beside[screen] ?? {})
 function withOpenNames(parts, written) {
   const open = [...new Set(written.match(/\w+\([^()]*…\)/g))].filter((name) => !parts.some((part) => part.name.includes(name)))
     .map((name) => ({ name, all: new RegExp(`^${name.split('…').map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^)]*')}`) }))
-  return parts.map((part) => ({ ...part, name: open.reduce((now, { name, all }) => now.replace(all, name), part.name) }))
+  const names = parts.map((part) => open.reduce((now, { name, all }) => now.replace(all, name), part.name))
+  // `Text(…0個項目…) 2` also when they have different times.
+  return numbered(names).map((name, index) => ({ ...parts[index], name: written.includes(`${names[index]} `) ? name : names[index] }))
 }
 
 function open({ ours, ios, same = {}, because }, recorded, beside = {}, screens = []) {
@@ -932,6 +934,8 @@ function selftest() {
   assert.deepEqual(forgottenParts({}, onCards.slice(0, 1)).map((one) => one.split('的 ')[1]).sort(), ['Text(二)：沒有比', '底(二)：沒有比'])
   const timed = withOpenNames([{ name: 'Button(照片, 上午8:04) 的符號' }, { name: 'Text(載入中…)' }], '["Button(照片, …)","Text(載入中…)"]')
   assert.deepEqual(timed.map(({ name }) => name), ['Button(照片, …) 的符號', 'Text(載入中…)'])
+  const folders = (times) => withOpenNames(times.map((time) => ({ name: `Text(${time}0個項目)` })), '["Text(…0個項目…) 2"]').map(({ name }) => name)
+  assert.deepEqual(folders(['中午12:19 - ', '中午12:18 - ']), ['Text(…0個項目…) 1', 'Text(…0個項目…) 2'])
   // A row lies behind the glass, so only its frame is known. Alone on another screen its edge is one point farther out.
   const [frame, edge, finger] = [[60, 200, 280, 40], [59, 199, 282, 42], [300, 205, 30, 30]].map(toRect)
   const field = { kind: '底', is: { type: 'CommentComposer', label: '留言', place: frame } }
