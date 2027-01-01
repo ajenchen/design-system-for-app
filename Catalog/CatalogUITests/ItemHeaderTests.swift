@@ -35,6 +35,11 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertEqual(line.minY - name.maxY, 4, accuracy: 1, "The line below the name")
         XCTAssertEqual(button.frame.maxY - name.minY, 118, accuracy: 1, "From the top of the picture to its lower edge")
         XCTAssertEqual(button.frame.minX, name.minX, accuracy: 1, "The button begins where the name does")
+        // On an open iPhone Duo there is no bar above it.
+        let bar = recorder.app.navigationBars.firstMatch
+        if bar.exists {
+            XCTAssertEqual(name.minY - bar.frame.maxY, 10, accuracy: 1, "Below the bar: `testNameIsWrittenInPlace`")
+        }
         let first = list.cells.containing(.staticText, identifier: "狀態").firstMatch.frame
         XCTAssertEqual(first.minY - button.frame.maxY, 35, accuracy: 1, "As far from the cards as they from each other")
         button.tap()
@@ -67,12 +72,45 @@ final class ItemHeaderTests: XCTestCase {
         let name = recorder.app.descendants(matching: .any)
             .matching(NSPredicate(format: "label == %@ AND elementType IN %@", "標題", types)).firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 20), recorder.app.debugDescription)
+        let card = recorder.app.cells.containing(.staticText, identifier: "集合地點").firstMatch.frame
+        XCTAssertEqual(recorder.app.images["leaf"].firstMatch.frame.minX, card.minX, accuracy: 1, "Where the cards begin")
+        XCTAssertEqual(name.frame.maxX, card.maxX, accuracy: 1, "As wide as the cards")
         name.write("和堆肥工作坊，帶一盆自己種的香草回家", at: CGVector(dx: 0.97, dy: 0.97))
         let open = name.frame.height
         try recorder.turnHinge(to: 0)
         XCTAssertGreaterThan(name.frame.height, open + 10, "The narrow screen needs more lines: \(recorder.app.debugDescription)")
         try recorder.turnHinge(to: 180)
         XCTAssertEqual(name.frame.height, open, accuracy: 1, "It has kept the lines of the narrow screen")
+    }
+
+    /// A symbol begins where the cards below begin, however wide it is, and at the largest text, where it stands above
+    /// the name, too. In a column for symbols a wide one once stood out of it to the left.
+    func testSymbolBeginsWhereTheCardsBegin() throws {
+        let isWanted = try ScreenRecorder.isWanted("itemheader-symbol", in: "ItemHeader")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        continueAfterFailure = true
+        let recorder = try ScreenRecorder("itemheader-symbol", scene: "List/reports")
+        let app = recorder.app
+        for (report, symbol) in [("冷氣在滴水", "fan"), ("投影機開不了，換過燈泡也一樣，星期五的講座要用", "videoprojector")] {
+            for look in [ScreenRecorder.Look.standard, .largest] {
+                try recorder.restart(look)
+                let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", report)).firstMatch
+                XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+                // At the largest text most of a long name is below the screen.
+                row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05)).tap()
+                let card = app.cells.containing(.staticText, identifier: "優先順序").firstMatch
+                XCTAssertTrue(card.waitForExistence(timeout: 20), app.debugDescription)
+                let picture = app.images.matching(NSPredicate(format: "identifier BEGINSWITH %@", symbol)).onTop.frame
+                let name = app.staticTexts[report].onTop.frame
+                print("PLACE \(symbol) \(look): \(picture), name \(name), card \(card.frame)")
+                XCTAssertEqual(picture.minX, card.frame.minX, accuracy: 1, "\(symbol), \(look): not beside the cards")
+                if look == .standard {
+                    XCTAssertEqual(name.minX - picture.maxX, 16, accuracy: 1, "\(symbol): as far as in a row of iOS")
+                } else {
+                    XCTAssertEqual(picture.minX, name.minX, accuracy: 1, "\(symbol): where the name begins")
+                }
+            }
+        }
     }
 
     /// A tap on the name begins to write there, and goes on when the name needs more lines: in `itemheader-write` the
@@ -93,6 +131,12 @@ final class ItemHeaderTests: XCTestCase {
         let symbol = app.images["leaf"].firstMatch.frame
         XCTAssertEqual(symbol.minX, card.minX, accuracy: 1, "It begins where the card below begins")
         XCTAssertEqual(before.minX - symbol.maxX, 16, accuracy: 1, "As far from the name as in a row")
+        // A name that nobody can change stands as high: `testStandsAsInTheAppStore`.
+        XCTAssertEqual(before.minY - app.navigationBars.firstMatch.frame.maxY, 10, accuracy: 1, "Below the bar")
+        let line = app.staticTexts["每個月第一個星期六"].firstMatch.frame
+        let first = app.cells.containing(.datePicker, identifier: nil).firstMatch.frame
+        XCTAssertEqual(first.minY - line.maxY, 35, accuracy: 1, "As far from the cards as they from each other")
+        XCTAssertEqual(before.maxX, card.maxX, accuracy: 1, "As wide as the cards")
         name.tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
         let writing = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "標題")).firstMatch
@@ -121,7 +165,7 @@ final class ItemHeaderTests: XCTestCase {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
         let bar = app.navigationBars.firstMatch
         let middle = bar.frame.insetBy(dx: bar.frame.width / 4, dy: 8)
-        let pieces = try Picture(app.screenshot().image, width: app.window.frame.width).pieces(in: middle)
+        let pieces = try Picture(app.screenshot().image, width: app.frame.width).pieces(in: middle)
         let texts = bar.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }
         print("NAME \(moment): drawn \(pieces), in the tree \(texts)")
         return !pieces.isEmpty

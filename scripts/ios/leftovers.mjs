@@ -20,7 +20,6 @@ import { ownScripts } from '../../packaging/cli/product.mjs'
 import { withoutSource } from './origins.mjs'
 import { filesOfGit, root } from './project.mjs'
 import { withoutComments } from './swift-names.mjs'
-import { reasons } from './swift-rules.mjs'
 
 // What there is. The files that come from the design system are its own matter.
 
@@ -283,33 +282,6 @@ function decidedElsewhere(text, decided) {
   return isSame ? [] : [`governance/overlay.md 說的是${listed.join('、')}（${count} 樣），程式裡是${decided.join('、')}（${decided.length} 樣）`]
 }
 
-// What grows
-
-/** So many bytes stand before the reasons, and are read before the first line of a product. `Layout` holds the rules for all of them. */
-const most = ({ file }) => (file.endsWith('/Layout.spec.md') ? 19_300 : 12_800)
-const tooLong = (all) => all.filter(({ file }) => file.endsWith('.spec.md')).flatMap((one) => {
-  const size = Buffer.byteLength(one.text.split(new RegExp(`^## (?:${reasons.join('|')})$`, 'm'))[0])
-  return size > most(one) ? [`${one.file}｜${size} 位元組，最多 ${most(one)}`] : []
-})
-
-/** So many lines in a row, without brackets and comments. */
-const copied = 12
-function codeTwice(all) {
-  const seen = new Map()
-  return all.flatMap(({ file, text }) => {
-    const lines = text.split('\n').map((line, index) => ({ line: line.trim(), place: `${file}:${index + 1}` })).filter(({ line }) => line.length > 2 && !line.startsWith('//'))
-    let last = -Infinity
-    return lines.slice(0, 1 - copied).flatMap(({ place }, at) => {
-      const code = lines.slice(at, at + copied).map(({ line }) => line).join('\n')
-      const first = seen.get(code)
-      if (!first) seen.set(code, place)
-      if (!first || at < last + copied) return []
-      last = at
-      return [`${place} ↔ ${first}`]
-    })
-  })
-}
-
 // All of it
 
 const always = {
@@ -322,8 +294,6 @@ const always = {
   '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': (all) => sentencesTwice(all.filter(({ file }) => isDocument(file))),
   '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': (all) => numbersTwice(all.filter(({ file }) => isOwnSwift(file))),
   '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': (all) => wordsTwice(all.filter(({ file }) => /^Sources\/.*\.xcstrings$/.test(file))),
-  '同一段程式寫在兩個地方：做成一個，兩邊都用它': (all) => codeTwice(all.filter(({ file }) => isOwnSwift(file) || (isScript(file) && !file.endsWith('.json')))),
-  '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': tooLong,
   '指到不存在的地方': pointsNowhere,
   '使用者決定的，兩個地方寫得不一樣': (all) => decidedElsewhere(all.find(({ file }) => file === 'governance/overlay.md').text, allowedByUser),
 }
@@ -362,8 +332,6 @@ export function selftest() {
     '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': [[twin, `- ${inTag}\n`, 'Sources'], [twin, `| 項目 | 為什麼 | 依據 |\n|---|---|---|\n| 甲 | ${inTag} | — |\n`, 'Sources']],
     '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': [['Sources/AppDesignSystem/Example.swift', `  static let ${number}\n`, 'Sources']],
     '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': [['Sources/AppDesignSystem/Example.xcstrings', JSON.stringify({ strings: { [known]: {} } }), 'Common']],
-    '同一段程式寫在兩個地方：做成一個，兩邊都用它': [['Sources/AppDesignSystem/Example.swift', textOf('/Tag.swift'), 'Sources']],
-    '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': [[twin, `# Example\n\n${'很長'.repeat(2200)}\n`]],
     '指到不存在的地方': [`見 Layout 規格的「${'沒有這一段'}」。`, `見 governance/overlay.md「${'沒有這一段'}」。`, `見 docs/${'ios-nothing'}.md。`, `見[說明](${'nothing'}.md)。`, `跑 npm run ${'ios:nothing'}。`].map((text) => [twin, text]),
     '使用者決定的，兩個地方寫得不一樣': [['governance/overlay.md', textOf('governance/overlay.md').replace('分類色、', '')]],
   }

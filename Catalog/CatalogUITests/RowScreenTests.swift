@@ -58,7 +58,7 @@ final class RowScreenTests: XCTestCase {
         reminders.shoot("importance")
         // The first page shows all the tags together, below the lists.
         reminders.open()
-        reminders.app.window.swipeUp()
+        reminders.app.swipeUp()
         reminders.pause(1)
         reminders.shoot("root")
         print("recorded system-screens-tags")

@@ -25,9 +25,9 @@ const cut = (place, by) => {
 /** How much two places are the same, 0 to 1. */
 const alike = (a, b) => common(a, b) / (size(a) + size(b) - common(a, b) || 1)
 
-/** A button that is drawn smaller than a finger needs, about in the middle of its place for the finger: `.touchTarget()`. */
+/** A button that is drawn smaller than a finger needs, in the middle of its place for the finger: `.touchTarget()`. */
 const isInTarget = (ink, { type, place, whole = place }) => type === 'Button' && Math.max(whole.width, whole.height) < 45 && holds(whole, ink, 0)
-  && Math.min(ink.width, ink.height) >= 20 && middle(whole).every((one, axis) => Math.abs(one - middle(ink)[axis]) < 3)
+  && Math.min(ink.width, ink.height) >= 20 && middle(whole).every((one, axis) => Math.abs(one - middle(ink)[axis]) < 1)
 
 /** Between two pixels of a ground there is no larger step, also where a shadow makes it slowly darker. */
 const step = 1
@@ -373,9 +373,7 @@ function layersIn({ system, own = [] }) {
     ...nodes.filter(({ type, label }) => type === 'Button' && label).map(({ type, label, frame }) => ({ type, label, place: glassIn(system, frame) ?? toRect(frame) })),
   ].filter(({ place }) => place.width < wide && size(place) > 0 && !isInRow(place) && rows.some((row) => common(row, place) > 0))
   const all = [...menus, ...floating].sort((a, b) => size(b.place) - size(a.place))
-  // The place for a finger reaches over the edge of the glass on which its button lies.
-  const isOn = (one, { place }) => holds(place, one.place, 2) || (one.type === 'Button' && contains(place, middle(one.place)))
-  return { layers: all.filter((one, index) => !all.slice(0, index).some((larger) => isOn(one, larger))), isInRow }
+  return { layers: all.filter((one, index) => !all.slice(0, index).some(({ place }) => holds(place, one.place, 2))), isInRow }
 }
 
 /**
