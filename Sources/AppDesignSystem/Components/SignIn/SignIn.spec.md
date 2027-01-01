@@ -15,7 +15,7 @@
 | 方式 | 怎麼做 | 依據 |
 |---|---|---|
 | Apple 帳號 | `SignInWithAppleButton(.signIn)`，在最上面 | Sign in with Apple：「Prominently display a Sign in with Apple button」；用了社群帳號登入時一定要另外給一種，App Review：「must also offer as an equivalent option another login service」 |
-| 通行密鑰 | 沒有自己的按鈕：打開畫面時 iOS 問要不要用這台裝置上有的，點電子郵件那一格時再建議一次 | Supporting passkeys：「The sheet displays whatever credentials the device has for those types」；Supporting passkeys：「When the user taps the user name field, the system can suggest passkeys」 |
+| 通行密鑰 | 沒有自己的按鈕：打開畫面時 iOS 問要不要用這台裝置上有的，游標在電子郵件那一格時再建議一次 | Supporting passkeys：「The sheet displays whatever credentials the device has for those types」；Supporting passkeys：「When the user taps the user name field, the system can suggest passkeys」 |
 | 電子郵件加驗證碼 | 下面的兩個畫面 | 產品決定：沒有密碼的登入。Apple 只說不要只靠密碼，建議的是通行密鑰（上一列）。Privacy：「Avoid relying solely on passwords for authentication」 |
 
 ## 怎麼用
@@ -36,9 +36,10 @@ WelcomePage("登入後才能借器材", message: "…") {
     try? await authorizationController.performRequests(requests, options: .preferImmediatelyAvailableCredentials)
 }
 
-TextField("電子郵件", text: $email).keyboardType(.emailAddress).textContentType(.username)
+TextField("電子郵件", text: $email).keyboardType(.emailAddress).textContentType(.username).focused($isWriting)
     .task { try? await authorizationController.performAutoFillAssistedRequest(passkey) }
-TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
+TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode).focused($isWriting)
+// 兩頁都是一打開就能打字；電子郵件那一頁上面還疊著驗證碼，所以只做第一次：TextField 規格的「一打開就能打字」
 ```
 
 | 要決定的事 | 規則 | 依據 |
@@ -58,7 +59,8 @@ TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentT
 |---|---|---|
 | 登入服務沒有回應 | `.alert`：說原因，也說可以先用別的方式 | Feedback：「Show people when a command can’t be carried out and help them understand why」 |
 | 人自己取消 | 什麼都不顯示 | Alerts：「Avoid using an alert merely to provide information」 |
-| 傳送了新的驗證碼 | 下面那一行換成「新的驗證碼已傳送到⋯」，上一個的數字和錯誤清掉 | Feedback：「When status feedback is available near the items it describes, people get important information without having to take action」 |
+| 驗證碼不對 | 錯誤寫在那一格下面，數字留著給人改，游標回到那一格 | TextField 規格的「填錯時」；測試：testWritingGoesOnWhereItIsNeeded |
+| 傳送了新的驗證碼 | 下面那一行換成「新的驗證碼已傳送到⋯」，上一個的數字和錯誤清掉，游標回到那一格 | Feedback：「When status feedback is available near the items it describes, people get important information without having to take action」 |
 
 ## 在 iOS 哪裡做同一件事
 

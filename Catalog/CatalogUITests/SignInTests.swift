@@ -1,12 +1,12 @@
 import SpecRecorderTesting
 import XCTest
 
-/// Apple asks: "Make a Sign in with Apple button no smaller than other sign-in buttons".
-///
-///     Record now: signin-ways on iphone ipad duo
 @MainActor
 final class SignInTests: XCTestCase {
-    /// The words of the other button need more than one line then.
+    /// Apple asks: "Make a Sign in with Apple button no smaller than other sign-in buttons". The words of the other
+    /// button need more than one line then.
+    ///
+    ///     Record now: signin-ways on iphone ipad duo
     func testAppleButtonIsAsLargeAtTheLargestText() throws {
         try skipUnlessWanted("signin-ways", in: "SignIn", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("signin-ways-largest", scene: "SignIn/ways")
@@ -16,5 +16,39 @@ final class SignInTests: XCTestCase {
         XCTAssertTrue(apple.waitForExistence(timeout: 20) && other.exists, recorder.app.debugDescription)
         XCTAssertEqual(apple.frame.width, other.frame.width, accuracy: 0.7)
         XCTAssertEqual(apple.frame.height, other.frame.height, accuracy: 0.7)
+    }
+
+    /// Both pages are opened to write one field. iOS offers the code above the keyboard, so it has to be there again
+    /// after a wrong code and after a new one. Who closed it on the first page finds it closed there.
+    ///
+    ///     Record now: signin-code on iphone
+    func testWritingGoesOnWhereItIsNeeded() throws {
+        try skipUnlessWanted("signin-code", in: "SignIn")
+        let app = try ScreenRecorder("signin-code-test", scene: "SignIn/ways").app
+        let (email, code) = ("電子郵件", "6位數驗證碼")
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(app.buttons["使用電子郵件登入"].waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["使用電子郵件登入"].tap()
+        XCTAssertTrue(canWrite(in: email, of: app), app.debugDescription)
+        app.typeText("\n")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 10), "The return key closes it")
+        app.buttons["傳送驗證碼"].tap()
+        XCTAssertTrue(canWrite(in: code, of: app), app.debugDescription)
+        app.typeText("481920")
+        app.scrollUntilKeyboardCloses(from: app.buttons["傳送新的驗證碼"])
+        app.buttons["登入"].tap()
+        XCTAssertTrue(canWrite(in: code, of: app), "After a wrong code\n\(app.debugDescription)")
+        app.scrollUntilKeyboardCloses(from: app.buttons["傳送新的驗證碼"])
+        app.buttons["傳送新的驗證碼"].tap()
+        XCTAssertTrue(canWrite(in: code, of: app), "After a new code\n\(app.debugDescription)")
+        app.back.tap()
+        XCTAssertTrue(app.textFields[email].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(keyboard.waitForExistence(timeout: 3), "It was closed before")
+    }
+
+    /// Without a tap.
+    private func canWrite(in field: String, of app: XCUIApplication) -> Bool {
+        app.textFields.matching(NSPredicate(format: "label == %@ AND hasKeyboardFocus == true", field)).firstMatch
+            .waitForExistence(timeout: 10)
     }
 }

@@ -97,10 +97,14 @@ private struct AppleButton<Way: View>: View {
     }
 }
 
+/// The next page lies over this one, so the keyboard opens only the first time. Whoever comes back gets it from iOS.
 private struct EmailStep: View {
     @Binding var email: String
     let isWorking: Bool
     let send: @MainActor () -> Void
+
+    @State private var hasBegun = false
+    @FocusState private var isWriting: Bool
 
     var body: some View {
         Form {
@@ -111,6 +115,7 @@ private struct EmailStep: View {
                     .textContentType(.username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($isWriting)
             } footer: {
                 Text("會傳送6位數的驗證碼到這裡，不用另外記密碼。")
             }
@@ -127,6 +132,11 @@ private struct EmailStep: View {
             }
             .staysWithSymbols()
         }
+        .task {
+            guard !hasBegun else { return }
+            hasBegun = true
+            isWriting = true
+        }
     }
 }
 
@@ -138,6 +148,7 @@ private struct CodeStep: View {
     @Binding var error: String?
 
     @State private var isNew = false
+    @FocusState private var isWriting: Bool
 
     var body: some View {
         Form {
@@ -146,6 +157,7 @@ private struct CodeStep: View {
                     .accessibilityLabel("6位數驗證碼")
                     .keyboardType(.numberPad)
                     .textContentType(.oneTimeCode)
+                    .focused($isWriting)
                     .fieldError(error)
             } footer: {
                 Text("\(isNew ? "新的驗證碼" : "驗證碼")已傳送到\(email)，10分鐘內有效。")
@@ -156,6 +168,7 @@ private struct CodeStep: View {
                     // They belong to the code before.
                     code = ""
                     error = nil
+                    isWriting = true
                 }
             }
         }
@@ -163,9 +176,13 @@ private struct CodeStep: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("登入", systemImage: "checkmark", role: .confirm) { error = Self.wrongCode }
-                    .disabled(code.count < 6)
+                Button("登入", systemImage: "checkmark", role: .confirm) {
+                    error = Self.wrongCode
+                    isWriting = true
+                }
+                .disabled(code.count < 6)
             }
         }
+        .task { isWriting = true }
     }
 }

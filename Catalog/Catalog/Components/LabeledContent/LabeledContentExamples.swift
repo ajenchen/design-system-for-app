@@ -56,12 +56,7 @@ private struct FieldEditing: View {
             Section("進下一頁改") {
                 helpersLink
                 NavigationLink {
-                    Form {
-                        TextField("為什麼要借", text: $purpose, axis: .vertical)
-                            .accessibilityLabel("為什麼要借")
-                            .staysInSight()
-                    }
-                    .navigationTitle("借用目的")
+                    PurposePage(purpose: $purpose)
                 } label: {
                     LabeledContent("借用目的", value: purpose.isEmpty ? "未設定" : purpose)
                 }
@@ -87,6 +82,24 @@ private struct FieldEditing: View {
                 "幫忙的人", value: helpers.isEmpty ? "未設定" : helpers.map(\.name).formatted(.list(type: .and))
             )
         }
+    }
+}
+
+/// Opened only to write, so the cursor is there at once.
+private struct PurposePage: View {
+    @Binding var purpose: String
+
+    @FocusState private var isWriting: Bool
+
+    var body: some View {
+        Form {
+            TextField("為什麼要借", text: $purpose, axis: .vertical)
+                .accessibilityLabel("為什麼要借")
+                .focused($isWriting)
+                .staysInSight()
+        }
+        .navigationTitle("借用目的")
+        .task { isWriting = true }
     }
 }
 

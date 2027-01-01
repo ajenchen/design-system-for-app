@@ -34,6 +34,7 @@ extension XCUIApplication {
             .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
     }
 
+<<<<<<< HEAD
     /// The row of somebody or something, when other rows have the same words further on. Where several can be chosen, iOS
     /// marks the row itself.
     func row(beginningWith words: String) -> XCUIElement {
@@ -70,6 +71,19 @@ extension XCUIApplication {
         let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
         let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+=======
+    /// A form closes the keyboard when somebody scrolls. The finger starts on something that stands in the form:
+    /// `swipeUp` of the whole form would start on the keyboard.
+    func scrollUntilKeyboardCloses(from place: XCUIElement) {
+        let keyboard = keyboards.firstMatch
+        let finger = place.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // A finger that comes while the keyboard still moves is lost sometimes.
+        for _ in 0..<3 where keyboard.exists {
+            finger.press(forDuration: 0.1, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -150)))
+            _ = keyboard.waitForNonExistence(timeout: 3)
+        }
+        XCTAssertFalse(keyboard.exists, debugDescription)
+>>>>>>> b5f25931 (Pages that open to write one field have the cursor there: signing in by email, its code, and why something is borrowed.)
     }
 
     /// Pulls a sheet down by its title bar, and waits until it is gone or back in its place.
