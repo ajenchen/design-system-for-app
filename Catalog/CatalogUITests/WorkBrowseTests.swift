@@ -372,10 +372,12 @@ final class WorkBrowseTests: XCTestCase {
             try recorder.restart(scene: "team-work/older-fails")
             for _ in 0..<8 where !retry.exists { list.swipeUp() }
             XCTAssertTrue(retry.waitForExistence(timeout: 20))
+            // The row is higher now, and on an iPhone half of its button lies under the search, which takes the tap.
+            list.swipeUp()
         }
         try recorder.change(from: "offline", to: "end-failed") { try reachEnd() }
         // The audit after a picture lays the list out anew. The row comes into view again, and so it tries again.
-        if !retry.waitForExistence(timeout: 2) { try reachEnd() }
+        try reachEnd()
         try recorder.step(from: "end-failed", to: "end-reached", on: retry) {
             $0.tap()
             XCTAssertTrue(retry.waitForNonExistence(timeout: 20))
