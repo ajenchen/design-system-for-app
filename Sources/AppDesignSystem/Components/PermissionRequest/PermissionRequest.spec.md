@@ -58,7 +58,7 @@
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 問之前的說明畫面 | 只有一顆「繼續」，不能往下拉關掉 | 有：面板可以往下拉關掉 | 看完一定要到系統的對話框，由人在那裡決定 | Apple 規範：[Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy)「don’t provide a way for people to leave the screen or window without viewing the system alert」；測試：testExplanationStays |
-| iPad 的面板多大 | 系統給每個 `.sheet` 的大小，580×660，標題從 49% 開始 | 有：「提醒事項」把自己的這一頁設成 624×840，標題從 48% 開始 | 跟同一個 app 別的面板一樣大；字放大到放不下，就往上捲 | Apple 規範：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「Each style uses a default size for the sheet, centering its content on top of a dimmed background view and providing a consistent experience.」；畫面：`permission-notifications`；位置：由系統放在螢幕中間 |
+| iPad 的面板多大 | 系統給每個 `.sheet` 的大小，寬580，標題從 49% 開始 | 有：「提醒事項」把自己的這一頁設成 624×840，標題從 48% 開始 | 跟同一個 app 別的面板一樣大；字放大到放不下，就往上捲 | Apple 規範：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「Each style uses a default size for the sheet, centering its content on top of a dimmed background view and providing a consistent experience.」；畫面：`permission-notifications`；位置：由系統放在螢幕中間 |
 
 ## 參考
 

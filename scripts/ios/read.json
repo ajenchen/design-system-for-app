@@ -2,14 +2,16 @@
   "Alert": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "a3f4a15c31"
   },
   "App": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "d18fe97190"
   },
@@ -30,23 +32,26 @@
   "Button": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "1fadf6a5c3"
+    "sign": "8353d79cdb"
   },
   "ChangeHistory": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "bac3a5c178"
   },
   "Chart": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "2545b2179e"
+    "sign": "5049489810"
   },
   "Color": {
     "reader": "L",
@@ -94,7 +99,8 @@
   "Gallery": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "a9363cb74c"
   },
@@ -136,49 +142,56 @@
   "Menu": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "0aad73a899"
   },
   "Motion": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "245793e83e"
   },
   "NavigationBar": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "5dc5619034"
+    "sign": "e54493317a"
   },
   "Notice": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "96af001354"
+    "sign": "4d33319801"
   },
   "PhotosPicker": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "597a0d88a6"
   },
   "Progress": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "97943515cd"
   },
   "Rating": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "7a820246a7"
   },
@@ -200,7 +213,8 @@
   "Search": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "5f519e7dd6"
   },
@@ -215,21 +229,24 @@
   "Settings": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "232b48d6",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "4f9e26edf8"
   },
   "ShareLink": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "f0c78e794d"
   },
   "Sheet": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "2c08cb08a3"
   },
@@ -244,7 +261,8 @@
   "TabBar": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "a8718ccd",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "7b7078f25e"
   },
@@ -265,7 +283,8 @@
   "Tip": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "1ba4ceb004"
   },
@@ -287,14 +306,16 @@
   "Writing": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "0d63d0c828"
+    "sign": "de81f67426"
   },
   "其他": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "5cdcf86b",
+    "commit": "8b197455",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "a4748c1b09"
   },
