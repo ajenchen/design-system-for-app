@@ -14,9 +14,12 @@ final class RecentSearchTests: XCTestCase {
 
     private func searchTwice(in bundle: String, _ page: String, for text: String) throws {
         let system = try SystemApp.start("recent-search", bundle, self)
-        startSearch(in: system)
-        system.type(text + "\n")
-        system.pause(3)
+        search(for: text, in: system)
+        // Photos says what is new when its search is already open.
+        if system.tap("繼續", isNeeded: false) {
+            system.open()
+            search(for: text, in: system)
+        }
         system.shoot("\(page)-found")
         // An app keeps a search only after somebody used it.
         let first = system.app.cells.element(boundBy: 0)
@@ -27,6 +30,12 @@ final class RecentSearchTests: XCTestCase {
         system.pause(1)
         system.shoot(page)
         print("recorded system-screens-recent-search \(page)")
+    }
+
+    private func search(for text: String, in system: SystemApp) {
+        startSearch(in: system)
+        system.type(text + "\n")
+        system.pause(3)
     }
 
     private func startSearch(in system: SystemApp) {

@@ -182,6 +182,9 @@ final class SystemScreenTests: XCTestCase {
     func testCalendar() throws {
         let calendar = try SystemApp.start("calendar", "mobilecal", self)
         calendar.shoot("root")
+        calendar.tap("行事曆", "calendars-button")
+        calendar.shoot("calendars")
+        calendar.open()
         calendar.tap("加入行程", "新增行程", "加入", "新增", "add-plus-button")
         calendar.shoot("new")
         calendar.write("木工入門", in: "標題")
