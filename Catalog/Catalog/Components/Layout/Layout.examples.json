@@ -56,12 +56,11 @@
       "id": "arrangement-ios",
       "title": "iOS 的兩塊並排",
       "detail": "iOS 27.1自己怎麼分兩塊。手機橫放時只留第一塊。",
+      "proof": true,
       "devices": [
         "ipad",
-        "duo",
-        "duo-folded"
-      ],
-      "proof": true
+        "duo"
+      ]
     },
     {
       "id": "arrangement-older",
@@ -90,35 +89,32 @@
       "title": "iOS 的底部",
       "detail": "iOS 自己的底部工具列離螢幕的邊多遠。iPhone Duo 的在旁邊。",
       "proof": true,
+      "fullScreen": true,
       "devices": [
         "ipad",
-        "duo",
-        "duo-folded"
-      ],
-      "fullScreen": true
+        "duo"
+      ]
     },
     {
       "id": "bottom-library",
       "title": "元件庫的底部",
       "detail": "浮在底部的留言輸入列，離螢幕的邊跟「訊息」的輸入列、iOS 的工具列一樣遠。",
       "proof": true,
+      "fullScreen": true,
       "devices": [
         "ipad",
-        "duo",
-        "duo-folded"
-      ],
-      "fullScreen": true
+        "duo"
+      ]
     },
     {
       "id": "field-in-tabs",
       "title": "底部的輸入列",
       "detail": "輸入列離螢幕的邊跟「訊息」的一樣遠。app 的分頁列在下面時，這一頁把它收起來。",
+      "fullScreen": true,
       "devices": [
         "ipad",
-        "duo",
-        "duo-folded"
-      ],
-      "fullScreen": true
+        "duo"
+      ]
     },
     {
       "id": "rows-like-ios",
@@ -131,35 +127,36 @@
       "id": "margins-ios",
       "title": "iOS 給的邊距",
       "detail": "SwiftUI 能給清單外面的邊距，每一種一行；最下面是清單，一列有底，一列沒有底。",
-      "devices": [
-        "ipad",
-        "duo",
-        "duo-folded"
-      ],
       "fullScreen": true,
-      "proof": true
+      "proof": true,
+      "iphone": false,
+      "devices": [
+        "ipad"
+      ]
     },
     {
       "id": "rows-sidebar",
       "title": "側欄裡的列",
       "detail": "寬螢幕的第一欄，用我們的列。藍線是 `.pageMargins()` 的兩邊。",
+      "fullScreen": true,
+      "proof": true,
+      "iphone": false,
       "devices": [
         "ipad",
         "duo"
-      ],
-      "fullScreen": true,
-      "proof": true
+      ]
     },
     {
       "id": "rows-sidebar-ios",
       "title": "iOS 側欄裡的列",
       "detail": "寬螢幕的第一欄，只用 iOS 的列。",
+      "fullScreen": true,
+      "proof": true,
+      "iphone": false,
       "devices": [
         "ipad",
         "duo"
-      ],
-      "fullScreen": true,
-      "proof": true
+      ]
     },
     {
       "id": "rows-cut",
