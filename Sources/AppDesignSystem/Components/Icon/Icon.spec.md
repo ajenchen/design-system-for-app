@@ -87,7 +87,7 @@ ContentUnavailableView("離線", systemImage: "wifi.slash")          // 單獨�
 
 ## 無障礙
 
-- 單獨的 `Image` 給 `.accessibilityLabel`；旁邊的文字已經說了，就加 `.accessibilityHidden(true)`。`Label` 自己會處理。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Exclude purely decorative images」。
+- 單獨的 `Image` 給 `.accessibilityLabel`；旁邊的文字已經說了，就加 `.accessibilityHidden(true)`。寫在一段字裡的，iOS 連它的名字一起唸，所以整段字給 `.accessibilityLabel`，只寫字。`Label` 自己會處理。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Exclude purely decorative images」。
 
 ## 參考
 

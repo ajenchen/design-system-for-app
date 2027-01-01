@@ -168,7 +168,7 @@ private struct SymbolColors: View {
                 Button("加入行事曆", systemImage: "calendar.badge.plus") {}
             }
             Section("寫在文字裡，跟文字同色") {
-                Text("\(Image(systemName: "mappin.and.ellipse")) 圖書室 · 一樓")
+                Text("\(Image(systemName: "mappin.and.ellipse")) 圖書室 · 一樓").accessibilityLabel("圖書室 · 一樓")
             }
             Section("狀態用狀態色") {
                 Label {

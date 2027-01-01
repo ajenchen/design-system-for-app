@@ -23,7 +23,7 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: messa
 | 對整列做的一個動作 | `trailing`：一顆 `Button`，不寫樣式，跟 TestFlight 的「更新」一樣（[圖](https://apps.apple.com/tw/app/id899247664)），也不會整列都變成按鈕 |
 | 一段話、進度 | `details`，字自動用說明的樣子。一段話，點進去看得到全文時可以限制成兩行，跟「郵件」一樣（[Mail](https://support.apple.com/guide/iphone/check-your-email-iph461684497/ios)：預設顯示兩行） |
 | 幾件小事，例如日期和人數 | `details` 裡的一段 `Text("\(workshop.start.dayText(.numeric, withTime: true)) · 還有4個名額")`，由 iOS 換行 |
-| 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中")`、`Text("\(Text(loan.dueDate.dayText(.numeric)).foregroundStyle(ColorToken.errorText)) · 林以澄")` |
+| 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中").accessibilityLabel("借出中")`、`Text("\(Text(loan.dueDate.dayText(.numeric)).foregroundStyle(ColorToken.errorText)) · 林以澄")` |
 | 開關 | 列放進開關裡：`Toggle(isOn: …) { ItemRow(…) }` |
 | 收到的東西，例如訊息和通知 | `isUnread: true`，看過了是 `false`。只在 `List` 裡用，樣子是 `.plain`、`.insetGrouped` 或 `.sidebar`：點畫在清單留的邊距裡，清單以外沒有那個地方，就不畫（實測：item-row-unread-room、item-row-unread-column） |
 | 同一組裡的按鈕，例如「新增子任務」 | [`.labelStyle`](https://developer.apple.com/documentation/swiftui/labelstyle)`(.besideUnread)`：上面的列空了點的位置，按鈕的符號和字才跟它們對齊 |
