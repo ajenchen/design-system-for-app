@@ -270,6 +270,32 @@ final class TextBehaviourTests: XCTestCase {
         }
     }
 
+    /// An item between two others is taken back whole. Otherwise everything before it would be taken back at the wrong
+    /// place, which stops the app when another list stands below.
+    func testItemBetweenOthersIsTakenBack() throws {
+        let recorder = try show("RichText/empty", as: "item-back"), app = recorder.app
+        let editor = app.textViews["借用須知"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText("- 手套\n\n1. 雨衣")
+        XCTAssertTrue(app.staticTexts["- 手套\n1. 雨衣"].waitForExistence(timeout: 5), app.debugDescription)
+        app.typeKey(.upArrow, modifierFlags: [])
+        app.typeKey(.rightArrow, modifierFlags: .command)
+        app.typeText("\n")
+        XCTAssertTrue(app.staticTexts["- 手套\n- \n1. 雨衣"].waitForExistence(timeout: 5), app.debugDescription)
+        app.typeKey("z", modifierFlags: .command)
+        XCTAssertTrue(app.staticTexts["- 手套\n1. 雨衣"].waitForExistence(timeout: 5), app.debugDescription)
+        var said: [String] = []
+        repeat {
+            app.typeKey("z", modifierFlags: .command)
+            pause(0.5)
+            said.append(editor.value as? String ?? "")
+        } while said.last != "" && said.count < 20
+        print("ITEM \(said)")
+        XCTAssertEqual(said.last, "", "\(said)")
+    }
+
     /// A list has its marker before there is a word behind it, however it begins, and the prompt is gone. At the end of a
     /// text iOS draws it only when something stands there.
     func testMarkerStandsThereBeforeTheFirstWord() throws {
