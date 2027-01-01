@@ -6,7 +6,7 @@ import SwiftUI
 /// failure, and is gone after the last page. Rules: LoadMoreRow.spec.md.
 public struct LoadMoreRow: View {
     private struct Trigger: Equatable {
-        var isVisible: Bool
+        var visible: Int?
         var hasMore: Bool
         var pages: Int
     }
@@ -14,7 +14,8 @@ public struct LoadMoreRow: View {
     private let hasMore: Bool
     private let load: @MainActor () async throws -> Void
 
-    @State private var isVisible = false
+    /// The page whose row is on the screen. The next one may appear before the last one is gone.
+    @State private var visible: Int?
     @State private var loader = PageLoader()
 
     /// - Parameters:
@@ -36,12 +37,12 @@ public struct LoadMoreRow: View {
                     tokens: loader.hasFailed ? [.font(.headline), .foreground("Color(.label)", Color(.label))] : [],
                     usage: "LoadMoreRow(hasMore: …) { try await … }"
                 )
-                .onAppear { isVisible = true }
-                .onDisappear { isVisible = false }
-                .task(id: Trigger(isVisible: isVisible, hasMore: hasMore, pages: loader.pages)) {
+                .onAppear { [page = loader.pages] in visible = page }
+                .onDisappear { [page = loader.pages] in if visible == page { visible = nil } }
+                .task(id: Trigger(visible: visible, hasMore: hasMore, pages: loader.pages)) {
                     // The rows that just came in first have to push this one away, or it would load page after page.
                     let move = Duration.seconds(CATransaction.animationDuration())
-                    guard isVisible, hasMore, (try? await Task.sleep(for: move)) != nil else { return }
+                    guard visible == loader.pages, hasMore, (try? await Task.sleep(for: move)) != nil else { return }
                     loader.start(load)
                 }
         }

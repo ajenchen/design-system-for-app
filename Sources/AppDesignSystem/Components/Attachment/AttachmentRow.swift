@@ -146,6 +146,7 @@ public struct AttachmentRow: View {
             image
                 .resizable()
                 .scaledToFit()
+                .accessibilityIgnoresInvertColors(thumbnail != nil)
                 // The paper of an icon has its own corners.
                 .clipShape(.rect(cornerRadius: thumbnail == nil ? 0 : radius, style: .continuous))
                 .frame(width: column, height: column)

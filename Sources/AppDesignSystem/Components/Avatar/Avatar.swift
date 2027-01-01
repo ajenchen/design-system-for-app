@@ -206,11 +206,11 @@ public struct Avatar: View {
     @ViewBuilder private func picture(_ diameter: CGFloat) -> some View {
         switch content {
         case .image(let image?, _):
-            image.resizable().scaledToFill()
+            face(image)
         case .url(let url, let name):
             AsyncImage(url: url) { phase in
                 if let image = phase.image {
-                    image.resizable().scaledToFill()
+                    face(image)
                 } else {
                     stand(for: name, diameter)
                 }
@@ -222,6 +222,11 @@ public struct Avatar: View {
         case .symbol(let name, _):
             symbol(name, diameter)
         }
+    }
+
+    /// A photo with inverted colours shows nobody, so it stays as it is: `Photo`.
+    private func face(_ image: Image) -> some View {
+        image.resizable().scaledToFill().accessibilityIgnoresInvertColors()
     }
 
     /// Without a picture: a person has initials, or an outline when they would be too long, as in Contacts. A thing

@@ -52,6 +52,7 @@ final class WorkStore {
             olderFails -= 1
             throw URLError(.notConnectedToInternet)
         }
+        guard hasOlder else { return }
         items += WorkData.older
         hasOlder = false
     }

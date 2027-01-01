@@ -148,8 +148,8 @@
       },
       "ours": {
         "example": "photo-grid",
-        "from": "Button(木工坊)",
-        "to": "white: Text(木工坊)"
+        "from": "Button(攝影棚)",
+        "to": "white: Text(攝影棚)"
       }
     },
     {
@@ -164,8 +164,8 @@
       },
       "ours": {
         "example": "photo-grid",
-        "from": "Button(木工坊)",
-        "to": "white: Text(木工坊)"
+        "from": "Button(攝影棚)",
+        "to": "white: Text(攝影棚)"
       }
     },
     {
@@ -179,7 +179,7 @@
       },
       "ours": {
         "example": "photo-grid",
-        "from": "Button(木工坊)"
+        "from": "Button(攝影棚)"
       }
     }
   ]

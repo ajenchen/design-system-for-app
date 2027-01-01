@@ -199,7 +199,7 @@
       "ours": {
         "example": "photo-grid",
         "in": [
-          "Photo 1"
+          "Photo 2"
         ]
       },
       "ios": {
@@ -210,7 +210,7 @@
         ]
       },
       "same": {
-        "Photo 1": "Button(春天的步道 Album, 4 assets.) 的圖"
+        "Photo 2": "Button(春天的步道 Album, 4 assets.) 的圖"
       }
     }
   ],

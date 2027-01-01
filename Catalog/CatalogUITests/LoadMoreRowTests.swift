@@ -56,6 +56,13 @@ final class LoadMoreRowTests: XCTestCase {
         XCTAssertTrue(list(40).exists, "One page, not two")
     }
 
+    /// A page of two rows pushes nothing away, and nobody can scroll there.
+    func testShortPagesLoadUntilTheLast() throws {
+        try skipUnlessWanted("loadmorerow-short-pages")
+        let app = try ScreenRecorder("loadmorerow-short-pages-measured", scene: "LoadMoreRow/short-pages").app
+        XCTAssertTrue(app.collectionViews["shown-8"].waitForExistence(timeout: 20), app.debugDescription)
+    }
+
     private func skipUnlessWanted(_ name: String) throws {
         let isWanted = try ScreenRecorder.isWanted(name, in: "LoadMoreRow")
         try XCTSkipUnless(isWanted, "This run does not record it")
