@@ -68,6 +68,48 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(becomesTrue { garden.isSelected })
     }
 
+    /// The server suggests three events, and the one that was found is none of them.
+    func testWhatWasFoundCanStillBeTakenOut() throws {
+        let app = try start("found", of: "FilterEditor")
+        let rule = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "快速過濾")).firstMatch
+        XCTAssertTrue(rule.waitForExistence(timeout: 10))
+        rule.tap()
+        let suggested = row("屋頂觀星夜", in: app), found = row("親子木工課", in: app)
+        XCTAssertTrue(suggested.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(found.exists)
+        app.search.tap()
+        app.searchFields.onTop.typeText("親子")
+        XCTAssertTrue(found.waitForExistence(timeout: 5), app.debugDescription)
+        found.tap()
+        XCTAssertTrue(becomesTrue { found.isSelected })
+        app.buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
+        XCTAssertTrue(suggested.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(found.isSelected, "It stands with the suggestions")
+        found.tap()
+        XCTAssertTrue(becomesTrue { !found.isSelected })
+    }
+
+    /// Only an arrow closes a level. The row that was chosen does not go away under the finger, and what was found in a
+    /// search stands in its level afterwards.
+    func testAChoiceClosesNoLevel() throws {
+        let app = try start("levels", of: "SelectionList")
+        let chosen = row("春季工作坊", in: app), other = row("表單", in: app), found = row("木工坊", in: app)
+        XCTAssertTrue(chosen.waitForExistence(timeout: 10))
+        XCTAssertFalse(found.exists, "Its level is closed")
+        other.tap()
+        XCTAssertTrue(becomesTrue { other.isSelected && !chosen.isSelected }, app.debugDescription)
+        XCTAssertFalse(chosen.waitForNonExistence(timeout: 2), "Its levels stay open")
+        app.search.tap()
+        app.searchFields.onTop.typeText("木工")
+        XCTAssertTrue(found.waitForExistence(timeout: 5), app.debugDescription)
+        found.tap()
+        XCTAssertTrue(becomesTrue { found.isSelected })
+        app.buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
+        XCTAssertTrue(other.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(found.exists, "Its level is open now")
+        XCTAssertTrue(chosen.exists, "and so are the ones from before")
+    }
+
     /// The name, the note and the value: none of them stands out more than the name.
     func testAllWordsOfWhatCannotBeChosenArePale() throws {
         let app = try start("unavailable", of: "SelectionList")

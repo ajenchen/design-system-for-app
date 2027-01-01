@@ -22,14 +22,19 @@ SelectionList(places, selection: $chosen) { ItemRow($0.name) }
 SelectionList(from: .sections([SelectionSection("最近用過", recent), SelectionSection("其他", others)], matches: …), …)
 SelectionList(from: .tree(folders, children: \.folders, title: \.name), …)
 SelectionList(from: .load { .tree(try await api.rooms(), children: \.rooms, title: \.name) }, …)
-SelectionList(from: .search { text in [SelectionSection(try await api.find(text))] }, …)
+SelectionList(from: .search { text in
+    let found = try await api.find(text)
+    guard text.isEmpty else { return [SelectionSection(found)] }
+    // chosen：選好的那些項目。排在最前面，而且不列兩次。
+    return [SelectionSection("建議", chosen + found.filter { one in !chosen.contains { $0.id == one.id } })]
+}, …)
 ```
 
 - 放在推進去的下一頁或面板裡。面板的取消和完成由外層放，先改一份草稿，按完成才寫回去：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「The Cancel (or Close) button dismisses a sheet without saving any changes」。
 - 單選推進下一頁時加 `.dismissesAfterChoice()`，選了就回上一頁，跟系統的 [`.navigationLink`](https://developer.apple.com/documentation/swiftui/pickerstyle/navigationlink) 一樣。
 - 單選而且可以不選時給 `none: "無"`：排在最前面的一個選項，選了就是 `nil`。
 - `isEnabled` 決定哪些不能選；有上限用 `limit`。
-- 還沒打字時，伺服器會先收到空的文字，回「建議」的那些。清單沒列完就在 `footer` 說。
+- 還沒打字時，伺服器會先收到空的文字，回「建議」的那些，選好的排在最前面。少了它們，字一清掉，選好的就看不到也拿不掉；打開之前選的是哪些項目，清單自己不知道，要由外面給（測試：testWhatWasFoundCanStillBeTakenOut）。清單沒列完就在 `footer` 說。
 
 ## 規則
 
@@ -42,7 +47,7 @@ SelectionList(from: .search { text in [SelectionSection(try await api.find(text)
 | 一打開 | 從第一個開始列，離標題列35；選好的那個在很後面也不會自己捲過去 | 系統的 `Picker` 推進去的一頁也一樣，40個選項選好第35個，打開還是第1個在最上面。實測：selectionlist-opens-at-first |
 | 分區 | 猜得到的先列，寫「建議」；其他的在下面。標題和列的距離由 `Section` 排 | 「設定」：加入語言的第一區是系統的語言（`long-lists-languages`），搜尋一打開先列「建議」（`recent-search-settings`） |
 | 打字問伺服器 | 每打一個字就問，前一次的取消 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「If possible, start search immediately when a person types」 |
-| 一層包一層 | 原地展開，箭頭在列尾，有選到的那幾層一開始就開著 | 「行事曆」的每一組也是點了標題尾端的箭頭，原地打開：`text-lists-calendars`。SwiftUI 的 [`List`](https://developer.apple.com/documentation/swiftui/list) 給一層包一層的資料時也是：「uses collapsing cells to allow the user to navigate the tree structure」。先開好選到的那幾層，跟「檔案」一打開就在東西現在的地方一樣：`files-move-folders` |
+| 一層包一層 | 原地展開，箭頭在列尾，有選到的那幾層一開始就開著。只有箭頭會收起一層，選了別的不會；從搜尋選的，那一層跟著打開 | 「行事曆」的每一組也是點了標題尾端的箭頭，原地打開：`text-lists-calendars`。SwiftUI 的 [`List`](https://developer.apple.com/documentation/swiftui/list) 給一層包一層的資料時也是：「uses collapsing cells to allow the user to navigate the tree structure」。先開好選到的那幾層，跟「檔案」一打開就在東西現在的地方一樣：`files-move-folders`；測試：testAChoiceClosesNoLevel |
 | 在一層包一層裡搜尋 | 列出每一層的結果，照它在哪裡分區：「本館 › 三樓」。找到的那一層自己不能選時，列出它裡面的：找「屋頂」，在「屋頂」下面列「菜園」 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「consider categorizing them to help people find what they want」；測試：testSearchShowsWhatIsInsideALevel |
 | 載入中、失敗、找不到 | ContentState，失敗可以再試一次。沒有網路時才說網路，網路回來就自己再試。用 iOS 的字：「正在載入項目」「無法載入」「沒有項目」（測試：testWordsOfSelectionList） | [Loading](https://developer.apple.com/design/human-interface-guidelines/loading)「Clearly communicate that content is loading」 |
 

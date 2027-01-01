@@ -73,8 +73,7 @@
     "- Markdown 用 `AttributedString(markdown:options:)` 加 `.inlineOnlyPreservingWhitespace` 讀，才會留住換行。使用者打的純文字不要當 Markdown 讀，`2*3*4` 會少掉星號。"
   ],
   "SelectionList": [
-    "- `isEnabled` 決定哪些不能選；有上限用 `limit`。",
-    "- 還沒打字時，伺服器會先收到空的文字，回「建議」的那些。清單沒列完就在 `footer` 說。"
+    "- `isEnabled` 決定哪些不能選；有上限用 `limit`。"
   ],
   "TeamWork": [
     "團隊用來分工，虛構的範例產品：有哪些事、誰在做、做到哪裡。"

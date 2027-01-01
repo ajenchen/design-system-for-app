@@ -311,12 +311,17 @@ struct WorkParentList: View {
         SelectionList(
             from: .search { text in
                 try await WorkNetwork.wait()
-                guard !text.isEmpty else { return [SelectionSection("建議", Array(larger.prefix(5)))] }
-                return [
-                    SelectionSection(larger.filter {
-                        $0.title.localizedStandardContains(text) || $0.id.localizedStandardContains(text)
-                    }),
-                ]
+                guard text.isEmpty else {
+                    return [
+                        SelectionSection(larger.filter {
+                            $0.title.localizedStandardContains(text) || $0.id.localizedStandardContains(text)
+                        }),
+                    ]
+                }
+                // What is chosen may not be one of the first five, and has to be seen here.
+                let chosen = store.items.filter { $0.id == item.parent }
+                let others = larger.filter { $0.id != item.parent }
+                return [SelectionSection("建議", Array((chosen + others).prefix(5)))]
             },
             selection: Binding { item.parent } set: { item.parent = $0 },
             // A piece of an item cannot be without it.

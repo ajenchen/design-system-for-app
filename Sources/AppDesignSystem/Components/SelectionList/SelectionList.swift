@@ -26,7 +26,8 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
     @State private var query = ""
     @State private var attempt = 0
     @State private var answer: (request: Request, answer: Answer)?
-    /// The open levels of a tree. `nil` until people open or close one: then the ones around the chosen items are open.
+    /// The open levels of a tree. `nil` until people open or close one, or choose: then the ones around the chosen items
+    /// are open.
     @State private var expanded: Set<Item.ID>?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dismissesAfterChoice) private var dismissesAfterChoice
@@ -310,6 +311,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
         if let title = choices.none, text.isEmpty {
             Section {
                 SelectionRow(isChosen: choices.chosen.isEmpty, isEnabled: true) {
+                    keepLevels()
                     choices.chooseNone()
                     if dismissesAfterChoice { dismiss() }
                 } content: {
@@ -342,6 +344,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
             mark: choices.takesOne ? .checkmark : .circle, isChosen: choices.chosen.contains(item.id),
             isEnabled: choices.canChoose(item)
         ) {
+            keepLevels(andOpenTo: choices.chosen.contains(item.id) ? nil : item)
             choices.choose(item)
             if choices.takesOne, dismissesAfterChoice { dismiss() }
         } content: {
@@ -352,15 +355,26 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
     }
 
     private func openLevels(_ items: [Item], _ children: KeyPath<Item, [Item]?>) -> Binding<Set<Item.ID>> {
-        Binding { expanded ?? aroundChoices(items, children) } set: { expanded = $0 }
+        Binding { expanded ?? levels(around: choices.chosen, items, children) } set: { expanded = $0 }
     }
 
-    private func aroundChoices(_ items: [Item], _ children: KeyPath<Item, [Item]?>) -> Set<Item.ID> {
+    /// Only an arrow closes a level, so what is open stays open when people choose. What was found in a search can be
+    /// seen in its level afterwards.
+    private func keepLevels(andOpenTo item: Item? = nil) {
+        let content = loaded?.content(for: "", isEnabled: choices.isEnabled)
+        guard case .tree(let items, let children)? = content else { return }
+        let open = expanded ?? levels(around: choices.chosen, items, children)
+        expanded = open.union(item.map { levels(around: [$0.id], items, children) } ?? [])
+    }
+
+    private func levels(
+        around chosen: Set<Item.ID>, _ items: [Item], _ children: KeyPath<Item, [Item]?>
+    ) -> Set<Item.ID> {
         items.reduce(into: []) { open, item in
             let inside = item[keyPath: children] ?? []
-            let deeper = aroundChoices(inside, children)
+            let deeper = levels(around: chosen, inside, children)
             open.formUnion(deeper)
-            if !deeper.isEmpty || inside.contains(where: { choices.chosen.contains($0.id) }) { open.insert(item.id) }
+            if !deeper.isEmpty || inside.contains(where: { chosen.contains($0.id) }) { open.insert(item.id) }
         }
     }
 
