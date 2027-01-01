@@ -26,7 +26,7 @@ public struct NameField: View {
         TextField(title, text: $text, prompt: prompt.map { Text($0) }, axis: .vertical)
             .accessibilityLabel(title)
             .focused($isFocused)
-            .heightFollowsWidth()
+            .staysInSight()
             .onChange(of: text) { old, new in
                 // In a field that grows, iOS writes a line break for Return.
                 guard new.contains(where: \.isNewline) else { return }

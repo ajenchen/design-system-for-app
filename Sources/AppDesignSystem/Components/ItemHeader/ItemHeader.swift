@@ -20,7 +20,7 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
 
     /// - Parameters:
     ///   - subtitle: Something short, such as who it is from. A description is a section of its own below.
-    ///   - picture: An `Avatar` in its `.header` size.
+    ///   - picture: An `Avatar`. One of this very thing is `.header`, one that only says which kind it is `.inline`.
     ///   - actions: One button with `.buttonStyle(.borderedProminent)`. After it is done it says what comes next. One
     ///     that cancels is `.bordered`. The other actions of the page are in the toolbar.
     public init(

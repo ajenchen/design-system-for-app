@@ -212,6 +212,13 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
         try recorder.shoot("writing")
         try recorder.finish()
+        // In the largest text the same words need more room than there is above the keyboard.
+        try recorder.restart(.largest)
+        XCTAssertTrue(writing.waitForExistence(timeout: 20), app.debugDescription)
+        writing.write(words, at: CGVector(dx: 0.97, dy: 0.97))
+        let keyboard = app.keyboards.firstMatch.frame.minY
+        let isSeen = becomesTrue { app.staticTexts["每個月第一個星期六"].firstMatch.frame.minY - 4 <= keyboard }
+        XCTAssertTrue(isSeen, "The line that is written is behind the keyboard: \(app.debugDescription)")
     }
 
     /// Scrolls slowly. Below zero the page goes up, and there an open iPhone Duo takes the bar away, on every page of iOS:
