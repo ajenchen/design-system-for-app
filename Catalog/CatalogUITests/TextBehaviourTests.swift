@@ -494,6 +494,19 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertEqual(editor.value as? String, "手套\n鞋子\n最後")
         XCTAssertTrue(app.staticTexts["- 手套\n- 鞋子\n最後"].waitForExistence(timeout: 5), app.debugDescription)
         try recorder.shoot("ended")
+
+        // An item between two others leaves no space behind its words, and a number stays as it was written.
+        try recorder.restart(scene: "RichText/empty")
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        editor.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText("01. 手套\n- 鞋子\n雨衣")
+        app.typeKey(.upArrow, modifierFlags: [])
+        app.typeKey(.rightArrow, modifierFlags: .command)
+        app.typeText("\n帽子")
+        XCTAssertTrue(
+            app.staticTexts["01. 手套\n- 鞋子\n- 帽子\n- 雨衣"].waitForExistence(timeout: 5), app.debugDescription
+        )
     }
 
     /// A marker in front of copied words is pasted with them. At the start of a line it begins a list, as a typed one

@@ -22,7 +22,8 @@ struct ListMarker: Equatable {
         let word = line[..<space]
         if ["•", "*"].contains(String(word)) { return ListMarker(style: .disc) }
         if word == "-" { return ListMarker(style: .hyphen) }
-        guard word.last == ".", let number = Int(word.dropLast()), (0...999).contains(number) else { return nil }
+        // `01.` and `+1.` would be stored as another number than somebody has written.
+        guard let number = Int(word.dropLast()), (0...999).contains(number), word == "\(number)." else { return nil }
         return ListMarker(style: .decimal, number: number, length: word.count + 1)
     }
 
@@ -96,8 +97,9 @@ extension NSAttributedString {
         var last: (list: NSTextList, number: Int)?
         var place = 0
         while place < length {
-            var line = (string as NSString).paragraphRange(for: NSRange(location: place, length: 0))
+            let line = (string as NSString).paragraphRange(for: NSRange(location: place, length: 0))
             place = NSMaxRange(line)
+            var kept = [line]
             let style = attribute(.paragraphStyle, at: line.location, effectiveRange: nil) as? NSParagraphStyle
             if let list = style?.textLists.last {
                 let goesOn = last?.list.style == list.style
@@ -105,19 +107,27 @@ extension NSAttributedString {
                 last = (list, number)
                 result += AttributedString(ListMarker(style: list.style, number: number).text)
                 // iOS puts a space into the item that Return begins, and leaves it behind the words.
-                line.length -= (string as NSString).substring(with: line).reversed().prefix { $0 == " " }.count
+                let all = (string as NSString).substring(with: line)
+                let words = all.last?.isNewline == true ? all.dropLast() : all[...]
+                let spaces = words.reversed().prefix { $0 == " " }.count, count = words.utf16.count
+                kept = [
+                    NSRange(location: line.location, length: count - spaces),
+                    NSRange(location: line.location + count, length: line.length - count),
+                ]
             } else {
                 last = nil
             }
-            enumerateAttributes(in: line) { look, range, _ in
-                // A picture that somebody has pasted is one character.
-                let words = (string as NSString).substring(with: range).replacing("\u{FFFC}", with: "")
-                var part = AttributedString(words)
-                part.inlinePresentationIntent = Self.intent(in: look)
-                part.link = look[.link] as? URL ?? (look[.link] as? String).flatMap { LinkDraft.url(written: $0) }
-                // Links from other apps often bring the line of a link with them.
-                if part.link == nil, Self.hasLine(.underlineStyle, in: look) { part.uiKit.underlineStyle = .single }
-                result += part
+            for words in kept {
+                enumerateAttributes(in: words) { look, range, _ in
+                    // A picture that somebody has pasted is one character.
+                    let text = (string as NSString).substring(with: range).replacing("\u{FFFC}", with: "")
+                    var part = AttributedString(text)
+                    part.inlinePresentationIntent = Self.intent(in: look)
+                    part.link = look[.link] as? URL ?? (look[.link] as? String).flatMap { LinkDraft.url(written: $0) }
+                    // Links from other apps often bring the line of a link with them.
+                    if part.link == nil, Self.hasLine(.underlineStyle, in: look) { part.uiKit.underlineStyle = .single }
+                    result += part
+                }
             }
         }
         return result
