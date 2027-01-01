@@ -9,13 +9,29 @@ import XCTest
 /// pictures come last.
 @MainActor
 final class TextBehaviourTests: XCTestCase {
-    /// A form closes the number pad when somebody scrolls, so nothing above the keyboard has to do it.
-    func testScrollingClosesTheNumberPad() throws {
-        let recorder = try show("TextField/ios", as: "scrolling"), app = recorder.app
+    /// The number pad has no key that closes it, and scrolling does not close it on a page of iOS that is not longer than
+    /// the screen. So a button above it does, also where the field stands in a `Stepper`. Once scrolling does it again,
+    /// this test says so, and the button can go.
+    func testNumberPadHasAButtonThatClosesIt() throws {
+        let recorder = try show("TextField/ios", as: "number-pad"), app = recorder.app, keyboard = app.keyboards.firstMatch
         app.textFields["percent"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
-        app.scrollUntilKeyboardCloses(from: app.staticTexts["最多30人。"])
-        try recorder.shoot("scrolled")
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 20))
+        let finger = app.staticTexts["最多30人。"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // A finger that comes while the keyboard still moves is lost sometimes.
+        for _ in 0..<3 {
+            finger.press(forDuration: 0.1, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -150)))
+            XCTAssertFalse(keyboard.waitForNonExistence(timeout: 3), "Scrolling closes the number pad of iOS")
+        }
+        for (scene, name) in [("TextField/units", "名額"), ("TextField/units", "重量"), ("Stepper/typing", "傳單")] {
+            try recorder.restart(scene: scene)
+            XCTAssertTrue(app.textFields[name].waitForExistence(timeout: 20), app.debugDescription)
+            app.textFields[name].tap()
+            XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout: 20), "\(name)\n\(app.debugDescription)")
+            XCTAssertTrue(keyboard.exists, app.debugDescription)
+            app.buttons["完成"].tap()
+            XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
+            XCTAssertFalse(app.buttons["完成"].exists, app.debugDescription)
+        }
     }
 
     /// The unit that iOS writes itself stands behind the number.
@@ -302,6 +318,14 @@ final class TextBehaviourTests: XCTestCase {
         app.descendants(matching: .any)["list.number"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["1. "].waitForNonExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(editor.value as? String, "")
+        // So does Delete.
+        try recorder.restart()
+        write()
+        app.typeText("- ")
+        XCTAssertTrue(app.staticTexts["- "].waitForExistence(timeout: 5), app.debugDescription)
+        app.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertTrue(app.staticTexts["- "].waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(editor.value as? String, "")
     }
 
     /// 「加入連結」 is in the menu of the selected text. A sheet asks for the address, and the text has the keyboard
@@ -493,6 +517,8 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         }
         let paste = { app.typeKey("v", modifierFlags: .command) }
+        // iOS has a space in an item without words, and leaves it behind them.
+        let text = { (editor.value as? String ?? "").trimmingCharacters(in: .whitespaces) }
         let copy = { (words: String, count: Int) in
             write()
             app.typeText(words)
@@ -506,7 +532,7 @@ final class TextBehaviourTests: XCTestCase {
         app.typeText("\n")
         paste()
         XCTAssertTrue(isShown(twice + "\n3\\. 借用規則"), app.debugDescription)
-        XCTAssertTrue((editor.value as? String ?? "").hasSuffix("\n借用規則"), "\(editor.value ?? "")")
+        XCTAssertTrue(text().hasSuffix("則\n借用規則"), text())
         app.typeText("\n")
         paste()
         XCTAssertTrue(isShown(twice + "\n3\\. 借用規則\n4\\. 借用規則"), app.debugDescription)
@@ -540,7 +566,7 @@ final class TextBehaviourTests: XCTestCase {
                 app.typeText(returns)
                 paste()
                 XCTAssertTrue(isShown(both), app.debugDescription)
-                XCTAssertTrue((editor.value as? String ?? "").hasSuffix("鞋子\n手套\n鞋子"), "\(editor.value ?? "")")
+                XCTAssertTrue(text().hasSuffix("鞋子\n手套\n鞋子"), text())
                 // Taken back, nothing of it stays.
                 let before = exactly(list) + rest
                 for _ in 0..<2 where !isShown(before) { app.typeKey("z", modifierFlags: .command) }
