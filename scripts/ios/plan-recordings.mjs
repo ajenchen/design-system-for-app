@@ -10,7 +10,8 @@
 //   node scripts/ios/plan-recordings.mjs --selftest      changes a few files in memory, and fails when the wrong ones are
 //
 // A recording is out of date when the Swift code that it shows has changed: its own, that of a component or of a shared file
-// that is used there, or something that everything uses, such as the recorder. A comment changes nothing. The most urgent
+// that is used there, or something that everything uses, such as the recorder. A comment changes nothing. So is the page of a
+// test that failed: its picture can show what is not so, and the test runs only together with its page. The most urgent
 // ones come first, and what is finished stays when a run is cancelled, so a newer commit can always take over.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -194,43 +195,47 @@ const earlier = () => {
 }
 
 /**
- * How long each of these recordings of one device took, as the log of its Mac says, with the tests that open the same page:
- * `layout-columns-measured` belongs to `layout-columns`. Without those tests two Macs with as much to do on paper took 46
- * and 22 minutes.
+ * How long each of these recordings of one device took, as the log of its Mac says, with the tests that open the same page,
+ * and the pages of the tests that failed. `layout-columns-measured` belongs to `layout-columns`. Without those tests two Macs
+ * with as much to do on paper took 46 and 22 minutes.
  */
-function secondsIn(log, names, suffix) {
-  const seconds = {}
-  const add = (recorder, more) => {
+function resultsIn(log, names, suffix) {
+  const results = { seconds: {}, failed: [] }
+  const pageOf = (recorder) => {
     const own = recorder.slice(0, recorder.length - suffix.length)
-    const [name] = names.filter((one) => `${own}-`.startsWith(`${one.slice(0, one.length - suffix.length)}-`)).sort((a, b) => b.length - a.length)
-    if (name) seconds[name] = (seconds[name] ?? 0) + more
+    return names.filter((one) => `${own}-`.startsWith(`${one.slice(0, one.length - suffix.length)}-`)).sort((a, b) => b.length - a.length)[0]
   }
-  let opened
+  const add = (name, more) => { if (name) results.seconds[name] = (results.seconds[name] ?? 0) + more }
+  let opened = []
   let counted = 0
-  for (const [, recorder, name, took, whole] of log.matchAll(/^(?:opening (\S+)|recorded (\S+) in ([\d.]+) s|Test Case .* (?:passed|failed) \(([\d.]+) seconds\))/gm)) {
-    opened ??= recorder
+  for (const [, recorder, name, took, test, result, whole] of log.matchAll(/^(?:opening (\S+)|recorded (\S+) in ([\d.]+) s|Test Case '-\[\w+\.(\w+) .* (passed|failed) \(([\d.]+) seconds\))/gm)) {
+    if (recorder) opened.push(pageOf(recorder))
     if (name) {
-      add(name, Number(took))
+      add(pageOf(name), Number(took))
       counted += Number(took)
     }
     if (!whole) continue
-    if (opened) add(opened, Number(whole) - counted)
-    opened = undefined
+    add(opened[0], Number(whole) - counted)
+    // An example stands alone: one that fails has no recording, and the others of the same test are right.
+    if (result === 'failed' && test !== 'ExampleTests') results.failed.push(...opened.filter(Boolean))
+    opened = []
     counted = 0
   }
-  return seconds
+  return results
 }
 
 /** The same of all Macs of the run that made the newest recordings. */
-function secondsOfRun(newest, now) {
+function resultsOfRun(newest, now) {
   rmSync(logsFolder, { recursive: true, force: true })
-  const all = {}
+  const all = { seconds: {}, failed: [] }
   for (const log of logsOf(newest)) {
     const device = log.name.slice('logs-'.length, log.name.lastIndexOf('-'))
     const folder = join(logsFolder, log.name)
     download(log, folder)
     if (!existsSync(join(folder, 'test.log'))) continue
-    Object.assign(all, secondsIn(read(join(folder, 'test.log')), Object.keys(now).filter((name) => now[name].device === device), devices[device].suffix))
+    const { seconds, failed } = resultsIn(read(join(folder, 'test.log')), Object.keys(now).filter((name) => now[name].device === device), devices[device].suffix)
+    Object.assign(all.seconds, seconds)
+    all.failed.push(...failed)
   }
   return all
 }
@@ -268,14 +273,14 @@ function plan() {
   if (newest) download(newest, previousFolder)
   const before = earlier()
   const now = sources()
-  const measured = newest ? secondsOfRun(newest, now) : {}
-  for (const name of Object.keys(now)) now[name].seconds = measured[name] ?? before[name]?.seconds ?? now[name].seconds
+  const last = newest ? resultsOfRun(newest, now) : { seconds: {}, failed: [] }
+  for (const name of Object.keys(now)) now[name].seconds = last.seconds[name] ?? before[name]?.seconds ?? now[name].seconds
   // First what has no picture, flows before examples because a wrong step only shows while it runs, then what changed
   // itself, then what uses something that changed.
   const flows = new Set(products.map(({ name }) => name))
   const isFlow = (name) => Object.values(devices).some(({ suffix }) => name.endsWith(suffix) && flows.has(name.slice(0, name.length - suffix.length)))
   const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
-  const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]))
+  const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]) || last.failed.includes(name))
     .sort((a, b) => urgency(a) - urgency(b))
   const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
   // GitHub runs five Macs at a time, and each needs eleven minutes before it records. So as many parts as are done first:
@@ -381,17 +386,18 @@ function selftest() {
 
   const log = `opening tag-hues-duo
 recorded tag-hues-duo in 9.5 s, audits 2.0 s
+opening tag-long-duo
 recorded tag-long-duo in 4.0 s, audits 2.0 s
-Test Case '-[CatalogUITests.ExampleTests testExamples]' passed (13.5 seconds).
+Test Case '-[CatalogUITests.ExampleTests testExamples]' failed (13.5 seconds).
 opening tag-hues-measured-duo
 Test Case '-[CatalogUITests.TagTests testHues]' failed (20.0 seconds).
 Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
-  assert.deepEqual(secondsIn(log, ['tag-hues-duo', 'tag-long-duo', 'tag-duo'], '-duo'), { 'tag-hues-duo': 29.5, 'tag-long-duo': 4 })
+  assert.deepEqual(resultsIn(log, ['tag-hues-duo', 'tag-long-duo', 'tag-duo'], '-duo'), { seconds: { 'tag-hues-duo': 29.5, 'tag-long-duo': 4 }, failed: ['tag-hues-duo'] })
   assert.deepEqual(share(['a', 'bbbb', 'c', 'dd', 'e'], 2, ({ length }) => length).map(({ names }) => names.join('')), ['acdde', 'bbbb'])
   assert.deepEqual(countsFor([6000, 1200, 900], 5), [3, 1, 1], 'The longest is shared')
   assert(minutesFor([6000, 1200, 900], [4, 1, 1]) > minutesFor([6000, 1200, 900], [3, 1, 1]), 'A sixth part has to wait for a Mac')
   assert.equal(minutesFor([6000], [1]), Infinity, 'Nobody waits for a part that is too long')
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的')
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的，沒過的測試下一輪跟它的那一頁再跑')
 }
 
 function check() {
