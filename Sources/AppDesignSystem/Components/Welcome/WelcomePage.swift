@@ -66,6 +66,10 @@ public struct WelcomePage<Points: View, Action: View>: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        // At the largest text a line can end where the sheet ends, and then nothing else says that the button is below.
+        // "You should call this method whenever you bring the scroll view to front":
+        // https://developer.apple.com/documentation/uikit/uiscrollview/flashscrollindicators()
+        .scrollIndicatorsFlash(onAppear: true)
         .safeAreaBar(edge: .bottom) {
             if !endsWithButton, hasButton { button }
         }
