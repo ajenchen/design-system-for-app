@@ -31,17 +31,17 @@ let found = equipment.filter { filter.matches($0, fields) }
 | 項目 | 規則 | 依據 |
 |---|---|---|
 | 一個欄位 | 一張卡片：粗體的欄位名稱，下面一列一條規則，寫完整：「大於或等於7天」，點開才改，最後是「加入規則」。標題「過濾條件」旁邊是「編輯」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：「小於 50」；測試：testConditionsArePutTogether |
-| 從清單選的值 | 寫「快速過濾」，選到的值列在下面：「顯示：「可借用」、「借出中」」，或「隱藏：⋯」。每兩個之間都是「、」，最後一個前面也是 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：「快速過濾」 |
+| 從清單選的值 | 寫「快速過濾」，選到的值列在下面：`顯示：「可借用」、「借出中」`，或 `隱藏：⋯`。每兩個之間都是「、」，最後一個前面也是 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：「快速過濾」 |
 | 同一個欄位好幾條 | 符合其中一條就算。數字的範圍不能用兩條規則組：「大於或等於3天」或「小於或等於10天」，每一件都符合。要讓人選範圍，把它做成從清單選的欄位（`.choice`），選項寫「3到10天」；日期有「指定範圍」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「你可以為直欄使用多個規則，例如顯示直欄 C 中有「是」或「或許」的橫列」；測試：testOneOfSeveralRulesIsEnough |
 | 加入 | 「加入過濾條件」在最後一張卡片，打開選單選欄位，馬上到新規則那一頁 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「點一下「加入過濾條件⋯」，然後點一下過濾所依據的直欄」，接著選規則、輸入值；選單照 [Pull-down buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons)「An Add button could present a menu that lets people specify the item they want to add」；測試：testConditionsArePutTogether |
 | 還沒填的規則 | 寫「任何」，什麼都不篩掉 | [捷徑的過濾條件](https://support.apple.com/zh-tw/guide/shortcuts/apdbdab3433f/ios)「預設的過濾字串隨即顯示，例如「相簿為所有照片」」 |
-| 選的值不在了 | 照樣過濾，所以那一列寫出來：「顯示：「攝影棚」、1個已經不在的項目」，點開就能重新選。選項還沒來時寫有幾個：「顯示：2個項目」，不寫「任何」 | 從 iOS 推導：[過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖，「快速過濾」下面列出正在過濾的每一個值；測試：testRowSaysWhatIsGone |
+| 選的值不在了 | 照樣過濾，所以那一列寫出來：`顯示：「攝影棚」、1個已經不在的項目`，點開就能重新選。選項還沒來時寫有幾個：「顯示：2個項目」，不寫「任何」 | 從 iOS 推導：[過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖，「快速過濾」下面列出正在過濾的每一個值；測試：testRowSaysWhatIsGone |
 | 欄位不在了的規則 | 不過濾、不列出來，也不算在 `activeCount` 和 `limit` 裡，所以按鈕只在真的有過濾時亮 | 從 iOS 推導：[Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)「The app adds a blue highlight to indicate when the toggle is active, and removes it when the toggle is inactive.」；測試：testRowSaysWhatIsGone |
 | 全部關掉 | 第一張卡片的「過濾清單」。條件都留著，再打開就回來 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「你可以關閉表格的所有過濾條件，但不刪除它們」；測試：testFilterButtonStaysAsItIs |
 | 符合所有、任一 | 有兩個以上的欄位才出現 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「請點一下「所有過濾條件」或「任一過濾條件」」；測試：testConditionsArePutTogether |
 | 刪除 | 往左滑，或點「編輯」。最後一條規則刪掉，卡片也跟著不見 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「若要刪除過濾條件，請刪除其規則」；測試：testConditionsArePutTogether |
 | 生效 | 改了馬上生效，標題列只有關閉 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：只有一個叉叉，沒有打勾 |
-| 規則的名字 | 是、不是、包含、不包含、大於、大於或等於、小於、小於或等於。沒有值寫「沒有」加欄位名：「沒有保管人」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的「不是」「小於」；測試：testWordsOfFilterEditor；[智慧型列表的條件](https://support.apple.com/zh-tw/guide/reminders/remnd9793a3d/mac)有「沒有日期」「沒有重要性」 |
+| 規則的名字 | 是、不是、包含、不包含、大於、大於或等於、小於、小於或等於。沒有值寫「沒有」加欄位名：「沒有保管人」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的「不是」，圖裡有「小於」；測試：testWordsOfFilterEditor；[智慧型列表的條件](https://support.apple.com/zh-tw/guide/reminders/remnd9793a3d/mac)有「沒有日期」「沒有重要性」 |
 | 存起來的代號 | 跟捷徑過濾 app 資料時用的名稱一樣：`equalTo`、`greaterThanOrEqualTo` ⋯ | App Intents 的 [`EntityQueryComparator`](https://developer.apple.com/documentation/appintents/entityquerycomparator) |
 | 日期 | RelativeDatePicker，最後多一個「沒有日期」 | 「提醒事項」的[智慧型列表](https://support.apple.com/zh-tw/guide/reminders/remnfec66479/mac) |
 

@@ -57,7 +57,7 @@ Form {
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
 | `several`、`longest` | 從一份名單裡選好幾位 | iOS 選聯絡人的畫面（`peoplepicker-ios-chosen`） | 選 app 自己的人；標題的線 | [「行事曆」的「邀請對象」](https://support.apple.com/zh-tw/guide/iphone/iph82c5721ca/27/ios/27)（打開的是「聯絡人」的清單，`people-contacts`） |
-| `one` | 決定這件事由誰做，或不指定 | [提醒事項的「指派」](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)：「重新指派提醒事項給其他人，或選擇「無」」 | `SelectionList` 的「只選一個時的勾號」和「無」 | 「聯絡人」、「行事曆」 |
+| `one` | 決定這件事由誰做，或不指定 | [提醒事項的「指派」](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)：「重新指派提醒事項給其他人，或選擇「無」」 | `SelectionList` 只選一個時的勾號，和「無」 | 「聯絡人」、「行事曆」 |
 | `limit`、`limit-searching` | 知道最多能選幾位 | iOS 選照片的畫面（`peoplepicker-ios-photos`） | `SelectionList` 的「選滿了」 | 選聯絡人的畫面、「行事曆」、提醒事項、專注模式、「訊息」、「家庭」、Schoolwork |
 | `in-form` | 看表單裡已經選了誰，拿掉一位或再加一位 | 「健康」醫療卡的[「緊急聯絡人」](https://support.apple.com/zh-tw/guide/iphone/iph08022b192/ios)：「點一下「加入緊急聯絡人」，然後加入你的聯絡人」；那個畫面沒有看過，紅色減號和綠色加號照「聯絡人」編輯電話的列（`wide-contacts-edit`，那裡是一個人的好幾個號碼） | `EditMode` | 「行事曆」的「邀請對象」（自己一頁，往左滑） |
 

@@ -563,7 +563,7 @@ function breakQuotations() {
   const right = ['Use a sheet, a menu', 'don\'t cover a list', 'Use a sheet ⋯ button', 'a 44×44 pt button', '選擇今天', '點一下關閉離開', '點一下離開']
   const wrong = ['Use a sheet, the menu', 'cover list', 'over a list', 'button ⋯ Use a sheet', '選擇明天']
   const url = 'https://developer.apple.com/design/human-interface-guidelines/lists-and-tables'
-  const line = `- 「照片」：[Use a menu here](${url})，「更多」。[Lists](${url})「Use a sheet」。Lists：「Use a menu」，不寫「好」。使用者拿「訊息」來比：「Why not a menu here?」「Or a sheet there?」。[Lists](${url})「How it looks here」。`
+  const line = `- 「照片」：[Use a menu here](${url})，「更多」。[Lists](${url})「Use a sheet」。Lists：「Use a menu」，不寫「好」。使用者拿「訊息」來比：「Why not a menu here?」「Or a sheet there?」。[Lists](${url})「How it looks here」。A screen（\`gone-link\`）：「This link is gone」「Ask for another one」。It says「No server or network」at its end（\`news-end\`）。「Every sentence is looked at」。`
   const found = [...quotationsIn([line, '', '## How it looks here', '', '## 參考', '', `- [Lists](${url})`])].map((one) => `${one.words} ${one.url === url}`)
   const lines = [...'abcdefghijkl'].map((one) => `${one} is a rule that has more than six words.`)
   const changes = (...some) => changedPages(() => some.join('\n'), { page: [['290685098e', lines[0], 'look']] }).length
@@ -571,7 +571,7 @@ function breakQuotations() {
     ...changes(...lines) === 11 && changes(...lines.slice(1)) === 12 && changes() === 1 ? [] : [`The paragraphs of a page: ${changes(...lines)}, ${changes(...lines.slice(1))}, ${changes()}`],
     ...right.filter((one) => !stands(one, page)).map((one) => `「${one}」 stands in the page, but was not found`),
     ...wrong.filter((one) => stands(one, page)).map((one) => `「${one}」 does not stand in the page, but was found`),
-    ...found.join() === 'Use a menu here true,Use a sheet true,Use a menu true' ? [] : [`The quotations of a line: ${found.join()}`],
+    ...found.join() === 'Use a menu here true,Use a sheet true,Use a menu true,Every sentence is looked at true' ? [] : [`The quotations of a line: ${found.join()}`],
   ]
 }
 

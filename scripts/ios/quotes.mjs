@@ -153,6 +153,9 @@ function isSentence(words, isChinesePossible = false) {
 }
 const plain = (text) => text.replace(/\[((?:[^\]`]|`[^`]*`)*)\]\((?:[^()\s]|\((?:[^()\s]|\([^()\s]*\))*\))+\)/g, '$1')
 
+/** The picture of an app in which the words stand, before them or after: 「（`gone-link`）：「…」「」」, 「「」…（`offline-news`）」. */
+const inPicture = [/（`[a-z\d-]+`）[：:]?(?:「[^「」]*」)*$/, /^[^「」，。；|（]*（`[a-z\d-]+`）/]
+
 /**
  * Every quotation of a page: words in its language beside its link or name, a whole sentence anywhere in the row, and a link
  * that is a sentence itself. Others are words of an app: 「照片」, 「更多」, of the user, or the name of a part of the page.
@@ -195,6 +198,7 @@ export function* quotationsIn(lines) {
       const page = links.find((two) => start <= two.start && two.end <= end) ?? (isAfter ? after : before ?? after)
       const isItsLanguage = /\p{Script=Han}/u.test(words) === Boolean(page?.url.includes('/zh-tw/'))
       if (!(isBeside && isItsLanguage) && !isSentence(words, isBeside || page?.url.includes('/zh-tw/'))) continue
+      if (!isBeside && (inPicture[0].test(text.slice(0, start)) || inPicture[1].test(text.slice(end)))) continue
       last = end
       yield { index: index + text.slice(0, start).split('\n').length - 1, words, url: page && page.url.replace(/#.*$/, '') }
     }
