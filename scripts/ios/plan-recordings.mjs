@@ -237,8 +237,12 @@ function isHalfLoaded(folder) {
 const earlier = (folder = previousFolder) => {
   const file = join(folder, 'sources.json')
   const all = existsSync(file) ? JSON.parse(read(file)) : {}
-  // ONCE: these recordings still count hinge.m. This goes away with hinge-before.m as soon as one run has written them anew.
-  const [then, now] = [sources(new Map(), [read(join(root, 'scripts/ios/hinge-before.m'))]), sources()]
+  // ONCE: these recordings still count hinge.m, and a recorder that did not start the app anew after a long wait. This goes away
+  // with hinge-before.m as soon as one run has written them anew.
+  const recorder = 'Sources/SpecRecorderTesting/ScreenRecorder.swift'
+  const before = [[' || asked.timeIntervalSinceNow < -60', ''], ['        asked = Date()\n', ''], ['    private var asked = Date()\n', '']]
+    .reduce((text, [now, then]) => text.replace(now, then), read(join(root, recorder)))
+  const [then, now] = [sources(new Map([[recorder, before]]), [read(join(root, 'scripts/ios/hinge-before.m'))]), sources()]
   for (const [name, print] of Object.entries(all)) {
     if (print.all === then[name]?.all) print.all = now[name].all
     for (const test of Object.keys(print.tests ?? {})) if (print.tests[test] === then[name]?.tests[test]) print.tests[test] = now[name].tests[test]

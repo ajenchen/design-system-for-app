@@ -502,10 +502,12 @@ final class AppDriver {
     private let live: URL
     private let command: URL
     private var turn = 0
-    /// After the audit of a page with an open keyboard, or one that did not end, XCTest sometimes saw no end of the
-    /// animations any more, on no page that came later either, and waited a minute before and after each tap. Only a new
-    /// start ends that.
+    /// XCTest sometimes sees no end of the animations any more, in the apps of iOS as well, and waits a minute before and
+    /// after each tap, on all pages that come later. Only a new start ends that. It often begins with the audit of a page
+    /// with an open keyboard, or with one that does not end.
     var isBusyForGood = false
+    /// When the last page was asked for. More than a minute ago, XCTest may have waited since then.
+    private var asked = Date()
     /// Somebody folded or turned the device in this run.
     var isTurned = false
     /// How many screens in a row the app crashed on.
@@ -549,10 +551,11 @@ final class AppDriver {
         ]
         line["scene"] = scene
         try JSONSerialization.data(withJSONObject: line).write(to: command, options: .atomic)
-        if isBusyForGood {
+        if isBusyForGood || asked.timeIntervalSinceNow < -60 {
             app.terminate()
             isBusyForGood = false
         }
+        asked = Date()
         if app.state != .runningForeground {
             // An app that opens while another one is in front gets a link back to it below the clock.
             XCUIDevice.shared.press(.home)
