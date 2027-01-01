@@ -90,7 +90,19 @@ jobs:
               [[ $device == iphone || $name == [[:upper:]]* || $name == *-$device ]] || name+=-$device
               only+=${only:+,}$name
             done
-            npm run ios:record -- --step test --device "$device" --only "$only" || failed=1
+            # Walks that leave an app of Apple with more or less in it come last, each by itself and in this order, so that
+            # the others find what a new phone has. A new walk that does so belongs here.
+            last=
+            for walk in files-columns files-move health-steps contacts-none downloads; do
+              walk=system-screens-$walk$([ "$device" = iphone ] || echo "-$device")
+              [[ ,$only, == *,$walk,* ]] || continue
+              last+=" $walk"
+              only=$(tr ',' '\n' <<< "$only" | grep -vxF "$walk" | paste -sd, - || true)
+            done
+            for names in $only $last; do
+              [ ! -f build/test.log ] || mv build/test.log "build/test-$((number += 1)).log"
+              npm run ios:record -- --step test --device "$device" --only "$names" || failed=1
+            done
           done
           exit ${failed:-0}
         env:

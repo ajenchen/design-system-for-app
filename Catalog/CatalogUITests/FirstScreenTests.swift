@@ -45,18 +45,19 @@ final class FirstScreenTests: XCTestCase {
     }
 
     /// The page of Reminders before iOS asks for notifications, `system-screens-permission`. After `testWelcome`, whose
-    /// page it leaves. Nobody taps 「繼續」 here, because then it does not come again.
+    /// page it leaves. Nobody taps 「繼續」 here, because then it does not come again. Not every date brings it, also when
+    /// nobody has answered it yet, so there are several reminders: by turns one that is saved already and one that is not.
     func testWhyNotifications() throws {
         let reminders = try SystemApp("permission", "com.apple.reminders")
         continueAfterFailure = true
         reminders.open()
         for (page, isLargest) in [("notifications-largest", true), ("notifications", false)] {
-            reminders.open(largest: isLargest)
-            reminders.tap("新增提醒事項", "新的提醒事項")
-            reminders.type("歸還投影機")
-            // On an iPhone the page of a new reminder has the switch itself, at the largest text behind the keyboard.
-            reminders.tap("編輯詳細資訊", "詳細資訊", "資訊", isNeeded: false)
-            reminders.switchOn("日期")
+            for number in 1...6 {
+                reminders.open(largest: isLargest)
+                let title = "歸還第\(number)台\(isLargest ? "投影機" : "相機")"
+                if asks(reminders, afterDating: title, isSaved: !number.isMultiple(of: 2)) { break }
+                print("SYSTEM permission: no page after \(title)")
+            }
             reminders.pause(1)
             reminders.shoot(page)
             for _ in 0..<8 where !reminders.app.buttons["繼續"].isHittable { reminders.app.window.swipeUp() }
@@ -64,6 +65,20 @@ final class FirstScreenTests: XCTestCase {
             reminders.shoot("\(page)-end")
         }
         print("recorded system-screens-permission")
+    }
+
+    private func asks(_ reminders: SystemApp, afterDating title: String, isSaved: Bool) -> Bool {
+        reminders.tap("新增提醒事項", "新的提醒事項")
+        reminders.type(title)
+        if isSaved {
+            reminders.tap("完成", isNeeded: false)
+            reminders.row(title)?.tap()
+            reminders.pause(1)
+        }
+        // On an iPhone the page of a new reminder has the switch itself, at the largest text behind the keyboard.
+        reminders.tap("編輯詳細資訊", "詳細資訊", "資訊", isNeeded: false)
+        reminders.switchOn("日期")
+        return reminders.app.buttons["繼續"].waitForExistence(timeout: 6)
     }
 
     /// Where iOS itself asks somebody to sign in.

@@ -48,7 +48,7 @@ final class RowScreenTests: XCTestCase {
         reminders.pause(1)
         reminders.tap("編輯詳細資訊", "詳細資訊", "資訊")
         reminders.pause(1)
-        if reminders.tapBelow("優先順序") {
+        if reminders.tapBelow("重要性", "優先順序") {
             reminders.shoot("importance-menu")
             reminders.tap("高")
         }
@@ -106,6 +106,8 @@ final class RowScreenTests: XCTestCase {
         maps.shoot("root")
         maps.write("Apple Park\n", in: "搜尋地圖", "搜尋", "Search Maps", "MapsSearchTextField")
         maps.pause(8)
+        // The first search brings a page that asks about notifications.
+        maps.tap("稍後再說", isNeeded: false)
         maps.shoot("place")
         print("recorded system-screens-maps")
     }
