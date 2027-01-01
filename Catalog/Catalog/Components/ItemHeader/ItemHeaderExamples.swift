@@ -81,6 +81,10 @@ private struct WrittenHeader: View {
                 DatePickerRow("日期", selection: $day, displayedComponents: .date)
                 LabeledContent("集合地點", value: "東館屋頂")
             }
+            // Enough below it that the name scrolls away.
+            Section("要借的器材") {
+                ForEach(SampleData.equipment) { EquipmentRow(item: $0) }
+            }
         }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)

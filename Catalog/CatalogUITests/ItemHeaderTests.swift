@@ -5,9 +5,18 @@ import XCTest
 @MainActor
 final class ItemHeaderTests: XCTestCase {
     func testNameStandsOnce() throws {
+        try checkNameStandsOnce("thing", on: ["ipad", "duo"])
+    }
+
+    /// A name that can be changed is a row, and a list takes a row away once nobody sees it.
+    func testWrittenNameStandsOnce() throws {
+        try checkNameStandsOnce("write", on: [])
+    }
+
+    private func checkNameStandsOnce(_ example: String, on devices: [String]) throws {
         continueAfterFailure = true
-        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["ipad", "duo"])
-        let app = try ScreenRecorder("itemheader-name-once", scene: "ItemHeader/thing").app
+        try skipUnlessWanted("itemheader-\(example)", in: "ItemHeader", devices: devices)
+        let app = try ScreenRecorder("itemheader-\(example)-name-once", scene: "ItemHeader/\(example)").app
         let list = app.collectionViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 10))
         let atRest = try nameInBar(of: app, "at rest")
