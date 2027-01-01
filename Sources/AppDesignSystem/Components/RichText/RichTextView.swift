@@ -187,7 +187,9 @@ final class TextView: UITextView {
     // iOS tells its delegate about typed text only, and not when Delete takes the last marker away.
 
     override func deleteBackward() {
-        if (delegate as? RichTextModel)?.endsList() != true { super.deleteBackward() }
+        // At the start of the text iOS ends the list. Everywhere else it takes one character away, and notes that.
+        let isStart = selectedRange == NSRange(location: 0, length: 0)
+        if !isStart || (delegate as? RichTextModel)?.endsList() != true { super.deleteBackward() }
         delegate?.textViewDidChange?(self)
     }
 
@@ -505,7 +507,8 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         textViewDidChange(view)
     }
 
-    /// Return and Delete end the list in an item without words.
+    /// Return ends the list in an item without words, and so does Delete at the start of the text. iOS does the same, but
+    /// takes the space of the item away, and its steps do not know that.
     func endsList() -> Bool {
         guard let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil,
               text(in: (view.text as NSString).paragraphRange(for: view.selectedRange)).allSatisfy(\.isWhitespace)
@@ -516,8 +519,7 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
 }
 
 extension RichTextModel: UITextViewDelegate {
-    /// Return begins the next item of a list, and ends the list in one without words. So does iOS, but it puts spaces into
-    /// the items, and takes them away, and its steps do not know that.
+    /// Return begins the next item of a list. iOS does the same, but its steps do not know of the space that it puts there.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
         guard typed == "\n", let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil
         else { return true }

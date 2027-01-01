@@ -283,6 +283,17 @@ final class TextBehaviourTests: XCTestCase {
         let press = { (keys: [(XCUIKeyboardKey, XCUIElement.KeyModifierFlags)]) in
             for (key, modifier) in keys { app.typeKey(key, modifierFlags: modifier) }
         }
+        // What the app has. The page shows it below the text.
+        let others = ["", "RichText", "借用須知", "會出現在預約的頁面。", "存起來的文字"] as NSArray
+        let kept = app.staticTexts.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
+        // Return behind the space for the marker leaves it there. Then no words any more, and Delete once more.
+        let empty = { (item: String) in
+            app.typeText(item)
+            press([(.rightArrow, [])])
+            app.typeText("\n鞋子")
+            press([(.upArrow, []), (.leftArrow, .command), (.rightArrow, [])])
+            for _ in 0..<2 { app.typeText(XCUIKeyboardKey.delete.rawValue) }
+        }
         let cases: [(name: String, stored: String, write: () -> Void)] = [
             ("between", "- 手套\n- \n1. 雨衣", {
                 app.typeText("- 手套\n\n1. 雨衣")
@@ -299,9 +310,12 @@ final class TextBehaviourTests: XCTestCase {
                 press([(.downArrow, []), (.rightArrow, [])])
                 app.typeText("和鞋子")
             }),
-            ("deleted", "- 手套", {
-                app.typeText("- 手套\n" + String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2))
+            ("deleted", "- 手套和鞋子", {
+                app.typeText("- 手套\n" + XCUIKeyboardKey.delete.rawValue + "和鞋子")
             }),
+            // The first one of the text ends its list. Any other goes back to the line before, with its space.
+            ("first", "\n- 鞋子", { empty("- 手") }),
+            ("below", "雨衣 \n- 鞋子", { empty("雨衣\n- 手") }),
             ("pasted", "- 手套\n- 手套\n- 鞋子", {
                 app.typeText("- 手套")
                 press([(.leftArrow, .shift), (.leftArrow, .shift)])
@@ -330,23 +344,27 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
             write()
             XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
-            let text = { editor.value as? String ?? "" }, whole = text()
+            let text = { editor.value as? String ?? "" }
+            let state = { [text(), kept.exists ? kept.label : ""] }, last = state()
             // Says each step at once: nothing comes after one that stops the app.
-            let step = { (keys: XCUIElement.KeyModifierFlags) in
+            let step = { (keys: XCUIElement.KeyModifierFlags) -> [String] in
                 app.typeKey("z", modifierFlags: keys)
                 self.pause(0.5)
-                print("BACK \(name) \(keys == .command ? "back" : "again"): \(text().debugDescription)")
+                let now = state()
+                print("BACK \(name) \(keys == .command ? "back" : "again"): \(now)")
+                return now
             }
             var steps = 0
             while !text().isEmpty, steps < 25 {
-                step(.command)
+                _ = step(.command)
                 steps += 1
             }
             XCTAssertEqual(text(), "", name)
             // Two more, because a new simulator may lose a key. Without anything to do again nothing happens.
-            for _ in 0..<steps + 2 { step([.command, .shift]) }
-            XCTAssertEqual(text(), whole, name)
-            XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
+            var said = (0..<steps + 2).map { _ in step([.command, .shift]) }
+            XCTAssertEqual(said.last, last, name)
+            while said.dropLast().last == last { said.removeLast() }
+            XCTAssertTrue(zip(said, said.dropFirst()).allSatisfy { $0 != $1 }, "\(name) has an empty step: \(said)")
         }
     }
 
@@ -565,10 +583,9 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
         app.typeText("\n")
         XCTAssertTrue((system.value as? String ?? "").hasSuffix("木屑\n "), "\(system.value ?? "")")
-        // Delete ends the list as Return does, and leaves the line. Ours does the same.
+        // Delete goes back to the line before, as in any text.
         app.typeText(XCUIKeyboardKey.delete.rawValue + "好")
-        print("DELETE \((system.value as? String ?? "").debugDescription)")
-        XCTAssertTrue((system.value as? String ?? "").hasSuffix("木屑\n好"), "\(system.value ?? "")")
+        XCTAssertTrue((system.value as? String ?? "").hasSuffix("木屑好 "), "\(system.value ?? "")")
 
         try recorder.restart(scene: "RichText/empty")
         let editor = app.textViews["借用須知"]
