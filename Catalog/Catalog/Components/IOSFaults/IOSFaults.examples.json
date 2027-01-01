@@ -6,7 +6,7 @@
     {
       "id": "date-too-wide",
       "title": "日期比整列還寬",
-      "detail": "輔助使用的大字級時，iPhone上的日期比它的位置寬，名稱被推出左邊。下面是五種輔助使用的字級：第三級起放不下，第四級起名稱被切掉。",
+      "detail": "輔助使用的大字級時，iPhone上的日期比它的位置寬，名稱被推出左邊。下面是五種輔助使用的字級：第三級起放不下，第四級起名稱被切掉。iPad 上每一級都放得下，照用 iOS 的。",
       "native": "`DatePicker(…, displayedComponents: .date)` 放在 `Form` 裡",
       "instead": "換成攤開的月曆。",
       "usedBy": [
@@ -15,19 +15,14 @@
       "seen": "27.2",
       "look": "largest",
       "devices": [
-        "ipad",
-        "duo"
+        "ipad"
       ]
     },
     {
       "id": "date-too-wide-ours",
       "title": "月曆攤開在名稱下面",
-      "detail": "放不下的字級改成攤開的月曆，其他字級還是 iOS 的樣子。iPad 上每一級都放得下，跟 iOS 一樣。",
-      "look": "largest",
-      "devices": [
-        "ipad",
-        "duo"
-      ]
+      "detail": "放不下的字級改成攤開的月曆，其他字級還是 iOS 的樣子。",
+      "look": "largest"
     },
     {
       "id": "slider-bounds",
@@ -67,11 +62,6 @@
         "TextField"
       ],
       "seen": "27.2"
-    },
-    {
-      "id": "field-name-ours",
-      "title": "名稱另外給旁白",
-      "detail": "畫面不變。錄下來的內容有名稱，也有值。"
     },
     {
       "id": "chinese-italic",
@@ -236,11 +226,7 @@
       "id": "tip-in-toolbar-ours",
       "title": "提示在內容的最上面",
       "detail": "`TipView` 自己一個 `Section`，不蓋住東西。",
-      "waitFor": "只看附近的器材",
-      "devices": [
-        "ipad",
-        "duo"
-      ]
+      "waitFor": "只看附近的器材"
     },
     {
       "id": "search-scopes",
@@ -263,8 +249,8 @@
       "title": "分段按鈕固定在清單上面",
       "detail": "開始搜尋才出現，左右跟清單對齊。",
       "fullScreen": true,
+      "iphone": false,
       "devices": [
-        "ipad",
         "duo"
       ]
     },
@@ -315,6 +301,7 @@
       ],
       "seen": "27.2",
       "fullScreen": true,
+      "iphone": false,
       "devices": [
         "ipad",
         "duo"
@@ -325,6 +312,7 @@
       "title": "跟沒有按鈕時一樣遠",
       "detail": "`.columnMargins()`。",
       "fullScreen": true,
+      "iphone": false,
       "devices": [
         "ipad",
         "duo"

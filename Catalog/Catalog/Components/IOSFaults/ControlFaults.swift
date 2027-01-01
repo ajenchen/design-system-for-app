@@ -109,16 +109,13 @@ struct DisabledMenu: View {
 
 /// Nothing to see: the tree of the recording says what VoiceOver gets.
 struct FieldWithoutName: View {
-    @Environment(\.isOurs) private var isOurs
     @State private var address = "he@example.com"
 
     var body: some View {
         Form {
             Section("只有輸入框") {
                 TextField("電子郵件", text: $address)
-                    .accessibilityLabel("電子郵件", isEnabled: isOurs)
                 TextField("備用的電子郵件", text: $address, prompt: Text("選填"))
-                    .accessibilityLabel("備用的電子郵件", isEnabled: isOurs)
             }
             Section("前面有名稱的輸入框") {
                 LabeledContent("電子郵件") {
