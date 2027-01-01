@@ -52,6 +52,7 @@ enum IOSFaultsExamples: ExampleSet {
     @ViewBuilder
     private static func margins(_ id: String) -> some View {
         switch id {
+        case "two-fingers": TwoFingersPage()
         case "list-beside-sidebar": ListBesideSidebar()
         case "list-beside-picture": ListBesidePicture()
         case "list-comes-back": ListThatComesBack()

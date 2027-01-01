@@ -377,6 +377,13 @@
       "detail": "同樣往上滑到底再放開。`.segmentedBar` 和 `.filterBar` 自己會做。",
       "look": "end",
       "fullScreen": true
+    },
+    {
+      "id": "two-fingers",
+      "title": "兩指縮放有沒有送到",
+      "detail": "試驗，看完就拿掉：捲動的清單上，用每一種寫法聽兩指，下面那一行寫聽到幾次。",
+      "fullScreen": true,
+      "only": "test"
     }
   ]
 }
