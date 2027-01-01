@@ -27,7 +27,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { controls, gapX, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
 import { round } from './boxes.mjs'
 import { selftest as provesCards, wrongGaps, wrongSides } from './cards.mjs'
-import { recordings } from './definitions.mjs'
+import { components, recordings } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
 import { Picture, apart } from './pixels.mjs'
@@ -188,6 +188,8 @@ function selftest() {
     { type: 'List', frame: [0, 0, 402, 874], children: [{ label: `垂直捲軸, ${pages}頁`, value, frame: [369, 116, 30, 696] }] },
   ] })
   assert.deepEqual([scrolled(2, '0%'), scrolled(2, '100%'), scrolled(1, '0%')], ['0%', undefined, undefined])
+  const taken = ['itemrow-open', 'itemrow-open-words-ipad', 'peoplepicker-ios-chosen', 'ioslayout-below-cards-walk-ipad', 'contacts-list']
+  assert.deepEqual(onTheWay(taken).map(({ name }) => name), ['itemrow-open-words-ipad'])
   provesOwnBar()
   provesGround()
   provesOutOfRow()
@@ -247,6 +249,12 @@ function provesOwnBar() {
   assert.deepEqual([title([bar(340, 140), bar(280, 86)]), title([bar(340, 140)]), title([bar(340, 140)], [])], [[86], [140], [86]])
 }
 
+const known = new Set(recordings.map(({ name }) => name))
+const starts = components.filter(({ component }) => !/^IOS/.test(component)).map(({ component }) => `${component.toLowerCase()}-`)
+/** What a test takes on its way has no story, so nobody else looks at it. */
+const onTheWay = (names) => names.filter((name) => !known.has(name) && !name.includes('-ios-') && starts.some((start) => name.startsWith(start)))
+  .map((name) => ({ name, page: name, isProof: true }))
+
 if (process.argv.includes('--selftest')) selftest()
 else if (isMainThread) {
   const options = process.argv.slice(2)
@@ -259,7 +267,7 @@ else if (isMainThread) {
   }
   // Pages of iOS alone nobody looks at, and pages that only prove something can be of any kind: there only the rows and what is read count.
   const isOurs = ({ isProof, page }) => !isProof && !/^iosfaults-(?!.*-ours$)/.test(page)
-  const shows = recordings.filter((one) => !one.isOfIOS && existsSync(join(folder, one.name)))
+  const shows = [...recordings.filter((one) => !one.isOfIOS && existsSync(join(folder, one.name))), ...onTheWay(readdirSync(folder))]
     .filter(({ name }) => wanted.length === 0 || wanted.some((one) => name === one || name.startsWith(`${one}-`)))
   const pagesOf = (example) => readdirSync(join(folder, example)).filter((file) => /^(?!recording).*\.json$/.test(file)).map((file) => file.replace('.json', ''))
   const work = shows.flatMap((one) => pagesOf(one.name).filter((state) => state !== 'dark').map((state) => [one.name, state, isOurs(one)]))
