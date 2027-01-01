@@ -58,10 +58,11 @@
     },
     {
       "id": "TASK-8",
-      "title": "問使用者：錄影存檔裡約 540 張 Apple app 的畫面要不要拿掉",
-      "status": "open",
-      "evidence": ["GitHub Actions 的存檔 recordings，留 90 天，登入 GitHub 的人都能下載"],
-      "notes": "它們只用來量尺寸，不在 repo、Storybook 或套件裡。"
+      "title": "雲端存檔裡 Apple app 的畫面拿掉",
+      "status": "done",
+      "evidence": ["2027-01-01 讀了每一個存檔的檔名：65 個「iOS record now」的存檔裡有，刪了；完整錄影的存檔 recordings 一張都沒有"],
+      "notes": "使用者說「照你建議」。它們只用來量尺寸，不在 repo、Storybook 或套件裡；以後再量，存檔只留 1 天。",
+      "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
     {
       "id": "TASK-9",

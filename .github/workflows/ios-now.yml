@@ -121,4 +121,5 @@ jobs:
             build/recordings
             build/*.log
           if-no-files-found: warn
-          retention-days: 7
+          # Pictures of the apps of Apple are only for measuring.
+          retention-days: ${{ contains(matrix.part.names, 'system-screens') && 1 || 7 }}
