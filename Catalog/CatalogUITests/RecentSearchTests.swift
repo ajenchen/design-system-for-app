@@ -1,6 +1,9 @@
 import XCTest
 
 /// What the apps of iOS show in a search that starts for the second time: none lists what was searched before.
+///
+///     Record now: system-screens-recent-search on iphone
+///     Record now: system-screens-recent-search-reminders on ipad duo
 @MainActor
 final class RecentSearchTests: XCTestCase {
     func testSettings() throws { try searchTwice(in: "Preferences", "settings", for: "顯示") }
@@ -13,7 +16,7 @@ final class RecentSearchTests: XCTestCase {
     func testMessages() throws { try searchTwice(in: "MobileSMS", "messages", for: "Kate") }
 
     private func searchTwice(in bundle: String, _ page: String, for text: String) throws {
-        let system = try SystemApp.start("recent-search", bundle, self)
+        let system = try SystemApp.start("recent-search", bundle, self, parts: [page])
         search(for: text, in: system)
         // Photos says what is new when its search is already open.
         if system.tap("繼續", isNeeded: false) {

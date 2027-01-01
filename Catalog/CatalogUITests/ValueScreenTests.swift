@@ -37,12 +37,13 @@ final class ValueScreenTests: XCTestCase {
     }
 
     func testSettings() throws {
-        let settings = try SystemApp.start("values-settings", "Preferences", self)
-        for (page, way) in [
+        let pages = [
             ("language", ["一般", "語言與地區"]), ("keyboard", ["一般", "鍵盤"]), ("camera", ["相機"]),
             ("appearance", ["外觀"]),
             ("text", ["輔助使用", "顯示與文字大小", "放大文字"]), ("app", ["App", "行事曆"]),
-        ] {
+        ]
+        let settings = try SystemApp.start("values-settings", "Preferences", self, parts: pages.map(\.0))
+        for (page, way) in pages where settings.parts.contains(page) {
             settings.open()
             settings.toFirstPage()
             guard way.allSatisfy({ settings.tapBelow($0) }) else { continue }

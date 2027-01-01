@@ -10,15 +10,20 @@ struct SystemApp {
     private let name: String
     private let folder: URL
     let device: String
+    /// The parts of the walk that somebody asked for.
+    let parts: [String]
 
     /// Skips the test when nobody asked for `system-screens` or for `system-screens-<name>`.
-    init(_ name: String, _ bundle: String) throws {
+    /// - Parameter parts: What can also be asked for alone, as `system-screens-<name>-<part>`.
+    init(_ name: String, _ bundle: String, parts: [String] = []) throws {
         let environment = ProcessInfo.processInfo.environment
         device = environment["RECORDING_DEVICE"] ?? "iphone"
         let suffix = device == "iphone" ? "" : "-" + device
         let asked = environment["RECORDING_ONLY"]?.split(separator: ",").map(String.init) ?? []
         let isAsked = asked.contains("system-screens" + suffix) || asked.contains("system-screens-\(name)\(suffix)")
-        try XCTSkipUnless(isAsked, "Only when somebody asks for it")
+        let askedParts = parts.filter { isAsked || asked.contains("system-screens-\(name)-\($0)\(suffix)") }
+        try XCTSkipUnless(isAsked || !askedParts.isEmpty, "Only when somebody asks for it")
+        self.parts = askedParts
         self.name = name
         self.bundle = bundle
         app = XCUIApplication(bundleIdentifier: bundle)
@@ -28,8 +33,10 @@ struct SystemApp {
 
     /// Opens an app that is not ours: what is missing there is no failure. A page that a question covers is one, because
     /// nothing of it is recorded. Skips the test on a simulator that does not have the app.
-    static func start(_ name: String, _ bundle: String, _ test: XCTestCase) throws -> SystemApp {
-        let system = try SystemApp(name, "com.apple." + bundle)
+    static func start(
+        _ name: String, _ bundle: String, _ test: XCTestCase, parts: [String] = []
+    ) throws -> SystemApp {
+        let system = try SystemApp(name, "com.apple." + bundle, parts: parts)
         test.continueAfterFailure = true
         let options = XCTExpectedFailure.Options()
         options.isStrict = false
@@ -77,8 +84,8 @@ struct SystemApp {
         _ = XCUIApplication(bundleIdentifier: "com.apple.springboard").wait(for: .runningForeground, timeout: 10)
     }
 
-    /// Always in light: the simulators do not turn dark for `XCUIDevice.shared.appearance`, and a picture that is called
-    /// dark would show the light page.
+    /// In light, as the phone is: the simulators do not turn dark for `XCUIDevice.shared.appearance`, and a picture that
+    /// is called dark would show the light page. `PeopleScreenTests` turns the phone dark in Settings.
     /// - Parameter leavesWelcome: iOS shows the page with 「繼續」 until somebody taps that button.
     func open(largest: Bool = false, leavesWelcome: Bool = true) {
         app.terminate()

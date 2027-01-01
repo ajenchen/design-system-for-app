@@ -57,7 +57,34 @@ final class PeopleScreenTests: XCTestCase {
         for entry in Self.long { add(entry, to: contacts) }
         contacts.open()
         contacts.shoot("contacts-long")
+
+        // The walks after this one find the phone light again.
+        addTeardownBlock { @MainActor in _ = try? self.turnPhone(isDark: false) }
+        if try turnPhone(isDark: true) {
+            contacts.open()
+            contacts.shoot("contacts-dark")
+        }
         print("recorded system-screens-people")
+    }
+
+    /// As a person does it: `XCUIDevice.shared.appearance` changes nothing in the simulators. Says whether the phone has
+    /// followed, because a light picture must not be called dark.
+    private func turnPhone(isDark: Bool) throws -> Bool {
+        let settings = try SystemApp("people", "com.apple.Preferences")
+        for _ in 0..<3 {
+            settings.open()
+            settings.toFirstPage()
+            guard settings.tapBelow("外觀") else { continue }
+            let look = NSPredicate(format: "label ENDSWITH %@", isDark ? "深色" : "淺色")
+            settings.app.buttons.matching(look).firstMatch.tap()
+            settings.pause(2)
+            let window = settings.app.window.frame
+            let picture = try Picture(XCUIScreen.main.screenshot().image, width: window.width)
+            // The page beside its cards.
+            if picture.isDark(in: CGRect(x: 0, y: window.midY, width: 12, height: 40)) == isDark { return true }
+        }
+        print("SYSTEM people: the phone stays \(isDark ? "light" : "dark")")
+        return false
     }
 
     /// The page where an app lets people choose several contacts. Those without a mail address cannot be chosen.
