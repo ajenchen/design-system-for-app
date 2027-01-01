@@ -318,10 +318,24 @@ function countsFor(seconds, all) {
 }
 
 /** When the last of these parts is done. A part that could reach the limit of its Mac does not count as done. */
-function minutesFor(seconds, counts) {
-  const parts = counts.flatMap((count, index) => Array(count).fill(seconds[index] / count / 60)).sort((a, b) => b - a)
-  if (parts[0] > 60) return Infinity
-  return Math.max(...share(parts, 5, (minutes) => minutes + 11).map((mac) => mac.seconds))
+function minutesFor(parts) {
+  const minutes = parts.map(({ seconds }) => seconds / 60).sort((a, b) => b - a)
+  if (minutes[0] > 60) return Infinity
+  return Math.max(...share(minutes, 5, (one) => one + 11).map((mac) => mac.seconds))
+}
+
+/**
+ * What each Mac records. GitHub runs five of them at a time, and each needs eleven minutes before it records. So as many parts
+ * as are done first: more of them keep each Mac shorter, but pay those minutes again. None is empty: the recorder takes that
+ * for everything.
+ */
+function partsOf(groups, secondsOf) {
+  if (groups.length === 0) return []
+  const seconds = groups.map(({ names }) => names.reduce((sum, name) => sum + secondsOf(name), 0))
+  const ways = Array.from({ length: Math.max(1, 11 - groups.length) }, (_, more) => countsFor(seconds, groups.length + more)
+    .flatMap((count, group) => share(groups[group].names, count, secondsOf).filter(({ names }) => names.length > 0)
+      .map((part, index) => ({ device: groups[group].device, part: index + 1, ...part }))))
+  return ways.reduce((one, other) => (minutesFor(other) < minutesFor(one) ? other : one))
 }
 
 function plan() {
@@ -341,17 +355,11 @@ function plan() {
   const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
   const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]))
     .sort((a, b) => urgency(a) - urgency(b))
-  const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
-  // GitHub runs five Macs at a time, and each needs eleven minutes before it records. So as many parts as are done first:
-  // more of them keep each Mac shorter, but pay those minutes again.
   const groups = Object.keys(devices).map((device) => ({ device, names: outdated.filter((name) => now[name].device === device) }))
     .filter(({ names }) => names.length > 0)
-  const seconds = groups.map(({ names }) => secondsOf(names))
-  const ways = Array.from({ length: Math.max(1, 11 - groups.length) }, (_, more) => countsFor(seconds, groups.length + more))
-  const counts = ways.reduce((one, other) => (minutesFor(seconds, other) < minutesFor(seconds, one) ? other : one))
   // The longest first. One that begins when the others are nearly done keeps everybody waiting.
-  const parts = groups.flatMap(({ device, names }, group) => share(names, counts[group], (name) => now[name].seconds).map(({ seconds, names: only }, index) =>
-    ({ device, part: index + 1, screens: only.reduce((sum, name) => sum + now[name].screens, 0), seconds, only })))
+  const parts = partsOf(groups, (name) => now[name].seconds)
+    .map(({ names: only, ...part }) => ({ ...part, screens: only.reduce((sum, name) => sum + now[name].screens, 0), only }))
     .sort((a, b) => b.seconds - a.seconds)
   writeFileSync(planFile, JSON.stringify(now, null, 1))
   console.log(`${Object.keys(now).length} recordings, ${outdated.length} out of date`)
@@ -483,8 +491,13 @@ Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
   assert.deepEqual(resultsIn(log, prints, '-duo'), { seconds: { 'tag-hues-duo': 29.5, 'tag-long-duo': 9 }, failed: ['tag-hues-duo', 'tag-long-duo'] })
   assert.deepEqual(share(['a', 'bbbb', 'c', 'dd', 'e'], 2, ({ length }) => length).map(({ names }) => names.join('')), ['acdde', 'bbbb'])
   assert.deepEqual(countsFor([6000, 1200, 900], 5), [3, 1, 1], 'The longest is shared')
-  assert(minutesFor([6000, 1200, 900], [4, 1, 1]) > minutesFor([6000, 1200, 900], [3, 1, 1]), 'A sixth part has to wait for a Mac')
-  assert.equal(minutesFor([6000], [1]), Infinity, 'Nobody waits for a part that is too long')
+  const times = { a: 1500, b: 1500, c: 1500, d: 1500, e: 2400, f: 2400 }
+  const partsWith = (...groups) => partsOf(groups.map(([device, ...names]) => ({ device, names })), (name) => times[name] ?? 0)
+  assert.deepEqual(partsWith(['iphone', 'a', 'b', 'c', 'd'], ['duo', 'e'], ['ipad', 'f']).map(({ device, part, names }) => `${device} ${part} ${names.join('')}`),
+    ['iphone 1 ac', 'iphone 2 bd', 'duo 1 e', 'ipad 1 f'], 'A sixth part has to wait for a Mac')
+  assert.deepEqual(partsWith(['iphone', 'a', 'of a test'], ['duo', 'e']).map(({ names }) => names.join()), ['a,of a test', 'e'], 'Few recordings stay on few Macs, and no part is empty')
+  assert.deepEqual(partsWith(), [], 'There is nothing to record')
+  assert.equal(minutesFor([{ seconds: 6000 }]), Infinity, 'Nobody waits for a part that is too long')
   provesMerge(print)
   console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過、沒過或比的另一頁改了，它的那一頁就再錄，直到過了')
 }

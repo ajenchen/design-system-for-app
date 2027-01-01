@@ -126,7 +126,7 @@ jobs:
 
       - run: scripts/ios/use-ios.sh
 
-      - run: npm run ios:record -- --step test --device "$DEVICE" --only "$ONLY"
+      - run: npm run ios:record -- --step test --device "$DEVICE" --only "${ONLY:?names nothing}"
         env:
           DEVICE: ${{ matrix.device }}
           ONLY: ${{ matrix.only }}
