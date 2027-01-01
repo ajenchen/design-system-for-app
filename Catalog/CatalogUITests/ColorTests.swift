@@ -49,6 +49,14 @@ final class ColorTests: XCTestCase {
         }
     }
 
+    func testTrialInTheDark() throws {
+        try skipUnlessWanted("filterbar-trial", in: "FilterBar", devices: ["duo"])
+        let recorder = try ScreenRecorder("filterbar-trial-dark", scene: "FilterBar/trial")
+        try recorder.restart(.dark)
+        try recorder.shoot("dark")
+        try recorder.finish()
+    }
+
     private struct Words {
         let label: String
         let contrast: CGFloat

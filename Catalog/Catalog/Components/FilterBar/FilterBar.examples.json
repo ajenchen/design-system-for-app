@@ -39,6 +39,13 @@
       "title": "選好幾個值",
       "detail": "選單一直開著，選完點旁邊才關。",
       "only": "test"
+    },
+    {
+      "id": "trial",
+      "title": "試拍",
+      "detail": "三種關著的開關。",
+      "fullScreen": true,
+      "devices": ["duo"]
     }
   ]
 }
