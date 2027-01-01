@@ -246,6 +246,21 @@ function share(names, count, secondsOf) {
   return machines
 }
 
+/** Into how many parts each device goes when there are so many in all: one more to whichever has the longest. */
+function countsFor(seconds, all) {
+  const counts = seconds.map(() => 1)
+  const longest = () => counts.reduce((one, count, index) => (seconds[index] / count > seconds[one] / counts[one] ? index : one), 0)
+  for (let count = counts.length; count < all; count++) counts[longest()]++
+  return counts
+}
+
+/** When the last of these parts is done. A part that could reach the limit of its Mac does not count as done. */
+function minutesFor(seconds, counts) {
+  const parts = counts.flatMap((count, index) => Array(count).fill(seconds[index] / count / 60)).sort((a, b) => b - a)
+  if (parts[0] > 60) return Infinity
+  return Math.max(...share(parts, 5, (minutes) => minutes + 11).map((mac) => mac.seconds))
+}
+
 function plan() {
   mkdirSync(build, { recursive: true })
   rmSync(previousFolder, { recursive: true, force: true })
@@ -263,15 +278,15 @@ function plan() {
   const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]))
     .sort((a, b) => urgency(a) - urgency(b))
   const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
-  // Starting a simulator takes five to ten minutes, and GitHub runs five Macs at a time. So a part has to be worth it, and
-  // there are no more than two rounds of five.
-  const groups = Object.keys(devices).map((device) => ({ device, count: 1, names: outdated.filter((name) => now[name].device === device) }))
+  // GitHub runs five Macs at a time, and each needs eleven minutes before it records. So as many parts as are done first:
+  // more of them keep each Mac shorter, but pay those minutes again.
+  const groups = Object.keys(devices).map((device) => ({ device, names: outdated.filter((name) => now[name].device === device) }))
     .filter(({ names }) => names.length > 0)
-  const most = Math.min(10, secondsOf(outdated) / 300)
-  const sizeOf = ({ names, count }) => secondsOf(names) / count
-  for (let count = groups.length; count < most; count++) groups.reduce((one, other) => (sizeOf(other) > sizeOf(one) ? other : one)).count++
+  const seconds = groups.map(({ names }) => secondsOf(names))
+  const ways = Array.from({ length: Math.max(1, 11 - groups.length) }, (_, more) => countsFor(seconds, groups.length + more))
+  const counts = ways.reduce((one, other) => (minutesFor(seconds, other) < minutesFor(seconds, one) ? other : one))
   // The longest first. One that begins when the others are nearly done keeps everybody waiting.
-  const parts = groups.flatMap(({ device, names, count }) => share(names, count, (name) => now[name].seconds).map(({ seconds, names: only }, index) =>
+  const parts = groups.flatMap(({ device, names }, group) => share(names, counts[group], (name) => now[name].seconds).map(({ seconds, names: only }, index) =>
     ({ device, part: index + 1, screens: only.reduce((sum, name) => sum + now[name].screens, 0), seconds, only })))
     .sort((a, b) => b.seconds - a.seconds)
   writeFileSync(planFile, JSON.stringify(now, null, 1))
@@ -373,6 +388,9 @@ Test Case '-[CatalogUITests.TagTests testHues]' failed (20.0 seconds).
 Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
   assert.deepEqual(secondsIn(log, ['tag-hues-duo', 'tag-long-duo', 'tag-duo'], '-duo'), { 'tag-hues-duo': 29.5, 'tag-long-duo': 4 })
   assert.deepEqual(share(['a', 'bbbb', 'c', 'dd', 'e'], 2, ({ length }) => length).map(({ names }) => names.join('')), ['acdde', 'bbbb'])
+  assert.deepEqual(countsFor([6000, 1200, 900], 5), [3, 1, 1], 'The longest is shared')
+  assert(minutesFor([6000, 1200, 900], [4, 1, 1]) > minutesFor([6000, 1200, 900], [3, 1, 1]), 'A sixth part has to wait for a Mac')
+  assert.equal(minutesFor([6000], [1]), Infinity, 'Nobody waits for a part that is too long')
   console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的')
 }
 
