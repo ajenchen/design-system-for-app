@@ -43,6 +43,7 @@ export const breakages = [
   ['measured', '規格寫的跟量到的不一樣', `${tag}.spec.md`, put('| 4，字放大時不變 |', '| 6，字放大時不變 |')],
   ['measured', '規格說的實測沒有', `${tag}.spec.md`, put('實測：tag-corner |', '實測：tag-corners |')],
   ['pairs', '我們的圖換成了別的', 'build/recordings/rating-rows/standard.png', 'build/recordings/tag-token/standard.png'],
+  ['look', '一張卡片的字擠成一條', 'build/recordings/itemrow-lines/standard.json', frame(({ type }) => type === 'Text', (at) => { at[2] = 4 })],
   ['look', '一張卡片低了 8', 'build/recordings/button-levels/standard.json', frame(({ frame: [, y, , height] }) => y >= 430 && height < 200, (at) => { at[1] += 8 })],
   ['look', '同一列在下一步高了 40', 'build/recordings/equipment-loan-borrow/borrowed.json', frame(({ type, frame: [, y] }) => type === 'Cell' && y > 130, (at) => { at[3] += 40 })],
   ['look', '深色的開關不在一條線', 'build/recordings/settings-overview/dark.json', frame(({ type, value, frame: [, y, width] }) => type === 'Toggle' && value && width < 80 && y > 500, (at) => { at[0] -= 43 })],

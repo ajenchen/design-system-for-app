@@ -37,6 +37,7 @@
 | 確認，右邊；關閉，左邊 | 確認跟取消一起出現，名稱寫動作。什麼都不會不見的才用關閉。寫法見 NavigationBar 規格的「動作放哪裡」 | Sheets：「the Done button belongs on the trailing edge」；close：「a close operation doesn’t lose progress for a user」 |
 | 標題 | 寫正在做的事 | Modality：「provide a title that names the modal view’s task」 |
 | 高度 | 不寫 `.presentationDetents`，由 iOS 決定：iPhone 上是全高。要看著後面那一頁的才加 `.medium`，例如地圖 | Sheets：「Sheets automatically support the large detent.」；[Maps](https://developer.apple.com/design/human-interface-guidelines/maps)「Keep the location on your map visible when displaying a place card.」；模擬器的畫面：`calendar-new`、`contacts-new` |
+| iPad 的 `.popover` 多大 | 裡面是 `List` 或 `Form` 就自己寫 `.frame(idealWidth:idealHeight:)`，寬到字不會被切掉。它們不說自己要多大，iOS 就縮成 68×68，什麼都讀不到 | [Popovers](https://developer.apple.com/design/human-interface-guidelines/popovers)「Make a popover only big enough to display its contents and point to the place it came from.」；68×68 是模擬器量到的（iPadOS 27.3，`NavigationStack` 裡的 `List`），`Form` 從 iOS 推導 |
 
 ## 不是 iOS 給的
 
