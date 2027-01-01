@@ -127,7 +127,7 @@ struct ReportsList: View {
             } else {
                 open = ids.first
                 // Whoever folds an iPhone Duo stays on the page that they chose. What opened by itself leaves them the list.
-                if open != nil { column = .detail }
+                column = .detail
             }
         }
     }

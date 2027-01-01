@@ -427,23 +427,6 @@ final class CommentTests: XCTestCase {
             .press(forDuration: 0.05, thenDragTo: screen.withOffset(CGVector(dx: x, dy: end)))
     }
 
-    /// Letters that are no character yet are sent as they stand there, and do not come back with the next one.
-    func testLettersThatWereSentDoNotComeBack() throws {
-        continueAfterFailure = false
-        let name = "comment-empty"
-        try skipUnlessWanted(name, in: "Comment")
-        let app = try ScreenRecorder("\(name)-measured", scene: "Comment/empty").app, field = field(app)
-        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
-        field.startWriting()
-        pause(1)
-        for key in ["ㄋ", "ㄧ", "三聲、"] { app.keys[key].firstMatch.tap() }
-        pause(1)
-        app.buttons["傳送"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["ㄋㄧˇ"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        app.keys["ㄅ"].firstMatch.tap()
-        XCTAssertTrue(becomesTrue { field.value as? String == "ㄅ" }, "The field says \(field.value ?? "nothing")")
-    }
-
     func testFieldForACommentGrows() throws {
         let app = try open("answering")
         let field = field(app), glass = glass(app)

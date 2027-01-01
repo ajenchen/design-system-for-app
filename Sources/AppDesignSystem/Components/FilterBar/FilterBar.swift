@@ -47,14 +47,20 @@ struct FilterToggleStyle: ToggleStyle {
     }
 }
 
-/// The two grounds of a filter are two colours of one style. With the other style of iOS, `.bordered`, a menu would be
-/// another one as soon as something is chosen, and close before the second choice. That is also as white as the first
-/// column of an open iPhone Duo: `filterbar-off-ground`, `ioslayout-grey-buttons-column`.
+/// The two grounds of a filter are two styles of iOS.
 private struct FilterGround: ViewModifier {
     let isOn: Bool
 
+    @Environment(\.colorScheme) private var scheme
+
     func body(content: Content) -> some View {
-        content.buttonStyle(.borderedProminent).tint(isOn ? nil : Color(.secondarySystemFill))
+        if isOn {
+            content.buttonStyle(.borderedProminent)
+        } else {
+            // In the first column of an open iPhone Duo a light one without a tint is as white as the column, and a dark one
+            // with a tint can hardly be seen: `filterbar-off-ground`, `ioslayout-grey-buttons-column`.
+            content.buttonStyle(.bordered).tint(scheme == .dark ? nil : Color.secondary)
+        }
     }
 }
 

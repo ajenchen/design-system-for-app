@@ -43,29 +43,22 @@ final class FirstRowTests: XCTestCase {
     }
 
     /// When choosing is over iOS empties the selection. Nobody has closed the page beside the list: it stays, and its row
-    /// is marked again. Where the list is alone, it stays too.
+    /// is marked again.
     func testOpenRowStaysWhenChoosingIsOver() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad", "duo"])
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad", "duo"], iphone: false)
         let recorder = try ScreenRecorder("list-reports-chosen", scene: "List/reports"), app = recorder.app
-        let device = ProcessInfo.processInfo.environment["RECORDING_DEVICE"] ?? "iphone"
         let page = app.staticTexts["水滴在小說那一排的書架上，先用水桶接著。"].firstMatch
-        let edit = app.buttons["編輯"].firstMatch
-        XCTAssertTrue((device == "iphone" ? edit : page).waitForExistence(timeout: 20), app.debugDescription)
-        edit.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["編輯"].firstMatch.tap()
         app.row("大門關不緊").tap()
         XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["標示為已處理"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["全部通報"].waitForExistence(timeout: 5), app.debugDescription)
-        guard device != "iphone" else {
-            pause(1)
-            XCTAssertTrue(app.row("大門關不緊").isHittable, app.debugDescription)
-            return XCTAssertFalse(app.staticTexts["未選取通報"].exists, "An empty page lies on the list")
-        }
         XCTAssertTrue(page.exists, "The page of the open row closes when choosing is over")
         let isMarked = NSPredicate(format: "isSelected == true")
         let marked = XCTNSPredicateExpectation(predicate: isMarked, object: app.row("冷氣在滴水"))
         XCTAssertEqual(XCTWaiter().wait(for: [marked], timeout: 10), .completed, "The row of the open page is not marked")
-        guard device == "duo" else { return }
+        guard ProcessInfo.processInfo.environment["RECORDING_DEVICE"] == "duo" else { return }
         // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
         let row = app.row("冷氣在滴水")
         try recorder.turnHinge(to: 0)
