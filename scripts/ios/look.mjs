@@ -16,6 +16,7 @@
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
 //   透出藍底  a tag or picture on a row that iOS fills with the accent colour lets that colour through, so nobody can read it:
 //             only in dark mode, where our grounds are not opaque
+//   看不出底  a filter above a list has the colour of what is around it, as in the white first column of an open iPhone Duo
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //
 // 換了樣子 and 不在一條線 are the rules of alike.mjs. All of them are too small for the eye, or show only beside another picture. What one picture
@@ -138,6 +139,13 @@ function letsThrough({ things, ours }, at) {
   })
 }
 
+/** Which filters have no ground that somebody can see. One that is on is filled, so it is never among them. */
+const withoutGround = ({ things, ours }, at) => ours.filter(({ type }) => type === 'FilterBar').flatMap((bar) =>
+  things.filter((one) => ['Button', 'Toggle'].includes(one.type) && holds(bar, one)).flatMap((one) => {
+    const [inside, beside] = [at(one.x + 3, middle(one)), at(one.x - 3, middle(one))]
+    return inside && beside && apart(inside, beside) <= 8 ? [{ kind: '看不出底', a: one, b: { type: '旁邊', label: '' }, by: apart(inside, beside) }] : []
+  }))
+
 /** iOS says of the scroll bar how many pages a list has, and how far it is scrolled. */
 function stopsEarly(system) {
   const all = [system]
@@ -152,16 +160,18 @@ function lookAt(folder, example, state, { room, isShown }) {
   const { system } = recording
   if (!system) return []
   const file = join(folder, example, `${state}.png`)
-  const through = () => {
+  const grounds = () => {
     const page = read(recording)
-    if (!recording.screen || !page.things.some((one) => one.type === 'Cell' && one.isSelected) || !existsSync(file)) return []
+    const isNeeded = page.things.some((one) => one.type === 'Cell' && one.isSelected) || page.ours.some(({ type }) => type === 'FilterBar')
+    if (!recording.screen || !isNeeded || !existsSync(file)) return []
     const picture = new Picture(file, page.screen.width)
-    return letsThrough(page, (x, y) => picture.point(x, y)).map((one) => named(example, { state, ...one }))
+    const at = (x, y) => picture.point(x, y)
+    return [...letsThrough(page, at), ...withoutGround(page, at)].map((one) => named(example, { state, ...one }))
   }
   // It has the places of the light one. Only the colours are others.
-  if (state === 'dark') return through()
+  if (state === 'dark') return grounds()
   const found = saidTwice(system).map(({ type, label, part }) => ({ kind: '讀兩次', example, state, a: name({ type, label }), b: `「${part}」`, by: 0, types: label }))
-    .concat(faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
+    .concat(grounds(), faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
   const stop = state === 'end' && stopsEarly(system)
   if (stop) found.push({ kind: '捲不到底', example, state, a: '最後一列', b: `停在 ${stop}`, by: 0, types: '' })
   if (!recording.screen) return found
@@ -218,6 +228,7 @@ function selftest() {
   provesOutOfRow()
   provesTitledTwice()
   provesLetsThrough()
+  provesWithoutGround()
   provesAlike()
   provesCards()
   provesSpoken()
@@ -269,6 +280,15 @@ function provesLetsThrough() {
   const tag = { type: 'Tag', x: 616, y: 244, width: 42, height: 24, right: 658, bottom: 268, facts: { tokens: [{ property: 'background', color: red }] } }
   const hits = (inside, cell = row) => letsThrough({ things: [cell], ours: [tag] }, (x) => (x < tag.x ? blue : inside)).length
   assert.deepEqual([hits([65, 99, 202]), hits([67, 21, 30]), hits([65, 99, 202], { ...row, isSelected: undefined })], [1, 0, 0])
+}
+
+/** A filter as it was in the first column of an open iPhone Duo, in the light and in dark mode, and as iOS has it elsewhere. */
+function provesWithoutGround() {
+  const bar = { type: 'FilterBar', x: 0, y: 73, width: 320, height: 52, right: 320, bottom: 125 }
+  const filter = { type: 'Button', label: '地點', x: 146, y: 82, width: 77, height: 34, right: 223, bottom: 116 }
+  const hits = (inside, beside) => withoutGround({ things: [filter], ours: [bar] }, (x) => (x > filter.x ? inside : beside)).length
+  const [white, column] = [[255, 255, 255], [56, 59, 63]]
+  assert.deepEqual([hits(white, white), hits([60, 61, 65], column), hits([235, 235, 236], white), hits([28, 30, 32], column)], [1, 1, 0, 0])
 }
 
 /** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */
