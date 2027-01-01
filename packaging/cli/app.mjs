@@ -117,7 +117,7 @@ export function planApp(folder, name, given = {}) {
   }
 
   const changes = []
-  const change = (path, text, says) => changes.push({ path, text, says })
+  const change = (path, text, says) => text !== contents(path) && changes.push({ path, text, says })
   const scripts = Object.entries(ownScripts).filter(([script, command]) => ![undefined, command].includes(manifest.scripts?.[script]))
   for (const [script] of scripts) problems.push(`package.json has a script ${script} of its own, and the app needs this name.`)
   const next = usePackage(manifest, contents('package-lock.json') && read(inFolder('package-lock.json')).packages)
