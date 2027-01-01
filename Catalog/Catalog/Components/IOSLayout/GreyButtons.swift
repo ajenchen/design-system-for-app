@@ -3,20 +3,14 @@ import SwiftUI
 /// Every control that iOS draws as a grey button while it is off and filled while it is on, in each place where a page
 /// has one. All that are off need the same grey, or people take one of them for the one that is on.
 struct GreyButtonsPage: View {
-    /// In the left column iOS gives a list a white ground without cards.
-    var isInColumn = false
-
     @State private var isOn = false
 
+    /// In the left column iOS gives a list a white ground without cards.
     var body: some View {
-        if isInColumn {
-            NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
-                page
-            } detail: {
-                Text("未選取器材")
-            }
-        } else {
-            NavigationStack { page }
+        NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
+            page
+        } detail: {
+            Text("未選取器材")
         }
     }
 
@@ -27,8 +21,6 @@ struct GreyButtonsPage: View {
         .safeAreaBar(edge: .bottom) { ScrollView(.horizontal) { buttons } }
         .safeAreaBar(edge: .top) {
             VStack(alignment: .leading) {
-                // All five in a row are wider than a column.
-                if !isInColumn { buttons }
                 ScrollView(.horizontal) { buttons }
                 ScrollView(.horizontal) { repairs }
             }

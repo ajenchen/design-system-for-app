@@ -2,7 +2,7 @@
 // every look of it there: what it calls and with which arguments, our parts, what is in what, selected or not enabled, and the
 // words that the specification gives. Other words are no look. Only pages of its component stand in for a page of the catalog.
 // Never too much is what iOS does, the repair of it and a step of a flow, and what a specification, a measure, a pair, a test or
-// a comment names. The last one is judged first, so what is new needs a reason, and the same recordings give the same answer.
+// a comment names. What is only proof and named by nobody always is. The last one is judged first, so what is new needs a reason, and the same recordings give the same answer.
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -56,15 +56,17 @@ function pages() {
       return { name: `${name}/${state}`, component, looks, isFree: isOurs && (isMore || (state === 'dark' && line !== story)) && !names.has(`${name}/${state}`) }
     })
     const looks = new Set([...(isOurs ? callsIn(codeOf(page)) : []).map((one) => `${device} ${one}`), ...pictures.flatMap((one) => [...one.looks])])
-    return { name, component, pictures, looks, isFree: isOurs && !names.has(name) && !names.has(page) && !/-(?:near-end|longest|above-tabs)$/.test(page), isListed: !isProof && line === story }
+    const isNeeded = names.has(name) || names.has(page) || /-(?:near-end|longest|above-tabs)$/.test(page)
+    return { name, component, pictures, looks, isFree: isOurs && !isNeeded, isListed: !isProof && line === story, isUnknown: isProof && !isNeeded }
   })
 }
 
-/** What others show too, and which: the one that shows most, then the one that shows most of what is left. */
+/** What others show too, and which: the one that shows most, then the one that shows most of what is left. What is only proof has to be named. */
 function needless(all) {
   const left = new Set(all)
-  return all.filter(({ isFree }) => isFree).reverse().flatMap((one) => {
+  return all.filter(({ isFree, isUnknown }) => isFree || isUnknown).reverse().flatMap((one) => {
     left.delete(one)
+    if (one.isUnknown) return [`${one.name}｜沒有人說它證明什麼`]
     const [others, where] = [[...left].filter(({ component }) => !one.isListed || component === one.component), []]
     for (let { looks } = one; looks.size > 0; looks = looks.difference(where.at(-1).looks)) {
       const [, best] = others.map((other) => [other.looks.intersection(looks).size, other]).reduce((a, b) => (b[0] > a[0] ? b : a), [0])
@@ -83,6 +85,7 @@ export function selftest() {
     name, component: 'Tag', isFree: true, isListed: true, ...more, looks: new Set([...callsIn(code), ...looksOf({ system: { type: place, children: [{ type: 'Text', label, isSelected }] } }, 'Tag', 'iphone', wordsIn('| 逾期 | 紅 |'))]),
   })
   const own = [{ code: 'Tag("可借用", hue: .red)' }, { code: 'Tag("可借用", size: .green)' }, { label: '逾期' }, { place: 'Alert' }, { isSelected: true }, { isFree: false }, { component: 'Badge' }]
+  assert.deepEqual(needless([page('tag-one', { isFree: false, isUnknown: true })]), ['tag-one｜沒有人說它證明什麼'])
   const red = (change) => needless([page('tag-one', { isFree: false }), page('tag-two', change)]).join()
   assert.deepEqual([red({ code: 'Tag("借出中", hue: .green)', label: '借出中' }), ...own.map(red)], ['tag-two｜樣子都在 tag-one', ...own.map(() => '')])
   return `自我檢查：只有字不一樣的範例說多餘，也說在哪一個看得到；${own.length} 種不一樣的都留著`

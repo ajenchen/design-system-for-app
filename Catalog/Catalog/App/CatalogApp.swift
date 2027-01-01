@@ -69,7 +69,7 @@ private struct CatalogHome: View {
                     Section(group.name) {
                         ForEach(group.components, id: \.component) { component in
                             NavigationLink {
-                                List(component.examples.filter { $0.proof != true }) { example in
+                                List(component.examples.filter { $0.proof != true && $0.only == nil }) { example in
                                     if example.fullScreen == true {
                                         Button {
                                             fullScreen = component.component + "/" + example.id

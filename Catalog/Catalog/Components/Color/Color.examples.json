@@ -27,7 +27,7 @@
       "id": "contrast",
       "title": "增強對比時",
       "detail": "狀態色在使用者開啟「增強對比」時的樣子，有顏色的字都要到4.5:1。",
-      "proof": true
+      "only": "test"
     },
     {
       "id": "hues",

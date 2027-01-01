@@ -26,7 +26,6 @@ struct GroupsPage: View {
 }
 
 struct SearchPage: View {
-    let display: NavigationBarItem.TitleDisplayMode
     /// Whether the first group has a title.
     var isTitled = false
     @State private var query = ""
@@ -38,7 +37,7 @@ struct SearchPage: View {
                 Groups()
             }
                 .navigationTitle("器材借用")
-                .navigationBarTitleDisplayMode(display)
+                .navigationBarTitleDisplayMode(.inline)
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
         }
     }

@@ -15,6 +15,8 @@ struct CatalogExample: Decodable, Identifiable {
     let detail: String
     /// It only measures or tries something: it is recorded, but it is no example, so the list leaves it out.
     let proof: Bool?
+    /// `test`: only tests open it, so the list leaves it out as well.
+    let only: String?
     /// The example brings its own bars. Without it, the example is shown under a small title bar.
     let fullScreen: Bool?
 }

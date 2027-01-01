@@ -46,7 +46,7 @@
       "id": "late",
       "title": "後來才連上網路",
       "detail": "沒有網路時打開，連上以後去別的頁再回來、或捲走再捲回來，照片會再載入一次。旁邊是只有 iOS 的 AsyncImage。",
-      "proof": true,
+      "only": "test",
       "fullScreen": true
     }
   ]

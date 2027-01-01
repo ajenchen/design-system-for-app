@@ -47,7 +47,7 @@
       "id": "target",
       "title": "按得到的範圍佔不佔位置",
       "detail": "左邊是 iOS 的按鈕，右邊加了 touchTarget()，三個地方。下面的字要一樣高。",
-      "proof": true
+      "only": "test"
     }
   ]
 }

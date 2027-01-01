@@ -26,20 +26,9 @@
       "fullScreen": true
     },
     {
-      "id": "search-under-title",
-      "title": "搜尋在標題下面",
-      "detail": "`.navigationBarDrawer(displayMode: .always)`：標題到搜尋欄、搜尋欄到第一組。",
-      "devices": [
-        "ipad",
-        "duo",
-        "duo-folded"
-      ],
-      "fullScreen": true
-    },
-    {
       "id": "search-under-title-inline",
       "title": "搜尋在小標題下面",
-      "detail": "同樣的搜尋欄，標題在工具列中間。",
+      "detail": "`.navigationBarDrawer(displayMode: .always)`：標題在工具列中間。標題到搜尋欄、搜尋欄到第一組。",
       "devices": [
         "ipad",
         "duo",
@@ -68,7 +57,7 @@
         "duo-folded"
       ],
       "fullScreen": true,
-      "proof": true
+      "only": "test"
     },
     {
       "id": "below-cards",
@@ -80,24 +69,12 @@
         "duo-folded"
       ],
       "fullScreen": true,
-      "proof": true
-    },
-    {
-      "id": "grey-buttons",
-      "title": "灰底的按鈕",
-      "detail": "關著的開關、按鈕和選單，在橫條裡、在一列裡、在底部，還有我們的 FilterBar：底色都要一樣。",
-      "devices": [
-        "ipad",
-        "duo",
-        "duo-folded"
-      ],
-      "fullScreen": true,
-      "proof": true
+      "only": "test"
     },
     {
       "id": "grey-buttons-column",
       "title": "左邊那一欄的灰底按鈕",
-      "detail": "同一些按鈕放在左邊那一欄。打開的 iPhone Duo 上，那一欄是白的，關著的看不看得出是按鈕。",
+      "detail": "關著的開關、按鈕和選單，在橫條裡、在一列裡、在底部，還有我們的 FilterBar。打開的 iPhone Duo 上，那一欄是白的，關著的看不看得出是按鈕。",
       "devices": [
         "ipad",
         "duo"

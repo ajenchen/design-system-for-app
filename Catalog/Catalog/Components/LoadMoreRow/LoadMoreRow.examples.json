@@ -22,13 +22,13 @@
       "id": "slow",
       "title": "載得慢",
       "detail": "還在載入就往上捲、再捲回來，同一頁還是只載一次。",
-      "proof": true
+      "only": "test"
     },
     {
       "id": "short-pages",
       "title": "一頁很短",
       "detail": "畫面放得下好幾頁時，不用捲就一頁一頁載到最後。",
-      "proof": true
+      "only": "test"
     }
   ]
 }

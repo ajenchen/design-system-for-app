@@ -79,7 +79,7 @@
       "id": "spoken",
       "title": "旁白聽得到哪些",
       "detail": "那一串在頁面前面時，後面的留言有沒有從旁白裡拿掉。最下面寫著聽得到的字。",
-      "proof": true,
+      "only": "test",
       "waitFor": "spoken"
     }
   ]
