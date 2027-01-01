@@ -6,15 +6,16 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { faultSet } from '../../apps/template/src/ios/graph.ts'
+import { devices, faultSet } from '../../apps/template/src/ios/graph.ts'
 import { codeOf, components, recordings } from './definitions.mjs'
 import { filesOfGit, readJson, root, specifications } from './project.mjs'
+import { exampleWith, plan } from './states.mjs'
 
 const folder = process.env.IOS_RECORDINGS ?? join(root, 'build/recordings')
 const withoutWords = (code) => code.replace(/"[^"]*[^\w."][^"]*"/g, '')
 
 /** What begins a line of SwiftUI, as `Slider`, `Slider step`, `.pickerStyle .wheel` and `footer`, but not the data of the page. */
-const callsIn = (code) => [...code.matchAll(/^\s*(?:\} )?(\.?\w+)(?:\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|: \{)/gm)].filter(([, name]) => !code.includes(`struct ${name}:`))
+const callsIn = (code) => [...code.matchAll(/^\s*(?:\} )?(\.?\w+)(?:\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|:? \{)/gm)].filter(([, name]) => !code.includes(`struct ${name}:`))
   .flatMap(([, name, given = '']) => [name, ...[...withoutWords(given).replace(/\((?:[^()]|\([^()]*\))*\)/g, '').matchAll(/\w+(?=:)|(?<!\w)\.\w+/g)].map(([one]) => `${name} ${one}`)])
 
 /** What a specification gives: its headings, what is in a table and what is in 「」. */
@@ -44,20 +45,23 @@ function named(words) {
 
 function pages() {
   const words = new Map(specifications().map(({ name, text }) => [name, wordsIn(text)]))
-  const names = named(words)
+  const [names, taken] = [named(words), plan()]
+  for (const states of Object.values(exampleWith)) for (const [component, id] of Object.entries(states)) names.add(`${component.toLowerCase()}-${id}`)
   return recordings.filter(({ name }) => existsSync(join(folder, name))).map(({ name, page, device, flow, component = basename(page), line, story, isProof, isOfIOS }) => {
     const isOurs = !isOfIOS && !flow && component !== faultSet
+    // What the recorder takes itself can come from any page of the component on that device, but it needs one.
+    const states = recordings.some((one) => one.device === device && one.component === component && taken[one.name]) ? [`${component} ${device}`] : []
     const pictures = readdirSync(join(folder, name)).filter((file) => file.endsWith('.json') && file !== 'recording.json').sort().map((file) => {
       const state = basename(file, '.json')
       const isMore = !['standard', 'dark', 'largest'].includes(state)
       const looks = looksOf(readJson(join(folder, name, file)), component, device, words.get(component))
-      // A component needs one picture of each state on each device.
+      // A component needs one picture of each state on each device. One that the recorder takes itself it takes of another example.
       if (isMore) looks.add(`${component} ${device} ${state}`)
-      return { name: `${name}/${state}`, component, looks, isFree: isOurs && (isMore || (state === 'dark' && line !== story)) && !names.has(`${name}/${state}`) }
+      return { name: `${name}/${state}`, component, looks, isTaken: taken[name]?.includes(state), isFree: isOurs && (isMore || (state === 'dark' && line !== story)) && !names.has(`${name}/${state}`) }
     })
-    const looks = new Set([...(isOurs ? callsIn(codeOf(page)) : []).map((one) => `${device} ${one}`), ...pictures.flatMap((one) => [...one.looks])])
+    const looks = new Set([...states, ...(isOurs ? callsIn(codeOf(page)) : []).map((one) => `${device} ${one}`), ...pictures.flatMap((one) => (one.isTaken ? [] : [...one.looks]))])
     const isNeeded = names.has(name) || names.has(page) || /-(?:near-end|longest|above-tabs)$/.test(page)
-    return { name, component, pictures, looks, isFree: isOurs && !isNeeded, isListed: !isProof && line === story, isUnknown: isProof && !isNeeded }
+    return { name, component, pictures, looks, isFree: isOurs && !isNeeded, isListed: !isProof && line === story, isUnknown: isProof && !isNeeded && !Object.values(devices).some(({ suffix }) => names.has(page + suffix)) }
   })
 }
 

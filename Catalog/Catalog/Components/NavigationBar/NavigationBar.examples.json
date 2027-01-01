@@ -32,6 +32,7 @@
       "fullScreen": true,
       "proof": true,
       "waitFor": "完成",
+      "iphone": false,
       "devices": [
         "duo-folded"
       ]
@@ -43,6 +44,7 @@
       "fullScreen": true,
       "proof": true,
       "waitFor": "格式",
+      "iphone": false,
       "devices": [
         "duo-folded"
       ]

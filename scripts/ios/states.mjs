@@ -163,7 +163,7 @@ const withText = new RegExp(`\\btext: \\$|${traits.types.source}`)
  * Where the code does not say which example can show a state: that it has a field, or that it is longer than the screen. The
  * recorder fails without a field, and a page that does not scroll is missed here.
  */
-const exampleWith = { typing: { FilterEditor: 'typing' }, scrolled: { Comment: 'composer', FilterBar: 'scrolled', Welcome: 'longest' } }
+export const exampleWith = { typing: { FilterEditor: 'typing' }, scrolled: { Comment: 'composer', FilterBar: 'scrolled', Welcome: 'longest' } }
 
 /**
  * One example for each arrangement: as few as together use everything of the component that all of them use. What another

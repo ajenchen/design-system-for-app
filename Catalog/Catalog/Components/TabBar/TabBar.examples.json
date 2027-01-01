@@ -4,11 +4,11 @@
   "summary": "在 app 最上層的主要區域之間切換，每個區域各自記得停在哪裡。",
   "examples": [
     {
-      "id": "sections",
-      "title": "分頁與徽章",
-      "detail": "名稱盡量只有一個詞，配填滿的符號。徽章只給重要的事，處理完就消失。",
+      "id": "sidebar",
+      "title": "分頁變側欄",
+      "detail": "名稱盡量只有一個詞，配填滿的符號。徽章只給重要的事，處理完就消失。iPad 上分頁可以展開成側欄，課程的分類在同一個標題下。iPhone 和 iPhone Duo 沒有側欄，iOS 把分類也排進分頁列。",
       "fullScreen": true,
-      "devices": ["ipad", "duo-folded"]
+      "devices": ["ipad", "duo", "duo-folded"]
     },
     {
       "id": "search",
@@ -25,13 +25,6 @@
       "tap": "搜尋",
       "waitFor": "器材、課程、場地",
       "fullScreen": true
-    },
-    {
-      "id": "sidebar",
-      "title": "分頁變側欄",
-      "detail": "iPad 上分頁可以展開成側欄，課程的分類在同一個標題下。iPhone 和 iPhone Duo 沒有側欄，iOS 把分類也排進分頁列。",
-      "fullScreen": true,
-      "devices": ["ipad", "duo"]
     },
     {
       "id": "accessory",

@@ -18,6 +18,8 @@ final class ExampleTests: XCTestCase {
             let thenTap: String?
             /// Where it is recorded besides the iPhone: `ipad`, `duo`.
             let devices: [String]?
+            /// `false`: other pages show on the iPhone all that this one does.
+            let iphone: Bool?
         }
 
         let component: String
@@ -32,7 +34,7 @@ final class ExampleTests: XCTestCase {
             .sorted()
             .map { try JSONDecoder().decode(Component.self, from: Data(contentsOf: catalog.appending(path: $0))) }
             .flatMap { component in component.examples.map { (component.component, $0) } }
-            .filter { try ScreenRecorder.isWanted(name($0, $1), in: $0, devices: $1.devices) }
+            .filter { try ScreenRecorder.isWanted(name($0, $1), in: $0, devices: $1.devices, iphone: $1.iphone ?? true) }
 
         for (component, example) in examples {
             do {
