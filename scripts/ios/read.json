@@ -279,6 +279,13 @@
     "wrong": 0,
     "sign": "0d63d0c828"
   },
+  "其他": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "5cdcf86b",
+    "wrong": 0,
+    "sign": "a4748c1b09"
+  },
   "規則": {
     "reader": "K",
     "date": "2027-01-01",
