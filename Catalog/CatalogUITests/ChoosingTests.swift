@@ -283,14 +283,18 @@ final class ChoosingTests: XCTestCase {
 
     /// The one with only a symbol is as high as those with words, and round.
     func testFiltersAreAsHighAsEachOther() throws {
-        let app = try start("editor", of: "FilterBar")
+        try skipUnlessWanted("filterbar-editor", in: "FilterBar")
+        let recorder = try ScreenRecorder("filterbar-editor-test", scene: "FilterBar/editor"), app = recorder.app
         let all = ["過濾條件", "可借用", "地點", "一週以上"].map { app.descendants(matching: .any)[$0].firstMatch }
-        XCTAssertTrue(all[0].waitForExistence(timeout: 10), app.debugDescription)
-        for one in all.dropFirst() {
-            XCTAssertEqual(all[0].frame.height, one.frame.height, accuracy: 0.4, one.label)
-            XCTAssertEqual(all[0].frame.midY, one.frame.midY, accuracy: 0.4, one.label)
+        for look in [ScreenRecorder.Look.largest, .standard] {
+            try recorder.restart(look)
+            XCTAssertTrue(all[0].waitForExistence(timeout: 10), app.debugDescription)
+            for one in all.dropFirst() {
+                XCTAssertEqual(all[0].frame.height, one.frame.height, accuracy: 0.4, "\(one.label), \(look)")
+                XCTAssertEqual(all[0].frame.midY, one.frame.midY, accuracy: 0.4, "\(one.label), \(look)")
+            }
+            XCTAssertEqual(all[0].frame.width, all[0].frame.height, accuracy: 0.4, "\(look)")
         }
-        XCTAssertEqual(all[0].frame.width, all[0].frame.height, accuracy: 0.4)
         all[0].tap()
         let page = app.navigationBars["過濾"]
         XCTAssertTrue(page.waitForExistence(timeout: 5), "A tap opens the page")

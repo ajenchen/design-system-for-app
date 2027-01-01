@@ -18,8 +18,11 @@ public struct FilterButton: View {
         let button = Toggle(isOn: Binding { isOn } set: { _ in open() }) {
             let name = word("過濾條件", in: "FilterEditor"), symbol = "line.3.horizontal.decrease"
             if isInFilterBar {
-                // As a letter it is as high as the words beside it.
-                Text(Image(systemName: symbol)).accessibilityLabel(Text(name))
+                // As high as the words beside it: at the largest sizes iOS makes a symbol less high than a letter.
+                ZStack {
+                    Text(name.prefix(1)).hidden()
+                    Text(Image(systemName: symbol)).accessibilityLabel(Text(name))
+                }
             } else {
                 Label(name, systemImage: symbol)
             }
