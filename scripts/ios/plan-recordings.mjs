@@ -228,7 +228,7 @@ function sources(changes = new Map()) {
  */
 function isHalfLoaded(folder) {
   const screens = (existsSync(folder) ? readdirSync(folder) : []).filter((name) => name.endsWith('.json') && name !== 'recording.json')
-  const waiting = screens.filter((name) => read(join(folder, name)).includes('"正在載入照片"'))
+  const waiting = screens.filter((name) => read(join(folder, name)).includes('正在載入照片'))
   return waiting.length > 0 && waiting.length < screens.length
 }
 
