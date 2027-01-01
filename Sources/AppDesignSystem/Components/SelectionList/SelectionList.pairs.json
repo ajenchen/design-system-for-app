@@ -68,7 +68,7 @@
       },
       "ios": {
         "example": "system-screens",
-        "screen": "bookmark-folder"
+        "screen": "bookmark-folder-places-春季"
       }
     }
   ],
@@ -262,6 +262,16 @@
         "Text(連上網路後再試一次。)",
         "Button(再試一次) 的字"
       ]
+    },
+    "selectionlist-unavailable/standard": {
+      "列跟「several」一樣，前面多了器材的圖，不能選的右邊多了為什麼；不能選的字跟 iOS 選聯絡人的畫面一樣淡（`peoplepicker-ios-chosen`）": [
+        "底(三腳架)"
+      ]
+    },
+    "selectionlist-near-end/standard": {
+      "列跟「levels」一樣，只有字，沒有資料夾的圖示": [
+        "底(大禮堂)"
+      ]
     }
   },
   "without": {
@@ -269,8 +279,8 @@
     "limit": "跟「several」一樣：選滿了，別的列的字變淡",
     "longest": "跟「several」一樣：字比較長，折成幾行",
     "unavailable": "跟「several」一樣：有幾列不能選，字變淡",
-    "near-end": "跟「levels」一樣：打開的那一層在螢幕外",
+    "near-end": "跟「levels」一樣：打開的那一層在搜尋欄底下和螢幕外",
     "loading": "整個畫面是 iOS 的：轉圈和灰色的字是 `ProgressView(\"⋯\")` 畫的，不設定樣子，搜尋欄是 `.searchable`。News 的轉圈也是20（`loading-news-start-3`），它的字是自己畫的",
-    "failed": "跟 ContentState 的「no-permission」一樣：多一個搜尋欄（`.searchable`），圖示和字換成沒載到的"
+    "failed": "跟 ContentState 的「no-permission」一樣：多一個搜尋欄（`.searchable`），圖示和字換成沒有網路的"
   }
 }

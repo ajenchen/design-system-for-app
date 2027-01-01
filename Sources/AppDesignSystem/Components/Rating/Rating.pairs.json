@@ -50,7 +50,7 @@
       "ours": {
         "example": "rating-rows",
         "in": [
-          "Text(評分) 1"
+          "Text(4.7顆星)"
         ]
       },
       "ios": {
@@ -91,7 +91,7 @@
         ]
       },
       "same": {
-        "Text(評分) 1": [
+        "Text(4.7顆星)": [
           "★★★★☆",
           "4.2"
         ]
@@ -104,7 +104,7 @@
       "組的標題、說明和分隔線是 iOS 的清單畫的": [
         "Text(三腳架)",
         "線",
-        "Text(點一顆星給評分，再點別顆可以改。)",
+        "Text(點一顆星給評分，再點別顆可以改，按住可以移除評分)",
         "Text(歸還14天之後就不能再改。)"
       ],
       "另一列，跟這一列一樣": [
@@ -159,11 +159,34 @@
     },
     "rating-rows/standard": {
       "組的標題，iOS 的清單畫的": [
-        "Text(器材)",
-        "Text(詳細資料)"
+        "Text(器材，大家的平均)",
+        "Text(三腳架，每個人給的)"
       ],
-      "一個人給的，跟平均的一樣": [
-        "底(我的評分)"
+      "圖和名稱，在 ItemRow 的規格": [
+        "Avatar(camera.aperture)",
+        "Avatar(camera.aperture) 的符號",
+        "Text(三腳架)",
+        "Avatar(lamp.table)",
+        "Avatar(lamp.table) 的符號",
+        "Text(露營燈)",
+        "Avatar(videoprojector)",
+        "Avatar(videoprojector) 的符號",
+        "Text(投影機)",
+        "Avatar(music.microphone)",
+        "Avatar(music.microphone) 的符號",
+        "Text(無線麥克風)",
+        "Avatar(wrench.and.screwdriver)",
+        "Avatar(wrench.and.screwdriver) 的符號",
+        "Text(充電電鑽)"
+      ],
+      "分隔線由系統的 `List` 畫": [
+        "線 1",
+        "線 2",
+        "線 3",
+        "線 4"
+      ],
+      "一個人給的，跟平均的一樣，只是沒有數字": [
+        "底(許家禾)"
       ]
     }
   },

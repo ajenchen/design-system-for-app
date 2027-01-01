@@ -104,6 +104,21 @@
         "列(鍾柏宇、週末木工班) 的字",
         "Image(People/face-17)"
       ]
+    },
+    "peoplepicker-limit-searching/standard": {
+      "捲到搜尋欄和鍵盤底下的那一列": [
+        [
+          0,
+          482,
+          402,
+          72
+        ]
+      ]
+    },
+    "peoplepicker-longest/standard": {
+      "搜尋欄由系統的 `.searchable` 排，這裡底下沒有人，看得到整塊玻璃": [
+        "底(搜尋)"
+      ]
     }
   },
   "without": {
