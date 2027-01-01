@@ -83,6 +83,7 @@ private struct RowPlaces {
     private(set) var lastBaseline: CGFloat?
 
     private let subviews: LayoutSubviews
+    private let parts: [RowPart]
     private let pictures: [Int]
     private let name: Int?
     private var notes: [Int]
@@ -95,6 +96,7 @@ private struct RowPlaces {
         self.subviews = subviews
         places = subviews.map { _ in Place() }
         let parts = subviews.map { $0[RowPartKey.self] }
+        self.parts = parts
         name = parts.firstIndex { $0 == .name || $0 == .content }
         // What a row does not have, such as a note, can be here as something empty. It takes no place and no distance.
         // A field with several lines has no size of its own either, only one for a width.
@@ -130,8 +132,7 @@ private extension RowPlaces {
     /// The name goes on in the next line, and the tag stays at the end of the first. Only when the name would get less
     /// than half of the width, the tag stands below it, as the value of a `LabeledContent` that does not fit.
     mutating func moveWideTagBelow(in width: CGFloat?) {
-        guard let width, let name,
-              let tag = line.first(where: { subviews[$0][RowPartKey.self] == .tag }) else { return }
+        guard let width, let name, let tag = line.first(where: { parts[$0] == .tag }) else { return }
         let own = subviews.map { $0.sizeThatFits(.unspecified).width }
         let picture = placePictures().width
         let column = width - picture - controls.map { own[$0] }.reduce(0, +) - gaps(before: controls)
@@ -155,13 +156,13 @@ private extension RowPlaces {
         // One line of the name and one of the note, or two of the name when it stands alone, or as many as the picture
         // has room for.
         var heights: [Int: CGFloat] = [:]
-        if isCut, let name, subviews[name][RowPartKey.self] == .name {
+        if isCut, let name, parts[name] == .name {
             let one = firstLine(of: name)
             let room = picture.height + Limit.sameHeight
             let isOne = !notes.isEmpty || hasSupplement
             heights[name] = isOne ? 0 : max(room, one * Limit.twoLines)
             // A tag that found no room beside the name is read to its end, as the value of a `LabeledContent` there.
-            let tags = notes.filter { subviews[$0][RowPartKey.self] == .tag }
+            let tags = notes.filter { parts[$0] == .tag }
             let least = notes.map { note in
                 guard tags.contains(note) else { return firstLine(of: note) }
                 return subviews[note].sizeThatFits(ProposedViewSize(width: column, height: nil)).height
@@ -177,7 +178,7 @@ private extension RowPlaces {
         let texts = allTexts.map { ($0, ProposedViewSize(width: column, height: heights[$0])) }
         let sizes = texts.map { subviews[$0.0].sizeThatFits($0.1) }
         let textHeight = Self.height(ofTexts: sizes.map(\.height))
-        let controlHeight = controls.filter { subviews[$0][RowPartKey.self] == .control }
+        let controlHeight = controls.filter { parts[$0] == .control }
             .map { subviews[$0].sizeThatFits(.unspecified).height }.max() ?? 0
         let height = max(picture.height, textHeight, controlHeight)
 
@@ -231,8 +232,8 @@ private extension RowPlaces {
         textStart = picture.width
         var (read, touched) = ([Int](), [Int]())
         if isStacked {
-            read = line.filter { subviews[$0][RowPartKey.self] != .checkmark }
-            touched = controls.filter { subviews[$0][RowPartKey.self] != .toggle }
+            read = line.filter { parts[$0] != .checkmark }
+            touched = controls.filter { parts[$0] != .toggle }
             line.removeAll { read.contains($0) }
             controls.removeAll { touched.contains($0) }
         } else {
@@ -272,7 +273,7 @@ private extension RowPlaces {
         var below = below + notes
         guard let name else { return .zero }
         // A value that does not fit beside the name goes below it, as in iOS.
-        if let column, let value = line.first(where: { subviews[$0][RowPartKey.self] == .value }) {
+        if let column, let value = line.first(where: { parts[$0] == .value }) {
             let both = [name, value].map { subviews[$0].sizeThatFits(.unspecified).width }.reduce(0, +)
             if both + gaps(before: line) > column {
                 line.removeAll { $0 == value }
@@ -293,14 +294,14 @@ private extension RowPlaces {
             let proposal = ProposedViewSize(width: own, height: nil)
             let view = subviews[index].dimensions(in: proposal)
             // Texts beside each other stand on one baseline, a small button at the middle of the line.
-            let isText = subviews[index][RowPartKey.self] != .control
+            let isText = parts[index] != .control
             let y = isText ? top + first[.firstTextBaseline] - view[.firstTextBaseline] : nameLine - view.height / 2
             places[index] = Place(x: textStart + x, y: y, proposal: proposal)
             x += own
         }
         var y = top + first.height
         for index in below {
-            let isNote = subviews[index][RowPartKey.self] == .note
+            let isNote = parts[index] == .note
             let proposal = ProposedViewSize(width: column.map { $0 + (isNote ? roomOfArrow : 0) }, height: nil)
             places[index] = Place(x: textStart, y: y + RowMetrics.titleToNote, proposal: proposal)
             let own = subviews[index].sizeThatFits(proposal)
@@ -314,8 +315,7 @@ private extension RowPlaces {
     private mutating func moveLowControlsToLine() {
         guard let name, !line.isEmpty else { return }
         let low = controls.filter {
-            subviews[$0][RowPartKey.self] == .control
-                && subviews[$0].sizeThatFits(.unspecified).height < Limit.control * firstLine(of: name)
+            parts[$0] == .control && subviews[$0].sizeThatFits(.unspecified).height < Limit.control * firstLine(of: name)
         }
         line += low
         controls.removeAll { low.contains($0) }
@@ -326,12 +326,12 @@ private extension RowPlaces {
         let proposal = ProposedViewSize(width: width, height: nil)
         let height = subviews[index].sizeThatFits(proposal).height
         places[index] = Place(x: x, y: touchLine - height / 2, proposal: proposal)
-        return subviews[index][RowPartKey.self] == .toggle ? 0 : touchLine + height / 2
+        return parts[index] == .toggle ? 0 : touchLine + height / 2
     }
 
     /// Where the line to the next row begins: at the text, also when that is in a row that this one holds.
     var lineStart: CGFloat {
-        guard let name, subviews[name][RowPartKey.self] == .content else { return textStart }
+        guard let name, parts[name] == .content else { return textStart }
         let place = places[name]
         let own = subviews[name].dimensions(in: place.proposal)[explicit: .listRowSeparatorLeading]
         return own.map { place.x + $0 } ?? textStart
@@ -359,7 +359,6 @@ private enum Limit {
 }
 
 private extension RowPlaces {
-
     /// One below the other.
     static func height(ofTexts heights: [CGFloat]) -> CGFloat {
         let gaps = CGFloat(max(0, heights.count - 1)) * RowMetrics.titleToNote
@@ -368,7 +367,7 @@ private extension RowPlaces {
 
     var allTexts: [Int] { (name.map { [$0] } ?? []) + notes }
 
-    var hasSupplement: Bool { line.contains { [.supplement, .tag].contains(subviews[$0][RowPartKey.self]) } }
+    var hasSupplement: Bool { line.contains { [.supplement, .tag].contains(parts[$0]) } }
 
     /// About as high as one line, such as a symbol: it stands beside the first line at every size of the text.
     var hasSmallPicture: Bool {
@@ -420,12 +419,12 @@ private extension RowPlaces {
     /// The distance of iOS between this and what stands before it at the end of the row.
     func gap(before index: Int) -> CGFloat {
         // A time and a tag are read beside the name as a value is. By itself iOS leaves nothing between a text and a tag.
-        if [.value, .supplement, .tag].contains(subviews[index][RowPartKey.self]) { return RowMetrics.nameToValue }
+        if [.value, .supplement, .tag].contains(parts[index]) { return RowMetrics.nameToValue }
         let end = line + controls
         let before = end.firstIndex(of: index).flatMap { $0 > 0 ? end[$0 - 1] : nil } ?? name
         guard let before else { return 0 }
         // A row in this one may have empty parts, such as a note that is not there. They ask for no distance at all.
-        let own = subviews[before][RowPartKey.self] == .content ? ViewSpacing() : subviews[before].spacing
+        let own = parts[before] == .content ? ViewSpacing() : subviews[before].spacing
         return own.distance(to: subviews[index].spacing, along: .horizontal)
     }
 
