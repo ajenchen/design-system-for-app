@@ -297,7 +297,8 @@ enum WelcomeMetrics {
     static let wideEdge: CGFloat = 88
     /// Between 580 and 624. Where it changes is ours: Welcome.spec.md, 不是 iOS 給的.
     static let wideSheet: CGFloat = 600
-    static let widestButton: CGFloat = 326
+    /// On an iPad 326. An open iPhone Duo has 400 in a sheet of the same width: `welcome-reminders`.
+    @MainActor static var widestButton: CGFloat { UIDevice.current.userInterfaceIdiom == .pad ? 326 : 400 }
     /// A part of the height: 73 of 812, 63 of 698, 67.5 of 752.
     static let topToTitle: CGFloat = 0.09
     static let titleToMessage: CGFloat = 1
