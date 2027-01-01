@@ -155,6 +155,56 @@ if [ -n "${hinge:-}" ]; then
   done > build/hinge.log 2>&1 < /dev/null &
 fi
 
+# Only for a trial. What is true once per phone needs a new phone each time: a copy of one that has the app and was never
+# shaken starts in less time than a new one.
+if [ -n "$only" ]; then
+  tests() {
+    TEST_RUNNER_TRIAL=$2 TEST_RUNNER_RECORDING_DIR="$PWD/build/recordings" TEST_RUNNER_RECORDING_DEFINITIONS="$PWD/$app/$scheme" \
+      TEST_RUNNER_RECORDING_DEVICE=iphone TEST_RUNNER_RECORDING_LANGUAGE=$language \
+      xcodebuild test-without-building -xctestrun "$(ls build/ios/Build/Products/*.xctestrun)" -destination "platform=iOS Simulator,id=$1" \
+      "-only-testing:CatalogUITests/UndoTests/$3" -resultBundlePath "build/$SECONDS.xcresult" > "build/test-${2%% *}.log" 2>&1 || true
+    grep -hE "SHAKE RESULT|error:" "build/test-${2%% *}.log" | sort -u | cut -c1-300 || true
+  }
+  # What a phone remembers, as text.
+  remembers() {
+    (cd ~/Library/Developer/CoreSimulator/Devices/"$1"/data &&
+      find Library/Preferences Containers -path "*Preferences*" -name "*.plist" 2> /dev/null | sort |
+      while read -r one; do plutil -p "$one" 2> /dev/null | sed "s|^|$(basename "$one"): |"; done) || true
+  }
+  mkdir -p build/recordings
+  # Brings the app onto the phone, and shakes nothing.
+  tests "$udid" "00" testFirstShake
+  xcrun simctl shutdown "$udid"
+  remembers "$udid" > build/remembers-00.txt
+  number=0
+  round() {
+    [ $SECONDS -lt 1800 ] || { echo "No time for: $*"; return 0; }
+    number=$((number + 1))
+    local name; name=$(printf %02d $number)
+    if [ "$1" = again ]; then shift; else
+      [ -z "${phone:-}" ] || xcrun simctl delete "$phone"
+      phone=$(xcrun simctl clone "$udid" "Trial $name")
+    fi
+    xcrun simctl boot "$phone"
+    xcrun simctl bootstatus "$phone" -b > /dev/null
+    date "+%T $name: $*, after ${SECONDS}s"
+    tests "$phone" "$name $*" testFirstShake
+    sleep 3
+    xcrun simctl shutdown "$phone"
+    remembers "$phone" > "build/remembers-$name.txt"
+    diff build/remembers-00.txt "build/remembers-$name.txt" > "build/remembers-$name.log" || true
+    grep -iE "^[<>].*(didshow|tutorial|undo|gesture|intro|shake)" "build/remembers-$name.log" | sort -u | head -12 || true
+  }
+  if [[ ,$only, == *,undo-sheet,* ]]; then
+    round plain waits; round own waits; round sheet waits; round plain once; round own waits; round list waits
+    round again list waits; round plain waits; round own waits; round sheet waits; round list waits; round own waits
+  else
+    round list waits; round again list waits; round list once; round plain waits; round again plain waits; round list waits
+    round again list waits; round own waits; round list waits; round sheet waits; round plain waits; round list once
+  fi
+  exit 0
+fi
+
 date "+%T Recording…"
 export TEST_RUNNER_RECORDING_DIR="$PWD/build/recordings" TEST_RUNNER_RECORDING_DEFINITIONS="$PWD/$app/$scheme"
 export TEST_RUNNER_RECORDING_DEVICE=$device TEST_RUNNER_RECORDING_LANGUAGE=$language

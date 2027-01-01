@@ -1,12 +1,15 @@
 import AppDesignSystem
 import SpecRecorder
 import SwiftUI
+import UIKit
 
 enum UndoExamples: ExampleSet {
     @ViewBuilder
     static func example(_ id: String) -> some View {
         switch id {
         case "list": Favorites()
+        case "own": Own { Favorites() }
+        case "plain": Plain().ignoresSafeArea()
         case "detail": BorrowedItem()
         case "searching": Searching(keepsBar: true)
         case "searching-ios": Searching(keepsBar: false)
@@ -204,5 +207,54 @@ private struct BehindSheet: View {
             }
         }
         .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }
+    }
+}
+
+/// Only for a trial: the same page with an undo manager of its own.
+private struct Own<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        Trace.usesOwn = true
+        self.content = content()
+    }
+
+    var body: some View { content }
+}
+
+/// Only for a trial: iOS alone, as Apple writes it down for a page that can be shaken. Nothing of ours is in it.
+private struct Plain: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Page { Page() }
+    func updateUIViewController(_ page: Page, context: Context) {}
+
+    final class Page: UIViewController {
+        private let label = UILabel()
+
+        override var canBecomeFirstResponder: Bool { true }
+
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.backgroundColor = .systemBackground
+            label.text = "還原移除"
+            label.frame = CGRect(x: 40, y: 200, width: 300, height: 40)
+            view.addSubview(label)
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            becomeFirstResponder()
+            undoManager?.registerUndo(withTarget: self) { page in
+                Trace.note("plain: taken back by iOS")
+                page.label.text = "投影機"
+            }
+            undoManager?.setActionName("移除")
+            Trace.note("plain: first \(isFirstResponder), \(Trace.name(undoManager))")
+            Task {
+                for _ in 0..<20 {
+                    try? await Task.sleep(for: .seconds(0.7))
+                    Trace.note("plain: first \(isFirstResponder), \(Trace.name(undoManager)), windows: \(Trace.windows())")
+                }
+            }
+        }
     }
 }

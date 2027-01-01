@@ -53,6 +53,46 @@ public extension View {
     }
 }
 
+/// Only for a trial: what happens in the app, and when.
+public enum Trace {
+    /// The second way: the page has an undo manager of its own, instead of the one of its window.
+    @MainActor public static var usesOwn = false
+
+    public static func note(_ words: String) {
+        guard let path = ProcessInfo.processInfo.environment["SPEC_RECORDER_OUTPUT"] else { return }
+        let file = URL(fileURLWithPath: path + ".trace")
+        let line = Data("\(String(format: "%.3f", Date().timeIntervalSince1970)) app: \(words)\n".utf8)
+        guard let handle = try? FileHandle(forWritingTo: file) else {
+            try? line.write(to: file)
+            return
+        }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: line)
+        try? handle.close()
+    }
+
+    /// Everything that is on the screen, also what iOS itself has put there.
+    @MainActor
+    public static func windows() -> String {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).map { window in
+            var names: [String] = [], one = window.rootViewController
+            while let next = one {
+                names.append("\(type(of: next))")
+                one = next.presentedViewController
+            }
+            let first = window.firstResponder.map { "\(type(of: $0))" } ?? "none"
+            return "\(type(of: window))\(window.isKeyWindow ? " KEY" : "")\(window.isHidden ? " hidden" : "") level \(window.windowLevel.rawValue) [\(names.joined(separator: " > "))] first \(first)"
+        }.joined(separator: " | ")
+    }
+
+    @MainActor
+    public static func name(_ manager: UndoManager?) -> String {
+        guard let manager else { return "no manager" }
+        let id = UInt(bitPattern: ObjectIdentifier(manager).hashValue) % 10000
+        return "manager \(id) can undo \(manager.canUndo) '\(manager.undoActionName)' level \(manager.groupingLevel)"
+    }
+}
+
 private struct UndoButton: ToolbarContent {
     @Binding var undos: [Undo]
     let stays: Bool
@@ -77,8 +117,10 @@ private struct UndoButton: ToolbarContent {
 /// The button, and iOS: it knows at any time what the button would take back, and nothing else of this page. A text field
 /// keeps an undo manager of its own, so what is being written comes first.
 private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
+    @MainActor
     private final class Page {
         var isShown = false
+        let own = UndoManager()
     }
 
     @Binding var undos: [Undo]
@@ -87,38 +129,49 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     @State private var hadUndo = false
     @State private var page = Page()
     @State private var isCovered = false
-    @Environment(\.undoManager) private var undoManager
+    @Environment(\.undoManager) private var ofWindow
+    private var undoManager: UndoManager? { Trace.usesOwn ? page.own : ofWindow }
 
     func body(content: Content) -> some View {
         content
             .toolbar { bar(UndoButton(undos: $undos, stays: hadUndo)) }
             .searchPresentationToolbarBehavior(.avoidHidingContent)
             .background {
-                ShakeListener(hasUndo: !undos.isEmpty && !isCovered) { isCovered = $0 }.accessibilityHidden(true)
+                ShakeListener(hasUndo: !undos.isEmpty && !isCovered, own: Trace.usesOwn ? page.own : nil) { isCovered = $0 }.accessibilityHidden(true)
             }
             .onAppear {
+                Trace.note("onAppear")
                 page.isShown = true
                 offer()
             }
             .onDisappear {
+                Trace.note("onDisappear")
                 page.isShown = false
                 hadUndo = false
                 offer()
             }
             .onChange(of: undos.last?.id) { offer() }
-            .onChange(of: isCovered) { offer() }
-            .onChange(of: undoManager) { before, _ in
+            .onChange(of: isCovered) {
+                Trace.note("covered \(isCovered)")
+                offer()
+            }
+            .onChange(of: undoManager) { before, now in
+                Trace.note("another manager: \(Trace.name(before)) -> \(Trace.name(now))")
                 before?.removeAllActions(withTarget: page)
                 offer()
             }
     }
 
     private func offer() {
+        defer { Trace.note("offered: shown \(page.isShown), \(undos.count) undos, covered \(isCovered), \(Trace.name(undoManager))") }
         undoManager?.removeAllActions(withTarget: page)
         guard page.isShown, let undo = undos.last else { return }
         hadUndo = true
         guard !isCovered else { return }
-        undoManager?.registerUndo(withTarget: page) { _ in $undos.takeBackLast() }
+        undoManager?.registerUndo(withTarget: page) { _ in
+            Trace.note("taken back by iOS")
+            $undos.takeBackLast()
+        }
         undoManager?.setActionName(undo.name)
     }
 }
@@ -129,16 +182,21 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
 /// taken back then would change where nobody sees it.
 struct ShakeListener: UIViewRepresentable {
     let hasUndo: Bool
+    var own: UndoManager?
     let coveredChanged: @MainActor (Bool) -> Void
 
     func makeUIView(context: Context) -> Responder { Responder() }
 
     func updateUIView(_ view: Responder, context: Context) {
+        view.own = own
         view.hasUndo = hasUndo
         view.coveredChanged = coveredChanged
     }
 
     final class Responder: UIView {
+        var own: UndoManager?
+        override var undoManager: UndoManager? { own ?? super.undoManager }
+
         private static let hasLeft = Notification.Name("AppDesignSystem.ShakeListener.hasLeft")
 
         var hasUndo = false { didSet { if hasUndo != oldValue { listen() } } }
@@ -151,9 +209,26 @@ struct ShakeListener: UIViewRepresentable {
         override init(frame: CGRect) {
             super.init(frame: frame)
             let endings = [UITextField.textDidEndEditingNotification, UITextView.textDidEndEditingNotification]
+            let steps: [Notification.Name] = [.NSUndoManagerWillUndoChange, .NSUndoManagerDidUndoChange]
+            for name in steps {
+                NotificationCenter.default.addObserver(self, selector: #selector(note), name: name, object: nil)
+            }
             for name in endings + [Self.hasLeft] {
                 NotificationCenter.default.addObserver(self, selector: #selector(listen), name: name, object: nil)
             }
+        }
+
+        @objc private func note(_ step: Notification) {
+            Trace.note("\(step.name.rawValue) \(Trace.name(step.object as? UndoManager))")
+        }
+
+        private var above: String {
+            var names: [String] = [], one = controllerAround?.presentedViewController
+            while let next = one {
+                names.append("\(type(of: next)) alert \(next is UIAlertController) going \(next.isBeingDismissed) coming \(next.isBeingPresented)")
+                one = next.presentedViewController
+            }
+            return names.isEmpty ? "nothing above" : names.joined(separator: " > ")
         }
 
         @available(*, unavailable)
@@ -167,10 +242,21 @@ struct ShakeListener: UIViewRepresentable {
         /// iOS pales the page below everything that has to be answered first, and tells every view.
         override func tintColorDidChange() {
             super.tintColorDidChange()
+            Trace.note("tint: dimmed \(tintAdjustmentMode == .dimmed), \(above)")
             Task {
+                defer {
+                    Task {
+                        for _ in 0..<4 {
+                            try? await Task.sleep(for: .seconds(0.5))
+                            Trace.note("windows: \(Trace.windows())")
+                        }
+                    }
+                }
+                Trace.note("a moment later: dimmed \(tintAdjustmentMode == .dimmed), \(above), first \(isFirstResponder), \(Trace.windows()), own \(Trace.name(undoManager))")
                 let isCovered = tintAdjustmentMode == .dimmed && hasSheetAbove
                 guard isCovered != wasCovered else { return }
                 wasCovered = isCovered
+                Trace.note("coveredChanged \(isCovered)")
                 coveredChanged?(isCovered)
             }
         }
@@ -191,6 +277,7 @@ struct ShakeListener: UIViewRepresentable {
                 if hasUndo {
                     if window?.hasFirstResponder == false { becomeFirstResponder() }
                 } else if isFirstResponder {
+                    Trace.note("gives up being the first responder")
                     resignFirstResponder()
                     leave()
                 }
@@ -203,6 +290,7 @@ struct ShakeListener: UIViewRepresentable {
 }
 
 private extension UIView {
+    var firstResponder: UIView? { isFirstResponder ? self : subviews.compactMap(\.firstResponder).first }
     var hasFirstResponder: Bool { isFirstResponder || subviews.contains(where: \.hasFirstResponder) }
 }
 

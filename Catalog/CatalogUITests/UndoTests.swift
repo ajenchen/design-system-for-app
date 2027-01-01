@@ -157,6 +157,53 @@ final class UndoTests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The button is grey, and iOS asks nothing")
     }
 
+    /// Only for a trial: the first two questions after a shake on a phone, and what the app and iOS did.
+    func testFirstShake() throws {
+        let words = (ProcessInfo.processInfo.environment["TRIAL"] ?? "").split(separator: " ").map(String.init)
+        guard words.count == 3 else { throw XCTSkip("Only for a trial") }
+        let (round, scene, waits) = (words[0], words[1], words[2] == "waits")
+        recorder = try ScreenRecorder("undo-list-measured", scene: "Undo/\(scene)")
+        let trace = URL(fileURLWithPath: (app.launchEnvironment["SPEC_RECORDER_OUTPUT"] ?? "") + ".trace")
+        let pictures = URL(fileURLWithPath: ProcessInfo.processInfo.environment["RECORDING_DIR"] ?? "").appending(path: "undo-trial")
+        try FileManager.default.createDirectory(at: pictures, withIntermediateDirectories: true)
+        let row = app.staticTexts[scene == "sheet" ? "無線麥克風" : "投影機"].firstMatch, question = app.alerts.firstMatch
+        let named = app.descendants(matching: .any).matching(NSPredicate(format: "label == '還原移除'")).firstMatch
+        let note = { (words: String) in
+            print("SHAKE \(String(format: "%.3f", Date().timeIntervalSince1970)) test: \(words)")
+        }
+        let shoot = { (name: String) in
+            _ = try? XCUIScreen.main.screenshot().pngRepresentation.write(to: pictures.appending(path: "\(round)-\(name).png"))
+        }
+        var said: [String] = []
+        for time in 1...2 {
+            if time > 1 { try recorder.restart(scene: "Undo/\(scene)") }
+            XCTAssertTrue(named.waitForExistence(timeout: 20), "Something to take back")
+            pause(1)
+            note("round \(round), \(scene), question \(time)")
+            shake()
+            guard question.waitForExistence(timeout: 8) else {
+                said.append("nobody asked")
+                shoot("\(time)-nobody")
+                continue
+            }
+            if waits { pause(3) }
+            shoot("\(time)-question")
+            question.buttons["還原"].firstMatch.tap()
+            note("tapped")
+            shoot("\(time)-tapped")
+            let isBack = row.waitForExistence(timeout: 5)
+            note("later: back \(isBack), question \(question.exists), can be tapped \(named.exists && named.isHittable)")
+            shoot("\(time)-later")
+            said.append(isBack ? "back" : "NOT BACK")
+            if !isBack { print("SHAKE TREE \(app.debugDescription)") }
+            pause(2)
+            for line in (try? String(contentsOf: trace, encoding: .utf8))?.split(separator: "\n") ?? [] { print("SHAKE \(line)") }
+            try? FileManager.default.removeItem(at: trace)
+        }
+        print("SHAKE RESULT \(words.joined(separator: " ")): \(said)")
+        print("recorded undo-list \(round)")
+    }
+
     private func takeBackByShaking(_ name: String) {
         shake()
         let question = app.alerts.firstMatch
