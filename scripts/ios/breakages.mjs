@@ -45,7 +45,7 @@ export const breakages = [
   ['pairs', '我們的圖換成了別的', 'build/recordings/rating-rows/standard.png', 'build/recordings/tag-token/standard.png'],
   ['look', '一張卡片低了 8', 'build/recordings/button-levels/standard.json', frame(({ frame: [, y, , height] }) => y >= 430 && height < 200, (at) => { at[1] += 8 })],
   ['look', '同一列在下一步高了 40', 'build/recordings/equipment-loan-borrow/borrowed.json', frame(({ type, frame: [, y] }) => type === 'Cell' && y > 130, (at) => { at[3] += 40 })],
-  ['look', '深色的開關不在一條線', 'build/recordings/settings-overview-ipad/dark.json', frame(({ type, value, frame: [, y, width] }) => type === 'Toggle' && value && width < 80 && y > 600, (at) => { at[0] -= 43 })],
+  ['look', '深色的開關不在一條線', 'build/recordings/settings-overview/dark.json', frame(({ type, value, frame: [, y, width] }) => type === 'Toggle' && value && width < 80 && y > 500, (at) => { at[0] -= 43 })],
   ['check-app', '產品裡自己的字級', loan, inProduct('Text("可借").font(.system(size: 13))')],
   ['basis', '產品沒有人要求的底色', loan, inProduct('Text("可借").listRowBackground(Color.yellow)')],
   ['check-app', '產品照著網頁做', loan, inProduct(`Text("可借") // As on ${'the'} web.`)],
