@@ -241,7 +241,7 @@ struct ImageLoadedAgain<Content: View>: View {
     @ViewBuilder let content: (AsyncImagePhase, @escaping () -> Void) -> Content
 
     @State private var attempt = 0
-    /// Also while it still loaded: iOS stops that, and says afterwards that it failed.
+    /// Also while it still loaded: iOS 26 can stop that and leave it failed. iOS 27.3 loads it again by itself.
     @State private var wasAway = false
 
     var body: some View {
@@ -265,7 +265,7 @@ struct ImageLoadedAgain<Content: View>: View {
 }
 
 private extension Error {
-    /// iOS can stop a photo in a list before anybody sees it: https://developer.apple.com/forums/thread/682498
+    /// iOS 26 can stop a photo in a list before anybody sees it: https://developer.apple.com/forums/thread/682498
     var isCancelled: Bool { (self as? URLError)?.code == .cancelled }
 }
 
