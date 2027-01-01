@@ -2,13 +2,16 @@ import AppDesignSystem
 import SwiftUI
 
 /// One list, beside a sidebar where there is room for one: without a bar, as iOS draws it, and with every kind of bar.
-/// `CardMarginsTests` compares where its rows stand; the button goes to the next kind. Rules: 「左右邊距」 in
-/// Layout.spec.md.
+/// Then the same list in a sheet, opened from a page without a bar and from one with it. `CardMarginsTests` compares
+/// where its rows stand; the button goes to the next kind. Rules: 「左右邊距」 in Layout.spec.md.
 struct CardMarginsPage: View {
     /// Each kind of row begins with what iOS does alone.
     private enum Kind: String, CaseIterable {
         case cards, cardsWithSegments, cardsWithFilters, cardsWithField
         case plain, plainWithSegments, plainWithFilters
+        case sheet, sheetWithSegments, sheetInsideWithSegments
+
+        var isSheet: Bool { rawValue.hasPrefix("sheet") }
     }
 
     @State private var index = 0
@@ -27,19 +30,31 @@ struct CardMarginsPage: View {
                 .navigationBarTitleDisplayMode(.inline)
         }
         .id(index)
-        .overlay(alignment: .trailing) {
-            Button("下一種") { index += 1 }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("next")
-                .accessibilityValue(kind.rawValue)
-        }
+        .overlay(alignment: .trailing) { if !kind.isSheet { next } }
     }
 
-    @ViewBuilder private var page: some View {
-        let list = List {
+    private var next: some View {
+        Button("下一種") { index += 1 }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("next")
+            .accessibilityValue(kind.rawValue)
+    }
+
+    private var list: some View {
+        List {
             Section { Text("投影機") }
             Section("附件") { Text("延長線") }
         }
+    }
+
+    private var sheet: some View {
+        NavigationStack {
+            list.navigationTitle("借用").navigationBarTitleDisplayMode(.inline)
+        }
+        .overlay(alignment: .trailing) { next }
+    }
+
+    @ViewBuilder private var page: some View {
         // As iOS lists contacts to choose from: `peoplepicker-ios-chosen`.
         let plain = list.listStyle(.plain)
         switch kind {
@@ -50,8 +65,16 @@ struct CardMarginsPage: View {
         case .plain: plain
         case .plainWithSegments: plain.segmentedBar { segments }
         case .plainWithFilters: plain.filterBar { Toggle("可借用", isOn: $isAvailable) }
+        case .sheet: behind.sheet(isPresented: .constant(true)) { sheet }
+        case .sheetWithSegments: behind.segmentedBar { segments }.sheet(isPresented: .constant(true)) { sheet }
+        case .sheetInsideWithSegments:
+            behind
+                .sheet(isPresented: .constant(true)) { sheet.contentMargins(.all, nil, for: .scrollContent) }
+                .segmentedBar { segments }
         }
     }
+
+    private var behind: some View { List { Text("三腳架") } }
 
     private var segments: some View {
         Picker("內容", selection: $part) { ForEach(["資料", "紀錄"], id: \.self) { Text($0).tag($0) } }

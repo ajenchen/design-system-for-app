@@ -31,6 +31,8 @@
 
 `.columnMargins()` 補的是 iOS 的一個錯，等 iOS 自己把距離留對就拿掉，見「不是 iOS 給的」。清單加了 `.safeAreaBar`，哪一邊有別的東西佔位置，例如側欄，或橫放的 iPhone 的鏡頭，卡片離那一邊就只剩8或0。它只補那一邊，數字向系統問，跟同一個清單沒有橫條時一樣（測試：testABarDoesNotMoveTheCards）。`.safeAreaInset` 沒有這個錯，但是內容捲到按鈕底下時不會變淡，所以不用它代替。它只能接在 `List` 後面；`Form` 不能用。
 
+從有橫條的頁面打開的面板，寫在橫條後面：`List { … }.segmentedBar { … }.sheet(…)`。寫在前面，SwiftUI 會把頁面的邊距帶進面板，裡面的卡片就離邊太遠。只能寫在前面時，面板的內容加 `.contentMargins(.all, nil, for: .scrollContent)`（測試：testABarDoesNotMoveTheCards）。
+
 ## 卡片上面留多少
 
 卡片離上面的東西 35，跟卡片到卡片一樣遠。大標題：0，它跟著清單一起捲。組標題和說明：貼著自己的卡片，iOS 自己排（實測：cards-apart、card-below-small-title、card-below-large-title）：

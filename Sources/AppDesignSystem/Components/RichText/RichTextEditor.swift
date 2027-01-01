@@ -33,6 +33,8 @@ public struct RichTextEditor: View {
         RichTextView(text: text, model: model, title: title, prompt: prompt, store: { text = $0 })
             .sheet(item: $model.draft, onDismiss: { model.goOnWriting() }) { link in
                 LinkSheet(link) { model.write($0) }
+                    // What a bar of ours writes for the cards of the page (`CardMargins`) is not for a sheet.
+                    .contentMargins(.all, nil, for: .scrollContent)
             }
             .spec(
                 "RichTextEditor",

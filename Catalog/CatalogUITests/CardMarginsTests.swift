@@ -16,11 +16,12 @@ final class CardMarginsTests: XCTestCase {
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             let name = orientation == .portrait ? "upright" : "turned"
             turn(app, to: orientation)
-            var alone: [String: ClosedRange<CGFloat>] = [:]
-            for _ in 0..<7 {
+            var alone: [String: CGRect] = [:], seen: Set<String> = []
+            while true {
                 let next = app.buttons["next"].firstMatch
                 guard next.waitForExistence(timeout: 10) else { return XCTFail("No button: \(app.debugDescription)") }
                 let kind = next.value as? String ?? "?"
+                guard seen.insert(kind).inserted else { break }
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
                 let rows = try places(in: app)
                 print("SIDES \(name) \(kind) \(app.frame.size) \(rows)")
@@ -29,21 +30,27 @@ final class CardMarginsTests: XCTestCase {
                 for thing in ["投影機", "延長線"] {
                     let ours = try XCTUnwrap(rows[thing], "\(name), \(kind), \(thing)")
                     let ios = try XCTUnwrap(alone[thing], "\(name), \(kind), \(thing): without a bar")
-                    XCTAssertEqual(ours.lowerBound, ios.lowerBound, accuracy: 0.5, "\(name), \(kind), \(thing): left")
-                    XCTAssertEqual(ours.upperBound, ios.upperBound, accuracy: 0.5, "\(name), \(kind), \(thing): right")
+                    XCTAssertEqual(ours.minX, ios.minX, accuracy: 0.5, "\(name), \(kind), \(thing): left")
+                    XCTAssertEqual(ours.maxX, ios.maxX, accuracy: 0.5, "\(name), \(kind), \(thing): right")
+                    // A bar moves the rows of its own page down, and nothing in a sheet that is opened from there.
+                    guard kind.hasPrefix("sheet") else { continue }
+                    XCTAssertEqual(ours.minY, ios.minY, accuracy: 0.5, "\(name), \(kind), \(thing): top")
                 }
                 next.tap()
+                // A sheet that closes still has the button of before.
+                let isNext = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", kind), object: next)
+                _ = XCTWaiter.wait(for: [isNext], timeout: 10)
             }
         }
         try recorder.finish()
     }
 
-    /// The left and the right side of the row that holds each word.
-    private func places(in app: XCUIApplication) throws -> [String: ClosedRange<CGFloat>] {
-        var found: [String: ClosedRange<CGFloat>] = [:]
+    /// The row that holds each word.
+    private func places(in app: XCUIApplication) throws -> [String: CGRect] {
+        var found: [String: CGRect] = [:]
         func look(at one: any XCUIElementSnapshot, in cell: CGRect?) {
             let row = one.elementType == .cell ? one.frame : cell
-            if one.elementType == .staticText, let row { found[one.label] = row.minX...row.maxX }
+            if one.elementType == .staticText, let row { found[one.label] = row }
             one.children.forEach { look(at: $0, in: row) }
         }
         look(at: try app.snapshot(), in: nil)
