@@ -415,8 +415,11 @@ final class TextBehaviourTests: XCTestCase {
             let last = state()
             // Says each step at once: nothing comes after one that stops the app.
             let step = { (keys: XCUIElement.KeyModifierFlags) -> [String] in
+                self.sayTrial()
+                print("TRIAL \(name) \(keys == .command ? "back" : "again")")
                 app.typeKey("z", modifierFlags: keys)
                 self.pause(0.3)
+                self.sayTrial()
                 let now = state()
                 print("BACK \(name) \(keys == .command ? "back" : "again"): \(now)")
                 return now
@@ -456,6 +459,7 @@ final class TextBehaviourTests: XCTestCase {
             if stored.hasPrefix("手") { delete() }
             XCTAssertTrue(app.staticTexts[stored].waitForNonExistence(timeout: 5), app.debugDescription)
             XCTAssertEqual(editor.value as? String, "")
+            sayTrial()
         }
         app.toolbars.buttons["格式"].tap()
         for (button, stored) in [("list.bullet", "• "), ("list.dash", "- "), ("list.number", "1. ")] {
@@ -827,6 +831,12 @@ final class TextBehaviourTests: XCTestCase {
     }
 
     /// The last line has a marker, and behind it the cursor at most.
+    private func sayTrial() {
+        let file = "/tmp/richtext-trial.log"
+        for line in ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n") { print("TRIAL   \(line)") }
+        try? FileManager.default.removeItem(atPath: file)
+    }
+
     private func seeMarker(_ name: String, _ recorder: ScreenRecorder) throws {
         let text = recorder.app.textViews["借用須知"].frame
         let line = CGRect(x: text.minX, y: text.maxY - 22, width: text.width, height: 22)

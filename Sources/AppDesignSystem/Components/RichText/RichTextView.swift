@@ -235,6 +235,31 @@ final class TextView: UITextView {
 
     // MARK: Undo
 
+    /// Trial: what iOS does, in its order.
+    func trial(_ what: String) {
+        let steps = undoManager
+        let line = "\(what) | level \(steps?.groupingLevel ?? -1) undoing \(steps?.isUndoing == true) again \(steps?.isRedoing == true)"
+            + " | \(textStorage.length) \(textStorage.string.debugDescription) cursor \(selectedRange)\n"
+        let file = URL(filePath: "/tmp/richtext-trial.log")
+        if !FileManager.default.fileExists(atPath: file.path()) { try? Data().write(to: file) }
+        guard let handle = try? FileHandle(forWritingTo: file) else { return }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: Data(line.utf8))
+        try? handle.close()
+    }
+
+    func watchSteps() {
+        for name in ["WillUndoChange", "DidUndoChange", "WillRedoChange", "DidRedoChange", "DidOpenUndoGroup", "WillCloseUndoGroup"] {
+            let name = Notification.Name("NSUndoManager\(name)Notification")
+            NotificationCenter.default.addObserver(self, selector: #selector(stepHappens), name: name, object: nil)
+        }
+    }
+
+    @objc private func stepHappens(_ note: Notification) {
+        guard let steps = note.object as? UndoManager, steps === undoManager else { return }
+        trial(note.name.rawValue.replacingOccurrences(of: "NSUndoManager", with: "iOS: "))
+    }
+
     /// iOS takes back what it has done in the text itself, and stops the app when the text is not as it was after that. So
     /// what we do takes the whole text along, and what iOS does not take back exactly we do ourselves.
     ///
@@ -243,6 +268,7 @@ final class TextView: UITextView {
     ///
     /// - Parameter isNext: Whether it is taken back together with what iOS has just done or does next.
     func change(isNext: Bool = false, _ edit: () -> Void) {
+        trial("ours, isNext \(isNext)")
         if !isNext, let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
             undoManager.endUndoGrouping()
             undoManager.beginUndoGrouping()
@@ -297,8 +323,11 @@ final class TextView: UITextView {
 
     /// What its delegate cuts itself, iOS does not put on the pasteboard.
     override func cut(_ sender: Any?) {
+        trial("before copy")
         copy(sender)
+        trial("before cut")
         super.cut(sender)
+        trial("after cut")
     }
 
     override func toggleBoldface(_ sender: Any?) {
@@ -350,6 +379,7 @@ final class RichTextModel: NSObject {
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
         self.view = view
+        view.watchSteps()
         text = nil
     }
 
@@ -680,6 +710,7 @@ extension RichTextModel: UITextViewDelegate {
     /// What touches one line is left to iOS. Of several lines it does not give back which list each of them was in: there
     /// Return, Delete and Cut are ours, and what is typed or pasted takes the text along as it was.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
+        view?.trial("asks \(words) \(typed.debugDescription) isPaste \(isPaste)")
         guard let view, view.markedTextRange == nil, !isStep, !isPaste else { return true }
         if typed == "\n", view.typingAttributes.list != nil {
             // Return ends the list in an item without words, and begins the next item everywhere else.
@@ -723,6 +754,7 @@ extension RichTextModel: UITextViewDelegate {
 
     func textViewDidChange(_ view: UITextView) {
         guard let view = self.view else { return }
+        view.trial("changed")
         if view.markedTextRange == nil {
             view.forgetHiddenLook()
             // Outside of a step it would make iOS forget all of them, and what comes back is arranged already.
@@ -836,6 +868,7 @@ extension RichTextModel: UITextPasteDelegate {
         let gone = NSRange(location: cursor, length: view.text(in: textRange)?.utf16.count ?? 0)
         let rest = max(0, view.endOfWords - NSMaxRange(gone))
         let words = NSMutableAttributedString(attributedString: new.shown(at: size, after: above))
+        view.trial("gets \(words.string.debugDescription) for \(gone)")
         defer {
             isPaste = words.length + gone.length > 0
             if isPaste { prepare(gone, for: words.string) }
