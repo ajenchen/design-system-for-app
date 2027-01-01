@@ -98,31 +98,46 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
     }
 
     public var body: some View {
-        // The title of a section without rows, because a row is cut at the round corners of its card, even without one.
-        Section {} header: {
-            arrangement {
-                picture.rowSymbols(before: .title2, font: Self.nameFont)
-                VStack(alignment: .leading, spacing: 0) {
-                    texts
-                    if Actions.self != EmptyView.self {
-                        // Down to the lower edge of the picture.
-                        Spacer()
-                        actions
-                    }
+        // It begins where the cards below begin: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
+        // And it belongs to no card, so the next one is as far away as from another card: `cards-apart`.
+        // The list sees what is said to it only when nothing follows.
+        if text == nil {
+            // The title of a section, because a row is cut at the round corners of its card, even without one.
+            Section {} header: { content.listRowInsets([.horizontal, .bottom], 0) }
+        } else {
+            // In such a title iOS puts the keyboard away in the third line, and what people write after that is lost.
+            // So this is a row, and as wide as the list, where no corner cuts it. Half of the distance to the card
+            // belongs to it, and it is never so low that iOS would make it higher.
+            Section {
+                // Without a card and a line: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
+                // And it stands where the title of a section stands: `testNameIsWrittenInPlace`.
+                content
+                    .pageMargins()
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: BarMetrics.toCard / 2, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
+            .listSectionMargins(.all, 0)
+        }
+    }
+
+    private var content: some View {
+        arrangement {
+            picture.rowSymbols(before: .title2, font: Self.nameFont)
+            VStack(alignment: .leading, spacing: 0) {
+                texts
+                if Actions.self != EmptyView.self {
+                    // Down to the lower edge of the picture.
+                    Spacer()
+                    actions
                 }
             }
-            // The words get the height of the picture, and a long name makes both of them higher.
-            .fixedSize(horizontal: false, vertical: true)
-            .spec(
-                "ItemHeader", label: name, tokens: [.spacing("ItemHeader.gap", RowMetrics.pictureToText)], usage: usage
-            )
-            // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it.
-            .toolbar(removing: isNameVisible ? .title : nil)
-            // It begins where the cards below begin: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
-            // And it belongs to no card, so the next one is as far away as from another card: `cards-apart`.
-            // The list sees what is said to it only when nothing follows.
-            .listRowInsets([.horizontal, .bottom], 0)
         }
+        // The words get the height of the picture, and a long name makes both of them higher.
+        .fixedSize(horizontal: false, vertical: true)
+        .spec("ItemHeader", label: name, tokens: [.spacing("ItemHeader.gap", RowMetrics.pictureToText)], usage: usage)
+        // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it.
+        .toolbar(removing: isNameVisible ? .title : nil)
     }
 
     private static var nameFont: Font { .title2.weight(.semibold) }

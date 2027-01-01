@@ -6,7 +6,7 @@ import XCTest
 final class ItemHeaderTests: XCTestCase {
     func testNameStandsOnce() throws {
         continueAfterFailure = true
-        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["ipad", "duo"])
+        try skipUnlessWanted("itemheader-name-once", in: "ItemHeader", devices: ["ipad", "duo"])
         let app = try ScreenRecorder("itemheader-name-once", scene: "ItemHeader/thing").app
         let list = app.collectionViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 10))
@@ -21,7 +21,7 @@ final class ItemHeaderTests: XCTestCase {
     /// The numbers are from Apple's picture of the page of an app in the App Store, which the simulator does not have.
     /// One point is what can be read there: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
     func testStandsAsInTheAppStore() throws {
-        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["ipad", "duo"])
+        try skipUnlessWanted("itemheader-get", in: "ItemHeader", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("itemheader-get", scene: "ItemHeader/thing")
         let list = recorder.app.collectionViews.firstMatch
         let button = list.buttons["借用"].firstMatch
@@ -43,7 +43,7 @@ final class ItemHeaderTests: XCTestCase {
 
     /// The name is never cut: it begins at the top of the picture, and the button gives way.
     func testLongNameMovesTheButton() throws {
-        try skipUnlessWanted("itemheader-long", in: "ItemHeader")
+        try skipUnlessWanted("itemheader-long-name", in: "ItemHeader")
         let app = try ScreenRecorder("itemheader-long-name", scene: "ItemHeader/long").app
         let list = app.collectionViews.firstMatch
         let button = list.buttons["報名"].firstMatch
@@ -57,8 +57,7 @@ final class ItemHeaderTests: XCTestCase {
 
     /// On a folded iPhone Duo a long name has more lines. Opened again it has as many as at first, with no empty ones.
     func testNameCountsItsLinesAnew() throws {
-        // The page to write is recorded on the iPhone only, so this goes with the other one.
-        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
+        try skipUnlessWanted("itemheader-folded", in: "ItemHeader", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("itemheader-folded", scene: "ItemHeader/write")
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
         let name = recorder.app.descendants(matching: .any)
@@ -75,7 +74,7 @@ final class ItemHeaderTests: XCTestCase {
     /// A tap on the name begins to write there, and goes on when the name needs more lines: in `itemheader-write` the
     /// keyboard once went away in the third line. The button in the bar appears with the cursor and puts it away.
     func testNameIsWrittenInPlace() throws {
-        try skipUnlessWanted("itemheader-write", in: "ItemHeader")
+        try skipUnlessWanted("itemheader-written", in: "ItemHeader")
         let recorder = try ScreenRecorder("itemheader-written", scene: "ItemHeader/write")
         let app = recorder.app
         let name = app.descendants(matching: .any).matching(
@@ -86,9 +85,16 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertFalse(done.exists)
         let before = name.frame
         let card = app.cells.containing(.staticText, identifier: "集合地點").firstMatch.frame
-        let symbol = app.images["leaf"].firstMatch.frame
-        XCTAssertEqual(symbol.minX, card.minX, accuracy: 1, "It begins where the card below begins")
-        XCTAssertEqual(before.minX - symbol.maxX, 16, accuracy: 1, "As far from the name as in a row")
+        // A symbol has a little room of its own on both sides.
+        let symbol = app.images["leaf"].firstMatch.frame, room = symbol.minX - card.minX
+        XCTAssertTrue((-1...3).contains(room), "It begins where the card below begins: \(room)")
+        XCTAssertEqual(before.minX - symbol.maxX - room, 16, accuracy: 1, "As far from the name as in a row")
+        // Where a name stands that nobody can change: `testStandsAsInTheAppStore`.
+        XCTAssertEqual(before.minY - app.navigationBars.firstMatch.frame.maxY, 10, accuracy: 1, "Below the bar")
+        let line = app.staticTexts["每個月第一個星期六"].firstMatch.frame
+        let first = app.cells.containing(.datePicker, identifier: nil).firstMatch.frame
+        XCTAssertEqual(first.minY - line.maxY, 35, accuracy: 1, "As far from the cards as they from each other")
+        XCTAssertEqual(before.maxX, card.maxX, accuracy: 1, "As wide as the cards")
         name.tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
         let writing = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "標題")).firstMatch

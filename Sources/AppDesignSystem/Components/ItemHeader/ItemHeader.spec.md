@@ -1,6 +1,6 @@
 # ItemHeader
 
-一件東西那一頁的開頭。大家來這裡看它是什麼，然後借、報名或拿走它。做同一件事的是 App Store 裡一個 app 的頁面（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)），排法全部照那裡：圖在左邊，旁邊是名字、一行小字和一顆按鈕。放在 `List` 或 `Form` 的最前面。層級：**原生加固定組法**：一個沒有列的 `Section` 的標題，所以沒有卡片，也不會被卡片的圓角切到。iOS 沒有把這個開頭給別的 app 用。
+一件東西那一頁的開頭。大家來這裡看它是什麼，然後借、報名或拿走它。做同一件事的是 App Store 裡一個 app 的頁面（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)），排法全部照那裡：圖在左邊，旁邊是名字、一行小字和一顆按鈕。放在 `List` 或 `Form` 的最前面。層級：**原生加固定組法**：一個沒有列的 `Section` 的標題，所以沒有卡片，也不會被卡片的圓角切到。可以改的名字站在一列裡，樣子一樣。iOS 沒有把這個開頭給別的 app 用。
 
 ## 何時不用
 
@@ -53,6 +53,7 @@ List {
 | 名字下面的一行 | `.subheadline`，`.secondary` 的灰，離名字4 | 沒有 | 說它是誰的、哪裡來的，比名字小一級 | 從 iOS 推導：App Store 裡一個 app 的頁面（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)）；測試：testStandsAsInTheAppStore；模擬器量不到：模擬器沒有 App Store，在使用手冊的圖上量，誤差1；位置：跟「App Store」一樣，名字下面（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
 | 按鈕 | iOS 給所有 app 的實心按鈕：高34.3，兩個字寬58，字離左右兩邊12到14，離上面的小字37.3 | 有：App Store 自己畫的，高32.3，兩個字寬74.2，字離兩邊22.6，離上面的小字39.5 | 跟 app 裡其他實心的按鈕一樣大，字放大時 iOS 會調整 | 從 iOS 推導：[`.borderedProminent`](https://developer.apple.com/documentation/swiftui/borderedprominentbuttonstyle)，不寫大小；模擬器量不到：模擬器沒有 App Store，在使用手冊的圖上量，誤差1；位置：跟「App Store」一樣，名字的下面，跟圖的下緣切齊（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
 | 小圖示 | 跟名字的字一起放大的符號，站在哪一行見 Layout 規格的「一列的排法」，離下面卡片的左緣0，到名字16。一頁只有一個，不用跟別的列對齊，所以它畫多寬就佔多寬，不像清單裡都站在24寬的一欄中間 | 沒有 | 大圖只說一件事「這是哪一種」，卻佔掉名字三分之一的寬 | 從 iOS 推導：清單裡 `Label` 的符號；使用者：一列的排法；實測：item-row-picture-to-name；測試：testNameIsWrittenInPlace；位置：跟 iOS 的 `Label` 一樣，名字的前面（`avatar-sizes-ios`） |
+| 可以改的名字 | 站在一列裡：沒有卡片、沒有線，位置跟不能改的一樣 | 沒有 | 站在 `Section` 的標題裡，寫到第三行鍵盤會收掉，後面打的字沒寫進去；站在一列裡就寫得完 | 從 iOS 推導：清單的一列裡的 `TextField`，寫三行鍵盤還在（`textfield-names`）；測試：testNameIsWrittenInPlace；位置：跟不能改的名字一樣，離標題列10，離下面的卡片35（`cards-apart`） |
 | 名字很長 | 折行，圖留在頂端。字和按鈕比圖高時，按鈕跟著往下 | 沒有 | 名字不能截斷 | 從 iOS 推導：[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Avoid truncating text in scrollable regions」；那裡沒有：App Store 的圖上，名字只有一行，只看得出名字和圖從同一個高度開始；測試：testLongNameMovesTheButton；位置：跟「App Store」一樣，名字從圖的頂端開始（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
 | 沒有圖或沒有按鈕 | 沒有圖，名字從最左邊開始；沒有按鈕，下面空著。名字的高度都不變 | 沒有 | 同一個 app 的每一頁，名字都在同一個高度 | 從 iOS 推導：名字留在有圖、有按鈕時的高度；那裡沒有：App Store 的每一頁都有圖和按鈕；模擬器量不到：iOS 沒有這樣的一頁；位置：跟「App Store」一樣，名字從圖的頂端開始（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
 | 最大的五種字級 | 圖在上面，名字、小字、按鈕在圖的下面，圖到名字的距離由 `VStack` 決定 | 沒有 | 圖的旁邊一行只剩四、五個字 | 從 iOS 推導：[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「consider using a stacked layout where text appears above secondary items」；模擬器量不到：Apple 沒有這一頁最大字級的圖；位置：跟「App Store」不一樣，那裡名字在圖的旁邊，最大的字放不下（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
