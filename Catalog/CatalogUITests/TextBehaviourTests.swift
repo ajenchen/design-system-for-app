@@ -69,9 +69,14 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertLessThan(number.maxX, buttons.minX, "The number goes below the buttons")
     }
 
-    /// A field stays one in rows that begin at the top, and keeps the keyboard when the name goes above it or back.
+    /// A field stays one in rows that begin at the top, and keeps the keyboard when the name goes above it or back. A name
+    /// above its field is no stop of its own for VoiceOver.
     func testFieldsFromTheTopAreWrittenIn() throws {
-        let app = try show("TextField/from-top", as: "test").app
+        let recorder = try show("TextField/from-top", as: "test"), app = recorder.app
+        try recorder.restart(.largest)
+        XCTAssertTrue(app.textFields["名額"].waitForExistence(timeout: 20), app.debugDescription)
+        try app.performAccessibilityAudit(for: .sufficientElementDescription)
+        try recorder.restart()
         for (name, words) in [("聯絡人", "許家禾"), ("名額", "12"), ("氣溫", "-5")] {
             let field = app.textFields[name]
             XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)

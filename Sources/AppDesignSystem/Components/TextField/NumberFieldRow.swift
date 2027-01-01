@@ -150,8 +150,9 @@ private struct NumberFieldStyle: LabeledContentStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading, spacing: RowMetrics.titleToNote) {
             if let nameAbove {
-                // The field says it. A `Stepper` puts both together, also a name with `.accessibilityHidden`.
-                Text(nameAbove).accessibilityLabel(Text(verbatim: ""))
+                // The field says it. Only hidden, a `Stepper` still says it in front of the field. Only without words,
+                // VoiceOver stops at it everywhere else and says nothing.
+                Text(nameAbove).accessibilityLabel(Text(verbatim: "")).accessibilityHidden(true)
             }
             LabeledContent {
                 configuration.content
