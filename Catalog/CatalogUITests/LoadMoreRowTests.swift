@@ -21,7 +21,7 @@ final class LoadMoreRowTests: XCTestCase {
             XCTAssertEqual(middle, app.window.frame.midX, accuracy: 0.5, "In the middle")
         }
         for _ in 0..<20 {
-            wait(0.1)
+            pause(0.1)
             XCTAssertTrue(retry.exists, "It waits for somebody to try again")
         }
     }
@@ -31,12 +31,12 @@ final class LoadMoreRowTests: XCTestCase {
         let app = try ScreenRecorder("loadmorerow-paging-measured", scene: "LoadMoreRow/paging").app
         func list(_ shown: Int) -> XCUIElement { app.collectionViews["shown-\(shown)"] }
         XCTAssertTrue(list(20).waitForExistence(timeout: 10))
-        wait(3)
+        pause(3)
         XCTAssertTrue(list(20).exists, "Nothing is loaded before people reach the last row")
         for shown in [40, 60, 80] {
             for _ in 0..<12 where !list(shown).exists { app.window.swipeUp() }
             XCTAssertTrue(list(shown).waitForExistence(timeout: 5), "The next page after the last row was reached")
-            wait(3)
+            pause(3)
             XCTAssertTrue(list(shown).exists, "One page, not two")
         }
     }
@@ -52,7 +52,7 @@ final class LoadMoreRowTests: XCTestCase {
         for _ in 0..<2 { app.window.swipeUp(velocity: .fast) }
         XCTAssertTrue(list(40).waitForExistence(timeout: 20), "The page comes")
         // As long as a second one would need.
-        wait(10)
+        pause(10)
         XCTAssertTrue(list(40).exists, "One page, not two")
     }
 
@@ -61,9 +61,5 @@ final class LoadMoreRowTests: XCTestCase {
         try skipUnlessWanted("loadmorerow-short-pages", in: "LoadMoreRow")
         let app = try ScreenRecorder("loadmorerow-short-pages-measured", scene: "LoadMoreRow/short-pages").app
         XCTAssertTrue(app.collectionViews["shown-8"].waitForExistence(timeout: 20), app.debugDescription)
-    }
-
-    private func wait(_ seconds: TimeInterval) {
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
     }
 }

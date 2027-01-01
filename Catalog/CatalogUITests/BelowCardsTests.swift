@@ -14,7 +14,7 @@ final class BelowCardsTests: XCTestCase {
         while true {
             let next = app.buttons["next"].firstMatch
             guard next.waitForExistence(timeout: 10) else { return XCTFail("No button: \(app.debugDescription)") }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 1.2))
+            pause(1.2)
             let before = next.value as? String ?? "?"
             let name = before.components(separatedBy: " | ")[0]
             guard seen.insert(name).inserted else { break }
@@ -23,7 +23,7 @@ final class BelowCardsTests: XCTestCase {
                 let end = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
                 start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
             }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+            pause(1)
             let field = app.searchFields.firstMatch
             let isBelow = field.exists && field.frame.midY > app.window.frame.midY
             // The glass of the field begins 20 above it, and the bar at the bottom of the screen has 34, on an iPad 20.

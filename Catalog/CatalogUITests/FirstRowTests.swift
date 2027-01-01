@@ -36,7 +36,7 @@ final class FirstRowTests: XCTestCase {
         }
         XCTAssertTrue(group.waitForExistence(timeout: 10), app.debugDescription)
         // The column slides over the list.
-        RunLoop.current.run(until: .now + 1)
+        pause(1)
         group.tap()
         XCTAssertTrue(app.staticTexts["未選取器材"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(hoursOfFirst(in: app).exists, "What was open is still there")

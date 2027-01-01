@@ -17,7 +17,7 @@ final class AboveCardsTests: XCTestCase {
             let name = next.value as? String ?? "?"
             guard seen.insert(name).inserted else { break }
             if name.hasSuffix("pushed") { app.buttons["打開"].firstMatch.tap() }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+            pause(1)
             tell(name, app)
             // From the first frame on. The first one of a sheet is still below the screen, where nobody sees it.
             let first = distances("first", in: app), wanted = name.contains("plain") ? 25 : 0
@@ -27,7 +27,7 @@ final class AboveCardsTests: XCTestCase {
             try recorder.shoot(name)
             if name.contains("changing") {
                 app.buttons["拿掉標題"].firstMatch.tap()
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+                pause(1)
                 tell("\(name) without title", app)
                 try recorder.shoot("\(name)-changed")
                 let cards = distances("card", in: app)

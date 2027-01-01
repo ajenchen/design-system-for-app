@@ -62,6 +62,11 @@ extension XCTestCase {
         try XCTSkipUnless(isWanted, "This run does not record it")
     }
 
+    /// For when nothing on the page tells that iOS is done.
+    func pause(_ seconds: TimeInterval) {
+        RunLoop.current.run(until: .now + seconds)
+    }
+
     /// Turns the phone on its side until the test ends. It does not lie there for the recordings after it, even when the
     /// test stops at a failure: that one skips every `defer`.
     func layOnItsSide(_ app: XCUIApplication) {

@@ -520,7 +520,7 @@ final class TextBehaviourTests: XCTestCase {
             let arrow = first("label IN {'下一頁', '前進', '向前', '顯示更多項目'}", in: app)
             guard arrow.waitForExistence(timeout: 5) else { break }
             arrow.tap()
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             wanted = inMenu().first(where: \.isHittable)
         }
         // A command further down in the menu comes up for the finger.

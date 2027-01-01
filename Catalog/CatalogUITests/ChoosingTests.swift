@@ -432,7 +432,7 @@ final class ChoosingTests: XCTestCase {
     private func becomesTrue(_ condition: () -> Bool) -> Bool {
         for _ in 0..<20 {
             if condition() { return true }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+            pause(0.1)
         }
         return condition()
     }

@@ -58,7 +58,7 @@ final class RowsTests: XCTestCase {
         app.cells.element(boundBy: 1).tap()
         let whole = app.staticTexts[words].firstMatch
         XCTAssertTrue(whole.waitForExistence(timeout: 10))
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+        pause(1)
         XCTAssertGreaterThan(whole.frame.height, 60, "All of its lines")
     }
 
@@ -303,7 +303,7 @@ final class RowsTests: XCTestCase {
                 }
                 if now == last { break }
                 last = now
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+                pause(0.3)
             }
             print("ROWS menu \(scene): \(last)")
             menus.append(last)
@@ -437,7 +437,7 @@ final class RowsTests: XCTestCase {
             let rows = try rowsNow(in: app)
             if !rows.isEmpty, rows == last, isReady(rows) { return rows }
             last = rows
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            pause(0.3)
         }
         return last
     }

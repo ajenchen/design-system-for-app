@@ -21,7 +21,7 @@ final class CommentTests: XCTestCase {
     private func becomesTrue(_ condition: () -> Bool) -> Bool {
         for _ in 0..<20 {
             if condition() { return true }
-            RunLoop.current.run(until: .now + 0.25)
+            pause(0.25)
         }
         return condition()
     }
@@ -57,7 +57,7 @@ final class CommentTests: XCTestCase {
         menu.tap()
         app.buttons["回覆"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), "「回覆」 opens the keyboard")
-        RunLoop.current.run(until: .now + 2)
+        pause(2)
         // The page behind has the same words.
         let replies = app.staticTexts.matching(identifier: "帶延長線，兩條。").allElementsBoundByIndex.map(\.frame)
         let top = app.navigationBars.firstMatch.frame.maxY, end = field(app).frame.minY
@@ -80,7 +80,7 @@ final class CommentTests: XCTestCase {
         func send(_ words: String) {
             composer.write(words)
             // The button comes with the first letter.
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             let button = app.buttons["傳送"].firstMatch, place = button.frame
             button.tap()
             let isThere = app.staticTexts[words].firstMatch.waitForExistence(timeout: 10)
@@ -89,7 +89,7 @@ final class CommentTests: XCTestCase {
         }
         func isSeen(_ words: String, _ when: String) {
             // Longer than the title needs to come back, and the list to go there again.
-            RunLoop.current.run(until: .now + 3)
+            pause(3)
             let comment = app.staticTexts[words].firstMatch.frame, field = composer.frame
             print("SENT COMMENT \(when): \(comment), the field \(field)")
             XCTAssertGreaterThan(comment.height, 0, "\(when): it is not there")
@@ -128,7 +128,7 @@ final class CommentTests: XCTestCase {
         var missed: [String] = []
         for (words, x, y) in touches {
             composer.write(words)
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             let button = app.buttons["傳送"].firstMatch, place = button.frame
             button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: x, dy: y)).tap()
             let isSent = app.staticTexts[words].firstMatch.waitForExistence(timeout: 5)
@@ -313,7 +313,7 @@ final class CommentTests: XCTestCase {
         app.typeText("還有燈和工具箱。")
         let send = app.buttons["傳送編輯項目"].firstMatch, plus = app.buttons["加入照片"].firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 5))
-        RunLoop.current.run(until: .now + 1)
+        pause(1)
         print("CHECKMARK \(send.frame), plus \(plus.frame)")
         XCTAssertLessThanOrEqual(send.frame.maxY, plus.frame.minY, "Above the field for a new comment")
         XCTAssertTrue(send.isHittable)
@@ -329,9 +329,9 @@ final class CommentTests: XCTestCase {
             app.putUpright()
             app.terminate()
             try recorder.restart()
-            RunLoop.current.run(until: .now + wait)
+            pause(wait)
             layOnItsSide(app)
-            RunLoop.current.run(until: .now + 4)
+            pause(4)
             let title = app.navigationBars.firstMatch.frame
             let places = "after \(wait) s ✓ \(send.frame), title \(title), plus \(plus.frame)"
             print("TURNED \(places)")
@@ -360,7 +360,7 @@ final class CommentTests: XCTestCase {
         // A `defer` does not run when an assertion ends the test, and all pictures after it would be on their side.
         addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
-        RunLoop.current.run(until: .now + 3)
+        pause(3)
         try recorder.shoot("turned")
         app.typeText("了")
         try recorder.shoot("turned-written")
@@ -397,7 +397,7 @@ final class CommentTests: XCTestCase {
         var heights = [glass.frame.height]
         for more in [1, 1, 1, 1, 30, 10] {
             field.typeText(String(repeating: "\n帶梯子", count: more))
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             heights.append(glass.frame.height)
         }
         let title = app.navigationBars.firstMatch.frame.maxY

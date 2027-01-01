@@ -98,7 +98,7 @@ final class ItemRowTests: XCTestCase {
         for (index, order) in ["期限", "通報時間"].enumerated() {
             app.buttons["更多"].firstMatch.tap()
             app.buttons.matching(identifier: order).onTop.tap()
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
+            pause(2)
             try recorder.shoot("after-\(index + 1)")
             try checkWords([(name, ["圖書室", "處理中"])], in: recorder)
         }
