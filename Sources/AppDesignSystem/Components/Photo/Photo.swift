@@ -193,8 +193,8 @@ public struct Photo: View {
 
 /// What Maps shows in the place of a photo that is not there: `unreachable-maps-place-3-below-1`.
 private struct NoPictureSymbol: View {
-    /// 40 wide in a place of 164 by 164 there.
-    private static let share: CGFloat = 40 / 164
+    /// 42 wide in a place of 171 by 171 there.
+    private static let share: CGFloat = 42 / 171
 
     var body: some View {
         GeometryReader { place in

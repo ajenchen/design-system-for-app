@@ -25,9 +25,10 @@
   "Avatar": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "28a091a8",
+    "commit": "dfca014d",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "e752c697f2"
+    "sign": "17681420b8"
   },
   "Button": {
     "reader": "P",
@@ -87,7 +88,8 @@
   "DisclosureGroup": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "dfca014d",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "e2cfe622e3"
   },
@@ -133,7 +135,8 @@
   "ItemRow": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "dfca014d",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "583a0f6255"
   },
@@ -218,7 +221,8 @@
   "Resources": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "dfca014d",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "e6fa4b1b75"
   },
@@ -289,14 +293,16 @@
   "Table": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "dfca014d",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "dcb31e9331"
   },
   "Tag": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "dfca014d",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "8144ef53b0"
   },

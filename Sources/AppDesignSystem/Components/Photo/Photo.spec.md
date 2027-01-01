@@ -58,7 +58,7 @@ ScrollView {                                                         // 鋪滿�
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 外框 | 照寫好的比例先佔好位置，多的裁掉 | 有：沒寫 `.frame` 的 `AsyncImage`，圖來了就變成檔案的大小 | 圖片來的時候，下面的字不會跳 | 從 iOS 推導：[AsyncImage](https://developer.apple.com/documentation/swiftui/asyncimage) 的範例也先給外框；「地圖」的照片還沒來時，位置已經一樣大（`unreachable-maps-place-3-below-1`、`maps-place`）；測試：testWordsBelowAPhotoStayInPlace；位置：不放東西 |
+| 外框 | 照寫好的比例先佔好位置，多的裁掉 | 有：沒寫 `.frame` 的 `AsyncImage`，圖來了就變成檔案的大小 | 圖片來的時候，下面的字不會跳 | 從 iOS 推導：[AsyncImage](https://developer.apple.com/documentation/swiftui/asyncimage) 的範例也先給外框；「地圖」的照片還沒來時，位置已經一樣大（`unreachable-maps-place-3-later`、`maps-place`）；測試：testWordsBelowAPhotoStayInPlace；位置：不放東西 |
 | 空的位置 | `tertiarySystemFill` 的底，正中間是 `photo.fill.on.rectangle.fill`，`systemGray3`，寬是短邊的四分之一 | 有：`AsyncImage` 只有一塊灰 | 看得出這裡是放照片的，不是壞了 | 從 iOS 推導：「地圖」裡沒來的照片，底171、符號42×34（`unreachable-maps-place-3-below-1`）；模擬器量不到：位置的資料裡沒有那個符號，它的大小是從圖量的；位置：跟「地圖」一樣，在正中間（`unreachable-maps-place-3-below-1`） |
 | 圓角 | 跟清單的一組一樣圓。碰到螢幕邊的（`isRounded: false`）、完整顯示的是直角 | 沒有：`Image` 是直角。Apple 的 app 自己加 | 跟旁邊的清單、別的 app 裡的照片一樣 | 從 iOS 推導：「地圖」裡地點的照片跟清單的一組一樣圓（`maps-place`）；「照片」裡打開的一張照片（[圖](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios)）和 Apple Invites 的活動，照片碰到螢幕邊，沒有圓角（[第三張圖](https://apps.apple.com/app/id6472498645)）；實測：photo-corner |
 | 標題旁邊的圓角 | 放在 `ItemRow` 裡是4，圖多大都一樣 | 沒有：`Image` 是直角。Apple 的 app 自己加 | 小圖用大照片的圓角，四個角會少掉很多 | 從 iOS 推導：「音樂」的播放列表，圖寬66，圓角4到5（[圖](https://support.apple.com/zh-tw/guide/iphone/iph850be8527/ios)，1點只有1.1個像素，看不出是哪一個）；Podcast 的「繼續播放」，圖寬90，圓角4（[第一張圖](https://apps.apple.com/tw/app/id525463029)，1點是2.49個像素），所以是4，不照大小變；模擬器量不到：模擬器裡沒有「音樂」和 Podcast；位置：不放東西 |
