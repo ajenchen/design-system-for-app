@@ -1,4 +1,4 @@
-元件庫是一個 Swift package，用 npm 安裝。建置時不連網路，也不需要 GitHub。需要 Xcode 27，app 最低支援 iOS 26。
+元件庫是一個 Swift package，用 npm 安裝。建置時不連網路，也不需要 GitHub。需要 Xcode 27.1 以上，app 最低支援 iOS 26。
 
 ## 加到已經有的 app
 
@@ -52,7 +52,7 @@ app 自己有同名的型別時（例如 `Tag`、`Photo`、`Comment`），元件
 
 ## 錄影和檢查
 
-寫程式、檢查和看 Storybook 都在 Linux 或 Mac 上做，不需要 GitHub，也沒有費用。iOS 的畫面只有 Mac 上的模擬器畫得出來，所以錄影要到 Mac 上做：一個檔案過去、一個檔案回來。這台 Mac 只要有 Xcode 27，不需要 Node.js、git 或任何網路。
+寫程式、檢查和看 Storybook 都在 Linux 或 Mac 上做，不需要 GitHub，也沒有費用。iOS 的畫面只有 Mac 上的模擬器畫得出來，所以錄影要到 Mac 上做：一個檔案過去、一個檔案回來。這台 Mac 只要有 Xcode，不需要 Node.js、git 或任何網路。
 
 寫程式的電腦：
 
