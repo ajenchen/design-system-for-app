@@ -114,7 +114,7 @@ const remembered = (before, now, failed) => Object.fromEntries(Object.entries(be
   [name, { ...print, ...(failed.includes(name) && { all: 'failed' }), tests: print.tests ?? now[name]?.tests }]))
 
 let states
-function sources(changes = new Map()) {
+function sources(changes = new Map(), once = []) {
   const code = reader(changes)
   const library = files('Sources/AppDesignSystem')
   const app = files('Catalog/Catalog/App').filter((file) => !['ExampleSets.swift', 'Products.swift'].includes(basename(file)))
@@ -148,8 +148,9 @@ function sources(changes = new Map()) {
       ...tests.filter((file) => basename(file) === 'ExampleTests.swift'),
     ].map(code),
     // Photos in the library are seen only where somebody chooses one, and the list of states is the same from wherever it comes.
+    // hinge.m only turns and folds the phone, and a recording fails when the phone does not stand as it should.
     code(join(root, 'scripts/ios/record.sh')).replace(/^.*(?:\/add-photos\.sh|\bnode\(\)).*\n/gm, ''),
-    code(join(root, 'scripts/ios/hinge.m')),
+    ...once,
     // iOS draws most of what a recording shows, so with another one all of them are recorded again, at once.
     code(join(root, iOSFile)),
   ]
@@ -236,6 +237,12 @@ function isHalfLoaded(folder) {
 const earlier = (folder = previousFolder) => {
   const file = join(folder, 'sources.json')
   const all = existsSync(file) ? JSON.parse(read(file)) : {}
+  // ONCE: these recordings still count hinge.m. This goes away with hinge-before.m as soon as one run has written them anew.
+  const [then, now] = [sources(new Map(), [read(join(root, 'scripts/ios/hinge-before.m'))]), sources()]
+  for (const [name, print] of Object.entries(all)) {
+    if (print.all === then[name]?.all) print.all = now[name].all
+    for (const test of Object.keys(print.tests ?? {})) if (print.tests[test] === then[name]?.tests[test]) print.tests[test] = now[name].tests[test]
+  }
   return Object.fromEntries(Object.entries(all).map(([name, print]) => [name, isHalfLoaded(join(folder, name)) ? { ...print, all: 'failed' } : print]))
 }
 
