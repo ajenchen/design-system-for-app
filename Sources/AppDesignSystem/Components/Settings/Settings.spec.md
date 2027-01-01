@@ -56,17 +56,17 @@ Form {
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `entry` | 找到自己的帳號和設定 | [TestFlight](https://apps.apple.com/tw/app/id899247664)右上角自己的照片（第1張圖）；「健康」右上角的「個人檔案」（`health-root`、`health-profile`） | 入口 | — |
-| `overview`、`longest` | 知道現在用誰的帳號，點了去改 | [TestFlight 自己的「Settings」](https://apps.apple.com/tw/app/id899247664)最上面的那一列（第4張圖）；點了去改，是「設定」的那一列（[登入和管理「Apple帳號」](https://support.apple.com/zh-tw/guide/iphone/iph76e54c61e/ios)） | 帳號那一列；組的順序 | 「健康」（`health-profile`） |
+| `entry` | 找到自己的帳號和設定 | [TestFlight](https://apps.apple.com/tw/app/id899247664)右上角自己的照片（第1張圖）；「健康」右上角的「個人檔案」（`health-steps-card`） | 入口 | — |
+| `overview`、`longest` | 知道現在用誰的帳號，點了去改 | [TestFlight 自己的「Settings」](https://apps.apple.com/tw/app/id899247664)最上面的那一列（第4張圖）；點了去改，是「設定」的那一列（[登入和管理「Apple帳號」](https://support.apple.com/zh-tw/guide/iphone/iph76e54c61e/ios)） | 帳號那一列；組的順序 | — |
 | `signed-out` | 還沒登入，要知道去哪裡登入、登入能做什麼 | 「設定」最上面的「Apple帳號」（`settings-root`） | 帳號那一列 | — |
 
 ## 不是 iOS 給的
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 入口 | 有設定的產品才有：第一個分頁右上角自己的照片，沒有照片是姓名縮寫：`Avatar(…, size: .bar)` 放在 `ToolbarItem` 裡，加 `.sharedBackgroundVisibility(.hidden)`，不隨字級放大，旁白讀「個人檔案」。沒登入是符號 `person.fill`。打開成面板，左上角「關閉」。其他分頁不放 | 沒有 | 有設定的產品都放在同一個地方 | 從 iOS 推導：[TestFlight](https://apps.apple.com/tw/app/id899247664)右上角的照片（第1張圖），寬44，沒有玻璃，跟 iOS 標題列的按鈕一樣大，字最大時也是44（`contacts-list-largest`）；「健康」也是點「[你的照片或姓名縮寫](https://support.apple.com/zh-tw/guide/iphone/iph08022b194/ios)」，沒登入時是符號，在第一個分頁「摘要」（`health-steps-card`）；只有一個分頁有，跟「照片」一樣：「選集」有（`photos-collections-standard`），「圖庫」沒有（`photos-library`）；測試：testHealth；畫面：`health-root`、`health-profile`；位置：跟 TestFlight 和「健康」一樣，人在右上角，打開後「關閉」在左上角（[第1張和第4張圖](https://apps.apple.com/tw/app/id899247664)、`health-root`、`health-profile`） |
+| 入口 | 有設定的產品才有：第一個分頁右上角自己的照片，沒有照片是姓名縮寫：`Avatar(…, size: .bar)` 放在 `ToolbarItem` 裡，加 `.sharedBackgroundVisibility(.hidden)`，不隨字級放大，旁白讀「個人檔案」。沒登入是符號 `person.fill`。打開成面板，左上角「關閉」。其他分頁不放 | 沒有 | 有設定的產品都放在同一個地方 | 從 iOS 推導：[TestFlight](https://apps.apple.com/tw/app/id899247664)右上角的照片（第1張圖），寬44，沒有玻璃，跟 iOS 標題列的按鈕一樣大，字最大時也是44（`contacts-list-largest`）；「健康」也是點「[你的照片或姓名縮寫](https://support.apple.com/zh-tw/guide/iphone/iph08022b194/ios)」，沒登入時是符號，在第一個分頁「摘要」（`health-steps-card`）；只有一個分頁有，跟「照片」一樣：「選集」有（`photos-collections-standard`），「圖庫」沒有（`photos-library`）；畫面：`health-steps-card`、`photos-collections-standard`、`photos-library`；位置：跟 TestFlight 一樣，人在右上角，打開後「關閉」在左上角（[第1張和第4張圖](https://apps.apple.com/tw/app/id899247664)） |
 | 帳號那一列 | `ItemRow`：頭像、名稱、電子郵件，箭頭由 `NavigationLink` 給。名稱不加粗 | 沒有 | 跟 app 裡其他的列同一種排法 | 從 iOS 推導：[TestFlight 的「Settings」](https://apps.apple.com/tw/app/id899247664)（第4張圖），頭像約42，字是一般的大小和粗細；測試：testSettings；畫面：`settings-root`；位置：跟 TestFlight 一樣，頭像在字的前面（[第4張圖](https://apps.apple.com/tw/app/id899247664)）；位置：跟「設定」一樣，說明在名稱下面，箭頭在最右邊（`settings-root`） |
-| 組的順序 | 帳號、照主題分組、關於 | 沒有 | 最常找的先看到 | 從 iOS 推導：TestFlight、「設定」和「健康」都是人在最上面；其他照 [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「place the most important items near the top and leading side of the window or display」；測試：testSettings、testHealth；畫面：`settings-root`、`health-profile`；位置：跟「設定」一樣，帳號在最上面（`settings-root`）；位置：跟「設定」的「關於本機」不一樣，它是「一般」的第一列（`settings-general`），我們的「關於」是少用的說明和版本，照上面那一句放最後 |
+| 組的順序 | 帳號、照主題分組、關於 | 沒有 | 最常找的先看到 | 從 iOS 推導：TestFlight 和「設定」都是人在最上面；其他照 [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「place the most important items near the top and leading side of the window or display」；測試：testSettings；畫面：`settings-root`；位置：跟「設定」一樣，帳號在最上面（`settings-root`）；位置：跟「設定」的「關於本機」不一樣，它是「一般」的第一列（`settings-general`），我們的「關於」是少用的說明和版本，照上面那一句放最後 |
 
 ## 參考
 
