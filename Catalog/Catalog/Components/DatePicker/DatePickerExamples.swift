@@ -120,6 +120,8 @@ private struct DatePickerSeveral: View {
         Form {
             Section {
                 MultiDatePicker("可以值班的日子", selection: $days, in: day(0)...)
+                    // Without it the arrows have the blue of iOS. 使用者：主色
+                    .tint(.accentColor)
             } header: {
                 Text("可以值班的日子")
             } footer: {

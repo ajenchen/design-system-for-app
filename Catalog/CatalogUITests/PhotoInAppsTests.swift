@@ -4,7 +4,7 @@ import XCTest
 /// A photo in the field of Messages, also with larger text, which `AttachmentThumbnail` follows. And in Photos the names
 /// on its albums, an opened album and an opened photo, for a grid of things that people find by their picture.
 ///
-///     Record now: system-screens-photo-messages, system-screens-photos-collections
+///     Record now: system-screens-photo-messages,system-screens-photos-collections
 @MainActor
 final class PhotoInAppsTests: XCTestCase {
     func testMessages() throws {

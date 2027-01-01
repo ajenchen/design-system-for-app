@@ -8,7 +8,7 @@
 |---|---|---|
 | 選照片 | `PhotosPicker`，不用權限 | Selecting photos：「Displaying the photo library doesn’t need user permission」 |
 | 選一位聯絡人 | `CNContactPickerViewController`，不用權限 | CNContactPickerViewController：「The app using contact picker view does not need access to the user’s contacts」 |
-| 用一次目前位置 | `LocationButton`，按了只給這一次 | Privacy：「Consider using the location button to give people a lightweight way to share their location for specific app features」 |
+| 用一次目前位置 | `LocationButton`，按了只給這一次。加 `.tint(.accentColor)`，不加就是系統的藍，不跟著主色 | Privacy：「Consider using the location button to give people a lightweight way to share their location for specific app features」 |
 | 收提醒、在 app 裡拍照、掃描 | 要權限，見下 | Requesting authorization to capture：「the user must explicitly grant permission for each app to access the camera and microphone」 |
 
 ## 怎麼問
@@ -27,7 +27,7 @@
 | 什麼時候問 | 按下需要它的功能時：開啟「歸還前提醒」才問通知，按「拍照」才問相機 | Privacy：「wait to request permission until people actually use an app feature that requires access」 |
 | 第一次打開 app 時 | 不問，除非沒有它整個 app 都不能用 | Privacy：「Avoid requesting permission at launch unless the data or resource is required for your app to function」 |
 | 要不要先說明 | 一看就懂的（按了「拍照」）不說明；會想知道為什麼的（通知）先給一張面板 | Privacy：「If it’s essential to provide additional details, you can display a custom screen or window before the system alert appears」 |
-| 說明的樣子 | 上面一張圖，畫通知來的時候的樣子；標題和一句話在中間；按鈕在最下面 | 「提醒事項」問通知之前的那一頁；模擬器的畫面：`reminders-details-date-1`；實測：permission-title-top、permission-title-sentence、permission-title-middle、permission-button-below |
+| 說明的樣子 | 上面一張圖，畫通知來的時候的樣子；標題和一句話在中間；按鈕在最下面 | 「提醒事項」問通知之前的那一頁；模擬器的畫面：`permission-notifications`；實測：permission-title-top、permission-title-sentence、permission-title-middle、permission-button-below |
 | 說明的按鈕 | 只有一顆「繼續」，不寫「允許」，沒有關閉 | Privacy：「Include only one button and make it clear that it opens the system alert」 |
 | 說明的內容 | 不畫系統對話框的樣子，不用箭頭指它，不給好處 | Privacy：「Some examples are offering incentives, displaying a screen or window that looks like a request, displaying an image of the alert, and annotating the screen behind the alert」。這是「追蹤」那一段禁止的，每一種權限都照做 |
 | `Info.plist` 的用途說明 | 完整的一句話，有句號：「拍下器材損壞的地方，附在報修單上。」 | Privacy：「Aim for a brief, complete sentence that’s straightforward, specific, and easy to understand」 |
@@ -46,7 +46,7 @@
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `explain` | iOS 問之前，先知道為什麼要這個權限 | 「提醒事項」問通知之前的那一頁（`reminders-details-date-1`） | 圖、標題、那一句話和按鈕的位置 | — |
+| `explain` | iOS 問之前，先知道為什麼要這個權限 | 「提醒事項」問通知之前的那一頁（`permission-notifications`） | 圖、標題、那一句話和按鈕的位置 | — |
 
 ## 從 iOS 拿的
 

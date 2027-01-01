@@ -36,7 +36,7 @@
 | 圖示的顏色 | 預設是主色；重點各自屬於一個分類時，用 `.tint` 給那個分類的顏色 | 使用者：主色、分類色 |
 | 按鈕 | 只有一顆「繼續」，不用寫樣式和大小 | 模擬器的畫面：`welcome-reminders` |
 | 請人登入 | 同一頁，登入的方式在說明下面，最下面沒有按鈕：`WelcomePage(_:message:ways:)`，見 SignIn 規格的「登入方式放在哪裡」 | 模擬器的畫面：`signin-account`；實測：signin-message-way、signin-way-way、signin-ways-width |
-| 跟人要權限之前 | 上面一張圖，標題和一句話放中間：`WelcomePage(_:message:picture:action:)`，見 `PermissionRequest.spec.md` | 模擬器的畫面：`reminders-details-date-1`；實測：permission-title-top、permission-title-sentence、permission-title-middle |
+| 跟人要權限之前 | 上面一張圖，標題和一句話放中間：`WelcomePage(_:message:picture:action:)`，見 `PermissionRequest.spec.md` | 模擬器的畫面：`permission-notifications`；實測：permission-title-top、permission-title-sentence、permission-title-middle |
 | 出現幾次 | 一次。之後在「設定」的「關於」找得到：「使用說明」和「新功能」，見 `Settings.spec.md` | Onboarding：「If you let people skip the tutorial when they first launch your app or game, don’t present it again on subsequent launches, but make sure it’s easy for people to find if they want to view it later. For example, you could make the tutorial available in a help, account, or settings area within your app or game」 |
 
 ## 在 iOS 哪裡做同一件事

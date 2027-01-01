@@ -72,6 +72,8 @@ private struct NearestPlace: View {
         List {
             Section {
                 LocationButton(.currentLocation) {}
+                    // Without it the button has the blue of iOS. 使用者：主色
+                    .tint(.accentColor)
                     .labelStyle(.titleAndIcon)
                     .symbolVariant(.fill)
             } footer: {
