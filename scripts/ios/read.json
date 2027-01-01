@@ -72,9 +72,10 @@
   "DatePicker": {
     "reader": "N",
     "date": "2027-01-01",
-    "commit": "0cf07288",
+    "commit": "2325d673",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "710cc76740"
+    "sign": "4f2db15e4b"
   },
   "DisclosureGroup": {
     "reader": "O",
@@ -184,9 +185,10 @@
   "RelativeDatePicker": {
     "reader": "N",
     "date": "2027-01-01",
-    "commit": "0cf07288",
+    "commit": "2325d673",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "da2247be42"
+    "sign": "a0f6c72b8b"
   },
   "Resources": {
     "reader": "O",
@@ -205,9 +207,10 @@
   "SelectionList": {
     "reader": "N",
     "date": "2027-01-01",
-    "commit": "0cf07288",
+    "commit": "2325d673",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "489926ebe9"
+    "sign": "be96c32413"
   },
   "Settings": {
     "reader": "P",
@@ -229,6 +232,14 @@
     "commit": "b6836578",
     "wrong": 0,
     "sign": "2c08cb08a3"
+  },
+  "Stepper": {
+    "reader": "N",
+    "date": "2027-01-01",
+    "commit": "2325d673",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "895bc88b4c"
   },
   "TabBar": {
     "reader": "M",
@@ -261,7 +272,8 @@
   "Toggle": {
     "reader": "N",
     "date": "2027-01-01",
-    "commit": "0cf07288",
+    "commit": "2325d673",
+    "iOS": "27.3",
     "wrong": 0,
     "sign": "f0da1aba49"
   },
