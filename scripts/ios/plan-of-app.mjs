@@ -15,6 +15,8 @@ const wanted = ['主色', '分類和狀態的顏色', '用字', '資料和權限
 const decisions = { 保留: /^保留$/, 合併: /^合併到「(.+)」$/, 以後做: /^以後做：.+/, 留在網頁: /^留在網頁：.+/ }
 /** What becomes of a function iOS has no part for. The last two are also what the table of functions says of it. */
 const answers = { 自己做: /^自己做：.+/, '用 iOS 有的': /^用 iOS 有的：.+/, 以後做: decisions.以後做, 留在網頁: decisions.留在網頁 }
+/** The files of the app that draw what iOS has no part for, as the plan names them. */
+const filesIn = (row) => [...row.自己做的話.matchAll(/`([^`]+\.swift)`/g)].map(([, file]) => join(app, file))
 const answerOf = (text) => Object.keys(answers).find((name) => answers[name].test(text))
 /** A reason that is for the user to weigh: iOS gives apps nothing for it. */
 const lacks = /iOS[^，。；]*(?:沒有|不能|做不到|不給|沒給)/
@@ -50,7 +52,8 @@ function faultsOfLacking({ section, rows }, functionRows) {
       empty.length > 0 && say(`沒寫：${empty.join('、')}${empty.includes('量過的') ? '。照 Apple 畫的，寫拍了什麼、在哪裡量的；還沒有圖，寫「還沒量：為什麼」' : ''}`),
       !known.has(row.功能) && say('不在「功能」那張表裡'),
       !pagesOfApple.test(row.照誰做) && products.length < 3 && say('照誰做，要有 Apple 那一頁的連結；Apple 也沒有，寫「Apple 也沒有：」和三個以上做得最好的產品'),
-      !/`[^`]+`/.test(row.自己做的話) && say('自己做的話，要寫用哪些 iOS 或元件庫的元件排'),
+      !/`[^`]+(?<!\.swift)`/.test(row.自己做的話) && say('自己做的話，要寫用哪些 iOS 或元件庫的元件排'),
+      ...filesIn(row).filter((file) => !existsSync(join(root, file))).map((file) => say(`沒有這個檔案：${file}`)),
       !answer && say('決定是：自己做、用 iOS 有的、以後做、留在網頁，後面寫「：為什麼」'),
       answer in decisions && known.has(row.功能) && known.get(row.功能) !== answer && say(`這裡是「${answer}」，「功能」那張表是「${known.get(row.功能)}」`),
       answer && !(answer in decisions) && /^(?:以後做|留在網頁)$/.test(known.get(row.功能)) && say(`這裡要做，「功能」那張表是「${known.get(row.功能)}」`),
@@ -123,6 +126,13 @@ export function takenByScreens(file) {
   if (!existsSync(join(root, file))) return {}
   const { rows = [] } = tableOf(readFileSync(join(root, file), 'utf8'), screens)
   return Object.fromEntries(rows.map((row) => [row.畫面.replaceAll('`', ''), row['從那裡拿的']]))
+}
+
+/** What the user agreed that the app draws itself, by file. Its sizes, distances and look are its own. */
+export function drawnByApp(file) {
+  if (!existsSync(join(root, file))) return new Set()
+  const { rows = [] } = tableOf(readFileSync(join(root, file), 'utf8'), lacking)
+  return new Set(rows.filter((row) => answerOf(row.決定) === '自己做').flatMap(filesIn))
 }
 
 /** The app as it came from the package, before anybody made it into a product. */

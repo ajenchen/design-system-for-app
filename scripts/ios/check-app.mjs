@@ -21,7 +21,7 @@ import { changedOnTheWeb, notOfOneVersion, unknownHues } from './copies.mjs'
 import { faultsOfFlow, notHeld, products, recordings } from './definitions.mjs'
 import { outdated } from './flow-sources.mjs'
 import { faultsInCalls } from './library-calls.mjs'
-import { faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
+import { drawnByApp, faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, definitions, root, specs } from './project.mjs'
 import { notRead, reading } from './reading.mjs'
 import { missingStates } from './states.mjs'
@@ -155,7 +155,8 @@ const notFound = projects.flatMap((project) => [...project.matchAll(/^\s*relativ
 const sources = swiftIn(isLibrary ? join(definitions, 'Products') : definitions)
 const print = (title, lines) => lines.length > 0 && console.log(`\n${title}：${lines.length}\n${lines.map((line) => `  ${line}`).join('\n')}`)
 const tests = !isLibrary && existsSync(`${definitions}UITests`) ? swiftIn(`${definitions}UITests`) : []
-const { left, wrong, used } = withoutCustom(faultsOf(sources), sources)
+const drawn = isLibrary ? new Set() : drawnByApp(join(app, 'plan.md'))
+const { left, wrong, used } = withoutCustom(faultsOf(sources).filter(({ file, isDrawing }) => !(isDrawing && drawn.has(file))), sources)
 // The library checks its own recordings in ios:states and ios:look, and its products have a specification each.
 const plan = isLibrary ? { faults: [], says: '元件庫自己的產品' } : faultsOfPlan({ file: join(app, 'plan.md'), products, libraryViews, workflow })
 const reasons = webReasons(sources)
@@ -166,7 +167,7 @@ const names = readsApple ? await namesOfApple() : undefined
 const calls = [...faultsInCalls(everything, library), ...(names ? unknownNames(everything, library, [...names, ...namesOfAssets(definitions)]) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
 if (isLibrary && readsApple && !names) calls.push('讀不到 Apple 的目錄，沒有比對')
 const linesOf = (faults) => faults.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
-print('程式，少了依據。照元件的規格寫就不用依據；Apple 也這樣做的，在那一行上面加 `// https://developer.apple.com/…`，寫說明它的那一頁；使用者親口要求的寫進 custom.json', linesOf(left.filter(({ canHaveReason }) => canHaveReason)))
+print('程式，少了依據。照元件的規格寫就不用依據；Apple 也這樣做的，在那一行上面加 `// https://developer.apple.com/…`，寫說明它的那一頁；使用者親口要求的寫進 custom.json；整塊都是自己做的，檔名寫進計畫的「自己做的話」', linesOf(left.filter(({ canHaveReason }) => canHaveReason)))
 print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', linesOf(left.filter(({ canHaveReason }) => !canHaveReason)))
 print('拿網頁當理由', reasons)
 print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', [...notFound, ...calls])

@@ -134,6 +134,12 @@ const said = {
   '網頁多了一個分類色': [webIn('9.9.9', 'categorical-color.ts', withTeal), /分類色 teal｜網頁多了/],
   '網頁的顏色換了地方': [webIn('9.9.9', 'categorical-color.ts', () => '\n'), /沒有比對網頁的顏色/],
 }
+/** A part that the app draws itself, and its file as the plan names it. */
+const ownFile = 'Starter/Rooms/HoursView.swift'
+const drawn = (code, named = ownFile) => ({ ...of(`${app}/${ownFile}`, () => `import SwiftUI\n${code}\n`), ...planWith('旁白和最大字級自己顧 |', `旁白和最大字級自己顧：\`${named}\` |`) })
+const hour = 'struct HoursView: View { var body: some View { VStack(spacing: 12) { Text("9:00").font(.caption2) }.background(.tint, in: .rect(cornerRadius: 4)) } }'
+Object.assign(right, { '自己做的，自己留距離和圓角': drawn(hour) })
+
 /** What it may not do, and what the check says then. The rules of `faultsInSwift` have theirs in basis.mjs; here two show that a product gets them. */
 const broken = {
   '自己的距離': [swift('let a = VStack(spacing: 12) {}'), /距離由 iOS/],
@@ -179,6 +185,10 @@ const broken = {
   '自己做，只看一家': [planWith('「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)', 'Apple 也沒有：Google 日曆'), /三個以上做得最好的產品/],
   '自己做，沒說用什麼排': [planWith('\`ScrollView\` 裡照時間排，', '照時間排，'), /用哪些 iOS 或元件庫的元件排/],
   '自己做，沒說量過什麼': [planWith('整天、有時間、重疊的；大一級的字、深色。iPhone 在模擬器', '—'), /沒寫：量過的/],
+  '自己做的，檔名寫錯': [drawn('let a = 1', 'Starter/Rooms/Hours.swift'), /沒有這個檔案：apps\/starter\/Starter\/Rooms\/Hours\.swift/],
+  '自己做的，顏色還是要照規則': [drawn('let a = Color(red: 1, green: 0, blue: 0)'), /顏色用/],
+  '自己做的，字還是要會變大': [drawn('let a = Font.system(size: 13)'), /大小寫死了/],
+  '不做了，檔名還留著': [{ ...drawn('let a = VStack(spacing: 12) {}'), [plan]: () => drawn('')[plan]().replace('| 自己做：', '| 用 iOS 有的：').replace('、自己做 1', '、用 iOS 有的 1') }, /距離由 iOS/],
   '沒說不自己做會怎樣': [planWith('\`List\` 照時間列出來，看不出中間隔多久', '—'), /沒寫：不自己做的話/],
   '自己做，功能說留在網頁': [planWith('\n| 找工作坊 | iOS 給', '\n| 匯出名單 | iOS 給'), /這裡要做，「功能」那張表是「留在網頁」/],
   '沒有決定要不要自己做': [planWith('| 自己做：要看得出兩場有沒有撞到 |', '| 再看看 |'), /決定是：自己做/],
