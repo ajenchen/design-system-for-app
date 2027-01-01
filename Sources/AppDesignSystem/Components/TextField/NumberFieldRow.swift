@@ -16,6 +16,8 @@ public struct NumberFieldRow: View {
     private let prompt: String?
 
     @FocusState private var isFocused: Bool
+    @Namespace private var names
+    @Environment(\.dynamicTypeSize.isAccessibilitySize) private var isStacked
     @Environment(\.locale) private var locale
     @Environment(\.hasFieldError) private var hasFieldError
 
@@ -82,11 +84,24 @@ public struct NumberFieldRow: View {
     }
 
     public var body: some View {
-        LabeledContent(title) {
-            field.focused($isFocused)
+        row
+            .spec("NumberFieldRow", label: title, tokens: [.font(.body)], usage: usage)
+            .fieldError(hasFieldError ? nil : problem)
+    }
+
+    /// At the largest text iOS puts the name above the field, `textfield-ios`, but not in the label of a `Stepper`: there
+    /// the first digit of the number was gone. So this does it everywhere: `testWholeNumberIsSeenAtTheLargestText`.
+    @ViewBuilder
+    private var row: some View {
+        let field = field.focused($isFocused)
+        if isStacked {
+            VStack(alignment: .leading, spacing: RowMetrics.titleToNote) {
+                Text(title).accessibilityLabeledPair(role: .label, id: title, in: names)
+                field.accessibilityLabeledPair(role: .content, id: title, in: names)
+            }
+        } else {
+            LabeledContent(title) { field }
         }
-        .spec("NumberFieldRow", label: title, tokens: [.font(.body)], usage: usage)
-        .fieldError(hasFieldError ? nil : problem)
     }
 
     @ViewBuilder

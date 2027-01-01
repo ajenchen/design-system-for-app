@@ -8,8 +8,18 @@ final class ChoosingTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// The line that iOS draws in the bar has to be there on every screen, not only on an iPhone: `LimitNote.swift`.
+    func testLimitStandsAboveTheTitle() throws {
+        let app = try start("limit", of: "SelectionList", devices: ["ipad", "duo", "duo-folded"])
+        let bar = app.navigationBars.firstMatch
+        let note = bar.staticTexts["選取最多2個。"], title = bar.staticTexts["SelectionList"]
+        XCTAssertTrue(note.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(note.isHittable, "Something covers how many are possible")
+        XCTAssertLessThanOrEqual(note.frame.maxY, title.frame.minY + 1, "It is not above the title")
+    }
+
     func testNothingMoreCanBeChosenAtTheLimit() throws {
-        let app = try start("limit", of: "PeoplePicker")
+        let app = try start("limit", of: "PeoplePicker", devices: ["ipad", "duo", "duo-folded"])
         let count = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "最多")).firstMatch
         let chosen = choice("唐語宸", in: app), other = choice("葉沐恩", in: app)
         XCTAssertTrue(chosen.waitForExistence(timeout: 10))
@@ -407,9 +417,9 @@ final class ChoosingTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH %@", name)).firstMatch
     }
 
-    private func start(_ example: String, of component: String) throws -> XCUIApplication {
+    private func start(_ example: String, of component: String, devices: [String]? = nil) throws -> XCUIApplication {
         let name = "\(component.lowercased())-\(example)"
-        try skipUnlessWanted(name, in: component)
+        try skipUnlessWanted(name, in: component, devices: devices)
         return try ScreenRecorder("\(name)-test", scene: "\(component)/\(example)").app
     }
 
