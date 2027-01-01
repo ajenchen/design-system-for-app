@@ -327,7 +327,7 @@ final class TextBehaviourTests: XCTestCase {
         }
         // What the app has. The page shows it below the text. The words that the keyboard suggests are in another window.
         let others = ["", "RichText", "借用須知", "會出現在預約的頁面。", "存起來的文字"] as NSArray
-        let words = app.windows.firstMatch.staticTexts
+        let words = app.window.staticTexts
         let kept = words.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
         let text = { editor.value as? String ?? "" }
         let state = { [text(), kept.exists ? kept.label : ""] }
