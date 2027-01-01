@@ -89,7 +89,7 @@ public struct AttachmentRow: View {
     }
 
     private var title: some View {
-        Text(name).spec("Text", label: name, tokens: [.font(.body), .foreground("Color(.label)", Color(.label))])
+        Text(name).spec("Text", label: name, tokens: [.font(.body), .foreground(.label)])
     }
 
     @ViewBuilder
@@ -201,12 +201,7 @@ public struct AttachmentRow: View {
             .spec(
                 "Text",
                 label: words,
-                tokens: [
-                    .font(noteStyle),
-                    isFailure
-                        ? .foreground(NamedColor(.errorText))
-                        : .foreground("Color(.secondaryLabel)", Color(.secondaryLabel)),
-                ]
+                tokens: [.font(noteStyle), isFailure ? .foreground(NamedColor(.errorText)) : .foreground(.secondaryLabel)]
             )
     }
 }

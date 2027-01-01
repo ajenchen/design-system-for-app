@@ -29,7 +29,7 @@ struct AuthoredRow<Trailing: View, Content: View>: View {
                 .accessibilityLabel(details.isEmpty ? name : "\(name)，\(details)")
                 // People who use VoiceOver can jump from one entry to the next with the rotor.
                 .accessibilityAddTraits(.isHeader)
-                .spec("Text", label: name, tokens: [.font(.headline), .foreground("Color(.label)", Color(.label))])
+                .spec("Text", label: name, tokens: [.font(.headline), .foreground(.label)])
                 .pale(isEdited)
                 .rowPart(.name)
             if !details.isEmpty {
@@ -37,13 +37,7 @@ struct AuthoredRow<Trailing: View, Content: View>: View {
                     .font(.subheadline)
                     .foregroundStyle(RowStyle.value)
                     .accessibilityHidden(true)
-                    .spec(
-                        "Text",
-                        label: details,
-                        tokens: [
-                            .font(.subheadline), .foreground("Color(.secondaryLabel)", Color(.secondaryLabel)),
-                        ]
-                    )
+                    .spec("Text", label: details, tokens: [.font(.subheadline), .foreground(.secondaryLabel)])
                     .pale(isEdited)
                     .rowPart(.supplement)
             }

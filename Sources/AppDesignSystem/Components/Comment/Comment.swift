@@ -84,11 +84,7 @@ public struct Comment<Actions: View, Attachments: View>: View {
                     ForEach(Array(earlier.enumerated()), id: \.offset) { Text($0.element).pale(true) }
                 }
                 Text(text)
-                    .spec(
-                        "Text",
-                        label: String(text.characters),
-                        tokens: [.font(.body), .foreground("Color(.label)", Color(.label))]
-                    )
+                    .spec("Text", label: String(text.characters), tokens: [.font(.body), .foreground(.label)])
             }
         }
     }
@@ -217,9 +213,7 @@ private struct CommentState: View {
     }
 
     private var colour: SpecToken {
-        hasFailed
-            ? .foreground(NamedColor(.errorText))
-            : .foreground("Color(.secondaryLabel)", Color(.secondaryLabel))
+        hasFailed ? .foreground(NamedColor(.errorText)) : .foreground(.secondaryLabel)
     }
 }
 

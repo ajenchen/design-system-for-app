@@ -61,6 +61,11 @@ struct NamedColor {
     init(_ token: ColorToken) {
         self.init("ColorToken." + token.name, token.color)
     }
+
+    /// The colours of iOS for text.
+    static let label = NamedColor("Color(.label)", Color(.label))
+    static let secondaryLabel = NamedColor("Color(.secondaryLabel)", Color(.secondaryLabel))
+    static let secondary = NamedColor(".secondary", .secondary)
 }
 
 extension SpecToken {

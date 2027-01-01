@@ -32,7 +32,7 @@ public struct LoadMoreRow: View {
             content
                 .spec(
                     "LoadMoreRow",
-                    tokens: loader.hasFailed ? [.font(.headline), .foreground("Color(.label)", Color(.label))] : [],
+                    tokens: loader.hasFailed ? [.font(.headline), .foreground(.label)] : [],
                     usage: "LoadMoreRow(hasMore: …) { try await … }"
                 )
                 .onAppear { [page = loader.pages] in visible = page }
