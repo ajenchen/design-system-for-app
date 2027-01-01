@@ -80,6 +80,12 @@ extension XCUIApplication {
         _ = bar.waitForNonExistence(timeout: 3)
     }
 
+    /// Pulls a sheet down where its title stands, when it has none or nobody knows its name.
+    func pullDownSheet() {
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+        start.press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+    }
+
     /// The question before changes are thrown away. By tapping next to it, as people do. Where it stands depends on the
     /// device.
     func closeQuestion() {

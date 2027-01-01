@@ -12,9 +12,7 @@ final class PermissionRequestTests: XCTestCase {
         let next = app.buttons["繼續"].firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 10))
         for _ in 1...2 {
-            app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(
-                forDuration: 0.1, thenDragTo: app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
-            )
+            app.pullDownSheet()
             pause(2)
         }
         XCTAssertTrue(next.isHittable, "The page is gone after it was pulled down")

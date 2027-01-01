@@ -312,9 +312,7 @@ struct SystemApp {
 
     /// Pulls a sheet down by its title.
     func pullDown() {
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(
-            forDuration: 0.1, thenDragTo: app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
-        )
+        app.pullDownSheet()
         pause(2)
     }
 
