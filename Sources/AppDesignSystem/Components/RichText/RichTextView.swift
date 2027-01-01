@@ -178,7 +178,7 @@ final class TextView: UITextView {
         delegate?.textViewDidChange?(self)
     }
 
-    /// A line, where the cursor is in it, and how what is typed there looks.
+    /// A line, where the cursor is in the text then, and how what is typed there looks.
     struct Line {
         let words: NSAttributedString
         let cursor: Int
@@ -196,7 +196,7 @@ final class TextView: UITextView {
         inputDelegate?.textWillChange(self)
         textStorage.replaceCharacters(in: words, with: new.words)
         inputDelegate?.textDidChange(self)
-        selectedRange = NSRange(location: place + new.cursor, length: 0)
+        selectedRange = NSRange(location: new.cursor, length: 0)
         typingAttributes = new.look
         undoManager?.registerUndo(withTarget: old.words) { [weak self, old] _ in
             guard let self else { return }
@@ -244,6 +244,8 @@ final class RichTextModel: NSObject {
     /// What the app has, and what the text view makes of it when nobody changes anything.
     @ObservationIgnored private var text: AttributedString?
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
+    /// Where a line with a marker is pasted, and how it looks in its list.
+    @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle)?
 
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
@@ -254,7 +256,7 @@ final class RichTextModel: NSObject {
     func show(_ new: AttributedString, at category: UIContentSizeCategory) {
         guard let view, new != text || category != size.preferredContentSizeCategory else { return }
         size = UITraitCollection(preferredContentSizeCategory: category)
-        let shown = new.shown(at: size)
+        let shown = self.shown(of: new)
         if new != text { start = (new, shown.stored) }
         let isFirst = text == nil, cursor = view.selectedRange.location
         text = new
@@ -269,24 +271,59 @@ final class RichTextModel: NSObject {
 
     // MARK: Lists
 
-    /// Somebody has typed a marker: from here on the line belongs to a list, as it does when it is opened again.
+    /// At the end of a text iOS draws a marker only when something stands behind it. Return puts a space there, which goes
+    /// with the first word. So does a list that begins in another way.
+    private func itemWithoutWords(_ look: [NSAttributedString.Key: Any]) -> NSAttributedString {
+        NSAttributedString(string: " ", attributes: look)
+    }
+
+    private func shown(of text: AttributedString, after last: NSTextList? = nil) -> NSAttributedString {
+        let shown = text.shown(at: size, after: last)
+        let lines = text.characters.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        let line = lines.last.map { String($0) } ?? ""
+        guard let marker = ListMarker.at(startOf: line), marker.length == line.count else { return shown }
+        let before = shown.length > 0 ? list(in: shown.attributes(at: shown.length - 1, effectiveRange: nil)) : last
+        let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: size)
+        let all = NSMutableAttributedString(attributedString: shown)
+        all.append(itemWithoutWords(AttributedString.look(font, .line(of: marker.list(after: before)))))
+        return all
+    }
+
+    /// Somebody has typed or pasted a marker: from here on the line belongs to a list, as it does when it is opened again.
     private func beginList() {
-        guard let view, view.markedTextRange == nil, list(in: view.typingAttributes) == nil else { return }
-        let line = (view.text as NSString).paragraphRange(for: view.selectedRange)
-        // Further behind, the marker is one that somebody has taken back.
-        guard let marker = ListMarker.at(startOf: text(in: line)),
-              view.selectedRange == NSRange(location: line.location + marker.length, length: 0)
+        let pasted = self.pasted
+        self.pasted = nil
+        guard let view, view.markedTextRange == nil else { return }
+        let words = view.text as NSString, cursor = view.selectedRange
+        let line = words.paragraphRange(for: pasted.map { NSRange(location: $0.place, length: 0) } ?? cursor)
+        // An item without words has a space in front of what is pasted into it.
+        let start = pasted?.place ?? line.location
+        guard let marker = ListMarker.at(startOf: text(in: NSRange(location: start, length: NSMaxRange(line) - start)))
         else { return }
-        let written = view.textStorage.attributedSubstring(from: line)
-        let item = NSMutableAttributedString(attributedString: written)
-        item.deleteCharacters(in: NSRange(location: 0, length: marker.length))
-        let style = NSParagraphStyle.line(of: marker.list(after: list(before: line)))
-        item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
+        let taken = start - line.location + marker.length
+        // Further behind, the marker is one that somebody has taken back.
+        let isTyped = list(in: view.typingAttributes) == nil
+            && cursor == NSRange(location: line.location + taken, length: 0)
+        guard isTyped || pasted != nil else { return }
+        let style = pasted?.style ?? .line(of: marker.list(after: list(before: line)))
         var look = view.typingAttributes
-        look[.paragraphStyle] = style
+        // Of several pasted lines the cursor is in the last one.
+        if words.paragraphRange(for: cursor) == line { look[.paragraphStyle] = style }
+        let item = NSMutableAttributedString(attributedString: view.textStorage.attributedSubstring(from: line))
+        item.deleteCharacters(in: NSRange(location: 0, length: taken))
+        item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
+        if item.length == 0 { item.append(itemWithoutWords(look)) }
+        replace(line, with: item, cursor: cursor.location - taken, look: look)
+    }
+
+    private func replace(
+        _ line: NSRange, with new: NSAttributedString, cursor: Int, look: [NSAttributedString.Key: Any]
+    ) {
+        guard let view else { return }
+        let words = view.textStorage.attributedSubstring(from: line)
         view.replace(
-            .init(words: written, cursor: marker.length, look: view.typingAttributes),
-            with: .init(words: item, cursor: 0, look: look), at: line.location
+            .init(words: words, cursor: view.selectedRange.location, look: view.typingAttributes),
+            with: .init(words: new, cursor: cursor, look: look), at: line.location
         )
     }
 
@@ -454,8 +491,16 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         let lines = (view.text as NSString).paragraphRange(for: view.selectedRange)
         let marker = list.flatMap { styles[$0] }.map { ListMarker(style: $0) }
         let style = NSParagraphStyle.line(of: marker?.list(after: self.list(before: lines)))
-        view.write(style, for: .paragraphStyle, in: lines)
-        view.typingAttributes[.paragraphStyle] = style
+        var look = view.typingAttributes
+        look[.paragraphStyle] = style
+        if marker != nil, lines.length == 0 {
+            replace(lines, with: itemWithoutWords(look), cursor: lines.location, look: look)
+        } else if marker == nil, text(in: lines) == " " {
+            replace(lines, with: NSAttributedString(), cursor: lines.location, look: look)
+        } else {
+            view.write(style, for: .paragraphStyle, in: lines)
+            view.typingAttributes = look
+        }
         textViewDidChange(view)
     }
 }
@@ -463,9 +508,9 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
 extension RichTextModel: UITextViewDelegate {
     func textViewDidChange(_ view: UITextView) {
         var stored = view.attributedText.stored
-        // Only what somebody types begins a list. A marker that an undo brings back stays as it was written.
+        // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
         let undo = view.undoManager, isStep = undo?.isUndoing == true || undo?.isRedoing == true
-        if !isStep, stored.characters.count > text?.characters.count ?? 0 {
+        if !isStep, pasted != nil || stored.characters.count > text?.characters.count ?? 0 {
             beginList()
             stored = view.attributedText.stored
         }
@@ -544,22 +589,28 @@ extension RichTextModel: UITextPasteDelegate {
         // iOS puts a space into an item without words.
         let isAtStart = inFront.isEmpty || (isInList && inFront.allSatisfy { $0 == " " })
 
-        let pasted = NSMutableAttributedString(attributedString: new.shown(at: size, after: list(before: line)))
-        let marker = ListMarker.at(startOf: String(new.characters.prefix { !$0.isNewline }))
+        let words = NSMutableAttributedString(attributedString: shown(of: new, after: list(before: line)))
+        let first = (words.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
+        let own = first.length > 0 ? words.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle : nil
+        words.addAttribute(.paragraphStyle, value: style, range: first)
+        guard let own, let marker = ListMarker.at(startOf: String(new.characters.prefix { !$0.isNewline }))
+        else { return words }
         // The marker that iOS draws is not one of the words that somebody has copied.
         let isWritten = itemStrings.first { $0.length > 0 }
             .map { list(in: $0.attributes(at: 0, effectiveRange: nil)) == nil } ?? false
-        let hasWholeLines = pasted.string.contains(where: \.isNewline)
-        if isAtStart, marker != nil, hasWholeLines || (isWritten && !isInList) { return pasted }
-
-        let first = (pasted.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
-        pasted.addAttribute(.paragraphStyle, value: style, range: first)
-        if !isAtStart, isWritten, let marker {
-            var look = view.typingAttributes
-            look[.link] = nil
-            let written = String(new.characters.prefix(marker.length))
-            pasted.insert(NSAttributedString(string: written, attributes: look), at: 0)
+        let hasWholeLines = words.string.contains(where: \.isNewline)
+        // iOS puts an item without words in front of a list that comes into another line. So the line begins its list
+        // once it is there.
+        if isAtStart, hasWholeLines || (isWritten && !isInList) {
+            pasted = (cursor, own)
+        } else if isAtStart || !isWritten {
+            return words
         }
-        return pasted
+        var look = view.typingAttributes
+        look[.link] = nil
+        // Without words there is only the space for the marker.
+        if marker.length == new.characters.count { words.deleteCharacters(in: first) }
+        words.insert(NSAttributedString(string: String(new.characters.prefix(marker.length)), attributes: look), at: 0)
+        return words
     }
 }
