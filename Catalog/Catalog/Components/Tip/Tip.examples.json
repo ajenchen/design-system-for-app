@@ -13,11 +13,10 @@
       "id": "popover",
       "title": "指著一顆按鈕",
       "detail": "要說的是某一顆按鈕時用，箭頭指著它，不擠動內容。",
+      "waitFor": "只看附近的器材",
       "devices": [
-        "ipad",
-        "duo"
-      ],
-      "waitFor": "只看附近的器材"
+        "ipad"
+      ]
     }
   ]
 }
