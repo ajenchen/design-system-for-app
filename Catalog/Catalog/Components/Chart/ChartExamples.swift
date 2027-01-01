@@ -32,6 +32,8 @@ private struct LoansPerDay: View {
     private static let total = days.map(\.count).reduce(0, +)
 
     @Environment(\.dynamicTypeSize) private var size
+    /// As in `MonthByMonth`: a long date of a chosen day would reach the uppermost number.
+    @ScaledMetric(relativeTo: .caption2) private var above = CGFloat.halfOfNumber
     @State private var selection: Date?
 
     /// - Parameter isChosen: Looks as while a finger rests on the sixth day.
@@ -42,7 +44,7 @@ private struct LoansPerDay: View {
     var body: some View {
         List {
             Section("借出的器材") {
-                VStack(alignment: .leading, spacing: .periodToChart) {
+                VStack(alignment: .leading, spacing: .periodToChart + above - .halfOfNumber) {
                     // The number, and right below it the time that it is about, as in Health: `segments-health-steps`.
                     VStack(alignment: .leading, spacing: 0) {
                         Count(selected?.count ?? Self.total, font: .largeTitle, unitFont: .body)

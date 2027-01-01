@@ -1,9 +1,9 @@
 import AppDesignSystem
 import SwiftUI
 
-/// Too long for one line beside a switch. Words of different length break at different places, so that a text that is a
-/// little wider or narrower shows.
-private let longText = "把HDMI線、USB-C轉接頭和2顆AA電池放回3號櫃，再拍一張照片傳給東館A棟的值班同事"
+/// Too long for one line beside a switch, and not for two: of three, an `ItemRow` would keep two. Words of different
+/// length break at different places, so that a text that is a little wider or narrower shows.
+private let longText = "把HDMI線、USB-C轉接頭和2顆AA電池放回3號櫃"
 
 // MARK: - What iOS draws alone. No component, no number and no colour of ours.
 
@@ -56,16 +56,14 @@ struct RowsOfLibrary: View {
 
     var body: some View {
         List {
-            ItemRow("投影機", subtitle: "東館櫃台") {
-                Avatar(.symbol("videoprojector"), shape: .thing, label: "投影機的圖")
-            }
-            ItemRow("三腳架")
-            ItemRow("到期提醒", subtitle: "前一天早上九點", trailing: { onOff })
-            ItemRow(longText, trailing: { onOff })
+            ItemRow("投影機", subtitle: "東館櫃台") { symbol }
+            ItemRow("三腳架") { symbol }
+            Toggle(isOn: $isOn) { ItemRow("到期提醒", subtitle: "前一天早上九點") }
+            Toggle(isOn: $isOn) { ItemRow(longText) }
         }
     }
 
-    private var onOff: some View { Toggle("提醒", isOn: $isOn).labelsHidden() }
+    private var symbol: some View { Avatar(.symbol("videoprojector"), shape: .thing, size: .inline) }
 }
 
 struct FieldAtBottom: View {
