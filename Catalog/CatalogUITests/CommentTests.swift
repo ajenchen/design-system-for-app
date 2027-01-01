@@ -403,13 +403,13 @@ final class CommentTests: XCTestCase {
         app.typeText("了")
         try recorder.shoot("turned-written")
         try recorder.finish()
-        let title = app.navigationBars.firstMatch.frame, keys = app.keyboards.firstMatch.frame
-        print("PHOTOS TURNED \(photo.frame), words \(words.frame), ↑ \(send.frame), title \(title), keys \(keys)")
-        XCTAssertLessThanOrEqual(words.frame.maxY, keys.minY)
-        XCTAssertLessThanOrEqual(send.frame.maxY, keys.minY)
+        let title = app.navigationBars.firstMatch.frame, keyboard = app.keyboardTop
+        print("PHOTOS TURNED \(photo.frame), words \(words.frame), ↑ \(send.frame), title \(title), keyboard \(keyboard)")
+        XCTAssertLessThanOrEqual(words.frame.maxY, keyboard)
+        XCTAssertLessThanOrEqual(send.frame.maxY, keyboard)
         XCTAssertGreaterThanOrEqual(send.frame.minY, title.maxY)
         let end = photo.frame.maxY
-        drag(app, from: title.maxY + 10, to: keys.minY - 20)
+        drag(app, from: title.maxY + 10, to: keyboard - 20)
         XCTAssertGreaterThan(photo.frame.maxY, end + 10, "The photos are still there above the words")
     }
 

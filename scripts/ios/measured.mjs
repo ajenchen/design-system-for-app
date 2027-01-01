@@ -8,13 +8,13 @@
 //
 // It fails when ours differs, when a thing is not where the measure says, when what should be from iOS is ours, and when a
 // specification says another number or a name that does not exist, or speaks of a device on which nothing was looked at.
-// What nobody recorded yet fails only with --complete and on main.
+// What nobody recorded yet fails only with --complete, before a release and on main, when GitHub keeps it: `isKept`.
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { inOneLine, needsProof, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
-import { components, needsAll, recordings } from './definitions.mjs'
+import { components, isKept, needsAll, recordings } from './definitions.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
 import { readJson, root, specifications } from './project.mjs'
 import { devicesOfProof, hasScreen, hasTest, unseenDevices } from './proofs.mjs'
@@ -155,4 +155,4 @@ const wrong = [
   ...[...problems, ...elsewhere].filter(({ name }) => isWanted(name)).map(({ text }) => text),
 ]
 print('不對的', wrong)
-if (wrong.length > 0 || (needsAll && missing.length > 0) || (isRelease && unused.length + open.length + withoutSentence.length + nameless.length > 0)) process.exitCode = 1
+if (wrong.length > 0 || ((needsAll || isRelease) && missing.some(isKept)) || (isRelease && unused.length + open.length + withoutSentence.length + nameless.length > 0)) process.exitCode = 1

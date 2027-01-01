@@ -2,6 +2,7 @@
 // Opens the built Storybook the way a person does and checks the promises it makes:
 // - a click on something on a recorded iOS screen shows its name, size, padding and token as the simulator measured them
 //   (one example of each component and every flow of a product, because this is the slow part)
+// - on every recorded screen each component can be chosen in Dev Mode, unless a bar or what is open lies over it
 // - every canvas shows all of its screens, and the prototype of a flow walks to the end
 // - the switch of a flow or an example shows every device that was recorded, as large as the first one, and remembers the choice
 // - what is not recorded yet says so
@@ -48,12 +49,48 @@ const patience = 120_000
 const problems = []
 const expect = (condition, message) => condition || problems.push(message)
 
+const readFrame = (story, node) => JSON.parse(gunzipSync(readFileSync(join(site, 'ui-flow', story, node + '.spec.bin'))))
+
+/** What of iOS lies over the page: bars, and what is open. A page that loads is one thing for iOS. */
+const overPage = new Set([
+  'NavigationBar', 'TabBar', 'Toolbar', 'Keyboard', 'Menu', 'Alert', 'ConfirmationDialog', 'Popover', 'Sheet', 'DatePicker',
+  'QuickLookPreview', 'ProgressView',
+])
+/** Dev Mode must not say something else wherever somebody clicks on a component. */
+function checkChoosable({ story, graph }) {
+  for (const id of Object.keys(graph.nodes)) {
+    const { width, height, hits, nodes } = readFrame(story, id)
+    const above = (index) => (index === undefined ? [] : [index, ...above(nodes[index].parent)])
+    const nameOf = (index) => nodes[index].spec.recorded.split(' · ')[0]
+    const isOver = (index) => above(index).some((one) => {
+      const { component, rect } = nodes[one].spec
+      if (!component || component === 'Sheet') return overPage.has(nameOf(one))
+      // A bar of the library is small and does not scroll. What fills the screen is a page, and not over one.
+      return rect.width * rect.height < width * height / 2 && !above(one).some((outer) => ['List', 'ScrollView'].includes(nameOf(outer)))
+    })
+    for (const [left, top, right, bottom, index] of hits) {
+      if (!nodes[index].spec.component) continue
+      const covers = new Set()
+      const steps = Array.from({ length: 9 }, (_, step) => (step + 0.5) / 9)
+      const isFree = steps.some((across) => steps.some((down) => {
+        const [x, y] = [left + (right - left) * across, top + (bottom - top) * down]
+        const [, , , , first] = hits.find(([l, t, r, b]) => l <= x && x < r && t <= y && y < b)
+        covers.add(first)
+        return above(first).includes(index)
+      }))
+      if (isFree || [...covers].some(isOver)) continue
+      problems.push(`${story}: on ${id} nobody can choose ${nodes[index].spec.recorded} in Dev Mode, only ${nodes[[...covers][0]].spec.recorded}`)
+      return
+    }
+  }
+}
+
 /**
  * Where to click for each kind of component on a screen, at points that are really theirs. A few of each kind, because the
  * canvas can have a label of an arrow above one.
  */
 function samples(story, node) {
-  const frame = JSON.parse(gunzipSync(readFileSync(join(site, 'ui-flow', story, node + '.spec.bin'))))
+  const frame = readFrame(story, node)
   const found = new Map()
   for (const [left, top, right, bottom, index] of frame.hits) {
     const { spec } = frame.nodes[index]
@@ -364,6 +401,7 @@ try {
   }))
   checkSidebar()
   checkReachable()
+  if (!isOnlyPages) present.forEach(checkChoosable)
 } finally {
   await browser.close()
   server?.close()

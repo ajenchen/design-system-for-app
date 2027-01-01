@@ -160,6 +160,15 @@
         "使用者 2027-01-01，看過兩件排在哪一版：「圖一那個我覺得170要收，另一件記為暫緩的待辦即可」"
       ],
       "notes": "暫緩。.github/workflows/sync-design-system.yml 已經收得到，只差設計系統的 release-workflow.json 把這個 repo 加進名單，那牽涉帳號權限。現在 Dependabot 滿三天開 PR，顏色不同時 ios:colors --check 就紅。"
+    },
+    {
+      "id": "TASK-21",
+      "title": "錄影工具等照片畫出來了才拍",
+      "status": "open",
+      "evidence": [
+        "photospicker-form 的 standard，70707287，2027-01-01：兩張照片還是灰底就拍了，同一輪的 dark 和 largest 是對的"
+      ],
+      "notes": "拍之前只等畫面連續兩張一樣，照片還在讀的時候也是一樣的。現在 plan-recordings.mjs 會發現：同一頁有的圖寫著正在載入、有的沒有，就當成沒錄好，下一輪重錄，發佈前也會紅。根本的改法在 ScreenRecorder.swift：還有照片在載入就繼續等。改它要全部重錄，所以排在下次本來就要全部重錄時，例如換一版 iOS。"
     }
   ],
   "dsUpgrade": {

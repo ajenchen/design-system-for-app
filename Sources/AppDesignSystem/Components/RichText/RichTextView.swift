@@ -102,6 +102,8 @@ final class TextView: UITextView {
               !page.isTracking, !page.isDecelerating
         else { return nil }
         guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
+        // Before that the text may be a line longer while the keyboard comes, and the page would stay a line too far down.
+        page.layoutIfNeeded()
         // As far above the keyboard as there. The cursor ends a little below the words.
         let line = convert(caretRect(for: cursor), to: page).insetBy(dx: 0, dy: -3)
         let seen = page.bounds.inset(by: page.adjustedContentInset)
@@ -187,7 +189,9 @@ final class TextView: UITextView {
     // iOS tells its delegate about typed text only, and not when Delete takes the last marker away.
 
     override func deleteBackward() {
-        if (delegate as? RichTextModel)?.endsList() != true { super.deleteBackward() }
+        // At the start of the text iOS ends the list. Everywhere else it takes one character away, and notes that.
+        let isStart = selectedRange == NSRange(location: 0, length: 0)
+        if !isStart || (delegate as? RichTextModel)?.endsList() != true { super.deleteBackward() }
         delegate?.textViewDidChange?(self)
     }
 
@@ -254,8 +258,8 @@ final class RichTextModel: NSObject {
 
     // MARK: Lists
 
-    /// At the end of a text iOS draws a marker only when something stands behind it. Its own Return puts a space there, so
-    /// this does too. It stays behind the words, and is not one of them.
+    /// At the end of a text iOS draws a marker only when something stands behind it. Its own Return puts a space into the
+    /// item that it begins, so ours does too. It stays behind the words, and is not one of them.
     private func itemWithoutWords(_ look: [NSAttributedString.Key: Any]) -> NSAttributedString {
         NSAttributedString(string: " ", attributes: look)
     }
@@ -495,8 +499,9 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         look[.paragraphStyle] = style
         if marker != nil, lines.length == 0 {
             replace(lines, with: itemWithoutWords(look), cursor: lines.location, look: look)
-        } else if marker == nil, lines.length > 0, text(in: lines).allSatisfy({ $0 == " " }) {
-            replace(lines, with: NSAttributedString(), cursor: lines.location, look: look)
+        } else if marker == nil, lines.length > 0, text(in: lines).allSatisfy(\.isWhitespace) {
+            let rest = NSAttributedString(string: text(in: lines).replacing(" ", with: ""), attributes: look)
+            replace(lines, with: rest, cursor: lines.location, look: look)
         } else {
             view.write(style, for: .paragraphStyle, in: lines)
             view.typingAttributes = look
@@ -504,7 +509,8 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         textViewDidChange(view)
     }
 
-    /// Return and Delete end the list in an item without words.
+    /// Return ends the list in an item without words, and so does Delete at the start of the text. iOS does the same, but
+    /// takes the space of the item away, and its steps do not know that.
     func endsList() -> Bool {
         guard let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil,
               text(in: (view.text as NSString).paragraphRange(for: view.selectedRange)).allSatisfy(\.isWhitespace)
@@ -515,15 +521,15 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
 }
 
 extension RichTextModel: UITextViewDelegate {
-    /// Return begins the next item of a list, and ends the list in one without words. So does iOS, but it puts spaces into
-    /// the items, and takes them away, and its steps do not know that.
+    /// Return begins the next item of a list. iOS does the same, but its steps do not know of the space that it puts there.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
         guard typed == "\n", let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil
         else { return true }
         guard !endsList() else { return false }
         let look = view.typingAttributes.filter { $0.key != .link }
         let new = NSMutableAttributedString(string: typed, attributes: look)
-        if NSMaxRange(words) == view.textStorage.length { new.append(itemWithoutWords(look)) }
+        let next = (view.text as NSString).substring(from: NSMaxRange(words)).first
+        if next?.isNewline != false { new.append(itemWithoutWords(look)) }
         replace(words, with: new, cursor: words.location + 1, look: look)
         textViewDidChange(view)
         return false

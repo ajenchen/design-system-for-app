@@ -80,6 +80,20 @@
       "what": "middle-y",
       "ios": { "example": "selectionlist-far-ios", "from": "Button(預約)", "to": "Text(場次)" },
       "ours": { "example": "selectionlist-far", "from": "Button(預約)", "to": "Text(場次)" }
+    },
+    {
+      "id": "selectionlist-symbol-grey",
+      "pair": "沒選到的圖示的灰，和「提醒事項」用 systemGray 的雲",
+      "what": "colour",
+      "ios": { "example": "system-screens", "screen": "reminders-root", "from": "Image(多雲時陰)" },
+      "ours": { "example": "selectionlist-levels", "from": "Cell(星空觀察) > Image(folder)" }
+    },
+    {
+      "id": "selectionlist-level-left",
+      "pair": "第一層，列的左邊到第一樣東西",
+      "what": "inset-left",
+      "ios": { "example": "system-screens", "screen": "calendar-calendars", "from": "Cell(我的iPhone)", "to": "我的iPhone" },
+      "ours": { "example": "selectionlist-levels", "from": "Cell(表單)", "to": "Cell(表單) > Image(folder)" }
     }
   ]
 }

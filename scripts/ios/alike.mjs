@@ -83,6 +83,9 @@ const isSymbolOf = (one, all) => one.type === 'Image' && one.up?.type === 'Butto
 const nameOf = (one) => String(one.label || one.identifier || '')
 const kind = '換了樣子'
 
+/** The page on which iOS shows a picture or a file. What is in it comes into the tree later than onto the screen. */
+const isViewer = ({ things }) => things.some(({ identifier }) => identifier?.startsWith('QLOverlay'))
+
 /** The first thing that a dark page says otherwise or has elsewhere. What follows is only moved by it. */
 function inTheDark(light, dark) {
   const [a, b] = [shown(light), shown(dark)].map((all) => all.filter((one) => !isSymbolOf(one, all)))
@@ -157,7 +160,7 @@ function resized(pages) {
 export function unlike({ pages, base = 'standard' }) {
   const light = pages.find(({ state }) => state === base)?.page
   return [...resized(pages), ...pages.flatMap(({ state, page }) =>
-    [...(state === 'dark' && light ? inTheDark(light, page) : []), ...outOfLine(page)].map((one) => ({ state, ...one })))]
+    [...(state === 'dark' && light && !isViewer(light) ? inTheDark(light, page) : []), ...outOfLine(page)].map((one) => ({ state, ...one })))]
 }
 
 export function selftest() {
@@ -177,6 +180,7 @@ export function selftest() {
   const [rows, save] = [list([52, 52, 52], 303), node('Button', '儲存', [346, 66, 36, 36])]
   const light = { state: 'standard', ...page(bar(20, save), rows) }
   const sends = (...symbol) => page(bar(20), node('Button', '傳送', [330, 812, 38, 28], ...symbol))
+  const close = { ...node('Button', '關閉', [20, 66, 36, 36]), identifier: 'QLOverlayDoneButtonAccessibilityIdentifier' }
   const keyboard = node('Keyboard', '', [0, 590, 402, 226])
   const wrong = {
     '深色少了一顆': [{ pages: [light, { state: 'dark', ...page(bar(20), rows) }] }, kind],
@@ -194,6 +198,7 @@ export function selftest() {
     '按鈕裡的符號沒有名字': { pages: [{ state: 'standard', ...page(bar(20), named('更多')) }, { state: 'dark', ...page(bar(20), named('')) }] },
     '符號剛打開時還沒有名字': { pages: [{ state: 'standard', ...page(node('Text', ' 草稿', [300, 220, 60, 24])) }, { state: 'dark', ...page(node('Text', '編輯 草稿', [300, 220, 60, 24])) }] },
     '鍵盤上面多了密碼': { pages: [{ state: 'standard', ...page(keyboard) }, { state: 'dark', ...page(keyboard, node('ScrollView', '', [0, 546, 402, 44]), node('Button', '密碼', [140, 546, 120, 44])) }] },
+    'iOS 看圖片的那一頁，圖片還沒進來': { pages: [{ state: 'standard', ...page(close) }, { state: 'dark', ...page(close, node('Image', '', [0, 286, 402, 301])) }] },
     '捲過，標題變小': { pages: [light, { state: 'scrolled', ...page(bar(20, save), list([52, 52, 52], 303, '30%')) }] },
   }
   for (const [name, [given, says]] of Object.entries(wrong)) assert.deepEqual(kinds(given), [says], name)
