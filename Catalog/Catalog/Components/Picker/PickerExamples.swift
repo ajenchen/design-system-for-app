@@ -7,7 +7,6 @@ enum PickerExamples: ExampleSet {
         switch id {
         case "rows": PickerRows()
         case "wheel": PickerWheel()
-        case "optional": PickerOptional()
         default: MissingExample(id: id)
         }
     }
@@ -27,16 +26,27 @@ private struct Delivery: Identifiable {
 private struct PickerRows: View {
     @State private var delivery = "locker"
     @State private var place = "library"
+    @State private var helper: Person.ID?
 
     var body: some View {
         Form {
-            Picker("取件方式", selection: $delivery) {
-                ForEach(Delivery.all) { Text($0.name).tag($0.id) }
+            Section {
+                Picker("取件方式", selection: $delivery) {
+                    ForEach(Delivery.all) { Text($0.name).tag($0.id) }
+                }
+                Picker("取件地點", selection: $place) {
+                    ForEach(SampleData.places) { Text($0.name).tag($0.id) }
+                }
+                .pickerStyle(.navigationLink)
             }
-            Picker("取件地點", selection: $place) {
-                ForEach(SampleData.places) { Text($0.name).tag($0.id) }
+            Section {
+                Picker("協助人員", selection: $helper) {
+                    Text("無").tag(Person.ID?.none)
+                    ForEach(SampleData.people) { Text($0.name).tag(Optional($0.id)) }
+                }
+            } footer: {
+                Text("沒有選的話，由當天值班的人協助。")
             }
-            .pickerStyle(.navigationLink)
         }
     }
 }
@@ -55,23 +65,6 @@ private struct PickerWheel: View {
                 Text("使用時間")
             } footer: {
                 Text("攝影棚每次最多用3小時。")
-            }
-        }
-    }
-}
-
-private struct PickerOptional: View {
-    @State private var helper: Person.ID?
-
-    var body: some View {
-        Form {
-            Section {
-                Picker("協助人員", selection: $helper) {
-                    Text("無").tag(Person.ID?.none)
-                    ForEach(SampleData.people) { Text($0.name).tag(Optional($0.id)) }
-                }
-            } footer: {
-                Text("沒有選的話，由當天值班的人協助。")
             }
         }
     }
