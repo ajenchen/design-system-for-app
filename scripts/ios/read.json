@@ -23,9 +23,9 @@
   "Avatar": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "28a091a8",
     "wrong": 0,
-    "sign": "c2c93deb5d"
+    "sign": "e752c697f2"
   },
   "Button": {
     "reader": "P",
@@ -65,9 +65,9 @@
   "ContentState": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "28a091a8",
     "wrong": 0,
-    "sign": "c8a29f6429"
+    "sign": "d84768e33b"
   },
   "DatePicker": {
     "reader": "N",
