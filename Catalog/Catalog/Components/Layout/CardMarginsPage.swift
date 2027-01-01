@@ -1,14 +1,15 @@
 import AppDesignSystem
 import SwiftUI
 
-/// One list, beside a sidebar where there is room for one: without a bar, as iOS draws it, and with every kind of bar.
+/// One list, beside a sidebar where there is room for one: without a bar, as iOS draws it, with every kind of bar, and
+/// with something beside it on the same page.
 /// Then the same list in a sheet, opened from a page without a bar and from one with it. `CardMarginsTests` compares
 /// where its rows stand; the button goes to the next kind. Rules: 「左右邊距」 in Layout.spec.md.
 struct CardMarginsPage: View {
     /// Each kind of row begins with what iOS does alone.
     private enum Kind: String, CaseIterable {
-        case cards, cardsWithSegments, cardsWithFilters, cardsWithField
-        case plain, plainWithSegments, plainWithFilters, plainWithField
+        case cards, cardsWithSegments, cardsWithFilters, cardsWithField, cardsWithNeighbour
+        case plain, plainWithSegments, plainWithFilters, plainWithField, plainWithNeighbour
         case sheet, sheetWithSegments, sheetInsideWithSegments
 
         var isSheet: Bool { rawValue.hasPrefix("sheet") }
@@ -62,16 +63,26 @@ struct CardMarginsPage: View {
         case .cardsWithSegments: list.segmentedBar { segments }
         case .cardsWithFilters: list.filterBar { Toggle("可借用", isOn: $isAvailable) }
         case .cardsWithField: list.columnMargins().safeAreaBar(edge: .bottom) { field }
+        case .cardsWithNeighbour: withNeighbour(list.columnMargins())
         case .plain: plain
         case .plainWithSegments: plain.segmentedBar { segments }
         case .plainWithFilters: plain.filterBar { Toggle("可借用", isOn: $isAvailable) }
         case .plainWithField: list.columnMargins().listStyle(.plain).safeAreaBar(edge: .bottom) { field }
+        case .plainWithNeighbour: withNeighbour(list.columnMargins().listStyle(.plain))
         case .sheet: behind.sheet(isPresented: .constant(true)) { sheet }
         case .sheetWithSegments: behind.segmentedBar { segments }.sheet(isPresented: .constant(true)) { sheet }
         case .sheetInsideWithSegments:
             behind
                 .sheet(isPresented: .constant(true)) { sheet.contentMargins(.all, nil, for: .scrollContent) }
                 .segmentedBar { segments }
+        }
+    }
+
+    /// What stands beside it is 120 wide, which the test knows too.
+    private func withNeighbour(_ list: some View) -> some View {
+        HStack(spacing: 0) {
+            Color.clear.frame(width: 120)
+            list
         }
     }
 

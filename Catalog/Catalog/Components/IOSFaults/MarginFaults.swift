@@ -27,6 +27,25 @@ struct ListBesideSidebar: View {
     }
 }
 
+struct ListBesidePicture: View {
+    @Environment(\.isOurs) private var isOurs
+
+    var body: some View {
+        NavigationStack {
+            HStack(spacing: 0) {
+                Image(systemName: "binoculars")
+                    .font(.largeTitle)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.quaternary)
+                    .accessibilityLabel("架好的望遠鏡")
+                EquipmentNames(hasColumnMargins: isOurs)
+            }
+            .navigationTitle("攝影棚")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
 /// A list that is 62 too long for the screen while its title is large. That is a little less than half of this title and
 /// the row of controls below it.
 struct ListThatComesBack: View {

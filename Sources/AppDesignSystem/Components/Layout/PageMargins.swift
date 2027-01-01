@@ -16,21 +16,22 @@ extension View {
 }
 
 extension List {
-    /// For a list with a `safeAreaBar`: its rows stand as far from the edges as those of a list without one.
-    /// iOS 27 leaves them only 8 or nothing on each side where something else takes room, such as a sidebar, or the
-    /// camera of a turned iPhone. `segmentedBar` and `filterBar` do this by themselves. Write it directly behind the
-    /// list. Rules: Layout.spec.md.
+    /// For a list with a `safeAreaBar`, and for one with something beside it on the same page, such as a picture: its
+    /// rows stand as far from the edges as those of a list that has the page for itself.
+    /// iOS 27 leaves them only 8 or nothing there: with a bar on each side where something else takes room, such as a
+    /// sidebar, or the camera of a turned iPhone, and without a bar on the side of the picture. `segmentedBar` and
+    /// `filterBar` do this by themselves. Write it directly behind the list. Rules: Layout.spec.md.
     @MainActor public func columnMargins() -> some View {
         modifier(CardMargins())
     }
 }
 
-/// Gives the rows of a list the margins that iOS forgets as soon as the list has a bar, with cards and without. Rules:
-/// Layout.spec.md.
+/// Gives the rows of a list the margins that iOS forgets as soon as the list has a bar or begins in the middle of a
+/// page, with cards and without. Rules: Layout.spec.md.
 struct CardMargins: ViewModifier {
     /// Until the list has its rows, it is taken for what most lists are.
     @State private var rows = ListRows(style: .insetGrouped, margins: EdgeInsets())
-    @State private var margins: EdgeInsets?
+    @State private var page: PageAround?
     @State private var safeArea = EdgeInsets()
 
     func body(content: Content) -> some View {
@@ -50,23 +51,28 @@ struct CardMargins: ViewModifier {
                 let insets = proxy.safeAreaInsets
                 return EdgeInsets(top: 0, leading: insets.leading, bottom: 0, trailing: insets.trailing)
             } action: { safeArea = $0 }
-            .onPageMarginsChange { margins = $0 }
+            .background { SystemReader(read: pageAround, changed: { page = $0 }).accessibilityHidden(true) }
     }
 
     /// Cards count it from the edge of the list, which lies below the sidebar or the camera. `nil` is what iOS does: it
     /// is right where nothing takes room, and in a sidebar, which has other margins than a page.
     private func ofCards(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat? {
-        guard rows.style == .insetGrouped, safeArea[keyPath: side] > 0, let margins else { return nil }
-        return safeArea[keyPath: side] + margins[keyPath: side]
+        guard rows.style == .insetGrouped, let margin = forgotten(side) else { return nil }
+        return safeArea[keyPath: side] + margin
     }
 
     /// What iOS leaves too little beside rows without a card. As a margin of the content it would move the lines below
     /// the rows twice at the end.
     private func missing(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat {
-        guard rows.style != .insetGrouped, !rows.style.isSidebar, safeArea[keyPath: side] > 0, let margins else {
-            return 0
-        }
-        return max(0, margins[keyPath: side] - rows.margins[keyPath: side])
+        guard rows.style != .insetGrouped, !rows.style.isSidebar, let margin = forgotten(side) else { return 0 }
+        return max(0, margin - rows.margins[keyPath: side])
+    }
+
+    /// The margin of the page on a side where iOS forgets it: something takes room there, or the list ends before the
+    /// page does.
+    private func forgotten(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat? {
+        guard let page, safeArea[keyPath: side] > 0 || page.beside[keyPath: side] > 1 else { return nil }
+        return page.margins[keyPath: side]
     }
 }
 
@@ -87,6 +93,23 @@ private struct ListRows: Equatable {
 
 private extension UIListEnvironment {
     var isSidebar: Bool { self == .sidebar || self == .sidebarPlain }
+}
+
+private struct PageAround: Equatable {
+    let margins: EdgeInsets
+    /// How much of the page lies beside the list, without the safe area.
+    let beside: EdgeInsets
+}
+
+@MainActor private func pageAround(_ view: UIView) -> PageAround? {
+    guard let margins = marginsOfScreen(around: view), let page = controller(around: view)?.view else { return nil }
+    let (list, free) = (view.convert(view.bounds, to: page), page.bounds.inset(by: page.safeAreaInsets))
+    let (left, right) = (list.minX - free.minX, free.maxX - list.maxX)
+    let isMirrored = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+    return PageAround(
+        margins: margins,
+        beside: EdgeInsets(top: 0, leading: isMirrored ? right : left, bottom: 0, trailing: isMirrored ? left : right)
+    )
 }
 
 private struct PageMargins: ViewModifier {
@@ -118,8 +141,12 @@ private extension View {
 /// `scenePadding` is 16 on an iPad and an open iPhone Duo as well, where a list has 20. A list takes its margins from
 /// the view controller around it, and so does this.
 @MainActor private func marginsOfScreen(around view: UIView) -> EdgeInsets? {
+    guard let system = controller(around: view)?.systemMinimumLayoutMargins else { return nil }
+    return EdgeInsets(top: 0, leading: system.leading, bottom: 0, trailing: system.trailing)
+}
+
+@MainActor private func controller(around view: UIView) -> UIViewController? {
     var responder = view.next
     while let current = responder, !(current is UIViewController) { responder = current.next }
-    guard let system = (responder as? UIViewController)?.systemMinimumLayoutMargins else { return nil }
-    return EdgeInsets(top: 0, leading: system.leading, bottom: 0, trailing: system.trailing)
+    return responder as? UIViewController
 }

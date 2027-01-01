@@ -31,6 +31,7 @@ private struct LoansPerDay: View {
 
     private static let total = days.map(\.count).reduce(0, +)
 
+    @Environment(\.dynamicTypeSize) private var size
     @State private var selection: Date?
 
     /// - Parameter isChosen: Looks as while a finger rests on the sixth day.
@@ -61,7 +62,12 @@ private struct LoansPerDay: View {
                                 .accessibilityHidden(true)
                         }
                     }
-                    .chartXAxis { AxisMarks(format: .dateTime.day()) }
+                    // The name of the last day reaches below the 0 of the other axis when the text is large.
+                    .chartXAxis {
+                        AxisMarks(
+                            format: .dateTime.day(), values: .stride(by: .day, count: size.isAccessibilitySize ? 4 : 2)
+                        )
+                    }
                     .chartXSelection(value: $selection)
                     .frame(height: .chartToRead)
                     .spec("Chart", label: "借出的器材", usage: "Chart(days) { day in … }")
@@ -129,6 +135,8 @@ private struct VisitorsPerMonth: View {
 private struct LoansPerPlace: View {
     /// Six names need more room when they are larger.
     @ScaledMetric private var height = CGFloat.chartToRead
+    /// The first name begins above the plot, by as much as it is higher than half the room between two bars.
+    @ScaledMetric(relativeTo: .caption2) private var above: CGFloat = 5
     private let places = [
         ("攝影棚", 412), ("東館櫃台", 356), ("活動中心", 233), ("木工坊", 148), ("圖書室", 91), ("屋頂菜園", 44),
     ]
@@ -137,7 +145,8 @@ private struct LoansPerPlace: View {
         List {
             Section("二月從哪裡借出") {
                 Chart(places, id: \.0) { place, count in
-                    BarMark(x: .value("借出", count), y: .value("地點", place))
+                    // Thin enough that a name fits between two bars, nearer to its own.
+                    BarMark(x: .value("借出", count), y: .value("地點", place), height: .ratio(0.4))
                         .accessibilityLabel(place)
                         .accessibilityValue("\(count)件")
                         // The axis of iOS 27 puts a name on the line between two bars, where the upper one covers it.
@@ -146,6 +155,7 @@ private struct LoansPerPlace: View {
                         }
                 }
                 .chartYAxis(.hidden)
+                .padding(.top, above)
                 .frame(height: height)
             }
         }

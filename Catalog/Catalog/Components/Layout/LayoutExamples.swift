@@ -270,6 +270,8 @@ private struct LessonArrangement: View {
                 }
             }
         }
+        // iOS puts the cards too near to the picture: iosfaults-list-beside-picture.
+        .columnMargins()
         .spec("Secondary", label: "步驟", usage: "secondary: { … }")
     }
 }

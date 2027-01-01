@@ -26,7 +26,8 @@ Section("借出的器材") {
             .accessibilityLabel(day.name)
             .accessibilityValue("\(day.count)件")
     }
-    .chartXAxis { AxisMarks(format: .dateTime.day()) }   // 寫短的，不然字最大時變成「3…」
+    // 寫短的，不然字最大時變成「3…」；四天寫一個，不然最後一天的字疊到另一條軸的0
+    .chartXAxis { AxisMarks(format: .dateTime.day(), values: .stride(by: .day, count: isLargeText ? 4 : 2)) }
     .chartXSelection(value: $selection)
     .frame(height: 290)
 }
@@ -52,16 +53,17 @@ Chart(parts) { part in                                         // 疊起來的�
 .chartXAxis { … }                                              // 月份和高度跟上面的折線一樣，一個月或兩個月寫一個
 
 Chart(places) { place in                                       // 名稱長：橫的長條
-    BarMark(x: .value("借出", place.count), y: .value("地點", place.name))
+    BarMark(x: .value("借出", place.count), y: .value("地點", place.name), height: .ratio(0.4))
         .annotation(position: .top, alignment: .leading) { Text(place.name) … }   // 名稱在長條上面
 }
 .chartYAxis(.hidden)
+.padding(.top, above)                                          // @ScaledMetric(relativeTo: .caption2) var above = 5
 ```
 
 ## 規則
 
 - 顏色和圖例由 Swift Charts 給，不指定，小圖例外。[不能只靠顏色分](https://developer.apple.com/design/human-interface-guidelines/charts)，所以折線加上 `.symbol(by:)`。
-- 橫的長條，名稱寫在自己那一條的上面，`caption2`、灰色，跟 iOS 的刻度一樣：[Charts](https://developer.apple.com/design/human-interface-guidelines/charts)「placing a longer axis label, such as a category name, inside the plot area when doing so doesn’t obscure important information.」不用軸來寫：iOS 27 放在兩條中間的格線上，會被上面那一條蓋住。
+- 橫的長條，名稱寫在自己那一條的上面，`caption2`、灰色，跟 iOS 的刻度一樣：[Charts](https://developer.apple.com/design/human-interface-guidelines/charts)「placing a longer axis label, such as a category name, inside the plot area when doing so doesn’t obscure important information.」長條只佔四成（`height: .ratio(0.4)`），名稱放得進兩條中間，離自己那一條比較近。不用軸來寫：iOS 27 放在兩條中間的格線上，會被上面那一條蓋住。
 - 疊起來的長條，段和段中間空一條縫，每一段裡再放一個 `PointMark`，圖例就有同樣的形狀；`BarMark` 加 `.symbol(by:)`，圖例還是圓點。[Charts](https://developer.apple.com/design/human-interface-guidelines/charts)：「in a bar chart that stacks marks in a single row or column, it’s common to assign a different color to each mark. In this design, adding separators between the marks can help people distinguish individual ones.」「One way to supplement color is to use different shapes or patterns to depict different parts of data.」縫寬1，是在那一頁的圖上量的，iPhone 的儲存空間：卡片寬492點陣是370，縫1點陣多一點。形狀的大小是 iOS 給點的；黑色：[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「it’s important that there’s enough contrast between foreground text and icons and background colors.」白色在系統的綠色和橘色上不到3:1。
 - 同一份資料在每張圖都用[同一種圖和同樣的顏色](https://developer.apple.com/design/human-interface-guidelines/charting-data)。產品的分類已經有自己的顏色（`Hue`）時，也用那一個。
 - 標題寫量的是什麼。看得出結論時，[在下面用一句話寫出來](https://developer.apple.com/design/human-interface-guidelines/charting-data)。
