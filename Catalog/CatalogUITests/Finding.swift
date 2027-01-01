@@ -1,3 +1,4 @@
+import SpecRecorderTesting
 import XCTest
 
 @MainActor
@@ -27,6 +28,17 @@ extension XCUIApplication {
 
     /// The way back from the page on top. A folded iPhone Duo has it in the column of buttons at the side.
     var back: XCUIElement { buttons.matching(identifier: "BackButton").onTop }
+
+    /// The window in which iOS asks for a rating belongs to no app. It stays over every page that comes after it, in
+    /// every test until the app starts again, and takes each touch: six tests of rows once failed after `RatingTests`.
+    func answerRatingWindow() {
+        for _ in 0..<ScreenRecorder.Look.allCases.count {
+            let later = buttons["Not Now"].firstMatch
+            guard later.exists else { return }
+            later.tap()
+            _ = later.waitForNonExistence(timeout: 5)
+        }
+    }
 
     /// One of the segments below a title. It is a tab since iOS 27, and a button before.
     func segment(_ label: String) -> XCUIElement {

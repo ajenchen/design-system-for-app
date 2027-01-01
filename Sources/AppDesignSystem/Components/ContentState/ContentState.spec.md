@@ -46,6 +46,7 @@ Section("借用紀錄") {
 - `contentState` 直接接在清單後面，`.refreshable`、搜尋和上下的列都寫在它後面，沒有內容時才照樣能用。
 - 沒有內容時，清單自己也要是空的：這個元件只疊在清單上面，不會把列藏起來。底色是 iOS 給空清單的。
 - 沒有清單的畫面掛在 `Color.clear` 上。
+- 標題的大小屬於那一頁，不屬於載入的狀態：還沒好、失敗、沒有權限、找不到，都跟有內容時用同一種，載入後內容才不會往上跳。`.navigationBarTitleDisplayMode(…)` 寫在切換狀態的外面。「捷徑」的「捷徑資料庫」沒有網路時和載入後，標題一樣大，也在同一個位置（模擬器的畫面：`offline-shortcuts-gallery`、`offline-shortcuts-gallery-loaded`；測試：testReadOnly）。
 - 頁面其他內容都好、只有一區有問題 → 只有那一區放 `ContentStateRow`，其他照常顯示，[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「display it as close to the problem as possible」。`.ready` 時它不佔位置。
 - 「再試一次」按下去會轉圈，`retry` 做完才停。要換成「正在載入」就在 `retry` 裡改狀態，位置不變。
 - 沒有網路時，網路一回來就自己載入一次，跟按「再試一次」是同一件事：`.offline` 的整頁和一區，元件自己做；留著舊內容、寫著「離線」的頁面加 `.onNetworkReturn(isOffline:load:)`。

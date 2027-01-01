@@ -97,7 +97,7 @@ final class ExampleTests: XCTestCase {
         }
         try recorder.finish()
         // Asking for a button that is not there took the app of an iPhone Duo with the largest text more than a minute.
-        if component == "Rating" { answerRatingWindow(in: recorder.app) }
+        if component == "Rating" { recorder.app.answerRatingWindow() }
     }
 
     /// A list makes a row only when it comes near the screen. With the largest text the last rows do not exist before
@@ -120,16 +120,6 @@ final class ExampleTests: XCTestCase {
             control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         } else {
             control.tap()
-        }
-    }
-
-    /// The window in which iOS asks for a rating belongs to no app. It stays over every example that comes after it.
-    private func answerRatingWindow(in app: XCUIApplication) {
-        for _ in 0..<ScreenRecorder.Look.allCases.count {
-            let later = app.buttons["Not Now"].firstMatch
-            guard later.exists else { return }
-            later.tap()
-            _ = later.waitForNonExistence(timeout: 5)
         }
     }
 

@@ -28,7 +28,10 @@ struct WorkDetail: View {
     @State private var deletes: Set<WorkItem.ID> = []
     @State private var addsPart = false
 
-    var body: some View {
+    // The size of the title belongs to the page and not to what has come of it: ContentState.spec.md.
+    var body: some View { page.navigationBarTitleDisplayMode(.inline) }
+
+    @ViewBuilder private var page: some View {
         @Bindable var store = store
         if let item = store.item(id), problem == nil {
             Group {
@@ -51,7 +54,6 @@ struct WorkDetail: View {
                 .specSurface()
             }
             .navigationTitle(item.title)
-            .navigationBarTitleDisplayMode(.inline)
             .undoButton($store[undosOn: id]) {
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(item: item.link, preview: SharePreview(item.title))

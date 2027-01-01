@@ -255,6 +255,9 @@ final class WorkHandleTests: XCTestCase {
         try recorder.change(from: "detail", to: "forbidden") { try recorder.restart(scene: "team-work/item-forbidden") }
         try recorder.change(from: "detail", to: "missing") { try recorder.restart(scene: "team-work/item-missing") }
         try recorder.change(from: "detail", to: "failed") { try recorder.restart(scene: "team-work/item-failed") }
+        // As on the page of the item, so that nothing moves when it comes: offline-shortcuts-gallery of Shortcuts.
+        let title = app.navigationBars.staticTexts["MEM-128"].firstMatch
+        XCTAssertLessThan(title.frame.height, 30, "The title is large as long as the item is not there")
         try recorder.step(from: "failed", to: "retried", on: retry) {
             $0.tap()
             self.waitForNetwork()

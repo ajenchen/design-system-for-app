@@ -11,6 +11,7 @@ final class RatingTests: XCTestCase {
         XCTAssertTrue(theirs.firstMatch.waitForExistence(timeout: 30), "iOS does not ask")
         print("RATING iOS \(theirs.allElementsBoundByIndex.map(\.label))")
         XCTAssertEqual(theirs.count, 5)
+        recorder.app.answerRatingWindow()
 
         try recorder.restart(scene: "Rating/give")
         let ours = recorder.app.buttons.matching(NSPredicate(format: "label ENDSWITH '顆星'"))

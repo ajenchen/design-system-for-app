@@ -22,8 +22,11 @@ final class RowsTests: XCTestCase {
             let rows = try rows(in: app) { rows in
                 rows.count == 8 && zip(before, rows).allSatisfy { $0.lineHeight != $1.lineHeight }
             }
-            before = rows
             guard rows.count == 8 else { return XCTFail("\(size): 8 rows expected, \(rows.count) found") }
+            for (before, row) in zip(before, rows) {
+                XCTAssertNotEqual(before.lineHeight, row.lineHeight, "\(size): the button changes the size of the text")
+            }
+            before = rows
             // SwiftUI and UIKit begin a row at another distance from the edge of the list: here a text without a picture.
             let edge = rows[7].start - rows[6].start
             for index in [0, 2, 4, 6] {
