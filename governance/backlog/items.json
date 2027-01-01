@@ -127,10 +127,10 @@
     },
     {
       "id": "TASK-17",
-      "title": "下一版：錄影更快、更穩，範例再精簡（改了要全部重錄，所以不放進第一版）",
-      "status": "open",
-      "evidence": ["scripts/ios/record.sh 的「These were never begun」；Sources/SpecRecorderTesting/ScreenRecorder.swift 的 settledPicture 和 picture；Catalog/CatalogUITests/Finding.swift 的 answerRatingWindow"],
-      "notes": "1. Mac 很忙時，app 第一次打開會逾時；那時資料夾已經建好，就被當成錄過，不會自動再錄：改成看有沒有圖，只有這一種錯而且補錄成功才算過。2. 等畫面靜止時，每拍一張都重新找一次視窗，iPhone Duo 找兩次：改成整段只找一次，量到的約佔錄影時間的一成。3. 評分視窗關掉一個以後等一秒，再看還有沒有下一個。現在馬上看，晚一點才出現的會留著，擋住後面的測試。4. 共用的檔案一改，用到它的錄影全部過期（RowSymbol.swift 398 段、Common.xcstrings 454 段），畫面常常沒變：過期超過 60 段時，每個元件、每種裝置先錄一段，位置、大小、顏色和旁白的字都跟上一次一樣，其餘才算還有效；有一處不同，那個元件全部重錄。抽樣只說得出沒看到變，所以發版前還是完整錄一次。5. 少拍一種狀態不該過期，只有多了才算。6. 捲動以後畫面沒變的，不存也不算錄過；welcome-first-start 現在就是這樣過關的，改在 welcome-longest 拍。7. 範例加「只給測試用」的記號：測試照跑，不拍圖；做好以後拿掉 docs/ios-component.md 的「記號還沒做，先照錄」。8. 估時照實際：iPhone 多拍一種狀態的中位數是輔助字級 2 秒、橫拿 5 秒、捲動 4 秒、捲到底 10 秒、打字 9 秒。9. 程式的指紋不算檔案最後的空白行。10. 只差一列或一個值的範例併成一頁，跟 iOS 並排卻看不出差別的頁拿掉；這一版已經拿掉 10 個範例和 8 段別的裝置的錄影，共 59 張圖，其餘約 220 張等這一項一起做。"
+      "title": "錄影更快、更穩，範例再精簡",
+      "status": "in-progress",
+      "evidence": ["scripts/ios/record.sh；scripts/ios/plan-recordings.mjs；Sources/SpecRecorderTesting/ScreenRecorder.swift；Catalog/CatalogUITests/Finding.swift 的 answerRatingWindow"],
+      "notes": "錄影工具這一半寫好了，還沒有在 Mac 上完整錄過。第一次完整錄影錄完看三件事，都對就拿掉這一段：同一個範例、同一種狀態的圖和以前一樣；每台 Mac 花的時間差不多；沒有變的捲動沒有圖。還沒做的有兩件。1. 共用的檔案一改，用到它的錄影全部過期（RowSymbol.swift 398 段、Common.xcstrings 454 段），畫面常常沒變：過期超過 60 段時，每個元件、每種裝置先錄一段，位置、大小、顏色和旁白的字都跟上一次一樣，其餘才算還有效；有一處不同，那個元件全部重錄。抽樣只說得出沒看到變，所以發版前還是完整錄一次。2. 只差一列或一個值的範例併成一頁，跟 iOS 並排卻看不出差別的頁拿掉；這一版已經拿掉 10 個範例和 8 段別的裝置的錄影，共 59 張圖，其餘約 220 張等這一項一起做。"
     },
     {
       "id": "TASK-18",

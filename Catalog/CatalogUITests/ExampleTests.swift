@@ -18,6 +18,10 @@ final class ExampleTests: XCTestCase {
             let thenTap: String?
             /// Where it is recorded besides the iPhone: `ipad`, `duo`.
             let devices: [String]?
+            /// `false`: other pages show on the iPhone all that this one does.
+            let iphone: Bool?
+            /// `test`: other tests open the page and measure it, and nobody looks at it, so it has no picture.
+            let only: String?
         }
 
         let component: String
@@ -32,7 +36,7 @@ final class ExampleTests: XCTestCase {
             .sorted()
             .map { try JSONDecoder().decode(Component.self, from: Data(contentsOf: catalog.appending(path: $0))) }
             .flatMap { component in component.examples.map { (component.component, $0) } }
-            .filter { try ScreenRecorder.isWanted(name($0, $1), in: $0, devices: $1.devices) }
+            .filter { try ScreenRecorder.isWanted(name($0, $1), in: $0, devices: $1.devices, iphone: $1.iphone ?? true) }
 
         for (component, example) in examples {
             do {
@@ -54,7 +58,9 @@ final class ExampleTests: XCTestCase {
 
     private func record(_ component: String, _ example: Component.Example) throws {
         let recorder = try ScreenRecorder(name(component, example), scene: "\(component)/\(example.id)")
-        for (index, look) in ScreenRecorder.Look.allCases.enumerated() {
+        guard example.only != "test" else { return try recorder.finish() }
+        let looks = try ScreenRecorder.looks
+        for (index, look) in looks.enumerated() {
             // With the largest text iOS leaves the place of the last action empty: iosfaults-swipe-largest.
             let isEmpty = example.swipe != nil && look == .largest
             let waitFor = isEmpty ? nil : example.waitFor, thenTap = isEmpty ? nil : example.thenTap
@@ -89,7 +95,7 @@ final class ExampleTests: XCTestCase {
                 try recorder.shoot(look.rawValue)
                 recorder.shootStates(typing: "週三傍晚借的投影機少了一條電源線，麻煩先不要借給別人，等找到了再通知大家一起來拿。", prepare)
             } else {
-                try recorder.change(from: ScreenRecorder.Look.allCases[index - 1].rawValue, to: look.rawValue) {
+                try recorder.change(from: looks[index - 1].rawValue, to: look.rawValue) {
                     try recorder.restart(look)
                     try prepare()
                 }

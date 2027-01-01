@@ -8,7 +8,6 @@ enum LabeledContentExamples: ExampleSet {
         case "values": FieldValues()
         case "edit": FieldEditing()
         case "copy": FieldCopying()
-        case "loading": FieldLoading()
         default: MissingExample(id: id)
         }
     }
@@ -124,15 +123,6 @@ private struct FieldCopying: View {
                     Link("center.example", destination: URL(string: "https://center.example")!)
                 }
             }
-        }
-    }
-}
-
-private struct FieldLoading: View {
-    var body: some View {
-        List {
-            LabeledContent("取件地點", value: "東館櫃台")
-            LabeledContent("現在排隊的人數") { ProgressView() }
         }
     }
 }

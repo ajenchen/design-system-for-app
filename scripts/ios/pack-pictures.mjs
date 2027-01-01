@@ -28,7 +28,7 @@ function chosen() {
     const examples = component.examples.filter((one) => !isProof(component, one))
     return examples.flatMap((example, index) => devicesOf(example).map((device) => ({
       component: component.component, id: example.id, story: exampleStoryId(component.component, example.id, device),
-      screens: Object.keys(exampleGraph(component, example.id).nodes).filter((screen) => screen === 'standard' || (index === 0 && device === 'iphone')),
+      screens: Object.keys(exampleGraph(component, example.id, device).nodes).filter((screen) => screen === 'standard' || (index === 0 && device === 'iphone')),
     })))
   })
 }

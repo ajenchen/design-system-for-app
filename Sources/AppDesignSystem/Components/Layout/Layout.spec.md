@@ -50,7 +50,7 @@
 | 名稱，到下面小一號的一行 | 4 | [`textToSecondaryTextVerticalPadding`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct/texttosecondarytextverticalpadding) | `RowMetrics.titleToNote` |
 | 名稱，到旁邊的值 | 8 | [`textToSecondaryTextHorizontalPadding`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct/texttosecondarytexthorizontalpadding) | `RowMetrics.nameToValue` |
 
-數字是程式執行時向 iOS 問來的，表上寫的是 iOS 27.1 的值。`npm run ios:basis` 列出程式裡沒有名字的距離。
+數字是程式執行時向 iOS 問來的，表上寫的是錄影那一版的值。`npm run ios:basis` 列出程式裡沒有名字的距離。
 
 ## 看不見的東西
 

@@ -2,8 +2,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import {
-  byOrder, devicesOf, exampleGraph, exampleName, exampleStoryId, groupsIn, isProof, layoutSet, productGraph, productName,
-  productStoryId,
+  byOrder, devicesOf, exampleGraph, exampleName, exampleStoryId, groupsIn, isOnlyForTests, isProof, layoutSet, productGraph,
+  productName, productStoryId,
 } from '../../apps/template/src/ios/graph.ts'
 import { definitions, specs } from './project.mjs'
 
@@ -19,7 +19,9 @@ const read = (path) => {
   }
 }
 
-export const components = find('.examples.json').map((file) => ({ file, ...read(file) }))
+/** Every page of a component that the app can open. Only the plan of the recordings asks for those of the tests as well. */
+export const sets = find('.examples.json').map((file) => ({ file, ...read(file) }))
+export const components = sets.map((set) => ({ ...set, examples: set.examples.filter((one) => !isOnlyForTests(one)) }))
 export const products = find('.flow.json')
   .map((file) => ({ file, name: basename(file, '.flow.json'), flow: read(file) }))
   .sort(byOrder)
@@ -35,7 +37,7 @@ export const recordings = [
   ...components.flatMap((component) => component.examples.flatMap((example) => devicesOf(example).map((device) => ({
     name: exampleName(component.component, example.id, device),
     story: exampleStoryId(component.component, example.id, device),
-    graph: exampleGraph(component, example.id),
+    graph: exampleGraph(component, example.id, device),
     component: component.component,
     page: exampleName(component.component, example.id),
     isProof: isProof(component, example),

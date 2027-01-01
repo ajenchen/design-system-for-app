@@ -12,17 +12,9 @@
       "devices": ["ipad", "duo", "duo-folded"]
     },
     {
-      "id": "unsaved",
-      "title": "還沒儲存",
-      "detail": "改過才問。按取消或往下拉都會問，確認框從取消按鈕長出來。",
-      "fullScreen": true,
-      "tap": "取消",
-      "waitFor": "捨棄所作更動"
-    },
-    {
       "id": "next-page",
       "title": "下一頁",
-      "detail": "還要再選東西，就推到面板裡的下一頁。在那一頁往下拉也會問，選好的人不會不見。",
+      "detail": "還要再選東西，就推到面板裡的下一頁。改過才問：按取消會問，在哪一頁往下拉也會問，選好的人不會不見。",
       "fullScreen": true,
       "tap": "一起借的人",
       "pull": "一起借的人",

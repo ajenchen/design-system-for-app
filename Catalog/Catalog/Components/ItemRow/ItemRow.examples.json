@@ -61,7 +61,7 @@
       "id": "arrows-in-columns",
       "title": "第一欄的箭頭",
       "detail": "一頁一頁走的時候，iOS 在第一欄的列畫箭頭；兩欄並排時不畫。每一列都要一樣。",
-      "proof": true,
+      "only": "test",
       "fullScreen": true,
       "devices": [
         "ipad",

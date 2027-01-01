@@ -20,7 +20,7 @@ export const devicesOf = (definition: { devices?: string[]; iphone?: boolean }):
   (Object.keys(devices) as Device[]).filter((device) =>
     device === 'iphone' ? definition.iphone !== false : definition.devices?.includes(device))
 
-export type Example = { id: string; title: string; detail: string; proof?: boolean; tap?: string; press?: string; swipe?: string; pull?: string; waitFor?: string; thenTap?: string; fullScreen?: boolean; devices?: string[] }
+export type Example = { id: string; title: string; detail: string; proof?: boolean; only?: string; tap?: string; press?: string; swipe?: string; pull?: string; waitFor?: string; thenTap?: string; fullScreen?: boolean; devices?: string[]; iphone?: boolean }
 
 export type Component = { component: string; group: string; summary: string; examples: Example[] }
 
@@ -42,6 +42,9 @@ export const isSet = (component: string) => component === faultSet || component 
  * an example: the catalog app, the sidebar and the page of its component leave it out. A link still opens it.
  */
 export const isProof = ({ component }: { component: string }, { proof }: Example) => component === layoutSet || proof === true
+
+/** A page that tests open and measure, and nobody looks at. It has no picture, and nothing lists it. */
+export const isOnlyForTests = ({ only }: Example) => only === 'test'
 
 /** What the sidebar has a line for. */
 export const isPublic = (component: { component: string }, example: Example) =>
@@ -96,27 +99,29 @@ export const byOrder = (a: { file: string; flow: Product }, b: { file: string; f
 const units = '單位是 pt，在標準字級量的。'
 
 /** The screen `from` after the person changed the settings of the phone. The UI tests record both with `shootSettings`. */
-const settings = (from: string): Flow['nodes'] => ({
-  dark: { title: '深色', detail: '系統改成深色時，顏色自己跟著換。', from, action: '系統改成深色' },
+const settings = (from: string, hasDark = true): Flow['nodes'] => ({
+  ...(hasDark && { dark: { title: '深色', detail: '系統改成深色時，顏色自己跟著換。', from, action: '系統改成深色' } }),
   largest: {
     title: '最大字級',
     detail: '輔助使用的最大字級，文字放大並換行。',
-    from: 'dark',
-    action: '改回淺色，字級調到最大',
+    from: hasDark ? 'dark' : from,
+    action: hasDark ? '改回淺色，字級調到最大' : '字級調到最大',
   },
 })
 
-/** An example of a component: the same screen in the standard look, in the dark and with the largest text. */
-export function exampleGraph(component: Component, id: string): Flow {
+/**
+ * An example of a component: the same screen in the standard look, in the dark and with the largest text. The dark changes
+ * the colours, and those are the same on every device, so only the iPhone shows it: `ScreenRecorder.looks`.
+ */
+export function exampleGraph(component: Component, id: string, device: Device = 'iphone'): Flow {
   const example = component.examples.find((one) => one.id === id)
   if (!example) throw Error(`${component.component} has no example ${id}`)
+  const nodes = { standard: { title: '標準', detail: `${example.detail}${units}` }, ...settings('standard', device === 'iphone') }
   return {
     title: example.title,
     start: 'standard',
-    nodes: { standard: { title: '標準', detail: `${example.detail}${units}` }, ...settings('standard') },
-    journeys: [
-      { id: 'looks', title: example.title, goal: example.detail, path: ['standard', 'dark', 'largest'] },
-    ],
+    nodes,
+    journeys: [{ id: 'looks', title: example.title, goal: example.detail, path: Object.keys(nodes) }],
     links: [],
   }
 }

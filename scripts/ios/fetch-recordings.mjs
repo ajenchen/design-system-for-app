@@ -39,6 +39,10 @@ export function newestRecordings() {
   return [merged, branch, 'main'].map((name) => usable.find((one) => one.workflow_run.head_branch === name)).find(Boolean)
 }
 
+/** What the Macs of the run that made these recordings wrote while they worked, by device and part. They are kept for a week. */
+export const logsOf = ({ workflow_run: run }) => JSON.parse(text('gh', 'api', `repos/${repository()}/actions/runs/${run.id}/artifacts?per_page=100`))
+  .artifacts.filter(({ name, expired }) => name.startsWith('logs-') && !expired)
+
 export function download({ id }, folder) {
   mkdirSync(folder, { recursive: true })
   const zip = `${folder}.zip`

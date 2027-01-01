@@ -6,7 +6,6 @@ enum PickerExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "rows": PickerRows()
-        case "explained": PickerExplained()
         case "wheel": PickerWheel()
         case "optional": PickerOptional()
         default: MissingExample(id: id)
@@ -38,22 +37,6 @@ private struct PickerRows: View {
                 ForEach(SampleData.places) { Text($0.name).tag($0.id) }
             }
             .pickerStyle(.navigationLink)
-        }
-    }
-}
-
-private struct PickerExplained: View {
-    @State private var delivery = "locker"
-
-    var body: some View {
-        Form {
-            Section {
-                Picker("取件方式", selection: $delivery) {
-                    ForEach(Delivery.all) { Text($0.name).tag($0.id) }
-                }
-            } footer: {
-                Text("「到櫃台取件」要在開放時間內。「置物櫃」全天開放，保留24小時。「送到教室」在工作坊開始前30分鐘送達。")
-            }
         }
     }
 }

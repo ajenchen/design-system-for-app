@@ -39,7 +39,7 @@
       "detail": "比對用：什麼都不設定時，iOS 在搜尋時把標題列收起來。",
       "tap": "搜尋喜好項目",
       "waitFor": "關閉",
-      "proof": true,
+      "only": "test",
       "fullScreen": true
     },
     {
@@ -55,7 +55,7 @@
       "id": "behind-sheet",
       "title": "被面板蓋住",
       "detail": "面板開著時，⌘Z 和搖一搖都不收回後面那一頁的事，關了面板才可以。",
-      "proof": true,
+      "only": "test",
       "fullScreen": true
     }
   ]

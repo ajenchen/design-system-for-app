@@ -43,7 +43,7 @@
 |---|---|---|
 | 一張表單 | `Sheet/form`、`TextField` | `equipment-loan-borrow` |
 | 填錯時說明哪裡要改 | `TextField/errors`、`Alert/problem` | |
-| 還沒儲存就要離開 | `Sheet/unsaved` | `equipment-loan-borrow` |
+| 還沒儲存就要離開 | `Sheet/next-page` | `equipment-loan-borrow` |
 | 很多行的字、有格式的字 | `TextEditor`、`RichText` | |
 | 日期、時間、開始和結束 | `DatePicker` | `equipment-loan-borrow` |
 | 選不連續的好幾天 | `DatePicker/several` | |

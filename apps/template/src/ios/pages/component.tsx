@@ -13,7 +13,7 @@ function ExampleSection({ component, id }: { component: Component; id: string })
   const example = component.examples.find((one) => one.id === id)!
   const pictures = devicesOf(example).flatMap((device) => {
     const story = exampleStoryId(component.component, id, device)
-    const screens = Object.entries(exampleGraph(component, id).nodes).filter(([screen]) => isShown(story, screen)).map(([screen, { title }]) => ({ screen, title }))
+    const screens = Object.entries(exampleGraph(component, id, device).nodes).filter(([screen]) => isShown(story, screen)).map(([screen, { title }]) => ({ screen, title }))
     return device === 'iphone'
       ? screens.map((one) => ({ story, ...one }))
       : screens.slice(0, 1).map(({ screen }) => ({ story, screen, title: devices[device].title }))
