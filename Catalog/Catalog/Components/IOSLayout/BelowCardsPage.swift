@@ -35,21 +35,28 @@ struct BelowCardsPage: View {
 }
 
 struct BelowCards {
-    /// `bar` is a row of iOS alone with that height, `inset` another way of iOS to put one there. What begins with
-    /// `filters` or `segments` is ours.
+    /// `bar` is a row of iOS alone, 44 high. What begins with `filters` or `segments` is ours.
     enum Way: String, CaseIterable {
-        case plain, bar31, bar44, bar100, inset44
-        case bar44Small, bar44Free, bar44Plain
-        case filters, segments
-        case filtersSmall, filtersFree, filtersPlain, filtersColumn
+        case plain, bar, barFree
+        case filters, filtersSmall, filtersFree, filtersPlain, filtersColumn, segments
 
-        var bar: CGFloat { CGFloat(Int(rawValue.filter(\.isNumber)) ?? 0) }
         var isSmall: Bool { rawValue.hasSuffix("Small") }
         /// Without a search field below the list.
         var isFree: Bool { rawValue.hasSuffix("Free") }
         var isPlain: Bool { rawValue.hasSuffix("Plain") }
         var isInColumn: Bool { rawValue.hasSuffix("Column") }
-        var isOurs: Bool { rawValue.hasPrefix("filters") || rawValue.hasPrefix("segments") }
+
+        /// iOS lets a list come back that is too long by less than half of the large title and the bar: 70 here.
+        var lengths: [CGFloat] {
+            switch self {
+            case .plain: [14, 38]
+            case .bar: [50, 64, 78]
+            case .barFree: [64]
+            case .filters: [10, 30, 64, 78]
+            case .filtersPlain: [10, 64]
+            case .filtersSmall, .filtersFree, .filtersColumn, .segments: [64]
+            }
+        }
     }
 
     let way: Way
@@ -59,10 +66,7 @@ struct BelowCards {
     var name: String { "\(way.rawValue)-\(Int(tooLong))" }
 
     static let all: [BelowCards] = Way.allCases.flatMap { way in
-        // iOS lets a list come back that is less than half of the large title and the bar too long: 26 on an iPhone.
-        let limit = way.bar + 26
-        let lengths: [CGFloat] = way.isOurs ? [10, 30, 50, 65, 80, 200] : [limit - 12, limit - 4, limit + 4, limit + 12]
-        return lengths.map { BelowCards(way: way, tooLong: $0) }
+        way.lengths.map { BelowCards(way: way, tooLong: $0) }
     }
 }
 
@@ -112,9 +116,7 @@ private struct FixedAndSearch: ViewModifier {
     @ViewBuilder private func fixed(_ list: some View) -> some View {
         switch way {
         case .plain: list
-        case .bar31, .bar44, .bar100, .bar44Small, .bar44Free, .bar44Plain:
-            list.safeAreaBar(edge: .top) { places.frame(height: way.bar) }
-        case .inset44: list.safeAreaInset(edge: .top, spacing: 0) { places.frame(height: way.bar) }
+        case .bar, .barFree: list.safeAreaBar(edge: .top) { places.frame(height: 44) }
         case .filters, .filtersSmall, .filtersFree, .filtersPlain, .filtersColumn:
             list.filterBar { Toggle("可借用", isOn: $isAvailable) }
         case .segments: list.segmentedBar { places }

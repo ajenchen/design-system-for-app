@@ -28,8 +28,10 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     /// The first group can change while the list stays, and then the list is higher or less high.
     @State private var length = ListLength()
     @State private var barHeight: CGFloat = 0
-    @State private var shrinking: CGFloat = 0
     @State private var bottom: CGFloat = 0
+    @State private var titleGoesAway = false
+    /// Half of what a large title has more than a small one is 26, and half of the bar on a folded iPhone Duo is 29.
+    @ScaledMetric(relativeTo: .largeTitle) private var halfTitle: CGFloat = 29
 
     func body(content: Content) -> some View {
         content
@@ -44,7 +46,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
                     .accessibilityHidden(true)
             }
             .background {
-                SystemReader(read: shrinkingPart(ofBarAbove:), changed: { shrinking = max(shrinking, $0) })
+                SystemReader(read: titleGoesAway(above:), changed: { titleGoesAway = $0 })
                     .accessibilityHidden(true)
             }
             .onScrollGeometryChange(for: ListLength.self) { place in
@@ -64,11 +66,11 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     /// let go, iOS brings the large title back unless more than half of it is gone, and the list comes back with it. It
     /// does not count the bar, so the list ends too early by the height of the bar: `iosfaults-list-comes-back`.
     private var missing: CGFloat {
-        guard isPresented, shrinking > 0 else { return 0 }
+        guard isPresented, titleGoesAway else { return 0 }
         let tooLong = length.content + length.top + bottom - length.screen.height
         // What iOS keeps free below the last card may stay out of sight.
         let hidden = tooLong - (top.style == .insetGrouped ? 20 : 0)
-        let needed = shrinking / 2 + barHeight + 1
+        let needed = halfTitle + barHeight
         return hidden > 0.5 && tooLong < needed ? needed - tooLong : 0
     }
 }
@@ -103,17 +105,22 @@ private struct ListTop: Equatable {
     return ListTop(style: style, isCard: style == .insetGrouped && first.representedElementCategory == .cell)
 }
 
-/// How much of the bar with the title goes away while people scroll: what a large title has more than a small one, or
-/// the whole bar on a folded iPhone Duo, where the clock stands beside the page.
-@MainActor private func shrinkingPart(ofBarAbove view: UIView) -> CGFloat? {
+/// Whether part of the title bar goes away while people scroll: a large title, or the whole bar on a folded iPhone Duo,
+/// where the clock stands beside the page.
+@MainActor private func titleGoesAway(above view: UIView) -> Bool? {
     var responder = view.next
     while let current = responder, !(current is UIViewController) { responder = current.next }
-    let screen = responder as? UIViewController
-    guard let window = view.window, let bar = screen?.navigationController?.navigationBar else { return nil }
+    guard let window = view.window, let screen = responder as? UIViewController else { return nil }
+    guard let pages = screen.navigationController else { return false }
     let sides = window.safeAreaInsets
-    if window.bounds.width < 500, max(sides.left, sides.right) > 60 { return bar.frame.height }
-    // A small title has 54, and 58 on an open iPhone Duo.
-    return bar.frame.height > 60 ? bar.frame.height - 54 : 0
+    if window.bounds.width < 500, max(sides.left, sides.right) > 60 { return true }
+    guard pages.navigationBar.prefersLargeTitles else { return false }
+    switch screen.navigationItem.largeTitleDisplayMode {
+    case .always: return true
+    case .never: return false
+    // As on the page before it, and large on the first one.
+    default: return pages.viewControllers.first?.navigationItem.largeTitleDisplayMode != .never
+    }
 }
 
 /// In front of a list, so the list is beside it or beside one of the views around it, on the same screen.

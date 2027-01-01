@@ -34,7 +34,7 @@ final class BelowCardsTests: XCTestCase {
             let row = app.cells.containing(.staticText, identifier: "最後一列").firstMatch
             let last = row.exists ? row.frame.maxY : .infinity
             print("BELOW \(name) last \(last) free \(free) | \(before) | \(next.value as? String ?? "?")")
-            if last > free + 1 || name.hasSuffix("-30") { try recorder.shoot(name) }
+            if name.hasSuffix("-64") { try recorder.shoot(name) }
             if name.hasPrefix("filters") || name.hasPrefix("segments") {
                 XCTAssertLessThanOrEqual(last, free + 1, "\(name): nobody can read the last row")
             }
