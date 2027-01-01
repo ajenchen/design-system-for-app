@@ -658,7 +658,9 @@ final class TextBehaviourTests: XCTestCase {
     func testPageStaysWhereSomebodyWrites() throws {
         let app = try show("TextEditor/two-fields", as: "written").app
         let about = app.textViews["說明"], below = app.staticTexts["寫會做什麼、要帶什麼。"]
-        let end = endOfText(in: about, above: below, of: app, with: "量尺寸")
+        // So many that the name is far above the last one.
+        let lines = (1...25).map { "\n第\($0)行" }.joined()
+        let end = endOfText(in: about, above: below, of: app, with: lines)
         XCTAssertLessThanOrEqual(end, app.toolbars.buttons["格式"].frame.minY, "The keyboard covers the line")
         let place = below.frame.minY
         pause(1)

@@ -121,16 +121,15 @@ private struct StorySheet: View {
     }
 }
 
-/// Nobody sees both at once while the keyboard is there.
+/// The text begins right where the name ends.
 private struct TwoFields: View {
     @State private var name = "做一張小板凳"
     @State private var about = AttributedString()
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 0) {
                 NameField("活動名稱", text: $name).font(.title2.bold())
-                Color.clear.frame(height: 450)
                 RichTextEditor("說明", text: $about)
                 Text("寫會做什麼、要帶什麼。")
             }

@@ -103,8 +103,9 @@ struct StaysInSight: UIViewRepresentable {
 
         private func show() -> [CGRect]? {
             let (list, row) = listAround()
-            // Another field in the row, or on a page without rows, may be the one that is written in.
-            guard let list, let text = written(in: row ?? list), bounds.intersects(convert(text.bounds, from: text))
+            // Another field in the row, or on a page without rows, may be the one that is written in, and touch this.
+            guard let list, let text = written(in: row ?? list),
+                  bounds.contains(convert(text.center, from: text.superview))
             else { return nil }
             guard !list.isTracking, !list.isDecelerating else { return nil }
             list.layoutIfNeeded()
