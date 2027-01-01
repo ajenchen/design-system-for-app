@@ -5,12 +5,12 @@ enum DatePickerExamples: ExampleSet {
     @ViewBuilder
     static func example(_ id: String) -> some View {
         switch id {
-        case "form": TrialDates()
+        case "form": DatePickerForm()
         case "optional": DatePickerOptional()
         case "range": DatePickerRange()
         case "calendar": DatePickerCalendar()
         case "several": DatePickerSeveral()
-        case "longest": TrialPushed()
+        case "longest": DatePickerLongest()
         case "near-end": DatePickerNearEnd()
         default: MissingExample(id: id)
         }
@@ -168,45 +168,6 @@ private struct DatePickerNearEnd: View {
                 DatePickerRow("取件日", selection: $pickup, in: day(0)...day(30), displayedComponents: .date)
                     .accessibilityIdentifier("pickup")
             }
-        }
-    }
-}
-
-/// A trial: the date of iOS and ours on a page that is there from the start, and once more after the page was laid out.
-private struct TrialDates: View {
-    @State private var date = day(1)
-    @State private var isAgain = false
-
-    var body: some View {
-        Form {
-            Section("只有 iOS") {
-                DatePicker("日期", selection: $date, displayedComponents: .date)
-                DatePicker("日期和時間", selection: $date)
-            }
-            Section("我們的") { DatePickerRow("日期", selection: $date, displayedComponents: .date) }
-            Section("只有 iOS，晚一點才出現") {
-                if isAgain { DatePicker("日期", selection: $date, displayedComponents: .date) }
-            }
-        }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in }
-        .task {
-            try? await Task.sleep(for: .milliseconds(300))
-            isAgain = true
-        }
-    }
-}
-
-/// The same on a page that somebody opens.
-private struct TrialPushed: View {
-    @State private var path: [Int] = []
-
-    var body: some View {
-        NavigationStack(path: $path) {
-            Text("第一頁").navigationDestination(for: Int.self) { _ in TrialDates() }
-        }
-        .task {
-            try? await Task.sleep(for: .milliseconds(300))
-            path = [1]
         }
     }
 }

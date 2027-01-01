@@ -783,13 +783,6 @@
     }
   ],
   "beside": {
-    "comment-sending/standard": {
-      "輸入列，和從它後面透出來的最後一則留言；輸入列在「還沒寫」比過，留言在「一則留言」比過": [
-        "Comment(許家禾)",
-        "底",
-        "符號"
-      ]
-    },
     "comment-states/standard": {
       "清單的組標題": [
         "Text(改過)",

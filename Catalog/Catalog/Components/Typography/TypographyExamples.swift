@@ -7,6 +7,7 @@ enum TypographyExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "styles": TextStyles()
+        case "screen": TextOnAScreen()
         case "growing": GrowingText()
         default: MissingExample(id: id)
         }
@@ -54,6 +55,30 @@ private struct TextStyles: View {
 
     private func line(_ sample: String, _ style: Font.TextStyle, _ weight: Font.Weight?, _ use: String) -> some View {
         LabeledContent(use) { StyledText(sample, style, weight: weight) }
+    }
+}
+
+private struct TextOnAScreen: View {
+    var body: some View {
+        List {
+            ItemHeader("認識春天的星座", subtitle: "圖書室 · 每週五\(SampleData.time(19))") {
+                Avatar(.symbol("moon.stars", hue: .indigo), shape: .thing, size: .header)
+            }
+            Section("課程") {
+                LabeledContent("名額", value: "16人")
+                LabeledContent("費用", value: "免費")
+                ItemRow("天文望遠鏡", subtitle: "現場提供，不用自己帶") {
+                    Avatar(.symbol("binoculars", hue: .blue), shape: .thing)
+                }
+            }
+            Section {
+                StyledText("從獅子座開始，學會用三顆亮星找到春季大三角，再輪流用望遠鏡看月球的坑洞。", .body)
+            } header: {
+                Text("內容")
+            } footer: {
+                Text("下雨改在室內進行，前一天會通知。")
+            }
+        }
     }
 }
 
