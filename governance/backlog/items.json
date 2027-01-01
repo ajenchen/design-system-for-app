@@ -7,7 +7,7 @@
       "title": "把最新的程式完整錄一次，錄完讓每一項檢查都過",
       "status": "open",
       "evidence": ["GitHub Actions 的「iOS library」，分支 claude/epic-newton-9huci1。同時只有 5 台 Mac，先排先做；12-31 那次 5 台一起錄，一共 78 分鐘"],
-      "notes": "先做完 TASK-9、TASK-10 要改的程式，再錄這一次：錄的時候不推任何改 Swift 或錄影程式的提交，新的推送會取消排隊中的那一輪。只有這個原因才手動取消推送自己帶起來的「iOS library」，錄完的部分會留著。錄完依序跑 ios:look、ios:states、ios:measured、ios:pairs、ios:rows、ios:duo、ios:compare、ios:same-job、ios:not-native、ios:basis、ios:check-storybook -- --complete、ios:clean。紅的先看圖，再決定改規格還是改程式；舊圖上的紅不算（ItemRow 的未讀點和兩行高度、Avatar 的公司圖示、最大字級的標籤）。Attachment、ItemRow、ItemHeader、List、TextField、RichText、Tag、Layout 的 ios:pairs 要看過新圖才寫 --judged。之後把 pairs、measured、states、rows 設成必過（rows.mjs 的 isRequired），ios.yml 的「What nobody has seen yet」改成也看「卡片左右」。"
+      "notes": "先做完 TASK-9、TASK-10 要改的程式，再錄這一次：錄的時候不推任何改 Swift 或錄影程式的提交，新的推送會取消排隊中的那一輪。只有這個原因才手動取消推送自己帶起來的「iOS library」，錄完的部分會留著。錄完依序跑 ios:look、ios:states、ios:measured、ios:pairs、ios:compare、ios:basis、ios:check-storybook -- --complete、ios:clean。紅的先看圖，再決定改規格還是改程式；舊圖上的紅不算（ItemRow 的未讀點和兩行高度、Avatar 的公司圖示、最大字級的標籤）。Attachment、ItemRow、ItemHeader、List、TextField、RichText、Tag、Layout 由沒參與做的人看過新圖。之後把 pairs、measured、states 設成必過，ios.yml 的「What nobody has seen yet」改成也看「卡片左右」。"
     },
     {
       "id": "TASK-2",
@@ -20,7 +20,7 @@
       "id": "TASK-3",
       "title": "新圖讓沒參與製作的人看過",
       "status": "open",
-      "evidence": ["npm run ios:same-job 列出還沒簽名的：Attachment 1、Avatar 5、ItemHeader 3、ItemRow 12 和 13、Photo 5、DatePicker 1、NavigationBar 1、TeamWork 14、15、17"],
+      "evidence": ["npm run ios:clean -- --ask 列出還沒有人看過的：Attachment 1、Avatar 5、ItemHeader 3、ItemRow 12 和 13、Photo 5、DatePicker 1、NavigationBar 1、TeamWork 14、15、17"],
       "notes": "簽名寫一個字母，不寫模型名稱。RichText 的範例裡，「常見問題」後面不能有藍色的星號。text-behaviour-link、text-behaviour-link-menu、system-screens-offline-own 是第一次錄，沒過要先修元件。要細看：打開的 Duo 上的未讀點、gallery-grid、notice、textfield-errors、layout-rows-top、settings-overview、attachment-files、itemheader-largest、repair-requests-filter 的「狀態」、contentstate-kept 被切掉的副標題。"
     },
     {
@@ -70,7 +70,7 @@
       "title": "iPhone Duo 直拿、橫拿、半摺的畫面",
       "status": "in-progress",
       "evidence": ["scripts/ios/hinge.m；Sources/SpecRecorderTesting/ScreenRecorder.swift 的 turn(isWide:)；team-work-fold.flow.json；WorkHandleTests 的 testFold"],
-      "notes": "模擬器裡的 Duo 不聽 XCUIDevice，要送 Xcode「Device Hub」面板的訊號（hinge.m 收 portrait、landscape-left、landscape-right），寫好了，還沒在 Mac 上跑過：錄 team-work-fold on duo，看「打開後直拿」和「摺著橫拿」有沒有拍到。先前跟使用者說過「模擬器就是不轉」，拍到以後要告訴他更正。底部的圖錄完也看過（53029856620）：打開和半摺時，iOS 把底部工具列的按鈕和分頁列直排到旁邊（layout-bottom-ios、layout-field-in-tabs），不會碰到摺線；我們的留言輸入列留在底部，半摺時橫跨摺線（layout-bottom-library）：Duo 的模擬器沒有「訊息」可以比，照 Apple 的「Move only what’s necessary」不動，因為字從左邊開始、按鈕在兩端，都不在摺線上，寫進 Layout 規格。最後 npm run ios:duo 要是 0，每條流程由沒參與做的人照 packaging/ios-workflow.md 第 7 步看過（node scripts/ios/reading.mjs --ask 列出要看什麼，--read 記下來）。"
+      "notes": "模擬器裡的 Duo 不聽 XCUIDevice，要送 Xcode「Device Hub」面板的訊號（hinge.m 收 portrait、landscape-left、landscape-right），寫好了，還沒在 Mac 上跑過：錄 team-work-fold on duo，看「打開後直拿」和「摺著橫拿」有沒有拍到。先前跟使用者說過「模擬器就是不轉」，拍到以後要告訴他更正。底部的圖錄完也看過（53029856620）：打開和半摺時，iOS 把底部工具列的按鈕和分頁列直排到旁邊（layout-bottom-ios、layout-field-in-tabs），不會碰到摺線；我們的留言輸入列留在底部，半摺時橫跨摺線（layout-bottom-library）：Duo 的模擬器沒有「訊息」可以比，照 Apple 的「Move only what’s necessary」不動，因為字從左邊開始、按鈕在兩端，都不在摺線上，寫進 Layout 規格。最後 npm run ios:basis 和 ios:check-app 要是 0，每條流程由沒參與做的人照 packaging/ios-workflow.md 第 7 步看過（node scripts/ios/reading.mjs --ask 列出要看什麼，--read 記下來）。"
     },
     {
       "id": "TASK-11",
@@ -107,7 +107,7 @@
       "title": "發版前的最後清理",
       "status": "open",
       "evidence": ["npm run ios:clean -- --release 列出還缺的"],
-      "notes": "規則考題 10 題，讓一個沒看過的人答一次：node scripts/ios/rule-text.mjs --ask，答完 --read。量一次每道檢查還有沒有用（account.mjs --measure，要有新的錄影），要拿掉或變必過的寫在 checks.json。拿掉暫時的試驗。Undo 的搖一搖：用一個 iOS 的輸入框當對照試一次，不行就把那支測試拿掉，規格寫明模擬器試不了。iosfaults 的幾頁用純 iOS 再看：chart-height、small-button、sorted-table（Duo）、tip-in-toolbar（iPad）、search-scopes、chosen-rows-own。"
+      "notes": "規則考題讓一個沒看過的人答一次：node scripts/ios/reading.mjs --ask 規則，答完 --read 規則。量一次每道檢查還有沒有用（account.mjs --measure，要有新的錄影），要拿掉或變必過的寫在 checks.json。拿掉暫時的試驗。Undo 的搖一搖：用一個 iOS 的輸入框當對照試一次，不行就把那支測試拿掉，規格寫明模擬器試不了。iosfaults 的幾頁用純 iOS 再看：chart-height、small-button、sorted-table（Duo）、tip-in-toolbar（iPad）、search-scopes、chosen-rows-own。"
     },
     {
       "id": "TASK-16",

@@ -1,5 +1,5 @@
-// The names that a specification can give as a proof: the measures, the UI tests, the screens recorded of Apple's own apps
-// and the words that a test looks up in iOS.
+// The names that a specification can give as a proof: the measures, the UI tests, and the screens
+// recorded of Apple's own apps.
 import { readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { devices } from '../../apps/template/src/ios/graph.ts'
@@ -56,10 +56,6 @@ function showing(name) {
 }
 /** `calendar-new`, a screen of an app of Apple, or `system-screens-calendar`, all of that app. */
 export const hasScreen = (name) => showing(name).length > 0
-
-/** Words that a test finds in the string tables of iOS. */
-export const systemWords = new Set(tests.filter(({ name }) => name === 'SystemWordTests')
-  .flatMap(({ code }) => all(code, /check\(\[([^\]]+)\]/g).flatMap((list) => all(list, /"([^"]+)"/g))))
 
 /** Whether the comment directly above this line of Swift names something that shows it in iOS. */
 export function hasProof(lines, index) {

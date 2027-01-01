@@ -7,6 +7,11 @@
 // app. read.json has who read it last, at which commit, and how many places have to change. A reading holds until the code,
 // the words or the specification change; a comment changes nothing.
 //
+// The rules are a part as well. They have the questions of rule-questions.json, real situations with the right answers, also
+// some that no rule names: whoever reads answers from the text alone, and somebody else compares. A wrong answer is a sentence
+// to repair. Everybody reads the rules before every work, so each file has a limit, its size after somebody made it as short
+// as it can be, and in the files that everybody reads each line has a question: a line that no question needs is not needed.
+//
 //   npm run ios:clean -- --release                                        red while something is not read. In a product: ios:check
 //   node scripts/ios/reading.mjs --ask [part …]                           what the reader gets
 //   node scripts/ios/reading.mjs --read <part,part|all> <who> <how many>  what the reader found: 0 when nothing has to change
@@ -23,6 +28,11 @@ const file = specs ? join(root, 'scripts/ios/read.json') : join(root, app, 'read
 const workflow = join(root, specs ? 'packaging/ios-workflow.md' : 'node_modules/@qijenchen/app-design-system/ios-workflow.md')
 const command = specs ? 'node scripts/ios/reading.mjs' : 'npm run ios:check --'
 const others = '其他'
+const rules = '規則'
+/** Who reads which files, and what they are asked. */
+const groups = specs ? JSON.parse(readFileSync(join(root, 'scripts/ios/rule-questions.json'), 'utf8')) : {}
+/** Who asks lives in one of the two repositories, and the files of the other one are not there. */
+const roles = { library: '你在改元件庫。', product: '你在用元件庫做一個 iOS app。那個 repo 是另一個，裡面只有下面這幾份。' }
 
 /** The folders whose folders are a part each. What lies beside them belongs to `others`. */
 const folders = specs ? [specs, join(definitions, 'Components'), join(definitions, 'Products'), dirname(specs), definitions] : [definitions]
@@ -41,7 +51,8 @@ const contentOf = (path) => (path.endsWith('.swift') ? withoutComments(readFileS
 function parts() {
   const top = folders.filter((folder) => !folders.some((other) => other !== folder && folder.startsWith(other + sep)))
   const files = top.flatMap((folder) => readdirSync(folder, { recursive: true }).map((name) => join(folder, name))).filter(isSeen).toSorted()
-  return Object.fromEntries([...Map.groupBy(files, partOf)].toSorted(([a], [b]) => a.localeCompare(b)).map(([name, its]) => {
+  const ruled = Object.values(groups).flatMap((group) => Object.keys(group.files)).map((name) => join(root, name))
+  return Object.fromEntries([...(ruled.length > 0 ? [[rules, ruled]] : []), ...[...Map.groupBy(files, partOf)].toSorted(([a], [b]) => a.localeCompare(b))].map(([name, its]) => {
     const hash = createHash('sha256')
     for (const path of its) hash.update(relative(root, path)).update(contentOf(path))
     return [name, { files: its.map((path) => relative(root, path)), sign: hash.digest('hex').slice(0, 10) }]
@@ -59,7 +70,26 @@ const open = (all = parts(), read = readings()) => Object.entries(all).flatMap((
 
 const title = `沒參與做的人還要看（${command} --ask）`
 export const notRead = () => open().map(({ name, why }) => `${name}｜${why}`)
-export const check = ({ isRelease } = {}) => (isRelease ? { [title]: notRead() } : {})
+
+/** What is wrong with the rules before anybody reads them. */
+function wrongRules(all = groups, get = (name) => readFileSync(join(root, name), 'utf8')) {
+  const plain = (name) => get(name).replace(/`|\*\*/g, '').split('\n')
+  return Object.values(all).flatMap(({ files, questions }) => {
+    const [words, text] = [questions.flatMap(({ on }) => on), Object.keys(files).flatMap(plain).join('\n')]
+    return [
+      ...Object.entries(files).flatMap(([name, { limit, everyLine }]) => {
+        const size = Buffer.byteLength(get(name))
+        return [
+          ...(size > limit ? [`${name}｜${size} 位元組，最多 ${limit}：拿掉一句，或移到用得到它的地方`] : []),
+          ...(everyLine ? plain(name).filter((line) => (line.match(/\p{Script=Han}/gu) ?? []).length >= 12 && !words.some((one) => line.includes(one))) : [])
+            .map((line) => `${name}｜沒有題目：寫一題真的會遇到的事，或拿掉「${line.slice(0, 60)}」`),
+        ]
+      }),
+      ...questions.filter(({ on }) => !on?.length || on.some((one) => !text.includes(one))).map(({ q }) => `題目靠的字不見了，改 on 和答案，或拿掉那一題｜${q}`),
+    ]
+  })
+}
+export const check = ({ isRelease } = {}) => ({ '規則（rule-questions.json）': wrongRules(), ...(isRelease && { [title]: notRead() }) })
 export function notes({ isRelease } = {}) {
   const names = isRelease ? [] : open().map(({ name }) => name)
   return names.length > 0 ? { [title]: [`發佈前：${names.join('、')}`] } : {}
@@ -67,14 +97,23 @@ export function notes({ isRelease } = {}) {
 
 const git = (...rest) => spawnSync('git', rest, { cwd: root, encoding: 'utf8' })
 /** The part with the questions, as it stands in the workflow. */
-const questionsIn = (text) => /^## [^\n]*沒參與做的人[^\n]*\n+([\s\S]*?)(?=^## )/m.exec(text)?.[1].match(/^\d\. .*$/gm) ?? []
+const questionsIn = (text) => /^## [^\n]*沒參與做的人[^\n]*\n+([\s\S]*?)(?=^## )/m.exec(text)?.[1].match(/^1\. [\s\S]*?(?=\n\n.*--read)/m)?.[0].split(/\n+/) ?? []
+
+const askRules = () => Object.entries(groups).flatMap(([name, { files, questions }]) => {
+  const [first, ...rest] = Object.keys(files)
+  return [`${roles[name]}先讀 ${first}；它或題目講到 ${rest.join('、')} 裡的事，就打開那一份找。別的檔案都不看。`,
+    '一題一行，用一兩句話寫你會怎麼做，後面寫是照文中的哪幾個字；文中沒有就寫「文中沒有」和你會怎麼做。', ...questions.map(({ q }, index) => `${name} ${index + 1}. ${q}`)]
+}).join('\n')
 
 function ask(wanted) {
   const all = parts()
-  const what = open(all).filter(({ name }) => wanted.length === 0 || wanted.includes(name))
-  if (what.length === 0) return '每一個改動都有沒參與做的人看過'
+  const asked = open(all).filter(({ name }) => wanted.length === 0 || wanted.includes(name))
+  if (asked.length === 0) return '每一個改動都有沒參與做的人看過'
+  const what = asked.filter(({ name }) => name !== rules)
+  const theirs = what.length < asked.length ? `${askRules()}\n\n問的人拿 rule-questions.json 的答案來比，再記下來：${command} --read ${rules} <誰> <幾題不對>` : ''
+  if (what.length === 0) return theirs
   const folderOf = (paths) => [...new Set(paths.map((path) => dirname(path)))]
-  const duo = Object.values(JSON.parse(readFileSync(new URL('./duo-rules.json', import.meta.url), 'utf8'))).flat().filter(([, , by]) => by.split(', ').includes('look'))
+  const duo = Object.values(JSON.parse(readFileSync(new URL('./duo-rules.json', import.meta.url), 'utf8'))).flat().filter(([, , by]) => by === 'look')
   return [
     '你沒有參與做這些，也不問做的人為什麼。只看下面的改動、它們的規格、build/recordings 裡的圖和 Apple 的《人機介面指南》。每一個改動都問：',
     ...questionsIn(readFileSync(workflow, 'utf8')),
@@ -85,7 +124,8 @@ function ask(wanted) {
       return `\n${name}｜${why}\n  ${since && git('cat-file', '-e', since).status === 0 ? `git diff ${since} -- ${its}` : `全部都看：${its}`}`
     }),
     `\n看完由看的人記下來：${command} --read <哪幾個，或 all> <誰> <幾處要改>`,
-  ].join('\n')
+    theirs && `\n── ${rules}，給另一個沒看過的人 ──\n${theirs}`,
+  ].filter(Boolean).join('\n')
 }
 
 function write([names, reader, wrong]) {
@@ -111,10 +151,13 @@ export function selftest() {
   const [all, last] = [{ Avatar: { sign: 'a' } }, { reader: 'B', commit: '1238180', sign: 'a', wrong: 0 }]
   const count = (read) => open(all, read).length
   assert.deepEqual([count({ Avatar: last }), count({}), count({ Avatar: { ...last, sign: 'b' } }), count({ Avatar: { ...last, wrong: 2 } })], [0, 1, 1, 1])
-  assert.equal(questionsIn(readFileSync(workflow, 'utf8')).length, 5, 'The questions are not where the reader gets them from')
+  assert.equal(questionsIn(readFileSync(workflow, 'utf8')).length, 6, 'The questions are not where the reader gets them from')
+  const text = '- 名單沒有放好就不能推，要先向使用者要來放好。\n- 改了距離就拿改之前和改之後的圖來比一次。\n'
+  const wrong = (now, on = ['不能推', '來比一次']) => wrongRules({ library: { files: { 'a.md': { limit: Buffer.byteLength(text), everyLine: true } }, questions: [{ q: '', on }] } }, () => now).length
+  assert.deepEqual([wrong(text), wrong(`${text} `), wrong(text, ['不能推']), wrong(text.slice(text.indexOf('\n')))], [0, 1, 1, 1], 'A rule that is too long, without a question, or gone')
   const names = Object.keys(parts())
   assert(names.length > 1 && !names.includes('Components') && !names.includes('Products'), `A folder of parts is one part: ${names}`)
-  return '自我檢查：沒有人看過的、看過以後又改的、還有地方要改的都找到'
+  return '自我檢查：沒有人看過的、看過以後又改的、還有地方要改的、太長和沒有題目的規則都找到'
 }
 
 if (import.meta.filename === process.argv[1]) console.log(reading(process.argv.slice(2)) ?? `${command} --ask | --read。檢查是 npm run ios:clean`)

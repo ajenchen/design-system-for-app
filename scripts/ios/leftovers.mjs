@@ -1,36 +1,36 @@
-#!/usr/bin/env node
-// Finds what is left over, as a part of `npm run ios:clean`:
+// What is too much, stands in two places or leads nowhere (governance/overlay.md「改東西」), as a part of `npm run ios:clean`:
 //
-//   1. a name in Swift that nothing uses, and no document tells a product about
-//   2. a test page that no specification, test or script names, and an example in Swift without an entry in its JSON file;
-//      an example that left the sidebar because of another one (example-homes.json) that is not there or not public;
-//      an example in the sidebar that only tries a limit, or that answers the same question as another one of its component,
-//      without the sentence in example-homes.json that says what a reader would not learn without it
-//      or a walk through an app of Apple whose screens no specification uses
-//   3. a script, an `ios:` command, an option of a script or an export that nobody uses
-//   4. a second type with the same name, which only a Mac would refuse, and a merge that nobody finished
-//   5. trials: words such as 「量完就拿掉」, `Temporary:` or TODO, and code in a comment
+//   1. a name in Swift, a script, an `ios:` command, an option or an export that nothing uses, a walk through an app of
+//      Apple that nobody reads, and an example in Swift without an entry in its JSON file
+//   2. a second type with the same name, which only a Mac would refuse, and a merge that nobody finished
+//   3. trials: words such as 「量完就拿掉」, `Temporary:` or TODO, and code in a comment
+//   4. the same long sentence in two specifications or documents, the same number for the same distance in two Swift files,
+//      and the same words of ours in two `.xcstrings`
+//   5. a pointer to a part of a document, to a file or to an `npm run …` that does not exist. `ios:basis` looks at the ones from
+//      one specification to another; this also reads the documents, the scripts and what the Swift files say about themselves
+//   6. what the user decided, when the document and the tools say it differently, and a picture without its source (origins.mjs)
 //
-// A page or a walk without a reader and a trial may wait for a recording, so they are only listed until somebody releases.
+// A walk without a reader and a trial may wait for a recording, so they are only listed until somebody releases.
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { basename, extname, join } from 'node:path'
-import { exampleName, faultSet, isProof, isSet } from '../../apps/template/src/ios/graph.ts'
-import { tableIn } from './job-table.mjs'
-import { root } from './project.mjs'
+import { basename, dirname, extname, join, posix } from 'node:path'
+import { exampleName, faultSet } from '../../apps/template/src/ios/graph.ts'
+import { allowedByUser, jobHeading } from '../../apps/template/src/ios/not-native.ts'
+import { ownScripts } from '../../packaging/cli/product.mjs'
+import { withoutSource } from './origins.mjs'
+import { filesOfGit, root } from './project.mjs'
 import { withoutComments } from './swift-names.mjs'
 
 // What there is. The files that come from the design system are its own matter.
 
 const lock = readFileSync(join(root, 'governance/lock.json'), 'utf8')
 const isManaged = (file) => file === 'governance/lock.json' || lock.includes(`"${file}":`) || /^\.(?:claude|agents|codex)\//.test(file)
-const isText = (file) => /\.(?:swift|mjs|js|ts|tsx|md|mdx|json|sh|yml|yaml|py|ps1|cmd|command|m|pbxproj|xcscheme|css|html)$/.test(file) || !extname(file)
-const files = () => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 })
-  .split('\n').filter((file) => file && isText(file) && file !== 'package-lock.json')
+const isText = (file) => /\.(?:swift|mjs|js|ts|tsx|md|mdx|json|sh|yml|yaml|py|ps1|cmd|command|m|pbxproj|xcscheme|css|html|xcstrings)$/.test(file) || !extname(file)
+const files = () => filesOfGit().filter((file) => file !== 'package-lock.json')
   .flatMap((file) => {
     try {
-      return [{ file, text: readFileSync(join(root, file), 'utf8') }]
+      // What is no text is only there to be pointed at.
+      return [{ file, text: isText(file) ? readFileSync(join(root, file), 'utf8') : '' }]
     } catch {
       // A link to a folder, or a file that somebody just took away.
       return []
@@ -73,49 +73,24 @@ function twice(all) {
 
 // 2. Pages
 
-const homes = 'scripts/ios/example-homes.json'
-const isLimit = (id) => /^(?:long|longest|largest|near-end|scrolled)$/.test(id)
-/** The first switch of the examples, which ends with what is shown for a name that it does not know: the names of a line and its view. */
-const casesIn = (text) => [...text.split(/^ {8}default:/m)[0].matchAll(/^ {8}case ((?:"[\w-]+"(?:, )?)+):\s*(\w+)?/gm)]
-  .map(({ index, 1: ids, 2: view }) => ({ index, view, ids: ids.match(/[\w-]+/g) }))
+/** The first switch of the examples, which ends with what is shown for a name that it does not know. */
+const casesIn = (text) => [...text.split(/^ {8}default:/m)[0].matchAll(/^ {8}case ((?:"[\w-]+"(?:, )?)+):/gm)]
+  .map(({ index, 1: ids }) => ({ index, ids: ids.match(/[\w-]+/g) }))
 
-/**
- * The public examples that need a reason, each with the others that answer the same question: the same view draws them, or
- * they stand in one row of the table 「在 iOS 哪裡做同一件事」.
- */
-function doubtful(all, { component, examples }) {
-  const shown = examples.filter((one) => !isProof({ component }, one)).map(({ id }) => id)
-  const textOf = (ending) => all.find(({ file }) => file.endsWith(`/${component}${ending}`))?.text ?? ''
-  const views = Object.values(Object.groupBy(casesIn(textOf('Examples.swift')).filter(({ view }) => view), ({ view }) => view)).map((same) => same.flatMap(({ ids }) => ids))
-  const rows = tableIn(textOf('.spec.md')).rows?.map((row) => row.examples) ?? []
-  const groups = [...views, ...rows].map((ids) => shown.filter((id) => ids.includes(id))).filter(({ length }) => length > 1)
-  return shown.map((id) => ({ id, others: [...new Set(groups.filter((ids) => ids.includes(id)).flat())].filter((one) => one !== id) }))
-    .filter(({ id, others }) => isLimit(id) || others.length > 0)
-}
-
-/** The examples, who reads which, and what is wrong with each. */
-function pagesIn(all) {
+/** The examples that are in Swift alone, and that no test opens. */
+function unlisted(all) {
   const sets = all.filter(({ file }) => file.endsWith('.examples.json')).map(({ file, text }) => ({ file, ...JSON.parse(text) }))
   const readers = all.filter(({ file }) => !/\.examples\.json$|Examples\.swift$|stories\.tsx$|recordings\.json$|(?:leftovers|breakages)\.mjs$|checks\.json$/.test(file) && (/^(?:Sources|scripts|governance|docs)\//.test(file) || file.includes('UITests/')))
   const isRead = (component, id) => readers.some(({ file, text }) => text.includes(exampleName(component, id)) || text.includes(`${component}/${id}`)
     || (file.endsWith(`/${component}.spec.md`) && text.includes(`\`${id}\``))
     || (file.includes('UITests/') && text.includes(`"${id}"`) && new RegExp(`"${component}[/"]`).test(text)))
-  const unread = sets.flatMap((set) => set.examples.filter((one) => one.proof && isProof(set, one) && !isRead(set.component, one.id)).map(({ id }) => `${set.file}｜${exampleName(set.component, id)}：測試頁，沒有規格、實測、測試或工具說到它`))
-  const isShown = (name) => sets.flatMap((set) => set.examples.filter((one) => `${set.component}/${one.id}` === name).map((one) => !isProof(set, one)))[0]
-  const { answeredBy = {}, limits = [], decides = {} } = JSON.parse(all.find(({ file }) => file === homes)?.text ?? '{}')
-  const homeless = Object.entries(answeredBy).filter(([, home]) => !isShown(home)).map(([page, home]) => `${homes}｜${page}：${home} 不是公開的範例，回答不了它的問題`)
-  const strangers = [...Object.keys(answeredBy), ...limits].filter((page) => isShown(page) !== false).map((page) => `${homes}｜${page}：沒有這個測試頁`)
-  const asked = sets.filter(({ component }) => !isSet(component)).flatMap((set) => doubtful(all, set).map((one) => ({ ...one, file: set.file, page: `${set.component}/${one.id}` })))
-  const unexplained = asked.filter(({ page }) => !decides[page]).map(({ file, page, id, others }) => `${file}｜${page}：${others.length > 0 ? `跟 ${others.join('、')} 回答同一個問題` : `${id} 只是試極限`}。加 "proof": true，或在 example-homes.json 的 decides 寫刪掉它讀者會少懂什麼`)
-  const needless = Object.keys(decides).filter((page) => !asked.some((one) => one.page === page)).map((page) => `${homes}｜${page}：不用寫理由了`)
-  const unlisted = all.filter(({ file }) => /Components\/.*Examples\.swift$/.test(file)).flatMap(({ file, text }) => {
+  return all.filter(({ file }) => /Components\/.*Examples\.swift$/.test(file)).flatMap(({ file, text }) => {
     const component = basename(file, 'Examples.swift')
     const set = sets.find((one) => one.component === component)
     return casesIn(text).flatMap(({ index, ids }) => ids.map((id) => ({ id, index })))
       .filter(({ id }) => !set?.examples.some((one) => one.id === id) && !isRead(component, id) && component !== faultSet)
       .map(({ id, index }) => `${file}:${lineOf(text, index)}｜${id}：不在 ${component}.examples.json，也沒有測試打開它`)
   })
-  return { unread, wrong: [...homeless, ...strangers, ...unexplained, ...needless, ...unlisted] }
 }
 
 /** A walk through an app of Apple is for what a specification says of its screens, or it proves something itself. */
@@ -160,43 +135,196 @@ const code = /^\s*(?:\/\/|#)\s*(?:(?:(?:private |public |static )*(?:let|var|fun
 const linesThat = (is, kinds) => (all) => all.filter(({ file }) => !isManaged(file) && !file.endsWith('/leftovers.mjs') && kinds.test(file) && !file.includes('/generated/'))
   .flatMap(({ file, text }) => text.split('\n').flatMap((line, index) => (is.test(line) ? [`${file}:${index + 1}｜${line.trim().slice(0, 80)}`] : [])))
 
+// 4. Twice
+
+/** This many characters in a row are no coincidence. */
+const long = 20
+
+/** The specifications, and the documents of the library. Those of the web come from the design system. */
+const isDocument = (file) => /\.spec\.md$/.test(file) || /^(?:governance\/overlay|packaging\/ios-workflow|docs\/ios-[\w-]+|packaging\/template\/governance\/overlay)\.md$/.test(file)
+/** A UI test says the number again on purpose: it has to notice when the library changes it. */
+const isOwnSwift = (file) => /^(?:Sources|Catalog)\/.*\.swift$/.test(file) && !file.includes('UITests/')
+const isScript = (file) => /^(?:scripts\/ios|packaging\/cli|apps\/template\/src\/ios)\/.*\.(?:mjs|ts|tsx|sh)$/.test(file) || /^(?:Sources|Catalog)\/.*\.json$/.test(file)
+
+const isHan = (one) => /\p{Script=Han}/u.test(one)
+/** What is the same in many places because of its form: proofs, quotations of Apple, links, code and the table of the jobs. */
+const isForm = /有：[^；|]*沒有給 app 用的零件|(?:實測|測試|畫面|模擬器量不到|位置|使用者|那裡沒有)：[^；|。]*|從 iOS 推導：|層級：\*\*[^*]+\*\*|見 ?`?[\w ./-]+`? ?(?:規格)? ?的?「[^」]*」|「[^」]*[A-Za-z][^」]*」|`[^`]*`|\[[^\]]*\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*\)/g
+
+/** Every line that says something, without the table of the jobs: the same place is named there for the same job. */
+function saidIn(text) {
+  let isCode = false
+  let section = ''
+  let proof = -1
+  return text.split('\n').flatMap((line, index) => {
+    if (/^\s*```/.test(line)) isCode = !isCode
+    if (line.startsWith('## ')) section = line.slice(3).trim()
+    if (isCode || section === jobHeading || /^#|^\s*```|^\|[-| ]+$/.test(line)) return []
+    // Every row has to show its own proof, also when another row rests on the same picture of iOS.
+    const cells = line.split(/(?<!\\)\|/)
+    if (!line.startsWith('|')) proof = -1
+    else if (cells.some((cell) => cell.trim() === '依據')) proof = cells.findIndex((cell) => cell.trim() === '依據')
+    return cells.filter((_, at) => at !== proof).join('|').replace(isForm, '\n').split(/\n|\|/).map((part) => part.trim()).filter((part) => part.length >= long).map((part) => ({ line: index + 1, part }))
+  })
+}
+
+/** Who makes a product does not get the documents of the library, and the other way round, so neither can point to the other.
+ * docs/ios-use.md is the README of the package, beside ios-workflow.md. */
+const isForUs = (file) => ['governance/overlay.md', 'docs/ios-component.md', 'docs/ios-release.md'].includes(file)
+const isForProducts = (file) => file.startsWith('packaging/')
+
+/** The longest pieces that two files have in common. */
+function sentencesTwice(documents) {
+  const seen = new Map()
+  const found = new Map()
+  for (const { file, text } of documents) {
+    for (const { line, part } of saidIn(text)) {
+      for (let at = 0; at + long <= part.length; at += 1) {
+        const piece = part.slice(at, at + long)
+        if ([...piece].filter(isHan).length < 12) continue
+        const first = seen.get(piece)
+        if (!first) seen.set(piece, { file, line })
+        else if (first.file !== file && !(isForUs(first.file) && isForProducts(file)) && !(isForProducts(first.file) && isForUs(file))) {
+          const key = `${first.file}:${first.line}｜${file}:${line}`
+          const known = found.get(key)
+          if (!known) found.set(key, { at, words: piece })
+          else if (known.at + known.words.length - long + 1 === at) known.words += piece.at(-1)
+        }
+      }
+    }
+  }
+  return [...found].map(([where, { words }]) => `${where.replaceAll('｜', ' 和 ')}｜${words}`)
+}
+
+const namedNumber = /^\s*(?:(?:public|private|fileprivate|static|package) )*(?:let|var) (\w+)(?:: (?:CGFloat|Double|Int))? = (-?\d+(?:\.\d+)?(?: ?\/ ?\d+)?)\s*(?:\/\/.*)?$/
+/** What sets a distance or a size of a part of iOS. How large a picture of an example is, is a matter of that example. */
+const setNumber = /\.(listSectionSpacing|listRowSpacing|listRowInsets|contentMargins|safeAreaPadding|listSectionMargins|cornerRadius|minimumScaleFactor)\((?:[^()]*[ (,])?(\d+(?:\.\d+)?)\)/g
+
+function numbersTwice(files) {
+  const homes = new Map()
+  const add = (key, where) => homes.set(key, [...homes.get(key) ?? [], where])
+  for (const { file, text } of files) {
+    for (const [index, line] of text.split('\n').entries()) {
+      if (/^\s*\/\//.test(line)) continue
+      const [, name, value] = namedNumber.exec(line) ?? []
+      if (name && file.startsWith('Sources/') && !['0', '1'].includes(value)) add(`${name} = ${value}`, `${file}:${index + 1}`)
+      for (const [, what, number] of line.matchAll(setNumber)) if (number !== '0') add(`.${what}(${number})`, `${file}:${index + 1}`)
+    }
+  }
+  const filesOf = (list) => new Set(list.map((one) => one.replace(/:\d+$/, '')))
+  return [...homes].filter(([, list]) => filesOf(list).size > 1).map(([key, list]) => `${list.join(' 和 ')}｜${key}`)
+}
+
+function wordsTwice(files) {
+  const homes = new Map()
+  for (const { file, text } of files) {
+    for (const [key, { shouldTranslate }] of Object.entries(JSON.parse(text).strings)) {
+      if (shouldTranslate !== false) homes.set(key, [...homes.get(key) ?? [], basename(file)])
+    }
+  }
+  return [...homes].filter(([, list]) => list.length > 1).map(([key, list]) => `${list.join(' 和 ')}｜${key}`)
+}
+
+// 5. Pointers
+
+const inBrackets = '「((?:[^「」]|「[^「」]*」)+)」'
+/** 「見 Layout 規格的「左右邊距」」, `Layout.spec.md 「誰到誰」`, 「誰到誰」 in Layout.spec.md. */
+const pointers = [
+  { form: new RegExp(`([\\w./-]+\\.md)\`?\\)? ?的? ?${inBrackets}`, 'g'), of: ([, document, part]) => ({ document, part }) },
+  { form: new RegExp(`(?<![\\w.])([A-Z][A-Za-z]+)\`? ?規格 ?的? ?${inBrackets}`, 'g'), of: ([, name, part]) => ({ document: `${name}.spec.md`, part }) },
+  { form: new RegExp(`${inBrackets} (?:in|of) \`?([\\w./-]+\\.md)`, 'g'), of: ([, part, document]) => ({ document, part }) },
+]
+const link = /\]\((?!https?:|mailto:|#)([^)\s#]*[./][^)\s#]*)(?:#[^)]*)?\)/g
+const command = /\bnpm run (?:-s |--silent )?([a-z][\w-]*(?::[\w-]+)*)(?![\w:])/g
+const pathInText = /(?<![\w@./<*$}-])((?:[\w@.-]+\/)+[\w@.+-]+\.(?:swift|mjs|ts|tsx|md|json|sh|yml|xcstrings))(?![\w*/<-])/g
+
+/** What a document can be asked for: its headings and the first cells of its rows, also only up to 「：」 or 「，」. */
+const partsOf = (text) => new Set(text.split('\n').flatMap((line) => {
+  const heading = /^#{1,6} (.+)$/.exec(line)?.[1]?.trim()
+  const name = heading ?? (line.startsWith('|') ? line.replace(/^\|/, '').split('|')[0].trim() : '')
+  return name ? [name, name.split(/[：，]/)[0]] : []
+}))
+/** Only the folders of this repository: a product has others, and the documents for it speak of them. The mirror is a file
+ * that only a company without npm has, and Example and Known are what the checks try themselves on. */
+const isInHere = (one) => /^(?:Sources|Catalog|scripts|packaging|docs|governance|apps\/template)\//.test(one) && one !== 'governance/npm-registry.json' && !isTrial(one)
+const isTrial = (one) => /\b(?:Example|Known)\./.test(one)
+
+function pointsNowhere(everything) {
+  const [all, texts] = [everything.map(({ file }) => file), new Map(everything.map(({ file, text }) => [file, text]))]
+  const files = everything.filter(({ file }) => isDocument(file) || isOwnSwift(file) || isScript(file) || /^(?:packaging\/template\/(?:.*\/)?)?README\.md$/.test(file))
+  const commands = Object.keys({ ...JSON.parse(texts.get('package.json')).scripts, ...ownScripts })
+  const found = (name) => all.filter((file) => file === name || file.endsWith(`/${name}`))
+  const parts = new Map()
+  const partsIn = (file) => parts.get(file) ?? parts.set(file, partsOf(texts.get(file) ?? '')).get(file)
+  return files.flatMap(({ file, text }) => text.split('\n').flatMap((line, index) => {
+    const where = `${file}:${index + 1}`
+    const toParts = pointers.flatMap(({ form, of }) => [...line.matchAll(form)].map(of)).flatMap(({ document, part }) => {
+      if (isTrial(document) || part.includes('${')) return []
+      const targets = found(document.replace(/^(?:\.\.?\/)+/, ''))
+      if (targets.length === 0) return [`${where}｜沒有 ${document} 這個檔案`]
+      return targets.some((target) => partsIn(target).has(part)) ? [] : [`${where}｜${document} 裡沒有「${part}」這一段`]
+    })
+    const toFiles = [...line.matchAll(pathInText)].map(([, one]) => one)
+      .filter(isInHere)
+      .filter((one) => found(one).length === 0 && !all.includes(posix.normalize(join(dirname(file), one))))
+      .map((one) => `${where}｜沒有 ${one} 這個檔案`)
+    const toLinks = !file.endsWith('.md') ? [] : [...line.matchAll(link)].map(([, one]) => one)
+      .filter((one) => !all.includes(posix.normalize(join(dirname(file), one))))
+      .map((one) => `${where}｜沒有 ${one} 這個檔案`)
+    const toCommands = [...line.matchAll(command)].filter(([, one]) => !commands.includes(one)).map(([, one]) => `${where}｜沒有 npm run ${one}`)
+    return [...new Set([...toParts, ...toFiles, ...toLinks, ...toCommands])]
+  }))
+}
+
+// 6. What the user decided
+
+function decidedElsewhere(text, decided) {
+  const [, number, list] = /使用者說過可以不同的只有(.)樣，靠近的不算：([^。]*)。/.exec(text) ?? []
+  if (!list) return ['governance/overlay.md 裡找不到「使用者說過可以不同的只有…樣，靠近的不算：…。」這一句']
+  const listed = list.split('、')
+  const count = '零一二三四五六七八九十'.indexOf(number)
+  const isSame = listed.length === decided.length && decided.every((one) => listed.includes(one)) && count === decided.length
+  return isSame ? [] : [`governance/overlay.md 說的是${listed.join('、')}（${count} 樣），程式裡是${decided.join('、')}（${decided.length} 樣）`]
+}
+
 // All of it
 
 const always = {
   '沒有人用的 Swift': unusedInSwift,
-  '範例和它的 JSON 對不上': (all) => pagesIn(all).wrong,
+  '範例沒有寫進它的 JSON': unlisted,
   '沒有人用的工具': unusedScripts,
   '兩個同名的型別，建置不起來': twice,
   '沒有合完的': linesThat(/^(?:<{7}|>{7}) /, /\.(?:swift|mjs|ts|tsx|json|sh|yml|md)$/),
   '寫在註解裡的程式': linesThat(code, /\.(?:swift|mjs|ts|tsx)$/),
+  '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': (all) => sentencesTwice(all.filter(({ file }) => isDocument(file))),
+  '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': (all) => numbersTwice(all.filter(({ file }) => isOwnSwift(file))),
+  '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': (all) => wordsTwice(all.filter(({ file }) => /^Sources\/.*\.xcstrings$/.test(file))),
+  '指到不存在的地方': pointsNowhere,
+  '使用者決定的，兩個地方寫得不一樣': (all) => decidedElsewhere(all.find(({ file }) => file === 'governance/overlay.md').text, allowedByUser),
 }
 /** Somebody is working on these, or they wait for a recording. */
 const untilRelease = {
-  '測試頁，沒有規格、實測、測試或工具說到它': (all) => pagesIn(all).unread,
   '走過 iOS 的 app，沒有一份規格用那些畫面': walksWithoutReader,
   '還沒拿掉的試驗': linesThat(trials, /\.(?:swift|mjs|ts|tsx|json|sh|yml|md)$/),
 }
 const listsOf = (kinds, all = files()) => Object.fromEntries(Object.entries(kinds).map(([title, find]) => [title, find(all)]))
 
-export const check = ({ isRelease } = {}) => listsOf(isRelease ? { ...always, ...untilRelease } : always)
+export const check = ({ isRelease } = {}) => ({ ...listsOf(isRelease ? { ...always, ...untilRelease } : always), '沒有說從哪裡來的圖': withoutSource() })
 export const notes = ({ isRelease } = {}) => (isRelease ? {} : listsOf(untilRelease))
 
 export function selftest() {
   const all = files()
+  const textOf = (ending) => all.find(({ file }) => file.endsWith(ending)).text
+  const twin = 'Sources/AppDesignSystem/Components/Example/Example.spec.md'
+  // What there is really, once more in another file.
+  const inTag = saidIn(textOf('/Tag.spec.md')).map(({ part }) => part).find((part) => !part.includes('「') && [...part].filter(isHan).length > long)
+  const number = all.filter(({ file }) => file.startsWith('Sources/') && file.endsWith('.swift')).flatMap(({ text }) => text.split('\n')).map((line) => namedNumber.exec(line)).filter((one) => one && one[2].length > 1).map(([, name, value]) => `${name} = ${value}`)[0]
+  const known = Object.keys(JSON.parse(textOf('/Common.xcstrings')).strings)[0]
   // In pieces, because this file is read as well.
   const [nobody, folder] = ['nobody', 'Catalog/Catalog/Components/Example']
   const broken = {
     '沒有人用的 Swift': [['Sources/AppDesignSystem/Example.swift', 'struct NobodyUsesThis {}\n']],
-    '測試頁，沒有規格、實測、測試或工具說到它': [[`${folder}/Example.examples.json`, JSON.stringify({ component: 'Example', examples: [{ id: 'nobody-reads', proof: true }] })]],
     '走過 iOS 的 app，沒有一份規格用那些畫面': [[`${'Catalog'}/CatalogUITests/ExampleWalk.swift`, `    func testWalk() {\n        SystemApp.start("${'walk'}-of-nobody", "Health", self)\n    }\n`]],
-    '範例和它的 JSON 對不上': [
-      [`${folder}/ExampleExamples.swift`, '        case "nobody-lists": Color.red\n'],
-      [homes, JSON.stringify({ answeredBy: { 'Badge/dot': 'Badge/nobody' } })], [homes, JSON.stringify({ limits: ['Badge/tabs'] })],
-      [homes, JSON.stringify({ decides: { 'Badge/tabs': 'It answers a question of its own' } })],
-      [`${folder}/Example.examples.json`, JSON.stringify({ component: 'Example', examples: [{ id: 'longest' }] })],
-      // Two examples of one view without a reason.
-      [homes, '{}', 'Catalog/Catalog/Components/Icon/'],
-    ],
+    '範例沒有寫進它的 JSON': [[`${folder}/ExampleExamples.swift`, '        case "nobody-lists": Color.red\n']],
     '沒有人用的工具': [
       [`scripts/ios/${nobody}.mjs`, ''], ['scripts/ios/kept.mjs', `export const ${nobody}TakesThis = 1\nconst isIt = process.argv.includes('--${nobody}-asks')\n`],
       ['package.json', JSON.stringify({ scripts: { [`ios:${nobody}-runs`]: 'true' } })],
@@ -205,6 +333,11 @@ export function selftest() {
     '沒有合完的': [['Catalog/Example.md', `${'<'.repeat(7)} HEAD\n`]],
     '還沒拿掉的試驗': [['Sources/AppDesignSystem/Example.swift', '// Temporary: until tomorrow\n']],
     '寫在註解裡的程式': [['Sources/AppDesignSystem/Example.swift', '        // .padding(12)\n']],
+    '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': [[twin, `- ${inTag}\n`, 'Sources'], [twin, `| 項目 | 為什麼 | 依據 |\n|---|---|---|\n| 甲 | ${inTag} | — |\n`, 'Sources']],
+    '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': [['Sources/AppDesignSystem/Example.swift', `  static let ${number}\n`, 'Sources']],
+    '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': [['Sources/AppDesignSystem/Example.xcstrings', JSON.stringify({ strings: { [known]: {} } }), 'Common']],
+    '指到不存在的地方': [`見 Layout 規格的「${'沒有這一段'}」。`, `見 governance/overlay.md「${'沒有這一段'}」。`, `見 docs/${'ios-nothing'}.md。`, `見[說明](${'nothing'}.md)。`, `跑 npm run ${'ios:nothing'}。`].map((text) => [twin, text]),
+    '使用者決定的，兩個地方寫得不一樣': [['governance/overlay.md', textOf('governance/overlay.md').replace('分類色、', '')]],
   }
   for (const [title, cases] of Object.entries(broken)) {
     const find = { ...always, ...untilRelease }[title]

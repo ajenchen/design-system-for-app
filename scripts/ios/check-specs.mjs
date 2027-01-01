@@ -2,12 +2,12 @@
 // The screens that iOS draws alone have nothing of ours, and the words of the specifications still tell which component a
 // piece of Swift or a line of a plan uses (used-components.mjs).
 import { readdirSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 import { faultSet, layoutSet } from '../../apps/template/src/ios/graph.ts'
 import { levelIn } from '../../apps/template/src/ios/not-native.ts'
 import { own } from '../../apps/template/src/ios/own.ts'
 import { components } from './definitions.mjs'
-import { definitions, root, specs } from './project.mjs'
+import { definitions, root, specifications, specs } from './project.mjs'
 import { componentsIn } from './used-components.mjs'
 
 function same(what, [one, ones], [other, others]) {
@@ -35,9 +35,8 @@ export function checkSpecs() {
     [table, symbols(part(table, '\n## 對照表', '\n## '), /\| ([^|`]+?) \| `([a-z0-9.]+)`/g)],
     [example, symbols(part(example, 'private static let actions', 'private struct SymbolGroup'), /\("([^"]+)", "([a-z0-9.]+)"/g)])
 
-  const files = readdirSync(specs, { recursive: true }).filter((file) => file.endsWith('.spec.md'))
   same('components of our own',
-    ['the specifications (自製)', files.filter((file) => levelIn(readFileSync(join(specs, file), 'utf8')) === '自製').map((file) => basename(file, '.spec.md'))],
+    ['the specifications (自製)', specifications().filter(({ text }) => levelIn(text) === '自製').map(({ name }) => name)],
     ['apps/template/src/ios/own.ts', own.flatMap((group) => group.components).map(({ component }) => component)])
 
   const { ofCode, ofText } = componentsIn(join(specs, '..'), Object.fromEntries(components.map(({ component, group }) => [component, group])))

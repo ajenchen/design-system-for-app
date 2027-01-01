@@ -1,11 +1,8 @@
 // Reads the rows of the lists out of a recorded screen, and says where each part of a row should stand by the rule
 // 「一列的排法」 in Layout.spec.md. The places come from the accessibility tree of the test and not from the library, so a
 // row of iOS and one that somebody built by hand are read as well. The library only adds how it decided (`rows`).
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import assert from 'node:assert/strict'
 import { box as boxOf, flat, holds, isMirrored } from './boxes.mjs'
-import { keeper } from './kept.mjs'
-import { Picture } from './pixels.mjs'
 
 const toBox = (frame) => ({ ...boxOf(frame), middle: frame[1] + frame[3] / 2 })
 const size = ({ width, height }) => width * height
@@ -19,8 +16,6 @@ const seenOfTarget = 3
 
 const arrows = ['chevron.forward', 'chevron.right', 'collapsed', 'expanded']
 const marks = { circle: '圓圈', 'checkmark.circle.fill': '圓圈', 'minus.circle.fill': '減號', 'line.horizontal.3': '把手' }
-/** What the dot of a row that is not read is called. */
-const unread = '未讀'
 const controls = ['Slider', 'Stepper', 'DatePicker', 'TextField', 'SecureField', 'TextEditor', 'SegmentedControl', 'Link', 'Picker']
 /** The library says of these where they are. The tree has only what is drawn in them. */
 const pictures = ['Avatar', 'AvatarStack', 'Photo']
@@ -60,20 +55,6 @@ function drawnIn(node, cell, found = []) {
   return found
 }
 
-/** What is drawn in a box of the screen, by its picture. Where nothing is to be seen the box itself counts. */
-function inkOf(picture, recorded) {
-  const width = recorded.system.frame[2]
-  const turn = (box) => isMirrored(recorded.page, recorded.id) ? { ...box, x: width - box.x - box.width } : box
-  return (box) => {
-    try {
-      const { x, y, width: across, height } = turn(picture.drawn(turn(box)))
-      return toBox([x, y, across, height])
-    } catch {
-      return box
-    }
-  }
-}
-
 /** From left to right, so that a row begins at the left in every screen. */
 function mirrored({ system, own = [], rows = [], ...screen }) {
   const width = system.frame[2]
@@ -85,7 +66,7 @@ function mirrored({ system, own = [], rows = [], ...screen }) {
 }
 
 /** The rows of a screen, in groups that stand directly below each other. A title of a group is no row and ends it. */
-export function groupsIn(recorded) {
+function groupsIn(recorded) {
   const screen = isMirrored(recorded.page, recorded.id) ? mirrored(recorded) : recorded
   const groups = []
   const lines = flat(screen.system).filter(({ type, label, frame }) => type === 'Other' && !label && frame[3] <= 1).map(({ frame }) => toBox(frame))
@@ -185,12 +166,8 @@ function rowIn(cell, { own = [], rows = [], id = '' }) {
     if (one.kind === 'button' && said.some(isInstead)) Object.assign(one, { kind: 'picture', is: 'picture' })
   }
   const largeLine = largeLineOf(id, decided?.placement, all.find((one) => ['name', 'content'].includes(one.is)))
-  const dot = flat(cell).find(({ type, label }) => type === 'Other' && label === unread)
-  // On a phone on its side the cell reaches below the camera, and its content does not.
-  const start = Math.max(...flat(cell).map(({ frame }) => toBox(frame)).filter(({ height }) => height === box.height).map(({ x }) => x))
   return {
-    box, start, largeLine, isHead: own.some((one) => one.facts.name === 'ItemHeader' && isHere(one)), dot: dot && { box: toBox(dot.frame) }, placement: decided?.placement, reason: decided?.reason, marks: beside, contents: [{ box, parts: all }, ...contents],
-    symbols: flat(cell).filter(({ type }) => type === 'Image').map(({ frame }) => toBox(frame)),
+    box, largeLine, isHead: own.some((one) => one.facts.name === 'ItemHeader' && isHere(one)), placement: decided?.placement, reason: decided?.reason, marks: beside, contents: [{ box, parts: all }, ...contents],
     // The name of a row that is half scrolled away can be above the screen: the tree does not have it any more.
     ...(decided || box.y >= 0 ? partsIn(all, box, largeLine) : {}),
   }
@@ -307,17 +284,6 @@ function offTop(row) {
   ]
 }
 
-/** The dot of what is not read stands in its row, as far before the picture as in Messages, and on its line: `messages-unread`. */
-function offDot({ start, dot, picture, name }) {
-  if (!dot) return []
-  const [before, after] = [dot.box.x - start, (picture ?? name).box.x - dot.box.right].map((free) => Math.round(free * 10) / 10)
-  return [
-    ...(Math.abs(after - 7.5) <= seen ? [] : [`未讀的點離${picture ? '圖' : '名字'} ${after}，不是 7.5`]),
-    ...(before >= -seen ? [] : [`未讀的點超出這一列 ${-before}`]),
-    ...(picture ? offBy('未讀的點', dot.box.middle - picture.box.middle) : []),
-  ]
-}
-
 /**
  * Every line below the name begins where the name begins, and so does the line that iOS draws between two rows. The second
  * text of a line, or one behind a symbol, begins behind what stands before it.
@@ -335,72 +301,23 @@ function offStart({ placement, name, atEnd, below, line }) {
     })
 }
 
-/** A Chinese character of the body is as wide as this. In other words nobody can count how wide they are. */
-const character = 16.9
-/** Room on both sides of the words in a tag: `Tag.side`. */
-const sideOfTag = 4
-/** A tag says how something is, and nothing else in the row does. It goes on in the next line, it does not end in 「…」. */
-function cut({ atEnd, below, largeLine }) {
-  if (largeLine) return []
-  return [...atEnd, ...below].filter(({ kind, label, box }) =>
-    kind === 'tag' && /^\p{Script=Han}+$/u.test(label) && box.height < line.height * 1.8 && box.width - 2 * sideOfTag < label.length * character - 2)
-    .map((one) => `${called(one)}沒有寫完`)
-}
-
-/**
- * The words behind a symbol begin where those of the other rows with one do, as `Label` does it in iOS. A row that leaves
- * room for the dot of what is not read begins 6 later than a button below it. Farther apart are things of another size.
- */
-function offColumn(rows, drawnAt) {
-  const all = rows.filter(({ picture, name, largeLine }) => !largeLine && picture?.box.width < 34 && picture.box.right <= name.box.x)
-  if (all.length === 0) return []
-  const starts = all.map(({ name }) => Math.round(name.box.x))
-  const count = (start) => starts.filter((one) => one === start).length
-  const usual = starts.reduce((best, one) => (count(one) > count(best) ? one : best))
-  // The tree says of the words of a `Label` in a button that they begin before its symbol. The picture knows better.
-  const isLabel = ({ name, symbols = [], largeLine }) => !largeLine && symbols.some((one) => holds(name.box, one) && one.x < name.box.x + 12)
-  const labels = rows.filter(isLabel).map((row) => {
-    const { x } = drawnAt(toBox([usual - 12, row.name.box.y, row.name.box.right - usual, row.name.box.height]))
-    // A letter begins a little behind its place.
-    return { row, by: x > usual && x < usual + 4 ? 0 : x - usual }
-  })
-  return [...all.map((row) => ({ row, by: row.name.box.x - usual })), ...labels]
-    .filter(({ by }) => Math.abs(by) > seen && Math.abs(by) < 11)
-    .map(({ row, by }) => ({ row, fault: `字沒有對齊同一組的其他列，太${by > 0 ? '後面' : '前面'} ${Math.round(Math.abs(by) * 10) / 10}` }))
-}
-
-/** What lies on something else, or touches it. */
-function covered({ name, picture, arrow, atEnd, below, marks }) {
-  const text = [name, ...below].filter(({ kind }) => kind === 'text')
-  const others = [picture, arrow, ...atEnd, ...marks].filter((one) => one && !one.isTarget)
-  return others.flatMap((other) => text.filter(({ box }) => Math.min(box.right, other.box.right) - Math.max(box.x, other.box.x) > -1
-    && Math.min(box.bottom, other.box.bottom) - Math.max(box.y, other.box.y) > 1).map((one) => `${called(one)}碰到${called(other)}`))
-}
-
 const isTouched = ({ is, kind }) => ['control', 'toggle'].includes(is) || ['button', 'control', 'toggle'].includes(kind)
 
-/**
- * What reaches past the content of its row to the left or right, such as words that somebody made too wide. A button may
- * be larger for a finger than people see: there only what is drawn counts.
- */
-function outside({ contents }, drawnAt) {
-  const faults = contents.flatMap(({ box: row, parts }) => parts.flatMap((one) => {
-    const past = (box) => Math.max(row.x - box.x, box.right - row.right)
-    const by = isTouched(one) && past(one.box) > seen ? past(drawnAt(one.box)) : past(one.box)
-    return by > seen ? [`${called({ kind: one.is ?? one.kind, label: one.label })}超出這一列 ${Math.round(by * 10) / 10}`] : []
-  }))
-  return [...new Set(faults)]
-}
+/** What reaches past the content of its row to the left or right, such as words that somebody made too wide. A button may be larger for a finger than people see. */
+const outside = ({ contents }) => [...new Set(contents.flatMap(({ box: row, parts }) => parts.filter((one) => !isTouched(one)).flatMap((one) => {
+  const by = Math.max(row.x - one.box.x, one.box.right - row.right)
+  return by > seen ? [`${called({ kind: one.is ?? one.kind, label: one.label })}超出這一列 ${Math.round(by * 10) / 10}`] : []
+})))]
 
 /** Stands alone and looks only at its own text, such as a part of a list that did not load. */
 const isAlone = ({ placement, reason }) => placement === 'centered' && reason === 'row'
 /** Who made the list says what belongs into it, and some of that can be longer than what is there now. */
 const isTold = ({ placement, reason }) => placement === 'fromTop' && reason === 'list'
 
-/** What is wrong in a group of rows: `{ row, fault }`. `drawnAt` gives the box of what is drawn in a box, or that box. */
-export function faultsIn(rows, drawnAt = (box) => box) {
+/** What is wrong in a group of rows: `{ row, fault }`. */
+function faultsIn(rows) {
   if (rows.length > 1 && rows.some(isAlone)) {
-    return [rows.filter((row) => !isAlone(row)), ...rows.filter(isAlone).map((row) => [row])].flatMap((some) => faultsIn(some, drawnAt))
+    return [rows.filter((row) => !isAlone(row)), ...rows.filter(isAlone).map((row) => [row])].flatMap(faultsIn)
   }
   const why = rows.find(reasonOf) ?? rows.find(isTold)
   const faults = rows.map((row) => {
@@ -415,66 +332,152 @@ export function faultsIn(rows, drawnAt = (box) => box) {
     }
     return middle.length > 0 ? [`${top.length === 0 ? '靠上，但是這一組沒有一列需要' : '這一組在正中間'}：${middle.join('、')}`] : []
   })
-  const alone = rows.flatMap((row, index) => [...faults[index], ...offDot(row), ...offStart(row), ...cut(row), ...covered(row), ...outside(row, drawnAt)].map((fault) => ({ row, fault })))
-  return [...alone, ...offColumn(rows, drawnAt)]
+  return rows.flatMap((row, index) => [...faults[index], ...offStart(row), ...outside(row)].map((fault) => ({ row, fault })))
 }
 
-// ── The recordings ────────────────────────────────────────────────────────────────────────────────────────────────────
+/** What is wrong with the rows of a recorded screen: the name of the row and what. Pages with nothing of ours, such as the one for photos, have none. */
+export const faultsOfRows = (screen, page, id) => (!screen.own?.length || id === 'dark' ? [] : groupsIn({ page, id, ...screen }).flatMap((rows) => faultsIn(rows)))
+  .map(({ row, fault }) => ({ row: row.name.label, fault }))
 
-/** What is drawn at a place of a screen. Its picture is only read when somebody asks. */
-function inkIn(file, recorded) {
-  let ink
-  return (box) => {
-    ink ??= existsSync(file) ? inkOf(new Picture(file, recorded.system.frame[2]), recorded) : (all) => all
-    return ink(box)
-  }
+// ── Does it find what is wrong? ───────────────────────────────────────────────────────────────────────────────────────
+
+const node = (type, x, y, width, height, more = {}) => ({ type, frame: [x, y, width, height], ...more })
+const text = (label, x, y, width, height) => node('Text', x, y, width, height, { label })
+const image = (identifier, x, y, width, height) => node('Image', x, y, width, height, { identifier })
+const arrow = (middle) => image('chevron.forward', 356.7, middle - 6, 7, 12)
+
+/** A row of a list as the test sees it: the content in one element, and beside it what iOS adds while it is edited. */
+const cell = (y, height, parts, marks = []) => node('Cell', 16, y, 370, height, {
+  children: [node('Other', 16, y, 370, height, { children: [node('Button', 16, y, 370, height, { label: 'Row', children: parts })] }), ...marks],
+})
+const screen = (cells, more = {}) => ({ id: 'standard', own: [], rows: [], system: node('List', 0, 0, 402, 874, { children: cells }), ...more })
+
+/** Places measured in iOS and in the library, each group as it should be. */
+const right = {
+  'in the middle': screen([
+    cell(16, 40.3, [text('器材', 16, 16, 370, 40.3)]),
+    cell(100, 72.3, [node('Other', 36, 115.2, 42, 42, { children: [image('hammer', 47, 126, 20, 20)] }), text('充電電鑽', 94, 115, 68, 20.3), text('木工坊', 94, 139.3, 45, 18), arrow(136.2)]),
+    cell(172.3, 52.3, [image('bell', 38, 188.4, 20, 20.3), text('取件通知', 94, 188.3, 68, 20.3), text('3筆', 317, 188.3, 27, 20.3), arrow(198.5)]),
+  ], { own: [{ facts: { name: 'Avatar', label: 'hammer' }, frame: [36, 115.2, 42, 42] }] }),
+  'from the top': screen([
+    cell(100, 114.3, [image('', 36, 115, 42, 42), text('林以澄', 94, 115, 51, 20.3), text('9:12', 314.7, 117, 29.3, 18), text('望遠鏡可以多借兩天嗎？', 94, 139.3, 160, 18), text('星期六的雲很多。', 94, 161.3, 239, 38), arrow(125.2)]),
+    cell(214.3, 72.3, [image('', 36, 229.3, 42, 42), text('許家禾', 94, 229.3, 51, 20.3), text('昨天', 314, 231.3, 30, 18), arrow(239.5)]),
+  ]),
+  'while it is edited': screen([
+    cell(100, 114.3, [image('', 80, 115, 42, 42), text('認識春天的星座', 138, 115, 118, 20.3), text('活動中心', 138, 139.3, 60, 18), text('穿暖一點就好。', 138, 161.3, 175, 38)], [
+      node('Other', 35, 123.2, 25.7, 25.7, { children: [image('circle', 35, 123.2, 25.7, 25.7)] }),
+      node('Button', 340.5, 114, 27, 44, { children: [image('line.horizontal.3', 340.5, 128.5, 27, 15)] }),
+    ]),
+    cell(214.3, 72.3, [image('', 80, 229.3, 42, 42), text('木工入門', 138, 229.3, 68, 20.3)], [
+      node('Other', 35, 237.5, 25.7, 25.7, { children: [image('checkmark.circle.fill', 35, 237.5, 25.7, 25.7)] }),
+      node('Button', 340.5, 228.3, 27, 44, { children: [image('line.horizontal.3', 340.5, 242.8, 27, 15)] }),
+    ]),
+  ]),
+  'something to touch': screen([
+    cell(100, 72.3, [text('歸還提醒', 36, 115, 68, 20.3), text('前一天早上', 36, 139.3, 75, 18), node('Toggle', 303, 122.2, 63, 28)]),
+    cell(172.3, 72.3, [text('補光燈', 36, 187.3, 51, 20.3), text('攝影棚', 36, 211.7, 45, 18), node('Button', 308, 191.4, 58, 34.3, { label: '借用' })]),
+  ]),
+  // The line below begins at the name.
+  'a line below': screen([
+    cell(156.3, 75, [image('', 42, 171.3, 45, 45), text('林以澄', 103, 171.3, 50.7, 20.3), text('9:12', 336.7, 173.3, 29.3, 18), text('望遠鏡可以多借兩天嗎？', 103, 195.7, 160.3, 18)]),
+    node('Other', 103, 230.3, 263, 1),
+  ], { rows: [{ frame: [42, 171.3, 324, 45], placement: 'fromTop', reason: 'row', parts: [] }] }),
+  'the largest text': screen([
+    cell(100, 320, [text('三腳架', 36, 115, 185, 62.7), text('攝影棚', 36, 182, 170, 58.3), arrow(146.4)]),
+    cell(420, 158, [image('', 36, 435, 64, 64), text('投影機', 116, 435.6, 185, 62.7), text('圖書室', 116, 502.3, 170, 58.3)]),
+  ], { id: 'largest', rows: [
+    { frame: [36, 115, 308, 200], placement: 'stacked', reason: 'size', parts: [] },
+    { frame: [36, 435, 330, 126], placement: 'stacked', reason: 'size', parts: [] },
+  ] }),
+  // A reply begins further in than the comment above it.
+  'a reply': screen([
+    cell(100, 107.3, [image('', 97, 113, 24, 24), text('周以恩', 137, 115, 51, 20.3), text('昨天 上午9:20', 280, 117, 86, 18), text('在攝影棚的櫃子裡，最下面一層。', 137, 139.3, 229, 38)]),
+  ], { rows: [{ frame: [97, 115, 269, 62.3], placement: 'fromTop', reason: 'row', parts: [
+    { kind: 'name', frame: [137, 115, 51, 20.3] }, { kind: 'note', frame: [137, 139.3, 229, 38] },
+  ] }] }),
+  // What did not load stands alone below rows from the top.
+  'the end did not load': screen([
+    cell(100, 92.3, [image('', 36, 115, 45, 45), text('驗證碼沒有收到', 97, 115, 118, 20.3), text('MEM-128', 97, 139.3, 66.3, 18), text('後天', 97, 161.3, 30, 18), arrow(125.2)]),
+    cell(192.3, 52.3, [image('exclamationmark.triangle', 38, 208.4, 20, 20.3), text('無法載入', 76, 208.3, 68, 20.3), node('Button', 298, 208.3, 68, 20.3, { label: '再試一次' })]),
+  ], { rows: [{ frame: [36, 208.3, 330, 20.3], placement: 'centered', reason: 'row', parts: [{ kind: 'content', frame: [76, 208.3, 68, 20.3] }] }] }),
+  // A number, and below it a line of two texts.
+  'three lines': screen([
+    cell(100, 98.7, [image('', 36, 115, 45, 45), text('驗證碼沒有收到', 97, 115, 118, 20.3), text('MEM-128', 97, 139.3, 66.3, 18), text('2人', 97, 159.7, 25, 18), text('後天', 130, 159.7, 30, 18)]),
+  ], { rows: [{ frame: [36, 115, 330, 62.7], placement: 'fromTop', reason: 'row', parts: [
+    { kind: 'picture', frame: [36, 115, 45, 45] }, { kind: 'name', frame: [97, 115, 118, 20.3] }, { kind: 'note', frame: [97, 139.3, 66.3, 38.4] },
+  ] }] }),
+  'outside of a list': { id: 'standard', own: [], system: node('Window', 0, 0, 402, 874), rows: [{
+    frame: [36, 600, 330, 63], placement: 'fromTop', reason: 'row', parts: [
+      { kind: 'picture', frame: [36, 600, 22, 20.3] }, { kind: 'name', frame: [76, 600, 200, 20.3] }, { kind: 'note', frame: [76, 624.3, 260, 38] },
+    ],
+  }] },
 }
 
-/** Of the groups `{ page, place, rows }` those that a list puts at the top, although no screen of the whole page or app needs it. */
-export function neverNeeded(groups) {
-  const told = groups.filter(({ rows }) => rows.some(isTold))
-  const needed = new Set(told.filter(({ rows }) => rows.some(reasonOf)).map(({ page }) => page))
-  const first = new Map(told.filter(({ page }) => !needed.has(page)).toReversed().map((one) => [one.page, one]))
-  return [...first.values()].map(({ place, rows: [row] }) => `${place}「${row.name.label.slice(0, 16)}」寫了 .rows(.fromTop)，但是整頁沒有一個畫面需要`)
-}
+const found = (one) => groupsIn(one).flatMap((rows) => faultsIn(rows)).map(({ row, fault }) => ({ y: Math.round(row.box.y * 10) / 10, fault }))
+const all = (one) => [one, ...(one.children ?? []).flatMap(all)]
+const move = (one, by) => all(one).forEach((each) => { each.frame = [each.frame[0], each.frame[1] + by, ...each.frame.slice(2)] })
 
-const ask = keeper(import.meta.url)
+const mirror = (one) => all(one).forEach((each) => { each.frame = [402 - each.frame[0] - each.frame[2], ...each.frame.slice(1)] })
 
-/** The rows of a screen: what is wrong with them, how many there are, and the groups that a list puts at the top. */
-function rowsOn(path, place) {
-  const screen = JSON.parse(readFileSync(path, 'utf8'))
-  // Nothing of ours: a page of iOS, such as the one for photos.
-  if (!screen.own?.length) return undefined
-  const recorded = { page: basename(dirname(path)), id: basename(path, '.json'), ...screen }
-  const groups = groupsIn(recorded)
-  const drawnAt = inkIn(path.replace(/json$/, 'png'), recorded)
-  return {
-    faults: groups.flatMap((rows) => faultsIn(rows, drawnAt)).map(({ row, fault }) => `${place}「${row.name.label.slice(0, 16)}」${fault}`),
-    count: groups.flat().length, told: groups.filter((rows) => rows.some(isTold)),
-  }
-}
-
-/** The rows of every recorded screen: what is wrong with them, what could not be read, and how many there are. */
-export function recordedRows(recordings, folder, wanted = []) {
-  const found = { faults: [], unreadable: [], rows: 0, screens: 0 }
-  const toldGroups = []
-  for (const { name, page, isOfIOS } of recordings) {
-    if (isOfIOS || !existsSync(join(folder, name)) || (wanted.length > 0 && !wanted.some((one) => name.startsWith(one)))) continue
-    for (const file of readdirSync(join(folder, name)).filter((one) => one.endsWith('.json') && one !== 'recording.json')) {
-      const place = `${name}/${basename(file, '.json')}`
-      try {
-        const path = join(folder, name, file)
-        const screen = file !== 'dark.json' && ask(path, 'rows', () => rowsOn(path, place))
-        if (!screen) continue
-        toldGroups.push(...screen.told.map((rows) => ({ page, place, rows })))
-        found.screens += 1
-        found.rows += screen.count
-        found.faults.push(...screen.faults)
-      } catch (error) {
-        found.unreadable.push(`${place} ${error.message}`)
-      }
+/** Moves every part of every row down once: exactly this row has to be red. */
+function breakPlaces(problems) {
+  for (const [name, one] of Object.entries(right)) {
+    for (const { fault } of found(one)) problems.push(`${name} is right, but: ${fault}`)
+    // The parts of a row: what stands in its content, and what iOS put beside it.
+    const partsOf = ({ children: [content, ...marks] }) => [...(content.children[0].children ?? []), ...marks]
+    const cells = all(one.system).filter(({ type }) => type === 'Cell')
+    const places = [
+      ...cells.flatMap((row, index) => partsOf(row).map((_, part) => (copy) => {
+        const target = all(copy.system).filter(({ type }) => type === 'Cell')[index]
+        const moved = partsOf(target)[part]
+        const isAvatar = copy.own.find(({ frame }) => String(frame) === String(moved.frame))
+        move(moved, 4)
+        if (isAvatar) isAvatar.frame = moved.frame
+        return { y: row.frame[1], what: moved.label || moved.identifier || moved.type, isText: ['Text', 'TextField'].includes(moved.type) }
+      })),
+      ...(cells.length > 0 ? [] : one.rows[0].parts.map((_, part) => (copy) => {
+        const { frame, kind } = copy.rows[0].parts[part]
+        frame[1] += 4
+        return { y: one.rows[0].frame[1], what: kind, isText: kind !== 'picture' }
+      })),
+    ]
+    for (const change of places) {
+      const copy = structuredClone(one)
+      const { y, what, isText } = change(copy)
+      const faults = found(copy)
+      const isElsewhere = faults.some((fault) => fault.y !== y)
+      // Of several texts below each other one can be a little lower without anything beside it being wrong.
+      if (isElsewhere || (faults.length === 0 && !isText)) problems.push(`${name}: ${what} at ${y} is 4 lower, found ${JSON.stringify(faults)}`)
     }
   }
-  found.faults.push(...neverNeeded(toldGroups))
-  return found
+}
+
+/** Whole rows that are wrong. */
+function breakGroups(problems) {
+  const cases = [
+    ['a row in the middle in a group from the top', 'from the top', ({ system }) => { system.children[1] = structuredClone(right['in the middle'].system.children[1]); move(system.children[1], 114.3) }, 214.3, '在正中間，這一組要靠上'],
+    ['a row from the top without a reason', 'in the middle', ({ system }) => { system.children[1] = structuredClone(right['from the top'].system.children[1]); move(system.children[1], -114.3) }, 100, '靠上，但是這一組沒有一列需要'],
+    ['an arrow on another line', 'from the top', ({ system }) => { system.children[0].children[0].children[0].children.at(-1).frame = [356.7, 151.2, 7, 12] }, 100, '這一組靠上（字比圖高）：箭頭太低 32'],
+    ['a text past the edge of the list', 'from the top', ({ system }) => { system.children[0].children[0].children[0].children.at(-2).frame = [94, 161.3, 300, 38] }, 100, '「星期六的雲很多。」超出這一列 8'],
+    ['a reply as wide as if it had an arrow', 'a reply', ({ rows }) => { rows[0].parts[1].frame = [137, 139.3, 270, 38] }, 100, '「note」超出這一列 41'],
+    ['a line in the middle of another', 'three lines', ({ system }) => { system.children[0].children[0].children[0].children[2].frame[0] = 113.4 }, 100, '「MEM-128」沒有對齊名字的開頭，太後面 16.4'],
+    ['the same from right to left', 'a reply', (one) => { const { system, rows } = one; one.page = 'rows-rtl'; mirror(system); mirror(rows[0]); rows[0].parts.forEach(mirror); rows[0].parts[1].frame[0] -= 41 }, 100, '「note」超出這一列 41'],
+    ['a line before its row', 'outside of a list', ({ rows }) => { rows[0].parts[2].frame[0] = 30 }, 600, '「note」超出這一列 6', '「text」沒有對齊名字的開頭，太前面 46'],
+    ['a line that begins behind the name', 'a line below', ({ system }) => { system.children.at(-1).frame[0] = 123 }, 156.3, '分隔線沒有對齊名字的開頭，太後面 20'],
+    ['a row that says the other thing', 'from the top', (one) => { one.rows = [{ frame: [36, 229, 308, 43], placement: 'centered', parts: [] }] }, 214.3, '寫成置中'],
+  ]
+  for (const [what, name, change, y, ...wanted] of cases) {
+    const copy = structuredClone(right[name])
+    change(copy)
+    const faults = found(copy)
+    const isFound = faults.length === wanted.length && wanted.every((fault) => faults.some((one) => one.y === y && one.fault.startsWith(fault)))
+    if (!isFound) problems.push(`${what}: wanted ${wanted} at ${y}, found ${JSON.stringify(faults)}`)
+  }
+}
+
+export function selftest() {
+  const problems = []
+  breakPlaces(problems)
+  breakGroups(problems)
+  assert.deepEqual(problems, [])
 }

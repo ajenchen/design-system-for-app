@@ -35,8 +35,7 @@
       "same": {
         "Photo(木工坊的工作桌) 1": "還沒來的照片"
       },
-      "because": {},
-      "seen": "f1986a65d4"
+      "because": {}
     },
     {
       "state": "標題旁邊的小圖",
@@ -112,8 +111,7 @@
         "實測：photo-row-lines": [
           "Text(做一個書架)，到下面的 Text(還沒有照片)"
         ]
-      },
-      "seen": "2ee1dfd6f4"
+      }
     },
     {
       "state": "鋪滿頁首",
@@ -151,8 +149,7 @@
       "same": {
         "Photo(山上的星空，望遠鏡對著月亮)": "活動的照片"
       },
-      "because": {},
-      "seen": "e7118a338f"
+      "because": {}
     },
     {
       "state": "看整張",

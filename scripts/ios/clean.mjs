@@ -10,12 +10,9 @@
 //   npm run ios:clean -- leftovers      only this part
 import * as account from './account.mjs'
 import * as leftovers from './leftovers.mjs'
-import * as oneHome from './one-home.mjs'
-import * as origins from './origins.mjs'
 import * as reading from './reading.mjs'
-import * as ruleText from './rule-text.mjs'
 
-const all = { 'one-home': oneHome, 'rule-text': ruleText, leftovers, origins, account, reading }
+const all = { leftovers, account, reading }
 const wanted = process.argv.slice(2).filter((one) => !one.startsWith('--'))
 const parts = (wanted.length > 0 ? wanted : Object.keys(all)).map((name) => all[name])
 

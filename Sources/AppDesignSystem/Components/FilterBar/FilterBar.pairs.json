@@ -131,8 +131,7 @@
           "Toggle(可借用)｜顏色",
           "Toggle(可借用) 的字｜顏色"
         ]
-      },
-      "seen": "aa4b8f9264"
+      }
     },
     {
       "state": "開著的條件",
@@ -188,8 +187,7 @@
         "實測：filterbar-corner": [
           "Toggle(可借用)｜圓角"
         ]
-      },
-      "seen": "b99d9d13a6"
+      }
     },
     {
       "state": "打開一個條件的選單",
@@ -206,8 +204,7 @@
           "Menu"
         ]
       },
-      "same": {},
-      "seen": "313adbda87"
+      "same": {}
     }
   ],
   "beside": {

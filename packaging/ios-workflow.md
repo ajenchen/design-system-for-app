@@ -78,6 +78,8 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 4. 換一種情況還對嗎：最長的字、最大字級、深色、從右到左、轉向、捲過、iPad、iPhone Duo 的每一種拿法；沒有、一個、很多個；離線、載入中、做錯了、沒有權限？
 5. 按下去以後呢：看得到結果、回得去嗎？寫的字會不會不見、會不會做兩次，游標停在哪裡？
 
+頁面下緣切掉的要捲才看得到，不算不見。
+
 他用 `-- --read <哪些> <誰> <幾處要改>` 記下來，改過的再看一次。沒有要改的，`npm run ios:check -- --release` 也沒有問題，才算完成。
 
 ## 在 Linux 做什麼，在 Mac 做什麼
@@ -86,7 +88,7 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
-| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有人寫過的名稱（要連得到 Apple）、iPhone 沒有的樣式、app 的型別沒有的成員、元件庫沒有的參數；iOS 的型別沒有、別處才有的名稱和其他 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
+| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有人寫過的名稱（要連得到 Apple）和元件庫沒有的參數；別的 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
 | `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
 | `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
 | `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案，斷網也能打開 |

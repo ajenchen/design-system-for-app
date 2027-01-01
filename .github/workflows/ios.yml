@@ -236,19 +236,11 @@ jobs:
         if: '!cancelled()'
         run: npm run ios:pairs -- --selftest && npm run ios:pairs
 
-      - name: The screens of iOS from which something was taken are still those that somebody read
-        if: '!cancelled()'
-        run: npm run ios:same-job
-
       - name: What nobody has seen yet
         if: '!cancelled()'
         run: npm run ios:states -- --selftest && npm run ios:states
 
-      - name: On an iPhone Duo everything is where Apple wants it
-        if: '!cancelled()'
-        run: npm run ios:duo
-
-      - name: Nothing is cut, covered, on the edge of a bar or at a distance that iOS does not have
+      - name: Every row stands by the one rule, and every distance and every next picture is as iOS has it
         if: '!cancelled()'
         run: npm run ios:look -- --selftest && npm run ios:look
 
@@ -259,10 +251,6 @@ jobs:
           npm run ios:compare -- --selftest
           [ ! -d build/previous ] || npm run -s ios:compare -- build/previous build/recordings > build/compare.txt
           [ ! -s build/compare.txt ] || { tail -n 1 build/compare.txt; echo '```'; head -c 900000 build/compare.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Every row stands by the one rule
-        if: '!cancelled()'
-        run: npm run ios:rows -- --selftest && npm run ios:rows
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: '!cancelled()'

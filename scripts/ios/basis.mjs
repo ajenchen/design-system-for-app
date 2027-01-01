@@ -2,25 +2,31 @@
 // Finds what stands in the library without coming from iOS (governance/overlay.md「誰決定長什麼樣子」):
 //
 //   1. a rule in a specification without its basis: a row of a table, an item of a list or a paragraph
-//   2. a word of the web design system, read from the installed package
-//   3. something that was taken out and is there again
+//   2. an example, or a flow of a product, without the place where iOS does the same job, or a place that nobody can open.
+//      Whether the job is really the same is the second question of the reader (reading.mjs)
+//   3. something of our own without a basis: a row of 「不是 iOS 給的」, which is also the page 「我們自己做的地方」 of the Storybook, and a line
+//      of Swift that chooses what iOS decides (swift-rules.mjs) without a comment that says why
+//   4. something of the web design system, or that was taken out, and is there again
 //
 //   node scripts/ios/basis.mjs [component …]     (all, or only these)
-//   node scripts/ios/basis.mjs --quotes          compares the quotations of Apple with its pages (needs the network)
+//   node scripts/ios/basis.mjs --quotes          compares the quotations of Apple with its pages, and what it writes about iPhone Duo with
+//                                                what somebody has read (needs the network)
 //   node scripts/ios/basis.mjs --selftest        breaks one row of each kind and fails unless it is found
 //
 // The basis stands in the row or item itself, in the item that it belongs to, or, for a whole table or list, in the sentence
 // directly above it. 「同上」 and 「同一頁」 have that of the row above. What only points to another specification has its basis there. How our
-// API is called and what a component is made of are no rules: `isNoRule`. The table 「不是 iOS 給的」 has a form of its own, which `ios:not-native` and
-// `ios:measured` check, and so have the numbers in 「從 iOS 拿的」.
+// API is called and what a component is made of are no rules: `isNoRule`. `ios:measured` checks the numbers in 「從 iOS 拿的」.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
-import { allowedByUser, jobHeading, numbersIn } from '../../apps/template/src/ios/not-native.ts'
-import { recordings } from './definitions.mjs'
+import { faultSet, isProof } from '../../apps/template/src/ios/graph.ts'
+import { allowedByUser, cellsOf, jobHeading, levelIn, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
+import { codeOf, components, products, recordings } from './definitions.mjs'
+import { inCode, nothing, tableIn } from './job-table.mjs'
 import { readMeasures } from './measures.mjs'
 import { root } from './project.mjs'
-import { devicesOfProof, hasMeasure, hasScreen, hasTest, proofsIn, systemWords, unseenDevices } from './proofs.mjs'
-import { checkQuotes, quotationsIn, stands } from './quotes.mjs'
+import { devicesOfProof, hasMeasure, hasProof, hasScreen, hasTest, proofsIn, unseenDevices } from './proofs.mjs'
+import { changedPages, checkQuotes, quotationsIn, stands } from './quotes.mjs'
+import { distance, faultsInSwift } from './swift-rules.mjs'
 
 /** Whether it fails. Nothing was left without a basis on 2026-12-31, and nothing may come back. */
 const isRequired = true
@@ -35,7 +41,6 @@ const api = ['API', '參數']
 const apple = /\]\((https:\/\/(?:developer|support|apps)\.apple\.com\/(?:[^()\s]|\([^()\s]*\))+)\)/
 
 const isTable = (line) => line.startsWith('|')
-const cellsOf = (line) => line.replace(/^\||\|\s*$/g, '').split(/(?<!\\)\|/).map((cell) => cell.trim())
 
 /** The names of the pages of Apple that the specification lists, as a row can use them. */
 function pagesIn(lines) {
@@ -240,37 +245,45 @@ const isOurAPI = (text, component) => [...text.matchAll(/`([^`]+)`/g)].some(([, 
     || (dot && [...ours.members].some(([place, members]) => place.startsWith('Sources/') && members.has(name)))
 })
 
-// 2. The words of the web design system
+// 2. Where iOS does the same job
 
-const ds = join(root, 'node_modules/@qijenchen/design-system/src')
-const inDS = (path) => readFileSync(join(ds, path), 'utf8')
-const all = (text, pattern) => [...new Set([...text.matchAll(pattern)].map(([, found]) => found))]
-/** Whoever changes the design system hears it here, instead of a check that finds nothing. */
-function needed(what, list) {
-  if (list.length === 0) throw new Error(`The design system no longer says its ${what} where scripts/ios/basis.mjs looks.`)
-  return list
+/** What the user decided covers only that: „使用者：分類色“ gives no corner. */
+const isAbout = (what, item, component, ours = '') => what.endsWith('色') ? /[色紅黃綠藍灰黑白]/.test(item + ours)
+  : what.startsWith('標籤') ? component === 'Tag' || item.startsWith('標籤') : !what.startsWith('固定的一排') || item === '到清單的距離'
+function decidedForOther({ path, lines }) {
+  let section = ''
+  return lines.flatMap((text, index) => {
+    if (text.startsWith('## ')) section = text.slice(3).trim()
+    const what = /使用者：([^；。，）|]+)/.exec(text)?.[1].trim()
+    if (!what || !isTable(text) || !['從 iOS 拿的', '不是 iOS 給的'].includes(section)) return []
+    const [item, value] = cellsOf(text)
+    return isAbout(what, item, basename(path, '.spec.md'), value) ? [] : [{ index, fault: `使用者決定的是${what}，不是「${item}」`, text }]
+  })
 }
 
-/** SwiftUI has these names too: https://developer.apple.com/documentation/swiftui/viewbuilder, .../controlsize */
-const inSwiftUI = ['content', 'control']
-const [places] = needed('places of a row', all(inDS('patterns/element-anatomy/item-anatomy.spec.md'), /^(\[\w+\??\](?: \[\w+\??\]){2,})$/gm))
-const slots = all(places, /\[(\w+)/g).filter((name) => !inSwiftUI.includes(name))
-const operators = inDS('components/DataTable/filter-operators.ts')
-const codes = needed('operators', all(operators, /\b(?:spec|option)\('(\w+)'/g))
-const words = needed('words', all(operators, /^ {2}(?:operator|relativeDate)\w+: '([^']+)'/gm)).filter((word) => !systemWords.has(word))
-const tokens = needed('tokens', [...new Set(readdirSync(join(ds, 'tokens'), { recursive: true }).filter((file) => file.endsWith('.css'))
-  .flatMap((file) => all(inDS(join('tokens', file)), /^\s*--([a-z][\w-]*):/gm)))])
-const generated = 'Colors/ColorToken+Generated.swift'
-const camel = (name) => name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())
-/** The names of tokens in the way Swift writes them. One word alone is an ordinary word. */
-const properties = new Set(tokens.filter((name) => name.includes('-')).map(camel))
-/** The approved colours: what the generated file has from the design system. */
-const colours = new Set(all(readFileSync(join(root, 'Sources/AppDesignSystem', generated), 'utf8'), /static let (\w+)/g))
-
-const code = `(?:${codes.filter((one) => one.includes('_')).join('|')})`
-const short = `(?:${codes.filter((one) => !one.includes('_')).join('|')})`
-const slot = `(?:${slots.join('|')})`
-const css = new RegExp(`--(?:${tokens.map(escaped).sort((a, b) => b.length - a.length).join('|')})(?![\\w-])`, 'g')
+const setOf = (path) => components.find(({ component }) => component === basename(path, '.spec.md'))
+const flowsOf = (path) => products.filter(({ file }) => basename(dirname(file)) === basename(path, '.spec.md')).map(({ name }) => name)
+/** The table has a row for everything that we show, and every row a place that somebody can open. A component of iOS needs none. */
+function jobsWithoutPlace({ path, lines }) {
+  const [text, set] = [lines.join('\n'), setOf(path)]
+  const examples = set ? set.examples.filter((one) => !isProof(set, one)).map(({ id }) => id) : flowsOf(path)
+  const at = (words) => Math.max(0, lines.findIndex((line) => line.includes(words)))
+  const isNative = levelIn(text) === '原生'
+  if (isNative && !text.includes(`\n## ${jobHeading}\n`)) return []
+  const { fault, rows = [] } = tableIn(text)
+  const say = (index, what) => ({ index, fault: what, text: lines[index] })
+  if (fault) return [say(at(`## ${jobHeading}`), fault)]
+  const shown = rows.flatMap((row) => row.examples)
+  const canOpen = (place) => /\]\(https:/.test(place) || inCode(place).some((name) => hasScreen(name) || recordings.some((one) => one.name === name))
+  return [
+    ...(isNative ? [] : examples.filter((id) => !shown.includes(id))).map((id) => say(at(`## ${jobHeading}`), `範例 ${id}：沒有一列說它在做什麼`)),
+    ...shown.filter((id) => !examples.includes(id) && !set?.examples.some((one) => one.id === id)).map((id) => say(at(`\`${id}\``), `沒有 ${id} 這個範例`)),
+    ...rows.flatMap(({ place, looked }) => {
+      if (place.startsWith(nothing)) return looked.split('、').filter((one) => one.trim().length > 1).length < 3 ? [say(at(`| ${place} |`), '沒有找到，就要寫至少三個找過的地方')] : []
+      return canOpen(place) ? [] : [say(at(`| ${place} |`), '做同一件事的地方沒有連結，也沒有錄影的名稱')]
+    }),
+  ]
+}
 
 /** The public declarations of a Swift file, with the parameters on the lines below. */
 function* declarationsIn(lines) {
@@ -301,43 +314,43 @@ function withoutAdvice({ path, lines }) {
 }
 const advice = ['不用', '不要']
 
-function wordsOfTheWeb(file) {
-  const { path, lines } = withoutAdvice(file)
-  if (path.endsWith(generated)) return []
-  const faults = []
-  const find = (index, text, pattern, what) => {
-    for (const [found] of text.matchAll(new RegExp(pattern, 'g'))) faults.push({ index, fault: `網頁版 DS 的${what}：${found}`, text: lines[index] })
-  }
-  if (path.endsWith('.swift')) {
-    for (const { index, text } of declarationsIn(lines)) {
-      find(index, text.replace(/"[^"]*"/g, '""'), `\\b${slot}(?=\\s*\\w*:)|(?<=\\b(?:func|var|let) )${slot}\\b`, '位置名稱')
-      for (const [name] of text.matchAll(/(?<=\b(?:func|var|let|case) )\w+/g)) {
-        if (properties.has(name) && !colours.has(name)) faults.push({ index, fault: `網頁版 DS 的 token：${name}`, text })
-      }
-    }
-    for (const [index, line] of lines.entries()) {
-      find(index, line, `\\b${code}\\b|"${short}"`, '比較代號')
-      find(index, line, `"(?:${words.join('|')})"`, '字')
-      find(index, line, css, ' token')
-    }
-  } else if (path.endsWith('.xcstrings')) {
-    for (const [index, line] of lines.entries()) {
-      find(index, line, `(?<=^\\s*(?:"value" : )?)"(?:${words.join('|')})"`, '字')
-    }
-  } else {
-    for (const [index, line] of lines.entries()) {
-      find(index, line, `(?<![.\\w])${slot}(?!\\w)`, '位置名稱')
-      find(index, line, `\\b${code}\\b|\`${short}\``, '比較代號')
-      find(index, line, `「(?:${words.filter((word) => word.length > 1).join('|')})」`, '字')
-      find(index, line, css, ' token')
-    }
-  }
-  return faults
+// 3. What is ours
+
+const ownTables = ({ path, lines }) => {
+  const [{ problems, placeless, unfounded }] = readNotNative([{ name: basename(path, '.spec.md'), text: lines.join('\n') }], components)
+  const place = (what) => Math.max(0, lines.findIndex((line) => line.startsWith(`| ${what.split('：')[0]} |`)))
+  return [...problems, ...unfounded, ...placeless.map((item) => `${item}：沒寫 iOS 放在哪裡`)].map((fault) => ({ index: place(fault), fault, text: lines[place(fault)] }))
 }
 
-// 3. What may not come back
+/** A sentence of Apple, a page of its apps, a screen or a fault that shows it, or what the user allowed, in the comment above or at the end of the line. */
+function hasReason(lines, index) {
+  let at = index
+  while (/^\s*\/\//.test(lines[at - 1] ?? '')) at -= 1
+  const comment = [...lines.slice(at, index), /\s\/\/ .*$/.exec(lines[index])?.[0] ?? ''].join(' ')
+  return hasProof(lines, index) || (comment.match(/\b[a-z]+(?:-[a-z]+)+\b/g) ?? []).some((name) => hasScreen(name) || /^iosfaults-/.test(name) && recordings.some((one) => one.name === name))
+    || allowedByUser.some((one) => new RegExp(`使用者：${one}\\s*$`).test(comment.trimEnd()))
+    || /https:\/\/(?:developer|support|apps)\.apple\.com\//.test(comment) || /[“"「][A-Za-z][^”"」]{15,}[”"」]/.test(comment)
+}
+/** Of a file with examples only what stands on a page as their code. */
+const shown = components.flatMap((set) => set.examples.filter((one) => !isProof(set, one) && set.component !== faultSet)
+  .map((one) => codeOf(`${set.component.toLowerCase()}-${one.id}`))).join('\n')
+/** Each time that it is recorded the page would differ. */
+const realDay = /\bDate\.now\b|(?<![\w.])Date\(\)/
+function ownSwift({ path, lines }) {
+  const isExample = path.startsWith('Catalog/Catalog/Components/')
+  const ofLines = [
+    [path.startsWith('Sources/AppDesignSystem/Co') && distance, '距離要有名字，或是不寫數字'], [path.startsWith('Catalog/') && realDay, '範例的日子是錄影的那一天：用 SampleData.today'],
+  ].flatMap(([pattern, fault]) => (pattern ? lines.flatMap((line, index) => (pattern.test(line) ? [{ index, fault }] : [])) : []))
+  return [...ofLines, ...faultsInSwift([{ file: path, text: lines.join('\n'), ...(isExample && { isShown: (block) => shown.includes(block) }) }], hasReason)]
+    .map((one) => ({ ...one, text: lines[one.index] }))
+}
+/** Pages of iOS alone, the recorder, and the one place that lines up a row for all the others. */
+const isTrial = /^Catalog\/Catalog\/Components\/(?:IOSFaults|IOSLayout)\/|^Catalog\/CatalogUITests|^Sources\/SpecRecorder|\/(?:ScrolledPages|Layers|RowStack|RowLayout)\.swift$/
+
+// 4. What may not come back
 
 const gone = [
+  [/(?<![\w-])--[a-z]+(?:-[a-z\d]+)+/, 'token'],
   [/(?<![\d.])99\+/, '99+'], [/(?<![\d.\w-])9\+(?!\d)/, '9+'], [/(?<=[「"`\s（])\+(?:N|\\\([^)]*\))(?=[」"`\s）])/, '+N'],
   [/顯示更多/], [/小標籤/], [/從 DS 繼承/], [/[跟和] ?DS ?一樣/], [/照 ?DS/],
   [/(?:[wW]idth|minimum|maximum|min|ideal|max)\w*: ?(?:160|360|440)\b|寬[^|。；\d]{0,6}(?:160|360|440)(?!\d)/, '寬度 160、360、440'],
@@ -345,26 +358,32 @@ const gone = [
   [/(?:復原|還原)[^|。；]{0,16}(?<!\d)4 ?秒|(?<!\d)4 ?秒[^|。；]{0,16}(?:復原|還原)/, '復原 4 秒'],
 ]
 const isBack = (file) => withoutAdvice(file).lines.flatMap((text, index) => gone.flatMap(([pattern, name]) => {
-  const [found] = pattern.exec(text) ?? []
+  // The tools have options in the same form.
+  const [found] = name === 'token' && !/^(?:Sources|Catalog)\//.test(file.path) ? [] : pattern.exec(text) ?? []
   return found === undefined ? [] : [{ index, fault: `不能回來的：${name ?? found}`, text }]
 }))
 
 // The files
 
 const isSpec = ({ path }) => path.endsWith('.spec.md')
-const isOurs = ({ path }) => path.startsWith('Sources/')
+const ofOurs = (file) => (isSpec(file) ? ownTables(file) : ownSwift(file))
 const checks = [
   {
-    title: '沒有依據的規則', find: rulesWithoutBasis, isFor: isSpec,
+    title: '沒有依據的規則', find: (file) => [...rulesWithoutBasis(file), ...decidedForOther(file)], isFor: isSpec,
     help: '同一列、同一項或表格正上方那一句寫：Apple 那一頁的連結、「實測：」、「測試：」、系統 app 的畫面名稱，或「使用者：」和他決定過的那一樣。沒有就拿掉。',
   },
   {
-    title: '網頁版設計系統的字', find: wordsOfTheWeb, isFor: isOurs,
-    help: '換成 iOS 的字和名稱。iOS 剛好也用同一個字：加進 SystemWordTests，在 iOS 找到了就不算。',
+    title: '沒有說 iOS 哪裡做同一件事的', find: jobsWithoutPlace, isFor: (file) => isSpec(file) && Boolean(setOf(file.path) || flowsOf(file.path).length),
+    help: '「在 iOS 哪裡做同一件事」那張表，每個範例和流程一列，寫是哪個 app 的哪個畫面，加上連結或錄影的名稱。真的沒有就寫「沒有找到」和找過的三個地方。',
+  },
+  {
+    title: '我們自己的，沒有依據', find: ofOurs,
+    isFor: (file) => isSpec(file) ? /\/Components\//.test(file.path) : file.path.endsWith('.swift') && !isTrial.test(file.path),
+    help: '改用 iOS 或元件庫的。真的要這樣：表格寫 docs/ios-component.md「依據怎麼寫」的一種；程式在上面的註解寫 Apple 的一句話或網址、iosfaults-…、iOS 自己這樣做的畫面，或「使用者：」和他決定過的。',
   },
   {
     // The UI tests tap the words that iOS has.
-    title: '拿掉了又出現的', find: isBack, isFor: ({ path }) => !path.startsWith('Catalog/CatalogUITests/'),
+    title: '拿掉了又出現的', find: isBack, isFor: ({ path }) => !path.startsWith('Catalog/CatalogUITests/') && !path.endsWith('+Generated.swift'),
     help: '再拿掉一次。',
   },
 ]
@@ -448,10 +467,9 @@ function selftest() {
     ['a line that was read', [spec, '## 怎麼用\n\n- 先寫 `title`，再寫別的。']],
     ['the page of the item above', [spec, `## 無障礙\n\n- 要有名稱，${link}。\n- 說明要讀（同一頁）。`]],
     ['the API', [spec, '## 規則\n\n| 參數 | 是什麼 |\n|---|---|\n| `title` | 名稱 |']],
+    ...['HStack { Text("名稱") }', `// As the dots of iOS: \`${known.measure}\`.\nHStack(alignment: .top) { Text("名稱") }`, '// 使用者：狀態色\nNotice().listRowBackground(Color.yellow)', 'Button("借") {}\n    .buttonStyle(.glassProminent)',
+      'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}', '// The HIG: "Use a small size where the space is tight and limited."\nBadge().controlSize(.small)', 'Text("可借").foregroundStyle(dark ? .white : .black)'].map((code) => [code, [swift, code]]),
     ['a word not to use', [spec, '## 參考\n\n| 用 | 不用 |\n|---|---|\n| 顯示較多 | 顯示更多 |']],
-    ['a private name', [swift, 'struct Row {\n    let prefix: String\n}']],
-    ['a word of iOS', [swift, '    Text("未設定")']],
-    ['an approved colour', [`Sources/AppDesignSystem/${generated}`, `    static let ${[...properties].find((name) => colours.has(name))}`]],
   ]
   const isWrong = [
     ['nothing', table('| 名稱 | 一行 |'), 9, '沒有依據'],
@@ -467,6 +485,7 @@ function selftest() {
     ['a screen of ours', table(`| 名稱 | 看 \`${known.example}\` |`), 9, '沒有依據'],
     ['seen on another device', table(`| 名稱 | iPad 上只有一行（\`${known.walk}\`） |`), 9, `說的是 iPad，${known.walk} 不是在那裡拿的`],
     ['not approved', table('| 名稱 | 粗體，使用者：字重 |'), 9, '使用者沒有說過「字重」可以客製化'],
+    ['decided for something else', [spec, '## 不是 iOS 給的\n\n| 圓角 | 4 | 沒有 | 清楚 | 使用者：分類色 |'], 3, '使用者決定的是分類色，不是「圓角」'],
     ['derived', table(`| 名稱 | 從 iOS 推導：照 ${link} |`), 9, '從 iOS 推導，沒有實測、測試或畫面'],
     ['as iOS', table('| 名稱 | 跟 iOS 一樣 |'), 9, '只說跟 iOS 一樣，沒寫是哪一個'],
     ['a sentence about one case above', table('| 名稱 | 一行 |', `例外只有一個：${link}。別的都一樣：`), 9, '沒有依據'],
@@ -484,21 +503,17 @@ function selftest() {
     ['a rule in what it is', [spec, '# Example\n\n一列，跟「郵件」的一樣。層級：**原生**。'], 3, '沒有依據'],
     ['a rule before the examples', [spec, '## 怎麼用\n\n字級由 iOS 給。別的用：'], 3, '沒有依據'],
     ['a line that has changed since', [spec, '## 怎麼用\n\n- 先寫 `title`，再寫三個。'], 3, '沒有依據'],
-    ['a place of a row', [swift, 'public struct Example {\n    public init(\n        prefix: String\n    ) {}\n}'], 3, '網頁版 DS 的位置名稱：prefix'],
-    ['a code', [swift, 'enum Kind: String {\n    case set = "is_set"\n}'], 2, '網頁版 DS 的比較代號：is_set'],
-    ['a word', [swift, '    word("已指派", in: "Example")'], 1, '網頁版 DS 的字："已指派"'],
-    ['a word to translate', ['Sources/AppDesignSystem/Resources/Example.xcstrings', '{\n    "已指派" : {'], 2, '網頁版 DS 的字："已指派"'],
-    ['a word in a specification', [spec, '## 參考\n\n- 寫「已指派」'], 3, '網頁版 DS 的字：「已指派」'],
-    ['the name of a token', [swift, 'public extension Color {\n    static let layoutSpaceTight = 1\n}'], 2, '網頁版 DS 的 token：layoutSpaceTight'],
-    ['a token', [spec, '## 參考\n\n- 跟 `--layout-space-tight` 一樣'], 3, '網頁版 DS 的 token：--layout-space-tight'],
-    ...Object.entries({
-      '99+': '超過寫「99+」', '9+': '超過寫「9+」', '+N': '還有幾位寫 `+N`', 顯示更多: '按「顯示更多」', 小標籤: '小標籤用 caption', '從 DS 繼承': '從 DS 繼承',
-      '跟 DS 一樣': '跟 DS 一樣', '照 DS': '順序照 DS', Toast: '用 `Toast`', FieldRow: '用 `FieldRow`', PeopleLabel: '用 `PeopleLabel`',
-      TokenField: '用 `TokenField`', AvatarGroup: '用 `AvatarGroup`', '復原 4 秒': '「復原」留 4 秒',
-    }).map(([name, text]) => [name, [spec, `## 參考\n\n${text}`], 3, `不能回來的：${name}`]),
-    ...['最寬 440', 'maxWidth: 360', '.frame(width: 160)'].map((text) => [text, [spec, `## 參考\n\n${text}`], 3, '不能回來的：寬度']),
+    ['a token', [spec, '## 參考\n\n- 跟 `--layout-space-tight` 一樣'], 3, '不能回來的：token'],
+    ['99+', [spec, '## 參考\n\n超過寫「99+」'], 3, '不能回來的：99+'],
+    ['a width of the web', [spec, '## 參考\n\nmaxWidth: 360'], 3, '不能回來的：寬度'],
+    ...[
+      ['Text("可借").frame(height: 60)', '高度'], ['Text("可借").font(.system(size: 13))', '大小寫死了'], ['HStack(alignment: .top) { Text("提醒") }', '自己對齊'], ['Card()\n    .background(Color(.systemGray6))', '底色'],
+      ['Notice().listRowBackground(Color.yellow)', '底色'], ['List {}.listStyle(.plain)', '清單的樣子'], ['Text("可借").foregroundStyle(.black)', '顏色寫死了'], ['Image(systemName: "chevron.right")', '從右到左'],
+      ['// It looks better.\nBadge().controlSize(.small)', '控制項'], ['if UIDevice.current.userInterfaceIdiom == .pad {}', '照裝置'], ['VStack(spacing: 12) {}', '距離要有名字'],
+    ].map(([code, fault]) => [code, [swift, code], code.split('\n').length, fault]),
   ]
-  const look = ([path, text]) => faultsIn([{ path, lines: text.split('\n') }])
+  // The examples of a specification have no table of their own.
+  const look = ([path, text]) => faultsIn([{ path, lines: text.split('\n') }], checks.filter(({ find }) => path === swift || find !== ofOurs))
   const problems = []
   for (const [what, file] of isRight) {
     for (const one of look(file)) problems.push(`${what} is right, but: line ${one.index + 1} ${one.fault}`)
@@ -508,10 +523,28 @@ function selftest() {
     const isIt = found.length === 1 && found[0].index === line - 1 && found[0].fault.startsWith(fault)
     if (!isIt) problems.push(`${what}: wanted line ${line} ${fault}, found ${found.map((one) => `line ${one.index + 1} ${one.fault}`).join(', ') || 'nothing'}`)
   }
-  problems.push(...breakRealRows(files), ...breakQuotations())
+  problems.push(...breakRealRows(files), ...breakJobs(files), ...breakOwn(files), ...breakQuotations())
   for (const problem of problems) console.log(problem)
   console.log(`${isRight.length} right, ${isWrong.length} broken: ${problems.length === 0 ? 'all as they should be' : `${problems.length} problems`}`)
   if (problems.length > 0) process.exitCode = 1
+}
+
+/** The table of Tag without a row, without a link, and with too few places that were looked at. */
+function breakJobs(files) {
+  const { path, lines } = files.find((file) => isSpec(file) && owner(file.path) === 'Tag')
+  const count = (change) => jobsWithoutPlace({ path, lines: change(lines.join('\n')).split('\n') }).length
+  const place = tableIn(lines.join('\n')).rows[0].place
+  const cases = [[(text) => text, 0], [(text) => text.replace(/\| `neutral` \|.*\n/, ''), 1], [(text) => text.replace(place, 'App Store Connect 的版本清單'), 1],
+    [(text) => text.replace(/\| `neutral` \|.*\n/, `| \`neutral\` | 看狀態 | ${nothing} | — | 「訊息」、「檔案」 |\n`), 1], [(text) => text.replace(`## ${jobHeading}`, '## 別的'), 1]]
+  return cases.flatMap(([change, wanted], index) => (count(change) === wanted ? [] : [`The table of the jobs, ${index}: ${count(change)} instead of ${wanted}`]))
+}
+
+/** The table of what is ours, with a reason that counts for nothing, without its place, and gone. */
+function breakOwn(files) {
+  const { path, lines } = files.find((file) => isSpec(file) && owner(file.path) === 'Tag')
+  const count = (change) => ownTables({ path, lines: change(lines.join('\n')).split('\n') }).length
+  const cases = [[(text) => text, 0], [(text) => text.replace('| 使用者：分類色 |', '| 比較好看 |'), 1], [(text) => text.replace('使用者：分類色 |', '使用者：字重 |'), 1], [(text) => text.replace('## 不是 iOS 給的', '## 別的'), 1]]
+  return cases.flatMap(([change, wanted], index) => (count(change) === wanted ? [] : [`The table of what is ours, ${index}: ${count(change)} instead of ${wanted}`]))
 }
 
 /** A quotation can only differ in signs, spaces and capitals. */
@@ -522,7 +555,10 @@ function breakQuotations() {
   const url = 'https://developer.apple.com/design/human-interface-guidelines/lists-and-tables'
   const line = `- 「照片」：[Use a menu here](${url})，「更多」。[Lists](${url})「Use a sheet」。Lists：「Use a menu」，不寫「好」。使用者拿「訊息」來比：「Why not a menu here?」「Or a sheet there?」。[Lists](${url})「How it looks here」。`
   const found = [...quotationsIn([line, '', '## How it looks here', '', '## 參考', '', `- [Lists](${url})`])].map((one) => `${one.words} ${one.url === url}`)
+  const lines = [...'abcdefghijkl'].map((one) => `${one} is a rule that has more than six words.`)
+  const changes = (...some) => changedPages(() => some.join('\n'), { page: [['290685098e', lines[0], 'look']] }).length
   return [
+    ...changes(...lines) === 11 && changes(...lines.slice(1)) === 12 && changes() === 1 ? [] : [`The paragraphs of a page: ${changes(...lines)}, ${changes(...lines.slice(1))}, ${changes()}`],
     ...right.filter((one) => !stands(one, page)).map((one) => `「${one}」 stands in the page, but was not found`),
     ...wrong.filter((one) => stands(one, page)).map((one) => `「${one}」 does not stand in the page, but was found`),
     ...found.join() === 'Use a menu here true,Use a sheet true,Use a menu true' ? [] : [`The quotations of a line: ${found.join()}`],

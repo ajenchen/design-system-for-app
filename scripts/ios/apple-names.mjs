@@ -1,13 +1,13 @@
 // Finds a name in the Swift of an app that nobody made: it is not one of iOS, not one of the library, and the app does not
 // declare it. Who writes without a Mac would hear of it only when the app is built there. The names of iOS are read from
 // the index of Apple's documentation and kept in build/ for a month. Without a network nothing is compared, and the check
-// says so. A file that imports something else is left alone, because its names are not known here. members.mjs looks closer:
-// whether the thing before the dot has the name.
+// says so. A file that imports something else is left alone, because its names are not known here. Whether the
+// thing before the dot has the name is for the compiler.
 //
 //   node scripts/ios/apple-names.mjs     reads Apple's index again into look.json
 //
 // check-app.mjs uses the rest, and check-app-selftest.mjs has names that nobody made.
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { bare, swiftIn } from './library-calls.mjs'
 import { root } from './project.mjs'
@@ -73,6 +73,16 @@ async function lookOfApple() {
   }
   for (const one of (await answer.json()).interfaceLanguages.swift) visit(one, [])
   return `[\n${[...names].toSorted().map((name) => `  "${name}"`).join(',\n')}\n]\n`
+}
+
+/** What Xcode makes of the colours, pictures and texts of a folder, such as `.brandGreen` of BrandGreen.colorset. */
+export function namesOfAssets(folder) {
+  const made = (text) => text.split(/[^A-Za-z0-9]+/).filter(Boolean).map((part, index) => (index === 0 ? part[0].toLowerCase() : part[0].toUpperCase()) + part.slice(1)).join('')
+  return readdirSync(folder, { recursive: true }).flatMap((file) => {
+    const [, name, kind] = /([^/\\]+)\.(colorset|imageset|symbolset|xcstrings)$/.exec(file) ?? []
+    if (kind === 'xcstrings') return Object.keys(JSON.parse(readFileSync(join(folder, file), 'utf8')).strings ?? {}).map(made)
+    return name ? [made(name), made(name).replace(/(?:Color|Image)$/, '')] : []
+  })
 }
 
 /**

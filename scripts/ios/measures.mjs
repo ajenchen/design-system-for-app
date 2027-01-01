@@ -1,14 +1,14 @@
 // Reads `<Name>.measures.json` beside the specifications and measures what they name in the recordings: a thing that iOS
 // draws, and the same of ours. How to write one: docs/ios-component.md「measures.json」.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { devices, faultSet, layoutSet } from '../../apps/template/src/ios/graph.ts'
 import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { codeOf } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { apart, hex, isLarger, Picture } from './pixels.mjs'
-import { specs } from './project.mjs'
+import { besideComponents, readJson } from './project.mjs'
 
 const ending = '.measures.json'
 /** Two pixels. A colour can be a step or two off, because what lies under glass is a little different. */
@@ -79,11 +79,9 @@ function check(measure) {
 
 /** All that is written. A wrong one has `fault` instead of being left out. */
 export function readMeasures() {
-  const files = readdirSync(specs, { recursive: true }).filter((file) => file.endsWith(ending)).sort()
   const known = new Map()
-  return files.flatMap((file) => {
-    const component = basename(file, ending)
-    const { measures, ...more } = JSON.parse(readFileSync(join(specs, file), 'utf8'))
+  return besideComponents(ending).flatMap(([component, file]) => {
+    const { measures, ...more } = readJson(file)
     if (!Array.isArray(measures) || Object.keys(more).length > 0) throw Error(`${file} 要是 { "measures": [ … ] }`)
     return measures.map((measure) => {
       const result = { component, ...measure }
@@ -225,7 +223,7 @@ export function measureAll(measures, source) {
   /** What is on a screen, and its picture, which is only read when a measure needs it. */
   const read = (path) => {
     if (!pages.has(path)) {
-      const { system, ...screen } = JSON.parse(readFileSync(path, 'utf8'))
+      const { system, ...screen } = readJson(path)
       let picture
       const show = () => (picture ??= new Picture(path.replace(/json$/, 'png'), screen.screen[2]))
       pages.set(path, [{ own: [], ...screen, system: system && inPlace(system) }, show])

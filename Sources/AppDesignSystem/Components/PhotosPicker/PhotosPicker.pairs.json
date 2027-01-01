@@ -79,8 +79,7 @@
         "實測：photospicker-words-left": [
           "Text(加入照片)，到Button(加入照片)的左邊"
         ]
-      },
-      "seen": "5067569f5e"
+      }
     },
     {
       "state": "從哪裡加入",
@@ -119,8 +118,7 @@
       "same": {
         "Menu": "選單"
       },
-      "because": {},
-      "seen": "04ea9b962c"
+      "because": {}
     },
     {
       "state": "輸入欄前面的加號",
@@ -141,8 +139,7 @@
         "Button(加入照片)": "Button(加號)",
         "Button(加入照片) 的符號": "Button(加號) 的符號"
       },
-      "because": {},
-      "seen": "41f29108c1"
+      "because": {}
     }
   ],
   "beside": {

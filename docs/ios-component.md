@@ -7,7 +7,7 @@
 1. 查 iOS 有沒有，再決定層級，寫在 `Sources/AppDesignSystem/Components/<名稱>/<名稱>.spec.md` 的開頭，也寫為什麼不是上一種：**原生**（iOS 有，直接用。也要有規格：何時用、怎麼用才跟整套一致）、**原生加固定組法**（例：`TextFieldRow`、`ItemRow`、`SelectionList`）、**自製**（iOS 真的沒有，例：`Tag`、`Avatar`）。
 2. 需要程式的才寫 SwiftUI。內距外面加 `.spec(…)`，裡面加 `.specContent()`，Dev Mode 才看得到。畫的顏色和回報的顏色用同一個值。
 3. 範例寫在 `Catalog/Catalog/Components/<名稱>/`：`<名稱>.examples.json` 寫有哪些範例，`<名稱>Examples.swift` 畫出來。`group` 要是 `Catalog.swift` 裡的一組。虛構的內容大家共用的在 `Catalog/Catalog/App/SampleData.swift`，只有一個元件用的放在它的範例檔。
-   - 拿掉也不會少懂什麼的加 `"proof": true`：照樣錄和量，目錄、側欄和元件頁不列。別的範例答得出的寫進 `example-homes.json`。
+   - 拿掉也不會少懂什麼的加 `"proof": true`：照樣錄和量，目錄、側欄和元件頁不列。
    - 流程和隨寬度改變的範例，加 `"devices": ["ipad", "duo", "duo-folded"]`。
    - iOS 另外畫的畫面（快速查看、分享面板）還在載入時是空的：用 `"waitFor"` 寫上面一定會有的標籤或識別碼，看到了才拍。
    - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。元件頁由規格和範例產生，不用另外寫。
@@ -109,7 +109,6 @@
 - 兩張圖上其他的東西，不是在別的狀態比過，就是在 `beside` 寫為什麼不用比。寫一張卡片的底，卡片上的東西就都算；寫 `[x, y, 寬, 高]`，那一塊裡的都算，例如清單右邊的索引。
 - 每一個範例都要有一組，或在 `without` 寫原因，只有四種：`iOS 沒有這種狀態：<在哪裡找過>`；`整個畫面是 iOS 的：<哪一個>`；`跟「<比過的狀態>」一樣：<差在哪裡>`，別的元件的寫 `跟 ItemRow 的「lines」一樣：…`，程式會檢查多出來的零件；`找不到圖：<在哪裡找過>`，每次都會列出來，因為那裡沒有比過。
 - 模擬器沒有的，`ios` 用 Apple 的圖，錄了圖但沒有零件的寫 `"picture": "system-screens/<畫面>.png"`：`--parts <圖的網址> <螢幕的寬是幾個像素> <x,y,寬,高>` 印出要抄的零件和 `sha`。圖不放進 git。玻璃的邊太淡，程式看不到，要放大看，自己補上；那一塊只有照片時，後面是什麼不是元件的事，`ground` 可以不寫；`--pictures` 再抓一次圖，說還缺什麼。
-- `--show` 把兩張圖並排、每個零件編號，放在 `build/pairs`。看過就跑 `--judged` 記下來；我們的圖變了，要再看一次。
 
 ## 安裝好的技能怎麼用在 iOS
 
@@ -129,16 +128,12 @@
 
 | 指令 | 回答什麼 |
 |---|---|
-| `npm run ios:basis` | 哪一條規則、哪個字或名稱不是從 iOS 來的。`-- --quotes` 拿引用 Apple 的每一句跟那一頁逐字比 |
-| `npm run ios:not-native` | 哪些東西不是 iOS 給的，依據是什麼；程式裡替 iOS 決定的地方有沒有寫為什麼 |
-| `npm run ios:same-job` | 每一樣東西是不是從做同一件事的地方拿的 |
+| `npm run ios:basis` | 哪一條規則、哪個不是 iOS 給的東西、程式裡替 iOS 決定的哪一行沒有依據，哪個範例沒說 iOS 哪裡做同一件事。`-- --quotes` 拿引用 Apple 的每一句跟那一頁逐字比 |
 | `npm run ios:measured` | iOS 的和我們的各是多少 |
 | `npm run ios:pairs` | iOS 的圖上有、我們沒有或不一樣的是什麼 |
 | `npm run ios:states` | 每個元件要看哪些狀態，哪些還沒有錄。捲、打字、搜尋、轉向由錄影自己做；只有 `longest`、`above-tabs`、`near-end` 要有範例 |
-| `npm run ios:rows` | 每一列有沒有照「一列的排法」 |
 | `npm run ios:clean` | 什麼寫了兩次、指不到、沒有人用，和改過的規則 |
-| `npm run ios:duo` | 哪裡沒照 iPhone Duo 規範 |
-| `npm run ios:look` | 太近、疊住、切掉、換了樣子 |
+| `npm run ios:look` | 每一列有沒有照「一列的排法」，卡片和橫條的距離對不對，哪裡換了樣子。看得出來的由讀者看：`npm run ios:clean -- --ask` |
 | `npm run ios:compare -- <改之前> <改之後>` | 兩次錄影差在哪裡 |
 | `npm run storybook` | 看元件和流程。開著時改了定義檔，執行 `npm run ios:stories`；`npm run ios:check-storybook` 用瀏覽器檢查 |
 | `npm run ios:typecheck`、`npm run ios:record` | 在 Mac 上編譯，和錄影（要 Xcode 27）。`-- --only <名稱>` 只用 iPhone 錄這些，`-- --device ipad` 換裝置 |

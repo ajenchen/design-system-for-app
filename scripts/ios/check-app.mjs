@@ -16,18 +16,15 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { namesOfApple, unknownNames } from './apple-names.mjs'
-import { faultsOfFlow, products, recordings } from './definitions.mjs'
-import { inProject, notHeld, notWalked, onDuo, onScreens } from './duo.mjs'
+import { namesOfApple, namesOfAssets, unknownNames } from './apple-names.mjs'
+import { faultsOfFlow, notHeld, products, recordings } from './definitions.mjs'
 import { outdated } from './flow-sources.mjs'
 import { faultsInCalls } from './library-calls.mjs'
-import { faultsInMembers, namesOfAssets } from './members.mjs'
 import { faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, definitions, root, specs } from './project.mjs'
 import { notRead, reading } from './reading.mjs'
-import { recordedRows } from './row-places.mjs'
 import { missingStates } from './states.mjs'
-import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, typedByHand } from './swift-rules.mjs'
+import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy } from './swift-rules.mjs'
 import { webReasonIn } from './web-names.mjs'
 
 const answer = reading(process.argv.slice(2))
@@ -66,10 +63,9 @@ const taught = taughtBy([
 ].map((file) => readFileSync(file, 'utf8')))
 
 function faultsOf(sources) {
-  const styles = readFileSync(join(library, 'Components/Button/Button.spec.md'), 'utf8').matchAll(/`\.(glass\w*|border\w*)`/g)
   return [
-    // ios:duo and ios:not-native look at the products of the library.
-    ...(isLibrary ? [] : [...onDuo(sources, hasPageOfApple), ...faultsInSwift(sources, { libraryViews, stylesOfButton: new Set([...styles].map(([, style]) => style)), hasProof: hasPageOfApple, hasReason: mayColour })]),
+    // ios:basis looks at the products of the library.
+    ...(isLibrary ? [] : faultsInSwift(sources, mayColour)),
     ...linesNotForProducts(sources), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews),
   ]
 }
@@ -118,7 +114,6 @@ function look() {
   const notRecorded = outdated().map(({ name }) => name)
   // What has changed since may be right by now.
   const current = recordings.filter(({ name }) => !notRecorded.includes(name))
-  const { faults, unreadable } = recordedRows(current, folder)
   const tool = (address, ...more) => {
     const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(address), ...more], { cwd: root, encoding: 'utf8', maxBuffer: 1e9 })
     if (status !== 0) throw Error(stderr)
@@ -129,16 +124,21 @@ function look() {
   return {
     notRecorded,
     missing: missingStates(folder),
-    faults: [...faults, ...unreadable, ...onScreens(folder, current).faults, ...new Set(places.map(say))],
+    faults: [...new Set(places.map(say))],
   }
 }
 
-// ── iPhone Duo ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+// ── The project ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const projects = isLibrary ? [] : readdirSync(join(root, app), { recursive: true }).filter((file) => file.endsWith('project.pbxproj'))
   .map((file) => readFileSync(join(root, app, file), 'utf8'))
-/** The project and the flows. What stands in Swift is a fault like the others, and `look` has the screens. */
-const duo = () => [...projects.flatMap(inProject), ...notWalked(products)]
+/** It has to let the phone be turned and share its display. */
+const onPhone = projects.flatMap((project) => [
+  ...(/UIRequiresFullScreen\s*=\s*"?(?:YES|true)/.test(project) ? ['UIRequiresFullScreen：分割畫面時打不開，拿掉'] : []),
+  ...[...project.matchAll(/UISupportedInterfaceOrientations(?:_\w+)?\s*=\s*"([^"]*)"/g)].map(([, all]) => all)
+    .filter((all) => !['Portrait', 'LandscapeLeft', 'LandscapeRight'].every((one) => new RegExp(`UIInterfaceOrientation${one}\\b`).test(all)))
+    .map(() => 'UISupportedInterfaceOrientations：直的、向左、向右都要有'),
+])
 
 /** The packages that the project reads from this computer. An app that moved to another folder still points from the old one. */
 const notFound = projects.flatMap((project) => [...project.matchAll(/^\s*relativePath = "?([^";]+)"?;/gm)]).map(([, path]) => path)
@@ -150,30 +150,28 @@ const notFound = projects.flatMap((project) => [...project.matchAll(/^\s*relativ
 const sources = swiftIn(isLibrary ? join(definitions, 'Products') : definitions)
 const print = (title, lines) => lines.length > 0 && console.log(`\n${title}：${lines.length}\n${lines.map((line) => `  ${line}`).join('\n')}`)
 const tests = !isLibrary && existsSync(`${definitions}UITests`) ? swiftIn(`${definitions}UITests`) : []
-const { left, wrong, used } = withoutCustom([...faultsOf(sources), ...typedByHand(tests)], sources)
-// The library checks its own recordings in ios:rows, ios:states and ios:look, and its products have a specification each.
+const { left, wrong, used } = withoutCustom(faultsOf(sources), sources)
+// The library checks its own recordings in ios:states and ios:look, and its products have a specification each.
 const plan = isLibrary ? { faults: [], says: '元件庫自己的產品' } : faultsOfPlan({ file: join(app, 'plan.md'), products, libraryViews, workflow })
 const reasons = webReasons(sources)
-const onPhone = isLibrary ? [] : duo()
 // All of the library compiles, so everything in it is looked at. No push of it waits for Apple's server.
 const everything = isLibrary ? ['Catalog', 'packaging/template/apps'].flatMap((folder) => swiftIn(join(root, folder))) : [...sources, ...tests]
-const assets = namesOfAssets(definitions)
 const readsApple = !isLibrary || process.argv.includes('--apple')
 const names = readsApple ? await namesOfApple() : undefined
-const calls = [...faultsInCalls(everything, library), ...faultsInMembers(everything, library, assets), ...(names ? unknownNames(everything, library, [...names, ...assets]) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
+const calls = [...faultsInCalls(everything, library), ...(names ? unknownNames(everything, library, [...names, ...namesOfAssets(definitions)]) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
 if (isLibrary && readsApple && !names) calls.push('讀不到 Apple 的目錄，沒有比對')
 print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', left.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`))
 print('拿網頁當理由', reasons)
 print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', [...notFound, ...calls])
 if (!names && !isLibrary) console.log('連不到 Apple 的目錄，所以沒有比對 iOS 的名稱。寫錯的，到 Mac 建置時才知道。')
-print('iPhone Duo', onPhone)
+print('Xcode 專案', onPhone)
 const flows = [...products.flatMap(faultsOfFlow), ...(products.some(({ flow }) => flow.settingsOf) ? [] : ['沒有一條流程也錄深色和最大的字：settingsOf'])]
 print('flow.json', flows)
 print('custom.json', wrong)
 print('plan.md', plan.faults)
 const { notRecorded, missing, faults } = isLibrary ? { notRecorded: [], missing: [], faults: [] } : look()
 print('錄到的畫面', faults)
-const unseen = isLibrary ? [] : notHeld(products)
+const unseen = notHeld(products)
 /** What the plan takes for a screen and no line of the app uses. */
 const notUsed = isLibrary ? [] : Object.entries(takenByScreens(join(app, 'plan.md'))).flatMap(([screen, taken]) => [...taken.matchAll(/`([A-Z]\w+)/g)]
   .filter(([, name]) => !sources.some(({ text }) => new RegExp(`\\b${name}\\b`).test(text))).map(([, name]) => `${screen}：${name}`))

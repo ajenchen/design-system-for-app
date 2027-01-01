@@ -2,7 +2,7 @@
 // and what it shares with the web. ios-workflow.md says how to write it.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { poses } from './duo.mjs'
+import { poses } from './definitions.mjs'
 import { root } from './project.mjs'
 import { webReasonIn } from './web-names.mjs'
 

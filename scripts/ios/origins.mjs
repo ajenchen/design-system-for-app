@@ -8,11 +8,10 @@
 //
 // What is in git is looked at as a part of `npm run ios:clean`.
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { app, root, scheme } from './project.mjs'
+import { app, filesOfGit, root, scheme } from './project.mjs'
 
 export const notices = join(root, 'THIRD_PARTY_NOTICES.md')
 
@@ -38,9 +37,8 @@ function lacks(files, text) {
 
 /** What is in git, or would be with the next commit, without a source. */
 export function withoutSource() {
-  const paths = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--deduplicate'], { cwd: root, maxBuffer: 1e8 }).toString().split('\0')
   // A folder that is linked to, such as node_modules, is no file.
-  return lacks(paths.filter((path) => path && statSync(join(root, path), { throwIfNoEntry: false })?.isFile()).map((path) => [path, readFileSync(join(root, path))]), readFileSync(notices, 'utf8'))
+  return lacks(filesOfGit().filter((path) => statSync(join(root, path), { throwIfNoEntry: false })?.isFile()).map((path) => [path, readFileSync(join(root, path))]), readFileSync(notices, 'utf8'))
 }
 
 const project = readFileSync(join(root, app, `${scheme}.xcodeproj/project.pbxproj`), 'utf8')

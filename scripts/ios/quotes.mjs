@@ -5,6 +5,7 @@
 //
 // The pages are fetched once and kept in build/apple-pages. Delete that folder to read them again.
 import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -91,6 +92,26 @@ async function read(urls) {
   // support.apple.com refuses several requests at once.
   await Promise.all([fetchAll(support), ...Array.from({ length: 6 }, () => fetchAll(others))])
   return pages
+}
+
+// The pages of which every paragraph is known
+
+/** Apple adds to these without telling anybody. duo-rules.json has all paragraphs that somebody has read, and which of them a reader judges by. */
+const known = JSON.parse(readFileSync(new URL('./duo-rules.json', import.meta.url), 'utf8'))
+const mark = (words) => createHash('sha256').update(words.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()).digest('hex').slice(0, 10)
+
+/** `text` has the page with this address. */
+export function changedPages(text, rules = known) {
+  return Object.entries(rules).flatMap(([address, rows]) => {
+    // A line of a few words is a name or a cell of a table, and one that begins further in is code.
+    const now = (text(address) ?? '').split('\n').filter((one) => /^\S/.test(one) && one.split(' ').length > 6)
+    if (now.length < 10) return [`${address}｜讀不到內容，沒有比對`]
+    const [there, read] = [new Set(now.map(mark)), new Set(rows.map(([hash]) => hash))]
+    return [
+      ...now.filter((one) => !read.has(mark(one))).map((one) => `${address}｜多了或改了：[${JSON.stringify(mark(one))}, ${JSON.stringify(one.slice(0, 90))}, "look"]\n      ${one}`),
+      ...rows.filter(([hash]) => !there.has(hash)).map(([, says]) => `${address}｜不在了：${says}…`),
+    ]
+  })
 }
 
 // The quotations
@@ -211,7 +232,7 @@ export async function checkQuotes(files) {
   const quotes = files.flatMap((file) => [...quotationsIn(file.lines)].map((one) => ({ ...one, path: file.path, component: file.component })))
   const links = files.flatMap(({ path, lines }) => lines.flatMap((line, index) =>
     [...line.matchAll(link)].map(([, url]) => ({ url: url.replace(/#.*$/, ''), path, index }))))
-  const pages = await read(new Set(links.map(({ url }) => url)))
+  const pages = await read(new Set([...links.map(({ url }) => url), ...Object.keys(known)]))
   const texts = new Map([...pages].filter(([, text]) => typeof text === 'string'))
 
   const closed = links.filter(({ url }) => pages.get(url) === undefined)
@@ -238,6 +259,9 @@ export async function checkQuotes(files) {
   print('沒寫是哪一頁，這份規格的連結裡也沒有', unnamed, ({ words }) => `「${words}」`)
   print('打不開的連結', closed, ({ url }) => url)
   print('這次讀不到，等一下再跑', silent, ({ url }) => `${url} 回答 ${pages.get(url)}`)
+  const changed = changedPages((url) => texts.get(url))
+  if (changed.length > 0) console.log(`\nApple 改了這幾頁。讀過再寫進 duo-rules.json：${changed.length} 段\n  ${changed.join('\n  ')}`)
+  if (changed.length + missing.length > 0) process.exitCode = 1
   const unread = quotes.filter(({ url }) => url && !texts.has(url)).length
   const wrong = missing.length + unnamed.length
   console.log(`\n引用 ${quotes.length} 句：找到 ${quotes.length - wrong - elsewhere.length - unread}，在另一頁 ${elsewhere.length}，` +

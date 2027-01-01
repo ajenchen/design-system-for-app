@@ -62,12 +62,12 @@
 | 名稱，到下面小一號的一行 | 4 | 同上，`textToSecondaryTextVerticalPadding` | `RowMetrics.titleToNote` | Layout、ItemHeader、Attachment、Notice、PeoplePicker |
 | 名稱，到旁邊的值 | 8 | 同上，`textToSecondaryTextHorizontalPadding` | `RowMetrics.nameToValue` | Layout |
 
-數字是程式執行時向 iOS 問來的，表上寫的是 iOS 27.1 的值。`npm run ios:not-native` 會比對這張表和程式：不在表上的元件用了，或是寫了沒有名字的數字，檢查就不過。
+數字是程式執行時向 iOS 問來的，表上寫的是 iOS 27.1 的值。`npm run ios:basis` 列出程式裡沒有名字的距離。
 
 ## 看不見的東西
 
 - 元件在 iOS 的東西外面、後面或上面加的，例如加大按得到的範圍、向 iOS 問位置：它自己和旁邊的東西都留在原來的地方，十二種字級都一樣。本來就要改樣子的，只比不該變的（測試：testNothingMovesForWhatIsBehind、testNothingMovesForWhatIsAround、testNothingMovesForATouch）。
-- iOS 自己會做的，不加。加的每一樣都放在 `layout-layers-behind`、`layout-layers-around`、`layout-layers-touch`，上面是 iOS 自己的，下面是加上去之後；沒放的，`npm run ios:not-native` 會說出檔案和行（測試：testNothingMovesForWhatIsBehind）。
+- iOS 自己會做的，不加。加的每一樣都放在 `layout-layers-behind`、`layout-layers-around`、`layout-layers-touch`，上面是 iOS 自己的，下面是加上去之後（測試：testNothingMovesForWhatIsBehind）。
 
 ## 一列的排法
 

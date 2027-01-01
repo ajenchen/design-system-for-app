@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Keeps the checks themselves few and quick. checks.json has a row for each: how long it takes, which breakages it finds
-// (breakages.mjs), and how often it was red on GitHub. A check is named when it
+// Keeps the checks themselves few and quick. checks.json has a row for each: how long it takes, and which breakages it finds
+// (breakages.mjs). What somebody who looks at the pictures sees needs no check: reading.mjs asks them. A check is named when it
 //
 //   - finds nothing that no other check finds: it goes, or becomes part of the other one
 //   - is new, or was changed since somebody measured it
@@ -12,7 +12,7 @@
 //
 //   node scripts/ios/account.mjs                         the account, to read
 //   node scripts/ios/account.mjs --measure [check …]     makes every breakage in a copy of the last commit and runs the checks that
-//                                                        changed, or these. Needs the recordings, gh, and some minutes
+//                                                        changed, or these. Needs the recordings and some minutes
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -26,7 +26,6 @@ import { root } from './project.mjs'
 const file = join(root, 'scripts/ios/checks.json')
 const account = JSON.parse(readFileSync(file, 'utf8'))
 const [patience, together] = [10, 60]
-const unknown = '量不到'
 
 // What it says
 
@@ -49,12 +48,10 @@ function sizeThen() {
 
 /** Which scripts of ours a step of a workflow runs. */
 const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-const scriptsIn = (step) => [...step.replace(/npm run (?:-s )?(ios:[\w:-]+)/g, (all, name) => scripts[name] ?? all).matchAll(/node scripts\/ios\/([\w-]+\.mjs)/g)].map(([, name]) => name)
-const stepsOf = (workflow) => readFileSync(join(root, '.github/workflows', workflow), 'utf8').split(/^ {6}- /m).slice(1)
-  .map((step) => ({ name: /^(?: {8})?name: (.+)$/m.exec(step)?.[1] ?? `Run ${/run: (.+)/.exec(step)?.[1]}`, scripts: scriptsIn(step.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n')) }))
-const workflows = ['ios-checks.yml', 'ios.yml']
-/** Its parts have a row each. */
-const noChecks = ['clean.mjs']
+const said = (text) => text.replace(/npm run (?:-s )?(ios:[\w:-]+)/g, (all, name) => (scripts[name] ? said(scripts[name]) : all))
+const scriptsIn = (workflow) => [...said(readFileSync(join(root, '.github/workflows', workflow), 'utf8').replace(/^\s*#.*/gm, '')).matchAll(/node scripts\/ios\/([\w-]+\.mjs)/g)].map(([, name]) => name)
+/** It says what a change made different, and not whether that is right. */
+const noChecks = ['compare.mjs']
 
 function named({ checks, more = {} }, codes, now, then, running = []) {
   const rows = Object.entries(checks).flatMap(([name, row]) => {
@@ -75,7 +72,7 @@ function named({ checks, more = {} }, codes, now, then, running = []) {
   }
   return rows
 }
-const open = () => named(account, Object.fromEntries(Object.entries(account.checks).map(([name, row]) => [name, codeOf(row)])), sizeNow(), sizeThen(), workflows.flatMap(stepsOf).flatMap((step) => step.scripts))
+const open = () => named(account, Object.fromEntries(Object.entries(account.checks).map(([name, row]) => [name, codeOf(row)])), sizeNow(), sizeThen(), ['ios-checks.yml', 'ios.yml'].flatMap(scriptsIn))
 const title = '檢查自己：要決定留下、合併還是拿掉'
 
 export const check = ({ isRelease = false } = {}) => ({ [title]: isRelease ? open() : [] })
@@ -164,26 +161,6 @@ async function measure(wanted) {
   }
 }
 
-/** How often its step was red in the runs that came to it, each run once. A step with several checks counts for all of them. */
-async function onGitHub() {
-  const api = async (path) => JSON.parse((await run('gh', ['api', `repos/{owner}/{repo}/actions/${path}`], { cwd: root, maxBuffer: 1 << 28 })).stdout)
-  const seen = {}
-  for (const workflow of workflows) {
-    const steps = stepsOf(workflow)
-    const ended = (await Promise.all(['success', 'failure'].map((how) => api(`workflows/${workflow}/runs?per_page=50&status=${how}`).catch(() => ({ workflow_runs: [] }))))).flatMap((one) => one.workflow_runs)
-    for (const { id } of ended) for (const job of (await api(`runs/${id}/attempts/1/jobs?per_page=100`)).jobs) for (const { name, conclusion } of job.steps) {
-      const step = steps.find((one) => one.name === name)
-      if (!step || !['success', 'failure'].includes(conclusion)) continue
-      for (const [check, { files, run: row }] of Object.entries(account.checks)) if (step.scripts.some((script) => files.includes(script) || (noChecks.includes(script) && row?.includes('ios:clean')))) {
-        seen[check] ??= [0, 0]
-        seen[check][1] += 1
-        if (conclusion === 'failure') seen[check][0] += 1
-      }
-    }
-  }
-  for (const [name, row] of Object.entries(account.checks)) row.red = seen[name] ? `${seen[name][0]}/${seen[name][1]}` : unknown
-}
-
 function save() {
   const rows = Object.entries(account.checks).map(([name, row]) => `    ${JSON.stringify(name)}: ${JSON.stringify(row)}`)
   writeFileSync(file, `{\n  "more": ${JSON.stringify(account.more ?? {})},\n  "checks": {\n${rows.join(',\n')}\n  }\n}\n`)
@@ -192,11 +169,11 @@ function save() {
 function table() {
   const { checks } = account
   const now = sizeNow()
-  console.log(`${now.files} 個檔案，${now.lines} 行。推送前全部跑一次：${Math.round(beforePush(checks))} 秒\n\n| 檢查 | 秒 | 只有它找得到 | 別的也找得到 | 在 GitHub 紅過 | 決定 |\n|---|---|---|---|---|---|`)
-  for (const [name, { seconds = unknown, finds = [], red = unknown, keep = '留', cloud }] of Object.entries(checks).sort(([, one], [, other]) => (other.seconds ?? 0) - (one.seconds ?? 0))) {
+  console.log(`${now.files} 個檔案，${now.lines} 行。推送前全部跑一次：${Math.round(beforePush(checks))} 秒\n\n| 檢查 | 秒 | 只有它找得到 | 別的也找得到 | 決定 |\n|---|---|---|---|---|`)
+  for (const [name, { seconds = '量不到', finds = [], keep = '留', cloud }] of Object.entries(checks).sort(([, one], [, other]) => (other.seconds ?? 0) - (one.seconds ?? 0))) {
     const alone = aloneIn(checks, name)
     const shared = finds.filter((what) => !alone.includes(what)).map((what) => `${what}（${Object.keys(checks).filter((other) => other !== name && checks[other].finds?.includes(what)).join('、')}）`)
-    console.log(`| ${name}${cloud ? '，只在雲端' : ''} | ${seconds} | ${alone.join('；') || '—'} | ${shared.join('；') || '—'} | ${red} | ${keep} |`)
+    console.log(`| ${name}${cloud ? '，只在雲端' : ''} | ${seconds} | ${alone.join('；') || '—'} | ${shared.join('；') || '—'} | ${keep} |`)
   }
 }
 
@@ -204,7 +181,6 @@ if (process.argv[1]?.endsWith('account.mjs')) {
   const [mode, ...wanted] = process.argv.slice(2)
   if (mode === '--measure') {
     await measure(wanted)
-    await onGitHub()
     save()
   }
   table()

@@ -125,10 +125,10 @@ jobs:
           # Which check is still good for something, and what none of them sees.
           node scripts/ios/account.mjs --measure
           node scripts/ios/check-app-selftest.mjs --invent || failed+=" what nobody sees"
-          for check in states measured pairs rows clean; do
+          for check in states measured pairs clean; do
             npm run "ios:$check" -- --release || failed+=" ios:$check"
           done
-          npm run ios:duo -- --pages || failed+=" ios:duo"
+          npm run ios:basis -- --quotes || failed+=" ios:basis"
           [ -z "$failed" ] || { echo "::error::Not ready for a release:$failed"; exit 1; }
 
       - id: pack

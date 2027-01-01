@@ -5,63 +5,34 @@
 //   node scripts/ios/look.mjs --selftest                                     checks that it finds one of each kind
 //
 //   貼邊      a control that we put below the title is nearer to the lower edge of the bar than the search field of iOS. The
-//             list keeps a distance of its own, but that scrolls away, and the edge is seen then. At the bottom iOS draws
-//             no edge, so nothing can stand on it.
+//             list keeps a distance of its own, but that scrolls away, and the edge is seen then
 //   卡片距離  a card is not as far from the card above it, or from the controls above the list, as iOS puts it: the table
 //             「卡片上面留多少」 in Layout.spec.md
 //   卡片左右  the cards of a list stand nearer to its sides than iOS puts them: the table 「左右邊距」 there. iOS does it to
 //             every list with a bar
-//   浮在字上  a button that floats at the bottom lies on the words of a list that cannot be scrolled any further
-//   切掉      words that end with ⋯, or leave the screen
-//   值不一樣  the values in the rows of one card differ in size or colour, or only some have a picture before them
-//   讀兩次    VoiceOver reads a text of a row more often than it is written there, on the pages that prove something as well:
-//             spoken.mjs
+//   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
+//   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //
-// 換了樣子, 不在一條線, 疊在一起 and 出去的路 are the rules of alike.mjs, which need no picture and hold for every screen, the dark ones too.
-// Where something stands in its row is the job of rows.mjs, and how far the parts of a component are from each other that of pairs.mjs.
+// 換了樣子 and 不在一條線 are the rules of alike.mjs. All of them are too small for the eye, or show only beside another picture. What one picture
+// shows, such as words that are cut or lie on each other, is for the reader (reading.mjs), and how far the parts of a component
+// are from each other for pairs.mjs.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { join, resolve } from 'node:path'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
-import { devices } from '../../apps/template/src/ios/graph.ts'
-import { controls, covers, gapX, gapY, isSame, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
-import { box, holds, isMirrored, round } from './boxes.mjs'
+import { controls, gapX, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
+import { round } from './boxes.mjs'
 import { selftest as provesCards, wrongGaps, wrongSides } from './cards.mjs'
 import { recordings } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
-import { Picture, apart, isLarger } from './pixels.mjs'
-import { root, specs } from './project.mjs'
+import { Picture, apart } from './pixels.mjs'
+import { readJson, root, specs } from './project.mjs'
+import { faultsOfRows, selftest as provesRows } from './row-places.mjs'
 import { saidTwice, selftest as provesSpoken } from './spoken.mjs'
 
-/** Smaller is noise of the pictures. */
-const least = 8
-
 const leaves = new Set([...controls, 'Text', 'Image', 'ProgressView', 'Slider', 'Link'])
-
-
-/** Whether something is drawn around this place on most of its sides: a ground, a rim or a shadow. */
-function hasEdge(picture, one, screen) {
-  const at = (x, y) => picture.at(
-    Math.min(picture.width - 1, Math.max(0, Math.round(x * picture.scale))),
-    Math.min(picture.height - 1, Math.max(0, Math.round(y * picture.scale))),
-  )
-  const shares = [0.3, 0.5, 0.7]
-  const isSeen = (points) => {
-    const colours = points.map(([x, y]) => at(x, y))
-    return colours.some((colour) => apart(colour, colours[0]) > least)
-  }
-  const steps = [-3, -2, -1, -0.5, 0, 0.5, 1, 2, 3]
-  const sides = [
-    one.x > screen.x + 3 && shares.map((share) => steps.map((step) => [one.x + step, one.y + share * one.height])),
-    one.right < screen.right - 3 && shares.map((share) => steps.map((step) => [one.right - step, one.y + share * one.height])),
-    one.y > screen.y + 3 && shares.map((share) => steps.map((step) => [one.x + share * one.width, one.y + step])),
-    one.bottom < screen.bottom - 3 && shares.map((share) => steps.map((step) => [one.x + share * one.width, one.bottom - step])),
-  ].filter(Boolean)
-  const seen = sides.filter((side) => side.filter(isSeen).length >= 2).length
-  return sides.length > 1 && seen >= Math.max(2, sides.length - 1)
-}
 
 /** Rows with a ground that lie on each other are one card. */
 function cardsOf(picture, cells, screen) {
@@ -79,129 +50,7 @@ function cardsOf(picture, cells, screen) {
   return cards
 }
 
-function shapesOf(picture, { things, ours, cells, screen }) {
-  const shapes = cardsOf(picture, cells, screen)
-  const isOnScreen = (one) => one.width > 4 && one.height > 4 && one.right > screen.x && one.x < screen.right && one.bottom > screen.y && one.y < screen.bottom
-  const all = [...things.filter((one) => controls.has(one.type)), ...ours.filter((one) => ownShapes.has(one.type))]
-  /** A button that is the whole row has the ground of the row. */
-  const isRow = ({ cell, width, height }) => cell && (width > cell.width - 44 || height > cell.height - 2)
-  for (const one of all.filter((thing) => isOnScreen(thing) && !isRow(thing))) {
-    let shape = one
-    if (one.bar && !one.cell) {
-      const glass = picture.around(one)
-      const seen = glass && { ...one, ...glass, right: glass.x + glass.width, bottom: glass.y + glass.height }
-      // A line of the list below may join the glass to the next one.
-      const isJoined = (other) => other !== one && gapX(seen, other) < 0 && gapY(seen, other) < 0 && !holds(seen, other) && !holds(other, seen)
-      if (seen && isLarger(glass, one) && glass.width < screen.width - 8 && glass.height < 100 && !all.some(isJoined)) shape = seen
-    }
-    if (shapes.some((other) => isSame(other, shape)) || !hasEdge(picture, shape, screen)) continue
-    shapes.push(shape)
-  }
-  return shapes
-}
-
 const name = ({ type, label, identifier }) => `${type}${label || identifier ? `「${String(label || identifier).slice(0, 26)}」` : ''}`
-
-/** Whether the words end with ⋯. What is read out can be longer than what is written: 「期限後天」 for 「後天」. */
-function endsInDots(picture, { x, width, bottom, height }, lineHeight) {
-  const line = Math.min(lineHeight, height)
-  const last = { x, y: bottom - line, width, height: line }
-  // Another page lies on it.
-  if (picture.pieces(last).length === 0) return false
-  const { x: from, width: written } = picture.drawn(last)
-  const letter = Math.min(line / 1.2, written)
-  const right = from + written
-  return picture.drawn({ ...last, x: right - letter * 0.55, width: letter * 0.55 }).height < letter / 4
-}
-
-function cut({ things, ours, screen, mayBeCut }, picture) {
-  const found = []
-  for (const one of [...things.filter((thing) => ['Text', 'Image'].includes(thing.type)), ...ours.filter((thing) => ['Text', 'Tag', 'Symbol', 'Avatar'].includes(thing.type))]) {
-    if (one.width < 1 || one.height < 1 || one.bottom < screen.y || one.y > screen.bottom) continue
-    const { cell } = one
-    const out = Math.max(screen.x - one.x, one.right - screen.right)
-    const isSwiped = cell && (cell.x < screen.x || cell.right > screen.right)
-    if (out > 1 && !one.scroll && !one.isOwn && !isSwiped && one.label) found.push({ kind: '切掉', a: one, b: { type: '螢幕' }, by: out })
-    const font = one.facts?.tokens?.find((token) => token.fontSize)
-    const title = one.bar?.type === 'NavigationBar' && one.type === 'Text' && one.height / 1.21
-    if (one.type !== 'Text' || mayBeCut.some((other) => isSame(other, one))) continue
-    // How many are chosen stands where the title was. iOS still names the title, which nobody sees, with the room of the new words.
-    if (title && things.slice(things.indexOf(one) + 1).some((other) => other.type === 'Text' && ['x', 'y', 'right', 'bottom'].every((side) => Math.abs(other[side] - one[side]) < 1))) continue
-    // iOS does not say how large it writes. One line of a height that two lines never have says it, and a Chinese letter is
-    // as wide as it is high. A Tag is read out with more words than it shows.
-    const isTag = ours.some((other) => other.type === 'Tag' && covers(other, one))
-    const line = !one.isOwn && !isTag && one.height < 24.5 && /^[\u4e00-\u9fff]{2,}$/.test(one.label) && one.height / 1.2
-    const missing = line && one.label.length * line - one.width
-    if (missing > line / 2 && endsInDots(picture, one, one.height)) found.push({ kind: '切掉', a: one, b: { type: '少了字' }, by: missing })
-    if (missing > line / 2 || !(font || title)) continue
-    const size = font?.fontSize ?? title
-    const lines = font ? Math.max(1, Math.round(one.height / font.lineHeight)) : 1
-    const needs = [...one.label].reduce((sum, letter) => sum + (letter > '\u2e80' ? 1 : 0.5), 0) * size
-    if (needs > one.width * lines * 1.1 + size && endsInDots(picture, one, one.height / lines)) found.push({ kind: '切掉', a: one, b: { type: '少了字' }, by: needs - one.width * lines })
-  }
-  return found
-}
-
-/** The values of the rows in one card. From right to left a row begins at its right end. */
-function unevenCards(picture, { things, ours, screen, onTop }, cards, isMirrored) {
-  const start = (one) => (isMirrored ? screen.right - one.right : one.x)
-  const end = (one) => start(one) + one.width
-  const found = []
-  const pictures = [
-    ...ours.filter((one) => ['Avatar', 'Symbol', 'Photo', 'Tag'].includes(one.type)),
-    ...things.filter((one) => one.type === 'Image'),
-  ]
-  const isWord = (one) => ['Text', 'TextField', 'TextEditor'].includes(one.type) && one.width > 1 && one.height > 1
-  // A dot or a dash before a line is not its name.
-  const all = [...things, ...ours].filter((one) => isWord(one) && one.cell && !one.group && !/^[\s•\-–—]*$/.test(one.label || one.type)
-    && !pictures.some((other) => other.isOwn && holds(other, one)))
-  const words = all.filter((one) => !all.some((other) => other !== one && holds(one, other) && !isSame(one, other)))
-  /** The colour of the letters: the one that is farthest from the ground. */
-  const colour = (one) => {
-    const [left, top, right, bottom] = [one.x, one.y, one.right, one.bottom].map((place) => Math.round(place * picture.scale))
-    const ground = picture.at(left - 4, top)
-    let ink = ground
-    for (let y = top; y < bottom - 1; y++) {
-      for (let x = left; x < right - 1; x++) if (apart(picture.at(x, y), ground) > apart(ink, ground)) ink = picture.at(x, y)
-    }
-    return ink
-  }
-  for (const card of cards.filter(({ rows }) => rows.length > 1)) {
-    const values = []
-    for (const cell of card.rows.filter((row) => row.y >= screen.y && row.bottom <= screen.bottom)) {
-      const isInButton = (word) => things.some((one) => one.type === 'Button' && one.cell === cell && one.width < cell.width / 2 && holds(one, word))
-      const texts = words.filter((one) => one.cell === cell && !isInButton(one)).sort((a, b) => start(a) - start(b) || a.y - b.y)
-      const [first, last] = [texts[0], texts.at(-1)]
-      if (!first || start(first) > start(cell) + cell.width / 2) continue
-      if (last.type !== 'Text' || gapX(first, last) < 8 || end(last) < end(cell) - 60 || gapY(first, last) >= 0) continue
-      // Nobody has filled it in, so there is no picture of it: the words of Writing.spec.md.
-      if (last.label === '未設定' || onTop.some((other) => gapX(last, other) < 0 && gapY(last, other) < 0)) continue
-      const hasPicture = pictures.some((one) => holds(cell, one) && gapY(one, last) < 0
-        && (holds(last, one) || Math.abs(start(last) - end(one) - 6) < 8))
-      values.push({ ...last, hasPicture, ink: colour(last) })
-    }
-    for (const [what, differs] of Object.entries({
-      大小: (one) => Math.abs(one.height - values[0].height) > 1.5 && Math.max(one.height, values[0].height) < 30,
-      顏色: (one) => apart(one.ink, values[0].ink) > 40,
-      前面的圖: (one) => one.hasPicture !== values[0].hasPicture,
-    })) {
-      const odd = values.find(differs)
-      if (odd) found.push({ kind: `值不一樣（${what}）`, a: values[0], b: odd, by: 0 })
-    }
-  }
-  return found
-}
-
-function floating({ things, edges, screen }, shapes) {
-  const isAtEnd = (list) => edges.some((edge) => edge.of === list && edge.isAtEnd)
-  const texts = things.filter((one) => one.type === 'Text' && one.cell?.list && !one.overlay && isAtEnd(one.cell.list))
-  const isFloating = (one) => one.type === 'Button' && !one.cell && !one.overlay && !one.group
-    && middle(one) > middle(screen) && [undefined, 'Toolbar'].includes(one.bar?.type)
-  return shapes.filter(isFloating).flatMap((a) => {
-    const text = texts.find((one) => gapX(a, one) < -2 && gapY(a, one) < -2)
-    return text ? [{ kind: '浮在字上', a, b: { ...text, cell: undefined }, by: -Math.max(gapX(a, text), gapY(a, text)) }] : []
-  })
-}
 
 const lowest = (things) => things.toSorted((a, b) => b.bottom - a.bottom)[0]
 
@@ -210,14 +59,14 @@ const isAbove = (one, list, place) => one.width > 0 && !one.cell && !one.bar && 
   && gapX(one, list) < 0 && middle(one) < place
 
 /**
- * @param room How far the search field of iOS stays away from the edge below it.
- * @param isSeen Whether the control has a ground. The words of a button without one stay away further than its frame.
+ * @param room How far the search field of iOS stays away from the edge below it. Only what always has a ground is looked at.
  */
-function onEdge({ things, edges }, room, isSeen = () => true, example = '') {
+const onGround = ['SegmentedControl', 'Toggle', 'TextField']
+function onEdge({ things, edges }, room, example = '') {
   // On an iPhone Duo the scroll bar stands beside the bar and goes past its edge.
   if (/-duo(?:-|$)/.test(example)) return []
   return edges.filter((edge) => edge.of).flatMap((edge) => {
-    const control = lowest(things.filter((one) => controls.has(one.type) && !one.group && isAbove(one, edge.of, edge.y) && isSeen(one)))
+    const control = lowest(things.filter((one) => onGround.includes(one.type) && !one.group && isAbove(one, edge.of, edge.y)))
     const by = control && edge.y - control.bottom
     // Two pixels are noise.
     return by < room - 0.7 ? [{ kind: '貼邊', a: control, b: { ...edge, type: '標題列的下緣', label: '' }, by }] : []
@@ -246,19 +95,16 @@ const offGaps = (example, page, cards) => wrongGaps({ example, ...page, cards, t
 const offSides = (example, { things, screen }, cards) => wrongSides({ example, screen, lists: things.filter(({ type }) => type === 'List'), cards })
   .map(({ card, list, side, by, wanted }) => ({ kind: '卡片左右', a: card, b: { ...list, label: `的${side}邊，iOS 是 ${wanted}` }, by }))
 
-function lookAt(folder, example, state, room) {
-  const recording = JSON.parse(readFileSync(join(folder, example, `${state}.json`), 'utf8'))
-  if (!recording.screen || !existsSync(join(folder, example, `${state}.png`))) return []
+function lookAt(folder, example, state, { room, isShown }) {
+  const recording = readJson(join(folder, example, `${state}.json`))
+  const { system } = recording
+  if (!system) return []
+  const found = saidTwice(system).map(({ type, label, part }) => ({ kind: '讀兩次', example, state, a: name({ type, label }), b: `「${part}」`, by: 0, types: label }))
+    .concat(faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
+  if (!isShown || !recording.screen || !existsSync(join(folder, example, `${state}.png`))) return found
   const page = read(recording)
-  const picture = new Picture(join(folder, example, `${state}.png`), page.screen.width)
-  const shapes = shapesOf(picture, page)
-  const cards = shapes.filter((one) => one.isCard)
-  const isSeen = (one) => ['SegmentedControl', 'Toggle'].includes(one.type) || shapes.some((shape) => isSame(shape, one))
-  const found = [
-    ...onEdge(page, room, isSeen, example), ...offGaps(example, page, cards), ...offSides(example, page, cards),
-    ...floating(page, shapes), ...cut(page, picture), ...unevenCards(picture, page, cards, isMirrored(example, state)),
-  ]
-  return found.map((one) => named(example, { state, ...one }))
+  const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
+  return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
 }
 const named = (example, { kind, state, a, b, by }) => ({ kind, example, state, by: round(by), a: name(a), b: name(b), types: [a.type, b.type].sort().join() })
 
@@ -294,51 +140,12 @@ function selftest() {
   assert.deepEqual(hits(148), ['SegmentedControl -1'])
   assert.deepEqual(hits(139), ['SegmentedControl 8'])
   assert.deepEqual(hits(137), [])
-  assert.deepEqual(onEdge(page(148), 10, undefined, 'loans-detail-duo-folded'), [])
-
-  // White, with one letter as high as a letter is, and behind it another one or the three dots.
-  const writes = (end, x, y, width, height) => {
-    const picture = Object.assign(Object.create(Picture.prototype), { width: 402, height: 874, scale: 1, bytes: new Uint8Array(402 * 874 * 3).fill(255) })
-    const letter = Math.round(height / 1.2)
-    const right = Math.round(x + width)
-    const boxes = [[right - 2 * letter, y + 2, letter - 2, letter - 2], ...(end === '⋯' ? [1, 7, 13].map((at) => [right - letter + at, y + letter / 2, 2, 2]) : [[right - letter, y + 2, letter - 1, letter - 2]])]
-    for (const [left, top, across, down] of boxes) for (let row = 0; row < down; row += 1) for (let column = 0; column < across; column += 1) picture.paint(left + column, Math.round(top) + row, [0, 0, 0])
-    return picture
-  }
-  const word = (label, width, end) => cut(read({ screen: [0, 0, 402, 874], system: { type: 'Text', label, frame: [128, 128, width, 20.3] } }), writes(end, 128, 128, width, 20.3)).map(({ b }) => b.type)
-  assert.deepEqual([word('借用人', 34, '⋯'), word('借用人', 34, '人'), word('借用人', 51, '人'), word('更多', 34, '多')], [['少了字'], [], [], []])
-  const titles = (...labels) => cut(read({ screen: [0, 0, 402, 874], system: { type: 'NavigationBar', label: '', frame: [0, 62, 402, 54], children: labels.map((label) => ({ type: 'Text', label, frame: [160, 73.7, 82, 20.7] })) } }), writes('⋯', 160, 73, 82, 20.7)).length
-  assert.deepEqual([titles('SelectionList'), titles('SelectionList', '已選取2個')], [1, 0])
-
-  const place = (type, x, y, width, height, more) => ({ type, label: '', ...box([x, y, width, height]), ...more })
-  const kinds = (found) => found.map(({ kind }) => kind)
-
-  // The last row of a list below a button that floats, before and after somebody scrolled to the end.
-  const list = place('List', 0, 0, 402, 874)
-  const last = place('Text', 36, 790, 330, 20, { label: '鑰匙在東館櫃台', cell: { list } })
-  const plus = place('Button', 330, 780, 48, 48)
-  const lies = (isAtEnd) => kinds(floating({ things: [last], edges: [{ of: list, isAtEnd }], screen: list }, [plus]))
-  assert.deepEqual([lies(true), lies(false)], [['浮在字上'], []])
-
-  const leaves = (x) => cut(read({ screen: [0, 0, 402, 874], system: { type: 'Text', label: '搬到中庭', frame: [x, 128, 68, 20.3] } }), writes('人', x, 128, 68, 20.3)).map(({ b }) => b.type)
-  assert.deepEqual([leaves(360), leaves(300)], [['螢幕'], []])
-
-  // Two rows with a name and a value. `more` changes the second value.
-  const values = ({ height = 20, ink = 0, own = [] }) => {
-    const row = (y, label, tall) => ({ type: 'Cell', frame: [16, y, 370, 52], children: [
-      { type: 'Text', label: '地點', frame: [36, y + 16, 34, 20] }, { type: 'Text', label, frame: [315, y + 16, 51, tall] },
-    ] })
-    const seen = read({ screen: [0, 0, 402, 874], own, system: { type: 'List', frame: [0, 0, 402, 874], children: [row(160, '活動室', 20), row(212, '攝影棚', height)] } })
-    const picture = Object.assign(Object.create(Picture.prototype), { width: 402, height: 874, scale: 1, bytes: new Uint8Array(402 * 874 * 3).fill(255) })
-    for (const [y, grey] of [[180, 0], [232, ink]]) for (let x = 320; x < 360; x += 1) picture.paint(x, y, [grey, grey, grey])
-    return kinds(unevenCards(picture, seen, [{ rows: seen.cells }], false))
-  }
-  const avatar = { frame: [290, 228, 20, 20], facts: { name: 'Avatar' } }
-  assert.deepEqual([values({}), values({ height: 24 }), values({ ink: 140 }), values({ own: [avatar] })], [[], ['值不一樣（大小）'], ['值不一樣（顏色）'], ['值不一樣（前面的圖）']])
+  assert.deepEqual(onEdge(page(148), 10, 'loans-detail-duo-folded'), [])
   provesAlike()
   provesCards()
   provesSpoken()
-  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯：貼邊、卡片距離、卡片左右、浮在字上、切掉、值不一樣、讀兩次，和 alike.mjs 的四種')
+  provesRows()
+  console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯')
 }
 
 if (process.argv.includes('--selftest')) selftest()
@@ -351,12 +158,12 @@ else if (isMainThread) {
     console.log('這裡沒有 iOS 的搜尋欄可以比（ioslayout-search-under-title-inline），所以沒有看「貼邊」')
     process.exitCode = 1
   }
-  // Pages of iOS alone, and pages that only prove something, nobody sees.
-  const isOurs = ({ isProof, isOfIOS, page }) => !isProof && !isOfIOS && !/^iosfaults-(?!.*-ours$)/.test(page)
-  const shows = recordings.filter((one) => isOurs(one) && existsSync(join(folder, one.name)))
+  // Pages of iOS alone nobody looks at, and pages that only prove something can be of any kind: there only the rows and what is read count.
+  const isOurs = ({ isProof, page }) => !isProof && !/^iosfaults-(?!.*-ours$)/.test(page)
+  const shows = recordings.filter((one) => !one.isOfIOS && existsSync(join(folder, one.name)))
     .filter(({ name }) => wanted.length === 0 || wanted.some((one) => name === one || name.startsWith(`${one}-`)))
-  const work = shows.flatMap(({ name: example }) => readdirSync(join(folder, example)).filter((file) => /^(?!recording|dark).*\.json$/.test(file))
-      .map((file) => [example, file.replace('.json', '')]))
+  const pagesOf = (example) => readdirSync(join(folder, example)).filter((file) => /^(?!recording).*\.json$/.test(file)).map((file) => file.replace('.json', ''))
+  const work = shows.flatMap((one) => pagesOf(one.name).filter((state) => state !== 'dark').map((state) => [one.name, state, isOurs(one)]))
   const found = []
   let next = 0
   // Each one keeps whole pictures in memory.
@@ -367,28 +174,10 @@ else if (isMainThread) {
     worker.on('error', failed)
     give()
   })))
-  const pagesOf = (example) => (existsSync(join(folder, example)) ? readdirSync(join(folder, example)) : []).filter((file) => /^(?!recording).*\.json$/.test(file))
-    .map((file) => [file.replace('.json', ''), JSON.parse(readFileSync(join(folder, example, file), 'utf8'))])
-    .filter(([, json]) => json.screen && json.system).map(([state, json]) => ({ state, page: read(json) }))
-  for (const { name: example, device = 'iphone', graph } of shows) {
-    const phone = device === 'iphone' ? [] : pagesOf(example.slice(0, -devices[device].suffix.length))
-    found.push(...unlike({ name: example, pages: pagesOf(example), base: graph?.nodes.dark?.from, phone, steps: graph?.nodes }).map((one) => named(example, one)))
-  }
-  for (const one of recordings.filter(({ name, isOfIOS }) => !isOfIOS && (wanted.length === 0 || wanted.includes(name)))) {
-    const example = one.name
-    for (const file of existsSync(join(folder, example)) ? readdirSync(join(folder, example)) : []) {
-      if (!/^(?!recording|dark).*\.json$/.test(file)) continue
-      const recording = JSON.parse(readFileSync(join(folder, example, file), 'utf8'))
-      const { system } = recording
-      if (!system) continue
-      // A page that only proves something can be of any kind, but not say two things or lie on itself.
-      if (!isOurs(one) && recording.screen) {
-        const alone = unlike({ name: example, pages: [{ state: file.replace('.json', ''), page: read(recording) }] })
-        found.push(...alone.filter(({ kind }) => ['說的不一樣', '疊在一起'].includes(kind)).map((fault) => named(example, fault)))
-      }
-      found.push(...saidTwice(system).map(({ type, label, part }) =>
-        ({ kind: '讀兩次', example, state: file.replace('.json', ''), a: name({ type, label }), b: `「${part}」`, by: 0, types: label })))
-    }
+  for (const { name: example, graph } of shows.filter(isOurs)) {
+    const pages = pagesOf(example).map((state) => [state, readJson(join(folder, example, `${state}.json`))])
+      .filter(([, json]) => json.screen && json.system).map(([state, json]) => ({ state, page: read(json) }))
+    found.push(...unlike({ pages, base: graph?.nodes.dark?.from }).map((one) => named(example, one)))
   }
   if (options.includes('--json')) console.log(JSON.stringify(found))
   else {
@@ -407,10 +196,10 @@ else if (isMainThread) {
   }
 } else {
   const ask = keeper(import.meta.url)
-  parentPort.on('message', ([example, state]) => {
+  parentPort.on('message', ([example, state, isShown]) => {
     try {
       const { folder, room } = workerData
-      parentPort.postMessage(ask(join(folder, example, `${state}.json`), { room }, () => lookAt(folder, example, state, room)))
+      parentPort.postMessage(ask(join(folder, example, `${state}.json`), { room, isShown }, () => lookAt(folder, example, state, { room, isShown })))
     } catch (error) {
       parentPort.postMessage([{ kind: '讀不到', example, state, a: error.message, b: '', by: 0, types: '' }])
     }

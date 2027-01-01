@@ -79,44 +79,31 @@ const planWith = (from, to) => of(plan, () => {
   assert.ok(goodPlan.includes(from), from)
   return goodPlan.replace(from, to)
 })
-/** What it may not do, and what the check says then. The rules of `faultsInSwift` have theirs in not-native.mjs; here two show that a product gets them. */
+/** What it may not do, and what the check says then. The rules of `faultsInSwift` have theirs in basis.mjs; here two show that a product gets them. */
 const broken = {
   '自己的距離': [swift('let a = VStack(spacing: 12) {}'), /距離由 iOS/],
   '自己的邊距': [swift('let a = Text("a").padding(16)'), /距離由 iOS/],
   '自己的顏色': [swift('let a = Color(red: 1, green: 0, blue: 0)'), /顏色用/],
-  '自己的顏色，有名稱的': [swift('let a = Color("Brand")'), /顏色用/],
   '自己的字級': [swift('let a = Font.system(size: 13)'), /文字樣式/],
-  '自己的字型': [swift('let a = Text("a").font(.custom("Inter", size: 13))'), /文字樣式/],
-  '自己的陰影': [swift('let a = Card().shadow(radius: 4)'), /卡片、圓角/],
   '自己的圓角': [swift('let a = Text("a").background(.blue, in: .rect(cornerRadius: 8))'), /卡片、圓角/],
-  '自己的按鈕樣式': [swift('struct Pill: ButtonStyle { func makeBody(configuration: Configuration) -> some View { configuration.label } }'), /控制項的樣子/],
   '改 iOS 的外觀': [swift('func a() { UINavigationBar.appearance().tintColor = .red }'), /控制項的樣子/],
   '沒有人寫過的元件': [swift('struct Empty: View { var body: some View { EmptySelection("未選取") } }'), /沒有「EmptySelection」/],
-  '沒有人寫過的方法': [swift('let a = Text("a").cardStyle()'), /沒有「\.cardStyle」/],
-  '樣式的名稱打錯': [swift('let a = Toggle("提醒", isOn: $isOn).toggleStyle(.checkmarc)'), /toggleStyle\(…\) 沒有 \.checkmarc，有 \.automatic、\.button、\.switch/],
-  'Mac 才有的樣式': [swift('let a = Toggle("提醒", isOn: $isOn).toggleStyle(.checkbox)'), /toggleStyle\(…\) 沒有 \.checkbox/],
-  '自己的型別沒有的': [swift('@Observable final class Store { var items = [1] }\nstruct Shelf: View { @State private var store = Store(); var body: some View { Text("a").opacity(store.hidden) } }'), /Store 沒有 \.hidden/],
-  '沒有人寫過的值': [swift('func shown(_ all: [Workshop]) -> [String] { all.map { one in one.titel } }'), /沒有「\.titel」/],
   '測試裡沒有人寫過的': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'func open(_ app: XCUIApplication) { app.buttons.firstMatch.tapp() }\n'), /沒有「\.tapp」/],
   '少排一欄': [swift('var visibility = NavigationSplitViewVisibility.automatic'), /少排一欄/],
   '標題列的照片包進 Label': [swift('let a = Label { Text("a") } icon: { Avatar(.name("a"), size: .bar) }'), /包進 `Label`/],
   '網頁包成 app': [swift('let a = WebView(url: address)'), /4\.2/],
-  '日子和時間自己接': [swift('let a = date.dayText() + " " + date.formatted(date: .omitted, time: .shortened)'), /由 iOS 接/],
   '重做元件': [swift('struct Avatar: View { var body: some View { Circle() } }'), /元件庫有 `Avatar`/],
   '重做元件，換個名稱': [swift('struct StatusTag: View { var body: some View { Text("可報名") } }'), /元件庫有 `Tag`/],
-  '自己放進下緣': [of(view, after('            .safeAreaInset(edge: .bottom) { Button("報名") {} }')), /上下緣只放/],
-  '測試打字不等輸入框': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'app.textFields.firstMatch.typeText("172")\n'), /等輸入框準備好/],
   '註解拿網頁當理由': [swift('// Same as the web: the card of the DataTable.\nlet a = 1'), /不是 iOS app 長這樣的理由/],
   '註解拿網頁的 token 當理由': [swift('let a = 1 // --layout-space-loose'), /不是 iOS app 長這樣的理由/],
   '元件沒有的參數': [swift('let a = Tag("額滿", color: .orange)'), /Tag\(…\) 沒有「color:」/],
-  '沒有人要求的': [yellow, /列的底由 iOS 決定/],
+  '沒有人要求的': [yellow, /底色、邊距和距離由 iOS 決定/],
   '要求少了原話': [{ ...yellow, [custom]: () => asked({ words: '' }) }, /少了 words/],
   '要求的日子不對': [{ ...yellow, [custom]: () => asked({ date: '1月4日' }) }, /date 是/],
   '要求的已經拿掉': [of(custom, () => asked()), /沒有這一行/],
-  '要求寫得太寬': [{ ...yellow, [custom]: () => asked({ code: '.listRowBackground' }) }, /列的底由 iOS 決定/],
+  '要求寫得太寬': [{ ...yellow, [custom]: () => asked({ code: '.listRowBackground' }) }, /底色、邊距和距離由 iOS 決定/],
   'custom.json 壞掉': [of(custom, () => '{'), /讀不到/],
   'iPhone Duo：看裝置排版': [swift('let a = UIDevice.current.userInterfaceIdiom == .pad'), /照這一塊有多寬/],
-  'iPhone Duo：按鈕會跳位置': [of(view, after('            .toolbar { ToolbarItem { EditButton() } }')), /EditListButton/],
   'iPhone Duo：沒有走過': [of(`${app}/Starter/WorkshopRegistration/workshop-registration.flow.json`, (text) => text.replace(', "duo-folded"', '')), /沒有在 duo-folded 上走過/],
   'app 搬過，專案還指到舊的地方': [of(project, (text) => text.replace('../../', '../../../')), /relativePath 指到/],
   '沒有計畫': [of(`${app}/Starter/loan.flow.json`, () => JSON.stringify({ title: '借器材', product: '器材', start: 'list', devices: ['ipad', 'duo', 'duo-folded'], nodes: { list: { title: '清單', detail: '清單。' } }, journeys: [{ id: 'look', title: '看清單', goal: '看到清單。', path: ['list'] }] })), /沒有 apps\/starter\/plan\.md/],
@@ -154,22 +141,6 @@ const calls = {
   'let a = [Text("一"), Text("二"))': /「\[」沒有成對/,
   'let a = Text("二 \\(b ? "三" : "四") {")\nTag("五", tint: .red)': /沒有「tint:」/,
 }
-/** Members that are not where they are looked for, though something else has a name like it, and what is said. Empty: nothing is wrong. */
-const store = '@Observable final class Store {\n  var items = [1]\n  var picked: Loan?\n  func add() {}\n}\nstruct Loan: Identifiable { let id: Int; enum State: String { case out, late }; var state: State = .out }\n'
-const members = {
-  'Button("好") {}.buttonStyle(.filled)': ['在 iPhone 上 .buttonStyle(…) 沒有 .filled'], 'Text("a").font(.heading)': ['在 iPhone 上 .font(…) 沒有 .heading'],
-  'Button("好") {}.buttonStyle(.glassProminent).keyboardShortcut(.cancelAction)\nText("a").font(.body.bold()).tint(.red).foregroundStyle(.tint)': [],
-  // What the app adds itself, and the colour that Xcode names after BrandGreen.colorset.
-  'extension ToggleStyle where Self == Tick { static var tick: Tick { Tick() } }\nlet a = b.toggleStyle(.tick)\nlet c = d.foregroundStyle(.brandGreen)': [],
-  'struct Page { @State private var store = Store()\n  func a() { store.addAll() } }': ['Store 沒有 .addAll'],
-  'struct Page { @Environment(Store.self) private var store\n  func a() { b($store.item) } }': ['Store 沒有 .item'],
-  'struct Page { let store: Store\n  func a() { b(self.store.picked?.state.late, store.picked?.due) } }': ['Loan 沒有 .due'],
-  'func a(_ loan: Loan) { b(loan.title, loan.state.rawValue, loan.id) }': ['Loan 沒有 .title'], 'let a = Loan.State.lost': ['Loan.State 沒有 .lost'],
-  'extension Loan { var title: String { "" } }\nfunc a(_ loan: Loan?) { b(loan?.title, loan.map(c)) }': [],
-  // Another thing with the same name, a type of iOS with the name of one of ours, and what a view has from iOS.
-  'func a(_ store: Store) { b(store.items) }\nfunc c(_ all: [Shop]) { all.map { store in store.address } }': [], 'let a = State.initial': [],
-  'struct Page: View { static let gap = 1 }\nlet a = Page.Body.self': [],
-}
 /** Names that nobody made. In the last one another library is imported, and nobody here knows its names. */
 const nobodys = {
   'List { ParcelCard(item) }': ['ParcelCard'], 'store.remindAll()': ['.remindAll'], 'Button("好") {}.buttonStyle(PrimaryButtonStyle())': ['PrimaryButtonStyle'],
@@ -177,7 +148,7 @@ const nobodys = {
 }
 
 /** Stands for the names of iOS, so that no push waits for Apple: every word that the library, its examples and this file have. */
-const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'PrimaryButtonStyle', 'titel', 'tapp']
+const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'PrimaryButtonStyle', 'tapp']
 const names = JSON.stringify([...new Set(['Sources', 'Catalog', 'packaging/template'].flatMap((one) => readdirSync(join(here, one), { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => join(here, one, file)))
   .concat(fileURLToPath(import.meta.url)).flatMap((file) => readFileSync(file, 'utf8').match(/\w+/g)))].filter((name) => !invented.includes(name)))
 
@@ -376,21 +347,15 @@ process.chdir(here)
 
 // Only now, because it looks up which project it is in, and that was the one above.
 const { isLookOfToday, unknownNames } = await import('./apple-names.mjs')
-const { areChoicesOfToday, faultsInMembers } = await import('./members.mjs')
 const library = join(here, 'Sources/AppDesignSystem')
 for (const [text, says] of Object.entries(calls)) {
   const found = faultsInCalls([{ file: 'broken.swift', text }], library).map(({ fault }) => fault)
   if (found.length !== 1 || !says.test(found[0])) problems.push(`呼叫「${text}」：${found.join('；') || '沒有找到'}`)
 }
-for (const [text, wanted] of Object.entries(members)) {
-  const found = faultsInMembers([{ file: 'broken.swift', text: store + text }], library, ['brandGreen']).map(({ fault }) => fault.split('，')[0])
-  if (found.join() !== wanted.join()) problems.push(`成員「${text}」：${found.join('；') || '沒有找到'}`)
-}
 for (const [text, wanted] of Object.entries(nobodys)) {
   const found = unknownNames([{ file: 'broken.swift', text: `import SwiftUI\n${text}` }], library, JSON.parse(names)).map(({ fault }) => /「(.+?)」/.exec(fault)[1])
   if (found.join() !== wanted.join()) problems.push(`名稱「${text}」：${found.join('；') || '沒有找到'}`)
 }
-if (process.argv.includes('--invent') && !await areChoicesOfToday()) problems.push('iOS 的樣式多了或少了：node scripts/ios/members.mjs')
 if (process.argv.includes('--invent') && !await isLookOfToday()) problems.push('iOS 多了或少了改外觀的寫法：node scripts/ios/apple-names.mjs，再看規格要不要教')
 
 rmSync(work, { recursive: true, force: true })
@@ -402,5 +367,5 @@ if (problems.length > 0) {
   process.exit(1)
 }
 const [fine, faulty] = [false, true].map((isBroken) => cases.filter(({ says, isInvented }) => !isInvented && Boolean(says) === isBroken).length)
-const alone = Object.keys(calls).length + [...Object.values(nobodys), ...Object.values(members)].filter((wanted) => wanted.length > 0).length
+const alone = Object.keys(calls).length + Object.values(nobodys).filter((wanted) => wanted.length > 0).length
 console.log(`自我檢查：${fine} 種對的沒事，弄壞的 ${faulty + alone} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)

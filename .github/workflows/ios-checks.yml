@@ -37,25 +37,15 @@ jobs:
 
       - run: npm ci --ignore-scripts
 
-      # With the Chrome of the machine.
-      - name: Colours still match the installed design system
-        run: npm run ios:colors:check
+      # Colours and stories are as their tools make them, a Mac that misses something says what, and a change makes only those
+      # recordings out of date that show it.
+      - name: The tools make what is here, and do what they say
+        run: npm run ios:tools
 
-      - name: The specifications and the examples fit together, and tell which components are used
+      # On Mondays also every sentence of Apple, on its page. A push does not wait for Apple's server.
+      - name: Every rule, every example and everything that iOS does not give has its basis
         if: '!cancelled()'
-        run: npm run ios:stories
-
-      - name: Every rule has its basis, and nothing of the web design system is in it
-        if: '!cancelled()'
-        run: npm run ios:basis -- --selftest && npm run ios:basis
-
-      - name: Everything taken from iOS comes from where it does the same job
-        if: '!cancelled()'
-        run: npm run ios:same-job -- --selftest && npm run ios:same-job
-
-      - name: Every specification says what does not come from iOS
-        if: '!cancelled()'
-        run: npm run ios:not-native -- --selftest && npm run ios:not-native
+        run: npm run ios:basis -- --selftest && npm run ios:basis ${{ github.event_name == 'schedule' && '&& npm run ios:basis -- --quotes' || '' }}
 
       - name: Everything is said once, leads somewhere, is used by somebody and says where it comes from, and the rules are short
         if: '!cancelled()'
@@ -66,19 +56,6 @@ jobs:
         if: '!cancelled()'
         run: node scripts/ios/check-app-selftest.mjs ${{ github.event_name == 'schedule' && '--invent' || '' }} && npm run ios:check-app ${{ github.event_name == 'schedule' && '-- --apple' || '' }}
 
-      # With a network, because it reads the pages. A push does not wait for Apple's server.
-      - name: Everything that Apple writes about iPhone Duo is kept to
-        if: '!cancelled()'
-        run: npm run ios:duo -- --selftest && npm run ios:duo ${{ github.event_name == 'schedule' && '-- --pages' || '' }}
-
-      - name: A Mac that misses something says what
-        if: '!cancelled()'
-        run: node scripts/ios/check-on-mac.mjs
-
       - name: What must not get public is found before a push
         if: '!cancelled()'
         run: node scripts/ios/check-private-terms-selftest.mjs
-
-      - name: A change makes only those recordings out of date that show it
-        if: '!cancelled()'
-        run: node scripts/ios/plan-recordings.mjs --selftest

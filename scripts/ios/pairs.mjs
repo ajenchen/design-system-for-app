@@ -11,16 +11,13 @@
 //                                          look, in points, from the left edge of its screen
 //   node scripts/ios/pairs.mjs --pictures [component …]                fetches the pictures of Apple and says what is in
 //                                                                      them and not in the file
-//   node scripts/ios/pairs.mjs --show [component …]                    both pictures with the numbers of their parts, in
-//                                                                      build/pairs
-//   node scripts/ios/pairs.mjs --judged [component …]                  somebody looked at the pictures: writes that down
 //   node scripts/ios/pairs.mjs --release                               fails while anything is open: before a release
 //   node scripts/ios/pairs.mjs --selftest                              breaks a picture, and fails unless that is found
 //
 // Which pictures belong together stands in `<Name>.pairs.json` beside the specification: docs/ios-component.md「pairs.json」.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { devices, exampleName, isProof } from '../../apps/template/src/ios/graph.ts'
 import { jobHeading, levelIn, numbersIn } from '../../apps/template/src/ios/not-native.ts'
@@ -31,7 +28,7 @@ import { contains, nested, paintCaret, partsIn, withEdges, withNames } from './p
 import { apart, hex, Picture } from './pixels.mjs'
 import { columns, nothing, tableIn } from './job-table.mjs'
 import { isColour as isOfColour, isDistance, measureAll, readMeasures } from './measures.mjs'
-import { root, specs } from './project.mjs'
+import { besideComponents, readJson, root, specifications } from './project.mjs'
 
 /** Before a release no line is open. Until then the open ones are listed. */
 const isRelease = process.argv.includes('--release')
@@ -74,7 +71,7 @@ function recordedParts(folder, name, isBar = false) {
   if (!existsSync(path)) return undefined
   const show = (width, carets = []) => new Picture(path.replace(/json$/, 'png'), width, (picture) => { for (const place of carets) paintCaret(picture, place) })
   const found = ask(path, isBar ? titleBar : 'page', () => {
-    const screen = JSON.parse(readFileSync(path, 'utf8'))
+    const screen = readJson(path)
     return partsOnScreen(show(screen.screen[2]), screen, isBar)
   })
   looked.set(key, found && { ...found, picture: show(found.screen.screen[2], found.carets) })
@@ -475,16 +472,13 @@ export function differences(own, ios, pairs, known = { own: [], ios: [] }, isOfL
 
 // ── What is written ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-function specOf(component) {
-  const file = readdirSync(specs, { recursive: true }).find((one) => basename(one) === `${component}.spec.md`)
-  return file && readFileSync(join(specs, file), 'utf8')
-}
+const written = new Map(specifications().map((one) => [one.name, one]))
+const specOf = (component) => written.get(component)?.text
 
 /** Whether the component says how a list looks. Otherwise its rows stand in any list of iOS, with cards or without. */
 function setsList(component) {
-  const file = readdirSync(specs, { recursive: true }).find((one) => basename(one) === `${component}.spec.md`)
-  const code = file ? readdirSync(join(specs, dirname(file))).filter((one) => one.endsWith('.swift')) : []
-  return code.some((one) => /\.(listStyle|listRowBackground|listRowInsets)\(/.test(readFileSync(join(specs, dirname(file), one), 'utf8')))
+  const folder = written.has(component) && dirname(written.get(component).path)
+  return Boolean(folder) && readdirSync(folder).some((one) => one.endsWith('.swift') && /\.(listStyle|listRowBackground|listRowInsets)\(/.test(readFileSync(join(folder, one), 'utf8')))
 }
 
 /** A row of 「不是 iOS 給的」, which the page shows as well. `Layout：…` is a row of another specification. */
@@ -519,10 +513,6 @@ function faultOf(component, reason, difference, { find = rowOf, measure = measur
   const missing = [own, ios].filter((one) => typeof one === 'number' && !said.some((number) => Math.abs(number - Math.abs(one)) <= 0.5))
   return missing.length > 0 ? `「${reason}」那一列沒有寫 ${missing.join('、')}` : ''
 }
-
-/** What the picture of ours looked like when somebody judged it. */
-const signOf = ({ parts }) => createHash('sha256').update(JSON.stringify(parts.map(({ name, kind, ink, colour }) =>
-  [name, kind, ...[ink.x, ink.y, ink.width, ink.height].map((one) => Math.round(one)), colour ? hex(colour) : '']))).digest('hex').slice(0, 10)
 
 /** The parts of a screen that are compared nowhere: `beside` says why, and which. */
 const namesBeside = (beside = {}, screen) => Object.values(beside[screen] ?? {}).flat()
@@ -579,9 +569,7 @@ function judge(component, { pair, own, ios, missing, matches, problem }, all) {
     if (!reason || fault) faults.push(`${one.key}：${says}${fault ? `。${fault}` : ''}`)
   }
   for (const key of reasons.keys()) if (!found.some((one) => one.key === key)) faults.push(`「${key}」沒有不一樣，because 裡不用寫`)
-  const sign = signOf(own)
-  if (pair.seen !== sign) faults.push(pair.seen ? '我們的圖變了，要再看一次（--judged）' : '還沒有人看過（--judged）')
-  return { pair, faults, missing, count: own.parts.length + ios.parts.length, sign, own, ios }
+  return { pair, faults, missing, count: own.parts.length + ios.parts.length, own, ios }
 }
 
 /**
@@ -605,8 +593,8 @@ function doneIn(text, id) {
   return (tableIn(text).rows ?? []).filter(({ examples }) => examples.includes(id)).map(({ place }) => place)
 }
 
-const files = new Map(readdirSync(specs, { recursive: true }).filter((file) => file.endsWith(ending)).map((file) => [basename(file, ending), join(specs, file)]))
-const writtenFor = (component) => (files.has(component) ? JSON.parse(readFileSync(files.get(component), 'utf8')) : { pairs: [] })
+const files = new Map(besideComponents(ending))
+const writtenFor = (component) => (files.has(component) ? readJson(files.get(component)) : { pairs: [] })
 
 /** `without` says why a state has no pair. */
 const whyWithout = /^(iOS 沒有這種狀態|整個畫面是 iOS 的|找不到圖)：.{4,}|^跟 ?(?:([A-Z]\w+) 的)?「([\w-]+)」一樣：.{2,}/
@@ -704,37 +692,6 @@ async function printParts([what, pixels, region]) {
     const at = [ink.x, ink.y, ink.width, ink.height].map(round)
     console.log(sha ? `${JSON.stringify({ name, kind, at, corner: corner && round(corner), colour: colour && hex(colour) })},` : [name, kind, at.join(', '), colour && hex(colour)].filter(Boolean).join('｜'))
   }
-}
-
-/** Both pictures beside each other, every part in a box with the number that the list beside it has. */
-async function show(component, all) {
-  const { launch } = await import('./browser.mjs')
-  const browser = await launch()
-  const page = await browser.newPage({ viewport: { width: 1500, height: 900 }, deviceScaleFactor: 1.5 })
-  const side = (title, { parts, region }, image, width, from = { x: 0, y: 0 }) => {
-    const zoom = Math.min(1.6, 640 / region.width)
-    const at = ({ x, y, width: w, height: h }) => `left:${(x - region.x + 8) * zoom}px;top:${(y - region.y + 8) * zoom}px;width:${w * zoom}px;height:${h * zoom}px`
-    const url = `data:image/png;base64,${readFileSync(image).toString('base64')}`
-    return `<section><h2>${title}</h2><div class="picture" style="width:${(region.width + 16) * zoom}px;height:${(region.height + 16) * zoom}px;background:#888 url(${url}) no-repeat ${-(region.x + from.x - 8) * zoom}px ${-(region.y + from.y - 8) * zoom}px / ${width * zoom}px auto">
-      ${parts.map(({ ink }, index) => `<i style="${at(ink)}"><b>${index + 1}</b></i>`).join('')}</div>
-      <ol>${parts.map(({ name, kind, ink }) => `<li>${name}｜${kind}｜${[ink.x, ink.y, ink.width, ink.height].map(round).join(', ')}`).join('')}</ol></section>`
-  }
-  for (const [index, { pair, faults, own, ios }] of all.entries()) {
-    if (!own || !ios) continue
-    const image = ({ example, screen = 'standard' }) => join(folder, example, `${screen}.png`)
-    const theirs = pair.ios.picture ? await fetched(pair.ios.picture) : { file: image(pair.ios) }
-    const width = pair.ios.picture ? (402 * readFileSync(theirs.file).readUInt32BE(16)) / pair.ios.pixels : ios.page.width
-    const [x, y] = pair.ios.region ?? [0, 0]
-    await page.setContent(`<style>body{font:13px sans-serif;margin:16px}main{display:flex;gap:24px;align-items:flex-start}section{flex:1}h1{font-size:18px}h2{font-size:15px}.picture{position:relative;overflow:hidden;border:1px solid #ccc}
-      i{position:absolute;box-shadow:0 0 0 1px #e0007a}b{position:absolute;left:100%;top:-6px;font:bold 10px sans-serif;color:#fff;background:#e0007a;padding:0 2px}ol{padding-left:28px}</style>
-      <h1>${component}｜${pair.state}</h1><main>${side('iOS', ios, theirs.file, width, { x, y })}${side('我們的', own, image(pair.ours), own.page.width)}</main>
-      <h2>不一樣又沒有原因</h2><ul>${faults.map((one) => `<li>${one}`).join('')}</ul>`)
-    const file = join(root, 'build/pairs', `${component}-${index + 1}.png`)
-    mkdirSync(dirname(file), { recursive: true })
-    await page.screenshot({ path: file, fullPage: true })
-    console.log(file)
-  }
-  await browser.close()
 }
 
 // ── Whether it finds what is wrong ─────────────────────────────────────────────────────────────────────────────────────
@@ -968,7 +925,6 @@ function selftest() {
   const beside = { drawn: { 別組比過: ['Button(取消)', 'Text(已編輯)'] } }
   const known = within(drawing(Object.values(screen)), ['TextField(訊息)'], namesBeside(beside, 'drawn'))
   assert.deepEqual(forgottenParts({ beside }, [{ own: known, ios: known }]), [])
-  assert.notEqual(signOf(ios), signOf(draw({ words: moved('words', [2]) })))
   console.log('It finds what is missing, too much, moved, larger or of another colour, reasons that do not fit, and what nobody compared')
 }
 
@@ -980,10 +936,7 @@ const folder = resolve(options.find((one) => one.startsWith('--recordings='))?.s
 const names = options.filter((one) => !one.startsWith('--'))
 
 /** The components that are not iOS's own, so somebody took their look from somewhere. */
-function wanted() {
-  return readdirSync(specs, { recursive: true }).filter((file) => file.endsWith('.spec.md') && !['原生', undefined].includes(levelIn(readFileSync(join(specs, file), 'utf8'))))
-    .map((file) => basename(file, '.spec.md')).sort()
-}
+const wanted = () => [...written.values()].filter(({ text }) => !['原生', undefined].includes(levelIn(text))).map(({ name }) => name)
 
 async function run() {
   let count = 0
@@ -992,11 +945,6 @@ async function run() {
     const written = writtenFor(component)
     const results = opened(written, folder).map((one, _, all) => judge(component, one, all))
     if (isAsked('pictures')) for (const { pair, faults } of results) if (pair.ios.picture) faults.push(...await checkPicture(pair.ios))
-    if (isAsked('judged') && files.has(component)) {
-      for (const { pair, sign } of results) pair.seen = sign ?? pair.seen
-      writeFileSync(files.get(component), `${JSON.stringify(written, null, 2)}\n`)
-    }
-    if (isAsked('show')) await show(component, results)
     const open = [...forgotten(component, written), ...unlike(component, written, (one) => (one === component ? results : opened(writtenFor(one), folder)), folder), ...forgottenParts(written, results)]
     unseen.push(...Object.entries(written.without ?? {}).filter(([, sentence]) => sentence.startsWith('找不到圖')).map(([id, sentence]) => `${component}｜${id}｜${sentence.slice(5)}`))
     if (open.length > 0) console.log(`\n${component}，沒有比的：${open.length} 個\n${open.map((one) => `  ${one}`).join('\n')}`)

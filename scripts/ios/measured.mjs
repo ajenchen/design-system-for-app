@@ -10,12 +10,12 @@
 // specification says another number or a name that does not exist, or speaks of a device on which nothing was looked at.
 // What nobody recorded yet fails only with --complete and on main.
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { inOneLine, needsProof, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
 import { components, needsAll, recordings } from './definitions.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
-import { root, specs } from './project.mjs'
+import { readJson, root, specifications } from './project.mjs'
 import { devicesOfProof, hasScreen, hasTest, unseenDevices } from './proofs.mjs'
 
 const options = process.argv.slice(2)
@@ -101,9 +101,8 @@ if (process.argv.includes('--selftest')) {
 }
 
 const measures = measureAll(readMeasures(), recorded)
-const files = readdirSync(specs, { recursive: true }).filter((file) => file.endsWith('.spec.md'))
-const specifications = files.map((file) => ({ name: basename(file, '.spec.md'), text: readFileSync(join(specs, file), 'utf8') }))
-const all = readNotNative(specifications, components)
+const written = specifications()
+const all = readNotNative(written, components)
 const { problems, unchecked, elsewhere, unquoted } = check(all, measures)
 
 console.log(inOneLine(all.filter(({ name }) => isWanted(name)), Object.fromEntries(measures.map((one) => [one.id, one]))))
@@ -113,7 +112,7 @@ print('量過的', mine.map(({ component, id, pair, results }) =>
   [`${component}｜${id}｜${pair}`, ...results.map(({ place, ios, ours, isSame }) => `${place} iOS ${ios}、我們 ${ours}${isSame ? '' : '  ✗'}`)].join('｜')))
 const missing = [...new Set(mine.flatMap((one) => one.missing))]
 print('還沒有錄影', missing)
-const named = new Set(specifications.flatMap(({ text }) => text.match(/[a-z][a-z0-9-]+/g)))
+const named = new Set(written.flatMap(({ text }) => text.match(/[a-z][a-z0-9-]+/g)))
 const unused = mine.filter(({ id }) => !named.has(id)).map(({ component, id }) => `${component}｜${id}`)
 print('規格沒有提到的量法', unused)
 const open = unchecked.filter(({ name }) => isWanted(name)).map(({ text }) => text)
@@ -126,7 +125,7 @@ const flat = (node) => node.type === 'Alert' ? [] : [node, ...(node.children ?? 
 const isNamedOnce = (label) => label && new Set(label.split('、')).size === label.split('、').length
 const nameless = [...new Set(recordings.filter(({ component }) => isWanted(component)).flatMap(({ name, graph }) =>
   Object.keys(graph.nodes).map((id) => join(recorded, name, `${id}.json`)).filter((file) => existsSync(file))
-    .map((file) => JSON.parse(readFileSync(file, 'utf8'))).filter(({ own }) => own.length > 0)
+    .map((file) => readJson(file)).filter(({ own }) => own.length > 0)
     .flatMap(({ system }) => flat(system))
     .filter(({ type, label, value }) => ['TextField', 'SecureField'].includes(type) && value && !isNamedOnce(label))
     .map(({ value }) => `${name}｜${value.replaceAll('\n', ' ').slice(0, 20)}`)))]

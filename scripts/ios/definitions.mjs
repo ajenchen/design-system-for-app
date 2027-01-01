@@ -59,6 +59,12 @@ const parts = {
   step: { needs: ['title', 'detail'], may: ['from', 'action', 'trigger', 'wide'] },
   journey: { needs: ['id', 'title', 'goal', 'path'], may: [] },
 }
+export const poses = { half: '半摺', upright: '打開直拿', sideways: '摺著橫拿' }
+/** One flow of a product is seen in every pose of an iPhone Duo. Its steps have these names. */
+export const notHeld = (flows) => {
+  const steps = new Set(flows.flatMap(({ flow }) => (flow.devices?.includes('duo') ? Object.keys(flow.nodes) : [])))
+  return Object.entries(poses).filter(([step]) => !steps.has(step)).map(([step, what]) => `沒有一條流程走過「${what}」。在 duo 的一條流程裡加一步 ${step}`)
+}
 /** What a flow lacks or has too much, so that its page would have a hole, or a way that nobody can go. */
 export function faultsOfFlow({ name, flow }) {
   const has = (one) => (Array.isArray(one) ? one.length > 0 : one !== undefined && one !== '')
@@ -70,8 +76,8 @@ export function faultsOfFlow({ name, flow }) {
   const leads = (from, to) => nodes[to]?.from === from || links.some((link) => link.from === from && link.to === to)
   return [
     ...shape('', flow, parts.flow),
-    // ios:duo asks for iPhone Duo. What only a phone that folds can do has no iPhone and no iPad.
-    ...(flow.devices?.includes('ipad') || flow.without?.ipad || flow.iphone === false ? [] : ['沒有在 ipad 上走過']),
+    // What only a phone that folds can do has no iPhone and no iPad.
+    ...['ipad', 'duo', 'duo-folded'].filter((device) => !flow.devices?.includes(device) && !flow.without?.[device]?.trim() && flow.iphone !== false).map((device) => `沒有在 ${device} 上走過`),
     ...[start, settingsOf].filter((step) => step && !nodes[step]).map((step) => `沒有「${step}」這個畫面`),
     ...Object.entries(nodes).flatMap(([id, step]) => [
       ...shape(`${id} `, step, parts.step),

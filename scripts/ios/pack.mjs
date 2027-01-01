@@ -14,7 +14,7 @@ import { components, groups } from './definitions.mjs'
 import { pack } from './npm-pack.mjs'
 import { withoutSource } from './origins.mjs'
 import { hasRecordings, packPictures } from './pack-pictures.mjs'
-import { root, specs } from './project.mjs'
+import { filesOfGit as files, root, specs } from './project.mjs'
 
 const target = join(root, 'build/npm')
 const stage = join(target, 'package')
@@ -23,10 +23,6 @@ const put = (path, text) => {
   mkdirSync(dirname(join(stage, path)), { recursive: true })
   writeFileSync(join(stage, path), text)
 }
-/** Only what git knows or would add, so that nothing private or built gets in. */
-const files = (...folders) => execFileSync(
-  'git', ['ls-files', '--cached', '--others', '--exclude-standard', '--deduplicate', ...folders], { cwd: root },
-).toString().trim().split('\n')
 
 const unknown = withoutSource()
 if (unknown.length) throw Error(unknown.join('\n'))

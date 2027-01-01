@@ -1,5 +1,5 @@
 // What in the library does not come from iOS, read from the section 「不是 iOS 給的」 of the specifications. The page
-// (pages/not-native) and scripts/ios/not-native.mjs both use this file, so they cannot differ.
+// (pages/not-native) and scripts/ios/basis.mjs both use this file, so they cannot differ.
 //
 // Every row needs a basis (「依據」), and only four count. Which ones and why: docs/ios-component.md「依據怎麼寫」.
 import { exampleName, faultSet, isProof, isRepair, type Component } from './graph.ts'
@@ -7,7 +7,7 @@ import { exampleName, faultSet, isProof, isRepair, type Component } from './grap
 const heading = '不是 iOS 給的'
 const columns = ['項目', '我們的', 'iOS', '為什麼', '依據']
 const sentence = '全部是 iOS 給的。'
-/** Which job somebody does there, and where iOS has the same one. scripts/ios/same-job.mjs reads it. */
+/** Which job somebody does there, and where iOS has the same one. scripts/ios/basis.mjs reads it. */
 export const jobHeading = '在 iOS 哪裡做同一件事'
 
 /** What a component is made of, the most of our own first. */
@@ -86,7 +86,7 @@ type Known = {
   ours: string[]
 }
 
-export const isFromApple = (text: string) => /\]\(https:\/\/([a-z]+\.)?apple\.com\/[^)]+\)/.test(text)
+const isFromApple = (text: string) => /\]\(https:\/\/([a-z]+\.)?apple\.com\/[^)]+\)/.test(text)
 
 /** What is wrong with the basis of a row, if anything. */
 function doubt({ native, why, basis, source }: Decision, about: string, { faults, ours }: Known) {
@@ -267,6 +267,3 @@ export function inOneLine(all: NotNative[], states: States) {
   const counts = (Object.keys(answers) as Answer[]).map((kind) => ({ kind, count: found.filter((one) => one === kind).length }))
   return `共 ${found.length} 項：${counts.filter(({ count }) => count > 0).map(({ kind, count }) => `${answers[kind]} ${count}`).join('、')}`
 }
-
-/** Nothing in it was decided by us. */
-export const isAllNative = ({ decisions, problems }: NotNative) => decisions.length + problems.length === 0

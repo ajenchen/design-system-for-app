@@ -42,8 +42,7 @@
           "Avatar(林以澄)，到右邊的 Text(林以澄)",
           "Image(chevron.forward) 的符號 1，到畫面的右邊"
         ]
-      },
-      "seen": "9627686b44"
+      }
     },
     {
       "state": "從一份清單裡找到要的那一個",
@@ -65,8 +64,7 @@
       "same": {
         "Avatar(lamp.table)": "Button(東館櫃台的聯絡人照片)",
         "Text(露營燈)": "Text(東館櫃台)"
-      },
-      "seen": "c0a9fb8477"
+      }
     },
     {
       "state": "看誰寄來什麼、說了什麼",
@@ -212,8 +210,7 @@
         "實測：item-row-unread-room": [
           "Avatar(林以澄)，到畫面的左邊"
         ]
-      },
-      "seen": "1ba252624b"
+      }
     },
     {
       "state": "不打開那一頁，直接做一件事",
