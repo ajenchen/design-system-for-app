@@ -66,7 +66,7 @@ final class FirstRowTests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [isThere], timeout: 10), .completed, "The page that opened by itself lies on the list")
         row.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
-        for angle in [180, 0, 180] { try recorder.turnHinge(to: angle) }
+        for angle in [180.0, 0, 180] { try recorder.turnHinge(to: angle) }
         XCTAssertTrue(page.exists, "The page that was chosen is gone")
     }
 
