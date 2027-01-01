@@ -13,7 +13,7 @@
 | 清單外面的那兩種 | `.pageMargins()`，面板、分割畫面的每一欄、由右到左都對；整頁的上下另外加 `.scenePadding(.vertical)` |
 | 浮在底部的：留言輸入列 | 元件已經包含，不用寫。離多遠見下面「不是 iOS 給的」的「浮在底部的東西離邊多遠」。不疊在分頁列上面（實測：floating-bottom-in-tabs），見 TabBar 規格 |
 | 標題下面的一排，固定在清單上面 | `.segmentedBar`、`.filterBar`，接在清單後面。距離見下面的「卡片上面留多少」 |
-| 圖片、大標題、一組卡片，要跟清單一起捲走 | 放進 `List` 當一列，加 `.listRowInsets(.horizontal, 0)` 和 `.listRowBackground(Color.clear)`，上下留 iOS 的距離。沒有卡片的列，iOS 也照圓角切：貼著最上面或最下面的字會少一角，改放在沒有列的 `Section` 的 `header:`，iOS 不切它，寫法見 `ItemHeader` |
+| 圖片、大標題、一組卡片，要跟清單一起捲走 | 放進 `List` 當一列，加 `.listRowInsets(.horizontal, 0)` 和 `.listRowBackground(Color.clear)`，上下留 iOS 的距離。沒有卡片的列，iOS 也照圓角切：貼著最上面或最下面的字會少一角，改放在沒有列的 `Section` 的 `header:`，iOS 不切它，寫法見 `ItemHeader`。要寫字的欄位不放在那裡，寫到第三行鍵盤會收掉（`iosfaults-writing-in-title`） |
 | 橫向捲動的一排 | `ScrollView(.horizontal)` 加 `.pageMargins(for: .scrollContent)`：從邊距開始，捲動時滑到螢幕邊；iPhone Duo 的時間和按鈕在旁邊那一欄時，停在那一欄前面，見下面「不是 iOS 給的」 |
 | 圖片、地圖鋪滿整頁 | `.ignoresSafeArea()`，上面的字和按鈕仍然留在安全範圍 |
 

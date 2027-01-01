@@ -105,9 +105,9 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
             // The title of a section, because a row is cut at the round corners of its card, even without one.
             Section {} header: { content.listRowInsets([.horizontal, .bottom], 0) }
         } else {
-            // In such a title iOS puts the keyboard away in the third line, and what people write after that is lost.
-            // So this is a row, and as wide as the list, where no corner cuts it. Half of the distance to the card
-            // belongs to it, and it is never so low that iOS would make it higher.
+            // In such a title iOS puts the keyboard away in the third line, and what people write after that is lost:
+            // `iosfaults-writing-in-title`. So this is a row, and as wide as the list, where no corner cuts it. Half of
+            // the distance to the card belongs to it, and it is never so low that iOS would make it higher.
             Section {
                 // Without a card and a line: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
                 // And it stands where the title of a section stands: `testNameIsWrittenInPlace`.

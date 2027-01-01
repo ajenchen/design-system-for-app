@@ -124,6 +124,23 @@ struct SwipeThatAsks: View {
     }
 }
 
+/// The name of a page that people change right where it stands, above the first card.
+struct WritingInTitle: View {
+    @State private var name = "屋頂菜園換土"
+
+    var body: some View {
+        List {
+            Section {} header: {
+                TextField("標題", text: $name, axis: .vertical)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(Color.primary)
+                    .listRowInsets([.horizontal, .bottom], 0)
+            }
+            Section { LabeledContent("集合地點", value: "東館屋頂") }
+        }
+    }
+}
+
 struct SwipeAtLargestText: View {
     var body: some View {
         List {
