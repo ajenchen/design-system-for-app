@@ -178,6 +178,33 @@ final class TextView: UITextView {
         delegate?.textViewDidChange?(self)
     }
 
+    /// iOS puts a space into the item that Return begins, and leaves it there when the Return is taken back. What it takes
+    /// back next would be somewhere else, and can stop the app. So the space goes and comes in the same step.
+    /// - Parameter typed: The text with the Return, and without that space.
+    func takeAlong(spaceBeside typed: String) {
+        let place = zip(typed.utf16, text.utf16).prefix { $0 == $1 }.count
+        guard text.utf16.count == typed.utf16.count + 1, isSpace(at: place) else { return }
+        offerToTurn(textStorage.attributedSubstring(from: NSRange(location: place, length: 1)), at: place, isThere: true)
+    }
+
+    private func isSpace(at place: Int) -> Bool {
+        place < textStorage.length && (text as NSString).substring(with: NSRange(location: place, length: 1)) == " "
+    }
+
+    private func offerToTurn(_ space: NSAttributedString, at place: Int, isThere: Bool) {
+        undoManager?.registerUndo(withTarget: space) { [weak self, space] _ in
+            guard let self, isThere ? isSpace(at: place) : place <= textStorage.length else { return }
+            let cursor = selectedRange
+            if isThere {
+                textStorage.deleteCharacters(in: NSRange(location: place, length: 1))
+            } else {
+                textStorage.insert(space, at: place)
+                selectedRange = cursor
+            }
+            offerToTurn(space, at: place, isThere: !isThere)
+        }
+    }
+
     /// A line, where the cursor is in the text then, and how what is typed there looks.
     struct Line {
         let words: NSAttributedString
@@ -259,6 +286,8 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
     /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
+    /// The text with the Return that somebody is typing.
+    @ObservationIgnored private var returned: String?
 
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
@@ -545,7 +574,14 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
 }
 
 extension RichTextModel: UITextViewDelegate {
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+        returned = text == "\n" ? (textView.text as NSString).replacingCharacters(in: range, with: text) : nil
+        return true
+    }
+
     func textViewDidChange(_ view: UITextView) {
+        if let returned { self.view?.takeAlong(spaceBeside: returned) }
+        returned = nil
         var stored = view.attributedText.stored
         // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
         let undo = view.undoManager, isStep = undo?.isUndoing == true || undo?.isRedoing == true
