@@ -94,6 +94,13 @@ final class TextView: UITextView {
     private let sight = UntilStill()
     /// Where the page was before it followed the cursor to where that is now, and where it went.
     private var followed: (cursor: NSRange, from: CGFloat, to: CGFloat)?
+    /// Where the page was before the keyboard came. Meanwhile iOS may scroll too, and further.
+    private var opened: (from: CGFloat, until: Date)?
+
+    override func becomeFirstResponder() -> Bool {
+        if !isFirstResponder { opened = around(UIScrollView.self).map { ($0.contentOffset.y, Date() + 2) } }
+        return super.becomeFirstResponder()
+    }
 
     @objc func showSoon() { sight.look { [weak self] in self?.showCursor() } }
 
@@ -102,7 +109,10 @@ final class TextView: UITextView {
     private func showCursor() -> [CGRect]? {
         guard isFirstResponder, let page = around(UIScrollView.self), let cursor = selectedTextRange?.end,
               !page.isTracking, !page.isDecelerating
-        else { return nil }
+        else {
+            opened = nil
+            return nil
+        }
         guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
         page.layoutIfNeeded()
         // As far above the keyboard as there. The cursor ends a little below the words.
@@ -111,7 +121,11 @@ final class TextView: UITextView {
         // While the keyboard comes, the text may be a line longer for a moment and the keyboard higher. Counted from where
         // the page was, it goes no further than it has to in the end.
         var from = place
-        if let followed, followed.cursor == selectedRange, followed.to == place { from = followed.from }
+        if let opened, Date() < opened.until {
+            from = opened.from
+        } else if let followed, followed.cursor == selectedRange, followed.to == place {
+            from = followed.from
+        }
         let to = max(place + line.maxY - seen.maxY, min(from, place + line.minY - seen.minY))
         if to != place { page.contentOffset.y = to }
         followed = (selectedRange, from, page.contentOffset.y)
