@@ -35,4 +35,26 @@ final class IOSFaultTests: XCTestCase {
             try recorder.finish()
         }
     }
+    /// Can people read the last row of a list that is a little too long for the screen? When Apple has repaired it, the
+    /// expected failure does not come and this test fails: then what `BarAboveList` adds below the last row goes.
+    func testListComesBack() throws {
+        let name = "iosfaults-list-comes-back"
+        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "IOSFaults"), "This run does not record it")
+        for page in ["", "-ours"] {
+            let recorder = try ScreenRecorder("\(name)\(page)-walk", scene: "IOSFaults/list-comes-back\(page)")
+            let app = recorder.app
+            XCTAssertTrue(app.staticTexts["借出前先檢查一次"].firstMatch.waitForExistence(timeout: 10))
+            try recorder.shoot("start")
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+            try recorder.shoot("end")
+            // The glass of the search field begins 20 above it.
+            let free = app.searchFields.firstMatch.frame.minY - 20
+            let last = app.cells.containing(.staticText, identifier: "最後一列").firstMatch.frame.maxY
+            let isRead = { XCTAssertLessThanOrEqual(last, free + 1, "Nobody can read the last row") }
+            if page.isEmpty { XCTExpectFailure("iOS lets the list come back", failingBlock: isRead) } else { isRead() }
+            try recorder.finish()
+        }
+    }
 }

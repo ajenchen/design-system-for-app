@@ -51,6 +51,7 @@ enum IOSFaultsExamples: ExampleSet {
     private static func margins(_ id: String) -> some View {
         switch id {
         case "list-beside-sidebar": ListBesideSidebar()
+        case "list-comes-back": ListThatComesBack()
         default: MissingExample(id: id)
         }
     }
