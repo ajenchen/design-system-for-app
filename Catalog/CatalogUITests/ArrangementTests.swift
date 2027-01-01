@@ -17,6 +17,11 @@ final class ArrangementTests: XCTestCase {
             XCTAssertTrue(app.images["架好的望遠鏡"].firstMatch.isHittable, "\(name): no picture")
             XCTAssertTrue(app.cells.firstMatch.isHittable, "\(name): no steps")
         }
+        for _ in 1...8 {
+            try recorder.turn(isWide: true)
+            try recorder.turn(isWide: false)
+        }
+        print("TURNED 16 times")
         try recorder.finish()
     }
 
