@@ -73,8 +73,12 @@ final class TextBehaviourTests: XCTestCase {
     /// above its field is no stop of its own for VoiceOver.
     func testFieldsFromTheTopAreWrittenIn() throws {
         let recorder = try show("TextField/from-top", as: "test"), app = recorder.app
-        try recorder.restart(.largest)
-        XCTAssertTrue(app.textFields["名額"].waitForExistence(timeout: 20), app.debugDescription)
+        // The page has a size of text of its own, which the recorder does not reach.
+        let seats = app.textFields["名額"], size = app.buttons["換字級"]
+        XCTAssertTrue(seats.waitForExistence(timeout: 20), app.debugDescription)
+        size.tap()
+        pause(1)
+        XCTAssertGreaterThan(seats.frame.height, 44, "The text is not at its largest")
         try app.performAccessibilityAudit(for: .sufficientElementDescription)
         try recorder.restart()
         for (name, words) in [("聯絡人", "許家禾"), ("名額", "12"), ("氣溫", "-5")] {
@@ -82,7 +86,7 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
             // With the name above it, the middle of a field is between the two.
             field.write(words, at: CGVector(dx: 0.5, dy: 0.75))
-            app.buttons["換字級"].tap()
+            size.tap()
             pause(1)
             XCTAssertEqual(field.value(forKey: "hasKeyboardFocus") as? Bool, true, "\(name) has lost the keyboard")
             XCTAssertEqual(field.value as? String, words)
