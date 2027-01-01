@@ -12,7 +12,7 @@ enum GroupBoxExamples: ExampleSet {
 }
 
 private struct NextWorkshop: View {
-    /// 2027年3月13日 週六 下午1:30, or 13:30.
+    /// 2027年3月13日週六, and behind it 下午1:30 or 13:30, as the phone has it.
     private var start: String {
         let later = DateComponents(day: 5, hour: 4, minute: 30)
         return (Calendar.current.date(byAdding: later, to: SampleData.today) ?? SampleData.today)

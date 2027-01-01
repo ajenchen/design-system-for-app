@@ -173,7 +173,14 @@ private struct ListsInSwiftUI: View {
     var body: some View {
         List {
             Section("Text") { Text(text) }
-            Section("TextEditor") { TextEditor(text: $text) }
+            Section("TextEditor") {
+                // In a list it is often only one line high. The same text, unseen, makes room for all of its lines.
+                Text(text)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .hidden()
+                    .overlay { TextEditor(text: $text) }
+            }
             Section("UITextView") {
                 TextOfSystem(isEditable: true) { font in
                     let text = NSMutableAttributedString()
@@ -198,10 +205,11 @@ private extension NSMutableAttributedString {
         if let value { addAttribute(key, value: value, range: (string as NSString).range(of: words)) }
     }
 
+    /// So short that one screen has an item in `Text` and in `TextEditor` at the largest text size too.
     func addThings(font: UIFont?) {
         add("請先準備", font: font)
         let dots = NSTextList(markerFormat: .disc, options: 0)
-        for thing in ["不怕弄髒的衣服", "包住腳趾的鞋子，鞋底要厚一點，木工坊的地上常常還有木屑"] {
+        for thing in ["圍裙", "包住腳趾的鞋子，鞋底要厚，地上常有木屑"] {
             add(thing, in: dots, font: font)
         }
         // Nothing comes behind them.

@@ -57,20 +57,19 @@ private struct TextStyles: View {
     }
 }
 
+/// So few rows that one screen has a value, a tag and a name of several lines at the largest text size too.
 private struct GrowingText: View {
     var body: some View {
         List {
             Section("三月") {
                 LabeledContent("本月借出", value: "128件")
-                LabeledContent("預約中", value: "36件")
-                LabeledContent("逾期", value: "2件")
             }
             Section("還沒還") {
-                ItemRow("附收納袋的輕量碳纖維三腳架", subtitle: "攝影棚櫃台，\(SampleData.day(4))歸還") {
-                    Avatar(.symbol("camera.aperture", hue: .indigo), shape: .thing)
-                }
                 ItemRow("投影機", tag: Tag("逾期", hue: .red)) {
                     Avatar(.symbol("videoprojector", hue: .purple), shape: .thing)
+                }
+                ItemRow("附收納袋的輕量碳纖維三腳架", subtitle: "攝影棚櫃台，\(SampleData.day(4))歸還") {
+                    Avatar(.symbol("camera.aperture", hue: .indigo), shape: .thing)
                 }
             }
         }
