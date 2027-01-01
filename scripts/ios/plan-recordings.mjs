@@ -71,6 +71,9 @@ function stepsInto(taken, text) {
   return steps.length > 0 ? [before, ...steps, after] : []
 }
 
+/** Whether a recording shows something else than the code now: other code, or a state is missing. One too many is no fault. */
+const isOld = (before, now) => before?.all !== now.all || Object.entries(now.states).some(([state, steps]) => before.states?.[state] !== steps)
+
 let states
 function sources(changes = new Map()) {
   const code = reader(changes)
@@ -145,8 +148,8 @@ function sources(changes = new Map()) {
   const withStates = (name, print, secondsForScreen) => {
     const taken = states[name] ?? []
     const steps = Object.keys(names.get(name)?.graph.nodes ?? {}).length
-    const all = taken.length > 0 ? hash([print.all, ...taken, ...stepsInto(taken, code(join(root, statesFile)))]) : print.all
-    return { ...print, all, screens: steps + taken.length, seconds: steps * secondsForScreen + taken.length * 10 }
+    const byState = Object.fromEntries(taken.map((state) => [state, hash(stepsInto([state], code(join(root, statesFile))))]))
+    return { ...print, states: byState, screens: steps + taken.length, seconds: steps * secondsForScreen + taken.length * 10 }
   }
   for (const { component, examples: list } of sets) {
     const { file, text } = lists.get(component)
@@ -250,7 +253,7 @@ function plan() {
   const flows = new Set(products.map(({ name }) => name))
   const isFlow = (name) => Object.values(devices).some(({ suffix }) => name.endsWith(suffix) && flows.has(name.slice(0, name.length - suffix.length)))
   const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
-  const outdated = Object.keys(now).filter((name) => before[name]?.all !== now[name].all)
+  const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]))
     .sort((a, b) => urgency(a) - urgency(b))
   const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
   // Starting a simulator takes five to ten minutes, and GitHub runs five Macs at a time. So a part has to be worth it, and
@@ -292,14 +295,14 @@ function merge() {
     }
   }
   writeFileSync(join(target, 'sources.json'), JSON.stringify(kept, null, 1))
-  const old = Object.keys(kept).filter((name) => kept[name].all !== now[name].all)
+  const old = Object.keys(kept).filter((name) => isOld(kept[name], now[name]))
   console.log(`${Object.keys(kept).length} of ${Object.keys(now).length} recordings, ${old.length} with an earlier picture${old.length ? ': ' + old.join(' ') : ''}`)
 }
 
 /** The recordings that a change of these texts makes out of date. */
 function outdatedBy(changes, before = sources()) {
   const now = sources(new Map(changes))
-  return Object.keys(before).filter((name) => before[name].all !== now[name].all)
+  return Object.keys(before).filter((name) => isOld(before[name], now[name]))
 }
 
 /** Every declaration of a file, changed; one more text in a list of texts. */
@@ -326,6 +329,9 @@ function selftest() {
   assert.ok(byLayout.includes('itemrow-open') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
   assert.deepEqual(change('scripts/ios/record.sh', (text) => `${text}\ntrue\n`), all)
   assert.deepEqual(change(iOSFile, () => '99.9\n'), all)
+
+  const print = (...taken) => ({ all: 'a', states: Object.fromEntries(taken.map((state) => [state, state])) })
+  assert.deepEqual([isOld(print('end', 'typing'), print('end')), isOld(print('end'), print('end', 'typing')), isOld(undefined, print())], [false, true, true])
 
   const byTurning = change(statesFile, (text) => text.replace('turn(.landscapeLeft)', 'turn(.landscapeRight)'))
   assert.ok(byTurning.length > 0 && byTurning.length < all.length / 4 && byTurning.every((name) => planStates()[name].includes('landscape')), byTurning.join())
@@ -362,7 +368,7 @@ Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
 function check() {
   const file = join(target, 'sources.json')
   const recorded = existsSync(file) ? JSON.parse(read(file)) : {}
-  const outdated = Object.entries(sources()).filter(([name, { all }]) => recorded[name]?.all !== all).map(([name]) => name)
+  const outdated = Object.entries(sources()).filter(([name, print]) => isOld(recorded[name], print)).map(([name]) => name)
   console.log(`${outdated.length} recordings in build/recordings are missing or older than the code${outdated.length ? `: ${outdated.join(' ')}` : ''}`)
   if (outdated.length) process.exitCode = 1
 }
