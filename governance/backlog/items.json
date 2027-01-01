@@ -6,7 +6,7 @@
       "id": "TASK-1",
       "title": "把最新的程式完整錄一次，錄完讓每一項檢查都過",
       "status": "done",
-      "evidence": ["「iOS library」【填：執行編號】是最後一次錄影；在【填：最後提交】，node scripts/ios/plan-recordings.mjs check 說 0 個：每一段錄影都跟合併的程式一樣新，都是 scripts/ios/ios-version 那一版 iOS", "在【填：最後提交】跑，都過：ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:clean -- --release、ios:check-storybook -- --complete"],
+      "evidence": ["最後一輪錄影在 PR 1 的「iOS library」。合併前 node scripts/ios/plan-recordings.mjs check 說 0 個：每一段錄影都跟合併的程式一樣新，都是 scripts/ios/ios-version 那一版 iOS", "在同一個提交都過，沒過就不合併：ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:clean -- --release、ios:check-storybook -- --complete"],
       "notes": "一次完整錄影分成 10 份，同時 5 台 Mac，跑兩輪。已經錄好的會留著，所以停下來或之後再改，只補錄變舊的那幾個；要錄幾個，先看 node scripts/ios/plan-recordings.mjs cost <檔案>。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -113,7 +113,7 @@
       "id": "TASK-15",
       "title": "發版前的最後清理",
       "status": "done",
-      "evidence": ["npm run ios:clean -- --release 在【填：最後提交】：0 處", "node scripts/ios/account.mjs --measure：每一種弄壞的都找到，量得到的檢查都至少有一種只有它找得到；檢查在 a93147a6 從 23 道收成 11 道，後來沒有再拿掉"],
+      "evidence": ["npm run ios:clean -- --release 在 PR 1 的最後一個提交：0 處，不是就不合併", "node scripts/ios/account.mjs --measure：每一種弄壞的都找到，量得到的檢查都至少有一種只有它找得到；檢查在 a93147a6 從 23 道收成 11 道，後來沒有再拿掉"],
       "notes": "沒看過的人答了規則的題目；暫時的試驗拿掉了；搖一搖在清單、面板裡、搜尋結束後都會問；iosfaults 看完：拿掉 sorted-table，改寫 small-button，加 tip-in-toolbar，其他還是壞的，留著。每道檢查留著的理由在 scripts/ios/checks.json。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
