@@ -18,8 +18,24 @@ const words = [
   /\b(?:as|like|same as|match(?:es|ing)?|from) (?:in |on )?the web\b/i, /\bweb (?:app|version|component|design)\b/i, /\bfigma\b|設計檔/i,
 ]
 
+const namesAColour = new RegExp([
+  /\bnames? (?:of|for) (?:\w+ )?(?:colou?rs?|hues?)\b/, /\bnames? (?:that |which )?the design[- ]system (?:gives|has for) (?:\w+ )?(?:colou?rs?|hues?)\b/,
+  /\b(?:colou?r|hue) names?\b/, /\b(?:colou?rs?|hues?) (?:\w+ )?(?:named|called)\b/, /色的?名[稱字]/, /設計系統的名[稱字]/,
+].map(({ source }) => source).join('|'), 'i')
+/** Something else comes along with the name. */
+const andMore = /\band\b|、|名[稱字][和與及]|[和與及]顏?色的?名/i
+/**
+ * The same text, where the design system stands as spaces if all that comes from it is the name of a colour: a product has to write
+ * those names (ios-workflow.md, 4), and a name is no reason for how something looks.
+ */
+export const withoutNamesOfColours = (text) => text.split(/(?<=[。；！？，])|(?<=[.;!?,])(?=\s)/).map((part) => {
+  const says = part.replace(/\s*\n[\s/]*/g, ' ')
+  return namesAColour.test(says) && !andMore.test(says) ? part.replace(/設計系統|\bdesign[- ]system\b/gi, (found) => ' '.repeat(found.length)) : part
+}).join('')
+
 /** The first thing of the web that a text names, or nothing. `ours` are the names of the library for iOS. */
-export function webReasonIn(text, ours) {
+export function webReasonIn(whole, ours) {
+  const text = withoutNamesOfColours(whole)
   const word = words.map((one) => one.exec(text.replaceAll('@qijenchen/app-design-system', ''))?.[0]).find(Boolean)
   if (word) return word
   const token = [...text.matchAll(/--([a-z][\w-]+)/g)].find(([, name]) => tokens.has(name.replace(/^color-/, '')))?.[0]

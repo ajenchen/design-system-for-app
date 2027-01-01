@@ -89,7 +89,8 @@ const saysNot = /不(?:寫|用|要|准|加)[^。；|\n]*/g
 /** The code of a specification, but for a sentence or a line that says not to. */
 const codeIn = (text) => [
   ...[...text.matchAll(/^```swift\n([\s\S]*?)^```/gm)].map(([, code]) => code.split('\n').filter((line) => line.search(saysNot) < 0).join('\n').replace(/\/\/.*/g, '')),
-  ...[...text.replace(saysNot, '').matchAll(/`([^`\n]+)`/g)].map(([, code]) => code),
+  // `Layout.spec.md` is a file and teaches no `Layout`.
+  ...[...text.replace(saysNot, '').matchAll(/`([^`\n]+)`/g)].map(([, code]) => code).filter((code) => !/\.(?:md|json|swift|txt|ts)$/.test(code)),
 ]
 /** What a specification tells people to write: every name in its code. */
 export const taughtBy = (specifications) => new Set(specifications.flatMap(codeIn).flatMap((code) => [...code.matchAll(/\b[A-Za-z]\w+/g)].map(([name]) => name)))
@@ -152,13 +153,17 @@ export function withoutTaught(sources, specifications, { onlyThere = false } = {
  * once; this one finds what nobody has done yet. `look` are the names, `taught` those in the specifications.
  */
 export const lookNotTaught = (sources, { look, taught, hasReason }) => {
-  const own = new Set(sources.flatMap(({ text }) => [...bare(text).matchAll(/\b(?:struct|class|enum|func|typealias) (\w+)/g)].map(([, name]) => name)))
+  const own = new Set(sources.flatMap(({ text }) => [...bare(text).matchAll(/\b(?:struct|class|enum|func|typealias|(?:let|var)(?= gradient\b)) (\w+)/g)].map(([, name]) => name)))
   const asks = new Set(look.filter((name) => !taught.has(name) && !own.has(name)))
   return sources.flatMap(({ file, text }) => {
     const lines = text.split('\n')
     const code = bare(text)
-    return [...code.matchAll(/\.([a-z]\w*)\s*(?=[({])|(?<![\w.])([A-Z]\w*)\s*(?=[({<])|:[^{\n]*\b([A-Z]\w*)\b(?=[^{\n]*\{)/g)]
+    const used = [...code.matchAll(/\.(gradient\b|[a-z]\w*(?=\s*[({]))|(?<![\w.])([A-Z]\w*)\s*(?=[({<])|:[^{\n]*\b([A-Z]\w*)\b(?=[^{\n]*\{)/g)]
       .map((found) => ({ name: found[1] ?? found[2] ?? found[3], isModifier: Boolean(found[1]), index: lineAt(code, found.index) }))
+    // All that a type is, such as `struct Flow: Layout, Sendable {`.
+    const is = [...code.matchAll(/\b(?:struct|class|enum|actor|extension)\s+\w[^:{]*:([^{]*)\{/g)].flatMap(({ index, 0: found, 1: list }) => [...list.matchAll(/\b[A-Z]\w*/g)]
+      .map((one) => ({ name: one[0], isModifier: false, index: lineAt(code, index + found.length - 1 - list.length + one.index) })))
+    return [...new Map([...used, ...is].map((one) => [`${one.index} ${one.name}`, one])).values()]
       .filter(({ name, index }) => asks.has(name) && !hasReason(lines, index))
       .map(({ name, isModifier, index }) => ({ file, index, fault: `\`${isModifier ? '.' : ''}${name}\` 會改外觀，沒有一份規格教過` }))
   })

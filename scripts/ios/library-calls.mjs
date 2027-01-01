@@ -79,6 +79,21 @@ function split(list) {
   return parts.map((part) => part.trim()).filter(Boolean)
 }
 
+/** What one `let`, `var` or `case` declares, part by part: `width = 3, height: CGFloat = 4` are two. The first begins at `from`. */
+function partsFrom(text, from) {
+  let at = from
+  for (; at < text.length && !')]};'.includes(text[at]); at += 1) {
+    if (pairs[text[at]]) {
+      const end = closing(text, at)
+      if (end < 0) break
+      at = end
+    } else if (text[at] === '\n' && !/[,=]\s*$/.test(text.slice(from, at)) && !/^\s*[.,=?]/.test(text.slice(at, at + 200))) break
+  }
+  return split(text.slice(from, at))
+}
+/** The name of each part. What only stands behind a comma has no type and no value. */
+export const namesFrom = (text, from) => partsFrom(text, from).flatMap((part) => /^`?([A-Za-z_]\w*)`?\s*(?:[:(]|=(?!=)|$)/.exec(part)?.[1] ?? [])
+
 const parameters = (list) => split(list).map((part) => {
   const [, label, type, value] = /^(?:@\w+(?:\([^)]*\))?\s+)*(\w+)(?:\s+\w+)?\s*:\s*([\s\S]*?)(\s=\s[\s\S]*)?$/.exec(part) ?? []
   return { label, type: type?.replace(/^(?:@\w+\s+|inout\s+)*/, '').replace(/\?$/, ''), isClosure: /->|\bMatches\b/.test(type ?? ''), isOptional: Boolean(value) }
@@ -87,7 +102,7 @@ const parameters = (list) => split(list).map((part) => {
 /** What a file makes public, by the full name of the type: the ways to make one, its functions and its other names. */
 function read(text, api, { owner = '', isPublic = false, isEnum = false } = {}) {
   const of = (name) => (api[name] ??= { ways: {}, names: new Set() })
-  const declaration = /(?<before>(?:@\w+(?:\([^)]*\))?\s+|\b(?:public|private|fileprivate|internal|static|final|nonisolated|indirect|convenience)\s+)*)\b(?:(?<kind>struct|class|enum|actor|protocol|extension)\s+(?<type>[\w.]+)[^{]*\{|(?<init>init)\??(?:<[^>]*>)?\s*\(|func\s+(?<func>\w+)(?:<[^>]*>)?\s*\(|(?:let|var)\s+(?<value>\w+)|case\s+(?<cases>[^\n]+)|typealias\s+(?<alias>\w+))/y
+  const declaration = /(?<before>(?:@\w+(?:\([^)]*\))?\s+|\b(?:public|private|fileprivate|internal|static|final|nonisolated|indirect|convenience)\s+)*)\b(?:(?<kind>struct|class|enum|actor|protocol|extension)\s+(?<type>[\w.]+)[^{]*\{|(?<init>init)\??(?:<[^>]*>)?\s*\(|func\s+(?<func>\w+)(?:<[^>]*>)?\s*\(|(?:let|var)\s+(?<value>\w+)|case\s+(?<cases>`?\w+`?)|typealias\s+(?<alias>\w+))/y
   for (let at = 0; at < text.length; at += 1) {
     declaration.lastIndex = at
     const found = /[\w@]/.test(text[at]) && !/[\w.@]/.test(text[at - 1] ?? ' ') && declaration.exec(text)
@@ -109,8 +124,8 @@ function read(text, api, { owner = '', isPublic = false, isEnum = false } = {}) 
       if (kind !== 'protocol') read(text.slice(at + 1, end), api, { owner: name, isPublic: kind === 'extension' && isSeen, isEnum: kind === 'enum' && isSeen })
       at = end
     } else if (cases && isEnum) {
-      for (const one of split(cases)) {
-        const [, name, list] = /^(\w+)\s*(?:\(([\s\S]*)\))?/.exec(one)
+      for (const one of partsFrom(text, declaration.lastIndex - cases.length)) {
+        const [, name, list] = /^`?(\w+)`?\s*(?:\(([\s\S]*)\))?/.exec(one)
         of(owner).names.add(name)
         if (list) (of(owner).ways[name] ??= []).push(split(list).map((part) => ({ label: /^(\w+)\s*:/.exec(part)?.[1] ?? '_', isClosure: part.includes('->'), isOptional: /\s=\s/.test(part) })))
       }
@@ -118,7 +133,7 @@ function read(text, api, { owner = '', isPublic = false, isEnum = false } = {}) 
       const name = found.groups.init ?? found.groups.func
       const end = name ? closing(text, at) : at
       if (owner && isSeen && (name === 'init' || /\bstatic\b/.test(before) || alias)) {
-        of(owner).names.add(name ?? value ?? alias)
+        for (const one of value ? namesFrom(text, declaration.lastIndex - value.length) : [name ?? alias]) of(owner).names.add(one)
         if (name) (of(owner).ways[name] ??= []).push(parameters(text.slice(at + 1, end)))
       }
       at = end

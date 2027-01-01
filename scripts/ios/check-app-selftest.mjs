@@ -93,6 +93,20 @@ const right = {
     }
 }
 struct LoanRow: View { var body: some View { SignInWithAppleButton(.signIn, onRequest: ask, onCompletion: finish).clipShape(.capsule) } }`)),
+  '一行宣告好幾個': of(view, more(`enum Sizes: String {
+    case narrow = "n", roomy = "r"
+    static let row: CGFloat = 1, widestRow = 2.5
+}
+struct Steps { let near, halfway, far: CGFloat }
+func all(_ steps: Steps) -> [CGFloat] { [Sizes.widestRow, steps.halfway, CGFloat(Sizes.roomy.rawValue.count)] }`)),
+  '只是傳下去，不改外觀': of(view, more(`struct Loan: View {
+    let isLate: Bool
+    private var words: AnyShapeStyle { isLate ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary) }
+    var body: some View { Group { if isLate { Text("逾期") } else { Text("已借出") } }.foregroundStyle(words) }
+}
+struct Place: LayoutValueKey { static let defaultValue: CGFloat = 0 }
+func asWide(as proposal: ProposedViewSize) -> ProposedViewSize { ProposedViewSize(width: proposal.width, height: nil) }`)),
+  '顏色照設計系統的名稱': of(view, more('/// The name of each colour is the one\n/// of the design system, such as deep-orange.\nlet a = 1 // 分類色的名稱照設計系統。')),
   '狀態的顏色': of(view, more('struct Rest: View { var body: some View { ProgressView(value: 0.4).tint(ColorToken.warning.color) } }')),
 }
 const swift = (code) => of(view, more(code))
@@ -138,6 +152,12 @@ const broken = {
   '重做元件，換個名稱': [swift('struct StatusTag: View { var body: some View { Text("可報名") } }'), /元件庫有 `Tag`/],
   '註解拿網頁當理由': [swift('// Same as the web: the card of the DataTable.\nlet a = 1'), /不是 iOS app 長這樣的理由/],
   '註解拿網頁的 token 當理由': [swift('let a = 1 // --layout-space-loose'), /不是 iOS app 長這樣的理由/],
+  '顏色的名稱以外也照設計系統': [swift('// Colour names and corners come from the design system.\nlet a = 1'), /不是 iOS app 長這樣的理由：design system/],
+  '名字的顏色照設計系統': [swift('let a = 1 // 名字的顏色跟設計系統一樣'), /不是 iOS app 長這樣的理由：設計系統/],
+  '自己排的版面': [swift('struct Flow: Layout, Sendable {}'), /`Layout` 會改外觀/],
+  '包起來的漸層': [swift('let a = AnyShapeStyle(.linearGradient(colors: [.red], startPoint: .top, endPoint: .bottom))'), /`\.linearGradient` 會改外觀/],
+  '包起來的顏色漸層': [swift('let a = AnyShapeStyle(Color.red.gradient)'), /`\.gradient` 會改外觀/],
+  '一行好幾個，這一個沒有宣告': [swift('enum Sizes { static let row: CGFloat = 1, other = min(row, widestRow) }\nlet a = Sizes.widestRow'), /沒有「\.widestRow」/],
   '元件沒有的參數': [swift('let a = Tag("額滿", color: .orange)'), /Tag\(…\) 沒有「color:」/],
   '沒有人要求的': [yellow, /在那一行上面加 `\/\/ https:\/\/developer\.apple\.com[^]*底色、邊距和距離由 iOS 決定/],
   '要求少了原話': [{ ...yellow, [custom]: () => asked({ words: '' }) }, /少了 words/],
@@ -204,7 +224,7 @@ const nobodys = {
 }
 
 /** Stands for the names of iOS, so that no push waits for Apple: every word that the library, its examples and this file have. */
-const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'PrimaryButtonStyle', 'tapp']
+const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'PrimaryButtonStyle', 'tapp', 'widestRow', 'halfway', 'roomy']
 const names = JSON.stringify([...new Set(['Sources', 'Catalog', 'packaging/template'].flatMap((one) => readdirSync(join(here, one), { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => join(here, one, file)))
   .concat(fileURLToPath(import.meta.url)).flatMap((file) => readFileSync(file, 'utf8').match(/\w+/g)))].filter((name) => !invented.includes(name)))
 
@@ -414,6 +434,11 @@ for (const [text, says] of Object.entries(calls)) {
   const found = faultsInCalls([{ file: 'broken.swift', text }], library).map(({ fault }) => fault)
   if (found.length !== 1 || !says.test(found[0])) problems.push(`呼叫「${text}」：${found.join('；') || '沒有找到'}`)
 }
+// A library may say more than one in a line too. Ours does not, so this is another one.
+const other = join(work, 'other')
+mkdirSync(other)
+writeFileSync(join(other, 'Gap.swift'), 'public enum Gap {\n  case inside, \n    around\n  public static let small: CGFloat = 1, large = 2\n}\n')
+for (const [name, count] of [['large', 0], ['around', 0], ['huge', 1]]) assert.equal(faultsInCalls([{ file: 'a.swift', text: `let a = Gap.${name}` }], other).length, count, name)
 for (const [text, wanted] of Object.entries(nobodys)) {
   const found = unknownNames([{ file: 'broken.swift', text: `import SwiftUI\n${text}` }], library, JSON.parse(names)).map(({ fault }) => /「(.+?)」/.exec(fault)[1])
   if (found.join() !== wanted.join()) problems.push(`名稱「${text}」：${found.join('；') || '沒有找到'}`)

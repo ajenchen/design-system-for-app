@@ -9,7 +9,7 @@
 // check-app.mjs uses the rest, and check-app-selftest.mjs has names that nobody made.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { bare, swiftIn } from './library-calls.mjs'
+import { bare, namesFrom, swiftIn } from './library-calls.mjs'
 import { root } from './project.mjs'
 
 const file = join(root, 'build/apple-names.json')
@@ -26,7 +26,9 @@ const all = (text, pattern) => [...text.matchAll(pattern)].map(([, name]) => nam
 /** What these files declare, with the labels, because a value that is given as a closure is called by its label. */
 const declared = (texts) => new Set(texts.flatMap((text) => [
   ...all(text, /\b(?:struct|class|enum|actor|protocol|typealias|associatedtype|func|var|let|case|macro)\s+`?(\w+)/g),
-  ...all(text, /(\w+)\s*:/g), ...all(text, /[<,]\s*(\w+)\s*(?=[:>,])/g), ...all(text, /\bcase (\w+(?:, \w+)+)/g).flatMap((cases) => cases.split(', ')),
+  ...all(text, /(\w+)\s*:/g), ...all(text, /[<,]\s*(\w+)\s*(?=[:>,])/g), ...all(text, /\b(?:let|var)\s+\(([\w\s,]+)\)/g).flatMap((names) => names.match(/\w+/g)),
+  // A line may have more than one. What a condition compares is no name.
+  ...[...text.matchAll(/(?<![(,]\s*|\b(?:if|guard|while|case)\s+)\b(?:let|var|case)\s+(?=[`\w])/g)].flatMap(({ index, 0: found }) => namesFrom(text, index + found.length)),
 ]))
 
 /** The names of iOS, or nothing where Apple cannot be reached. */
@@ -61,6 +63,12 @@ const lookGroups = {
   ],
 }
 
+/** Stands in those groups and changes nothing itself: it groups, names, measures or passes on. What is in it is looked at. */
+const passesOn = new Set([
+  'Group', 'AnyShapeStyle', 'ProposedViewSize', 'LayoutValueKey', 'layoutValue', 'LayoutSubview', 'LayoutSubviews', 'ContainerValueKey', 'ContainerValues', 'containerValue',
+  'Subview', 'SubviewsCollection', 'GeometryProxy', 'CoordinateSpace', 'NamedCoordinateSpace', 'coordinateSpace', 'LocalizedStringKey',
+])
+
 /** What of iOS changes how something looks, by Apple's own groups. look.json has it, so that a check without a network knows it. */
 async function lookOfApple() {
   const answer = await fetch('https://developer.apple.com/tutorials/data/index/swiftui', { signal: AbortSignal.timeout(20_000) })
@@ -69,10 +77,13 @@ async function lookOfApple() {
     const modifier = /^func (\w+)/.exec(title)?.[1]
     if (!deprecated && type === 'method' && path.startsWith('/documentation/swiftui/view/') && lookGroups.modifiers.includes(groups.at(-1)) && modifier) names.add(modifier)
     if (!deprecated && ['struct', 'class', 'protocol', 'enum'].includes(type) && lookGroups.types.includes(groups[0]) && /^[A-Z]\w+$/.test(title)) names.add(title)
+    // `.linearGradient(…)` is a `LinearGradient`, and every `Color` has a `.gradient`.
+    const gradient = /^(?:static func (?=.* -> \w+Gradient$)|var (?=\w+: AnyGradient$))(\w+)/.exec(title)?.[1]
+    if (!deprecated && gradient) names.add(gradient)
     for (const one of children) visit(one, ['collection', 'groupMarker'].includes(type) ? [...groups, title] : groups)
   }
   for (const one of (await answer.json()).interfaceLanguages.swift) visit(one, [])
-  return `[\n${[...names].toSorted().map((name) => `  "${name}"`).join(',\n')}\n]\n`
+  return `[\n${[...names].filter((name) => !passesOn.has(name)).toSorted().map((name) => `  "${name}"`).join(',\n')}\n]\n`
 }
 
 /** What Xcode makes of the colours, pictures and texts of a folder, such as `.brandGreen` of BrandGreen.colorset. */

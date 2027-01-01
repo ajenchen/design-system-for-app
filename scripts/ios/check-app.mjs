@@ -26,7 +26,7 @@ import { app, definitions, root, specs } from './project.mjs'
 import { notRead, reading } from './reading.mjs'
 import { missingStates } from './states.mjs'
 import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, withoutTaught } from './swift-rules.mjs'
-import { webReasonIn } from './web-names.mjs'
+import { webReasonIn, withoutNamesOfColours } from './web-names.mjs'
 
 const answer = reading(process.argv.slice(2))
 if (answer) {
@@ -73,8 +73,10 @@ function faultsOf(sources) {
   ]
 }
 
+/** Every comment with the lines below it that go on with a small letter, because a sentence may end there. */
+const comments = /^[ \t]*\/\/+ .*(?:\n[ \t]*\/\/+ [a-z].*)*/gm
 /** A comment that gives the web as the reason. It has no way out: what somebody asked for stands in custom.json. */
-const webReasons = (sources) => sources.flatMap(({ file, text }) => text.split('\n').flatMap((line, index) => {
+const webReasons = (sources) => sources.flatMap(({ file, text }) => text.replace(comments, withoutNamesOfColours).split('\n').flatMap((line, index) => {
   const comment = /^\s*\/\/+(.*)|\s\/\/ (.*)$/.exec(line)
   const says = comment?.[1] ?? comment?.[2] ?? ''
   // That both read one file is about the data, and that is how it has to be.
