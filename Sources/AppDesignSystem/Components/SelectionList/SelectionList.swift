@@ -296,7 +296,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
                 SelectionBranch(item: item, children: children, expanded: openLevels(items, children)) {
                     item, isLevel in
                     // A level that cannot be chosen is there to be opened.
-                    if isLevel, !choices.isEnabled(item) { content(of: item) } else { choice(item) }
+                    if isLevel, !choices.isEnabled(item) { label(of: item) } else { choice(item) }
                 }
             }
         case .nothingYet:
@@ -339,7 +339,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
         }
     }
 
-    @ViewBuilder private func content(of item: Item) -> some View {
+    @ViewBuilder private func label(of item: Item) -> some View {
         if choices.takesOne {
             row(item).labelStyle(OneOfAllLabelStyle(isChosen: choices.chosen.contains(item.id)))
         } else {
@@ -356,7 +356,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
             choices.choose(item)
             if choices.takesOne, dismissesAfterChoice { dismiss() }
         } content: {
-            content(of: item)
+            label(of: item)
         }
         // A row of 77 around a picture of 45: `peoplepicker-ios-chosen`.
         .listRowInsets(.vertical, look == .contacts ? SelectionLook.aboveAndBelowPerson : nil)
