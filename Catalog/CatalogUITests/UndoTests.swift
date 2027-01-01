@@ -163,7 +163,7 @@ final class UndoTests: XCTestCase {
         guard question.waitForExistence(timeout: 5) else { return XCTFail("iOS asks after a shake") }
         print("UNDO \(question.label), \(question.buttons.allElementsBoundByIndex.map(\.label))")
         XCTAssertEqual(question.label, "還原移除", "It names what the button names")
-        question.buttons["還原"].firstMatch.tap()
+        recorder.answer(question.buttons["還原"].firstMatch)
         XCTAssertTrue(app.staticTexts[name].firstMatch.waitForExistence(timeout: 5), "A shake takes it back")
     }
 

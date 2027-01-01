@@ -193,6 +193,18 @@ extension XCUIApplication {
 }
 
 @MainActor
+extension ScreenRecorder {
+    /// Answers a question of iOS once it stands still. iOS 27.3 closed one that was still coming and did nothing: of twenty
+    /// answers the earliest, 1.2 seconds after the question began to come. The buttons say from the start where they will
+    /// stand, and can be tapped there, so only the picture tells.
+    func answer(_ button: XCUIElement) {
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "Nothing asks\n\(app.debugDescription)")
+        _ = settledPicture()
+        button.tap()
+    }
+}
+
+@MainActor
 extension XCUIElementQuery {
     /// A sheet and what lies behind it can hold the same words. Only what is in the sheet can be tapped.
     var onTop: XCUIElement {

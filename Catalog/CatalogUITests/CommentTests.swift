@@ -65,7 +65,7 @@ final class CommentTests: XCTestCase {
         continueAfterFailure = false
         let name = "comment-sending"
         try skipUnlessWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
-        let app = try ScreenRecorder("\(name)-measured", scene: "Comment/sending").app
+        let recorder = try ScreenRecorder("\(name)-measured", scene: "Comment/sending"), app = recorder.app
         let composer = field(app), sending = app.staticTexts["傳送中"].firstMatch
         XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
 
@@ -97,7 +97,7 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(mark.waitForExistence(timeout: 10), app.debugDescription)
         isSeen("投影機也麻煩你們。", "not delivered")
         mark.tap()
-        app.buttons["再試一次"].firstMatch.tap()
+        recorder.answer(app.buttons["再試一次"].firstMatch)
         XCTAssertTrue(mark.waitForNonExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(sending.waitForNonExistence(timeout: 10))
         isSeen("投影機也麻煩你們。", "delivered when it was sent again")
@@ -249,7 +249,7 @@ final class CommentTests: XCTestCase {
         for (example, menu, words) in [
             ("menu", "許家禾的留言選項", "投影機的線我放回活動中心了。"), ("states", "尚未送達", "那我負責開門。"),
         ] {
-            let app = try open(example)
+            let recorder = try record(example), app = recorder.app
             let comment = app.staticTexts[words].firstMatch, delete = app.buttons["刪除留言"].firstMatch
             let ask = {
                 app.buttons[menu].firstMatch.tap()
@@ -262,7 +262,7 @@ final class CommentTests: XCTestCase {
             XCTAssertFalse(delete.exists, "\(example): the question is gone")
             XCTAssertTrue(comment.exists, "\(example): without an answer it stays")
             ask()
-            delete.tap()
+            recorder.answer(delete)
             XCTAssertTrue(comment.waitForNonExistence(timeout: 5), "\(example): it is gone")
         }
     }
