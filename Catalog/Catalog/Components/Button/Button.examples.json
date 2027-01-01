@@ -19,7 +19,7 @@
       "title": "一件東西的頁面",
       "detail": "整頁只有一個主要動作：緊接在名字和說明下面，填滿主色，跟 App Store 裡一個 app 的頁面一樣。其他動作在工具列。",
       "fullScreen": true,
-      "devices": ["ipad"]
+      "devices": ["ipad", "duo", "duo-folded"]
     },
     {
       "id": "states",

@@ -8,6 +8,7 @@ enum SignInExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "ways": SignInSheet()
+        case "failed": SignInSheet(appleFailed: true)
         case "email": SignInSheet(path: [.email], isWorking: true)
         case "code": SignInSheet(path: [.email, .code], code: "481920", codeError: CodeStep.wrongCode)
         default: MissingExample(id: id)
@@ -55,8 +56,10 @@ private struct WaysToSignIn: View {
 
     var body: some View {
         WelcomePage("登入後才能借器材", message: "櫃台要知道是誰借走的，也才能在到期前提醒你。") {
-            AppleButton(longestWay: email)
-            NavigationLink(value: Step.email) { email }
+            AppleButton()
+            NavigationLink(value: Step.email) {
+                Label("使用電子郵件登入", systemImage: "envelope")
+            }
         }
         .alert("無法使用Apple登入", isPresented: $appleFailed) {
             Button("好") {}
@@ -69,19 +72,14 @@ private struct WaysToSignIn: View {
             }
         }
     }
-
-    private var email: some View { Label("使用電子郵件登入", systemImage: "envelope") }
 }
 
-/// The button of Apple takes whatever size it gets. A hidden one with the longest of the other ways makes it as high,
-/// also when large text gives that one more lines.
-private struct AppleButton<Way: View>: View {
-    let longestWay: Way
-
+/// The button of Apple takes whatever size it gets. A hidden button like its neighbour gives it the same height.
+private struct AppleButton: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        Button {} label: { longestWay }
+        Button("Apple", systemImage: "envelope") {}
             .hidden()
             .overlay {
                 SignInWithAppleButton(.signIn) { request in

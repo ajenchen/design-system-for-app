@@ -4,7 +4,6 @@ import XCTest
 /// the walks through these apps, because iOS shows it only until somebody taps 「繼續」.
 ///
 ///     Record now: system-screens-welcome on iphone ipad duo
-///     Record now: system-screens-permission on iphone ipad duo
 @MainActor
 final class FirstScreenTests: XCTestCase {
     func testWelcome() throws {
@@ -42,27 +41,6 @@ final class FirstScreenTests: XCTestCase {
             }
         }
         print("recorded system-screens-welcome")
-    }
-
-    /// The page of Reminders before iOS asks for notifications, `system-screens-permission`. After `testWelcome`, whose
-    /// page it leaves. Nobody taps 「繼續」 here, because then it does not come again.
-    func testWhyNotifications() throws {
-        let reminders = try SystemApp("permission", "com.apple.reminders")
-        continueAfterFailure = true
-        reminders.open()
-        for (page, isLargest) in [("notifications-largest", true), ("notifications", false)] {
-            reminders.open(largest: isLargest)
-            reminders.tap("新增提醒事項", "新的提醒事項")
-            reminders.type("歸還投影機")
-            reminders.tap("編輯詳細資訊", "詳細資訊", "資訊")
-            reminders.switchOn("日期")
-            reminders.pause(1)
-            reminders.shoot(page)
-            for _ in 0..<8 where !reminders.app.buttons["繼續"].isHittable { reminders.app.swipeUp() }
-            reminders.pause(1)
-            reminders.shoot("\(page)-end")
-        }
-        print("recorded system-screens-permission")
     }
 
     /// Where iOS itself asks somebody to sign in.

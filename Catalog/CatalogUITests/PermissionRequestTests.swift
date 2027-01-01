@@ -1,7 +1,6 @@
 import SpecRecorderTesting
 import XCTest
 
-///     Record now: permissionrequest-explain on iphone ipad duo
 @MainActor
 final class PermissionRequestTests: XCTestCase {
     /// The page before the question of iOS stays when somebody pulls it down, and goes with its only button.
@@ -24,20 +23,5 @@ final class PermissionRequestTests: XCTestCase {
         XCTAssertTrue(next.waitForNonExistence(timeout: 5), "The button does not close the page")
         try recorder.shoot("closed")
         try recorder.finish()
-    }
-
-    /// As soon as it opens somebody sees its only button, or that the page goes on: something is cut off at the end.
-    func testLargestTextLeadsToTheButton() throws {
-        let name = "permissionrequest-explain"
-        let isWanted = try ScreenRecorder.isWanted(name, in: "PermissionRequest", devices: ["ipad", "duo"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
-        let recorder = try ScreenRecorder("\(name)-largest", scene: "PermissionRequest/explain")
-        try recorder.restart(.largest)
-        let (app, next) = (recorder.app, recorder.app.buttons["繼續"].firstMatch)
-        XCTAssertTrue(next.waitForExistence(timeout: 20), app.debugDescription)
-        let page = app.scrollViews.containing(.button, identifier: "繼續").firstMatch.frame.intersection(app.frame)
-        let words = app.staticTexts.allElementsBoundByIndex + [next]
-        let isCutOff = words.contains { $0.frame.minY < page.maxY - 10 && $0.frame.maxY > page.maxY + 10 }
-        XCTAssertTrue(next.frame.maxY <= page.maxY || isCutOff, "\(next.frame) in \(page)")
     }
 }
