@@ -14,7 +14,7 @@ enum StepperExamples: ExampleSet {
 
 private struct StepperValue: View {
     @State private var days = 3
-    @State private var people = 12
+    @State private var people = 30
     @State private var minutes = 90
 
     var body: some View {
@@ -22,9 +22,13 @@ private struct StepperValue: View {
             Section("借用") {
                 Stepper("借\(days)天", value: $days, in: 1...14)
             }
-            Section("工作坊") {
+            Section {
                 Stepper("\(people)人參加", value: $people, in: 1...30)
                 Stepper("每場\(minutes)分鐘", value: $minutes, in: 30...180, step: 15)
+            } header: {
+                Text("工作坊")
+            } footer: {
+                Text("教室最多坐30人。")
             }
         }
     }
