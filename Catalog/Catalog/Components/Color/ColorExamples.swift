@@ -13,6 +13,8 @@ enum ColorExamples: ExampleSet {
         case "hues": HuesAndContrast()
         case "contrast":
             IncreasedContrast { StatusColors() }
+                // As far down as every other list, below the line of the Home indicator.
+                .ignoresSafeArea(edges: .bottom)
                 // iOS makes this ground darker as well. Without it the bars would keep the usual one.
                 .background { IncreasedContrast { Color(.systemGroupedBackground) }.ignoresSafeArea() }
         default: MissingExample(id: id)

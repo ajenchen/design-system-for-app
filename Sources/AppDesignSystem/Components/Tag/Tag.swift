@@ -51,8 +51,6 @@ public struct Tag: View {
             .foregroundStyle(hue == nil ? RowStyle(foreground.color) : RowStyle(always: foreground.color))
             .background(background.color, in: shape)
             .background(TintUnderlay(isTinted: hue != nil), in: shape)
-            // The line below a row begins at its first text. Alone in a row, a tag begins at its ground.
-            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label ?? title)
             .accessibilityAddTraits(.isStaticText)
