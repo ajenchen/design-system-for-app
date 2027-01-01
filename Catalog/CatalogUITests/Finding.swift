@@ -21,7 +21,8 @@ extension XCUIApplication {
     func answerRatingWindow() {
         for _ in 0..<ScreenRecorder.Look.allCases.count {
             let later = buttons["Not Now"].firstMatch
-            guard later.exists else { return }
+            // The next one comes a moment after the one before it is gone.
+            guard later.waitForExistence(timeout: 1) else { return }
             later.tap()
             _ = later.waitForNonExistence(timeout: 5)
         }
