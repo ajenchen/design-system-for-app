@@ -34,24 +34,9 @@
       "fullScreen": true
     },
     {
-      "id": "states",
-      "title": "一次一種狀態",
-      "detail": "名稱只寫名詞，長短接近。下面的清單不用再寫一次標題。",
-      "fullScreen": true,
-      "proof": true
-    },
-    {
       "id": "form",
       "title": "表單裡的選擇",
       "detail": "只有兩三個短選項，而且下面的欄位跟著變。選項要說明的話，改用清單。"
-    },
-    {
-      "id": "many",
-      "title": "超過五個",
-      "detail": "改成會顯示目前選擇的選單，選項再多也不會擠。",
-      "tap": "地點、全部地點",
-      "waitFor": "西館櫃台",
-      "proof": true
     },
     {
       "id": "search-ios",

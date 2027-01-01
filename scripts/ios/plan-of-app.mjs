@@ -7,7 +7,7 @@ import { app, root } from './project.mjs'
 import { webReasonIn } from './web-names.mjs'
 
 const functions = { title: '功能', columns: ['功能', '給誰、為了什麼', '多常用', '資料、權限、用字', '網頁在哪裡', '別家怎麼走', '在 iOS'] }
-const lacking = { title: 'iOS 沒有的', columns: ['功能', '少了什麼', '照誰做', '自己做的話', '不自己做的話', '決定'] }
+const lacking = { title: 'iOS 沒有的', columns: ['功能', '少了什麼', '照誰做', '自己做的話', '不自己做的話', '決定', '量過的'] }
 const screens = { title: '畫面', columns: ['畫面', '功能', 'iOS 裡做同一件事的地方', '從那裡拿的'] }
 const shared = { title: '跟網頁共用', columns: ['什麼', '正本在哪裡'] }
 const wanted = ['主色', '分類和狀態的顏色', '用字', '資料和權限', '驗證規則']
@@ -15,6 +15,8 @@ const wanted = ['主色', '分類和狀態的顏色', '用字', '資料和權限
 const decisions = { 保留: /^保留$/, 合併: /^合併到「(.+)」$/, 以後做: /^以後做：.+/, 留在網頁: /^留在網頁：.+/ }
 /** What becomes of a function iOS has no part for. The last two are also what the table of functions says of it. */
 const answers = { 自己做: /^自己做：.+/, '用 iOS 有的': /^用 iOS 有的：.+/, 以後做: decisions.以後做, 留在網頁: decisions.留在網頁 }
+/** The files of the app that draw what iOS has no part for, as the plan names them. */
+const filesIn = (row) => [...row.自己做的話.matchAll(/`([^`]+\.swift)`/g)].map(([, file]) => join(app, file))
 const answerOf = (text) => Object.keys(answers).find((name) => answers[name].test(text))
 /** A reason that is for the user to weigh: iOS gives apps nothing for it. */
 const lacks = /iOS[^，。；]*(?:沒有|不能|做不到|不給|沒給)/
@@ -41,14 +43,17 @@ function faultsOfLacking({ section, rows }, functionRows) {
   const known = new Map(functionRows.map((row) => [row.功能, decisionOf(row['在 iOS'])]))
   return rows.flatMap((row) => {
     const say = (fault) => `iOS 沒有的「${row.功能}」｜${fault}`
-    const empty = lacking.columns.filter((column) => !row[column] || row[column] === '—')
     const answer = answerOf(row.決定)
+    // Only a page of Apple is measured, and only for what the app draws itself.
+    const isMeasured = answer === '自己做' && pagesOfApple.test(row.照誰做)
+    const empty = lacking.columns.filter((column) => !row[column] || (row[column] === '—' && (column !== '量過的' || isMeasured)))
     const products = /^Apple 也沒有：(.+)/.exec(row.照誰做)?.[1].split('、').filter((one) => one.trim().length > 1) ?? []
     return [
-      empty.length > 0 && say(`沒寫：${empty.join('、')}`),
+      empty.length > 0 && say(`沒寫：${empty.join('、')}${empty.includes('量過的') ? '。照 Apple 畫的，寫拍了什麼、在哪裡量的；還沒有圖，寫「還沒量：為什麼」' : ''}`),
       !known.has(row.功能) && say('不在「功能」那張表裡'),
       !pagesOfApple.test(row.照誰做) && products.length < 3 && say('照誰做，要有 Apple 那一頁的連結；Apple 也沒有，寫「Apple 也沒有：」和三個以上做得最好的產品'),
-      !/`[^`]+`/.test(row.自己做的話) && say('自己做的話，要寫用哪些 iOS 或元件庫的元件排'),
+      !/`[^`]+(?<!\.swift)`/.test(row.自己做的話) && say('自己做的話，要寫用哪些 iOS 或元件庫的元件排'),
+      ...filesIn(row).filter((file) => !existsSync(join(root, file))).map((file) => say(`沒有這個檔案：${file}`)),
       !answer && say('決定是：自己做、用 iOS 有的、以後做、留在網頁，後面寫「：為什麼」'),
       answer in decisions && known.has(row.功能) && known.get(row.功能) !== answer && say(`這裡是「${answer}」，「功能」那張表是「${known.get(row.功能)}」`),
       answer && !(answer in decisions) && /^(?:以後做|留在網頁)$/.test(known.get(row.功能)) && say(`這裡要做，「功能」那張表是「${known.get(row.功能)}」`),
@@ -121,6 +126,13 @@ export function takenByScreens(file) {
   if (!existsSync(join(root, file))) return {}
   const { rows = [] } = tableOf(readFileSync(join(root, file), 'utf8'), screens)
   return Object.fromEntries(rows.map((row) => [row.畫面.replaceAll('`', ''), row['從那裡拿的']]))
+}
+
+/** What the user agreed that the app draws itself, by file. Its sizes, distances and look are its own. */
+export function drawnByApp(file) {
+  if (!existsSync(join(root, file))) return new Set()
+  const { rows = [] } = tableOf(readFileSync(join(root, file), 'utf8'), lacking)
+  return new Set(rows.filter((row) => answerOf(row.決定) === '自己做').flatMap(filesIn))
 }
 
 /** The app as it came from the package, before anybody made it into a product. */

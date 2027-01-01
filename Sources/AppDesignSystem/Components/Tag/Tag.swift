@@ -13,6 +13,11 @@ public struct Tag: View {
     private let vertical: CGFloat = 2
     private let radius: CGFloat = 4
 
+    @State private var cell = RowCell()
+
+    @Environment(\.listEnvironment) private var list
+    @Environment(\.backgroundProminence) private var prominence
+
     /// - Parameters:
     ///   - hue: One of the 12 hues that sort things, or `nil` for the neutral look.
     ///   - label: What VoiceOver says when the title alone says too little: 「優先順序中」 for 「中」.
@@ -51,6 +56,7 @@ public struct Tag: View {
             .foregroundStyle(hue == nil ? RowStyle(foreground.color) : RowStyle(always: foreground.color))
             .background(background.color, in: shape)
             .background(TintUnderlay(isTinted: hue != nil), in: shape)
+            .onGround(of: $cell)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label ?? title)
             .accessibilityAddTraits(.isStaticText)
@@ -63,7 +69,7 @@ public struct Tag: View {
                     .font(.body),
                     .cornerRadius("Tag.radius", radius),
                 ],
-                usage: usage
+                usage: usage + " PROBE \(list.rawValue) \(prominence == .increased) \(cell)"
             )
     }
 
