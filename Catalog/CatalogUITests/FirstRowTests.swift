@@ -31,19 +31,15 @@ final class FirstRowTests: XCTestCase {
         try XCTSkipUnless(isWanted, "This run does not record it")
         let app = try ScreenRecorder("list-middle-group", scene: "List/middle").app
         expectFirstRow(in: app)
-        let groups = app.staticTexts["器材借用"].firstMatch
-        let named = app.staticTexts.matching(NSPredicate(format: "label == %@", "借出中"))
-        if !groups.exists || !groups.isHittable {
-            // The tag of a row says the same. The column that slides over the list is there before its own rows are.
-            let tags = named.count
+        // The tag of a row in the list says the same. A row with nothing but its name is a button without a text in it.
+        let group = app.collectionViews["側邊欄"].cells.containing(NSPredicate(format: "label == %@", "借出中")).firstMatch
+        if !group.exists || !group.isHittable {
             app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "側邊欄")).firstMatch.tap()
-            for _ in 0..<50 where named.count <= tags { RunLoop.current.run(until: .now + 0.2) }
         }
-        XCTAssertTrue(groups.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(group.waitForExistence(timeout: 10), app.debugDescription)
+        // The column slides over the list.
         RunLoop.current.run(until: .now + 1)
-        // The tag stands further right.
-        let group = named.allElementsBoundByIndex.min { $0.frame.minX < $1.frame.minX }
-        try XCTUnwrap(group).tap()
+        group.tap()
         XCTAssertTrue(app.staticTexts["未選取器材"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(hoursOfFirst(in: app).exists, "What was open is still there")
     }

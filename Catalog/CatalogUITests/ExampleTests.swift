@@ -106,7 +106,8 @@ final class ExampleTests: XCTestCase {
         let control = app.descendants(matching: .any)[label].firstMatch
         if control.waitForExistence(timeout: 5) { return control }
         for _ in 0..<8 {
-            app.swipeUp(velocity: .slow)
+            // The frame of the app itself stays upright on an open iPhone Duo: a finger would start below the screen.
+            app.windows.firstMatch.swipeUp(velocity: .slow)
             if control.waitForExistence(timeout: 1) { return control }
         }
         // Using a control that is not there would end the test, and with it all the other examples.

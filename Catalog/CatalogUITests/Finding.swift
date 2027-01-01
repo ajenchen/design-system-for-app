@@ -18,7 +18,11 @@ extension XCUIApplication {
         ))
         _ = ways.firstMatch.waitForExistence(timeout: 10)
         let all = ways.allElementsBoundByIndex
-        return all.filter { $0.isHittable }.max { $0.frame.midX < $1.frame.midX } ?? all.last ?? ways.firstMatch
+        guard let top = all.filter({ $0.isHittable }).max(by: { $0.frame.midX < $1.frame.midX }) ?? all.last
+        else { return ways.firstMatch }
+        // The field that somebody writes in comes first on iPad, so a number would mean the other one from then on.
+        let named = ways.matching(NSPredicate(format: "elementType == %d AND label == %@", top.elementType.rawValue, top.label))
+        return named.count == 1 ? named.firstMatch : top
     }
 
     /// The way back from the page on top. A folded iPhone Duo has it in the column of buttons at the side.
