@@ -55,24 +55,27 @@ final class ExampleTests: XCTestCase {
     private func record(_ component: String, _ example: Component.Example) throws {
         let recorder = try ScreenRecorder(name(component, example), scene: "\(component)/\(example.id)")
         for (index, look) in ScreenRecorder.Look.allCases.enumerated() {
+            // With the largest text iOS leaves the place of the last action empty: iosfaults-swipe-largest.
+            let isEmpty = example.swipe != nil && look == .largest
+            let waitFor = isEmpty ? nil : example.waitFor, thenTap = isEmpty ? nil : example.thenTap
             let prepare = {
                 for (label, act) in [
                     (example.tap, { self.tap($0) }),
                     (example.press, { $0.press(forDuration: 1) }),
-                    (example.swipe, { self.showActions(of: $0, in: recorder.app, until: example.waitFor) }),
+                    (example.swipe, { self.showActions(of: $0, in: recorder.app, until: waitFor) }),
                     (example.pull, { self.pullDown($0, in: recorder.app) }),
                 ] as [(String?, (XCUIElement) -> Void)] {
                     guard let label else { continue }
                     try act(self.find(label, in: recorder.app))
                 }
-                if let label = example.waitFor {
+                if let label = waitFor {
                     let content = recorder.app.descendants(matching: .any)[label].firstMatch
                     // Goes on without it: the picture then shows what was there instead.
                     if !content.waitForExistence(timeout: 30) {
                         XCTFail("\(component)/\(example.id), \(look.rawValue): \(label) did not appear")
                     }
                 }
-                if let label = example.thenTap {
+                if let label = thenTap {
                     let control = recorder.app.descendants(matching: .any)[label].firstMatch
                     if control.waitForExistence(timeout: 5) {
                         control.tap()
