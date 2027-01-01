@@ -293,6 +293,8 @@ async function checkText({ id }, page) {
   })))
   for (const image of broken.filter(Boolean)) problems.push(`${id}: the picture ${image} does not load`)
   await page.setViewportSize(phone)
+  // A drawing takes its new width a moment after the page. A page that is really too wide stays so, and is found below.
+  await page.waitForFunction(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1, undefined, { timeout: 5_000 }).catch(() => {})
   const wide = await page.locator('html, main *').evaluateAll((all) => all
     .filter((one) => one.scrollWidth > one.clientWidth + 1
       && (one === document.documentElement || ['auto', 'scroll'].includes(getComputedStyle(one).overflowX)))
