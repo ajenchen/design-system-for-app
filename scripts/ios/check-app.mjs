@@ -171,7 +171,8 @@ print('custom.json', wrong)
 print('plan.md', plan.faults)
 const { notRecorded, missing, faults } = isLibrary ? { notRecorded: [], missing: [], faults: [] } : look()
 print('錄到的畫面', faults)
-const unseen = notHeld(products)
+// Nobody releases the sample of the package, so neither this nor the readers are asked about it.
+const unseen = plan.isSample ? [] : notHeld(products)
 /** What the plan takes for a screen and no line of the app uses. */
 const notUsed = isLibrary ? [] : Object.entries(takenByScreens(join(app, 'plan.md'))).flatMap(([screen, taken]) => [...taken.matchAll(/`([A-Z]\w+)/g)]
   .filter(([, name]) => !sources.some(({ text }) => new RegExp(`\\b${name}\\b`).test(text))).map(([, name]) => `${screen}：${name}`))

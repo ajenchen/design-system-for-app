@@ -1,1 +1,9 @@
-{}
+{
+  "規則": {
+    "reader": "K",
+    "date": "2027-01-01",
+    "commit": "29bc1b5a",
+    "wrong": 0,
+    "sign": "e06f3e11da"
+  }
+}
