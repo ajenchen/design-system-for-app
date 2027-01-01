@@ -35,7 +35,7 @@ import { saidTwice, selftest as provesSpoken } from './spoken.mjs'
 
 const leaves = new Set([...controls, 'Text', 'Image', 'ProgressView', 'Slider', 'Link'])
 
-/** Rows with a ground that lie on each other are one card. */
+/** Rows with a ground that lie on each other are one card. A ground has two ends: at one end alone can also stand a symbol. */
 function cardsOf(picture, cells, screen) {
   const cards = []
   for (const cell of cells) {
@@ -43,7 +43,8 @@ function cardsOf(picture, cells, screen) {
     const last = cards.at(-1)
     const line = Math.min(picture.height - 1, Math.max(0, Math.round(middle(cell) * picture.scale)))
     const colour = (x) => picture.at(Math.round(x * picture.scale), line)
-    if (apart(colour(cell.x - 3), colour(cell.x + 3)) <= 4) continue
+    const ends = [[cell.x - 3, cell.x + 3], [cell.right + 3, cell.right - 3]].filter(([outside]) => outside < screen.right)
+    if (ends.some(([outside, inside]) => apart(colour(outside), colour(inside)) <= 4)) continue
     if (last && Math.abs(last.bottom - cell.y) < 1.5 && Math.abs(last.x - cell.x) < 1.5 && last.list === cell.list) {
       Object.assign(last, { bottom: cell.bottom, height: cell.bottom - last.y, rows: [...last.rows, cell] })
     } else cards.push({ ...cell, type: 'Card', label: cell.label || '一組列', cell: undefined, isCard: true, rows: [cell] })
@@ -160,11 +161,23 @@ function selftest() {
   ] })
   assert.deepEqual([scrolled(2, '0%'), scrolled(2, '100%'), scrolled(1, '0%')], ['0%', undefined, undefined])
   provesOwnBar()
+  provesGround()
   provesAlike()
   provesCards()
   provesSpoken()
   provesRows()
   console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯')
+}
+
+/** A row with a ground is a card, and a heading whose symbol begins where a ground would begin is none. */
+function provesGround() {
+  const [list, screen] = [{ x: 0 }, { y: 0, right: 402, bottom: 874 }]
+  const cell = { list, x: 16, y: 100, width: 370, height: 52, right: 386, bottom: 152 }
+  const [page, white, red] = [[242, 242, 247], [255, 255, 255], [180, 40, 20]]
+  const cardsIn = (colourAt) => cardsOf({ height: 874, scale: 1, at: (x) => colourAt(x) }, [cell], screen).length
+  assert.equal(cardsIn((x) => (x > 16 && x < 386 ? white : page)), 1)
+  assert.equal(cardsIn((x) => (x > 16 && x < 40 ? red : page)), 0)
+  assert.equal(cardsIn(() => page), 0)
 }
 
 /** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */
