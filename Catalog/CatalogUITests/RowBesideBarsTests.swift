@@ -29,8 +29,7 @@ final class RowBesideBarsTests: XCTestCase {
     }
 
     func testPicturesScrollToTheEdge() throws {
-        let isWanted = try ScreenRecorder.isWanted("layout-margins", in: "Layout", devices: ["ipad"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("layout-margins", in: "Layout", devices: ["ipad"])
         let app = try ScreenRecorder("layout-margins-to-edge", scene: "Layout/margins").app
         let rows = app.scrollViews.containing(NSPredicate(format: "label == %@", "三腳架"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
@@ -45,8 +44,7 @@ final class RowBesideBarsTests: XCTestCase {
         edge: (XCUIApplication) -> CGFloat
     ) throws {
         let name = "\(component.lowercased())-\(example)"
-        let isWanted = try ScreenRecorder.isWanted(name, in: component, devices: devices, iphone: false)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: component, devices: devices, iphone: false)
         let recorder = try ScreenRecorder("\(name)-beside-clock", scene: "\(component)/\(example)"), app = recorder.app
         for look in [ScreenRecorder.Look.standard, .largest] {
             if look == .largest { try recorder.restart(.largest) }
