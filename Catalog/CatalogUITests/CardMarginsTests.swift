@@ -2,7 +2,8 @@ import SpecRecorderTesting
 import XCTest
 
 /// A list with a bar has its rows where iOS puts those of the same list without one, on every device, upright and turned.
-/// iOS moves them to the edge on each side where something takes room: `iosfaults-list-beside-sidebar`.
+/// iOS moves them to the edge on each side where something takes room: `iosfaults-list-beside-sidebar`. With something
+/// beside it on the same page the list begins later, and its rows as far behind its beginning as before.
 @MainActor
 final class CardMarginsTests: XCTestCase {
     func testABarDoesNotMoveTheCards() throws {
@@ -30,10 +31,11 @@ final class CardMarginsTests: XCTestCase {
                 if kind.hasPrefix("plain") {
                     XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, app.frame.width, "\(name), \(kind): no line")
                 }
+                let beside: CGFloat = kind.hasSuffix("WithNeighbour") ? 120 : 0
                 for thing in ["投影機", "延長線"] {
                     let ours = try XCTUnwrap(rows[thing], "\(name), \(kind), \(thing)")
                     let ios = try XCTUnwrap(alone[thing], "\(name), \(kind), \(thing): without a bar")
-                    XCTAssertEqual(ours.minX, ios.minX, accuracy: 0.5, "\(name), \(kind), \(thing): left")
+                    XCTAssertEqual(ours.minX, ios.minX + beside, accuracy: 0.5, "\(name), \(kind), \(thing): left")
                     XCTAssertEqual(ours.maxX, ios.maxX, accuracy: 0.5, "\(name), \(kind), \(thing): right")
                     // A bar moves the rows of its own page down, and nothing in a sheet that is opened from there.
                     guard kind.hasPrefix("sheet") else { continue }

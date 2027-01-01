@@ -313,6 +313,32 @@
       ]
     },
     {
+      "id": "list-beside-picture",
+      "title": "旁邊有圖的清單太靠近圖",
+      "detail": "清單在一頁的右半邊、左邊是圖時，卡片離圖太近：iPad 只剩 8，打開的 iPhone Duo 是 0。自己佔整頁時兩種都是 20。",
+      "native": "`HStack` 裡的 `List { … }`，`ArrangementView` 裡的也一樣",
+      "instead": "補回清單自己佔整頁時的距離。",
+      "usedBy": [
+        "Layout"
+      ],
+      "seen": "27.1",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "list-beside-picture-ours",
+      "title": "跟自己佔整頁時一樣遠",
+      "detail": "`.columnMargins()`。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
       "id": "list-comes-back",
       "title": "最後一列留在搜尋欄後面",
       "detail": "往上滑到底再放開。清單只比螢幕長一點、標題下面又有一排東西時，大標題會再打開，清單跟著退回去，最後一列就被搜尋欄蓋住。",

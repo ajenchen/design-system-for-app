@@ -10,6 +10,7 @@
 |---|---|
 | 一列一列的 | `List`、`Form`，邊距不設定 |
 | 加了 `.safeAreaBar` 的清單，例如底部有留言輸入列 | `List { … }.columnMargins()`，直接接在 `List` 後面。`.segmentedBar` 和 `.filterBar` 自己會做，不用寫（模擬器的畫面：`iosfaults-list-beside-sidebar`） |
+| 跟別的東西並排的清單，例如左邊是圖、右邊是步驟 | 一樣加 `.columnMargins()`（模擬器的畫面：`iosfaults-list-beside-picture`、`layout-arrangement`） |
 | 清單外面的那兩種 | `.pageMargins()`；整頁的上下另外加 `.scenePadding(.vertical)` |
 | 浮在底部的：留言輸入列 | 元件已經包含，不用寫。離多遠見下面「不是 iOS 給的」的「浮在底部的東西離邊多遠」。不疊在分頁列上面（實測：floating-bottom-in-tabs），見 TabBar 規格 |
 | 標題下面的一排，固定在清單上面 | `.segmentedBar`、`.filterBar`，接在清單後面。距離見下面的「卡片上面留多少」 |
@@ -29,7 +30,7 @@
 
 `.pageMargins()` 讀系統給這個畫面的 [systemMinimumLayoutMargins](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)，所以面板、分割畫面的每一欄、由右到左的語言都不用另外處理。
 
-`.columnMargins()` 補的是 iOS 的一個錯，等 iOS 自己把距離留對就拿掉，見「不是 iOS 給的」。清單加了 `.safeAreaBar`，哪一邊有別的東西佔位置，例如側欄，或橫放的 iPhone 的鏡頭，卡片離那一邊就只剩8或0。它只補那一邊，數字向系統問，跟同一個清單沒有橫條時一樣（測試：testABarDoesNotMoveTheCards）。`.safeAreaInset` 沒有這個錯，但是內容捲到按鈕底下時不會變淡，所以不用它代替。它只能接在 `List` 後面；`Form` 不能用。
+`.columnMargins()` 補的是 iOS 的一個錯，等 iOS 自己把距離留對就拿掉，見「不是 iOS 給的」。清單加了 `.safeAreaBar`，哪一邊有別的東西佔位置，例如側欄，或橫放的 iPhone 的鏡頭，卡片離那一邊就只剩8或0。跟別的東西並排的清單，沒有橫條也一樣：靠著那個東西的那一邊只剩8或0。它只補那一邊，數字向系統問，跟同一個清單沒有橫條、自己佔整頁時一樣（測試：testABarDoesNotMoveTheCards）。`.safeAreaInset` 沒有這個錯，但是內容捲到按鈕底下時不會變淡，所以不用它代替。它只能接在 `List` 後面；`Form` 不能用。
 
 從有橫條的頁面打開的面板，寫在橫條後面：`List { … }.segmentedBar { … }.sheet(…)`。寫在前面，SwiftUI 會把頁面的邊距帶進面板，裡面的卡片就離邊太遠。只能寫在前面時，面板的內容加 `.contentMargins(.all, nil, for: .scrollContent)`（測試：testABarDoesNotMoveTheCards）。
 
@@ -147,6 +148,7 @@
 |---|---|---|---|---|
 | 清單外面的左右邊距 | `.pageMargins()`：跟同一個畫面的 `List` 和大標題一樣，數字向系統問 | 有：但是只有 UIKit 讀得到，[`systemMinimumLayoutMargins`](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)。SwiftUI 的 [`scenePadding`](https://developer.apple.com/documentation/swiftui/view/scenepadding(_:))、`padding`、`safeAreaPadding` 在 iPad 上都是 16，`contentMargins` 是 0（`layout-margins-ios`） | iPad 的清單和大標題是 20，用 16 就差 4 | Apple 規範：[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」。實測：page-margin-left、page-margin-right、sidebar-margin-left、sidebar-margin-right |
 | 側欄旁邊、橫放 iPhone 的清單，左右的距離 | 跟沒有橫條時一樣，iPad 20，iPhone 16；有沒有卡片都一樣 | 有：`List` 自己留，但是會留錯 | 清單一加 `.safeAreaBar`，那一邊就變成 8，打開的 iPhone Duo 變成 0；沒有卡片的清單，字就跟標題和那一排對不齊 | iOS 壞掉：iosfaults-list-beside-sidebar；測試：testABarDoesNotMoveTheCards |
+| 跟別的東西並排的清單，靠著那個東西的那一邊 | 跟清單自己佔整頁時一樣：iPad 和打開的 iPhone Duo 20，iPhone 16；有沒有卡片都一樣 | 有：`List` 自己留，但是會留錯：iOS 27.1 的模擬器，iPad 只留 8，打開的 iPhone Duo 是 0（`layout-arrangement-ios-duo`） | 卡片貼著旁邊的圖，左右也不一樣寬。Apple 沒有寫這裡該多遠，是推導的：清單靠著頁面的邊時 iOS 給多少，這裡就給多少 | iOS 壞掉：iosfaults-list-beside-picture；實測：page-margin-left、page-margin-right；測試：testABarDoesNotMoveTheCards |
 | 比螢幕長一點的清單，最後一列下面 | `.segmentedBar` 和 `.filterBar` 多留一點，剛好讓清單停得住。清單夠長、放得下、或標題是小的時候，都不多留 | 有：大標題收起不到一半，放開手就再打開，清單跟著退回去。標題下面固定的那一排，iOS 沒有算進去 | 清單退回去，最後一列就留在搜尋欄後面，沒有辦法看 | iOS 壞掉：iosfaults-list-comes-back；測試：testLastRowCanBeSeen |
 | 字比圖高，或名字旁有補充、下面又有字的一組列 | `.rows(.fromTop)`：從頂端排，見「一列的排法」 | 有：整列的中間 | 圖和列尾不會忽高忽低 | 使用者：一列的排法；實測：row-top-time；位置：跟「訊息」一樣，時間和箭頭在名字那一行（`messages-list`）。兩樣不同：「訊息」的圖在整列中間，我們的跟字的頂端切齊；「訊息」的箭頭對時間的中間，我們的對名字的中間，高1，因為有的列沒有時間，同一個清單的箭頭要一樣高 |
 | 置中的列，字太長 | 用「…」截，截在哪裡見「一列的排法」。只用在別處看得到全文的清單，其他的選 `.rows(.fromTop)`，不截 | 有：`Label`、`Toggle`、`LabeledContent` 一律折行，列跟著變高 | 折行以後字比圖高，圖和字就對不齊，也不再是置中的列。Apple 也只准在別處看得到全文時截（[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Avoid truncating text in scrollable regions unless people can open a separate view to read the rest of the content」） | 使用者：一列的排法；測試：testCentredRowsCutTheirWords；位置：不放東西 |
