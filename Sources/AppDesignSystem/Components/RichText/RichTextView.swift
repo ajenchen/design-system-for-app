@@ -642,7 +642,9 @@ extension RichTextModel: UITextViewDelegate {
         guard textView.isEditable, case .link = textItem.content else {
             return .init(menu: defaultMenu)
         }
-        return .init(menu: defaultMenu.replacingChildren(defaultMenu.children + commands(at: textItem.range)))
+        // A group of their own: those of iOS have icons, and in one group all have them or none.
+        let ours = UIMenu(options: .displayInline, children: commands(at: textItem.range))
+        return .init(menu: defaultMenu.replacingChildren(defaultMenu.children + [ours]))
     }
 
     /// The app may open links itself, as with those of `Text`.

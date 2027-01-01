@@ -414,7 +414,10 @@ final class TextBehaviourTests: XCTestCase {
             let finger = app.window.coordinate(withNormalizedOffset: .zero).withOffset(middle)
             XCTAssertTrue(hold(finger, until: ofIOS, in: app), "\(scene)\n\(app.debugDescription)")
         }
-        command("編輯連結", in: app).tap()
+        let ours = command("編輯連結", in: app), sharing = NSPredicate(format: "label BEGINSWITH '分享'")
+        let last = app.buttons.matching(sharing).firstMatch
+        XCTAssertGreaterThan(ours.frame.minY - last.frame.maxY, 4, "A group of its own: those of iOS have icons")
+        ours.tap()
         let name = app.textFields["名稱"], editor = app.textViews["借用須知"]
         let changed = place(CGVector(dx: 20, dy: -10), in: editor, from: CGVector(dx: 0, dy: 1))
         XCTAssertTrue(name.waitForExistence(timeout: 5), app.debugDescription)
