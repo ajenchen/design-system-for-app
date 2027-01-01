@@ -43,17 +43,24 @@ struct FilterToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Toggle(isOn: configuration.$isOn) { FilterWords(isOn: configuration.isOn) { configuration.label } }
             .toggleStyle(.button)
-            .filterGround(isOn: configuration.isOn)
+            .modifier(FilterGround(isOn: configuration.isOn))
     }
 }
 
-extension View {
-    /// The two grounds of a filter are two styles of iOS.
-    @ViewBuilder
-    fileprivate func filterGround(isOn: Bool) -> some View {
-        // Without a tint, one that is off is as white as the first column of an open iPhone Duo:
-        // `filterbar-off-ground`, `ioslayout-grey-buttons-column`. `.gray` cannot be seen there in dark mode.
-        if isOn { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered).tint(.secondary) }
+/// The two grounds of a filter are two styles of iOS.
+private struct FilterGround: ViewModifier {
+    let isOn: Bool
+
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.buttonStyle(.borderedProminent)
+        } else {
+            // In the first column of an open iPhone Duo a light one without a tint is as white as the column, and a dark one
+            // with a tint can hardly be seen: `filterbar-off-ground`, `ioslayout-grey-buttons-column`.
+            content.buttonStyle(.bordered).tint(scheme == .dark ? nil : Color.secondary)
+        }
     }
 }
 
@@ -102,7 +109,7 @@ public struct FilterMenu<Choices: View>: View {
                     .accessibilityLabel(Text(value ?? title))
             }
         }
-        .filterGround(isOn: value != nil)
+        .modifier(FilterGround(isOn: value != nil))
         .accessibilityLabel(title)
         .accessibilityValue(value ?? "")
         .accessibilityAddTraits(value == nil ? [] : .isSelected)
