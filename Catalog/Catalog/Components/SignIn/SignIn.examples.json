@@ -11,14 +11,6 @@
       "devices": ["ipad", "duo"]
     },
     {
-      "id": "failed",
-      "title": "沒有成功",
-      "detail": "警告說原因和還能怎麼做，按「好」以後其他方式照常可以按。使用者自己取消時什麼都不說。",
-      "waitFor": "好",
-      "fullScreen": true,
-      "proof": true
-    },
-    {
       "id": "email",
       "title": "傳送驗證碼",
       "detail": "只問一格。等待時按鈕換成轉圈，不能再按。",

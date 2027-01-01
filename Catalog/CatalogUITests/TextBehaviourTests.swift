@@ -251,7 +251,7 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(link.waitForExistence(timeout: 20), app.debugDescription)
             // At its place, as a finger: XCTest asks what is under the element before it presses that.
             let middle = CGVector(dx: link.frame.midX, dy: link.frame.midY)
-            let finger = app.coordinate(withNormalizedOffset: .zero).withOffset(middle)
+            let finger = app.window.coordinate(withNormalizedOffset: .zero).withOffset(middle)
             XCTAssertTrue(hold(finger, until: ofIOS, in: app), "\(scene)\n\(app.debugDescription)")
         }
         command("編輯連結", in: app).tap()

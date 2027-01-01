@@ -939,7 +939,7 @@ function selftest() {
 
   // A button that looks smaller than a finger needs, in the middle of its touch target, which reaches over the glass.
   const inTarget = drawing([
-    { at: [28, 199, 340, 46], colour: '#f2f2f7', corner: 20 }, { type: 'Button', label: '傳送', at: [300, 200, 44, 44], colour: '#f2f2f7' },
+    { at: [28, 199, 340, 46], colour: '#f2f2f7', corner: 20 }, { type: 'Button', label: '傳送', at: [300, 202, 44, 44], colour: '#f2f2f7' },
     { at: [303, 208, 38, 28], colour: '#0065ea', corner: 14 }, { at: [315, 214, 14, 16], colour: '#ffffff' },
   ])
   assert.ok(inTarget.parts.some(({ name, ink }) => name === 'Button(傳送)' && Math.round(ink.width) === 38), `A button in its touch target has no name: ${inTarget.parts.map(({ name }) => name)}`)

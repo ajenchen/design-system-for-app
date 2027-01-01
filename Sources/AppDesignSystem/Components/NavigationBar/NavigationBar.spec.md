@@ -27,7 +27,7 @@
 | 確認、完成 | `ToolbarItem(placement: .confirmationAction)`，`role: .confirm`，符號 `checkmark`，填滿主色由系統給（模擬器的畫面：`calendar-new`）。標題列還有別的按鈕時，加 `.visibilityPriority(.high)`，最後才收進「更多」（[visibilityPriority](https://developer.apple.com/documentation/swiftui/toolbarcontent/visibilitypriority(_:))「items with a lower priority move into the overflow menu before items with a higher priority」；iPhone Duo 折起來打字時只有三顆的空間：`navigationbar-writing-actions-duo-folded`；鍵盤多一排「格式」時剩兩顆，它也在「更多」裡：`navigationbar-writing-format-duo-folded`） |
 | 一件東西那一頁的主要動作（借用、報名） | 不放標題列。放在內容裡、圖的旁邊：`ItemHeader` 的 `actions`，用 `.buttonStyle(.borderedProminent)` 填滿主色，跟 App Store 的「取得」一樣（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)；測試：testStandsAsInTheAppStore） |
 | 新增 | `Button("登記器材", systemImage: "plus")`，不填色，跟「行事曆」一樣（模擬器的畫面：`calendar-root`）。整頁最主要的事就是新增時，放底部工具列的最後面並填滿主色，跟「提醒事項」一樣（模擬器的畫面：`reminders-empty`）：前面放一個 `ToolbarSpacer(.flexible, placement: .bottomBar)`，單獨一顆 iOS 會排在正中間。兩種都由 `ToolbarItem` 排 |
-| 相關的幾個（過濾條件和「更多」） | 同一個 `ToolbarItemGroup`，會連成一塊玻璃（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Group toolbar items logically by function and frequency of use」） |
+| 相關的幾個（過濾條件和「更多」） | `MoreMenu` 寫在最後，過濾條件緊接在它前面，兩顆連成一塊玻璃；新增寫在它們前面，用 `ToolbarSpacer(.fixed)` 隔開。都是按鈕的用 `ToolbarItemGroup`（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Group toolbar items logically by function and frequency of use」） |
 | 按下去換成轉圈的按鈕 | 那個 `ToolbarItem` 加 `.staysWithSymbols()`，在 iPhone Duo 上才不會跳到別的地方。人的照片直接放 `Avatar(…, size: .bar)`，不加，也不包進 `Label`：iOS 只拿走裡面的圖，變成方的，還跑到中間（[Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「keep a sync item on the vertical axis while it shows a progress indicator」） |
 | 其他，包括排序 | 收進「更多」，跟「檔案」一樣（模擬器的畫面：`files-menu`；[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Prioritize less important actions for inclusion in the More menu」） |
 
@@ -78,8 +78,6 @@
 - 窄的時候先看哪一欄由 iOS 決定，不用寫（[NavigationSplitView](https://developer.apple.com/documentation/swiftui/navigationsplitview)「Typically SwiftUI automatically chooses the view to show on top of this single stack, based on the content of the split view’s columns」）。三欄時要先看中間那一欄，才給 `preferredCompactColumn`（同一頁「For custom navigation experiences, you can provide more information to help SwiftUI choose the right column」）。
 - `List` 加了 `.safeAreaBar` 時左右留多遠：`Layout.spec.md` 的「左右邊距」
 
-不用錄「最長的字」：我們的字只有 `NoSelection` 的一句「未選取…」，是 app 自己寫的，不是人輸入的，跟「聯絡人」的「未選取聯絡人」一樣短（`wide-contacts-list-chosen`）。標題列的字是 iOS 排的。
-
 ## 在 iOS 哪裡做同一件事
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
@@ -92,6 +90,8 @@
 |---|---|---|---|---|
 | 沒有打開任何一筆的那一欄 | `NoSelection`：`ContentUnavailableView` 只有一句話，底色是 `Color(.systemGroupedBackground)` | 有：`ContentUnavailableView` 自己沒有底色，那一欄是白的 | 打開一筆時，整欄不會變色 | 從 iOS 推導：[`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/contentunavailableview)，底色照「聯絡人」的「未選取聯絡人」，是灰的，跟 iOS 有卡片的清單同一個；畫面：`wide-contacts-list-chosen`；測試：testAnotherGroupOpensNothing；位置：跟「聯絡人」一樣，在那一欄的中間，由 `ContentUnavailableView` 排（`wide-contacts-list-chosen`） |
 | iOS 26 的「更多」 | `MoreMenu` 換成一顆 `Menu`，符號 `ellipsis` | 沒有。27 才有 `ToolbarOverflowMenu` | 舊版的動作也要收得起來 | Apple 規範：[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Create a More menu to include additional items」；實測：bar-more-width、bar-more-height |
+
+不用錄「最長的字」：我們的字只有 `NoSelection` 的一句「未選取…」，是 app 自己寫的，不是人輸入的，跟「聯絡人」的「未選取聯絡人」一樣短（`wide-contacts-list-chosen`）。標題列的字是 iOS 排的。
 
 ## 無障礙
 

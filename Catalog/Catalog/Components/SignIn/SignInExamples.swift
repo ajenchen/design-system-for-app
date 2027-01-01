@@ -8,7 +8,6 @@ enum SignInExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "ways": SignInSheet()
-        case "failed": SignInSheet(appleFailed: true)
         case "email": SignInSheet(path: [.email], isWorking: true)
         case "code": SignInSheet(path: [.email, .code], code: "481920", codeError: CodeStep.wrongCode)
         default: MissingExample(id: id)

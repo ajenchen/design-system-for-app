@@ -254,7 +254,7 @@ final class RowsTests: XCTestCase {
         for go in 1...3 where after.first?.texts.first?.name != name {
             let row = try XCTUnwrap(after.first { $0.texts.first?.name == name }, "\(after)")
             func point(_ y: CGFloat) -> XCUICoordinate {
-                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: row.cell.minX + grip.midX, dy: y))
+                app.window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: row.cell.minX + grip.midX, dy: y))
             }
             point(row.cell.minY + grip.midY).press(
                 forDuration: 0.6, thenDragTo: point(after[0].cell.minY + 10), withVelocity: .slow,
@@ -354,8 +354,8 @@ final class RowsTests: XCTestCase {
         let app = try open("rows-late")
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
         app.buttons["說明來了"].firstMatch.tap()
-        for _ in 0..<3 { app.swipeUp(velocity: .slow) }
-        for _ in 0..<3 { app.swipeDown(velocity: .slow) }
+        for _ in 0..<3 { app.window.swipeUp(velocity: .slow) }
+        for _ in 0..<3 { app.window.swipeDown(velocity: .slow) }
         app.buttons["量"].firstMatch.tap()
         let text = app.staticTexts["arrow-places"].firstMatch.label
         print("ROWS late \(text)")
@@ -465,7 +465,7 @@ final class RowsTests: XCTestCase {
         }
         look(at: try app.collectionViews.firstMatch.snapshot(), in: nil)
         for index in rows.indices { rows[index].leaveOutWholes() }
-        let bottom = app.windows.firstMatch.frame.maxY
+        let bottom = app.window.frame.maxY
         return rows.filter { !$0.things.isEmpty && $0.cell.maxY < bottom }
     }
 }

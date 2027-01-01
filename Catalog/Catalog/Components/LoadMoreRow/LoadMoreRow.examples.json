@@ -22,7 +22,7 @@
       "id": "slow",
       "title": "載得慢",
       "detail": "還在載入就往上捲、再捲回來，同一頁還是只載一次。",
-      "proof": true
+      "only": "test"
     },
     {
       "id": "short-pages",

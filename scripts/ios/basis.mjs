@@ -363,6 +363,8 @@ const isBack = (file) => withoutAdvice(file).lines.flatMap((text, index) => gone
   return found === undefined ? [] : [{ index, fault: `不能回來的：${name ?? found}`, text }]
 }))
 
+const fromApp = ({ lines }) => lines.flatMap((text, index) => (/\bapp\.(?:coordinate\(|swipe[A-Z]|frame\b|windows\b)/.test(text) ? [{ index, fault: '從 app 算', text }] : []))
+
 // The files
 
 const isSpec = ({ path }) => path.endsWith('.spec.md')
@@ -385,6 +387,11 @@ const checks = [
     // The UI tests tap the words that iOS has.
     title: '拿掉了又出現的', find: isBack, isFor: ({ path }) => !path.startsWith('Catalog/CatalogUITests/') && !path.endsWith('+Generated.swift'),
     help: '再拿掉一次。',
+  },
+  {
+    // `ExampleTests.swift` does so only on an iPhone, and a change in it records every example again.
+    title: '測試從 app 算的', find: fromApp, isFor: ({ path }) => /^Catalog\/CatalogUITests\/(?!ExampleTests)/.test(path),
+    help: '寫 `app.window`。打開的 iPhone Duo 上，app 自己的 frame 還是直的：手指到別的地方，測試什麼都沒碰到也會過。',
   },
 ]
 const specifications = new Map()
@@ -442,6 +449,7 @@ function selftest() {
   read.Example = ['- 先寫 `title`，再寫別的。']
   const spec = 'Sources/AppDesignSystem/Components/Example/Example.spec.md'
   const swift = 'Sources/AppDesignSystem/Components/Example/Example.swift'
+  const uiTest = 'Catalog/CatalogUITests/RowsTests.swift'
   const link = '[Lists](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)'
   const known = { measure: readMeasures()[0].id, test: 'testWordsOfItemRow', screen: 'calendar-new', walk: 'system-screens-history', example: recordings[0].name }
   const table = (row, above = '') => [spec, `# Example\n\n## 規則\n\n${above}\n\n| 項目 | 規則 |\n|---|---|\n${row}\n\n## 參考\n\n- ${link}`]
@@ -469,6 +477,7 @@ function selftest() {
     ['the API', [spec, '## 規則\n\n| 參數 | 是什麼 |\n|---|---|\n| `title` | 名稱 |']],
     ...['HStack { Text("名稱") }', `// As the dots of iOS: \`${known.measure}\`.\nHStack(alignment: .top) { Text("名稱") }`, '// 使用者：狀態色\nNotice().listRowBackground(Color.yellow)', 'Button("借") {}\n    .buttonStyle(.glassProminent)',
       'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}', '// The HIG: "Use a small size where the space is tight and limited."\nBadge().controlSize(.small)', 'Text("可借").foregroundStyle(dark ? .white : .black)'].map((code) => [code, [swift, code]]),
+    ['a finger that counts from the window', [uiTest, 'app.window.swipeUp()\nlet edge = app.window.frame.width']],
     ['a word not to use', [spec, '## 參考\n\n| 用 | 不用 |\n|---|---|\n| 顯示較多 | 顯示更多 |']],
   ]
   const isWrong = [
@@ -511,6 +520,7 @@ function selftest() {
       ['Notice().listRowBackground(Color.yellow)', '底色'], ['List {}.listStyle(.plain)', '清單的樣子'], ['Text("可借").foregroundStyle(.black)', '顏色寫死了'], ['Image(systemName: "chevron.right")', '從右到左'],
       ['// It looks better.\nBadge().controlSize(.small)', '控制項'], ['if UIDevice.current.userInterfaceIdiom == .pad {}', '照裝置'], ['VStack(spacing: 12) {}', '距離要有名字'],
     ].map(([code, fault]) => [code, [swift, code], code.split('\n').length, fault]),
+    ...['news.app.swipeUp()', 'app.coordinate(withNormalizedOffset: .zero).tap()', 'let edge = app.frame.width'].map((code) => [code, [uiTest, code], 1, '從 app 算']),
   ]
   // The examples of a specification have no table of their own.
   const look = ([path, text]) => faultsIn([{ path, lines: text.split('\n') }], checks.filter(({ find }) => path === swift || find !== ofOurs))

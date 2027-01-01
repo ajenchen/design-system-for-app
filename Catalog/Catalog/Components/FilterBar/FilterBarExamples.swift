@@ -53,6 +53,7 @@ private struct FilteredEquipment: View {
             FilterMenu("地點", value: place?.name) {
                 Picker("地點", selection: $place) {
                     Text("任何").tag(Place?.none)
+                    Divider()
                     ForEach(SampleData.places) { Text($0.name).tag(Optional($0)) }
                 }
             }
@@ -108,6 +109,7 @@ private struct PastLoans: View {
             FilterMenu("借用人", value: person?.name) {
                 Picker("借用人", selection: $person) {
                     Text("任何").tag(Person?.none)
+                    Divider()
                     ForEach(people) { Text($0.name).tag(Optional($0)) }
                 }
             }

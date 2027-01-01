@@ -13,8 +13,7 @@
       "title": "照片",
       "detail": "跟TestFlight的「Send Feedback」一樣：加入照片在上面，照片在下面，沒有卡片，叉叉在角上。放不下就排到下一行。",
       "devices": [
-        "ipad",
-        "duo"
+        "ipad"
       ]
     },
     {

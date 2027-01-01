@@ -6,7 +6,7 @@
     {
       "id": "margins",
       "title": "左右邊距",
-      "detail": "自己排的一頁：字和框用 `.pageMargins()`，跟清單的左右對在同一條線上；橫的一排從同一條線開始，捲動時滑到螢幕邊，iPhone Duo 停在時間那一欄前面。藍線是那兩條線。",
+      "detail": "自己排的一頁：字和框用 `.pageMargins()`，跟清單的左右對在同一條線上；橫的一排從同一條線開始，捲動時滑到螢幕邊。藍線是那兩條線。",
       "devices": [
         "ipad",
         "duo",
@@ -74,13 +74,13 @@
     {
       "id": "rows-ios",
       "title": "iOS 的列",
-      "detail": "只有 iOS 的東西：兩行、一行、開關、長的字、值。下一個是同樣的內容，用元件庫排的。",
+      "detail": "只有 iOS 的東西：兩行、一行、開關、長的字、值。下一個的前四列是同樣的內容，用元件庫排的。",
       "proof": true
     },
     {
       "id": "rows-library",
       "title": "元件庫的列",
-      "detail": "跟上一個同樣的內容：字和字、字和開關的距離，還有列高，都跟 iOS 的一樣。",
+      "detail": "內容跟上一個的前四列一樣：字和字、字和開關的距離，還有列高，都跟 iOS 的一樣。",
       "proof": true
     },
     {
@@ -121,7 +121,7 @@
     {
       "id": "rows-like-ios",
       "title": "跟 iOS 的列一樣",
-      "detail": "每一對的上面是 iOS 的列，下面是 `ItemRow`：每個字的位置和列高都一樣。",
+      "detail": "每一對的上面是 iOS 的列，下面是 `ItemRow`：每個字的高低和列高都一樣。左右差4，因為 UIKit 和 SwiftUI 的列從不同的地方開始。",
       "proof": true,
       "fullScreen": true
     },
@@ -169,7 +169,7 @@
     {
       "id": "rows-short",
       "title": "靠上，字短",
-      "detail": "iOS 自己的列加上 `.rows(.fromTop)`。字短的時候，跟下一個沒有加的一樣。",
+      "detail": "iOS 自己的列加上 `.rows(.fromTop)`。字短的時候，跟下一個沒有加的一樣高，只有旁邊是兩行字的開關和值改對第一行。",
       "proof": true
     },
     {
@@ -207,6 +207,7 @@
       "id": "rows-edit",
       "title": "編輯的時候",
       "detail": "按「編輯」以後圓圈和把手對圖的中間，時間拿掉，圖和字不上下動。箭頭由 iOS 畫，還留著。",
+      "tap": "編輯",
       "proof": true,
       "fullScreen": true
     },

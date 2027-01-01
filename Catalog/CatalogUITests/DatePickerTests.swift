@@ -115,7 +115,7 @@ final class DatePickerTests: XCTestCase {
     private func choose(_ day: String, for row: Int, in app: XCUIApplication) {
         self.day(day, for: row, in: app).tap()
         // The calendar stays open after a choice. A tap beside it closes it.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
         XCTAssertTrue(app.buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
     }
 
