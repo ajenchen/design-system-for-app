@@ -58,6 +58,8 @@ public final class ScreenRecorder {
     private var edges: [[String: Any]] = []
     /// A flow in which the phone is folded or opened has pictures of two sizes.
     private var folds = false
+    /// The picture that was kept last.
+    private var last = Data()
     private let start = ContinuousClock.now
     private var audits = Duration.zero
 
@@ -272,7 +274,13 @@ public final class ScreenRecorder {
                     try prepare()
                 }
                 try enter(state, typing: text)
-                try shoot(state.rawValue, isAudited: false)
+                let picture = settledPicture()
+                // A page that stays as it was shows nothing new, and with a picture it would count as seen.
+                if state == .scrolled || state == .end, picture == last {
+                    print("\(name) has no \(state.rawValue): nothing moved")
+                } else {
+                    try keep(picture, as: state.rawValue, isAudited: false)
+                }
             } catch {
                 XCTFail("\(name), \(state.rawValue): \(error)")
             }
@@ -286,15 +294,14 @@ public final class ScreenRecorder {
     }
 
     public func shoot(_ id: String) throws {
-        try shoot(id, isAudited: true)
+        try keep(settledPicture(), as: id, isAudited: true)
         guard hasStatesToTake else { return }
         hasStatesToTake = false
         shootStates()
         try restart()
     }
 
-    private func shoot(_ id: String, isAudited: Bool) throws {
-        let picture = settledPicture()
+    private func keep(_ picture: Data, as id: String, isAudited: Bool) throws {
         let system = try describe(app.snapshot())
         let screen: [String: Any] = [
             "id": id,
@@ -306,6 +313,7 @@ public final class ScreenRecorder {
         ]
         try picture.write(to: folder.appending(path: id + ".png"))
         try write(screen, to: id + ".json")
+        last = picture
     }
 
     public func finish() throws {
