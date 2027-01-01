@@ -80,12 +80,12 @@
     "sign": "089847443b"
   },
   "Common": {
-    "reader": "P",
+    "reader": "L",
     "date": "2027-01-01",
-    "commit": "3c54b961",
+    "commit": "b7f2c674",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "faa9cc0b6b"
+    "sign": "0d376ceeec"
   },
   "ContentState": {
     "reader": "O",
