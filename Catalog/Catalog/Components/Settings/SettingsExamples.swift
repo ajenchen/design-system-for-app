@@ -7,7 +7,6 @@ enum SettingsExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "entry": SettingsSheet(isShown: false)
-        case "entry-signed-out": SettingsSheet(account: nil, isShown: false)
         case "overview": SettingsSheet()
         case "signed-out": SettingsSheet(account: nil)
         case "longest": SettingsSheet(account: .longest, place: longestPlace)
