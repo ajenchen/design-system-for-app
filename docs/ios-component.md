@@ -1,20 +1,22 @@
 # 做或改一個元件
 
-規則在 `governance/overlay.md`。這裡是做的時候才要查的：步驟、名稱、每種檔案怎麼寫、指令。要寫哪一種檔案，看那一節就好。
+規則在 `governance/overlay.md`。要寫哪一種檔案，就看這裡的那一節。
 
 ## 步驟
 
 1. 查 iOS 有沒有，再決定層級，寫在 `Sources/AppDesignSystem/Components/<名稱>/<名稱>.spec.md` 的開頭，也寫為什麼不是上一種：**原生**（iOS 有，直接用。也要有規格：何時用、怎麼用才跟整套一致）、**原生加固定組法**（例：`TextFieldRow`、`ItemRow`、`SelectionList`）、**自製**（iOS 真的沒有，例：`Tag`、`Avatar`）。
 2. 需要程式的才寫 SwiftUI。內距外面加 `.spec(…)`，裡面加 `.specContent()`，Dev Mode 才看得到。畫的顏色和回報的顏色用同一個值。
-3. 範例寫在 `Catalog/Catalog/Components/<名稱>/`：`<名稱>.examples.json` 寫有哪些範例，`<名稱>Examples.swift` 畫出來。`group` 要是 `Catalog.swift` 裡的一組。虛構的內容大家共用的在 `Catalog/Catalog/App/SampleData.swift`，只有一個元件用的放在它的範例檔。
+3. 範例寫在 `Catalog/Catalog/Components/<名稱>/`：`<名稱>.examples.json` 寫有哪些範例，`<名稱>Examples.swift` 畫出來。`group` 要是 `Catalog.swift` 裡的一組。虛構的內容放 `Catalog/Catalog/App/SampleData.swift`，只有一個元件用的放它的範例檔。
    - 拿掉也不會少懂什麼的加 `"proof": true`：照樣錄和量，目錄、側欄和元件頁不列。
-   - 流程和隨寬度改變的範例，加 `"devices": ["ipad", "duo", "duo-folded"]`。
+   - 說得出它證明哪一條規則、量測或測試，而且別處看不到，才多錄。只差一列或一個值，加進現有的頁。
+   - 流程和排法隨寬度改變的範例，加 `"devices": ["ipad", "duo", "duo-folded"]`；只是變寬，一個元件有一張就夠。
+   - 深色、字級、橫拿、捲動由工具拍，不另開一頁。測試自己打開、自己量的頁不用錄（記號還沒做，先照錄）。
    - iOS 另外畫的畫面（快速查看、分享面板）還在載入時是空的：用 `"waitFor"` 寫上面一定會有的標籤或識別碼，看到了才拍。
-   - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。元件頁由規格和範例產生，不用另外寫。
-4. 推送。CI 兩分鐘內查編譯和不用錄影的，再在雲端 Mac 只重錄改到的畫面、跑 Apple 無障礙稽核，再用瀏覽器點過每個元件。`node scripts/ios/plan-recordings.mjs plan` 列出會錄哪些。
-5. 沒參與做的人看過才算完成：`packaging/ios-workflow.md` 的第 7 步，指令是 `node scripts/ios/reading.mjs --ask`。
+   - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。元件頁會自己產生。
+4. 推送。CI 先查編譯和不用錄影的，再只重錄改到的畫面、跑 Apple 無障礙稽核，最後用瀏覽器點過每個元件。`node scripts/ios/plan-recordings.mjs plan` 列出會錄哪些。
+5. 沒參與做的人看過才算完成：`packaging/ios-workflow.md` 的第 7 步，`node scripts/ios/reading.mjs --ask`。
 
-示範產品也一樣：畫面在 `Catalog/Catalog/Products/<產品>/`，步驟在旁邊的 `<流程>.flow.json`（怎麼寫見 `packaging/ios-workflow.md` 的「6. 錄下來，跟 iOS 並排看」），在 `Catalog/CatalogUITests/` 走一遍，畫面的名稱要一致。每一件事照 iOS 的哪裡做，寫在同一個資料夾的 `<產品>.spec.md`，用「在 iOS 哪裡做同一件事」那張表，第四欄直接寫從那裡拿了什麼。
+示範產品也一樣：畫面在 `Catalog/Catalog/Products/<產品>/`，步驟在旁邊的 `<流程>.flow.json`（怎麼寫見 `packaging/ios-workflow.md` 的第 6 步），在 `Catalog/CatalogUITests/` 走一遍，畫面的名稱要一致。每一件事照 iOS 的哪裡做，寫在同一個資料夾的 `<產品>.spec.md`，用「在 iOS 哪裡做同一件事」那張表，第四欄直接寫從那裡拿了什麼。
 
 ## 每個元件都一樣的名稱
 
@@ -50,20 +52,22 @@
 | `模擬器量不到：<為什麼>` | 模擬器沒有那個 app 或硬體 |
 | `位置：<iOS 放在哪裡>` | 從 iOS 推導的，和「一列的排法」，沒有實測就一定要寫：`跟「訊息」一樣，<在哪裡>（<畫面或圖的連結>）`、`跟「訊息」不一樣，<為什麼>`，或 `不放東西` |
 
+照錄得到的最新版 iOS；舊版錄的會列出來，下次大改時重錄。別版不一樣的，寫是哪一版。
+
 只要說了放在哪裡（上面、旁邊、離多遠），依據又是 Apple 的 app 或只有 iOS 的錄影，就要有一項量從哪裡到哪裡的實測（`gap`、`inset`、`middle`）。距離是 iOS 的零件自己留的，在同一行寫「由 `Label` 排」。
 
 ## 在 iOS 哪裡做同一件事
 
-有東西不是 iOS 給的元件，規格裡在「從 iOS 拿的」的上面放這張表。原生的也要，只要有一樣東西是照 Apple 的 app 做的，那時只寫那幾樣：
+有東西不是 iOS 給的元件，規格裡在「從 iOS 拿的」的上面放這張表。原生的只寫照 Apple 的 app 做的那幾樣：
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
 | `uploading` | 看一個檔案傳了多少，不要了就停 | Safari 的「下載項目」（`system-screens-downloads`） | 正在傳的列；沒傳成的列 | 「訊息」、「檔案」 |
 
-- 第二欄寫人要做的事，不寫長什麼樣子。一個範例裡有兩件事，就寫兩列。
+- 第二欄寫人要做的事，不寫長什麼樣子，一件事一列。
 - 第三欄寫 app 和畫面，加上連結或錄影的名稱。找不到寫「沒有找到」，「也找過」至少寫三個真的看過的地方。
 - 第四欄寫「從 iOS 拿的」和「不是 iOS 給的」裡那幾列的名稱，用「；」隔開；iOS 直接給的寫元件，例如 `Picker`。
-- 有一樣東西那裡沒有、只能從別的地方拿，在它自己那一列寫 `那裡沒有：<看了什麼>`。
+- 那裡沒有、從別處拿的，在它那一列寫 `那裡沒有：<看了什麼>`。
 
 ## measures.json：量什麼
 
@@ -112,7 +116,7 @@
 
 ## 安裝好的技能怎麼用在 iOS
 
-`.claude/skills/` 的技能是為網頁寫的，流程和判準照用，工具換成下面這些：
+`.claude/skills/` 的技能是為網頁寫的，流程和判準照用，工具換成：
 
 | 技能 | 在這裡怎麼做 |
 |---|---|
@@ -120,7 +124,7 @@
 | `prototype` | 每個候選做法是同一個產品的另一個起點（`Catalog/Catalog/App/Products.swift` 裡的 `<產品>/<做法>`）和自己的一份 `.flow.json`，在 Storybook 並排比較 |
 | `visual-audit`、`product-ui-audit` | 上面第 5 步 |
 | `ux-audit` | 用 UI 測試實際操作；錄影時已經跑 Apple 的無障礙稽核，結果在每張圖旁邊的 `.json` |
-| `code-quality-audit` | `npm run ios:typecheck` 不能有錯誤，警告也要清掉 |
+| `code-quality-audit` | `npm run ios:typecheck` 不能有錯誤和警告 |
 
 ## 指令
 
@@ -131,13 +135,13 @@
 | `npm run ios:basis` | 哪一條規則、哪個不是 iOS 給的東西、程式裡替 iOS 決定的哪一行沒有依據，哪個範例沒說 iOS 哪裡做同一件事。`-- --quotes` 拿引用 Apple 的每一句跟那一頁逐字比 |
 | `npm run ios:measured` | iOS 的和我們的各是多少 |
 | `npm run ios:pairs` | iOS 的圖上有、我們沒有或不一樣的是什麼 |
-| `npm run ios:states` | 每個元件要看哪些狀態，哪些還沒有錄。捲、打字、搜尋、轉向由錄影自己做；只有 `longest`、`above-tabs`、`near-end` 要有範例 |
+| `npm run ios:states` | 每個元件要看哪些狀態，哪些還沒有錄。只有 `longest`、`above-tabs`、`near-end` 要有範例 |
 | `npm run ios:clean` | 什麼寫了兩次、指不到、沒有人用，和改過的規則 |
 | `npm run ios:look` | 每一列有沒有照「一列的排法」，卡片和橫條的距離對不對，哪裡換了樣子。看得出來的由讀者看：`npm run ios:clean -- --ask` |
 | `npm run ios:compare -- <改之前> <改之後>` | 兩次錄影差在哪裡 |
 | `npm run storybook` | 看元件和流程。開著時改了定義檔，執行 `npm run ios:stories`；`npm run ios:check-storybook` 用瀏覽器檢查 |
-| `npm run ios:typecheck`、`npm run ios:record` | 在 Mac 上編譯，和錄影（要 Xcode 27）。`-- --only <名稱>` 只用 iPhone 錄這些，`-- --device ipad` 換裝置 |
+| `npm run ios:typecheck`、`npm run ios:record` | 在 Mac 上編譯、錄影。`-- --only <名稱>` 只用 iPhone 錄這些，`-- --device ipad` 換裝置 |
 | `npm run ios:recordings`、`npm run ios:convert` | 沒有 Mac 時拿 CI 最新的錄影（先 `gh auth login`），再轉成 Storybook 的格式 |
 | `npm run ios:pack` | 打包 npm 套件。版號和發版見 `docs/ios-release.md` |
 
-沒有 Mac 又想先看幾個畫面，在 commit 訊息寫一行 `Record now: tag-hues,List on ipad duo`：推送後約 10 分鐘，「iOS record now」的 `now` 就有圖。不寫 `on` 只錄 iPhone。寫好幾行就用好幾台 Mac 同時錄，圖在 `now`、`now-2`…；整個帳號最多 5 台，一次推送盡量合成一批。
+沒有 Mac 想先看畫面，在 commit 訊息寫 `Record now: tag-hues,List on ipad duo`：約 10 分鐘後，「iOS record now」的 `now` 有圖。不寫 `on` 只錄 iPhone。一行一台 Mac（`now`、`now-2`…），帳號最多 5 台。

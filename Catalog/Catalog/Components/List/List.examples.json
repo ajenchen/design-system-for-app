@@ -38,8 +38,7 @@
       "fullScreen": true,
       "devices": [
         "ipad",
-        "duo",
-        "duo-folded"
+        "duo"
       ]
     },
     {
@@ -49,8 +48,7 @@
       "fullScreen": true,
       "devices": [
         "ipad",
-        "duo",
-        "duo-folded"
+        "duo"
       ]
     },
     {

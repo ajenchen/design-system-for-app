@@ -6,13 +6,6 @@ extension EnvironmentValues {
     @Entry var isOurs = false
 }
 
-/// The name in `WritingInTitle`.
-struct OurWrittenName: View {
-    @Binding var name: String
-
-    var body: some View { ItemHeader("標題", text: $name) }
-}
-
 /// Everything of the library that the pages of `IOSFaultsExamples` with `-ours` use, and a page of `IOSLayoutExamples`.
 /// The other files do not import it, so what they show without this is iOS alone.
 @MainActor

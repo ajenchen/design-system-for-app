@@ -78,8 +78,6 @@
 - 窄的時候先看哪一欄由 iOS 決定，不用寫（[NavigationSplitView](https://developer.apple.com/documentation/swiftui/navigationsplitview)「Typically SwiftUI automatically chooses the view to show on top of this single stack, based on the content of the split view’s columns」）。三欄時要先看中間那一欄，才給 `preferredCompactColumn`（同一頁「For custom navigation experiences, you can provide more information to help SwiftUI choose the right column」）。
 - `List` 加了 `.safeAreaBar` 時左右留多遠：`Layout.spec.md` 的「左右邊距」
 
-不用錄「最長的字」：我們的字只有 `NoSelection` 的一句「未選取…」，是 app 自己寫的，不是人輸入的，跟「聯絡人」的「未選取聯絡人」一樣短（`wide-contacts-list-chosen`）。標題列的字是 iOS 排的。
-
 ## 在 iOS 哪裡做同一件事
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
@@ -92,6 +90,8 @@
 |---|---|---|---|---|
 | 沒有打開任何一筆的那一欄 | `NoSelection`：`ContentUnavailableView` 只有一句話，底色是 `Color(.systemGroupedBackground)` | 有：`ContentUnavailableView` 自己沒有底色，那一欄是白的 | 打開一筆時，整欄不會變色 | 從 iOS 推導：[`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/contentunavailableview)，底色照「聯絡人」的「未選取聯絡人」，是灰的，跟 iOS 有卡片的清單同一個；畫面：`wide-contacts-list-chosen`；測試：testAnotherGroupOpensNothing；位置：跟「聯絡人」一樣，在那一欄的中間，由 `ContentUnavailableView` 排（`wide-contacts-list-chosen`） |
 | iOS 26 的「更多」 | `MoreMenu` 換成一顆 `Menu`，符號 `ellipsis` | 沒有。27 才有 `ToolbarOverflowMenu` | 舊版的動作也要收得起來 | Apple 規範：[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Create a More menu to include additional items」；實測：bar-more-width、bar-more-height |
+
+不用錄「最長的字」：我們的字只有 `NoSelection` 的一句「未選取…」，是 app 自己寫的，不是人輸入的，跟「聯絡人」的「未選取聯絡人」一樣短（`wide-contacts-list-chosen`）。標題列的字是 iOS 排的。
 
 ## 無障礙
 

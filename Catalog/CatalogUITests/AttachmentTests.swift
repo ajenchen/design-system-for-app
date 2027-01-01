@@ -76,7 +76,7 @@ final class AttachmentTests: XCTestCase {
         let add = calendar.app.buttons["add-attachment-cell"].firstMatch
         let keyboard = calendar.app.keyboards.firstMatch
         for _ in 0..<4 where keyboard.exists && (!add.exists || add.frame.maxY > keyboard.frame.minY) {
-            calendar.app.swipeUp(velocity: .slow)
+            calendar.app.window.swipeUp(velocity: .slow)
             calendar.pause(1)
         }
         guard calendar.tapBelow("add-attachment-cell", "加入附件⋯") else { return }

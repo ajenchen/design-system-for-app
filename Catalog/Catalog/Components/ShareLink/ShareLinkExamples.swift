@@ -7,7 +7,6 @@ enum ShareLinkExamples: ExampleSet {
         switch id {
         case "toolbar": SharedWorkshop()
         case "sheet": SharedWorkshop(sharesPhoto: true)
-        case "menu": SharedEquipment()
         default: MissingExample(id: id)
         }
     }
@@ -48,14 +47,3 @@ private struct SharedWorkshop: View {
     }
 }
 
-private struct SharedEquipment: View {
-    var body: some View {
-        List(SampleData.equipment) { item in
-            EquipmentRow(item: item)
-                .contextMenu {
-                    Button("借用", systemImage: "calendar.badge.plus") {}
-                    ShareLink(item: URL(string: "https://example.com/equipment/\(item.id)")!)
-                }
-        }
-    }
-}

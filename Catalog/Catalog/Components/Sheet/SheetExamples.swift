@@ -91,7 +91,8 @@ private struct SharedBookingForm: View {
             .navigationTitle("借用投影機")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Page.self) { _ in
-                PeoplePicker(Volunteers.all, selection: $people).navigationTitle("一起借的人")
+                PeoplePicker(Volunteers.all, selection: $people, isEnabled: { $0.id != Volunteers.gone })
+                    .navigationTitle("一起借的人")
             }
             .sheetCancelButton(hasChanges: !people.isEmpty, question: "確定要捨棄這次借用嗎？")
             .toolbar {

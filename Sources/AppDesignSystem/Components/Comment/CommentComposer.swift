@@ -143,6 +143,9 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
 /// The prominent button of iOS in the middle of its touch target. Where a finger came down beside the capsule, the field
 /// behind it took the touch, and nothing was sent.
 private struct SendButtonStyle: PrimitiveButtonStyle {
+    /// Above the field the bar ends, and no finger reaches the button there. So its target begins where the field does.
+    private let lower = CGFloat.touchTarget / 2 - CommentField.radius
+
     func makeBody(configuration: Configuration) -> some View {
         let small = Button(role: configuration.role) {} label: { configuration.label }
             .buttonStyle(.borderedProminent)
@@ -153,7 +156,11 @@ private struct SendButtonStyle: PrimitiveButtonStyle {
         } look: {
             // Only to look at, as in `RowButtonStyle`.
             small.allowsHitTesting(false).accessibilityRepresentation { configuration.label }
+                // What people see stays where Messages has it: `composer-send-bottom`.
+                .offset(y: -lower)
         }
+        // "A button needs a hit region of at least 44x44 pt" (Buttons).
+        .offset(y: lower)
     }
 }
 

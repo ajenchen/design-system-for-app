@@ -7,7 +7,6 @@ enum NavigationBarExamples: ExampleSet {
         switch id {
         case "large-title": FirstScreen()
         case "detail": PushedScreen()
-        case "confirm": FormScreen()
         case "edit-in-place": EditedInPlace()
         case "writing-actions": WritingBesideActions(hasFormat: false)
         case "writing-format": WritingBesideActions(hasFormat: true)
@@ -81,38 +80,6 @@ private struct PushedScreen: View {
 
     private func subtitle(of item: Equipment) -> String {
         item.dueDate.map { $0.dayText(today: SampleData.today) + "歸還" } ?? item.status.rawValue
-    }
-}
-
-private struct FormScreen: View {
-    @State private var name = ""
-    @State private var place = SampleData.places[0]
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("名稱", text: $name)
-                        .accessibilityLabel("名稱")
-                    Picker("取件地點", selection: $place) {
-                        ForEach(SampleData.places) { Text($0.name).tag($0) }
-                    }
-                } footer: {
-                    Text("名稱會印在器材的標籤上。")
-                }
-            }
-            .navigationTitle("登記器材")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) {}
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("登記", systemImage: "checkmark", role: .confirm) {}
-                        .disabled(name.isEmpty)
-                }
-            }
-        }
     }
 }
 

@@ -68,9 +68,12 @@ case $device in
   duo-folded) model="iPhone Duo" hinge=0 ;;
   *) echo "A device is iphone, ipad, duo, duo-half or duo-folded, not $device." >&2; exit 1 ;;
 esac
+# Of the iOS in .ios-version when this Mac has it, so that all pictures are drawn by one iOS. Otherwise of its newest.
+ios=$(cat "$(dirname "$0")/.ios-version")
 simulator() {
-  xcrun simctl list devices available --json | jq -r --arg name "$1" "[.devices | to_entries[] | .key as \$runtime |
-    .value[] | select(.name == \$name) + {runtime: \$runtime}] | last // empty | $2"
+  xcrun simctl list devices available --json | jq -r --arg name "$1" --arg ios ".iOS-${ios//./-}" "[.devices | to_entries[] |
+    .key as \$runtime | .value[] | select(.name == \$name) + {runtime: \$runtime}] |
+    (map(select(.runtime | endswith(\$ios))) | last) // last // empty | $2"
 }
 udid=$(simulator "$model" .udid)
 [ -n "$udid" ] ||

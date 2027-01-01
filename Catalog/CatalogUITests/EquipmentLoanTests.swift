@@ -13,7 +13,7 @@ final class EquipmentLoanTests: XCTestCase {
         let recorder = try ScreenRecorder.flow("equipment-loan-borrow", product: "equipment-loan")
         let app = recorder.app
         try recorder.shoot("list")
-        let isBesideItem = app.collectionViews.firstMatch.frame.width < app.windows.firstMatch.frame.width * 0.8
+        let isBesideItem = app.collectionViews.firstMatch.frame.width < app.window.frame.width * 0.8
         // On an open iPhone Duo its name is only on the page, not in the title bar.
         XCTAssertEqual(app.buttons["借用"].exists, isBesideItem, "Only beside the list the first one is open")
         try recorder.step(from: "list", to: "sort", on: app.buttons["更多"].firstMatch)
@@ -132,7 +132,7 @@ final class EquipmentLoanTests: XCTestCase {
         XCTAssertTrue(day.waitForExistence(timeout: 5), "The calendar")
         day.tap()
         // The calendar stays open after a choice. A tap beside it closes it.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
         XCTAssertTrue(app.buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
         app.buttons["確認借用"].firstMatch.tap()
         let cancel = app.buttons["取消預約"].firstMatch
