@@ -73,6 +73,7 @@
 | 整個元件 | 標題、重點和按鈕固定的位置和距離 | 沒有：它自己的 app 都有這一頁，但是不給別的 app 用 | 第一次打開時，跟 iOS 自己的 app 看起來一樣 | 從 iOS 推導：「提醒事項」第一次打開的那一頁；實測：welcome-side、welcome-top、welcome-title-height、welcome-title-message、welcome-title-point、welcome-message-point、welcome-point-height、welcome-point-point、welcome-symbol-size、welcome-symbol-left、welcome-symbol-top、welcome-text-left、welcome-content-button、welcome-points-button、welcome-button-width、welcome-button-middle、welcome-button-below；位置：跟「提醒事項」一樣，標題在上、重點在中、按鈕在下（`welcome-reminders`） |
 | 打開時捲軸閃一下 | 內容比面板長的時候才有，問權限和登入的那一頁也是 | 沒有：`ScrollView` 打開時不閃，要自己加 `.scrollIndicatorsFlash(onAppear: true)`；「提醒事項」的那一頁有沒有閃，沒有量過 | 最大字級時，一行字可能剛好停在面板的下緣，看不出下面還有按鈕 | Apple 規範：[flashScrollIndicators()](https://developer.apple.com/documentation/uikit/uiscrollview/flashscrollindicators())「You should call this method whenever you bring the scroll view to front.」；模擬器量不到：捲軸只閃一瞬間，靜止的圖拍不到；位置：不放東西 |
 | 從多寬開始是寬的面板 | 600：窄的左右38，寬的88 | 沒有：量到的面板寬402、580、624、653，前兩個左右是38，後兩個是88，中間的寬度沒有看到 | 要選一個寬度來換 | 從 iOS 推導：580和624的中間；實測：welcome-side；位置：左右由 iOS 量來的38和88決定，600只決定用哪一個 |
+| 從多矮開始是矮的面板 | 720：有圖的那一頁，圖到標題在矮的面板是16，標題從 46.5% 開始；高的32，從 48% | 沒有：量到的面板高641、802、840，第一個是16，後兩個是32，中間的高度沒有看到 | 要選一個高度來換 | 從 iOS 推導：641和802的中間；實測：permission-title-top；位置：圖到標題由 iOS 量來的16和32決定，720只決定用哪一個 |
 
 iOS 自己那一頁的按鈕比系統的大按鈕高一點點，是 app 拿不到的按鈕：iOS 的52，系統的大按鈕50，`.extraLarge` 也是50。我們用系統的大按鈕，不照著畫；「提醒事項」問通知之前的那一頁也是這一顆。
 

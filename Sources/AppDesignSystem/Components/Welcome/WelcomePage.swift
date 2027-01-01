@@ -151,15 +151,15 @@ public struct WelcomePage<Points: View, Action: View>: View {
             }
             .multilineTextAlignment(.center)
             .specContent()
-            .padding(.horizontal, WelcomeMetrics.sentenceEdge)
-            .padding(.top, WelcomeMetrics.pictureToTitle)
+            .padding(.horizontal, sheet.sentenceEdge)
+            .padding(.top, sheet.pictureToTitle)
         }
         .spec(
             "WelcomePage",
             label: title,
             tokens: [
-                .spacing("WelcomeMetrics.sentenceEdge", WelcomeMetrics.sentenceEdge),
-                .spacing("WelcomeMetrics.pictureToTitle", WelcomeMetrics.pictureToTitle),
+                .spacing("WelcomeMetrics.sentenceEdge", sheet.sentenceEdge),
+                .spacing("WelcomeMetrics.pictureToTitle", sheet.pictureToTitle),
                 .spacing("WelcomeMetrics.titleToSentence", WelcomeMetrics.titleToSentence),
             ],
             usage: "WelcomePage(\"\(title)\", message: \"…\", picture: …) { … }"
@@ -217,6 +217,10 @@ private struct SheetSize: Equatable {
     var textEdge: CGFloat { width < WelcomeMetrics.wideSheet ? WelcomeMetrics.edge : WelcomeMetrics.wideEdge }
     var barToTitle: CGFloat { max(0, height * WelcomeMetrics.topToTitle - top) }
     var buttonToSafeArea: CGFloat { max(0, WelcomeMetrics.edge - bottom) }
+    var sentenceEdge: CGFloat { width * WelcomeMetrics.sentenceEdge }
+    var pictureToTitle: CGFloat {
+        height < WelcomeMetrics.lowSheet ? WelcomeMetrics.lowPictureToTitle : WelcomeMetrics.pictureToTitle
+    }
 }
 
 /// One thing that a `WelcomePage` tells: a symbol, a few words and one sentence. The symbol has the main colour;
@@ -320,8 +324,13 @@ enum WelcomeMetrics {
     /// A part of the height: 353 of 802.
     static let pictureHeight: CGFloat = 0.44
     static let pictureToTitle: CGFloat = 32
+    /// In a low sheet: iOS has 16 in one of 641, on an open iPhone Duo, and 32 in those of 802 and 840.
+    static let lowPictureToTitle: CGFloat = 16
+    /// Between 641 and 802. Where it changes is ours: Welcome.spec.md, 不是 iOS 給的.
+    static let lowSheet: CGFloat = 720
     static let titleToSentence: CGFloat = 4
-    static let sentenceEdge: CGFloat = 72
+    /// A part of the width: 258 are left for the words of 402, and between 379 and 401 of 624 and of 653.
+    static let sentenceEdge: CGFloat = 0.18
     /// At the largest sizes of text, where the button follows the sentence: `permission-sentence-button`.
     static let sentenceToButton: CGFloat = 16
     /// Only a wide sheet has room for it: `permission-button-width-duo`.
