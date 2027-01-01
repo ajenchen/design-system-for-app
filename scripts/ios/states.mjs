@@ -75,7 +75,8 @@ function hasLongWords({ name, own, all }, names) {
  * what it does and the name of the picture.
  */
 const states = {
-  scrolled: { title: '捲到一半', of: ['pins', 'floats'], on: 'iphone', take: 'scrolled', isIn: (one) => scrolledBy(one).some((by) => by > 0 && by < 100) },
+  // A page that one short drag brings to its end has nothing between: `equipment-loan-borrow`.
+  scrolled: { title: '捲到一半', of: ['pins', 'floats'], on: 'iphone', take: 'scrolled', isIn: (one) => scrolledBy(one).some((by) => by > 0 && (by < 100 || one.id === 'scrolled')) },
   end: { title: '捲到底', of: ['pins', 'floats'], on: 'iphone', take: 'end', isIn: (one) => scrolledBy(one).some((by) => by === 100) },
   typing: {
     title: '鍵盤開著，字比欄位長', of: ['types', 'floats'], on: 'iphone', take: 'typing',
@@ -334,6 +335,8 @@ function selftest() {
       right += 1
     }
   }
+  // One short drag was enough for the whole page, which a picture of the end of any page does not say.
+  assert.deepEqual(['scrolled', 'end'].map((id) => states.scrolled.isIn({ id, screen: [0, 0, 402, 874], all: [scrollBar('100%')] })), [true, false])
   // Two full lines, and one.
   assert.ok(isLong({ label: '二樓陶藝教室週末進階拉坏工作坊的報名截止時間', frame: [36, 166, 303, 42] }))
   assert.ok(!isLong({ label: '攝影棚的燈光組和三腳架預計取件日', frame: [36, 279, 270, 20] }))

@@ -21,6 +21,9 @@ const callsIn = (code) => [...code.matchAll(/^\s*(?:\} )?(\.?\w+)(?:\(((?:[^()]|
 /** What a specification gives: its headings, what is in a table and what is in 「」. */
 const wordsIn = (text) => new Set([...text.matchAll(/「([^「」]+)」|(?<=\|) *(?:\d+\. )?([^|\n]*[^|\s]) *(?=\|)|^#+ (?:\d+\. )?(.+)/gm)].map((found) => found.slice(1).find(Boolean)))
 
+/** The words of the specification that an example says itself. So a recording that is older than the example changes nothing. */
+const saidIn = (code, component, words) => [...code.matchAll(/"([^"]+)"/g)].filter(([, label]) => words?.has(label)).map(([, label]) => `${component} ${label}`)
+
 function looksOf({ system, own = [] }, component, device, words) {
   const looks = new Set(own.map(({ facts: { name, usage = '' } }) => (name.startsWith(component) ? withoutWords(usage) : name)))
   const visit = ({ type, label, isSelected, isEnabled, children = [] }, place) => {
@@ -59,7 +62,7 @@ function pages() {
       if (isMore) looks.add(`${component} ${device} ${state}`)
       return { name: `${name}/${state}`, component, looks, isTaken: taken[name]?.includes(state), isFree: isOurs && (isMore || (state === 'dark' && line !== story)) && !names.has(`${name}/${state}`) }
     })
-    const looks = new Set([...states, ...(isOurs ? callsIn(codeOf(page)) : []).map((one) => `${device} ${one}`), ...pictures.flatMap((one) => (one.isTaken ? [] : [...one.looks]))])
+    const looks = new Set([...states, ...(isOurs ? [...callsIn(codeOf(page)).map((one) => `${device} ${one}`), ...saidIn(codeOf(page), component, words.get(component))] : []), ...pictures.flatMap((one) => (one.isTaken ? [] : [...one.looks]))])
     const isNeeded = names.has(name) || names.has(page) || /-(?:near-end|longest|above-tabs)$/.test(page)
     return { name, component, pictures, looks, isFree: isOurs && !isNeeded, isListed: !isProof && line === story, isUnknown: isProof && !isNeeded && !Object.values(devices).some(({ suffix }) => names.has(page + suffix)) }
   })
@@ -90,6 +93,7 @@ export function selftest() {
   })
   const own = [{ code: 'Tag("可借用", hue: .red)' }, { code: 'Tag("可借用", size: .green)' }, { label: '逾期' }, { place: 'Alert' }, { isSelected: true }, { isFree: false }, { component: 'Badge' }]
   assert.deepEqual(needless([page('tag-one', { isFree: false, isUnknown: true })]), ['tag-one｜沒有人說它證明什麼'])
+  assert.deepEqual(saidIn('Text("無").tag(0)\nText("三腳架")', 'Tag', new Set(['無'])), ['Tag 無'])
   const red = (change) => needless([page('tag-one', { isFree: false }), page('tag-two', change)]).join()
   assert.deepEqual([red({ code: 'Tag("借出中", hue: .green)', label: '借出中' }), ...own.map(red)], ['tag-two｜樣子都在 tag-one', ...own.map(() => '')])
   return `自我檢查：只有字不一樣的範例說多餘，也說在哪一個看得到；${own.length} 種不一樣的都留著`

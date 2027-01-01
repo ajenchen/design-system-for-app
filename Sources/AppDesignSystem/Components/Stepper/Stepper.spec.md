@@ -21,6 +21,8 @@ Stepper(value: $copies, in: 1...500) {
 }
 ```
 
+數字現在不能改時，用 `LabeledContent` 顯示，不要整列停用。iOS 的加減鈕停用以後，名稱和「＋」還是全黑，看起來還能按（iOS 27 的模擬器看過）。只能看的值，照「設定」的「機型名稱」（模擬器的畫面：`settings-about`）。
+
 ## 不是 iOS 給的
 
 全部是 iOS 給的。

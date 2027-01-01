@@ -33,12 +33,13 @@ final class EquipmentLoanTests: XCTestCase {
         }
         let bar = app.navigationBars["借用天文望遠鏡"].firstMatch
         let discard = app.buttons["捨棄所作更動"].firstMatch
-        try recorder.step(from: "purpose", to: "leaving", on: bar) { app.pullDown($0) }
-        XCTAssertTrue(discard.exists, "Nothing asks when the sheet is pulled down")
+        app.pullDown(bar)
+        XCTAssertTrue(discard.waitForExistence(timeout: 5), "Nothing asks when the sheet is pulled down")
         app.closeQuestion()
         XCTAssertTrue(bar.isHittable, "What was filled in is gone after the sheet was pulled down")
-        app.cancel()
-        XCTAssertTrue(discard.waitForExistence(timeout: 5), "The cancel button does not ask")
+        // The only picture of the question after this button. `sheet-next-page` has the one after a pull.
+        try recorder.step(from: "purpose", to: "leaving", on: app.buttons.matching(identifier: "取消").onTop)
+        XCTAssertTrue(discard.exists, "The cancel button does not ask")
         app.closeQuestion()
         try recorder.step(from: "purpose", to: "borrowed", on: app.buttons["確認借用"].firstMatch)
 

@@ -38,6 +38,6 @@ private struct LongestFilter: View {
     @State private var due: DateFilter? = .between(Days.day(267), Days.day(295))
 
     var body: some View {
-        Form { RelativeDatePicker("整組露營器材最晚要歸還到東館櫃台的日期", selection: $due) }
+        Form { RelativeDatePicker("整組露營器材最晚要歸還到東館一樓服務櫃台的日期", selection: $due) }
     }
 }
