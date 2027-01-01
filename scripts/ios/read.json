@@ -111,6 +111,14 @@
     "wrong": 0,
     "sign": "e2cfe622e3"
   },
+  "EquipmentLoan": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "9aa09c6a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "4b41febdbf"
+  },
   "FilterEditor": {
     "reader": "N",
     "date": "2027-01-01",
@@ -144,12 +152,20 @@
     "sign": "6a1d6c179e"
   },
   "Icon": {
-    "reader": "O",
+    "reader": "M",
     "date": "2027-01-01",
-    "commit": "f2d07b85",
+    "commit": "9aa09c6a",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "9f583e9230"
+    "sign": "9b52dae7b1"
+  },
+  "IOSFaults": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "9aa09c6a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "6119aa1dbb"
   },
   "IOSLayout": {
     "reader": "L",
@@ -159,13 +175,21 @@
     "wrong": 0,
     "sign": "84b8becca4"
   },
-  "ItemRow": {
-    "reader": "O",
+  "ItemHeader": {
+    "reader": "M",
     "date": "2027-01-01",
-    "commit": "afe52162",
+    "commit": "9aa09c6a",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "55355d3501"
+    "sign": "13390356c0"
+  },
+  "ItemRow": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "9aa09c6a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "53e7dfb6bb"
   },
   "LabeledContent": {
     "reader": "O",
