@@ -366,8 +366,8 @@ final class TextBehaviourTests: XCTestCase {
                 app.typeText("衣")
             }),
             // Each line stays what it was: the last one, of which nothing is selected, and the one behind a line that is cut.
-            // What is cut can be pasted, and a word may be typed over the end of a line.
-            ("cut", "1. 手套\n\n鞋雨衣帽", {
+            // What is cut can be pasted, and words typed over an item are no item, also when they are typed again.
+            ("cut", "1. 手套\n\n鞋雨衣子\n", {
                 app.typeText("手套\n雨衣\n")
                 app.typeKey("a", modifierFlags: .command)
                 app.toolbars.buttons["格式"].tap()
@@ -386,8 +386,9 @@ final class TextBehaviourTests: XCTestCase {
                 press([(.downArrow, []), end])
                 app.typeKey("v", modifierFlags: .command)
                 note("1. 手套\n\n鞋雨衣\n")
-                press([(.leftArrow, .shift)])
-                app.typeText("帽")
+                app.typeText("- 帽")
+                press([(.leftArrow, .shift), (.leftArrow, .shift)])
+                app.typeText("子\n")
             }),
             // The last pasted line is only a marker, for the words behind it. Taken back, a typed marker is words.
             ("pasted", "- 手\n- \n- 手\n- 鞋", {

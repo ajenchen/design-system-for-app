@@ -701,7 +701,14 @@ extension RichTextModel: UITextViewDelegate {
             edit(words, typing: "")
             return false
         }
-        if hasLines || (typed.count > 1 && typed.contains(where: \.isNewline)) { view.change {} }
+        if typed.contains(where: \.isNewline) {
+            if hasLines || typed.count > 1 { view.change {} }
+        } else if hasLines {
+            // The last line comes to the first and looks like it, also when iOS does this again together with a Return.
+            let last = (view.text as NSString).paragraphRange(for: NSRange(location: NSMaxRange(words), length: 0))
+            let style = NSParagraphStyle.line(of: view.list(of: line)), lines = NSUnionRange(line, last)
+            view.change { view.textStorage.addAttribute(.paragraphStyle, value: style, range: lines) }
+        }
         view.addSpace()
         return true
     }
