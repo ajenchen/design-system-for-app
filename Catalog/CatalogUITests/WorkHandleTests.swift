@@ -515,7 +515,6 @@ final class WorkHandleTests: XCTestCase {
         try recorder.change(from: "written", to: "folded") {
             try recorder.turnHinge(to: 0)
             self.expectWritten("改成等一分鐘再寄。")
-            XCTAssertEqual(self.text("標題").frame.height, height, accuracy: 1, "The name has kept the lines of another width")
             print("Folded, the keyboard is there: \(self.app.keyboards.firstMatch.exists)")
         }
         try recorder.turnHinge(to: 180)
@@ -534,6 +533,10 @@ final class WorkHandleTests: XCTestCase {
         let title = text("標題")
         XCTAssertTrue(title.waitForExistence(timeout: 10) && title.isHittable, "Folding the phone leaves the item")
         XCTAssertEqual(title.value as? String, "深色模式的圖表看不清楚")
+        // Both titles have one line. This one is in sight: of one that has scrolled away XCTest only gives what is left.
+        let last = Date.now.addingTimeInterval(10)
+        while abs(title.frame.height - height) > 1, Date.now < last { RunLoop.current.run(until: .now + 0.5) }
+        XCTAssertEqual(title.frame.height, height, accuracy: 1, "The name has kept the lines of another width")
 
         // What the app itself opens beside the list goes when the phone is folded, until somebody puts a finger on it.
         try recorder.restart(scene: "team-work/list")

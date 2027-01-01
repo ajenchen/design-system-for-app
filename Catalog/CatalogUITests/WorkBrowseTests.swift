@@ -89,7 +89,7 @@ final class WorkBrowseTests: XCTestCase {
         let unread = app.cells.containing(
             NSPredicate(format: "label CONTAINS '未讀' AND label CONTAINS '驗證碼第二次寄送沒有收到'")
         ).firstMatch
-        XCTAssertTrue(unread.waitForExistence(timeout: 10), "It counts as read before anybody has tapped it")
+        XCTAssertTrue(unread.waitForExistence(timeout: 10), "The action did nothing, or the item is read before a tap")
         first.tap()
         XCTAssertTrue(unread.waitForNonExistence(timeout: 10), "It stays unread")
     }
@@ -340,9 +340,11 @@ final class WorkBrowseTests: XCTestCase {
 
     private func showLeadingActions(_ row: XCUIElement) { swipe(row, from: 0.3, by: 150, until: button("標示為已讀")) }
 
-    /// On a slow Mac the app can take the swipe for a tap, and opens the item. Then the way begins again.
+    /// On a slow Mac the app can take the swipe for a tap, and opens the item. Then the way begins again. On iPad the end
+    /// of the list is on the screen and loads older items by itself. While they come in, a tap on an action does nothing.
     private func swipe(_ row: XCUIElement, from start: CGFloat, by distance: CGFloat, until action: XCUIElement) {
         for time in 1...3 {
+            waitForOlderItems()
             let start = row.coordinate(withNormalizedOffset: CGVector(dx: start, dy: 0.5))
             let end = start.withOffset(CGVector(dx: distance, dy: 0))
             start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
