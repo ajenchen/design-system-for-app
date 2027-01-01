@@ -34,13 +34,13 @@ private struct FirstScreen: View {
             .navigationTitle("器材")
             .toolbar {
                 ToolbarItem {
+                    Button("登記器材", systemImage: "plus") {}
+                }
+                ToolbarSpacer(.fixed)
+                ToolbarItem {
                     Button("過濾條件", systemImage: "line.3.horizontal.decrease") {}
                 }
                 MoreMenu { EquipmentOrderMenu(order: $order) }
-                ToolbarSpacer(.fixed)
-                ToolbarItem {
-                    Button("登記器材", systemImage: "plus") {}
-                }
             }
         }
     }

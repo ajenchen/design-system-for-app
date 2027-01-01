@@ -39,13 +39,6 @@
       "at": ["standard", "largest"]
     },
     {
-      "id": "filterbar-off-ground",
-      "pair": "第一欄裡，關著的一顆的底色，跟 iOS 染成灰的選單",
-      "what": "ground",
-      "ios": { "example": "ioslayout-grey-buttons-column", "from": "Button(灰的色調)" },
-      "ours": { "example": "filterbar-editor", "from": "Button(地點)" }
-    },
-    {
       "id": "filterbar-corner",
       "pair": "一顆條件的圓角，跟「行事曆」的時間",
       "what": "corner",

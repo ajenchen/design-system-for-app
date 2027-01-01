@@ -83,7 +83,7 @@ List {
 | 名字粗體，時間灰色 | 「訊息」的對話列表（`people-messages`）；實測：comment-name-height、comment-time-height、comment-time-colour | `headline`、`subheadline` |
 | 每一則後面的「⋯」 | [Pages 的「註解」](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)，每一則註解和回覆的旁邊都有，頁面上的圖是灰色的三個點；模擬器量不到：模擬器裡沒有 Pages | 跟時間一樣灰（`secondaryLabel`）；放在哪裡見 Layout 規格的「一列的排法」 |
 | 選單裡的那幾項 | 「訊息」長按一則的選單：「拷貝」（`conversation-menu`），[「回覆」](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios)「按住要回覆的訊息泡泡，然後點一下「回覆」」；[Pages 的「註解」](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「點一下「編輯回覆」」「刪除回覆」 | 誰的留言有哪幾項，見「規則」 |
-| 打字時，輸入列的位置 | 「訊息」；實測：composer-typing-side、composer-above-keyboard | 手機上離兩邊和鍵盤都是 16，其他的見下一列 |
+| 打字時，輸入列的位置 | 「訊息」；實測：composer-typing-side、composer-above-keyboard | 離兩邊和鍵盤都是 16 |
 | 沒在打字時，輸入列的位置 | 「訊息」；實測：composer-rest-side、composer-rest-bottom | 見 Layout 規格的「浮在底部的東西離邊多遠」。有分頁的 app，這一頁收起分頁列，見 TabBar 規格 |
 | 最新的一則到輸入列 | 「訊息」（`conversation-sent`）：「已送達」離輸入列16.7 | 清單加 `.safeAreaPadding(.bottom)`，捲到最新的一則時，距離由 iOS 留；沒加會貼在輸入列上。加 `.scrollDismissesKeyboard(.interactively)`，往下捲就把鍵盤推下去：[interactively](https://developer.apple.com/documentation/swiftui/scrolldismisseskeyboardmode/interactively)「People can dismiss the keyboard by scrolling it off the display」 |
 | 輸入列的高和圓角 | 「訊息」；實測：composer-height、composer-corner | 寫一行字時高 40，圓角 20 |
