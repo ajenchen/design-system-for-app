@@ -129,27 +129,52 @@ final class TextBehaviourTests: XCTestCase {
     /// The panel of iOS, behind 「更多」 of the formats, has the lists.
     func testPanelOfIOSStartsAList() throws {
         let recorder = try show("RichText/empty", as: "panel"), app = recorder.app
-        let editor = app.textViews["借用須知"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 20))
-        editor.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-        app.typeText("手套")
-        place(CGVector(dx: 10, dy: 10), in: editor).doubleTap()
-        openInMenu("格式", of: app)
-        try recorder.shoot("menu")
+        let editor = app.textViews["借用須知"], panel = app.navigationBars["格式"]
         let more = first("label BEGINSWITH '更多' OR label BEGINSWITH '顯示更多'", in: app)
-        XCTAssertTrue(more.waitForExistence(timeout: 5), app.debugDescription)
-        more.tap()
-        XCTAssertTrue(app.navigationBars["格式"].waitForExistence(timeout: 5), app.debugDescription)
+        let list = first("label CONTAINS '列表' OR label CONTAINS '清單' OR label CONTAINS '項目符號'", in: app)
+        let select = { (words: String, x: CGFloat) in
+            XCTAssertTrue(editor.waitForExistence(timeout: 20))
+            editor.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+            app.typeText(words)
+            self.place(CGVector(dx: x, dy: 10), in: editor).doubleTap()
+            self.openInMenu("格式", of: app)
+        }
+        let open = {
+            XCTAssertTrue(more.waitForExistence(timeout: 5), app.debugDescription)
+            more.tap()
+            XCTAssertTrue(panel.waitForExistence(timeout: 5), app.debugDescription)
+        }
+        // Taken back, and done again.
+        let close = { (before: String, after: String) in
+            panel.buttons["關閉"].tap()
+            XCTAssertTrue(app.staticTexts[after].waitForExistence(timeout: 5), app.debugDescription)
+            let steps: [(XCUIElement.KeyModifierFlags, String)] = [(.command, before), ([.command, .shift], after)]
+            for (keys, stored) in steps {
+                app.typeKey("z", modifierFlags: keys)
+                XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(after)\n\(app.debugDescription)")
+            }
+        }
+        select("手套", 10)
+        try recorder.shoot("menu")
+        open()
         XCTAssertFalse(app.toolbars.buttons["格式"].exists, "The bar stays above the panel")
         try recorder.shoot("open")
         print("PANEL \(app.debugDescription)")
-        let list = first("label CONTAINS '列表' OR label CONTAINS '清單' OR label CONTAINS '項目符號'", in: app)
         XCTAssertTrue(list.waitForExistence(timeout: 5), "The panel has no lists")
         list.tap()
         try recorder.shoot("listed")
         app.descendants(matching: .any)["list.number"].firstMatch.tap()
         try recorder.shoot("numbered")
+        close("手套", "1. 手套")
+        // It ends a list too. What iOS notes of that may have the space for the marker in it.
+        try recorder.restart()
+        select("- 手套", 40)
+        open()
+        XCTAssertTrue(list.waitForExistence(timeout: 5), "The panel has no lists")
+        list.tap()
+        app.descendants(matching: .any)["list.dash"].firstMatch.tap()
+        close("- 手套", "手套")
     }
 
     /// While somebody writes, 「格式」 is above the keyboard, as in Mail. It opens the panel of iOS, and afterwards the
@@ -324,7 +349,15 @@ final class TextBehaviourTests: XCTestCase {
                 delete()
             }
         }
-        let cases: [(name: String, stored: String, write: () -> Void)] = [
+        let choose = { (button: String) in
+            app.toolbars.buttons["格式"].tap()
+            let list = app.descendants(matching: .any)[button].firstMatch
+            XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
+            list.tap()
+            app.navigationBars["格式"].buttons["關閉"].tap()
+            XCTAssertTrue(app.navigationBars["格式"].waitForNonExistence(timeout: 5), app.debugDescription)
+        }
+        let cases: [(name: String, stored: String, write: () throws -> Void)] = [
             ("between", "- 手套\n- \n1. 雨衣", {
                 app.typeText("- 手套\n\n1. 雨衣")
                 press([(.upArrow, []), end])
@@ -351,10 +384,12 @@ final class TextBehaviourTests: XCTestCase {
                 press([(.leftArrow, []), (.rightArrow, []), (.rightArrow, [])])
                 delete()
                 note("- 手套\n- ")
+                try self.seeMarker("without words", recorder)
                 app.typeText("雨衣")
                 app.typeKey("a", modifierFlags: .command)
                 delete()
                 note("- ")
+                try self.seeMarker("without any words", recorder)
                 app.typeText("帽子")
             }),
             // Words come to the line before too, and what is there has another list or none. By Delete, by a paste and by
@@ -434,13 +469,34 @@ final class TextBehaviourTests: XCTestCase {
             }),
             ("panel", "• 手套和鞋子", {
                 app.typeText("手套")
-                app.toolbars.buttons["格式"].tap()
-                let list = app.descendants(matching: .any)["list.bullet"].firstMatch
-                XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
-                list.tap()
-                app.navigationBars["格式"].buttons["關閉"].tap()
-                XCTAssertTrue(app.navigationBars["格式"].waitForNonExistence(timeout: 5), app.debugDescription)
+                choose("list.bullet")
                 app.typeText("和鞋子")
+            }),
+            // Each line stays what it was: the last one, of which nothing is selected, and the one behind a whole line.
+            ("whole", "1. 手套\n\n鞋子", {
+                app.typeText("手套\n雨衣\n")
+                app.typeKey("a", modifierFlags: .command)
+                choose("list.number")
+                note("1. 手套\n2. 雨衣\n")
+                press([(.rightArrow, [])])
+                app.typeText("\n鞋子")
+                press([(.upArrow, []), (.upArrow, []), (.leftArrow, .command), (.downArrow, .shift)])
+                note("1. 手套\n2. 雨衣\n\n鞋子")
+                delete()
+            }),
+            // The last pasted line is only a marker, for the words behind it. Taken back, a typed marker is words.
+            ("bare", "- 手套\n- \n- 手套\n- 鞋子", {
+                app.typeText("- ")
+                app.typeKey("z", modifierFlags: .command)
+                app.typeText("手套\n- ")
+                app.typeKey("z", modifierFlags: .command)
+                note("- 手套\n- ")
+                app.typeKey("a", modifierFlags: .command)
+                app.typeKey("c", modifierFlags: .command)
+                press([(.rightArrow, [])])
+                app.typeText("\n鞋子")
+                press([(.leftArrow, .command)])
+                app.typeKey("v", modifierFlags: .command)
             }),
         ]
         for (name, stored, write) in cases {
@@ -449,7 +505,7 @@ final class TextBehaviourTests: XCTestCase {
             editor.tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
             seen = []
-            write()
+            try write()
             XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
             let last = state()
             // Says each step at once: nothing comes after one that stops the app.
@@ -489,13 +545,7 @@ final class TextBehaviourTests: XCTestCase {
         }
         let check = { (name: String, stored: String) in
             XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
-            let text = editor.frame
-            let line = CGRect(x: text.minX, y: text.maxY - 22, width: text.width, height: 22)
-            // The marker, and behind it the cursor at most.
-            let drawn = try Picture(recorder).pieces(in: line).map(\.maxX)
-            print("MARKER \(name): \(drawn.map { $0 - line.minX })")
-            XCTAssertTrue(drawn.contains { $0 < line.minX + 30 }, "\(name) has no marker: \(drawn)")
-            XCTAssertTrue(drawn.allSatisfy { $0 < line.minX + 45 }, "Something else is there, \(name): \(drawn)")
+            try self.seeMarker(name, recorder)
             try recorder.shoot(name)
         }
         for (name, typed, stored) in [
@@ -914,6 +964,16 @@ final class TextBehaviourTests: XCTestCase {
 
     private func first(_ format: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: format)).firstMatch
+    }
+
+    /// The last line has a marker, and behind it the cursor at most.
+    private func seeMarker(_ name: String, _ recorder: ScreenRecorder) throws {
+        let text = recorder.app.textViews["借用須知"].frame
+        let line = CGRect(x: text.minX, y: text.maxY - 22, width: text.width, height: 22)
+        let drawn = try Picture(recorder).pieces(in: line).map(\.maxX)
+        print("MARKER \(name): \(drawn.map { $0 - line.minX })")
+        XCTAssertTrue(drawn.contains { $0 < line.minX + 30 }, "\(name) has no marker: \(drawn)")
+        XCTAssertTrue(drawn.allSatisfy { $0 < line.minX + 45 }, "Something else is there, \(name): \(drawn)")
     }
 
     /// The first word of the rules.

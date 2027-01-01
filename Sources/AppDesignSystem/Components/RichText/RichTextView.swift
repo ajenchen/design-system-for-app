@@ -84,7 +84,7 @@ final class TextView: UITextView {
 
     /// Without text a `TextField` says its prompt. A prompt that is the name is said already.
     override var accessibilityValue: String? {
-        get { text.isEmpty && prompt.text != accessibilityLabel ? prompt.text : super.accessibilityValue }
+        get { !prompt.isHidden && prompt.text != accessibilityLabel ? prompt.text : super.accessibilityValue }
         set { super.accessibilityValue = newValue }
     }
 
@@ -152,31 +152,53 @@ final class TextView: UITextView {
         return textStorage.attribute(Self.isForMarker, at: last, effectiveRange: nil) == nil ? last + 1 : last
     }
 
-    /// At the end of a text iOS draws a marker only when something stands behind it. So a space stands there as long as
-    /// the last line belongs to a list, and nowhere else. Nobody writes behind it or selects it, so iOS never notes it and
-    /// it is never one of the words. And lists of one kind that have come together are one, as they are stored.
-    ///
-    /// - Parameter look: Of a last line without words that becomes an item right now.
-    func arrangeLists(next look: [NSAttributedString.Key: Any] = [:]) {
-        let cursor = selectedRange, typed = typingAttributes
-        var place = 0, above: NSTextList?
+    private func list(of line: NSRange) -> NSTextList? {
+        line.length > 0 ? textStorage.attributes(at: line.location, effectiveRange: nil).list : nil
+    }
+
+    private var lastLine: NSRange { (text as NSString).paragraphRange(for: NSRange(location: endOfWords, length: 0)) }
+
+    /// What the app keeps. In a line without a list the space is nothing.
+    var stored: AttributedString {
+        let length = list(of: lastLine) == nil ? endOfWords : textStorage.length
+        return textStorage.attributedSubstring(from: NSRange(location: 0, length: length)).stored
+    }
+
+    /// The lines of a list that stands right below another one of its kind, and that one. iOS counts them anew.
+    private var separated: [(line: NSRange, list: NSTextList)] {
+        var place = 0, above: NSTextList?, separated: [(NSRange, NSTextList)] = []
         while place < textStorage.length {
-            let line = (text as NSString).paragraphRange(for: NSRange(location: place, length: 0))
-            let list = textStorage.attributes(at: place, effectiveRange: nil).list
+            let line = (text as NSString).paragraphRange(for: NSRange(location: place, length: 0)), list = list(of: line)
             if let list, let above, list !== above, list.style == above.style {
-                textStorage.addAttribute(.paragraphStyle, value: NSParagraphStyle.line(of: above), range: line)
+                separated.append((line, above))
             } else {
                 above = list
             }
             place = NSMaxRange(line)
         }
+        return separated
+    }
+
+    /// At the end of a text iOS draws a marker only when something stands behind it. So a space stands there as long as
+    /// the last line belongs to a list, and nowhere else. Nobody writes behind it or selects it, and it is never one of the
+    /// words. And lists of one kind that have come together are one, as they are stored.
+    ///
+    /// - Parameters:
+    ///   - look: Of a last line without words that becomes an item right now.
+    ///   - isOurs: Whether this belongs to a step of ours. What iOS has noted may have the space in it, and then it stays.
+    func arrangeLists(next look: [NSAttributedString.Key: Any] = [:], isOurs: Bool = true) {
+        let cursor = selectedRange, typed = typingAttributes
         let end = endOfWords, hasSpace = end < textStorage.length
-        let line = (text as NSString).paragraphRange(for: NSRange(location: end, length: 0))
-        let look = line.length > 0 ? textStorage.attributes(at: line.location, effectiveRange: nil) : look
-        if look.list == nil, hasSpace {
+        let look = lastLine.length > 0 ? textStorage.attributes(at: lastLine.location, effectiveRange: nil) : look
+        if look.list == nil, hasSpace, isOurs {
             textStorage.deleteCharacters(in: NSRange(location: end, length: 1))
         } else if look.list != nil, !hasSpace {
-            textStorage.append(Self.space(look))
+            var space = look.filter { [.font, .foregroundColor, .paragraphStyle].contains($0.key) }
+            space[Self.isForMarker] = true
+            textStorage.append(NSAttributedString(string: " ", attributes: space))
+        }
+        for (line, list) in separated {
+            textStorage.addAttribute(.paragraphStyle, value: NSParagraphStyle.line(of: list), range: line)
         }
         // The cursor stays where the words end.
         if selectedRange != cursor {
@@ -185,19 +207,29 @@ final class TextView: UITextView {
         }
     }
 
-    static func space(_ look: [NSAttributedString.Key: Any]) -> NSAttributedString {
-        var look = look.filter { [.font, .foregroundColor, .paragraphStyle].contains($0.key) }
-        look[isForMarker] = true
-        return NSAttributedString(string: " ", attributes: look)
+    /// The panel of iOS has changed lists. What somebody would see wrong is a step: a list for the empty last line is only
+    /// in what comes next, and a number below another list counts anew.
+    func arrangeListsOfIOS() {
+        let isAtEnd = selectedRange == NSRange(location: textStorage.length, length: 0)
+        let isHidden = isAtEnd && list(of: lastLine) == nil && typingAttributes.list != nil
+        guard isHidden || separated.contains(where: { $0.list.style == .decimal }) else { return }
+        change { arrangeLists(next: isHidden ? typingAttributes : [:]) }
     }
 
-    /// What is typed next looks like what somebody sees there: a last line without a marker belongs to no list, though iOS
+    /// A list from the panel of iOS has no space yet: outside of a step it would make iOS forget all of them. Without it
+    /// the last words would take the list along when they go.
+    func addSpace() {
+        guard endOfWords == textStorage.length, list(of: lastLine) != nil else { return }
+        change(isNext: true) { arrangeLists() }
+    }
+
+    /// What is typed next belongs to the line that somebody sees. A last line without a marker is in no list, though iOS
     /// gives it the look of the line before.
     func forgetHiddenLook() {
         typingAttributes[Self.isForMarker] = nil
-        let isInLastLine = selectedRange.location == textStorage.length
-        if isInLastLine, text.last?.isNewline != false, typingAttributes.list != nil {
-            typingAttributes[.paragraphStyle] = NSParagraphStyle.line(of: nil)
+        let line = (text as NSString).paragraphRange(for: selectedRange), list = list(of: line)
+        if selectedRange.length == 0, typingAttributes.list !== list {
+            typingAttributes[.paragraphStyle] = NSParagraphStyle.line(of: list)
         }
     }
 
@@ -208,8 +240,10 @@ final class TextView: UITextView {
     ///
     /// It is a step of its own, also when iOS has just typed in the same event. Another group has to be open then: iOS
     /// makes one for each event only, closes it at the end, and stops the app when there is none.
-    func change(_ edit: () -> Void) {
-        if let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
+    ///
+    /// - Parameter isNext: Whether it is taken back together with what iOS has just done or does next.
+    func change(isNext: Bool = false, _ edit: () -> Void) {
+        if !isNext, let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
             undoManager.endUndoGrouping()
             undoManager.beginUndoGrouping()
         }
@@ -302,6 +336,8 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
     /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
+    /// The last pasted line when it is only a marker: how it looks, and how much is behind it.
+    @ObservationIgnored private var bare: (look: [NSAttributedString.Key: Any], rest: Int)?
 
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
@@ -312,19 +348,21 @@ final class RichTextModel: NSObject {
     func show(_ new: AttributedString, at category: UIContentSizeCategory) {
         guard let view, new != text || category != size.preferredContentSizeCategory else { return }
         size = UITraitCollection(preferredContentSizeCategory: category)
-        let shown = self.shown(of: new)
-        if new != text { start = (new, shown.stored) }
+        let shown = new.shown(at: size)
+        let isOther = new != text
         let isFirst = text == nil, cursor = view.selectedRange.location
         text = new
         pasted = nil
+        bare = nil
         view.attributedText = shown
-        view.arrangeLists()
+        view.arrangeLists(next: look(ofMarkerBehind: shown, in: new) ?? [:])
+        if isOther { start = (new, view.stored) }
         if !isFirst {
             view.selectedRange = NSRange(location: min(cursor, view.endOfWords), length: 0)
             // What was done to another text is not taken back in this one.
             view.undoManager?.removeAllActions()
         }
-        if shown.length == 0 {
+        if view.textStorage.length == 0 {
             view.typingAttributes = AttributedString.look(
                 .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: nil)
             )
@@ -333,17 +371,15 @@ final class RichTextModel: NSObject {
 
     // MARK: Lists
 
-    /// A last item without words has nothing but the space to belong to its list.
-    private func shown(of text: AttributedString, after last: NSTextList? = nil) -> NSAttributedString {
-        let shown = text.shown(at: size, after: last)
-        let lines = text.characters.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-        let line = lines.last.map { String($0) } ?? ""
-        guard let marker = ListMarker.at(startOf: line), marker.length == line.count else { return shown }
+    /// How a last line looks that has nothing but its marker. None of its words can say that.
+    private func look(
+        ofMarkerBehind shown: NSAttributedString, in text: AttributedString, after last: NSTextList? = nil
+    ) -> [NSAttributedString.Key: Any]? {
+        let line = String(text.characters.reversed().prefix { !$0.isNewline }.reversed())
+        guard let marker = ListMarker.at(startOf: line), marker.length == line.count else { return nil }
         let before = shown.length > 0 ? shown.attributes(at: shown.length - 1, effectiveRange: nil).list : last
         let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: size)
-        let all = NSMutableAttributedString(attributedString: shown)
-        all.append(TextView.space(AttributedString.look(font, .line(of: marker.list(after: before)))))
-        return all
+        return AttributedString.look(font, .line(of: marker.list(after: before)))
     }
 
     /// Somebody has typed or pasted a marker: from here on the line belongs to a list, as it does when it is opened again.
@@ -385,6 +421,18 @@ final class RichTextModel: NSObject {
         // iOS still sets the cursor after a paste, and in front of the line when that is another one by then.
         let all = view.text
         Task { if view.text == all { view.selectedRange = NSRange(location: place, length: 0) } }
+    }
+
+    /// The last pasted line has only its marker, so what is behind it is its item.
+    private func begin(_ look: [NSAttributedString.Key: Any], rest: Int) {
+        guard let view, let style = look[.paragraphStyle] else { return }
+        let place = NSRange(location: max(0, view.endOfWords - rest), length: 0)
+        view.change(isNext: true) {
+            let line = (view.text as NSString).paragraphRange(for: place)
+            view.textStorage.addAttribute(.paragraphStyle, value: style, range: line)
+            view.arrangeLists(next: line.length > 0 ? [:] : look)
+            view.forgetHiddenLook()
+        }
     }
 
     private func replace(
@@ -559,10 +607,13 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         let styles: [UITextFormattingViewController.TextList: NSTextList.MarkerFormat] = [
             .disc: .disc, .hyphen: .hyphen, .decimal: .decimal,
         ]
-        let lines = (view.text as NSString).paragraphRange(for: view.selectedRange)
+        // At the end of the words the last item is meant too, which may have none.
+        let start = view.selectedRange.location, end = NSMaxRange(view.selectedRange)
+        let words = NSRange(location: start, length: (end == view.endOfWords ? view.textStorage.length : end) - start)
+        let lines = (view.text as NSString).paragraphRange(for: words)
         let marker = list.flatMap { styles[$0] }.map { ListMarker(style: $0) }
         let style = NSParagraphStyle.line(of: marker?.list(after: self.list(before: lines)))
-        let isAtEnd = NSMaxRange(view.selectedRange) == view.textStorage.length
+        let isAtEnd = view.selectedRange == NSRange(location: view.textStorage.length, length: 0)
         view.change {
             view.textStorage.addAttribute(.paragraphStyle, value: style, range: lines)
             view.typingAttributes[.paragraphStyle] = style
@@ -571,32 +622,33 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         textViewDidChange(view)
     }
 
-    /// Return in a list begins the next item, and Delete makes one line of two. That looks like the first, and like the last
-    /// when only whole lines go in front of it. iOS does both, but it puts a space into the new item without noting it, and
-    /// gives back the Return that was deleted and not the list of the line behind it.
+    /// Return in a list begins the next item, and Delete makes one line of two. Each line stays what it was: one that is
+    /// joined to others looks like the first, and when whole lines go in front of it, like itself. iOS does both, but it
+    /// puts a space into the new item without noting it, and gives back the Return that was deleted and not the list of the
+    /// line behind it.
     private func edit(_ words: NSRange, typing typed: String) {
         guard let view else { return }
         let storage = view.textStorage, all = storage.string as NSString, end = NSMaxRange(words)
         let first = all.paragraphRange(for: NSRange(location: words.location, length: 0))
         let last = all.paragraphRange(for: NSRange(location: end, length: 0))
         let rest = NSRange(location: end, length: NSMaxRange(last) - end)
-        var look = view.typingAttributes
-        if typed.isEmpty {
-            look = storage.attributes(at: max(first.location, words.location - 1), effectiveRange: nil)
-            // An item without words is a line too.
-            if first.location == words.location, words.length > 1 || look.list == nil,
-               !text(in: rest).allSatisfy(\.isWhitespace) {
-                look = storage.attributes(at: last.location, effectiveRange: nil)
-            }
-        }
+        let inFront = storage.attributes(at: max(first.location, words.location - 1), effectiveRange: nil)
+        var behind = last.length > 0 ? storage.attributes(at: last.location, effectiveRange: nil) : inFront
+        if last.length == 0 { behind[.paragraphStyle] = NSParagraphStyle.line(of: nil) }
+        let hasWords = !text(in: rest).allSatisfy(\.isWhitespace)
+        // A single Return goes back to the line before, and an item without words is one.
+        let isWhole = first.location == words.location
+            && (words.length > 1 ? end == last.location || hasWords : inFront.list == nil && hasWords)
+        var look = typed.isEmpty ? isWhole ? behind : inFront : view.typingAttributes
         let new = NSMutableAttributedString(string: typed, attributes: look.filter { $0.key != .link })
         new.append(storage.attributedSubstring(from: rest))
+        if !typed.isEmpty { look[.paragraphStyle] = behind[.paragraphStyle] }
+        let cursor = (typed as NSString).length
         new.addAttribute(
             .paragraphStyle, value: look[.paragraphStyle] ?? NSParagraphStyle.line(of: nil),
-            range: NSRange(location: 0, length: new.length)
+            range: NSRange(location: cursor, length: new.length - cursor)
         )
-        let cursor = words.location + (typed as NSString).length
-        replace(NSUnionRange(words, rest), with: new, cursor: cursor, look: look)
+        replace(NSUnionRange(words, rest), with: new, cursor: words.location + cursor, look: look)
         textViewDidChange(view)
     }
 
@@ -635,21 +687,29 @@ extension RichTextModel: UITextViewDelegate {
             return false
         }
         let hasLines = text(in: words).contains(where: \.isNewline) && hasLists
-        guard hasLines || (typed.count > 1 && typed.contains(where: \.isNewline)) else { return true }
-        if typed.isEmpty { edit(words, typing: "") } else { view.change {} }
-        return !typed.isEmpty
+        if hasLines, typed.isEmpty {
+            edit(words, typing: "")
+            return false
+        }
+        if hasLines || (typed.count > 1 && typed.contains(where: \.isNewline)) { view.change {} }
+        view.addSpace()
+        return true
     }
 
     func textViewDidChange(_ view: UITextView) {
+        guard let view = self.view else { return }
         if view.markedTextRange == nil {
-            self.view?.forgetHiddenLook()
-            self.view?.arrangeLists()
+            view.forgetHiddenLook()
+            // Outside of a step it would make iOS forget all of them, and what comes back is arranged already.
+            if !isStep, view.undoManager?.groupingLevel != 0 { view.arrangeLists(isOurs: false) }
         }
-        var stored = view.attributedText.stored
+        if let bare, !isStep { begin(bare.look, rest: bare.rest) }
+        bare = nil
+        var stored = view.stored
         // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
         if !isStep, pasted != nil || stored.characters.count > text?.characters.count ?? 0 {
             beginList()
-            stored = view.attributedText.stored
+            stored = view.stored
         }
         let new = stored == start?.stored ? start?.given ?? stored : stored
         guard new != text else { return }
@@ -672,6 +732,7 @@ extension RichTextModel: UITextViewDelegate {
 
     /// The panel of iOS for formats is closed.
     func textView(_ textView: UITextView, didEndFormattingWith viewController: UITextFormattingViewController) {
+        view?.arrangeListsOfIOS()
         textViewDidChange(textView)
         (textView as? TextView)?.formatBar?.isHidden = false
     }
@@ -745,25 +806,27 @@ extension RichTextModel: UITextPasteDelegate {
         look[.link] = nil
         let isInList = look.list != nil
         let isAtStart = inFront.isEmpty
-        let words = NSMutableAttributedString(attributedString: shown(of: new, after: list(before: line)))
+        let above = list(before: line)
+        let rest = max(0, view.endOfWords - cursor - (view.text(in: textRange)?.utf16.count ?? 0))
+        let words = NSMutableAttributedString(attributedString: new.shown(at: size, after: above))
+        let hasWholeLines = words.string.contains(where: \.isNewline)
+        let last = self.look(ofMarkerBehind: words, in: new, after: above)
+        bare = hasWholeLines ? last.map { ($0, rest) } : nil
         let first = (words.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
-        let own = first.length > 0 ? words.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle : nil
+        let firstLook = first.length > 0 ? words.attributes(at: 0, effectiveRange: nil) : last
+        let own = firstLook?[.paragraphStyle] as? NSParagraphStyle
         words.addAttribute(.paragraphStyle, value: look[.paragraphStyle] ?? NSParagraphStyle.line(of: nil), range: first)
         guard let own, let marker = ListMarker.at(startOf: String(new.characters.prefix { !$0.isNewline }))
         else { return words }
         // The marker that iOS draws is not one of the words that somebody has copied.
         let isWritten = itemStrings.first { $0.length > 0 }
             .map { $0.attributes(at: 0, effectiveRange: nil).list == nil } ?? false
-        let hasWholeLines = words.string.contains(where: \.isNewline)
         // The line begins its list once it is there: what iOS puts in front of it would be an item without words.
         if isAtStart, hasWholeLines || (isWritten && !isInList) {
-            let replaced = view.text(in: textRange)?.utf16.count ?? 0
-            pasted = (cursor, own, rest: max(0, view.endOfWords - cursor - replaced))
+            pasted = (cursor, own, rest)
         } else if isAtStart || !isWritten {
             return words
         }
-        // Without words there is only the space for the marker.
-        if marker.length == new.characters.count { words.deleteCharacters(in: first) }
         words.insert(NSAttributedString(string: String(new.characters.prefix(marker.length)), attributes: look), at: 0)
         return words
     }
