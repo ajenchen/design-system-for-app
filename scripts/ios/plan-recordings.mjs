@@ -236,16 +236,6 @@ function isHalfLoaded(folder) {
 const earlier = (folder = previousFolder) => {
   const file = join(folder, 'sources.json')
   const all = existsSync(file) ? JSON.parse(read(file)) : {}
-  // ONCE: these recordings count a recorder that started the app anew after one minute. This goes away as soon as one run has
-  // written them anew.
-  const recorder = 'Sources/SpecRecorderTesting/ScreenRecorder.swift'
-  const before = read(join(root, recorder)).replace(/(When the last page was asked for\.) After .*\n.*\n/, '$1 More than a minute ago, XCTest may have waited since then.\n')
-    .replace('asked.timeIntervalSinceNow < -120', 'asked.timeIntervalSinceNow < -60')
-  const [then, now] = [sources(new Map([[recorder, before]])), sources()]
-  for (const [name, print] of Object.entries(all)) {
-    if (print.all === then[name]?.all) print.all = now[name].all
-    for (const test of Object.keys(print.tests ?? {})) if (print.tests[test] === then[name]?.tests[test]) print.tests[test] = now[name].tests[test]
-  }
   return Object.fromEntries(Object.entries(all).map(([name, print]) => [name, isHalfLoaded(join(folder, name)) ? { ...print, all: 'failed' } : print]))
 }
 
