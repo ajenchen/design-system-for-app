@@ -155,6 +155,22 @@
         "Button(再試一次) 的字"
       ]
     },
+    "contentstate-offline/standard": {
+      "跟「no-permission」同一段程式，那裡跟 iOS 的比過；這裡是別的符號和別的字": [
+        "Image(已關閉Wi-Fi)",
+        "Text(沒有網際網路連線)",
+        "Text(連上網路後再試一次。)",
+        "Button(再試一次) 的字"
+      ]
+    },
+    "contentstate-not-found/standard": {
+      "跟「no-permission」同一段程式，那裡跟 iOS 的比過；這裡是別的符號和別的字": [
+        "Image(虛線正方形中的問號)",
+        "Text(找不到這件器材)",
+        "Text(連結可能無效，或這件器材已不再外借。)",
+        "Button(回到器材清單) 的字"
+      ]
+    },
     "system-screens/health-root": {
       "「健康」的別的列，不是沒有東西的那一區": [
         "Text(已釘選)",
@@ -215,6 +231,8 @@
   "without": {
     "kept": "整個畫面是 iOS 的：navigationSubtitle",
     "filtered": "跟「no-permission」一樣：換了符號和字",
-    "failed": "跟「no-permission」一樣：換了符號和字"
+    "failed": "跟「no-permission」一樣：換了符號和字",
+    "offline": "跟「no-permission」一樣：換了符號和字",
+    "not-found": "跟「no-permission」一樣：換了符號和字"
   }
 }

@@ -11,18 +11,11 @@
       "fullScreen": true
     },
     {
-      "id": "entry-signed-out",
-      "title": "入口，還沒登入",
-      "detail": "同一個位置是人的符號，點了打開設定，登入在最上面。",
-      "fullScreen": true,
-      "proof": true
-    },
-    {
       "id": "overview",
       "title": "設定",
       "detail": "帳號在最上面，中間照主題分組，說明和版本在最後。",
       "fullScreen": true,
-      "devices": ["ipad", "duo"]
+      "devices": ["ipad"]
     },
     {
       "id": "signed-out",

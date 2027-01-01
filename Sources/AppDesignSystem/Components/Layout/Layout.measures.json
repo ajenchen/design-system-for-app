@@ -57,7 +57,7 @@
       "ours": {
         "example": "layout-rows-library",
         "from": "Cell(東館櫃台)",
-        "to": "Avatar(videoprojector)"
+        "to": "Cell(東館櫃台) > Avatar(videoprojector)"
       }
     },
     {
@@ -217,7 +217,8 @@
         "example": "layout-bottom-library",
         "from": "Application",
         "to": "CommentComposer(留言)"
-      }
+      },
+      "except": { "ipad": "「訊息」在 iPad 上離每一邊都是 22，工具列比較靠邊。見 Comment 的 composer-rest-side" }
     },
     {
       "id": "floating-side",
@@ -232,7 +233,8 @@
         "example": "comment-composer",
         "from": "Application",
         "to": "CommentComposer(留言)"
-      }
+      },
+      "except": { "ipad": "「訊息」在 iPad 上離每一邊都是 22，工具列比較靠邊。見 Comment 的 composer-rest-side" }
     },
     {
       "id": "floating-bottom-in-tabs",
@@ -247,7 +249,8 @@
         "example": "layout-field-in-tabs",
         "from": "Application",
         "to": "CommentComposer(留言)"
-      }
+      },
+      "except": { "ipad": "「訊息」在 iPad 上離每一邊都是 22，工具列比較靠邊。見 Comment 的 composer-rest-side" }
     },
     {
       "id": "sidebar-margin-left",

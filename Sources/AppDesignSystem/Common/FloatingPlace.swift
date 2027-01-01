@@ -4,7 +4,7 @@ import UIKit
 /// Where the field for a comment floats at the bottom of a screen: as in Messages, as far from the lower edge as from
 /// the sides, and closer to the keyboard while somebody writes. Rules and measures: Layout.spec.md.
 struct FloatingPlace: Equatable {
-    /// How much of the lower edge the home indicator takes.
+    /// How much of the lower edge the home indicator takes. Nothing above a keyboard.
     var homeIndicator: CGFloat = 0
     /// Only the keyboard takes more room than the home indicator: a page with such a field hides the tab bar.
     var isAboveKeyboard = false
@@ -19,13 +19,7 @@ struct FloatingPlace: Equatable {
     ///   - window: Of the window alone, which is the home indicator.
     init(taken: CGFloat, window: CGFloat) {
         isAboveKeyboard = taken > window + Self.leastDifference
-        homeIndicator = taken > window / 2 ? window : 0
-    }
-
-    /// The distance to add below, starting from the safe area. It is negative where the home indicator already takes
-    /// more than iOS leaves below its own bars. On iPad iOS goes no deeper than the safe area, 20.
-    func below(edge: CGFloat) -> CGFloat {
-        homeIndicator > 0 ? min(edge, homeIndicator) - homeIndicator : edge
+        homeIndicator = !isAboveKeyboard && taken > window / 2 ? window : 0
     }
 }
 
