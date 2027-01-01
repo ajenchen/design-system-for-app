@@ -17,7 +17,7 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: messa
 | 要放的東西 | 寫在哪裡 |
 |---|---|
 | 開頭的圖 | 這一件自己的，例如人、照片、一件器材：`Avatar(…)`。只說它是哪一種，好幾列都會一樣：小圖示，`Avatar(.symbol(…, hue: …), shape: .thing, size: .inline)`，就是 iOS 的 [`Label`](https://developer.apple.com/documentation/swiftui/label) 放在清單裡的符號，不佔名字的地方（實測：avatar-inline-symbol、avatar-inline-text） |
-| 時間、金額、數量這類要上下比較的短字 | `value`：灰色的 `subheadline`，跟「訊息」的時間一樣（`messages-list`）。哪一種灰見 Color 規格的「系統的顏色」 |
+| 時間、金額、數量這類要上下比較的短字 | `value`：灰色的 `subheadline`，跟名字在同一條基線上，跟「訊息」的時間一樣（`messages-list`）。哪一種灰見 Color 規格的「系統的顏色」 |
 | 狀態 | `tag` |
 | 誰負責 | `people: [Avatar(…, size: .inline, label: "負責人林以澄")]`，一個人一張，`label` 給旁白讀；這一列沒有人時給 `[]` |
 | 對整列做的一個動作 | `trailing`：一顆 `Button`，不寫樣式，跟 TestFlight 的「更新」一樣（[圖](https://apps.apple.com/tw/app/id899247664)），也不會整列都變成按鈕 |

@@ -9,7 +9,7 @@
 | 分頁的第一層 | `.navigationTitle("器材")`，大標題，往下捲會自己縮小（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Use a large title to help people stay oriented as they navigate and scroll」） |
 | 打開的一份清單 | 一樣只寫名稱：iOS 照上一層用大標題（[automatic](https://developer.apple.com/documentation/swiftui/navigationbaritem/titledisplaymode/automatic)「Inherit the display mode from the previous navigation item」），跟「提醒事項」打開一個列表一樣（模擬器的畫面：`reminders-empty`） |
 | iPad 三欄時，第二欄的清單 | `.navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)`，一直是小標題，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`）。不寫的話 iOS 用大標題：剛打開時看不到，點過一筆就出現。第一欄 iOS 自己就用小的，不用寫；打開的 iPhone Duo 不改，「郵件」用大標題（[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)的圖） |
-| 其他的：一層一層往下的資料夾和設定、一件東西的頁面、彈出的面板、挑東西的那一頁 | 再加 `.navigationBarTitleDisplayMode(.inline)`，跟「檔案」、「設定」和「行事曆」新增行程一樣（模擬器的畫面：`files-folders`、`settings-about`、`settings-general`、`calendar-new`）。`SelectionList`、`PeoplePicker` 自己設好，不用再加（實測：selectionlist-title-middle）。一件東西的名字在內容的最前面，見 `ItemHeader.spec.md` |
+| 其他每一種，例如一層一層往下的資料夾和設定、一件東西的頁面、彈出的面板、挑東西的那一頁 | 再加 `.navigationBarTitleDisplayMode(.inline)`，跟「檔案」、「設定」和「行事曆」新增行程一樣（模擬器的畫面：`files-folders`、`settings-about`、`settings-general`、`calendar-new`）。`SelectionList`、`PeoplePicker` 自己設好，不用再加（實測：selectionlist-title-middle）。一件東西的名字在內容的最前面，見 `ItemHeader.spec.md` |
 
 - 標題說明「這裡是什麼」，不放 app 的名字，英文 15 個字母以內（[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)）。
 - 副標題 `.navigationSubtitle(…)` 只放看內容時一直要知道的一件事，例如到期日（[navigationSubtitle](https://developer.apple.com/documentation/swiftui/view/navigationsubtitle(_:))「additional contextual information alongside the navigation title」）。

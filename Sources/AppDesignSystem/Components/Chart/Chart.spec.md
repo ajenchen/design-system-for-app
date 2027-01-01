@@ -1,6 +1,6 @@
 # Chart
 
-用圖比較數量、看變化。層級：**原生**，直接用 [Swift Charts](https://developer.apple.com/documentation/charts)。顏色也是它的。
+用圖比較數量、看變化。層級：**原生**，直接用 [Swift Charts](https://developer.apple.com/documentation/charts)。
 
 ## 先問：需不需要圖
 
