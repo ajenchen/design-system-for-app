@@ -31,7 +31,7 @@ const goodPlan = `# 工作坊
 
 ## 功能
 
-確認：2027-01-04「可以，就照這張表」（保留 2、合併 1、留在網頁 1）
+確認：2027-01-04「可以，就照這兩張表」（保留 2、合併 1、留在網頁 1、自己做 1）
 
 | 功能 | 給誰、為了什麼 | 多常用 | 資料、權限、用字 | 網頁在哪裡 | 別家怎麼走 | 在 iOS |
 |---|---|---|---|---|---|---|
@@ -39,6 +39,12 @@ const goodPlan = `# 工作坊
 | 報名 | 會員，留一個位置 | 每週 | 會員才能報名 | \`package.json\` | 先看內容再報名 | 保留 |
 | 取消報名 | 會員，不能來的時候 | 每月 | 只能取消自己的 | \`package.json\` | — | 合併到「報名」 |
 | 匯出名單 | 櫃台，活動前一天 | 每月 | 管理員 | \`package.json\` | — | 留在網頁：要接到櫃台的電腦列印 |
+
+## iOS 沒有的
+
+| 功能 | 少了什麼 | 照誰做 | 自己做的話 | 不自己做的話 | 決定 |
+|---|---|---|---|---|---|
+| 找工作坊 | iOS 給 app 的月曆只到日期，沒有一天的時間表 | 「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios) | \`ScrollView\` 裡照時間排，旁白和最大字級自己顧 | \`List\` 照時間列出來，看不出中間隔多久 | 自己做：要看得出兩場有沒有撞到 |
 
 ## 畫面
 
@@ -68,6 +74,8 @@ const yellow = of(view, after('            .listRowBackground(Color.yellow)'))
 const right = {
   '範例，還沒有計畫': {},
   '有計畫': of(plan, () => goodPlan),
+  '有計畫，每個功能都有現成的': of(plan, () => goodPlan.replace('、自己做 1', '').replace(/(?<=## iOS 沒有的\n\n)[^]*?(?=\n## 畫面)/, '沒有：每個功能都有現成的元件\n')),
+  '有計畫，Apple 也沒有的': of(plan, () => goodPlan.replace(/「行事曆」的「日」：\[[^|]+\)/, 'Apple 也沒有：Google 日曆、Outlook、Notion 日曆都把一天直著排')),
   '使用者要求的': { ...yellow, [custom]: () => asked() },
   '名稱像元件，裡面用了它': of(view, more('struct WorkshopTag: View { var body: some View { Tag("可報名", hue: .green) } }')),
   'Apple 的頁面說的': of(view, after('            // https://developer.apple.com/documentation/swiftui/view/liststyle(_:)\n            .listStyle(.sidebar)')),
@@ -107,8 +115,17 @@ const broken = {
   'iPhone Duo：沒有走過': [of(`${app}/Starter/WorkshopRegistration/workshop-registration.flow.json`, (text) => text.replace(', "duo-folded"', '')), /沒有在 duo-folded 上走過/],
   'app 搬過，專案還指到舊的地方': [of(project, (text) => text.replace('../../', '../../../')), /relativePath 指到/],
   '沒有計畫': [of(`${app}/Starter/loan.flow.json`, () => JSON.stringify({ title: '借器材', product: '器材', start: 'list', devices: ['ipad', 'duo', 'duo-folded'], nodes: { list: { title: '清單', detail: '清單。' } }, journeys: [{ id: 'look', title: '看清單', goal: '看到清單。', path: ['list'] }] })), /沒有 apps\/starter\/plan\.md/],
-  '沒有人確認': [planWith('確認：2027-01-04「可以，就照這張表」（保留 2、合併 1、留在網頁 1）', ''), /還沒有人確認/],
+  '沒有人確認': [planWith('確認：2027-01-04「可以，就照這兩張表」（保留 2、合併 1、留在網頁 1、自己做 1）', ''), /還沒有人確認/],
   '確認以後改過': [planWith('| 留在網頁：要接到櫃台的電腦列印 |', '| 以後做：先做會員的 |'), /改過的要使用者再看一次/],
+  '自己做的改成不做': [planWith('| 自己做：要看得出兩場有沒有撞到 |', '| 用 iOS 有的：清單就夠了 |'), /改過的要使用者再看一次/],
+  '沒說 iOS 少了什麼': [planWith(/\n## iOS 沒有的[^]*?(?=\n## 畫面)/.exec(goodPlan)[0], ''), /沒有「## iOS 沒有的」這一段/],
+  'iOS 沒有就不做，沒有給使用者選': [planWith('| 留在網頁：要接到櫃台的電腦列印 |', '| 以後做：iOS 沒有給 app 用的列印名單 |'), /讓使用者選要不要自己做/],
+  '自己做，沒說照誰': [planWith('「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)', '自己想的'), /三個以上做得最好的產品/],
+  '自己做，只看一家': [planWith('「行事曆」的「日」：[檢視行程](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)', 'Apple 也沒有：Google 日曆'), /三個以上做得最好的產品/],
+  '自己做，沒說用什麼排': [planWith('\`ScrollView\` 裡照時間排，', '照時間排，'), /用哪些 iOS 或元件庫的元件排/],
+  '沒說不自己做會怎樣': [planWith('\`List\` 照時間列出來，看不出中間隔多久', '—'), /沒寫：不自己做的話/],
+  '自己做，功能說留在網頁': [planWith('\n| 找工作坊 | iOS 給', '\n| 匯出名單 | iOS 給'), /這裡要做，「功能」那張表是「留在網頁」/],
+  '沒有決定要不要自己做': [planWith('| 自己做：要看得出兩場有沒有撞到 |', '| 再看看 |'), /決定是：自己做/],
   '沒有決定': [planWith('| 合併到「報名」 |', '| 不知道 |'), /在 iOS 是/],
   '合併到沒有的': [planWith('合併到「報名」', '合併到「借用」'), /表裡沒有這一個/],
   '少了一欄的字': [planWith('| 每月 | 管理員 |', '|  | 管理員 |'), /沒寫：多常用/],
