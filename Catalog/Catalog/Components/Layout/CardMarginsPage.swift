@@ -9,6 +9,7 @@ struct CardMarginsPage: View {
     /// Each kind of row begins with what iOS does alone.
     private enum Kind: String, CaseIterable {
         case cards, cardsWithSegments, cardsWithFilters, cardsWithField, cardsWithNeighbour
+        case cardsWithSegmentsWithNeighbour, cardsWithFiltersWithNeighbour
         case plain, plainWithSegments, plainWithFilters, plainWithField, plainWithNeighbour
         case scrolled, scrolledWithNeighbour
         case sheet, sheetWithSegments, sheetInsideWithSegments
@@ -65,6 +66,8 @@ struct CardMarginsPage: View {
         case .cardsWithFilters: list.filterBar { Toggle("可借用", isOn: $isAvailable) }
         case .cardsWithField: list.columnMargins().safeAreaBar(edge: .bottom) { field }
         case .cardsWithNeighbour: withNeighbour(list.columnMargins())
+        case .cardsWithSegmentsWithNeighbour: withNeighbour(list.segmentedBar { segments })
+        case .cardsWithFiltersWithNeighbour: withNeighbour(list.filterBar { Toggle("可借用", isOn: $isAvailable) })
         case .plain: plain
         case .plainWithSegments: plain.segmentedBar { segments }
         case .plainWithFilters: plain.filterBar { Toggle("可借用", isOn: $isAvailable) }

@@ -4,7 +4,7 @@ import XCTest
 /// A list with a bar has its rows where iOS puts those of the same list without one, on every device, upright and turned.
 /// iOS moves them to the edge on each side where something takes room: `iosfaults-list-beside-sidebar`. With something
 /// beside it on the same page the list begins later, and its rows as far behind its beginning as before. The same holds
-/// for a page that is no list.
+/// for a page that is no list. And what stands in a bar above the cards begins where they begin.
 @MainActor
 final class CardMarginsTests: XCTestCase {
     func testABarDoesNotMoveTheCards() throws {
@@ -30,6 +30,15 @@ final class CardMarginsTests: XCTestCase {
                 if !kind.contains("With") { alone = rows }
                 if kind.hasPrefix("plain") {
                     XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, app.window.frame.width, "\(name), \(kind): no line")
+                }
+                let bar = app.segmentedControls.firstMatch
+                if kind.hasPrefix("cardsWithSegments") {
+                    let cards = try XCTUnwrap(rows["投影機"], "\(name), \(kind)")
+                    XCTAssertEqual(bar.frame.minX, cards.minX, accuracy: 0.5, "\(name), \(kind): left of the segments")
+                    XCTAssertEqual(bar.frame.maxX, cards.maxX, accuracy: 0.5, "\(name), \(kind): right of the segments")
+                } else if kind.hasPrefix("cardsWithFilters") {
+                    let (filter, cards) = (app.switches["可借用"].firstMatch, try XCTUnwrap(rows["投影機"]))
+                    XCTAssertEqual(filter.frame.minX, cards.minX, accuracy: 0.5, "\(name), \(kind): the first filter")
                 }
                 for thing in ["投影機", "延長線"] {
                     let ours = try XCTUnwrap(rows[thing], "\(name), \(kind), \(thing)")

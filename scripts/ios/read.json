@@ -1,4 +1,249 @@
 {
+  "Alert": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "a3f4a15c31"
+  },
+  "App": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "d18fe97190"
+  },
+  "Attachment": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "5d72f786d0"
+  },
+  "Avatar": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "c2c93deb5d"
+  },
+  "Button": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "1fadf6a5c3"
+  },
+  "ChangeHistory": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "bac3a5c178"
+  },
+  "Chart": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "2545b2179e"
+  },
+  "Color": {
+    "reader": "L",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "f79f629299"
+  },
+  "Colors": {
+    "reader": "L",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "089847443b"
+  },
+  "ContentState": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "c8a29f6429"
+  },
+  "DisclosureGroup": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "e2cfe622e3"
+  },
+  "Gallery": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "a9363cb74c"
+  },
+  "Gauge": {
+    "reader": "L",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "910fd5bf6c"
+  },
+  "GroupBox": {
+    "reader": "L",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "6a1d6c179e"
+  },
+  "ItemRow": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "583a0f6255"
+  },
+  "LabeledContent": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "03e41684c4"
+  },
+  "LoadMoreRow": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "649e83c5cc"
+  },
+  "Menu": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "0aad73a899"
+  },
+  "Motion": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "245793e83e"
+  },
+  "NavigationBar": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "5dc5619034"
+  },
+  "Notice": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "96af001354"
+  },
+  "PhotosPicker": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "597a0d88a6"
+  },
+  "Progress": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "97943515cd"
+  },
+  "Rating": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "7a820246a7"
+  },
+  "Resources": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "e6fa4b1b75"
+  },
+  "Search": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "5f519e7dd6"
+  },
+  "Settings": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "d4fd2a75d8"
+  },
+  "ShareLink": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "f0c78e794d"
+  },
+  "Sheet": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "2c08cb08a3"
+  },
+  "TabBar": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "b490043617"
+  },
+  "Table": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "dcb31e9331"
+  },
+  "Tag": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "8144ef53b0"
+  },
+  "Tip": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "1ba4ceb004"
+  },
+  "Typography": {
+    "reader": "L",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "3cb444121a"
+  },
+  "Writing": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "b6836578",
+    "wrong": 0,
+    "sign": "0d63d0c828"
+  },
   "規則": {
     "reader": "K",
     "date": "2027-01-01",

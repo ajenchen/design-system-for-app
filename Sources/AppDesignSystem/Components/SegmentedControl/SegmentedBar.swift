@@ -23,6 +23,6 @@ private struct SegmentsOfPage: ViewModifier {
                 content.pickerStyle(.segmented)
             }
         }
-        .pageMargins()
+        .pageMarginsOfBar()
     }
 }

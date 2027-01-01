@@ -5,13 +5,19 @@ extension View {
     /// Gives content outside a `List` the left and right edges that the groups of a list have in the same place. Those
     /// differ between an iPhone, an iPad, an iPhone Duo, a sheet and a column. Rules: Layout.spec.md.
     public func pageMargins() -> some View {
-        modifier(PageMargins(placement: nil))
+        modifier(PageMargins(placement: nil, fillsPlace: false))
+    }
+
+    /// The same for a bar, which is as wide as the list below it: with something beside that list, its edges are those of
+    /// the cards as well.
+    func pageMarginsOfBar() -> some View {
+        frame(maxWidth: .infinity).modifier(PageMargins(placement: nil, fillsPlace: true))
     }
 
     /// The same edges for a horizontal `ScrollView`: its content starts there and still scrolls to the edge of the
     /// screen. On an iPhone Duo it ends before the column with the clock and the buttons.
     @ViewBuilder public func pageMargins(for placement: ContentMarginPlacement) -> some View {
-        let row = modifier(PageMargins(placement: placement))
+        let row = modifier(PageMargins(placement: placement, fillsPlace: true))
         if #available(iOS 27.1, *) { row.modifier(EndsAtBars()) } else { row }
     }
 }
@@ -138,6 +144,8 @@ private struct PageAround: Equatable {
 
 private struct PageMargins: ViewModifier {
     let placement: ContentMarginPlacement?
+    /// By itself content can be narrower than its place, and then nobody can tell from it what stands beside that.
+    let fillsPlace: Bool
 
     /// Nothing until the screen has told them, and so long it is what iOS puts there by itself.
     @State private var margins: EdgeInsets?
@@ -153,17 +161,17 @@ private struct PageMargins: ViewModifier {
             }
         }
         .background {
-            SystemReader(read: { marginsOfContent(around: $0, scrolls: placement != nil) }, changed: { margins = $0 })
+            SystemReader(read: { marginsOfContent(around: $0, fillsPlace: fillsPlace) }, changed: { margins = $0 })
                 .accessibilityHidden(true)
         }
     }
 }
 
-/// By itself content can be narrower than its place, so what stands beside it is asked of the scroll view that it is in.
-@MainActor private func marginsOfContent(around view: UIView, scrolls: Bool) -> EdgeInsets? {
+/// What stands beside content is asked of the scroll view that it is in, or of the content when it fills its place.
+@MainActor private func marginsOfContent(around view: UIView, fillsPlace: Bool) -> EdgeInsets? {
     var place = view.superview
     while let current = place, !(current is UIScrollView) { place = current.superview }
-    guard let area = place ?? (scrolls ? view : nil) else { return marginsOfScreen(around: view) }
+    guard let area = place ?? (fillsPlace ? view : nil) else { return marginsOfScreen(around: view) }
     guard let page = pageAround(area) else { return nil }
     return EdgeInsets(top: 0, leading: page.margin(\.leading), bottom: 0, trailing: page.margin(\.trailing))
 }
