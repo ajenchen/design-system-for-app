@@ -206,7 +206,8 @@ export class Picture {
         }
       }
       const isLine = piece.bottom - piece.top <= this.scale && piece.right - piece.left > 20 * this.scale
-      const isAtEdge = piece.left === 0 || piece.top === 0 || piece.right === across || piece.bottom === down
+      // The rim of glass is drawn over two pixels.
+      const isAtEdge = piece.left < 2 || piece.top < 2 || piece.right > across - 2 || piece.bottom > down - 2
       if (!isLine && !(isInside && isAtEdge)) found.push(piece)
     }
     return found.map((one) => ({ left: one.left + left, right: one.right + left, top: one.top + top, bottom: one.bottom + top }))
