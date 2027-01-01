@@ -20,7 +20,7 @@ export const devicesOf = (definition: { devices?: string[]; iphone?: boolean }):
   (Object.keys(devices) as Device[]).filter((device) =>
     device === 'iphone' ? definition.iphone !== false : definition.devices?.includes(device))
 
-export type Example = { id: string; title: string; detail: string; proof?: boolean; only?: 'test'; tap?: string; press?: string; swipe?: string; pull?: string; waitFor?: string; thenTap?: string; fullScreen?: boolean; devices?: string[] }
+export type Example = { id: string; title: string; detail: string; proof?: boolean; only?: string; tap?: string; press?: string; swipe?: string; pull?: string; waitFor?: string; thenTap?: string; fullScreen?: boolean; devices?: string[] }
 
 export type Component = { component: string; group: string; summary: string; examples: Example[] }
 
