@@ -409,7 +409,8 @@ final class CommentTests: XCTestCase {
         XCTAssertLessThanOrEqual(send.frame.maxY, keyboard)
         XCTAssertGreaterThanOrEqual(send.frame.minY, title.maxY)
         let end = photo.frame.maxY
-        drag(app, from: title.maxY + 10, to: keyboard - 20)
+        // Inside the field all the way: a finger that reaches the keyboard moves that, and the photos with it.
+        drag(app, from: glass(app).frame.minY + 5, to: keyboard - 5)
         XCTAssertGreaterThan(photo.frame.maxY, end + 10, "The photos are still there above the words")
     }
 
