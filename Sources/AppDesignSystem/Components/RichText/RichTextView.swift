@@ -254,8 +254,8 @@ final class RichTextModel: NSObject {
 
     // MARK: Lists
 
-    /// At the end of a text iOS draws a marker only when something stands behind it. Its own Return puts a space there, so
-    /// this does too. It stays behind the words, and is not one of them.
+    /// At the end of a text iOS draws a marker only when something stands behind it. Its own Return puts a space into the
+    /// item that it begins, so ours does too. It stays behind the words, and is not one of them.
     private func itemWithoutWords(_ look: [NSAttributedString.Key: Any]) -> NSAttributedString {
         NSAttributedString(string: " ", attributes: look)
     }
@@ -495,8 +495,9 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         look[.paragraphStyle] = style
         if marker != nil, lines.length == 0 {
             replace(lines, with: itemWithoutWords(look), cursor: lines.location, look: look)
-        } else if marker == nil, lines.length > 0, text(in: lines).allSatisfy({ $0 == " " }) {
-            replace(lines, with: NSAttributedString(), cursor: lines.location, look: look)
+        } else if marker == nil, lines.length > 0, text(in: lines).allSatisfy(\.isWhitespace) {
+            let rest = NSAttributedString(string: text(in: lines).replacing(" ", with: ""), attributes: look)
+            replace(lines, with: rest, cursor: lines.location, look: look)
         } else {
             view.write(style, for: .paragraphStyle, in: lines)
             view.typingAttributes = look
@@ -523,7 +524,8 @@ extension RichTextModel: UITextViewDelegate {
         guard !endsList() else { return false }
         let look = view.typingAttributes.filter { $0.key != .link }
         let new = NSMutableAttributedString(string: typed, attributes: look)
-        if NSMaxRange(words) == view.textStorage.length { new.append(itemWithoutWords(look)) }
+        let next = (view.text as NSString).substring(from: NSMaxRange(words)).first
+        if next?.isNewline != false { new.append(itemWithoutWords(look)) }
         replace(words, with: new, cursor: words.location + 1, look: look)
         textViewDidChange(view)
         return false

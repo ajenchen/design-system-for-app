@@ -295,7 +295,8 @@ final class TextBehaviourTests: XCTestCase {
                 app.typeText("\n")
                 press([(.leftArrow, []), end])
                 app.typeText("\n")
-                press([(.downArrow, []), end])
+                // Not to the end of the line: the space for the marker stands behind the words.
+                press([(.downArrow, []), (.rightArrow, [])])
                 app.typeText("和鞋子")
             }),
             ("deleted", "- 手套", {
