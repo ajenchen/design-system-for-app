@@ -653,6 +653,18 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("field")
     }
 
+    /// A page without a list has no rows that tell its fields apart. It stays where somebody writes, and does not go back to
+    /// the name further up.
+    func testPageStaysWhereSomebodyWrites() throws {
+        let app = try show("TextEditor/two-fields", as: "written").app
+        let about = app.textViews["說明"], below = app.staticTexts["寫會做什麼、要帶什麼。"]
+        let end = endOfText(in: about, above: below, of: app, with: "量尺寸")
+        XCTAssertLessThanOrEqual(end, app.toolbars.buttons["格式"].frame.minY, "The keyboard covers the line")
+        let place = below.frame.minY
+        pause(1)
+        XCTAssertEqual(below.frame.minY, place, accuracy: 1, "The page goes to another field")
+    }
+
     /// Where the last line ends on the screen after somebody has tapped behind it and written.
     private func endOfText(
         in field: XCUIElement, above next: XCUIElement, of app: XCUIApplication, with words: String?

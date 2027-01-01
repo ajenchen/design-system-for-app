@@ -19,6 +19,12 @@
       "detail": "整張面板就是這一則心得，打開就能接著寫，按「完成」才存起來。",
       "waitFor": "下一個鍵盤",
       "fullScreen": true
+    },
+    {
+      "id": "two-fields",
+      "title": "沒有清單的頁面",
+      "detail": "上面是名稱，下面是說明，離得很遠。",
+      "only": "test"
     }
   ]
 }

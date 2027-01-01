@@ -9,6 +9,7 @@ enum TextEditorExamples: ExampleSet {
         case "in-form": TextInForm()
         case "limit": TextWithLimit()
         case "sheet": TextInSheet()
+        case "two-fields": TwoFields()
         default: MissingExample(id: id)
         }
     }
@@ -116,6 +117,24 @@ private struct StorySheet: View {
                 }
             }
             .task { isFocused = true }
+        }
+    }
+}
+
+/// Nobody sees both at once while the keyboard is there.
+private struct TwoFields: View {
+    @State private var name = "做一張小板凳"
+    @State private var about = AttributedString()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading) {
+                NameField("活動名稱", text: $name).font(.title2.bold())
+                Color.clear.frame(height: 450)
+                RichTextEditor("說明", text: $about)
+                Text("寫會做什麼、要帶什麼。")
+            }
+            .padding()
         }
     }
 }
