@@ -178,14 +178,15 @@ private struct ContentStateScreen<Actions: View>: View {
 }
 
 /// What can be touched of one action lies over its words and takes no room, so it stands where iOS puts it. Two would
-/// lie over each other there: each takes its own 44 points then. `testActionsDoNotOverlap`.
+/// lie over each other there: each takes its own 44 points then, one right below the other, as near to the 15 of iOS
+/// between the words as 44 points allow. `testActionsDoNotOverlap`.
 private struct ActionsToTouch<Actions: View>: View {
     @ViewBuilder let actions: Actions
 
     var body: some View {
         Group(subviews: actions.touchTarget()) { actions in
             if actions.count > 1 {
-                ForEach(actions) { $0.frame(minHeight: .touchTarget) }
+                VStack(spacing: 0) { ForEach(actions) { $0.frame(minHeight: .touchTarget) } }
             } else {
                 actions.first
             }

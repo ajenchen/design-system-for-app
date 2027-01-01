@@ -246,6 +246,7 @@ private struct MonthByMonth<Content: View>: View {
             }
             chart
                 .chartXAxis { AxisMarks(format: .dateTime.month(), values: .stride(by: .month, count: every)) }
+                // The plot stays as high as with the usual text, or its numbers touch: `iosfaults-chart-height`.
                 .frame(height: CGFloat.chartToRead - CGFloat.monthsAndLegend + below)
                 // Of several marks in one place iOS makes one sentence with wrong days. What is written at the marks is
                 // not in it: `chart-lines`.

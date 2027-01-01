@@ -54,7 +54,7 @@ final class FeedbackTests: XCTestCase {
             XCTAssertTrue(buttons[1].waitForExistence(timeout: 10), app.debugDescription)
             let frames = buttons.map(\.frame)
             for frame in frames { XCTAssertGreaterThanOrEqual(frame.height, 43.9, "\(look)") }
-            XCTAssertGreaterThanOrEqual(frames[1].minY, frames[0].maxY, "\(look)")
+            XCTAssertEqual(frames[1].minY, frames[0].maxY, accuracy: 0.4, "\(look)")
         }
     }
 
