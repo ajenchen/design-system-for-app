@@ -33,7 +33,7 @@ struct RichTextView: UIViewRepresentable {
         view.pasteDelegate = model
         model.use(view)
         NotificationCenter.default.addObserver(
-            view, selector: #selector(TextView.showSoon), name: UIResponder.keyboardDidChangeFrameNotification,
+            view, selector: #selector(TextView.keyboardHasChanged), name: UIResponder.keyboardDidChangeFrameNotification,
             object: nil
         )
         NotificationCenter.default.addObserver(
@@ -74,7 +74,10 @@ final class TextView: UITextView {
         super.layoutSubviews()
         if prompt.superview == nil { addSubview(prompt) }
         prompt.frame = CGRect(x: 0, y: 0, width: bounds.width, height: prompt.sizeThatFits(bounds.size).height)
-        if bounds.height != height { showSoon() }
+        if bounds.height != height {
+            note("the text is \(bounds.height) high, it was \(height)")
+            showSoon()
+        }
         height = bounds.height
     }
 
@@ -98,15 +101,72 @@ final class TextView: UITextView {
     /// Where the page was before it followed the cursor to where that is now, and where it went.
     private var followed: (cursor: NSRange, from: CGFloat, to: CGFloat)?
 
-    @objc func showSoon() { sight.look { [weak self] in self?.showCursor() } }
+    @objc func showSoon() {
+        note("looks")
+        sight.look { [weak self] in self?.showCursor() }
+    }
+
+    @objc func keyboardHasChanged() {
+        note("the keyboard has changed")
+        showSoon()
+    }
+
+    // Trial, not for the work branch: who scrolls when, and another way to know where the page goes back to.
+
+    private var eye: TrialEye?
+    private var isOther = false
+    /// Where the page was when somebody began to write, moved the cursor or scrolled, counted from its top.
+    private var home: (cursor: NSRange, place: CGFloat)?
+
+    @discardableResult
+    override func becomeFirstResponder() -> Bool {
+        if !isFirstResponder, let page = around(UIScrollView.self) {
+            isOther = FileManager.default.fileExists(atPath: "/tmp/richtext-other-way")
+            eye = TrialEye(page) { [weak self] in self?.note("SCROLLED") }
+            home = (selectedRange, page.contentOffset.y + page.adjustedContentInset.top)
+            page.panGestureRecognizer.addTarget(self, action: #selector(somebodyScrolls))
+            note("begins to write")
+        }
+        let begins = super.becomeFirstResponder()
+        note("writes \(begins)")
+        return begins
+    }
+
+    @objc private func somebodyScrolls(_ finger: UIPanGestureRecognizer) {
+        if finger.state == .began { note("somebody scrolls") }
+        home = nil
+    }
+
+    func note(_ what: String) {
+        guard let page = around(UIScrollView.self) else { return }
+        let place: CGFloat = page.contentOffset.y, drawn: CGFloat = page.layer.presentation()?.bounds.minY ?? -1
+        let inset: UIEdgeInsets = page.adjustedContentInset, keys: [String] = page.layer.animationKeys() ?? []
+        var said: [String] = ["\(Int(ProcessInfo.processInfo.systemUptime * 1000) % 1_000_000)", what]
+        said.append("place \(place) drawn \(drawn)")
+        said.append("inset \(inset.top) \(inset.bottom) height \(page.bounds.height) of \(page.contentSize.height)")
+        said.append("moves \(page.isScrollAnimating) \(keys) finger \(page.isTracking) \(page.isDecelerating)")
+        said.append("cursor \(selectedRange) writes \(isFirstResponder)")
+        let file = URL(filePath: "/tmp/richtext-scroll.log")
+        if !FileManager.default.fileExists(atPath: file.path()) { try? Data().write(to: file) }
+        guard let handle = try? FileHandle(forWritingTo: file) else { return }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: Data((said.joined(separator: " | ") + "\n").utf8))
+        try? handle.close()
+    }
 
     /// The page follows the text that has grown, or that the keyboard would cover, as with the note of Contacts. A
     /// `List` does not do what `scrollRectToVisible` asks for. Returns what `UntilStill` asks for.
     private func showCursor() -> [CGRect]? {
         guard isFirstResponder, let page = around(UIScrollView.self), let cursor = selectedTextRange?.end,
               !page.isTracking, !page.isDecelerating
-        else { return nil }
-        guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
+        else {
+            note("does not look")
+            return nil
+        }
+        guard window?.rootViewController?.transitionCoordinator == nil else {
+            note("waits")
+            return []
+        }
         page.layoutIfNeeded()
         // As far above the keyboard as there. The cursor ends a little below the words.
         let line = convert(caretRect(for: cursor), to: page).insetBy(dx: 0, dy: -3)
@@ -114,9 +174,19 @@ final class TextView: UITextView {
         // While the keyboard comes, the text may be a line longer for a moment and the keyboard higher. Counted from where
         // the page was, it goes no further than it has to in the end.
         var from = place
-        if let followed, followed.cursor == selectedRange, followed.to == place { from = followed.from }
+        if isOther {
+            if home?.cursor != selectedRange { home = (selectedRange, place + page.adjustedContentInset.top) }
+            from = (home?.place ?? 0) - page.adjustedContentInset.top
+        } else if let followed, followed.cursor == selectedRange, followed.to == place {
+            from = followed.from
+        }
         let to = max(place + line.maxY - seen.maxY, min(from, place + line.minY - seen.minY))
-        if to != place { page.contentOffset.y = to }
+        note("from \(from) to \(to), line \(line.minY) \(line.maxY), seen \(seen.minY) \(seen.maxY)")
+        if to != place {
+            eye?.isOurs = true
+            page.contentOffset.y = to
+            eye?.isOurs = false
+        }
         followed = (selectedRange, from, page.contentOffset.y)
         return [line, seen]
     }
@@ -877,5 +947,45 @@ extension RichTextModel: UITextPasteDelegate {
         }
         words.insert(NSAttributedString(string: String(new.characters.prefix(marker.length)), attributes: look), at: 0)
         return words
+    }
+}
+
+/// Trial, not for the work branch: says each time that something else than we has scrolled a page, or changed its margins.
+final class TrialEye: NSObject, @unchecked Sendable {
+    var isOurs = false
+    private let page: UIScrollView
+    private let say: @MainActor () -> Void
+
+    @MainActor
+    init(_ page: UIScrollView, say: @escaping @MainActor () -> Void) {
+        self.page = page
+        self.say = say
+        super.init()
+        page.addObserver(self, forKeyPath: "contentOffset", options: [.new, .old], context: nil)
+    }
+
+    deinit {
+        let page = self.page
+        page.removeObserver(self, forKeyPath: "contentOffset")
+    }
+
+    override func observeValue(
+        forKeyPath path: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?
+    ) {
+        let old = (change?[.oldKey] as? CGPoint)?.y, new = (change?[.newKey] as? CGPoint)?.y
+        guard !isOurs, old != new else { return }
+        let who = Thread.callStackSymbols.dropFirst(4).prefix(14).map { $0.split(separator: " ").dropFirst(3).prefix(3).joined(separator: " ") }
+        MainActor.assumeIsolated {
+            self.say()
+            TrialEye.write("    by \(who.joined(separator: " < "))")
+        }
+    }
+
+    @MainActor
+    private static func write(_ line: String) {
+        guard let handle = try? FileHandle(forWritingTo: URL(filePath: "/tmp/richtext-scroll.log")) else { return }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: Data((line + "\n").utf8))
+        try? handle.close()
     }
 }

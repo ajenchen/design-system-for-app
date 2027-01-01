@@ -809,6 +809,58 @@ final class TextBehaviourTests: XCTestCase {
         element.coordinate(withNormalizedOffset: corner).withOffset(offset)
     }
 
+    /// Trial, not for the work branch: where the page stops when it opens for writing, as it is now and in another way.
+    func testTrialWherePageStops() throws {
+        let recorder = try show("RichText/writing", as: "trial-stops"), app = recorder.app
+        let name = app.textFields["小組名稱"], editor = app.textViews["借用須知"], other = "/tmp/richtext-other-way"
+        defer { try? FileManager.default.removeItem(atPath: other) }
+        for way in ["now", "other"] {
+            if way == "other" {
+                XCTAssertTrue(FileManager.default.createFile(atPath: other, contents: nil))
+            } else {
+                try? FileManager.default.removeItem(atPath: other)
+            }
+            var stops: [Double] = []
+            for time in 1...15 {
+                // Each other time the keyboard is not there yet, as when a page is opened from another one.
+                if time % 2 == 1 {
+                    try recorder.restart(scene: "RichText/reading")
+                    XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+                    pause(1)
+                }
+                try? FileManager.default.removeItem(atPath: "/tmp/richtext-scroll.log")
+                try recorder.restart()
+                XCTAssertTrue(name.waitForExistence(timeout: 20))
+                XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+                pause(2.5)
+                let stop = Double(name.frame.minY)
+                stops.append(stop)
+                print("STOPS \(way) \(time), \(time % 2 == 1 ? "from another page" : "again"): \(stop) (144 is right)")
+                sayScroll()
+            }
+            print("STOPS \(way): \(stops)")
+
+            // Somebody scrolls: the page stays there, until a word is written below the keyboard or above the top.
+            let from = place(CGVector(dx: 200, dy: 60), in: editor), to = place(CGVector(dx: 200, dy: 130), in: editor)
+            from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+            pause(1.5)
+            print("STOPS \(way), after a finger: \(name.frame.minY), keyboard \(app.keyboards.firstMatch.exists)")
+            app.typeText("好")
+            pause(1.5)
+            print("STOPS \(way), after a letter: \(name.frame.minY), text \(editor.frame)")
+            app.typeText("\n")
+            pause(1.5)
+            print("STOPS \(way), after a line: \(name.frame.minY), text \(editor.frame)")
+            sayScroll()
+        }
+    }
+
+    private func sayScroll() {
+        let file = "/tmp/richtext-scroll.log"
+        for line in ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n") { print("SCROLL \(line)") }
+        try? FileManager.default.removeItem(atPath: file)
+    }
+
     /// Presses on a link until its menu is there. In the simulator iOS now and then drops the menu at once and opens the
     /// link when the finger goes up, in a text view without anything of ours too.
     private func hold(_ finger: XCUICoordinate, until wanted: XCUIElement, in app: XCUIApplication) -> Bool {
