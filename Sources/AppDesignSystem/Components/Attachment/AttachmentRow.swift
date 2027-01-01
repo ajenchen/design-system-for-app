@@ -136,6 +136,8 @@ public struct AttachmentRow: View {
             StateText(words: reason, style: noteStyle, hasFailed: true)
         } else if let size {
             StateText(words: arrived(Int64(Double(size) * progress), of: size), style: noteStyle)
+        } else if let failure = status.failure {
+            StateText(words: failure, style: noteStyle, hasFailed: true)
         }
     }
 
