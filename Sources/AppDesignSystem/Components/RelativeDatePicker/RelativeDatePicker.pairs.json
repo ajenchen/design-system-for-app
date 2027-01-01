@@ -24,7 +24,7 @@
         "example": "relativedatepicker-before",
         "in": [
           "Text(歸還日)",
-          "Text(早於)"
+          "Text(日期)"
         ]
       },
       "ios": {
@@ -37,10 +37,10 @@
       },
       "same": {
         "Text(歸還日)": "Text(結束重複)",
-        "Text(早於某天)": "Text(於日期)",
-        "Button(歸還日、早於某天) 的符號": "Button(結束重複、於日期) 的符號",
+        "Text(早於日期)": "Text(於日期)",
+        "Button(歸還日、早於日期) 的符號": "Button(結束重複、於日期) 的符號",
         "線 1": "線 4",
-        "Text(早於)": "Text(結束日期)"
+        "Text(日期)": "Text(結束日期)"
       },
       "because": {}
     },
@@ -92,16 +92,6 @@
       ],
       "再下面一列的線": [
         "線 2"
-      ],
-      "下面是過濾後的清單，在 ItemRow 比過": [
-        "Text(符合的 2 件)",
-        "底(三腳架)",
-        "Avatar(camera.aperture)",
-        "Text(三腳架)",
-        "Text(歸還日 2月16日)",
-        "Avatar(lamp.table)",
-        "Text(露營燈)",
-        "Text(歸還日 3月5日)"
       ]
     },
     "relativedatepicker-relative-open/standard": {

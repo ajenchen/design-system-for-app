@@ -419,13 +419,19 @@
         "底(用途)",
         "Image(chevron.forward) 的符號 4"
       ]
+    },
+    "filtereditor-limit/standard": {
+      "加滿了，按鈕停用，變淡的顏色是 iOS 自己的": [
+        "Button(加入規則) 的字",
+        "Text(加入過濾條件)"
+      ]
     }
   },
   "without": {
-    "values": "跟「conditions」一樣：多兩個欄位",
-    "longest": "跟「conditions」一樣：字比較長",
+    "values": "跟「conditions」一樣：多三個欄位；「名稱」有兩條規則，那張卡片下面多一句符合其中一條就算",
+    "longest": "跟「conditions」一樣：字比較長；有兩條規則的卡片下面多一句符合其中一條就算",
     "gone": "跟「conditions」一樣：選的值不在了，寫有幾個，下面多一句最多幾條",
-    "limit": "跟「conditions」一樣：加滿了，加入的按鈕停用，下面多一句最多幾條",
+    "limit": "跟「conditions」一樣：加滿了，加入的按鈕停用；「名稱」那張卡片下面多一句符合其中一條就算，最下面多一句最多幾條",
     "empty": "找不到圖：Numbers 的使用手冊只有「過濾資料」那一張圖，App Store 上 iPhone 的圖沒有這一頁",
     "page": "找不到圖：Numbers 的使用手冊只有「過濾資料」那一張圖，App Store 上 iPhone 的圖沒有這一頁",
     "typing": "找不到圖：Numbers 的使用手冊只有「過濾資料」那一張圖，App Store 上 iPhone 的圖沒有這一頁",
