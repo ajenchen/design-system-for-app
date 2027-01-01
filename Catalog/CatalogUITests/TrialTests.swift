@@ -61,7 +61,8 @@ final class TrialTests: XCTestCase {
         let isWanted = try ScreenRecorder.isWanted("itemheader-thing", devices: ["duo"], iphone: false)
         try XCTSkipUnless(isWanted, "This run does not record it")
         let recorder = try ScreenRecorder("itemheader-trial-finger", scene: "ItemHeader/thing"), app = recorder.app
-        let pages = ["ours", "ios", "page"].flatMap { page in [0.3, 1, 0.3].map { (page, $0) } }
+        let rests: [TimeInterval] = [0.3, 1, 0.3]
+        let pages: [(String, TimeInterval)] = ["ours", "ios", "page"].flatMap { page in rests.map { (page, $0) } }
         for (number, (page, rest)) in pages.enumerated() {
             let title = "\(page) \(number) rests \(rest)"
             try recorder.restart(scene: "ItemHeader/trial-\(page)")
