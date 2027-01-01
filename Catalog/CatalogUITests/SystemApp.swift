@@ -92,7 +92,18 @@ struct SystemApp {
         pause(4)
         guard leavesWelcome else { return }
         for _ in 0..<3 {
-            guard tap("繼續", "以後再說", "稍後再說", "稍後設定", "好", isNeeded: false) else { return }
+            guard tap("繼續", "以後再說", "稍後再說", "稍後設定", "好", isNeeded: false) else { break }
+        }
+        toStart()
+    }
+
+    /// Where every walk through the app begins, whatever the one before it left open. An app that opens anywhere else
+    /// than on its first page gets its way back here, not in its walks.
+    private func toStart() {
+        switch bundle {
+        case "com.apple.Health": tap("UIA.Health.Tab.Summary", "摘要", isNeeded: false)
+        case "com.apple.mobilesafari": openNewTab()
+        default: break
         }
     }
 
@@ -255,11 +266,12 @@ struct SystemApp {
         for _ in 0..<8 {
             let one = app.switches.matching(named).firstMatch
             if one.exists, one.isHittable {
-                if one.value as? String != "1" {
-                    one.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-                    pause(1.5)
-                }
-                return
+                guard one.value as? String != "1" else { return }
+                one.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+                pause(1.5)
+                // Now and then the first tap does nothing. What comes over the page afterwards covers the switch.
+                guard one.exists, one.isHittable else { return }
+                continue
             }
             // A finger beside a popover would close it, and one on the keyboard scrolls nothing. At the largest text a whole
             // swipe passes a row by.
@@ -329,6 +341,22 @@ struct SystemApp {
         guard button.exists, button.isHittable else { return }
         button.tap()
         pause(1.5)
+    }
+
+    /// A new tab in Safari, unless there is one: only there the bookmarks and the history are at the top. Past the last
+    /// tab, a finger that pulls the address to the left opens a new one.
+    func openNewTab() {
+        for _ in 0..<3 where find(["瀏覽記錄"]) == nil && app.textFields.firstMatch.exists {
+            let address = app.textFields.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            address.press(
+                forDuration: 0.05, thenDragTo: address.withOffset(CGVector(dx: -180, dy: 0)), withVelocity: .fast,
+                thenHoldForDuration: 0
+            )
+            pause(2)
+        }
+        guard find(["瀏覽記錄"]) == nil else { return }
+        tap("TabOverviewButton", "標籤頁")
+        tap("新增標籤頁", "新標籤頁", "New Tab", "New tab")
     }
 
     /// Some apps open the page that was there last.

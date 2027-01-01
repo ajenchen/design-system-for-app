@@ -8,7 +8,7 @@ final class HistoryTests: XCTestCase {
     func testHistoryStartsWithTheNewest() throws {
         let safari = try SystemApp("history", "com.apple.mobilesafari")
         safari.open()
-        for page in ["www.apple.com", "support.apple.com"] {
+        for page in ["www.apple.com", "example.com"] {
             let address = safari.app.textFields.firstMatch
             XCTAssertTrue(address.waitForExistence(timeout: 10), "The field for an address")
             address.tap()
@@ -16,15 +16,13 @@ final class HistoryTests: XCTestCase {
             safari.pause(12)
         }
         safari.shoot("page")
-        // The bookmarks and the history are in one sheet, behind the button at the end of the bar at the bottom.
-        safari.tap("更多", "MoreMenuButton", "More", isNeeded: false)
-        safari.shoot("more")
-        safari.tap("書籤", "BookmarksButton", "所有書籤", "Bookmarks", isNeeded: false)
+        safari.openNewTab()
+        safari.tap("書籤")
         safari.shoot("bookmarks")
-        safari.tap("瀏覽記錄", "瀏覽紀錄", "History", isNeeded: false)
+        safari.tap("瀏覽記錄")
         safari.shoot("list")
         print("recorded system-screens-history")
-        let first = try XCTUnwrap(safari.row("www.apple.com")), second = try XCTUnwrap(safari.row("support.apple.com"))
+        let first = try XCTUnwrap(safari.row("apple.com")), second = try XCTUnwrap(safari.row("example.com"))
         XCTAssertLessThan(second.frame.minY, first.frame.minY, "The page that was opened last stands above the other")
     }
 }

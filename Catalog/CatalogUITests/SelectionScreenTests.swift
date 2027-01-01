@@ -43,8 +43,7 @@ final class SelectionScreenTests: XCTestCase {
     /// The folder of a bookmark, chosen from folders in folders.
     func testFolderOfABookmark() throws {
         let safari = try SystemApp.start("bookmark-folder", "mobilesafari", self)
-        safari.tap("更多", "更多選單", "MoreMenuButton", "顯示更多")
-        safari.tap("書籤", "所有書籤", "BookmarksButton")
+        safari.tap("書籤")
         for name in ["工作坊", "春季"] {
             safari.tap("更多", "More")
             safari.shoot("menu")

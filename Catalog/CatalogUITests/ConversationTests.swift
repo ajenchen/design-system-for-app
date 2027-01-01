@@ -50,6 +50,8 @@ final class ConversationTests: XCTestCase {
         messages.pause(2)
         messages.shoot("swiped")
         messages.tap("關閉", "關閉回覆", "Close", isNeeded: false)
+        // On an iPhone the answers lead back to the conversations.
+        start(messages)
         photo(messages)
         messages.open(largest: true)
         start(messages)
@@ -101,6 +103,11 @@ final class ConversationTests: XCTestCase {
         messages.pause(2)
         messages.shoot("photos")
         messages.tap("完成", "加入", "Done", "Add", "關閉", isNeeded: false)
+        // On a wide screen the photos are in a popover, and its button has no name here. A tap beside it closes it.
+        if messages.app.otherElements["PopoverDismissRegion"].exists {
+            messages.app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
+            messages.pause(1.5)
+        }
         messages.shoot("photo")
         write("這把梯子", messages)
         messages.shoot("photo-text")

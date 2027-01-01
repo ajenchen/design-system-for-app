@@ -22,9 +22,8 @@ final class SystemSegmentTests: XCTestCase {
 
     func testSegmentsOfSafari() throws {
         let safari = try SystemApp.start("segments", "mobilesafari", self)
-        safari.tap("更多", "更多選單", "MoreMenuButton", "顯示更多")
         safari.shoot("safari-menu")
-        safari.tap("書籤", "所有書籤", "BookmarksButton")
+        safari.tap("書籤")
         safari.shoot("safari-bookmarks")
         safari.app.window.swipeUp(velocity: .slow)
         safari.pause(1)
