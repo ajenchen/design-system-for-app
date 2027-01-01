@@ -8,11 +8,11 @@ enum LayoutExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "margins": Margins()
-        case "columns": TrialArrangement(kind: 1)
+        case "columns": Columns()
         case "gaps": Gaps()
-        case "arrangement": TrialArrangement(kind: 2)
+        case "arrangement": LessonArrangement()
         case "arrangement-ios": ArrangementOfIOS()
-        case "arrangement-older": TrialArrangement(kind: 3)
+        case "arrangement-older": LessonArrangement(isOlder: true)
         case "rows-centered": CentredRows()
         case "rows-top": RowsFromTop()
         default: measured(id)
@@ -26,8 +26,8 @@ enum LayoutExamples: ExampleSet {
         case "rows-ios": RowsOfIOS()
         case "rows-library": RowsOfLibrary()
         case "bottom-ios": BottomBarOfIOS()
-        case "bottom-library": TrialArrangement(kind: 4)
-        case "field-in-tabs": TrialArrangement(kind: 5)
+        case "bottom-library": FieldAtBottom()
+        case "field-in-tabs": FieldInTabs()
         case "margins-ios": MarginsOfIOS()
         case "rows-sidebar-ios": SidebarOfIOS()
         case "rows-sidebar": SidebarOfLibrary()
@@ -274,29 +274,4 @@ private struct LessonArrangement: View {
         .columnMargins()
         .spec("Secondary", label: "步驟", usage: "secondary: { … }")
     }
-}
-
-/// A trial: which way of writing it keeps both parts where an iPhone is held sideways.
-private struct TrialArrangement: View {
-    let kind: Int
-
-    var body: some View {
-        if #available(iOS 27.1, *) {
-            switch kind {
-            case 1: ArrangementView { LessonPicture() } secondary: { text }
-            case 2: ArrangementView { LessonPicture() } secondary: { text }.arrangementViewStyle(.split.axes(.horizontal))
-            case 3:
-                ArrangementView { LessonPicture() } secondary: { text.splitArrangementLayoutRatio(0.5) }
-                    .arrangementViewStyle(.split)
-            case 4:
-                ArrangementView { LessonPicture() } secondary: {
-                    text.splitArrangementLayoutSize(minWidth: 200, minHeight: 200)
-                }
-                .arrangementViewStyle(.split)
-            default: ArrangementView { LessonPicture() } secondary: { text }.arrangementViewStyle(.overlay)
-            }
-        }
-    }
-
-    private var text: some View { List { Text("第\(kind)種") } }
 }

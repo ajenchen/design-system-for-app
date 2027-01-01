@@ -22,6 +22,20 @@
       "id": "write",
       "title": "直接改名字",
       "detail": "可以改的名字就是一個欄位，點下去原地寫，跟「備忘錄」一樣。這是一件要做的事，圖只說它是哪一種，所以用小圖示，站在名字的第一行。名字長了會換行；寫的時候標題列有一顆 ✓，按了收起鍵盤。"
-    }
+    },
+    { "id": "trial-title", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-envs", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-envsection", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-inset", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-insetsection", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-envlist", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-bottom0", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-name", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-name-fixed", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-name-head", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-name-fixed-head", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-name-long", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-name-fixed-head-long", "title": "試", "detail": "試", "proof": true },
+    { "id": "trial-footer", "title": "試", "detail": "試", "proof": true }
   ]
 }

@@ -8,6 +8,7 @@ enum TipExamples: ExampleSet {
         switch id {
         case "inline": InlineTip()
         case "popover": PopoverTip()
+        case "always": AlwaysAvailableHelp()
         default: MissingExample(id: id)
         }
     }
@@ -70,3 +71,21 @@ private struct PopoverTip: View {
     }
 }
 
+private struct AlwaysAvailableHelp: View {
+    @State private var remindsMe = true
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("到期前提醒我", isOn: $remindsMe)
+            } footer: {
+                Text("到期的前一天早上9:00通知。")
+            }
+            Section {
+                LabeledContent("押金", value: "500元")
+            } footer: {
+                Text("歸還時櫃台檢查過沒有損壞，當場退還。逾期每天扣50元。")
+            }
+        }
+    }
+}

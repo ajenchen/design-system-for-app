@@ -5,7 +5,7 @@ enum PickerExamples: ExampleSet {
     @ViewBuilder
     static func example(_ id: String) -> some View {
         switch id {
-        case "rows": PickerRows()
+        case "rows", "menu": PickerRows()
         case "explained": PickerExplained()
         case "wheel": PickerWheel()
         case "optional": PickerOptional()
@@ -34,6 +34,7 @@ private struct PickerRows: View {
             Picker("取件方式", selection: $delivery) {
                 ForEach(Delivery.all) { Text($0.name).tag($0.id) }
             }
+            .accessibilityIdentifier("delivery")
             Picker("取件地點", selection: $place) {
                 ForEach(SampleData.places) { Text($0.name).tag($0.id) }
             }
