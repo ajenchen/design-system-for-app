@@ -71,7 +71,7 @@ public struct OptionalDatePicker: View {
     }
 
     private var picker: some View {
-        DatePicker(title, selection: date, in: range, displayedComponents: components)
+        DatePicker(title, selection: date, in: range, displayedComponents: components).staysInRow()
     }
 
     private var nameOfExpanding: String {

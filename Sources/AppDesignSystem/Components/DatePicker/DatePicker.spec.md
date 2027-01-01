@@ -7,7 +7,7 @@
 | 情況 | 寫法 |
 |---|---|
 | 表單和清單裡 | `DatePickerRow("取件日", selection: $date, in: today..., displayedComponents: .date)`，參數跟[系統的](https://developer.apple.com/documentation/swiftui/datepicker)一樣 |
-| 月曆要一直開著 | 系統的 `DatePicker` 加 [`.datePickerStyle(.graphical)`](https://developer.apple.com/documentation/swiftui/graphicaldatepickerstyle) |
+| 月曆要一直開著 | 系統的 `DatePicker` 加 [`.datePickerStyle(.graphical)`](https://developer.apple.com/documentation/swiftui/graphicaldatepickerstyle)。放在 `.rows(.fromTop)` 的清單裡，再加 `.labeledContentStyle(.automatic)`，不然月曆會往下掉出那一列；`DatePickerRow` 和 `OptionalDatePicker` 自己會加（測試：testDatesStayInTheirRows） |
 | 不連續的好幾天 | 系統的 [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/multidatepicker) |
 | 可以沒有日期 | `OptionalDatePicker("歸還日", selection: $date)`，`date` 是 `Date?` |
 | 開始和結束 | 兩列，跟[行事曆](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)一樣。改開始時，結束用 `following(_:to:)` 一起移動 |
