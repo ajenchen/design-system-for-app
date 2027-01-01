@@ -569,6 +569,136 @@ final class TextBehaviourTests: XCTestCase {
         }
     }
 
+    /// Only for the trial: each way to begin a pasted list, with what iOS does after each step. 0 is how it was.
+    func testWay0() throws { try beginPastedList(by: "0") }
+    func testWayA() throws { try beginPastedList(by: "A") }
+    func testWayB() throws { try beginPastedList(by: "B") }
+    func testWayC() throws { try beginPastedList(by: "C") }
+    func testWayF() throws { try beginPastedList(by: "F") }
+
+    private func beginPastedList(by way: String) throws {
+        try skipUnlessWanted("richtext-lists-ios", in: "RichText")
+        let recorder = try ScreenRecorder("richtext-empty-way-\(way.lowercased())", scene: "RichText/empty")
+        let app = recorder.app, editor = app.textViews["借用須知"]
+        app.launchEnvironment["PASTE_WAY"] = way
+        defer {
+            app.launchEnvironment["PASTE_WAY"] = nil
+            app.terminate()
+        }
+        app.terminate()
+        try recorder.restart()
+
+        var seen = 0
+        var wrong: [String] = []
+        let tell = { (step: String) in
+            self.pause(1.3)
+            print("WAY \(way) \(step): \((editor.value as? String ?? "").debugDescription)")
+            for line in editor.identifier.split(separator: "\n") {
+                let number = line.dropFirst().split(separator: " ").first.flatMap { Int($0) } ?? 0
+                guard number > seen else { continue }
+                seen = number
+                print("   \(line)")
+            }
+        }
+        let check = { (step: String, stored: String) in
+            tell(step)
+            let shown = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", stored)).firstMatch
+            let isRight = shown.waitForExistence(timeout: 2)
+            print("WAY \(way) \(step): \(isRight ? "RIGHT" : "WRONG, not \(stored.debugDescription)")")
+            if !isRight { wrong.append(step) }
+        }
+        let write = { (words: String) in
+            XCTAssertTrue(editor.waitForExistence(timeout: 20))
+            editor.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+            if !words.isEmpty { app.typeText(words) }
+        }
+        let copy = { (count: Int) in
+            for _ in 0..<count { app.typeKey(.leftArrow, modifierFlags: .shift) }
+            app.typeKey("c", modifierFlags: .command)
+            app.typeKey(.rightArrow, modifierFlags: [])
+        }
+        let paste = { app.typeKey("v", modifierFlags: .command) }
+        let undo = { (count: Int) in
+            for number in 1...count {
+                app.typeKey("z", modifierFlags: .command)
+                tell("undo \(number)")
+            }
+            for number in 1...count {
+                app.typeKey("z", modifierFlags: [.command, .shift])
+                tell("redo \(number)")
+            }
+        }
+
+        write("看3. 借用規則")
+        copy(7)
+        paste()
+        let twice = "看3\\. 借用規則 ?3\\. 借用規則"
+        check("beside words", twice)
+        app.typeText("\n")
+        paste()
+        check("line", twice + "\n3\\. 借用規則")
+        app.typeText("\n")
+        check("return", twice + "\n3\\. 借用規則\n4\\. ?")
+        paste()
+        check("item", twice + "\n3\\. 借用規則\n4\\. 借用規則")
+        app.typeText("好")
+        check("word behind item", twice + "\n3\\. 借用規則\n4\\. 借用規則好")
+        undo(6)
+        check("done again", twice + "\n3\\. 借用規則\n4\\. 借用規則好")
+
+        try recorder.restart()
+        write("一")
+        app.typeKey(.leftArrow, modifierFlags: [])
+        paste()
+        check("in front of words", "3\\. 借用規則 ?一")
+        app.typeText("好")
+        check("word in front of words", "3\\. 借用規則 ?好 ?一")
+
+        if ["A", "F"].contains(way) {
+            try recorder.restart()
+            write("看- 手套\n- 鞋子")
+            copy(7)
+            app.typeText("\n")
+            paste()
+            check("lines into an item", "看- 手套\n- 鞋子\n- 手套\n- 鞋子")
+            app.typeText("帽")
+            check("word behind lines in an item", "看- 手套\n- 鞋子\n- 手套\n- 鞋子帽")
+            undo(4)
+
+            try recorder.restart()
+            write("")
+            paste()
+            check("lines into nothing", "- 手套\n- 鞋子")
+            app.typeText("帽")
+            check("word behind lines in nothing", "- 手套\n- 鞋子帽")
+            undo(3)
+
+            try recorder.restart()
+            write("- 一\n二")
+            app.typeKey(.leftArrow, modifierFlags: [])
+            app.typeKey(.leftArrow, modifierFlags: [])
+            app.typeText("\n")
+            paste()
+            check("lines into the middle", "- 一\n- 手套\n- 鞋子\n- 二")
+            app.typeText("帽")
+            check("word behind lines in the middle", "- 一\n- 手套\n- 鞋子帽\n- 二")
+            undo(4)
+        }
+
+        // Words without a marker: what iOS does by itself must stay.
+        try recorder.restart()
+        write("see day")
+        copy(3)
+        paste()
+        tell("words behind words")
+        app.typeText("\n")
+        paste()
+        tell("words in an empty line")
+        print("WAY \(way) is \(wrong.isEmpty ? "RIGHT" : "WRONG: \(wrong)")")
+        if way == "F" { XCTAssertEqual(wrong, []) }
+    }
+
     /// The row grows with the text and the page scrolls, so that the line somebody writes stays above the keyboard, as
     /// in the note of Contacts.
     func testLongTextStaysAboveTheKeyboard() throws {

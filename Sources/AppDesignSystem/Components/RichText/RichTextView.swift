@@ -31,6 +31,12 @@ struct RichTextView: UIViewRepresentable {
         if view.isEditable, UIDevice.current.userInterfaceIdiom == .phone { view.formatBar = model.formatBar() }
         view.delegate = model
         view.pasteDelegate = model
+        if Trial.way == "A" {
+            let itself = PastesItself()
+            itself.model = model
+            model.pastesItself = itself
+            view.pasteDelegate = itself
+        }
         model.use(view)
         NotificationCenter.default.addObserver(
             view, selector: #selector(TextView.showSoon), name: UIResponder.keyboardDidChangeFrameNotification,
@@ -257,6 +263,8 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
     /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
+
+    @ObservationIgnored fileprivate var pastesItself: PastesItself?
 
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
@@ -530,12 +538,28 @@ extension RichTextModel: UITextViewDelegate {
     func textViewDidChange(_ view: UITextView) {
         // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
         let undo = view.undoManager, isStep = undo?.isUndoing == true || undo?.isRedoing == true
-        if !isStep, pasted != nil {
-            // iOS puts the cursor behind what it has pasted only after this, and in front of it when the line is another
-            // one by then.
-            Task { if pasted != nil { keep(view, beginsList: true) } }
+        Trial.note(isStep ? "changed by undo" : "changed", view, isPasting: pasted != nil)
+        if !isStep, pasted != nil { Trial.look(at: view) }
+        if !isStep, pasted != nil, ["B", "F"].contains(Trial.way) {
+            Task {
+                guard pasted != nil else { return }
+                Trial.note("next turn, before the list", view)
+                keep(view, beginsList: true)
+                Trial.note("next turn, with the list", view)
+            }
         } else {
-            keep(view, beginsList: !isStep && view.attributedText.stored.characters.count > text?.characters.count ?? 0)
+            let isPaste = !isStep && pasted != nil
+            let isLonger = view.attributedText.stored.characters.count > text?.characters.count ?? 0
+            keep(view, beginsList: !isStep && (isPaste || isLonger))
+            guard isPaste else { return }
+            Trial.note("with the list at once", view)
+            guard Trial.way == "C" else { return }
+            let place = view.selectedRange
+            Task {
+                Trial.note("next turn, before the cursor", view)
+                view.selectedRange = place
+                Trial.note("next turn, with the cursor", view)
+            }
         }
     }
 
@@ -568,6 +592,7 @@ extension RichTextModel: UITextViewDelegate {
     }
 
     func textViewDidChangeSelection(_ view: UITextView) {
+        Trial.note("cursor", view)
         // What is typed behind a link does not belong to it.
         if let link = link(at: view.selectedRange), NSMaxRange(link.words) == view.selectedRange.location {
             view.typingAttributes[.link] = nil
@@ -607,6 +632,13 @@ extension RichTextModel: UITextPasteDelegate {
         _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
         combineItemAttributedStrings itemStrings: [NSAttributedString], for textRange: UITextRange
     ) -> NSAttributedString {
+        Trial.note("paste comes", view, isPasting: true)
+        let words = combined(itemStrings, for: textRange)
+        Trial.note("paste is \(words.string.debugDescription), list later: \(pasted.map { "\($0.place), \($0.rest) behind" } ?? "no")", view)
+        return words
+    }
+
+    private func combined(_ itemStrings: [NSAttributedString], for textRange: UITextRange) -> NSAttributedString {
         let new = itemStrings.reduce(into: AttributedString()) { $0 += $1.stored }
         guard let view, let style = view.typingAttributes[.paragraphStyle] else { return new.shown(at: size) }
         let before = view.textRange(from: view.beginningOfDocument, to: textRange.start)
@@ -647,6 +679,123 @@ extension RichTextModel: UITextPasteDelegate {
         _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
         shouldAnimatePasteOf attributedString: NSAttributedString, to textRange: UITextRange
     ) -> Bool {
-        pasted == nil
+        let moves = pasted == nil || Trial.way != "F"
+        Trial.note("moves: \(moves)", view)
+        return moves
+    }
+
+    /// Way A: we put it into the text, and tell iOS where it is.
+    fileprivate func paste(_ words: NSAttributedString, to textRange: UITextRange) -> UITextRange {
+        guard let view else { return textRange }
+        Trial.note("way A puts it in", view)
+        guard let pasted, let marker = ListMarker.at(startOf: words.string) else {
+            (view as any UITextInput).replace?(textRange, withAttributedText: words)
+            Trial.note("way A let iOS put it in", view)
+            guard let end = view.selectedTextRange?.end else { return textRange }
+            return view.textRange(from: textRange.start, to: end) ?? textRange
+        }
+        self.pasted = nil
+        let all = view.text as NSString, taken = all.length - pasted.rest - pasted.place
+        let line = all.paragraphRange(for: NSRange(location: pasted.place, length: taken))
+        let own = NSMutableAttributedString(attributedString: words)
+        own.deleteCharacters(in: NSRange(location: 0, length: marker.length))
+        let new = NSMutableAttributedString(attributedString: view.textStorage.attributedSubstring(from: line))
+        let place = pasted.place - line.location
+        new.replaceCharacters(in: NSRange(location: place, length: taken), with: own)
+        let first = (new.string as NSString).paragraphRange(for: NSRange(location: place, length: 0))
+        new.addAttribute(.paragraphStyle, value: pasted.style, range: first)
+        var look = view.typingAttributes
+        let end = place + own.length
+        look[.paragraphStyle] = end > 0 ? new.attribute(.paragraphStyle, at: end - 1, effectiveRange: nil) : pasted.style
+        if new.length == 0 { new.append(itemWithoutWords(look)) }
+        replace(line, with: new, cursor: line.location + end, look: look)
+        textViewDidChange(view)
+        Trial.note("way A has put it in", view)
+        return view.textRange(NSRange(location: pasted.place, length: own.length)) ?? textRange
+    }
+}
+
+/// Only for the trial. iOS asks another way when its delegate puts the words in, so only way A has this one.
+private final class PastesItself: NSObject, UITextPasteDelegate {
+    weak var model: RichTextModel?
+
+    func textPasteConfigurationSupporting(
+        _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
+        combineItemAttributedStrings itemStrings: [NSAttributedString], for textRange: UITextRange
+    ) -> NSAttributedString {
+        model?.textPasteConfigurationSupporting(
+            textPasteConfigurationSupporting, combineItemAttributedStrings: itemStrings, for: textRange
+        ) ?? NSAttributedString()
+    }
+
+    func textPasteConfigurationSupporting(
+        _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
+        performPasteOf attributedString: NSAttributedString, to textRange: UITextRange
+    ) -> UITextRange {
+        model?.paste(attributedString, to: textRange) ?? textRange
+    }
+}
+
+/// Only for the trial: which way a pasted list begins, and what iOS does step by step. The test reads it as the identifier
+/// of the text view.
+@MainActor
+private enum Trial {
+    static let given = ProcessInfo.processInfo.environment["PASTE_WAY"]
+    static let way = given ?? "F"
+    private static let start = Date.now
+    private static var lines: [String] = []
+    private static var count = 0
+    private static var pasting = Date.distantPast
+
+    static func note(_ what: String, _ view: UITextView?, isPasting: Bool = false) {
+        guard given != nil, let view else { return }
+        if isPasting { pasting = .now }
+        count += 1
+        let time = String(format: "%.3f", Date.now.timeIntervalSince(start))
+        let cursor = view.selectedRange
+        let words = view.text.replacing("\n", with: "⏎")
+        let text = view.textStorage
+        var lists: [String] = [], place = 0
+        while place < text.length {
+            let line = (text.string as NSString).paragraphRange(for: NSRange(location: place, length: 0))
+            lists.append(marker(text.attribute(.paragraphStyle, at: line.location, effectiveRange: nil)))
+            place = NSMaxRange(line)
+        }
+        let next = marker(view.typingAttributes[.paragraphStyle])
+        var parts: [String] = [
+            "#\(count) \(time) \(what)",
+            "cursor \(cursor.location)+\(cursor.length) of \(text.length)",
+            "「\(words)」",
+            "lines " + lists.joined(separator: " "),
+            "next " + next,
+            "steps \(view.undoManager?.groupingLevel ?? -1)",
+        ]
+        if pasting.timeIntervalSinceNow > -1.5 {
+            let calls = Thread.callStackSymbols.dropFirst(2).prefix(14).map { (call: String) -> String in
+                let words = call.split(separator: " ").dropFirst(3).map { String($0) }
+                return words.prefix { $0 != "+" }.joined(separator: " ")
+            }
+            parts.append("from " + calls.joined(separator: " < "))
+        }
+        lines.append(parts.joined(separator: " | ").replacing("\n", with: "⏎"))
+        lines = Array(lines.suffix(30))
+        view.accessibilityIdentifier = lines.joined(separator: "\n")
+    }
+
+    /// What iOS does after it has told its delegate.
+    static func look(at view: UITextView) {
+        guard given != nil else { return }
+        Task {
+            note("next turn", view)
+            for _ in 0..<4 {
+                try? await Task.sleep(for: .milliseconds(250))
+                note("a quarter of a second later", view)
+            }
+        }
+    }
+
+    private static func marker(_ style: Any?) -> String {
+        guard let list = (style as? NSParagraphStyle)?.textLists.last else { return "words" }
+        return list.style == .decimal ? "\(list.startingItemNumber)." : list.style == .hyphen ? "-" : "•"
     }
 }
