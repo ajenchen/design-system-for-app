@@ -152,6 +152,12 @@ export function codeOf(recording) {
  */
 export const needsAll = process.argv.includes('--complete') || Boolean(specs && process.env.GITHUB_REF_NAME === 'main')
 
+/**
+ * GitHub keeps the recordings of the examples and the flows. The apps of Apple, and what only a test records, stay with whoever
+ * asked for them (`Record now: system-screens-calendar`), so what needs those is only listed where they are not.
+ */
+export const isKept = (screen) => recordings.some(({ name }) => name === screen.split('/')[0])
+
 export function reportMissing(recordings) {
   if (recordings.length === 0) return
   const names = recordings.map(({ name }) => name)

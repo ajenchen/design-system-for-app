@@ -8,14 +8,13 @@
 //
 // It fails when ours differs, when a thing is not where the measure says, when what should be from iOS is ours, and when a
 // specification says another number or a name that does not exist, or speaks of a device on which nothing was looked at.
-// What nobody recorded yet fails only with --complete, before a release and on main, where the apps of Apple are only listed: those are
-// recorded when somebody asks (`Record now: system-screens-calendar`), and never together with our own pages.
+// What nobody recorded yet fails only with --complete, before a release and on main, when GitHub keeps it: `isKept`.
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { inOneLine, needsProof, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
-import { components, needsAll, recordings } from './definitions.mjs'
+import { components, isKept, needsAll, recordings } from './definitions.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
 import { readJson, root, specifications } from './project.mjs'
 import { devicesOfProof, hasScreen, hasTest, unseenDevices } from './proofs.mjs'
@@ -151,10 +150,9 @@ const nameless = [...new Set(recordings.filter(({ component }) => isWanted(compo
     .filter(({ type, label, value }) => ['TextField', 'SecureField'].includes(type) && value && !isNamedOnce(label))
     .map(({ value }) => `${name}｜${value.replaceAll('\n', ' ').slice(0, 20)}`)))]
 print('填了字卻沒有名稱、或名稱讀兩次的欄位', nameless)
-const isOfOurApp = (name) => !name.startsWith('system-screens')
 const wrong = [
   ...mine.flatMap(({ component, id, faults }) => faults.map((fault) => `${component}｜${id}：${fault}`)),
   ...[...problems, ...elsewhere].filter(({ name }) => isWanted(name)).map(({ text }) => text),
 ]
 print('不對的', wrong)
-if (wrong.length > 0 || ((needsAll || isRelease) && missing.some(isOfOurApp)) || (isRelease && unused.length + open.length + withoutSentence.length + nameless.length > 0)) process.exitCode = 1
+if (wrong.length > 0 || ((needsAll || isRelease) && missing.some(isKept)) || (isRelease && unused.length + open.length + withoutSentence.length + nameless.length > 0)) process.exitCode = 1

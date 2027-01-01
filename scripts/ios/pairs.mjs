@@ -11,7 +11,8 @@
 //                                          look, in points, from the left edge of its screen
 //   node scripts/ios/pairs.mjs --pictures [component …]                fetches the pictures of Apple and says what is in
 //                                                                      them and not in the file
-//   node scripts/ios/pairs.mjs --release                               fails while anything is open: before a release
+//   node scripts/ios/pairs.mjs --release                               fails while anything is open: before a release. Without
+//                                                                      the picture of iOS nobody can tell, so that is listed
 //   node scripts/ios/pairs.mjs --selftest                              breaks a picture, and fails unless that is found
 //
 // Which pictures belong together stands in `<Name>.pairs.json` beside the specification: docs/ios-component.md「pairs.json」.
@@ -22,7 +23,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { devices, exampleName, isProof } from '../../apps/template/src/ios/graph.ts'
 import { jobHeading, levelIn, numbersIn } from '../../apps/template/src/ios/not-native.ts'
 import { bottom, flat, holds, right, round, toRect } from './boxes.mjs'
-import { components } from './definitions.mjs'
+import { components, isKept } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { contains, nested, numbered, paintCaret, partsIn, withEdges, withNames } from './parts.mjs'
 import { apart, hex, Picture } from './pixels.mjs'
@@ -969,6 +970,7 @@ const wanted = () => [...written.values()].filter(({ text }) => !['原生', unde
 async function run() {
   let count = 0
   const unseen = []
+  const elsewhere = []
   for (const component of [...new Set([...files.keys(), ...wanted()])].sort().filter((one) => names.length === 0 || names.includes(one))) {
     const written = writtenFor(component)
     const results = opened(written, folder).map((one, _, all) => judge(component, one, all))
@@ -980,9 +982,11 @@ async function run() {
       console.log(`\n${component}｜${pair.state}：${missing.length > 0 ? `還沒有錄影 ${missing.join('、')}` : `${parts} 個零件，${faults.length} 個不一樣又沒有原因`}`)
       for (const one of faults) console.log(`  ${one}`)
     }
-    count += open.length + results.reduce((sum, { faults, missing }) => sum + faults.length + missing.length, 0)
+    if (results.some(({ missing }) => missing.some((one) => !isKept(one)))) elsewhere.push(component)
+    else count += open.length + results.reduce((sum, { faults, missing }) => sum + faults.length + missing.length, 0)
   }
   if (unseen.length > 0) console.log(`\n做同一件事的地方找得到，它的圖找不到，所以沒有比：${unseen.length} 種狀態\n${unseen.map((one) => `  ${one}`).join('\n')}`)
+  if (elsewhere.length > 0) console.log(`\niOS 的畫面不在這裡，所以只列出來，要在有的電腦上比：${elsewhere.join('、')}`)
   console.log(`\n${count} 個還沒有說明${isRelease ? '' : '。現在只列出來，發佈前一個都不能有'}`)
   if (isRelease && count > 0) process.exitCode = 1
 }
