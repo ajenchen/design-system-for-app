@@ -2,8 +2,8 @@
 // Proves the package where nothing can be reached but one npm registry: http, with a token, without DNS. That is the mode
 // http-closed of the design system, whose own check makes a new product (scripts/verify-registry-install.mjs). This one makes
 // a new product with the lines of docs/ios-use.md and nothing else, as a person does. Then it puts an app beside the web
-// app of a product with rules of its own, does everything there that needs no Mac, packs the app for one and moves the
-// product to the next version. A Storybook that was built outside comes in as a package and is looked at there. Needs
+// app of a product with rules of its own, and a second one into a folder of its own, does everything there that needs no Mac,
+// packs the apps for one and moves the product to the next version. A Storybook that was built outside comes in as a package and is looked at there. Needs
 // Linux, sudo without a password and `ip`.
 //
 //   node scripts/ios/check-closed.mjs <package.tgz> <pictures.tgz>
@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { readPackageJsonFromTarball, spawnFakeNpmMirror } from '../lib/fake-npm-mirror.mjs'
@@ -111,7 +111,7 @@ const changedSince = (before) => {
 const verified = () => {
   npm('run', 'setup:all')
   const says = npm('run', 'verify:consumer')
-  assert.match(says, /\d+ 個 Swift 檔，.*沒有問題/, 'verify:consumer 沒有跑到 ios:check')
+  assert.equal(says.match(/\d+ 個 Swift 檔，.*沒有問題/g)?.length, 2, 'verify:consumer 要檢查每個 app 一次')
   assert.equal(outside(['git', 'status', '--porcelain'], { cwd: repo }), '', '檢查以後有東西沒進 git')
 }
 
@@ -186,27 +186,36 @@ try {
   const before = files()
 
   console.log('== add')
-  const add = (...more) => run('app-design-system', `${name}@${version}`, 'add', 'phone', '--in', 'apps/web-shop/app', ...more)
-  add()
+  const [phone, counter] = ['apps/web-shop/app', 'apps/counter']
+  const add = (...more) => run('app-design-system', `${name}@${version}`, 'add', ...more)
+  add('phone', '--in', phone)
   assert.deepEqual(changedSince(before), [], 'add 還沒有 --yes 就寫了東西')
-  told.push(add('--yes'))
+  told.push(add('phone', '--in', phone, '--yes'))
   npm(...lock)
   commit('An iOS app')
   const changed = changedSince(before)
-  assert.deepEqual(changed.filter((path) => !path.startsWith('apps/web-shop/app/')), ['.gitignore', 'app-design-system.json', 'apps/web-shop/package.json', 'governance/overlay.md', 'package-lock.json', 'package.json'])
+  assert.deepEqual(changed.filter((path) => !path.startsWith(`${phone}/`)), ['.gitignore', 'apps/web-shop/package.json', 'governance/overlay.md', 'package-lock.json', 'package.json'])
   assert.ok(inRepo('governance/overlay.md').startsWith(ownRules), '產品自己的規則變了')
+  const one = files()
+  add('counter', '--yes')
+  npm(...lock)
+  commit('Another iOS app')
+  assert.deepEqual(changedSince(one).filter((path) => !path.startsWith(`${counter}/`)), ['.gitignore', 'package-lock.json'], '第二個 app 改了別的東西')
   verified()
-  assert.match(inside(['npm', 'exec', '--', 'app-design-system', 'add', 'phone'], { fails: true }), /already/)
+  assert.match(inside(['npm', 'exec', '--', 'app-design-system', 'add', 'phone'], { fails: true }), /also the name of apps\/web-shop\/app/)
 
   console.log('== Everything that needs no Mac, before anything is recorded')
   const flows = ['', '-ipad', '-duo', '-duo-folded'].map((one) => `workshop-registration${one}`)
   quiet('ios:stories')
   quiet('ios:convert')
   // Until it answers. There is no internet to ask for a newer version, and no browser to open.
-  const served = inside(['sh', '-c', 'setsid npm run ios:storybook > ../storybook.log 2>&1 & for second in $(seq 60); do curl -sf http://127.0.0.1:6007/index.json && break; sleep 1; done; kill -- -$!'])
+  assert.match(inside(['npm', 'run', 'ios:storybook'], { fails: true }), new RegExp(`--app ${counter}\n +--app ${phone}`))
+  const served = inside(['sh', '-c', 'setsid npm run ios:storybook -- --app apps/web-shop/app > ../storybook.log 2>&1 & for second in $(seq 60); do curl -sf http://127.0.0.1:6007/index.json && break; sleep 1; done; kill -- -$!'])
   assert.ok(served.includes('workshop-registration--flow'), 'npm run ios:storybook does not open')
   quiet('ios:build-storybook')
-  const opened = quiet('ios:check-storybook', '--', '--library')
+  const titles = [phone, counter].map((app) => Object.values(JSON.parse(inRepo(`${app}/build/storybook/index.json`)).entries).map(({ title }) => title))
+  assert.ok(titles[0].every((title) => title.startsWith('Apps/phone/')) && titles[1].every((title) => title.startsWith('Apps/counter/')), `The pages of the two apps: ${titles.map(([first]) => first)}`)
+  const opened = quiet('ios:check-storybook', '--', '--library', '--app', phone)
   assert.ok(opened.includes(`Not recorded yet (${flows.length}): ${flows.join(', ')}`))
   const brought = Object.keys(JSON.parse(inRepo('node_modules/@qijenchen/app-design-system-pictures/components.json')).pictures).length
   assert.ok(brought > 0)
@@ -224,14 +233,26 @@ try {
   mkdirSync(mac)
   outside(['cp', file, mac])
   // Here it is no Mac, and says so. It has no Node.js either.
+  const packedApps = outside(['tar', '-tzf', file]).split('\n').filter((path) => path.endsWith('/build/to-record.json'))
+  assert.deepEqual(packedApps.sort(), [counter, phone].map((app) => `shop/${app}/build/to-record.json`))
   const atMac = typedAtMac.find((line) => line.startsWith('tar '))
   assert.match(inside(['env', 'PATH=/usr/bin:/bin', 'sh', '-c', atMac], { cwd: mac, alone: true, fails: true }), /needs a Mac/)
+  // What comes back goes to the app that it is of, although the other one has a flow of the same name.
+  const back = join(work, 'back')
+  const recorded = `${counter}/build/recordings/${flows[0]}/recording.json`
+  mkdirSync(join(back, recorded, '..'), { recursive: true })
+  writeFileSync(join(back, recorded), '{}')
+  outside(['tar', '-czf', join(work, 'shop-from-mac.tgz'), '-C', back, `${counter}/build/recordings`])
+  const wrong = inside(['npm', 'run', 'ios:import', '--', '../shop-from-mac.tgz'], { fails: true })
+  assert.match(wrong, /^1 recordings/m, wrong)
+  assert.deepEqual([counter, phone].map((app) => existsSync(join(repo, app, 'build/recordings', flows[0]))), [true, false], wrong)
+  rmSync(join(repo, counter, 'build/recordings'), { recursive: true })
 
   console.log('== A Storybook that was built outside, as a package')
   const reviewed = '@community/phone-storybook'
   assert.match(inside(['npm', 'run', 'ios:build-storybook', '--', '--package', '--registry=https://registry.npmjs.org'], { fails: true }), /public registry/)
-  quiet('ios:build-storybook', '--', '--package', `--registry=${registry}`, `--name=${reviewed}`, '--version=1.0.0')
-  const packed = join(repo, 'build/storybook-package/community-phone-storybook-1.0.0.tgz')
+  quiet('ios:build-storybook', '--', '--app', phone, '--package', `--registry=${registry}`, `--name=${reviewed}`, '--version=1.0.0')
+  const packed = join(repo, phone, 'build/storybook-package/community-phone-storybook-1.0.0.tgz')
   console.log(`  ${megabytes(packed)}`)
   shelf = await spawnFakeNpmMirror({ host: plan.hostAddress, localTarballs: [packed] }, { workDir: work })
   // Whoever looks at it has neither the product nor its packages.
@@ -240,7 +261,7 @@ try {
   const reads = inside(['sh', '-c', `cd ${reader} && setsid npm exec --yes --registry=${shelf.registry} ${reviewed}@1.0.0 > opened.txt 2>&1 &
     for second in $(seq 60); do grep -q ^Storybook: ${reader}/opened.txt 2> /dev/null && break; sleep 1; done
     cat ${reader}/opened.txt
-    npm run ios:check-storybook -- --at=http://127.0.0.1:6106/
+    npm run ios:check-storybook -- --app ${phone} --at=http://127.0.0.1:6106/
     status=$?
     kill -- -$!
     exit $status`])
@@ -249,17 +270,17 @@ try {
   assert.deepEqual(shelf.requests().filter(({ method, path }) => method === 'GET' && !decodeURIComponent(path).startsWith(`/${reviewed}`)), [], 'It asks the registry for something else')
 
   console.log('== update')
-  const view = 'apps/web-shop/app/Phone/WorkshopRegistration/WorkshopsView.swift'
+  const view = `${phone}/Phone/WorkshopRegistration/WorkshopsView.swift`
   writeFileSync(join(repo, view), inRepo(view).replace('"工作坊"', '"活動"'))
   commit('A screen of the product')
-  assert.ok(npm('run', 'ios:record', '--', '--changed', '--list').includes(flows.join('\n')))
+  assert.equal(npm('run', 'ios:record', '--', '--changed', '--list').split(flows.join('\n')).length, 3, '兩個 app 都還沒錄')
   const added = files()
   // Who has raised only the package hears what to run, and that brings the rest all the same.
   npm('install', '--save-exact', '--ignore-scripts', `${name}@${next}`)
   const [, program] = /版本不一樣.*\n.*跑 (npm exec .*)/.exec(inside(['npm', 'run', 'ios:check'], { fails: true }))
   withoutLock(['sh', '-c', program.replace('npm exec', 'npm exec --yes')])
   commit('The next version')
-  assert.deepEqual(changedSince(added), ['app-design-system.json', 'governance/overlay.md', 'package-lock.json', 'package.json'])
+  assert.deepEqual(changedSince(added), [`${counter}/app-design-system.json`, `${phone}/app-design-system.json`, 'governance/overlay.md', 'package-lock.json', 'package.json'])
   assert.ok(inRepo('governance/overlay.md').startsWith(ownRules) && inRepo('governance/overlay.md').includes('新版的一句。'), '規則那一節沒有跟著升級')
   const { dependencies, devDependencies } = JSON.parse(inRepo('package.json'))
   assert.deepEqual([dependencies[name], devDependencies[pictured.name]], [next, next])
@@ -292,7 +313,7 @@ try {
   })
   assert.deepEqual([...missing], [], 'npm-files.txt 少了這些')
   assert.ok(!existsSync(askedGitHub), `有步驟要用 GitHub：${existsSync(askedGitHub) && readFileSync(askedGitHub, 'utf8')}`)
-  console.log(`封閉網路：加到產品的網頁旁邊、升級、檢查和 Storybook 都做得到，網頁的程式和產品自己的規則一個字都沒有變。拿了 ${asked.size} 個檔案，npm-files.txt 都有`)
+  console.log(`封閉網路：加兩個 app（一個在產品的網頁旁邊）、升級、檢查和 Storybook 都做得到，網頁的程式和產品自己的規則一個字都沒有變。拿了 ${asked.size} 個檔案，npm-files.txt 都有`)
 } finally {
   await mirror?.stop()
   await shelf?.stop()
