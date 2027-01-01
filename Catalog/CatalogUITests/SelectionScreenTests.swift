@@ -47,7 +47,8 @@ final class SelectionScreenTests: XCTestCase {
         safari.tap("書籤", "所有書籤", "BookmarksButton")
         for name in ["工作坊", "春季"] {
             safari.tap("更多", "More")
-            safari.tap("新增檔案夾")
+            safari.shoot("menu")
+            safari.tap("新增檔案夾", "新增資料夾", "New Folder")
             safari.type(name)
             if name == "春季" { chooseFolder(safari, "工作坊") }
             safari.tap("儲存", "完成", "Save", "Done")
