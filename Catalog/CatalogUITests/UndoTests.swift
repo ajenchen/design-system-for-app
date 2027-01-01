@@ -164,7 +164,15 @@ final class UndoTests: XCTestCase {
         print("UNDO \(question.label), \(question.buttons.allElementsBoundByIndex.map(\.label))")
         XCTAssertEqual(question.label, "還原移除", "It names what the button names")
         question.buttons["還原"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts[name].firstMatch.waitForExistence(timeout: 5), "A shake takes it back")
+        let row = app.staticTexts[name].firstMatch, introduction = app.buttons["OK"].firstMatch
+        if !row.waitForExistence(timeout: 5), introduction.exists {
+            // Once on each phone iOS first shows what three fingers can do, and has taken nothing back yet.
+            introduction.tap()
+            let isBack = row.waitForExistence(timeout: 5)
+            print("UNDO the introduction of iOS is closed, back: \(isBack)")
+            guard isBack else { return takeBackByShaking(name) }
+        }
+        XCTAssertTrue(row.exists, "A shake takes it back")
     }
 
     /// What the menu of the simulator does for a shake.
