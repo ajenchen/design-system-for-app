@@ -30,10 +30,9 @@ private struct RowSymbol: ViewModifier {
     @Environment(\.textBesideSymbol) private var style
 
     func body(content: Content) -> some View {
-        let (font, body) = (style.font(at: dynamicTypeSize), UIFont.TextStyle.body.font(at: dynamicTypeSize))
         // As high as the line of text beside it, because in iOS a symbol does not make its row higher. It is drawn
-        // beyond.
+        // beyond. The head of a page has no other rows to line up with: there it is as wide as it is drawn.
         content.imageScale(style == .body ? dynamicTypeSize.scaleOfRowSymbol : .large)
-            .frame(width: width * font.pointSize / body.pointSize, height: font.lineHeight)
+            .frame(width: style == .body ? width : nil, height: style.font(at: dynamicTypeSize).lineHeight)
     }
 }

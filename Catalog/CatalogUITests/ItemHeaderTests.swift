@@ -90,7 +90,9 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertFalse(done.exists)
         let before = name.frame
         let card = app.cells.containing(.staticText, identifier: "集合地點").firstMatch.frame
-        XCTAssertEqual(before.minX - card.minX, 24.0 * 22 / 17 + 16, accuracy: 1, "A symbol as large as the name")
+        let symbol = app.images["leaf"].firstMatch.frame
+        XCTAssertEqual(symbol.minX, card.minX, accuracy: 1, "It begins where the card below begins")
+        XCTAssertEqual(before.minX - symbol.maxX, 16, accuracy: 1, "As far from the name as in a row")
         name.tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
         let writing = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "標題")).firstMatch
