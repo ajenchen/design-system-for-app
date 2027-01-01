@@ -238,6 +238,8 @@ final class TextView: UITextView {
 
     // MARK: Undo
 
+    func trial(_ what: String) { RichTextTrial.say(what, in: self) }
+
     /// iOS takes back what it has done in the text itself, and stops the app when the text is not as it was after that. So
     /// what we do takes the whole text along, and what iOS does not take back exactly we do ourselves.
     ///
@@ -246,6 +248,7 @@ final class TextView: UITextView {
     ///
     /// - Parameter isNext: Whether it is taken back together with what iOS has just done or does next.
     func change(isNext: Bool = false, _ edit: () -> Void) {
+        trial("ours, isNext \(isNext)")
         if !isNext, let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
             undoManager.endUndoGrouping()
             undoManager.beginUndoGrouping()
@@ -311,8 +314,11 @@ final class TextView: UITextView {
 
     /// What its delegate cuts itself, iOS does not put on the pasteboard.
     override func cut(_ sender: Any?) {
+        trial("before copy")
         copy(sender)
+        trial("before cut")
         super.cut(sender)
+        trial("after cut")
     }
 
     override func toggleBoldface(_ sender: Any?) {
@@ -364,6 +370,7 @@ final class RichTextModel: NSObject {
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
         self.view = view
+        RichTextTrial.watch(view)
         text = nil
     }
 
@@ -695,6 +702,7 @@ extension RichTextModel: UITextViewDelegate {
     /// What touches one line is left to iOS. Of several lines it does not give back which list each of them was in: there
     /// Return, Delete and Cut are ours, and what is typed or pasted takes the text along as it was.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
+        view?.trial("asks \(words) \(typed.debugDescription) isPaste \(isPaste)")
         guard let view, view.markedTextRange == nil, !isStep, !isPaste else { return true }
         if typed == "\n", view.typingAttributes.list != nil {
             // Return ends the list in an item without words, and begins the next item everywhere else.
@@ -738,6 +746,7 @@ extension RichTextModel: UITextViewDelegate {
 
     func textViewDidChange(_ view: UITextView) {
         guard let view = self.view else { return }
+        view.trial("changed")
         if view.markedTextRange == nil {
             view.forgetHiddenLook()
             // Outside of a step it would make iOS forget all of them, and what comes back is arranged already.
@@ -769,11 +778,15 @@ extension RichTextModel: UITextViewDelegate {
     func textView(_ textView: UITextView, willBeginFormattingWith viewController: UITextFormattingViewController) {
         // iOS keeps what is above the keyboard, and it would stay above the panel.
         (textView as? TextView)?.formatBar?.isHidden = true
+        view?.trial("the panel of iOS opens, and tells \(RichTextTrial.name(of: viewController.delegate))")
+        Task { view?.trial("the panel of iOS is open, and tells \(RichTextTrial.name(of: viewController.delegate))") }
     }
 
     /// The panel of iOS for formats is closed.
     func textView(_ textView: UITextView, didEndFormattingWith viewController: UITextFormattingViewController) {
+        view?.trial("the panel of iOS is closed")
         view?.arrangeListsOfIOS()
+        view?.trial("arranged")
         textViewDidChange(textView)
         (textView as? TextView)?.formatBar?.isHidden = false
     }
@@ -851,6 +864,7 @@ extension RichTextModel: UITextPasteDelegate {
         let gone = NSRange(location: cursor, length: view.text(in: textRange)?.utf16.count ?? 0)
         let rest = max(0, view.endOfWords - NSMaxRange(gone))
         let words = NSMutableAttributedString(attributedString: new.shown(at: size, after: above))
+        view.trial("gets \(words.string.debugDescription) for \(gone)")
         defer {
             // Nothing is left of a picture, or of a marker that comes into an item: then the selected words stay.
             if words.length == 0 { words.setAttributedString(view.textStorage.attributedSubstring(from: gone)) }
@@ -877,5 +891,73 @@ extension RichTextModel: UITextPasteDelegate {
         }
         words.insert(NSAttributedString(string: String(new.characters.prefix(marker.length)), attributes: look), at: 0)
         return words
+    }
+}
+
+/// Trial, not for the work branch: what iOS does in a text view, in its order.
+@MainActor
+public enum RichTextTrial {
+    public static func say(_ what: String, in view: UITextView) {
+        let line = "\(what) | \(state(of: view))\n"
+        let file = URL(filePath: "/tmp/richtext-trial.log")
+        if !FileManager.default.fileExists(atPath: file.path()) { try? Data().write(to: file) }
+        guard let handle = try? FileHandle(forWritingTo: file) else { return }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: Data(line.utf8))
+        try? handle.close()
+    }
+
+    /// What iOS notes, and each state that somebody could see.
+    public static func watch(_ view: UITextView) {
+        let names = ["WillUndoChange", "DidUndoChange", "WillRedoChange", "DidRedoChange", "DidOpenUndoGroup", "WillCloseUndoGroup"]
+        for name in names {
+            NotificationCenter.default.addObserver(
+                view, selector: #selector(UITextView.trialStep), name: Notification.Name("NSUndoManager\(name)Notification"),
+                object: nil
+            )
+        }
+        Task { [weak view] in
+            var last = ""
+            while let view {
+                let now = state(of: view)
+                if now != last { say("now", in: view) }
+                last = now
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+    }
+
+    static func name(of someone: Any?) -> String {
+        guard let someone else { return "nobody" }
+        return String(describing: type(of: someone))
+    }
+
+    private static func state(of view: UITextView) -> String {
+        let all = view.textStorage, words = all.string as NSString
+        let list = { (look: [NSAttributedString.Key: Any]) -> String in
+            (look[.paragraphStyle] as? NSParagraphStyle)?.textLists.last?.markerFormat.rawValue ?? "none"
+        }
+        var lists: [String] = [], place = 0
+        while place < all.length {
+            lists.append(list(all.attributes(at: place, effectiveRange: nil)))
+            place = NSMaxRange(words.paragraphRange(for: NSRange(location: place, length: 0)))
+        }
+        let steps = view.undoManager, action: String = steps?.undoActionName ?? ""
+        let level: Int = steps?.groupingLevel ?? -1
+        let isUndoing: Bool = steps?.isUndoing == true, isRedoing: Bool = steps?.isRedoing == true
+        let canUndo: Bool = steps?.canUndo == true, canRedo: Bool = steps?.canRedo == true
+        let next: String = list(view.typingAttributes), cursor: NSRange = view.selectedRange
+        var said: [String] = ["level \(level) undoing \(isUndoing) again \(isRedoing)"]
+        said.append("back \(canUndo) \(action) forward \(canRedo)")
+        said.append("\(all.length) \(all.string.debugDescription) lists \(lists)")
+        said.append("next \(next) cursor \(cursor)")
+        return said.joined(separator: " | ")
+    }
+}
+
+extension UITextView {
+    @objc fileprivate func trialStep(_ step: Notification) {
+        guard let steps = step.object as? UndoManager, steps === undoManager else { return }
+        RichTextTrial.say(step.name.rawValue.replacingOccurrences(of: "NSUndoManager", with: "iOS: "), in: self)
     }
 }

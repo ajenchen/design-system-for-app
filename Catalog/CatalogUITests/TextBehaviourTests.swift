@@ -156,7 +156,11 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(app.staticTexts[after].waitForExistence(timeout: 5), app.debugDescription)
             let steps: [(XCUIElement.KeyModifierFlags, String)] = [(.command, before), ([.command, .shift], after)]
             for (keys, stored) in steps {
+                self.sayTrial()
+                print("TRIAL panel \(keys == .command ? "back" : "again"), then \(stored)")
                 app.typeKey("z", modifierFlags: keys)
+                self.pause(0.5)
+                self.sayTrial()
                 XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(after)\n\(app.debugDescription)")
             }
         }
@@ -420,8 +424,11 @@ final class TextBehaviourTests: XCTestCase {
             let last = state()
             // Says each step at once: nothing comes after one that stops the app.
             let step = { (keys: XCUIElement.KeyModifierFlags) -> [String] in
+                self.sayTrial()
+                print("TRIAL \(name) \(keys == .command ? "back" : "again")")
                 app.typeKey("z", modifierFlags: keys)
                 self.pause(0.3)
+                self.sayTrial()
                 let now = state()
                 print("BACK \(name) \(keys == .command ? "back" : "again"): \(now)")
                 return now
@@ -461,6 +468,7 @@ final class TextBehaviourTests: XCTestCase {
             if stored.hasPrefix("手") { delete() }
             XCTAssertTrue(app.staticTexts[stored].waitForNonExistence(timeout: 5), app.debugDescription)
             XCTAssertEqual(editor.value as? String, "")
+            sayTrial()
         }
         app.toolbars.buttons["格式"].tap()
         for (button, stored) in [("list.bullet", "• "), ("list.dash", "- "), ("list.number", "1. ")] {
@@ -709,12 +717,16 @@ final class TextBehaviourTests: XCTestCase {
         for before in ["看3\\. 手套\n4\\. 鞋子\n5\\. ", "看3\\. 手套\n4\\. 鞋子\n"] {
             app.typeText("\n")
             XCTAssertTrue(isShown(before), app.debugDescription)
+            sayTrial()
+            print("TRIAL two items are pasted")
             paste()
             XCTAssertTrue(isShown(both), app.debugDescription)
             XCTAssertTrue(text().hasSuffix("鞋子\n手套\n鞋子"), text())
             // Taken back, nothing of it stays. The marker in front of it is a step too.
             app.typeKey("z", modifierFlags: .command)
             app.typeKey("z", modifierFlags: .command)
+            pause(0.5)
+            sayTrial()
             XCTAssertTrue(isShown(before), app.debugDescription)
         }
     }
@@ -829,6 +841,101 @@ final class TextBehaviourTests: XCTestCase {
 
     private func first(_ format: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: format)).firstMatch
+    }
+
+    /// Trial: whether the text view of iOS gives back a list that its panel has ended, without anything of ours, and ours.
+    func testTrialPanelOfIOSEndsAList() throws {
+        let recorder = try show("RichText/empty", as: "trial-panel"), app = recorder.app
+        let panel = app.navigationBars["格式"]
+        let more = first("label BEGINSWITH '更多' OR label BEGINSWITH '顯示更多'", in: app)
+        let pages: [(String, String, Double, Int)] = [
+            ("trial-item", "text", 60, 1), ("trial-space", "text", 60, 1), ("trial-words", "text", 20, 2),
+            ("empty", "借用須知", 60, 1), ("empty", "借用須知", 10, 2)
+        ]
+        for (scene, name, x, taps) in pages {
+            try? FileManager.default.removeItem(atPath: "/tmp/richtext-trial.log")
+            print("TRIAL === \(scene), \(name), \(taps) taps")
+            try recorder.restart(scene: "RichText/\(scene)")
+            let editor = app.textViews[name]
+            guard editor.waitForExistence(timeout: 20) else { print("TRIAL has no text"); continue }
+            editor.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
+            if scene == "empty" { app.typeText(taps == 1 ? "- 手套" : "手套") }
+            place(CGVector(dx: x, dy: name == "text" ? 18 : 10), in: editor).doubleTap()
+            openInMenu("格式", of: app)
+            guard more.waitForExistence(timeout: 5) else { print("TRIAL has no panel: \(app.debugDescription)"); continue }
+            more.tap()
+            guard panel.waitForExistence(timeout: 5) else { print("TRIAL has no panel: \(app.debugDescription)"); continue }
+            for tap in 1...taps {
+                sayTrial()
+                print("TRIAL tap \(tap) of \(taps) on list.dash")
+                app.descendants(matching: .any)["list.dash"].firstMatch.tap()
+                pause(1)
+            }
+            sayTrial()
+            print("TRIAL closes the panel")
+            panel.buttons["關閉"].tap()
+            pause(1.5)
+            for (key, said) in self.keys(2) {
+                sayTrial()
+                print("TRIAL \(said)")
+                app.typeKey("z", modifierFlags: key)
+                pause(0.7)
+            }
+            sayTrial()
+        }
+    }
+
+    /// Trial: whether what is typed behind one pasted character is one step with it, and what iOS does with a paste of which
+    /// nothing is left.
+    func testTrialPastes() throws {
+        let recorder = try show("RichText/empty", as: "trial-pastes"), app = recorder.app
+        let editor = app.textViews["借用須知"]
+        let cases: [(String, String, Int, String, Int, String)] = [
+            ("one character, then another one", "手", 1, "", 0, "好"),
+            ("a marker into an item, over a word", "看- ", 2, "\n- 手", 1, "好"),
+            ("a marker into an item, over nothing", "看- ", 2, "\n- ", 0, "好"),
+            ("one character over two lines, then a Return", "手", 1, "\n- 套", 3, "\n")
+        ]
+        for (name, words, copied, more, over, typed) in cases {
+            try? FileManager.default.removeItem(atPath: "/tmp/richtext-trial.log")
+            print("TRIAL === \(name)")
+            try recorder.restart()
+            guard editor.waitForExistence(timeout: 20) else { print("TRIAL has no text"); continue }
+            editor.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
+            app.typeText(words)
+            for _ in 0..<copied { app.typeKey(.leftArrow, modifierFlags: .shift) }
+            app.typeKey("c", modifierFlags: .command)
+            app.typeKey(.rightArrow, modifierFlags: [])
+            if !more.isEmpty { app.typeText(more) }
+            for _ in 0..<over { app.typeKey(.leftArrow, modifierFlags: .shift) }
+            pause(0.5)
+            sayTrial()
+            print("TRIAL pastes")
+            app.typeKey("v", modifierFlags: .command)
+            pause(0.5)
+            app.typeText(typed)
+            for (key, said) in self.keys(3) {
+                sayTrial()
+                print("TRIAL \(said)")
+                app.typeKey("z", modifierFlags: key)
+                pause(0.5)
+            }
+            sayTrial()
+        }
+    }
+
+    private func keys(_ count: Int) -> [(XCUIElement.KeyModifierFlags, String)] {
+        let back: [(XCUIElement.KeyModifierFlags, String)] = Array(repeating: (.command, "back"), count: count)
+        let again: [(XCUIElement.KeyModifierFlags, String)] = Array(repeating: ([.command, .shift], "again"), count: count)
+        return back + again
+    }
+
+    private func sayTrial() {
+        let file = "/tmp/richtext-trial.log"
+        for line in ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n") { print("TRIAL   \(line)") }
+        try? FileManager.default.removeItem(atPath: file)
     }
 
     /// The last line has a marker, and behind it the cursor at most.

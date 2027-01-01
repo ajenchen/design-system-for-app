@@ -14,6 +14,9 @@ enum RichTextExamples: ExampleSet {
         case "long-prompt": LongPrompt()
         case "lists-ios": ListsOfSystem()
         case "lists-swiftui": ListsInSwiftUI()
+        case "trial-item": TrialOfSystem(words: "手套", isItem: true)
+        case "trial-space": TrialOfSystem(words: "手套 ", isItem: true)
+        case "trial-words": TrialOfSystem(words: "手套", isItem: false)
         default: MissingExample(id: id)
         }
     }
@@ -247,6 +250,47 @@ private struct TextOfSystem: UIViewRepresentable {
         proposal.width.map { width in
             let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
             return CGSize(width: width, height: size.height)
+        }
+    }
+}
+
+/// Trial, not for the work branch: the text view of iOS with the panel of iOS, and nothing of ours.
+private struct TrialOfSystem: View {
+    let words: String
+    let isItem: Bool
+
+    var body: some View {
+        Form { Section("iOS") { TrialText(words: words, isItem: isItem) } }
+    }
+}
+
+private struct TrialText: UIViewRepresentable {
+    let words: String
+    let isItem: Bool
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.isScrollEnabled = false
+        view.backgroundColor = .clear
+        view.allowsEditingTextAttributes = true
+        view.accessibilityIdentifier = "text"
+        view.textFormattingConfiguration = .init(groups: [
+            .group([.component(.fontAttributes, .automatic)]), .group([.component(.listStyles, .automatic)])
+        ])
+        let text = NSMutableAttributedString()
+        let list = isItem ? NSTextList(markerFormat: .hyphen, options: 0) : nil
+        text.add(words, in: list, font: UIFont.preferredFont(forTextStyle: .body))
+        text.deleteCharacters(in: NSRange(location: text.length - 1, length: 1))
+        view.attributedText = text
+        RichTextTrial.watch(view)
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {}
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        proposal.width.map { width in
+            CGSize(width: width, height: uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
         }
     }
 }
