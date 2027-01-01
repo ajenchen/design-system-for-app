@@ -66,7 +66,7 @@ final class LayerTests: XCTestCase {
             let words = [one.label, one.value as? String ?? ""].first { !$0.isEmpty }
             if kinds.contains(one.elementType), let words, !found.contains(where: { $0.name == words }) {
                 // The words of a button that are as large as the button are its name, and no text that somebody sees. iOS
-                // gives both of them numbers that differ far behind the point.
+                // puts each of them on whole pixels by itself.
                 let isName = button.map { isSame($0.frame, one.frame) } ?? false
                 found.append(Thing(
                     kind: isName ? .button : one.elementType, name: words,
@@ -81,7 +81,7 @@ final class LayerTests: XCTestCase {
     }
 
     private func isSame(_ one: CGRect, _ other: CGRect) -> Bool {
-        one.insetBy(dx: -0.1, dy: -0.1).contains(other) && other.insetBy(dx: -0.1, dy: -0.1).contains(one)
+        one.insetBy(dx: -0.5, dy: -0.5).contains(other) && other.insetBy(dx: -0.5, dy: -0.5).contains(one)
     }
 
     private func find(_ name: String, in one: any XCUIElementSnapshot) -> (any XCUIElementSnapshot)? {

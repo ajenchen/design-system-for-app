@@ -57,4 +57,4 @@ Button("選取件地點", systemImage: "mappin.and.ellipse") { … tip.invalidat
 
 ## 參考
 
-- Apple：[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)（簡短、說動作、用條件限制、例如一天一則、已經看得到的圖不重複）、[Highlighting app features with TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)（盡量用放在內容裡的，避免蓋住東西）
+- Apple：[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)、[Highlighting app features with TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)

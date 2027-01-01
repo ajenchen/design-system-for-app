@@ -20,7 +20,7 @@ npm run storybook
 | 資料夾 | 內容 |
 |---|---|
 | `Sources/AppDesignSystem/` | 元件和它們的規格（`*.spec.md`） |
-| `Catalog/` | 展示用的 app：每個元件的範例，和兩個虛構的產品 |
+| `Catalog/` | 展示用的 app：每個元件的範例，和一個虛構的產品 |
 | `Sources/SpecRecorder*/` | 錄下畫面、尺寸和 token，給 Storybook 用 |
 | `apps/template/src/ios/` | Storybook 上的頁面和流程畫布 |
 | `packaging/`、`scripts/ios/` | npm 套件，和錄影、顏色、檢查用的程式 |

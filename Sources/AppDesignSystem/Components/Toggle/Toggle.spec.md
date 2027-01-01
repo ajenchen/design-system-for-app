@@ -5,7 +5,7 @@
 | 情況 | 用什麼 |
 |---|---|
 | 清單裡的一列 | `Toggle`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「Use the switch toggle style only in a list row.」） |
-| 清單外面 | `.toggleStyle(.button)`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「Outside of a list, use a button that behaves like a toggle, not a switch.」） |
+| 清單外面，例如標題列的「喜好項目」 | `.toggleStyle(.button)`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「Outside of a list, use a button that behaves like a toggle, not a switch.」） |
 | 從幾個裡選一個 | `Picker`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「choosing from a list of items — use a different component」） |
 | 從少數幾個裡選好幾個 | `.toggleStyle(.checkmark)`（[Apple](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)：「adding an image — such as a checkmark — indicating that the item is selected」） |
 
@@ -15,7 +15,7 @@
 Section {
     Toggle("歸還前提醒", isOn: $remindsMe)
 } footer: {
-    Text("到期前一天早上9:00通知一次。")
+    Text("到期前一天\(reminder, format: .dateTime.hour().minute())通知一次。")
 }
 
 ForEach(days, id: \.self) { day in

@@ -57,11 +57,7 @@
       "ours": {
         "example": "signin-ways",
         "from": "Button(使用Apple登入)"
-      },
-      "at": [
-        "standard",
-        "largest"
-      ]
+      }
     },
     {
       "id": "signin-apple-corner",
@@ -76,22 +72,6 @@
         "example": "signin-ways",
         "from": "Button(使用Apple登入)"
       }
-    },
-    {
-      "id": "signin-apple-corner-largest",
-      "pair": "最大字級時 Apple 按鈕的圓角，跟大按鈕比",
-      "what": "corner",
-      "ios": {
-        "example": "button-working-ios",
-        "from": "Button(預約中)"
-      },
-      "ours": {
-        "example": "signin-ways",
-        "from": "Button(使用Apple登入)"
-      },
-      "at": [
-        "largest"
-      ]
     },
     {
       "id": "signin-ways-width",

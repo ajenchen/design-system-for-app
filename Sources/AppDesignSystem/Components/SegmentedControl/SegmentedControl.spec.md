@@ -58,7 +58,3 @@ Form { … }
 ## 無障礙
 
 - `Picker` 的名稱看不到，還是要寫；別的樣子會寫出來時，用 `.labelsHidden()` 藏起來（[labelsHidden](https://developer.apple.com/documentation/swiftui/view/labelshidden())「Always provide a label for controls, even when you hide the label, because SwiftUI uses labels for other purposes, including accessibility」）。
-
-## 參考
-
-- Apple：[Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)（iPhone 最多大約五格）、[segmented](https://developer.apple.com/documentation/swiftui/pickerstyle/segmented)（超過五個改用選單）

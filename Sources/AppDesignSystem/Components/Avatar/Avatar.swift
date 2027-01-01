@@ -54,6 +54,7 @@ public struct Avatar: View {
     private let label: String?
     private var isKept = false
 
+    @State private var cell = RowCell()
     @ScaledMetric private var scaledDiameter: CGFloat
     @Environment(\.redactionReasons) private var redactionReasons
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -114,6 +115,7 @@ public struct Avatar: View {
             .symbolVariant(.fill)
             .foregroundStyle(RowStyle(look.foreground.color))
             .rowSymbol()
+            .onGround(of: $cell)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label ?? "")
             .accessibilityHidden(label == nil)
@@ -146,6 +148,7 @@ public struct Avatar: View {
             }
             .foregroundStyle(look.isPlain ? RowStyle(look.foreground.color) : RowStyle(always: look.foreground.color))
             .background(TintUnderlay(isTinted: !look.isPlain))
+            .onGround(of: $cell)
             .clipShape(.rect(cornerRadius: radius, style: shape == .person ? .circular : .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label ?? "")

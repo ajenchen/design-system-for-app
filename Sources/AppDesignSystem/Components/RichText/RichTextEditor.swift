@@ -39,7 +39,7 @@ public struct RichTextEditor: View {
             .spec(
                 "RichTextEditor",
                 label: title,
-                tokens: [.font(.body), .foreground("Color(.label)", Color(.label))],
+                tokens: [.font(.body), .foreground(.label)],
                 usage: "RichTextEditor(\"\(title)\", text: $text)"
             )
     }

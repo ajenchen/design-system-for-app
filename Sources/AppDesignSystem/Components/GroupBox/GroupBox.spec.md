@@ -14,7 +14,7 @@
 
 ```swift
 GroupBox("做一個書架") {
-    Text("3月13日週六下午1:30，木工坊。")
+    Text("\(workshop.start, format: .dateTime.year().month().day().weekday().hour().minute())，木工坊。")
         .frame(maxWidth: .infinity, alignment: .leading)
 }
 ```
@@ -31,7 +31,3 @@ GroupBox("做一個書架") {
 ## 不是 iOS 給的
 
 全部是 iOS 給的。
-
-## 參考
-
-- Apple：[Boxes](https://developer.apple.com/design/human-interface-guidelines/boxes)、[GroupBox](https://developer.apple.com/documentation/swiftui/groupbox)

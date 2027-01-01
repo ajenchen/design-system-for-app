@@ -170,6 +170,9 @@ private struct AttachedPhotos: View {
     }
 }
 
+/// The most that one file may have, as the phone writes it.
+private let largestFile = Int64(50_000_000).formatted(.byteCount(style: .file))
+
 private struct UploadingAttachments: View {
     private struct File: Identifiable {
         let id: String
@@ -181,7 +184,7 @@ private struct UploadingAttachments: View {
         File(id: "材料清單.xlsx", size: 48_000, status: .uploading(nil)),
         File(id: "木工入門.pdf", size: 2_700_000, status: .uploading(0.45)),
         File(id: "老師的提醒.m4a", size: 1_300_000, status: .failed(reason: "沒有網際網路連線", progress: 0.6)),
-        File(id: "上課照片.zip", status: .failed(reason: "超過50 MB，請換小一點的檔案")),
+        File(id: "上課照片.zip", status: .failed(reason: "超過\(largestFile)，請換小一點的檔案")),
     ]
     @State private var photos = WorkshopPhoto.all
     @State private var isPhotoSentAgain = false
@@ -229,7 +232,7 @@ private struct UploadingAttachments: View {
         case "上漆":
             isPhotoSentAgain
                 ? .uploading(0.6) : .failed(reason: "沒有網際網路連線", progress: 0.6) { isPhotoSentAgain = true }
-        case "完成的書架": .failed(reason: "超過50 MB，請換小一點的照片")
+        case "完成的書架": .failed(reason: "超過\(largestFile)，請換小一點的照片")
         default: .ready
         }
     }

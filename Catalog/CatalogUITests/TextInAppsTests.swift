@@ -44,7 +44,7 @@ final class TextInAppsTests: XCTestCase {
             if !link.exists { reminders.tap("提醒事項", "Reminders", isNeeded: false) }
             XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
             let x = behind ? link.frame.maxX + 40 : link.frame.midX
-            return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: link.frame.midY))
+            return app.window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: link.frame.midY))
         }
         place().press(forDuration: 1.5)
         reminders.pause(2)
@@ -60,7 +60,7 @@ final class TextInAppsTests: XCTestCase {
                 reminders.pause(2)
                 reminders.shoot("writing-press", isQuestion: true)
                 // Beside the menu.
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.12)).tap()
+                app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.12)).tap()
                 reminders.pause(1)
             }
             place().tap()

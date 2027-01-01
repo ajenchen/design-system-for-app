@@ -20,8 +20,6 @@ LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 5 / 3)], spacing:
 
 ## 規則
 
-- 照片是一樣大的正方形，直角，靠到螢幕邊，用[一般的格子](https://developer.apple.com/design/human-interface-guidelines/collections)。寬的畫面自己多排幾張。
-- 放大、左右滑、分享、往下滑關閉都由[快速查看](https://developer.apple.com/documentation/quicklook)決定，不另外做看圖的畫面。
 - 照片很多時不用[頁數的點](https://developer.apple.com/design/human-interface-guidelines/page-controls)：超過十個很難數，Apple 建議改用格子。
 
 ## 在 iOS 哪裡做同一件事

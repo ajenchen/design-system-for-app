@@ -6,7 +6,7 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-details-date-1",
+        "screen": "permission-notifications",
         "from": "不遺漏任何提醒事項"
       },
       "ours": {
@@ -20,7 +20,7 @@
       "what": "share-top",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-details-date-1",
+        "screen": "permission-notifications",
         "from": "ScrollView",
         "to": "不遺漏任何提醒事項"
       },
@@ -36,7 +36,7 @@
       "what": "gap-y",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-details-date-1",
+        "screen": "permission-notifications",
         "from": "不遺漏任何提醒事項",
         "to": "在提醒事項到期…"
       },
@@ -52,7 +52,7 @@
       "what": "middle-x",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-details-date-1",
+        "screen": "permission-notifications",
         "from": "ScrollView",
         "to": "不遺漏任何提醒事項"
       },
@@ -68,7 +68,7 @@
       "what": "width",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-details-date-1",
+        "screen": "permission-notifications",
         "from": "Button(繼續)"
       },
       "ours": {
@@ -82,7 +82,7 @@
       "what": "inset-bottom",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-details-date-1",
+        "screen": "permission-notifications",
         "from": "ScrollView",
         "to": "Button(繼續)"
       },

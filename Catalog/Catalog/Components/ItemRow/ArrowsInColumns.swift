@@ -17,7 +17,7 @@ struct ArrowsInColumns: View {
                     }
                 }
                 NavigationLink(value: 3) {
-                    ItemRow("歸還露營燈", subtitle: "東館櫃台", value: "9:30", priority: .high) {
+                    ItemRow("歸還露營燈", subtitle: "東館櫃台", value: SampleData.time(9, 30), priority: .high) {
                         Avatar(.symbol("lamp.table", hue: .amber), shape: .thing)
                     } details: {
                         Text(SampleData.day(-3)).foregroundStyle(ColorToken.errorText)

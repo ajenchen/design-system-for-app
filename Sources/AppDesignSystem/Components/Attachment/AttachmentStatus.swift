@@ -79,7 +79,10 @@ struct RemovePhotoButton: View {
         Button(action: action) {
             // The place that a finger needs lies in the corner, and the × in its middle. Its disc is 18 wide in
             // Messages, `conversation-photo`, and in TestFlight.
-            RemoveMark(disc: Color(isOnCorner ? UIColor.systemGray : .darkGray))
+            // The colours are said here, because inside of a button everything else takes the accent colour.
+            Image(systemName: "xmark.circle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.white, Color(isOnCorner ? UIColor.systemGray : .darkGray))
                 .font(.system(size: 18))
                 .background {
                     if isOnCorner {

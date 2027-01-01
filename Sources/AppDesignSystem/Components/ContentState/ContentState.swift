@@ -148,7 +148,7 @@ private struct ContentStateScreen<Actions: View>: View {
     @ViewBuilder
     private var content: some View {
         switch state.kind {
-        case .loading: ProgressView(state.title).scenePadding(.horizontal)
+        case .loading: ProgressView(state.title).multilineTextAlignment(.center).scenePadding(.horizontal)
         case .noSearchResults: ContentUnavailableView.search(text: state.title)
         default: unavailable
         }
@@ -256,9 +256,9 @@ public struct ContentStateRow<Actions: View>: View {
     private var tokens: [SpecToken] {
         switch state.kind {
         case .loading: []
-        case .empty: [.font(.body), .foreground("Color(.secondaryLabel)", Color(.secondaryLabel))]
+        case .empty: [.font(.body), .foreground(.secondaryLabel)]
         default:
-            [.font(.body), .foreground("Color(.label)", Color(.label))]
+            [.font(.body), .foreground(.label)]
                 + (systemImage == nil ? [] : [.spacing("ContentStateRow.gap", RowMetrics.pictureToText)])
         }
     }

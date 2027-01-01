@@ -52,8 +52,8 @@ final class ColorTests: XCTestCase {
     private func words(in app: XCUIApplication) throws -> [Words] {
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 1.5))
-        let picture = try Picture(app.screenshot().image, width: app.frame.width)
-        let screen = app.frame, bar = app.navigationBars.firstMatch.frame
+        let picture = try Picture(app.screenshot().image, width: app.window.frame.width)
+        let screen = app.window.frame, bar = app.navigationBars.firstMatch.frame
         // A row and a tag are texts as well, with the same words as the letters in them. The letters are the smallest.
         let texts = try app.staticTexts.allElementsBoundByIndex.map { try $0.snapshot() }
             .sorted { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }

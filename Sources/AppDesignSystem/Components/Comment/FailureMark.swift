@@ -16,13 +16,6 @@ struct FailureMark<Others: View>: View {
     @State private var asks = false
     @State private var isWorking = false
 
-    init(label: String, reason: String, retry: (@MainActor () async -> Void)?, others: Others) {
-        self.label = label
-        self.reason = reason
-        self.retry = retry
-        self.others = others
-    }
-
     private var hasOthers: Bool { Others.self != EmptyView.self }
 
     var body: some View {

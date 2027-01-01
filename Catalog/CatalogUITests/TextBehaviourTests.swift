@@ -13,16 +13,8 @@ final class TextBehaviourTests: XCTestCase {
     func testScrollingClosesTheNumberPad() throws {
         let recorder = try show("TextField/ios", as: "scrolling"), app = recorder.app
         app.textFields["percent"].tap()
-        let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 20))
-        // `swipeUp` of the whole form would start on the keyboard.
-        let finger = app.staticTexts["最多30人。"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        // A finger that comes while the keyboard still moves is lost sometimes.
-        for _ in 0..<3 where keyboard.exists {
-            finger.press(forDuration: 0.1, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -150)))
-            _ = keyboard.waitForNonExistence(timeout: 3)
-        }
-        XCTAssertFalse(keyboard.exists, app.debugDescription)
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+        app.scrollUntilKeyboardCloses(from: app.staticTexts["最多30人。"])
         try recorder.shoot("scrolled")
     }
 
@@ -251,7 +243,7 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(link.waitForExistence(timeout: 20), app.debugDescription)
             // At its place, as a finger: XCTest asks what is under the element before it presses that.
             let middle = CGVector(dx: link.frame.midX, dy: link.frame.midY)
-            let finger = app.coordinate(withNormalizedOffset: .zero).withOffset(middle)
+            let finger = app.window.coordinate(withNormalizedOffset: .zero).withOffset(middle)
             XCTAssertTrue(hold(finger, until: ofIOS, in: app), "\(scene)\n\(app.debugDescription)")
         }
         command("編輯連結", in: app).tap()

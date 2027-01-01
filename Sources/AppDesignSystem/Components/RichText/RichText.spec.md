@@ -2,14 +2,6 @@
 
 有格式、清單和連結的文字：`RichText` 只能讀，`RichTextEditor` 可以讀也可以寫。層級：**原生加固定組法**。留在 UIKit 的 [UITextView](https://developer.apple.com/documentation/uikit/uitextview)，只因為清單：SwiftUI 的 `TextEditor` 能寫有格式的文字，可是它的[文字屬性](https://developer.apple.com/documentation/foundation/attributescopes/swiftuiattributes)裡沒有清單。
 
-## 何時用
-
-- 使用者寫的長說明，需要分段、列點或附連結：活動說明、借用須知。Text views：「Use a text view when you need to display text that’s long, editable, or in a special format」
-
-## 何時不用
-
-- 一兩行、沒有格式的文字 → `Text` 或 TextField。Text views：「If you need to display a small amount of text, it’s simpler to use a label or — if the text is editable — a text field」
-
 ## 怎麼用
 
 ```swift
@@ -26,10 +18,7 @@ Section {
 ```
 
 - 放在 `List` 或 `Form` 的一列：跟著字長高，由頁面捲動，正在寫的那一行留在鍵盤和「格式」上面，跟「聯絡人」的附註一樣（`contacts-edit-note`）。實測：keyboard-gap；測試：testLongTextStaysAboveTheKeyboard
-- 點一下就從那裡開始寫，讀和寫的字、位置都一樣。測試：testTapInATextWritesThere
-- 正在寫的時候，鍵盤上面有「格式」，打開 iOS 自己的格式面板。選單裡也有「格式」。測試：testFormatButtonOpensThePanel
 - 頁面怎麼放、什麼時候有「完成」，見 `TextField.spec.md` 的「直接寫在頁面上」。
-- 兩邊都用 `AttributedString`，寫完直接拿去讀。
 - **存起來的樣子**：每一行是一段。粗體、斜體和刪除線是 `inlinePresentationIntent`（跟 Markdown 讀進來的一樣），底線是 `underlineStyle`，連結是 `link`，沒有別的屬性。清單的那一行存成「- 手套」「1. 量尺寸」，寄信、存成純文字都不會不見；底線在 Markdown 裡沒有寫法，存成 Markdown 會不見。
 - 打開不會改到原本的文字，真的改了才寫回去。所以在表單裡 `draft != text` 就代表有修改，可以直接給 `.sheetCancelButton(hasChanges:)`。
 - 兩個都自己收按下去的動作（寫、選取、連結），外面不要再包按鈕。
@@ -39,7 +28,7 @@ Section {
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `reading`、`empty` | 讀和寫一件東西的長說明 | 「聯絡人」的附註（`contacts-edit-note`） | 字從哪裡開始；跟著正在寫的那一行 | — |
+| `reading`、`empty` | 讀和寫一件東西的長說明 | 「聯絡人」的附註（`contacts-edit-note`） | 字從哪裡開始 | — |
 | `editing`、`writing` | 寫的時候把幾個字變粗、加底線 | [「郵件」](https://support.apple.com/guide/iphone/iph8580f163b/ios)、[備忘錄](https://support.apple.com/guide/iphone/iph1a9cae52c/ios) | 「格式」按鈕 | Pages |
 | `editing`、`writing` | 在寫的字上加連結，之後再改 | [備忘錄的加入連結](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios) | 加入和編輯連結 | — |
 | `writing` | 打「- 」就開始一份清單 | [iPhone 上的 Pages](https://support.apple.com/guide/pages-iphone/format-lists-tan724896ee/ios) | 打字就開始清單 | 備忘錄 |
@@ -52,10 +41,9 @@ Section {
 | 字從哪裡開始 | 貼著 `UITextView` 的左邊和上面，內距只有那一列的：跟名稱差 0，第一行在文字畫面的上面下來 2.67，離卡片左邊 21、右邊 28、上面 18、下面 19，清單的符號 32 | 有：`UITextView` 自己在左右留 5、上下留 8，所以是左邊 26、右邊 40、上面 26、下面 27，清單的符號 37（`richtext-lists-ios`）；`TextField` 不留 | 列已經有內距，字要跟名稱和別的列對齊 | 從 iOS 推導：「聯絡人」的附註也沒有留（`contacts-edit-note`）；實測：text-left、text-top |
 | 留下來的格式 | 粗體、斜體、底線、刪除線、連結和清單，用 iOS 自己的選單和格式面板。字體、大小、顏色、對齊、縮排和螢光標記不留，貼上的也不留 | 有：貼上的全部留著，面板裡也全都有。「備忘錄」的標題樣式和引用區塊，iOS 沒有給 app：標題的[樣式](https://developer.apple.com/documentation/uikit/uitextformattingviewcontroller/formattingstyle)要自己定，引用區塊面板裡沒有 | 寫死的大小、縮排、顏色和對齊，跟不了每個人的字級、深色模式和文字方向；螢光標記在 `AttributedString` 裡沒有[屬性](https://developer.apple.com/documentation/foundation/attributescopes/uikitattributes)可以存 | 從 iOS 推導：`Font.body` 跟著字級變大，`Color.primary` 跟著深色模式變色；測試：testSelectedTextHasTheFormatsOfIOS；位置：不放東西 |
 | 中文的強調 | 用粗體，斜體留給英文，例如外文書名 | 有：`.italic()`，但是中文跟沒有設定時一樣 | 設成斜體看不出來 | iOS 壞掉：iosfaults-chinese-italic |
-| 「格式」按鈕 | 正在寫的時候在鍵盤上面的橫條裡，打開 iOS 的 [UITextFormattingViewController](https://developer.apple.com/documentation/uikit/uitextformattingviewcontroller)；選了什麼由我們寫進文字。面板打開的時候頁面不變暗，還可以選別的字，跟 iOS 自己打開時一樣；按了「完成」或去別的頁，面板一起關掉，鍵盤不再出來。橫條是 iOS 的 `UIToolbar`，用 [`inputAccessoryView`](https://developer.apple.com/documentation/uikit/uitextview/inputaccessoryview) 放上去：「you could use this property to attach a custom toolbar to the keyboard」。只有一顆，玻璃寬 52，字離玻璃的左右邊 9，玻璃離鍵盤 8。鍵盤自己有「格式」的機器不放 | 沒有：iPhone 只從文字的選單打開面板，橫條由 app 自己放。「郵件」的有三顆，玻璃寬 174，字離玻璃的左邊 17、右邊 122。iPad 的鍵盤自己就有，在最上面一排（`richtext-writing-ipad`） | 不知道選單裡有「格式」的人也找得到 | 從 iOS 推導：[「郵件」](https://support.apple.com/guide/iphone/iph8580f163b/ios)和[「備忘錄」](https://support.apple.com/guide/iphone/iph1a9cae52c/ios)正在寫的時候，鍵盤上面的橫條第一個就是「格式」；測試：testFormatButtonOpensThePanel；位置：跟「郵件」一樣，在鍵盤上面靠右（[圖](https://support.apple.com/guide/iphone/iph8580f163b/ios)），玻璃由 `UIToolbar` 畫；離鍵盤 8，跟 iOS 自己的搜尋欄一樣；實測：format-bar-gap |
+| 「格式」按鈕 | 正在寫的時候在鍵盤上面的橫條裡，打開 iOS 的 [UITextFormattingViewController](https://developer.apple.com/documentation/uikit/uitextformattingviewcontroller)；選了什麼由我們寫進文字。面板打開的時候頁面不變暗，還可以選別的字，跟 iOS 自己打開時一樣；按了「完成」或去別的頁，面板一起關掉，鍵盤不再出來。橫條是 iOS 的 `UIToolbar`，用 [`inputAccessoryView`](https://developer.apple.com/documentation/uikit/uitextview/inputaccessoryview) 放上去：「you could use this property to attach a custom toolbar to the keyboard」。只有一顆，玻璃寬 52，字離玻璃的左右邊 9，玻璃離鍵盤 8。鍵盤自己有「格式」的機器不放。文字的選單裡也有「格式」 | 沒有：iPhone 只從文字的選單打開面板，橫條由 app 自己放。「郵件」的有三顆，玻璃寬 174，字離玻璃的左邊 17、右邊 122。iPad 的鍵盤自己就有，在最上面一排（`richtext-writing-ipad`） | 不知道選單裡有「格式」的人也找得到 | 從 iOS 推導：[「郵件」](https://support.apple.com/guide/iphone/iph8580f163b/ios)和[「備忘錄」](https://support.apple.com/guide/iphone/iph1a9cae52c/ios)正在寫的時候，鍵盤上面的橫條第一個就是「格式」；測試：testFormatButtonOpensThePanel；位置：跟「郵件」一樣，在鍵盤上面靠右（[圖](https://support.apple.com/guide/iphone/iph8580f163b/ios)），玻璃由 `UIToolbar` 畫；離鍵盤 8，跟 iOS 自己的搜尋欄一樣；實測：format-bar-gap |
 | 收回選好的格式 | 從面板選的清單和刪除線、加入和移除的連結，跟打的字一樣，用搖一搖、三指往左滑和 ⌘Z 一件一件收回，也可以重做 | 有：打的字、粗體、斜體和底線，`UITextView` 自己記；直接寫進 `textStorage` 的它不記 | 收回的順序才跟做的順序一樣 | Apple 規範：[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)「Let people undo multiple times. Avoid placing unnecessary limits on the number of times people can undo or redo」；測試：testListIsTakenBack；位置：不放東西 |
 | 打字就開始清單 | 在一行的開頭打或貼上「- 」「• 」或「1. 」；貼在一行的中間，記號照樣留著，是字 | 沒有：只能從選單的「格式」打開面板來選 | 邊寫邊開始，不用停下來找按鈕 | 從 iOS 推導：[iPhone 上的 Pages](https://support.apple.com/guide/pages-iphone/format-lists-tan724896ee/ios)「Tap where you want your list to begin, then type a dash, or a letter or number followed by a period」；測試：testListsInOurEditor、testPastedLineKeepsItsNumber、testPanelOfIOSStartsAList；位置：不放東西 |
-| 跟著正在寫的那一行 | 字長高或鍵盤打開以後，頁面捲到看得到游標，字離蓋住它的東西 3.67 | 沒有：放進 `List` 的 `UITextView` 不會，跟 `TextField` 一樣，見 TextEditor 規格的「跟著正在寫的那一行」 | 寫下去的字不能在鍵盤後面 | 從 iOS 推導：「聯絡人」的附註（`contacts-edit-note`）；實測：keyboard-gap；測試：testLongTextStaysAboveTheKeyboard |
 | 打開連結 | 交給 SwiftUI 的 `openURL`，app 可以自己決定打開什麼 | 有：`UITextView` 點了連結就打開，長按是它的選單，可以編輯的文字在沒有人寫的時候也一樣；但是不經過 `openURL` | 跟 `Text` 的連結走同一條路 | Apple 規範：[OpenURLAction](https://developer.apple.com/documentation/swiftui/openurlaction)「Any views that read the action from the environment, including the built-in Link view and Text views with markdown links, or links in attributed strings, use your action.」；測試：testLinkOpensAndTextBesideItIsWritten、testLinkUnderAFingerIsChanged；模擬器量不到：是不是每次長按都有選單，在模擬器裡 iOS 有時候自己收掉選單、放開時打開連結；正在寫的時候選單會打開，但是過幾秒自己關掉、回去接著寫。沒有我們的東西的 `UITextView` 兩樣都一樣，所以不另外處理；位置：不放東西 |
 | 加入和編輯連結 | 選了字，選單裡有「加入連結」，打開一張 `.sheet`：左邊關閉、右邊完成，兩格是「連結至」和「名稱」；名稱空著就用網址，沒寫 `https://` 就補上，「example.com:8080」也是；`mailto:`、`tel:` 這種開頭照樣留著。連結的選單裡是「編輯連結」和「移除連結」 | 沒有：`UITextView` 只會顯示和打開連結，格式面板裡也沒有連結 | 要有地方加連結 | 從 iOS 推導：[「備忘錄」的加入連結](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios)「tap Add Link, then enter the URL to specify the link destination」「To edit or remove the link, touch and hold the link」，那一頁的圖就是這張 `.sheet`；測試：testLinkIsAddedFromTheMenu、testLinkUnderAFingerIsChanged；模擬器量不到：模擬器沒有「備忘錄」；位置：跟「備忘錄」一樣，指令在選單裡，兩格上下排，關閉在左、完成在右，隔多遠由 `Form`、`ToolbarItem` 排（[圖](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios)） |
 | 提示字 | 跟 `axis: .vertical` 的 `TextField` 一樣：同一個顏色、同一個位置，放不進一行就截斷，所以只寫幾個字 | 沒有 | `UITextView` 沒有提示字 | 從 iOS 推導：可以寫好幾行的 `TextField` 的提示字（`richtext-long-prompt`）；實測：prompt-colour、prompt-left、prompt-bottom、prompt-height |
@@ -63,7 +51,6 @@ Section {
 ## 無障礙
 
 - `RichTextEditor` 的第一個參數是旁白讀的名稱。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)：「Provide alternative labels for all key interface elements」
-- 可以長按選取和複製。Text views：「Make useful text selectable」
 
 ## 參考
 

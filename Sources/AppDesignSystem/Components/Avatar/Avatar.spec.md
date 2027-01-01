@@ -2,10 +2,6 @@
 
 幫人認出「這是誰」或「這是哪一件」的圖。層級：**自製**。iOS 的「聯絡人」和「訊息」裡有頭像，但沒有公開成元件；這裡照它們做（`people-contacts`）。
 
-## 何時用
-
-- 清單列的開頭、詳情頁的開頭，跟「聯絡人」（實測：avatar-row-size）和 App Store 一樣。
-
 ## 怎麼用
 
 ```swift
@@ -44,7 +40,6 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 有人的列 | 「聯絡人」的清單，一行字和兩行字都一樣大；實測：avatar-row-size | 45 |
 | 只說它是哪一種 | `List` 裡的 `Label`（使用者：一列的排法）；實測：avatar-inline-symbol、avatar-inline-left | 只有符號，沒有底色，不讓列變高，跟著字放大：寬21.7，離列的左邊21.3 |
 | 列尾的人 | `List` 裡 `Label` 放符號的那一格：字離列的左邊 60，前面是列的邊 20，後面是圖到字的 16；實測：avatar-inline-text | 24，跟那一格一樣寬，字才會也離列的左邊60 |
-| 好幾個人 | 「訊息」的投票，在 [App Store 的圖](https://apps.apple.com/tw/app/id1146560473)上量：頭像48點陣，下一個往右31，中間空4，第四個只露出9；模擬器量不到：模擬器不能傳 iMessage；測試：testFaceStandsOnTheFirstLine | 照比例：24 的頭像，下一個往右15.5，中間空2，第四個露出4.5。空的地方是挖掉的，看得到列的底色 |
 | 修改紀錄的旁邊 | iPhone 上 [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios)的圖：螢幕寬628點陣是402，頭像56.3點陣；模擬器量不到：模擬器裡沒有 Pages | 36 |
 | 詳情頁開頭 | App Store 裡一個 app 的頁面，在[使用手冊的圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)上量，誤差1；模擬器量不到：模擬器沒有 App Store | 118，圓角 32，不跟著字級放大 |
 | 形狀 | 「聯絡人」：人是圓形，公司是圓角方形，東西跟著公司；實測：avatar-company-corner | 45 的圓角是 9，詳情頁開頭以外的大小照比例 |
@@ -55,7 +50,6 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 符號 | 「聯絡人」的公司；實測：avatar-company-symbol | 實心：寫外框的名字，自己換；沒有實心的照原樣。45 裡最長的一邊是 27.7，其他大小照比例 |
 | 沒有分類的符號、載入中的整列 | 系統的顏色：[`tertiarySystemFill`](https://developer.apple.com/documentation/uikit/uicolor/tertiarysystemfill) 的底、`label` 的符號；[`.placeholder`](https://developer.apple.com/documentation/swiftui/redactionreasons/placeholder) | 灰色，深淺照系統 |
 | 字級改變時，列裡的 | 從 iOS 推導：`List` 裡 `Label` 的符號跟著字放大，但比字放大得少：字從 17 到 28、53，它從 22 到 28、42，實測：avatar-inline-symbol；「聯絡人」在最大的一級不放頭像，其他級沒有圖；畫面：`contacts-list-largest` | `@ScaledMetric`，照系統放大，最多放大到跟那個符號一樣的倍數：符號從21.7到42。東西的照片留著，還沒來時也留著，字才不會跳，跟「設定」裡列的照片一樣；測試：testLargestText。列裡的人在五級輔助使用字級都不畫：「聯絡人」另外四級沒有看過，跟字的排法一起換。只有 `PeoplePicker` 的列留著，而且每一級都是 45：iOS 選聯絡人的畫面在最大的一級也是（`peoplepicker-ios-chosen`） |
-| 頭像到旁邊的字 | `Label` 放在 `List` 裡；實測：avatar-inline-text | 16，字離列的左邊 60 |
 | 網路來的圖 | [`AsyncImage`](https://developer.apple.com/documentation/swiftui/asyncimage) | 出現時沒有動畫，照系統 |
 
 ## 不是 iOS 給的
@@ -63,6 +57,6 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 整個元件 | 圓形或圓角方形裡放照片、縮寫或符號，五種大小 | 沒有。只有 Apple 自己的 app 有 | 幫人認出是誰、是哪一件 | 從 iOS 推導：「聯絡人」的清單，形狀、大小、顏色、字都照它；實測：avatar-row-size、avatar-top、avatar-letter |
-| 好幾個人 | 臉24，下一個往右15.5，中間空2，最後一個離列的右邊20，前一個35.5，底是清單的白色 | 沒有：「訊息」的投票有，臉20.4，下一個往右13.4，中間空1.7，離那一項的右邊12.3，前一個25.7，選了的那一項是橘色的底 | 臉跟列裡放符號的那一格一樣寬，站在列尾其他東西站的地方 | 從 iOS 推導：「訊息」的投票，照比例放進 iOS 的列；模擬器量不到：模擬器不能傳 iMessage；測試：testFaceStandsOnTheFirstLine；位置：跟「訊息」一樣，在那一項的最後面（[圖](https://apps.apple.com/tw/app/id1146560473)） |
+| 好幾個人 | 臉24，下一個往右15.5，中間空2，最後一個離列的右邊20，前一個35.5。空的地方是挖掉的，看得到清單的白色 | 沒有：「訊息」的投票有，臉20.4，下一個往右13.4，中間空1.7，離那一項的右邊12.3，前一個25.7，選了的那一項是橘色的底 | 臉跟列裡放符號的那一格一樣寬，站在列尾其他東西站的地方 | 從 iOS 推導：「訊息」的投票，照比例放進 iOS 的列；模擬器量不到：模擬器不能傳 iMessage；測試：testFaceStandsOnTheFirstLine；位置：跟「訊息」一樣，在那一項的最後面（[圖](https://apps.apple.com/tw/app/id1146560473)） |
 | 公司的符號 | `building.2.fill`，45 裡高28.4、寬23.4，比正中間低2.5，離下緣6，左邊留11.5、右邊留10.1 | 沒有：「聯絡人」的那一個有10扇窗，公開的 SF Symbols 裡找不到，高28.7、寬24.3，左右各留10.3 | 看得出是公司，不是人 | 從 iOS 推導：「聯絡人」的公司，換成 SF Symbols 裡同樣是兩棟大樓的那一個；實測：avatar-company-symbol、avatar-company-low；位置：跟「聯絡人」一樣，離上緣10.7、離下緣6（`people-contacts`） |
 | 東西的顏色 | 分類色的淡底，深色的實心符號 | 沒有。「聯絡人」只有人和公司，公司是藍底白色的實心符號 | 同一類東西到處都同一個顏色 | 使用者：分類色 |

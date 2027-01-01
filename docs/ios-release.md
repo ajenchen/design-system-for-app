@@ -61,7 +61,3 @@ npm 要求設定後兩天內成功發布一次，否則設定失效，所以等�
    - Environment name：`npm-release`（第一次發布時 GitHub 自己建立的）
    - Allowed actions：勾 `npm publish`
 6. 發布成功後，這兩頁的 Publishing access 選 `Require two-factor authentication and disallow tokens`。
-
-## 封閉網路
-
-別人的封閉網路要準備哪些檔案、怎麼裝、怎麼看做好的 Storybook，只寫在 [docs/ios-use.md](ios-use.md) 的「封閉網路」。

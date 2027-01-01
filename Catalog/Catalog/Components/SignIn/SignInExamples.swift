@@ -55,10 +55,8 @@ private struct WaysToSignIn: View {
 
     var body: some View {
         WelcomePage("登入後才能借器材", message: "櫃台要知道是誰借走的，也才能在到期前提醒你。") {
-            AppleButton()
-            NavigationLink(value: Step.email) {
-                Label("使用電子郵件登入", systemImage: "envelope")
-            }
+            AppleButton(longestWay: email)
+            NavigationLink(value: Step.email) { email }
         }
         .alert("無法使用Apple登入", isPresented: $appleFailed) {
             Button("好") {}
@@ -71,14 +69,19 @@ private struct WaysToSignIn: View {
             }
         }
     }
+
+    private var email: some View { Label("使用電子郵件登入", systemImage: "envelope") }
 }
 
-/// The button of Apple takes whatever size it gets. A hidden button like its neighbour gives it the same height.
-private struct AppleButton: View {
+/// The button of Apple takes whatever size it gets. A hidden one with the longest of the other ways makes it as high,
+/// also when large text gives that one more lines.
+private struct AppleButton<Way: View>: View {
+    let longestWay: Way
+
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        Button("Apple", systemImage: "envelope") {}
+        Button {} label: { longestWay }
             .hidden()
             .overlay {
                 SignInWithAppleButton(.signIn) { request in
@@ -94,10 +97,14 @@ private struct AppleButton: View {
     }
 }
 
+/// The next page lies over this one, so the keyboard opens only the first time. Whoever comes back gets it from iOS.
 private struct EmailStep: View {
     @Binding var email: String
     let isWorking: Bool
     let send: @MainActor () -> Void
+
+    @State private var hasBegun = false
+    @FocusState private var isWriting: Bool
 
     var body: some View {
         Form {
@@ -108,6 +115,7 @@ private struct EmailStep: View {
                     .textContentType(.username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($isWriting)
             } footer: {
                 Text("會傳送6位數的驗證碼到這裡，不用另外記密碼。")
             }
@@ -124,6 +132,11 @@ private struct EmailStep: View {
             }
             .staysWithSymbols()
         }
+        .task {
+            guard !hasBegun else { return }
+            hasBegun = true
+            isWriting = true
+        }
     }
 }
 
@@ -135,6 +148,7 @@ private struct CodeStep: View {
     @Binding var error: String?
 
     @State private var isNew = false
+    @FocusState private var isWriting: Bool
 
     var body: some View {
         Form {
@@ -143,6 +157,7 @@ private struct CodeStep: View {
                     .accessibilityLabel("6位數驗證碼")
                     .keyboardType(.numberPad)
                     .textContentType(.oneTimeCode)
+                    .focused($isWriting)
                     .fieldError(error)
             } footer: {
                 Text("\(isNew ? "新的驗證碼" : "驗證碼")已傳送到\(email)，10分鐘內有效。")
@@ -153,6 +168,7 @@ private struct CodeStep: View {
                     // They belong to the code before.
                     code = ""
                     error = nil
+                    isWriting = true
                 }
             }
         }
@@ -160,9 +176,13 @@ private struct CodeStep: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("登入", systemImage: "checkmark", role: .confirm) { error = Self.wrongCode }
-                    .disabled(code.count < 6)
+                Button("登入", systemImage: "checkmark", role: .confirm) {
+                    error = Self.wrongCode
+                    isWriting = true
+                }
+                .disabled(code.count < 6)
             }
         }
+        .task { isWriting = true }
     }
 }

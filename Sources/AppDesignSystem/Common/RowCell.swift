@@ -15,6 +15,25 @@ struct RowCell: Equatable {
     var hasGrip = false
 }
 
+extension View {
+    /// Says to what is in here whether iOS fills the cell around it with the accent colour. A row does so for its parts.
+    /// What has a colour of its own, such as a tag, can also stand in a cell by itself, as in a table.
+    func onGround(of cell: Binding<RowCell>) -> some View { modifier(GroundOfCell(cell: cell)) }
+}
+
+private struct GroundOfCell: ViewModifier {
+    @Binding var cell: RowCell
+    @Environment(\.isInRow) private var isInRow
+
+    func body(content: Content) -> some View {
+        content
+            .transformEnvironment(\.backgroundProminence) {
+                if cell.isFilled { $0 = .increased } else if cell.isDimmed { $0 = .standard }
+            }
+            .background { if !isInRow { RowCellReader(cell: $cell) } }
+    }
+}
+
 /// Behind a row: finds the cell of the list around it and reads what iOS did with it. Outside of a list it finds
 /// nothing.
 struct RowCellReader: View {
@@ -71,9 +90,7 @@ final class RowCellView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        var view = superview
-        while let current = view, !(current is UICollectionViewCell) { view = current.superview }
-        guard let cell = view as? UICollectionViewCell, bounds.width > 0 else { return }
+        guard let cell = around(UICollectionViewCell.self), bounds.width > 0 else { return }
         if cell !== self.cell {
             self.cell = cell
             choosing = cell.observe(\.isSelected) { [weak self] _, _ in

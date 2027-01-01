@@ -36,6 +36,7 @@ Table(loans, sortOrder: $order) {
 | 欄名 | 名詞或很短的詞，後面沒有標點 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「Use nouns or short noun phrases」 |
 | 排序 | 資料自己重排，系統只畫箭頭 | [Table](https://developer.apple.com/documentation/swiftui/table)「the table itself doesn’t perform a sort operation」 |
 | 窄的畫面，排序 | 沒有欄名可以點，改在「更多」裡：能排序的每一欄各一項，見 Menu 規格的「排序」 | 「檔案」（模擬器的畫面：`files-menu`） |
+| 一格裡的顏色 | 狀態用 `Tag`，東西的圖用 `Avatar`：那一列選到變藍時，它們自己跟著變。字不另外上色，`ColorToken` 也不用：選好幾列時，只有一列的字聽得到自己在藍底上 | [`backgroundProminence`](https://developer.apple.com/documentation/swiftui/environmentvalues/backgroundprominence)「The property can be read and used for custom styled elements」；測試：testAllWordsOfChosenRowsCanBeRead |
 
 ## 不是 iOS 給的
 

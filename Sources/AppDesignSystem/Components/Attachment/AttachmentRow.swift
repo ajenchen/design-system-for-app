@@ -77,7 +77,7 @@ public struct AttachmentRow: View {
                     .accessibilityLabel(note.isEmpty ? name : "\(name)，\(note)")
                     .rowPart(.name)
                 if !note.isEmpty {
-                    details
+                    StateText(words: note, style: noteStyle, hasFailed: status.failure != nil)
                         .accessibilityHidden(true)
                         .padding(.top, nameToNote - RowMetrics.titleToNote)
                         .rowPart(.note)
@@ -89,7 +89,7 @@ public struct AttachmentRow: View {
     }
 
     private var title: some View {
-        Text(name).spec("Text", label: name, tokens: [.font(.body), .foreground("Color(.label)", Color(.label))])
+        Text(name).spec("Text", label: name, tokens: [.font(.body), .foreground(.label)])
     }
 
     @ViewBuilder
@@ -133,9 +133,9 @@ public struct AttachmentRow: View {
     @ViewBuilder
     private func belowBar(_ progress: Double) -> some View {
         if case .failed(let reason?, _, _) = status {
-            words(reason, isFailure: true)
+            StateText(words: reason, style: noteStyle, hasFailed: true)
         } else if let size {
-            words(arrived(Int64(Double(size) * progress), of: size))
+            StateText(words: arrived(Int64(Double(size) * progress), of: size), style: noteStyle)
         }
     }
 
@@ -191,22 +191,4 @@ public struct AttachmentRow: View {
     }
 
     private func amount(_ bytes: Int64) -> String { bytes.formatted(.byteCount(style: .file)) }
-
-    private var details: some View { words(note, isFailure: status.failure != nil) }
-
-    private func words(_ words: String, isFailure: Bool = false) -> some View {
-        Text(words)
-            .font(.system(noteStyle))
-            .foregroundStyle(isFailure ? RowStyle(ColorToken.errorText.color) : .value)
-            .spec(
-                "Text",
-                label: words,
-                tokens: [
-                    .font(noteStyle),
-                    isFailure
-                        ? .foreground(NamedColor(.errorText))
-                        : .foreground("Color(.secondaryLabel)", Color(.secondaryLabel)),
-                ]
-            )
-    }
 }

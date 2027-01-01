@@ -126,7 +126,7 @@ final class UndoTests: XCTestCase {
     func testShakingInASheet() throws {
         try open("sheet")
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
-        takeBackByShaking("投影機")
+        takeBackByShaking("無線麥克風")
     }
 
     /// iOS takes back the same as the button, as long as the button is there. Three fingers go the same way in iOS, but

@@ -64,10 +64,4 @@ Tag("天文", hue: .indigo)
 
 ## 無障礙
 
-- 使用者開啟「增強對比」時，系統色自己會變。我們的由 `npm run ios:colors` 算好另一份：跟它真正放在一起的底或字比，不到 [4.5:1](https://developer.apple.com/design/human-interface-guidelines/accessibility) 的，換成同一條色階上第一個達到的。
-  - 有幾個分類色的淡底配字平常不到 4.5:1，黃、萊姆、琥珀最低，開啟「增強對比」才到。
-  - 主色跟系統的藍一樣，開啟「增強對比」時在深色模式變亮。按鈕上的白字因此從 3.6:1 變成 2.1:1；系統的藍是 2.2:1。
-
-## 參考
-
-- Apple：[Color](https://developer.apple.com/design/human-interface-guidelines/color)
+- 主色在「增強對比」時跟系統的藍一樣，深色模式變亮，按鈕上的白字從 3.6:1 變成 2.1:1；系統的藍是 2.2:1（要多少見 [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)）。

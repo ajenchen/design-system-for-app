@@ -61,17 +61,13 @@ private struct RichTextReading: View {
 /// Everything on this page is written where it stands.
 private struct GroupPage: View {
     /// Whether it opens with the cursor in the text.
-    let startsWriting: Bool
+    let isWriting: Bool
 
     @State private var name = "器材小組"
     @State private var rules = Texts.rules
     @FocusState private var focus: Field?
 
     private enum Field { case name, rules }
-
-    init(isWriting: Bool) {
-        startsWriting = isWriting
-    }
 
     var body: some View {
         List {
@@ -96,7 +92,7 @@ private struct GroupPage: View {
                 }
             }
         }
-        .task { if startsWriting { focus = .rules } }
+        .task { if isWriting { focus = .rules } }
     }
 }
 

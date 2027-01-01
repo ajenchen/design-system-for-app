@@ -139,7 +139,15 @@ private struct ChosenLoans: View {
     private var table: some View {
         Table(loans, selection: $chosen) {
             TableColumn("器材") { loan in
-                if isNarrow { LoanRow(loan: loan) } else { Text(loan.name) }
+                if isNarrow {
+                    LoanRow(loan: loan)
+                } else {
+                    Label {
+                        Text(loan.name)
+                    } icon: {
+                        Avatar(.symbol(loan.item.symbol, hue: loan.item.hue), shape: .thing, size: .inline)
+                    }
+                }
             }
             TableColumn("借用人", value: \.person)
             TableColumn("歸還日") { Text($0.due) }

@@ -9,7 +9,7 @@
 | 看名字還不夠，要說明 | 一樣是 `.menu`。每個選項的說明寫在這一組下面（`footer`），由 `Section` 排，跟「設定」的「螢幕縮放」一樣（模擬器的畫面：`values-settings-appearance-2`） | [Apple](https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons)：「You can also display explanatory text below the list to help people understand how the options work.」 |
 | 五個以內，名字都很短，切換後內容跟著變 | `.segmented`，見 `SegmentedControl` | [Apple](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)：「no more than about five segments on iPhone」 |
 | 猜得到上下是什麼的數字 | `.wheel` | [Apple](https://developer.apple.com/design/human-interface-guidelines/pickers)：「It’s best when people can predict what the hidden values are」 |
-| 非常多，要搜尋；或從伺服器拿 | 不用 `Picker`，用 `SelectionList` | [Apple](https://developer.apple.com/design/human-interface-guidelines/pickers)：「if you need to present a very large set of items, consider using a list or table」 |
+| 非常多，要搜尋；或從伺服器拿 | 見 `SelectionList.spec.md` | — |
 
 ## 怎麼用
 
