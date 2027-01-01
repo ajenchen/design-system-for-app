@@ -67,36 +67,95 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertGreaterThan(button.frame.maxY - name.minY, 118, "It has moved below the lower edge of the picture")
     }
 
-    /// On a folded iPhone Duo a long text has more lines. Opened again it has as many as at first, with no empty ones. The
-    /// three are the ways in which a field of several lines stands in a row: a name, a text in a form, a comment.
+    /// On an open iPhone Duo the bar comes and goes with the name. The page stays under the finger meanwhile: every step is
+    /// as long as the first one, away and back. A row tells it, because a list takes the name away once nobody sees it.
+    func testPageStaysUnderTheFinger() throws {
+        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
+        for (example, text) in [("thing", "取件地點"), ("write", "集合地點")] {
+            let app = try ScreenRecorder("itemheader-\(example)-finger", scene: "ItemHeader/\(example)").app
+            let row = app.staticTexts[text].firstMatch, name = app.navigationBars.staticTexts.firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+            let finger = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let top = row.frame.minY
+            var place = top, steps: [CGFloat] = []
+            func move(by distance: CGFloat) {
+                let end = finger.withOffset(CGVector(dx: 0, dy: distance))
+                finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+                pause(0.5)
+                let new = row.frame.minY
+                // With the finger, whichever way that goes.
+                steps.append(distance < 0 ? place - new : new - place)
+                place = new
+                print("FINGER \(example) \(distance): \(new), the bar has a name: \(name.exists)")
+            }
+            for _ in 0..<10 where !name.exists { move(by: -30) }
+            move(by: -30)
+            XCTAssertTrue(name.exists, "\(example): the bar has no name after \(steps)")
+            for _ in 0..<15 where abs(place - top) > 1 { move(by: 30) }
+            XCTAssertFalse(name.exists, "\(example): the name stands there twice after \(steps)")
+            // A list moves once the finger has moved a little, so a step is shorter than that of the finger.
+            XCTAssertTrue((10...31).contains(steps[0]), "\(example): the first step is \(steps[0]) long")
+            // The last one ends at the top.
+            for step in steps.dropLast() { XCTAssertEqual(step, steps[0], accuracy: 6, "\(example): it jumps, \(steps)") }
+            XCTAssertLessThan(steps[steps.count - 1], steps[0] + 6, "\(example): it jumps at the top, \(steps)")
+            XCTAssertEqual(place, top, accuracy: 1, "\(example): it does not come back to the top")
+        }
+    }
+
+    /// On a folded iPhone Duo a long text has more lines. Opened again it has as many as at first, with no empty ones, and
+    /// whoever writes goes on as in a field of iOS. The three are the ways in which a field of several lines stands in a
+    /// row: a name, a text in a form, a comment.
     func testFieldsCountTheirLinesAnew() throws {
         // These pages are not recorded on the open iPhone Duo, so this goes with one that is.
         try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("itemheader-folded", scene: "ItemHeader/write")
-        try checkLines(of: "標題", in: recorder)
+        var writing = ["標題": try fold(around: "標題", in: recorder)]
         for (scene, field) in [("TextEditor/in-form", "給櫃台的備註"), ("Comment/editing", "帶延長線，兩條。")] {
             try recorder.restart(scene: scene)
-            try checkLines(of: field, in: recorder)
+            writing[field] = try fold(around: field, in: recorder)
         }
+        try recorder.restart(scene: "RichText/long-prompt")
+        let ios = try fold(around: "iOS", in: recorder, countsLines: false)
+        for (field, ours) in writing { XCTAssertEqual(ours, ios, "\(field): keyboard and cursor as in a field of iOS") }
     }
 
+    /// Writes into a field, folds the phone and opens it again.
+    ///
     /// - Parameter name: The label of the field, or what is written in it.
-    private func checkLines(of name: String, in recorder: ScreenRecorder) throws {
+    /// - Returns: Whether the keyboard and the cursor are there each time, and where a letter goes after that.
+    private func fold(around name: String, in recorder: ScreenRecorder, countsLines: Bool = true) throws -> [String] {
         let app = recorder.app, words = "和堆肥工作坊，帶一盆自己種的香草回家，下雨就改在木工坊做木箱。"
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
         let field = app.descendants(matching: .any).matching(
             NSPredicate(format: "elementType IN %@ AND (label == %@ OR value BEGINSWITH %@)", types, name, name)
         ).firstMatch
+        var seen: [String] = [], isWriting = false
+        func look(_ moment: String) {
+            // The keyboard may go and come back while the display changes.
+            pause(1.5)
+            let hasCursor = field.value(forKey: "hasKeyboardFocus") as? Bool == true, keyboard = app.keyboards.firstMatch.exists
+            isWriting = hasCursor && keyboard
+            seen.append("\(moment): cursor \(hasCursor), keyboard \(keyboard)")
+        }
         XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
         field.write(words, at: CGVector(dx: 0.97, dy: 0.97))
+        look("before")
         let open = field.frame.height
         // The display changes before the page on it is done.
         try recorder.turnHinge(to: 0)
         XCTAssertTrue(becomesTrue { field.frame.height > open + 10 }, "\(name): the narrow screen needs more lines")
+        look("folded")
         try recorder.turnHinge(to: 180)
-        let isBack = becomesTrue { abs(field.frame.height - open) <= 1 }
-        XCTAssertTrue(isBack, "\(name): \(field.frame.height) high, and \(open) before it was folded")
+        if countsLines {
+            let isBack = becomesTrue { abs(field.frame.height - open) <= 1 }
+            XCTAssertTrue(isBack, "\(name): \(field.frame.height) high, and \(open) before it was folded")
+        }
+        look("open")
         XCTAssertEqual((field.value as? String)?.hasSuffix(words), true, "\(name): what was written is gone")
+        if isWriting { app.typeText("好") }
+        seen.append("the text ends with \((field.value as? String ?? "").suffix(3))")
+        print("FOLDED \(name): \(seen)")
+        return seen
     }
 
     /// A tap on the name begins to write there, and goes on when the name needs more lines: in `itemheader-write` the
