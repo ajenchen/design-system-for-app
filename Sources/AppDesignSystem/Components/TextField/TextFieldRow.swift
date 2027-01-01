@@ -25,6 +25,8 @@ public struct TextFieldRow: View {
             TextField(title, text: $text, prompt: prompt.map { Text($0) })
                 .clearButton()
         }
+        // `.rows(.fromTop)` makes one element of a name and its value, and in that nobody can write.
+        .labeledContentStyle(.automatic)
         .spec(
             "TextFieldRow",
             label: title,

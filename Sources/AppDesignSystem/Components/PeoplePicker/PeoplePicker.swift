@@ -17,8 +17,8 @@ public struct PeoplePicker: View {
     private let suggestions: [PersonItem]
     private let isEnabled: (PersonItem) -> Bool
     private var first: AnyView?
-    /// Whoever is chosen and could be missing from the suggestions of a server. They keep their place, also when they
-    /// are taken back.
+    /// Whoever is chosen and could be missing from the people or from the suggestions of a server. They keep their place,
+    /// also when they are taken back.
     @State private var kept: [PersonItem]
 
     /// Choose any number of people who are already here.
@@ -82,8 +82,7 @@ public struct PeoplePicker: View {
         self.suggestions = suggestions
         self.isEnabled = isEnabled
         _kept = State(initialValue: {
-            guard case .search = directory else { return [] }
-            return switch selection {
+            switch selection {
             case .one(let person, _): person.wrappedValue.map { [$0] } ?? []
             case .several(let people, _): people.wrappedValue
             }
@@ -105,22 +104,25 @@ public struct PeoplePicker: View {
     private var source: SelectionSource<PersonItem> {
         switch directory {
         case .people(let people):
-            let first = SelectionSection(word("建議"), suggestions)
-            let others = people.filter { person in !suggestions.contains { $0.id == person.id } }
-            let title = suggestions.isEmpty ? nil : word("其他人", in: "PeoplePicker")
-            return .sections([first, SelectionSection(title, others)]) { person, text in
+            let first = missing(from: suggestions + people) + suggestions
+            let others = people.filter { person in !first.contains { $0.id == person.id } }
+            let title = first.isEmpty ? nil : word("其他人", in: "PeoplePicker")
+            return .sections([SelectionSection(word("建議"), first), SelectionSection(title, others)]) { person, text in
                 person.name.localizedStandardContains(text) || person.subtitle?.localizedStandardContains(text) == true
             }
         case .search(let search):
             return .search { text in
                 guard text.isEmpty else { return [SelectionSection(try await search(text))] }
-                // Whoever is chosen stands before the suggestions, and not in their place.
                 let suggested = try await (suggestions.isEmpty ? search(text) : suggestions)
-                let others = kept.filter { person in !suggested.contains { $0.id == person.id } }
                 // A list that is not complete says so with its title.
-                return [SelectionSection(word("建議"), others + suggested)]
+                return [SelectionSection(word("建議"), missing(from: suggested) + suggested)]
             }
         }
+    }
+
+    /// Whoever is chosen stands before the suggestions, and not in their place.
+    private func missing(from people: [PersonItem]) -> [PersonItem] {
+        kept.filter { person in !people.contains { $0.id == person.id } }
     }
 
     private var choices: SelectionChoices<PersonItem> {
@@ -157,6 +159,6 @@ public struct PeoplePicker: View {
 
     /// Who was found with a search is still there when the text is gone.
     private func keep(_ person: PersonItem) {
-        if case .search = directory, !kept.contains(where: { $0.id == person.id }) { kept.append(person) }
+        if !kept.contains(where: { $0.id == person.id }) { kept.append(person) }
     }
 }

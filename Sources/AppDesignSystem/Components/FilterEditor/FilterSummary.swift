@@ -21,16 +21,16 @@ extension FilterComparison {
 
 extension FilterCondition {
     /// What stands in the card of the field: 「大於7天」, 「沒有日期」.
-    func text<Item>(_ field: FilterField<Item>) -> String {
+    func text<Item>(_ field: FilterField<Item>, calendar: Calendar) -> String {
         guard comparison != .notSet else { return comparison.title(for: field) }
         let missing = word("任何", in: "FilterEditor")
         guard isComplete else { return missing }
         return switch (value, field.kind) {
         case (.text(let text), .text):
             word("\(comparison.title(for: field))\(Self.quoted(text))")
-        case (.number(let number), .number(let unit, _)):
+        case (.number(let number), .number(let unit, _, _)):
             word("\(comparison.title(for: field))\(Self.number(number, unit))")
-        case (.date(let filter), .date): filter.title()
+        case (.date(let filter), .date): filter.title(calendar: calendar)
         case (.yesNo(let answer), .yesNo):
             answer ? word("是（回答）", in: "FilterEditor") : word("否", in: "FilterEditor")
         default: missing

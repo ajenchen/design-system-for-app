@@ -22,7 +22,8 @@ public struct NumberFieldRow: View {
 
     /// For whole numbers.
     /// - Parameters:
-    ///   - limits: What is possible. Too much is said at once, too little when the person leaves the field.
+    ///   - limits: What is possible. Too much is said at once, too little when the person leaves the field. Only with
+    ///     limits that begin below zero do the keys have a minus.
     ///   - unit: Stands behind the number as it is written here: 「人」, or 「 GB」 with its space.
     ///   - prompt: Shown while there is no number: 「必填」, 「選填」.
     public init(
@@ -90,10 +91,8 @@ public struct NumberFieldRow: View {
 
     /// At the largest text iOS puts the name above the field, `textfield-ios`, but not in the label of a `Stepper`: there
     /// the first digit of the number was gone. So this does it everywhere: `testWholeNumberIsSeenAtTheLargestText`.
-    @ViewBuilder
     private var row: some View {
-        let row = LabeledContent(title) { field.focused($isFocused) }
-        if isStacked { row.labeledContentStyle(NameAbove()) } else { row }
+        LabeledContent(title) { field.focused($isFocused) }.labeledContentStyle(NumberFieldStyle(isStacked: isStacked))
     }
 
     @ViewBuilder
@@ -102,10 +101,12 @@ public struct NumberFieldRow: View {
         switch value {
         case .whole(let value):
             let format = NumberWithUnit(number: IntegerFormatStyle<Int>(), unit: unit)
-            TextField(title, value: value, format: format, prompt: prompt).keyboardType(.numberPad)
+            TextField(title, value: value, format: format, prompt: prompt)
+                .numberKeys(.numberPad, from: limits?.lowerBound)
         case .fraction(let value):
             let format = NumberWithUnit(number: Decimal.FormatStyle(), unit: unit)
-            TextField(title, value: value, format: format, prompt: prompt).keyboardType(.decimalPad)
+            TextField(title, value: value, format: format, prompt: prompt)
+                .numberKeys(.decimalPad, from: limits?.lowerBound)
         }
     }
 
@@ -137,12 +138,28 @@ public struct NumberFieldRow: View {
 }
 
 /// Still a `LabeledContent`, so that VoiceOver says the name once: for the field, and for the buttons of a `Stepper`.
-private struct NameAbove: LabeledContentStyle {
+/// Only the name goes to another place. The field stays the same view and keeps its keyboard.
+private struct NumberFieldStyle: LabeledContentStyle {
+    let isStacked: Bool
+
     func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading, spacing: RowMetrics.titleToNote) {
-            configuration.label
-            configuration.content
+            if isStacked { configuration.label }
+            LabeledContent {
+                configuration.content
+            } label: {
+                if !isStacked { configuration.label }
+            }
+            // As in `TextFieldRow`.
+            .labeledContentStyle(.automatic)
         }
+    }
+}
+
+extension View {
+    /// The number keys of iOS have no minus. Those for numbers and punctuation have one.
+    func numberKeys(_ keys: UIKeyboardType, from lowest: Decimal?) -> some View {
+        keyboardType((lowest ?? 0) < 0 ? .numbersAndPunctuation : keys)
     }
 }
 

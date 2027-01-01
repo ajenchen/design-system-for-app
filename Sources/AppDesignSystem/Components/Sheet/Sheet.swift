@@ -33,7 +33,7 @@ private struct SheetCancelButton: ViewModifier {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .cancel) {
-                        if hasChanges { asks = true } else { dismiss() }
+                        if hasChangesNow() { asks = true } else { dismiss() }
                     }
                     .confirmationDialog(Text(title), isPresented: $asks, titleVisibility: .visible) {
                         Button(word("捨棄所作更動", in: "Sheet"), role: .destructive) { dismiss() }

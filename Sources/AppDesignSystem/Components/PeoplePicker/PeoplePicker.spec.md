@@ -19,7 +19,7 @@ PeoplePicker(selection: $draft, suggestions: recent) { text in try await api.peo
 
 - `selection` 是 `[PersonItem]` 就能選好幾位，是 `PersonItem?` 就只能選一位。其他的參數見 SelectionList 規格的「怎麼用」。
 - `PersonItem` 是這個元件庫共用的「一個人」：`id`、名字、第二行（`subtitle`，例如團隊）、照片（`image` 或網址 `imageURL`）。產品把自己的資料轉成它。
-- 向伺服器找時，選好的人列在「建議」的最前面，後面是 `suggestions`；沒給就是伺服器對空的文字回的那些。
+- 向伺服器找時，選好的人列在「建議」的最前面，後面是 `suggestions`；沒給就是伺服器對空的文字回的那些。名單在手上時，選好的人不在名單裡，也列在那裡，才拿得掉（測試：testWhoIsNotInTheListCanBeTakenOut）。
 
 選好的人要留在表單裡、可以一個一個拿掉時，用「聯絡人」編輯電話的那種列（`wide-contacts-edit`）。選的不是人也一樣，「加入」那一列改成打開 `SelectionList`：
 
