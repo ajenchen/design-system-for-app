@@ -68,7 +68,7 @@ Chart(places) { place in                                       // 名稱長：�
 - 同一份資料在每張圖都用[同一種圖和同樣的顏色](https://developer.apple.com/design/human-interface-guidelines/charting-data)。產品的分類已經有自己的顏色（`Hue`）時，也用那一個。
 - 標題寫量的是什麼。看得出結論時，[在下面用一句話寫出來](https://developer.apple.com/design/human-interface-guidelines/charting-data)。
 - 圖的上面先寫數字，數字下面寫是哪段時間，都跟「健康」一樣（`segments-health-steps`）：數字 `largeTitle`，單位小而灰，時間是灰色的 `subheadline`，字都是 `medium`。實測：chart-number、chart-period-size、chart-period-colour、chart-period。
-- 只看一眼的[小圖](https://developer.apple.com/design/human-interface-guidelines/charting-data)也照「[健康](https://support.apple.com/zh-tw/guide/iphone/iphe3d379c32/ios)」，釘選的卡片：數字 `title` 在前，圖在後，寬78、高52，數字和長條站在同一條線上；長條是 `systemGray5`，只有最後一條有顏色；沒有軸。模擬器量不到：數字是從 Apple 的圖量的，模擬器的「健康」沒有資料。
+- 只看一眼的[小圖](https://developer.apple.com/design/human-interface-guidelines/charting-data)也照「[健康](https://support.apple.com/zh-tw/guide/iphone/iphe3d379c32/ios)」，釘選的卡片：數字 `title` 在前，圖在後，寬78、高52，數字和長條站在同一條線上；長條是 `systemGray5`，只有最後一條有顏色；沒有軸。旁邊的數字已經說了，所以每一條都寫 `.accessibilityHidden(true)`；寫在整張 `Chart` 上，旁白還是會一條一條念。模擬器量不到：數字是從 Apple 的圖量的，模擬器的「健康」沒有資料。
 - 一打開時沒有選哪一天，寫整段時間的數字，跟「健康」一樣（`segments-health-steps`）。
 - 手指在圖上移動時，用 `.chartXSelection` 在那一點加一條 `RuleMark`，並寫出那一點的數字。Apple 的「股市」就是[拖一條直線看那個時間的數字](https://developer.apple.com/design/human-interface-guidelines/charts)。
 

@@ -80,7 +80,8 @@ private struct FieldEditing: View {
 
     private var helpersLink: some View {
         NavigationLink {
-            PeoplePicker(Volunteers.all, selection: $helpers).navigationTitle("幫忙的人")
+            PeoplePicker(Volunteers.all, selection: $helpers, isEnabled: { $0.id != Volunteers.gone })
+                .navigationTitle("幫忙的人")
         } label: {
             LabeledContent(
                 "幫忙的人", value: helpers.isEmpty ? "未設定" : helpers.map(\.name).formatted(.list(type: .and))
