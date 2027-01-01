@@ -56,6 +56,11 @@ final class RowCellView: UIView {
     private var looking: Task<Void, Never>?
     private var height: CGFloat = 0
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         var view = superview
@@ -98,16 +103,18 @@ final class RowCellView: UIView {
     }
 
     /// iOS paints the cell after this view has its place, and does not say when: at once for a row that somebody taps,
-    /// later for one that is open from the start. So this looks right after the layout and twice more.
+    /// later for one that is open from the start, and grey for as long as a menu is open, also one that changes
+    /// something. So this looks for half a second after the layout, and at a row that is chosen as long as it is.
     private func lookAtGround(of cell: UICollectionViewCell) {
         looking?.cancel()
         looking = Task { [weak self, weak cell] in
-            for wait in [0, 0.1, 0.5] {
-                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-                guard !Task.isCancelled, let self, let cell else { return }
+            for look in 0... {
+                if look > 0 { try? await Task.sleep(for: .seconds(0.1)) }
+                guard !Task.isCancelled, let self, let cell, cell.window != nil else { return }
                 var now = last
                 now.isFilled = isFilled(cell)
                 tell(now)
+                guard cell.isSelected || look < 6 else { return }
             }
         }
     }

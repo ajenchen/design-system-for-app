@@ -94,6 +94,28 @@ final class ItemRowTests: XCTestCase {
         }
     }
 
+    /// The same after a menu, which makes the row grey for as long as it is open. Here it sorts the list anew.
+    func testAllWordsCanBeReadAfterAMenu() throws {
+        let isWanted = try ScreenRecorder.isWanted(
+            "itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false
+        )
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        continueAfterFailure = true
+        let recorder = try ScreenRecorder("itemrow-open-after-menu", scene: "team-work/detail")
+        let app = recorder.app
+        let name = "驗證碼第二次寄送沒有收到"
+        XCTAssertTrue(title(name, in: app).waitForExistence(timeout: 20), app.debugDescription)
+        for (index, order) in ["標題", "建立時間"].enumerated() {
+            // The page beside the list has one too.
+            let menus = app.buttons.matching(identifier: "更多").allElementsBoundByIndex
+            try XCTUnwrap(menus.min { $0.frame.minX < $1.frame.minX }, app.debugDescription).tap()
+            app.buttons[order].firstMatch.tap()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
+            try recorder.shoot("after-\(index + 1)")
+            try checkWords([(name, ["MEM-128", "進行中"])], in: recorder)
+        }
+    }
+
     /// The same for every one of several chosen rows. SwiftUI says only to the last one that it stands on blue.
     func testAllWordsOfChosenRowsCanBeRead() throws {
         let isWanted = try ScreenRecorder.isWanted(
