@@ -59,8 +59,9 @@ private struct LongestTag: View {
 private struct TokenOfSystem: View {
     var symbol: String?
 
-    /// The word grows, but the field stays as high as it is and would cut it off.
-    @ScaledMetric private var height = 28
+    /// The word grows, but the field stays as high as it is and would cut it off. In a field that is only a little higher
+    /// than the word, iOS draws the largest word below the middle and past the end of the row.
+    @ScaledMetric private var height = 44
 
     var body: some View {
         List {
