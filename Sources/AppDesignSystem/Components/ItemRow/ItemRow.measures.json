@@ -95,7 +95,7 @@
         "example": "team-work-find-ipad",
         "screen": "results",
         "from": "Cell(查出第二封為什麼沒有寄…)",
-        "to": "Avatar(arrow.turn.down.right)"
+        "to": "Cell(查出第二封為什麼沒有寄…) > Avatar(arrow.turn.down.right)"
       }
     },
     {

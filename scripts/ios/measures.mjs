@@ -140,7 +140,7 @@ function find(end, screen) {
       fitting = inner(ofType.filter((one) => flat(one).some((other) => other !== one && isNamed(wantedName)(other))))
     }
     if (fitting.length === 0) {
-      fitting = screen.own.filter(({ facts }) => facts.name === wantedType && (!wantedName || isNamed(wantedName)(facts)))
+      fitting = screen.own.filter(({ facts, frame }) => facts.name === wantedType && (!wantedName || isNamed(wantedName)(facts)) && isIn(scope, frame))
         .map(({ facts, frame }) => ({ name: facts.name, label: facts.label, frame, isOurs: true }))
     }
     if (fitting.length !== 1) {
@@ -152,6 +152,11 @@ function find(end, screen) {
     scope = found
   }
   return found
+}
+
+/** What we draw ourselves is not in the tree of iOS, so its place says in which cell it is. */
+function isIn({ frame }, [x, y, width, height]) {
+  return !frame || (x + width / 2 >= frame[0] && x + width / 2 <= frame[0] + frame[2] && y + height / 2 >= frame[1] && y + height / 2 <= frame[1] + frame[3])
 }
 
 const ancestors = (tree, node) =>
