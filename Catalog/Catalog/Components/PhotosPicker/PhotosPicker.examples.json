@@ -6,7 +6,8 @@
     {
       "id": "form",
       "title": "表單裡",
-      "detail": "按鈕自己一列，只有字。照片在它下面，沒有卡片。跟 TestFlight 的「Send Feedback」一樣。"
+      "detail": "按鈕自己一列，只有字。照片在它下面，沒有卡片。跟 TestFlight 的「Send Feedback」一樣。",
+      "waitFor": "攝影棚的相機和燈"
     },
     {
       "id": "menu",
