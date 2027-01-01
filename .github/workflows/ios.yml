@@ -102,7 +102,7 @@ jobs:
     name: Record ${{ matrix.device }} ${{ matrix.part }} (${{ matrix.screens }} screens)
     needs: [plan, build]
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       # GitHub runs about five Macs at a time for one account. A commit that has to compile gets the next one that is free.

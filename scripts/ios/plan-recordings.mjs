@@ -191,16 +191,20 @@ function plan() {
   const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
   const outdated = Object.keys(now).filter((name) => before[name]?.all !== now[name].all)
     .sort((a, b) => urgency(a) - urgency(b))
-  // Starting a simulator takes about five minutes, so a machine has to be worth it. GitHub runs a few at a time.
+  // Starting a simulator takes five to ten minutes, and GitHub runs five Macs at a time. So a part has to be worth it, and
+  // there are no more than two rounds of five.
   const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
-  const enough = Math.max(300, secondsOf(outdated) / 12)
+  const groups = Object.keys(devices).map((device) => ({ device, count: 1, names: outdated.filter((name) => now[name].device === device) }))
+    .filter(({ names }) => names.length > 0)
+  const most = Math.min(10, secondsOf(outdated) / 300)
+  const sizeOf = ({ names, count }) => secondsOf(names) / count
+  for (let count = groups.length; count < most; count++) groups.reduce((one, other) => (sizeOf(other) > sizeOf(one) ? other : one)).count++
   const parts = []
-  for (const device of Object.keys(devices)) {
-    const names = outdated.filter((name) => now[name].device === device)
-    const size = secondsOf(names) / Math.ceil(secondsOf(names) / enough)
+  for (const group of groups) {
+    const { device, names } = group
     let part
     for (const name of names) {
-      if (!part || part.seconds >= size) parts.push((part = { device, part: (part?.part ?? 0) + 1, screens: 0, seconds: 0, only: [] }))
+      if (!part || part.seconds >= sizeOf(group)) parts.push((part = { device, part: (part?.part ?? 0) + 1, screens: 0, seconds: 0, only: [] }))
       part.only.push(name)
       part.screens += now[name].screens
       part.seconds += now[name].seconds
