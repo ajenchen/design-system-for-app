@@ -38,6 +38,7 @@
       "title": "中間那一欄",
       "detail": "三欄時，一筆一筆的放在中間，跟「郵件」一樣。最左邊那一欄收在側欄的按鈕裡。",
       "fullScreen": true,
+      "iphone": false,
       "devices": [
         "ipad",
         "duo"
