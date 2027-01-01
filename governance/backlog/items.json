@@ -136,6 +136,7 @@
       "id": "TASK-18",
       "title": "從別處複製來、之後會悄悄不同步的東西，真的不同時有人說",
       "status": "done",
+      "doneRef": "c4a7f99d",
       "evidence": ["使用者 2027-01-01：「現在沒有東西會提醒你兩邊版本不同。我建議補一道檢查：workspace 的設計系統版本跟 iOS 套件當初讀的不一樣，而且顏色真的有變時，就列出差在哪裡。這只是檢查，不影響畫面，我會排進待辦一起做。」「確保所有類似情況都有最佳實務，然後這版可以處理一下」", "使用者 2027-01-01：「這應該只有 ds for app 的範疇而已？只有 ds for app 依賴別人的東西要確保ssot?」「確保是最有效率的最佳實務且對消費者和作者也是最有效率且不浪費時間的最佳實務即可」", "scripts/ios/check-app-selftest.mjs：弄壞的都找到，沒有不同就不說；scripts/ios/check-closed.mjs：先裝新版再 update 也會帶上範本"],
       "notes": "產品（npm run ios:check，多不到 0.3 秒，不用 Mac 和網路）：網頁的顏色或分類色變了就列出來，不擋；共用檔裡 Hue 沒有的分類色、只升了元件庫或圖片其中一個、共用的檔案網頁沒有讀，會擋。作者：ios:colors --check 只在顏色真的不同時紅；只用一版 iOS，寫在 scripts/ios/ios-version，換版就全部重錄。不做：另外每週比 npm 上的設計系統，因為 Dependabot 每天看，滿三天就開升級的 PR，ios:colors --check 在 PR 上就會紅；`Hue(rawValue:) ?? .blue` 這種寫法，因為共用檔裡的名字已經先擋了；每週看 Apple 有沒有新的 iOS，因為 CI 的 Mac 還沒有那一版時做不了什麼；Node、Storybook、有漏洞的套件，governance:check 和 setup:all 已經在看。設計系統發佈時也通知這裡：TASK-20。"
     },
