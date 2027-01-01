@@ -15,7 +15,7 @@ app 最上層的主要區域。層級：**原生**。用 `TabView` 加 `Tab`，�
 | 要決定的事 | 規則 | 依據 |
 |---|---|---|
 | 名稱 | 圖一定配字，字盡量只有一個詞 | Tab bars：「Include tab labels to help with navigation」；Tab bars：「Use single words whenever possible」 |
-| 符號 | 給沒有填滿的那一種，系統會換成填滿的 | Enhancing your app’s content with tab navigation：「use the outline variant. The system automatically selects the filled variant when it appears in a tab bar」 |
+| 符號 | 給外框的那一種，例如 `clock`，不是 `clock.fill`；分頁列自己換成填滿的 | Enhancing your app’s content with tab navigation：「use the outline variant. The system automatically selects the filled variant when it appears in a tab bar」 |
 | 沒有內容或沒有權限 | 分頁不停用也不藏起來，在那一區裡說明 | Tab bars：「Don’t disable or hide tab bar buttons, even when their content is unavailable」；Tab bars：「If a section is empty, explain why its content is unavailable」 |
 | 徽章 | 見 `Badge.spec.md` | — |
 | 切走再回來 | 還在原來的地方：每個分頁裡面各有一個 `NavigationStack` | Tab bars：「preserving the current navigation state within each section」 |

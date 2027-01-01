@@ -74,7 +74,7 @@ ItemRow(item.name)
     .confirmationDialog("要刪除\(item.name)嗎？", isPresented: isDeleting(item), titleVisibility: .visible) { … }
 ```
 
-滑到底就是按下第一個動作：能還原的直接刪，救不回來的先問，見 `Alert.spec.md`。依據：swipeActions：「By default, the user can perform the first action for a given swipe direction with a full swipe.」
+能還原的直接刪；救不回來的也可以放在滑動裡，但是要先問，因為滑到底就是按下第一個動作。swipeActions：「actions to delete or flag messages on a trailing edge swipe」；swipeActions：「By default, the user can perform the first action for a given swipe direction with a full swipe.」
 
 ## 不是 iOS 給的
 

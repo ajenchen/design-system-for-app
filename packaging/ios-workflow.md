@@ -5,7 +5,7 @@
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 每一個 app 都要過這兩條；有抽獎、小孩、健康、付錢或錄音的，先讀那一條：
 
 - 4.2：“Your app should include features, content, and UI that elevate it beyond a repackaged website.” 不是把網頁的畫面搬過來。
-- 5.2.5：“Don't create an app that appears confusingly similar to an existing Apple product, interface (such as Finder), app (such as the App Store, iTunes Store, or Messages) or advertising theme.” 跟 Apple 學的是怎麼做一件事。名稱、圖示、主色、用字和分頁都是自己的。
+- 5.2.5：“Don't create an app that appears confusingly similar to an existing Apple product, interface” 跟 Apple 學的是怎麼做一件事。名稱、圖示、主色、用字和分頁都是自己的。
 
 ## 1. 列出功能，不是列出畫面
 
@@ -35,7 +35,14 @@
 
 1. 先看要用的元件：規格的「在 iOS 哪裡做同一件事」找過的，直接用。沒有的，找 Apple 的使用手冊和 App Store 的圖。
 2. 真的沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
-3. 沒有元件的事（通知、鎖定畫面、錢包、鍵盤、品牌⋯），先讀[指南的目錄](https://developer.apple.com/design/human-interface-guidelines)裡那一頁。別的 app 不算。
+3. 沒有元件的事先讀 Apple 那一頁，別的 app 不算。網址是 <https://developer.apple.com/design/human-interface-guidelines>（目錄）後面加：
+   - 鎖定畫面、即時動態：`/live-activities`
+   - 通知：`/notifications`
+   - 快速鍵：`/keyboards`
+   - iPad 的選單列：`/the-menu-bar`
+   - 游標：`/pointing-devices`
+   - 手寫、簽名：`/apple-pencil-and-scribble`，程式用 `PKCanvasView`
+   - 把人留在一個 app 裡：iOS 的[「引導使用模式」](https://support.apple.com/zh-tw/111795)
 
 照 Apple 的畫面自己做的，先把那個畫面拍齊，量它的距離、字級和手勢：每一種東西、裝置、大一級的字和深色都要。沒有 Mac 就用手機截圖，照螢幕的寬換算成 pt。拍了什麼寫進「量過的」。拿不到圖也能做，照指南和規格推，寫「還沒量：為什麼」。
 
@@ -44,11 +51,11 @@
 主色、分類和狀態的顏色、用字（每一種人的說法）、資料、權限、驗證規則，網頁和 app 讀同一個檔案；規則寫不成 JSON 的，由伺服器判斷。網頁已經有就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
 - 分類和狀態寫設計系統的名稱，例如 `"deep-orange"`，用 `Hue(rawValue:)` 讀。
-- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色、深色和「增強對比」的都要；沒有，就用設計系統的藍色，範本已經放好了。
+- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色、深色和各自的「增加對比」都要；沒有，就用設計系統的藍色，範本已經放好了。
 
 ## 5. 用元件庫的元件做
 
-讀 `llms.txt` 最前面那一組（顏色、字級、版面、用字），和要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
+讀 `llms.txt` 最前面那一組，和要用的元件的 `*.spec.md`。
 
 - 比 iOS 26 新的 API 用 `if #available` 包起來，沒有時也要好用。
 - 第一個畫面外面要留著 `RecordingStage`，錄影才能重來。
@@ -97,13 +104,13 @@
 
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
-| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有的名稱（連不到 Apple 就略過）和元件庫沒有的參數；別的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
+| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有的名稱和元件庫沒有的參數；別的錯，到 Mac 建置時才知道 |
 | `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
 | `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。開著時改了 flow.json，執行 `npm run ios:stories` |
 | `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`；`-- --package` 裝成一個檔案 |
 | `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 跟錄影一樣；`-- --library` 也看元件庫 |
 | `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 換裝置，`all` 是每一種 |
-| `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影。建置失敗，就說出 Xcode 說的錯 |
+| `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影 |
 
 | 在 Mac | 用途 |
 |---|---|

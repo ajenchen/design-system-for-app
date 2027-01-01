@@ -21,7 +21,7 @@
 ## 字放大的時候
 
 - 換行，不縮小；別處看得到全文才截斷。置中的列截在哪裡、什麼時候選不截的，見 Layout「一列的排法」。Typography：「Avoid truncating text in scrollable regions unless people can open a separate view to read the rest of the content」。
-- 並排的東西在最大的五種字級（輔助使用字級）改成上下排。Typography：「consider using a stacked layout where text appears above secondary items」。要互相比較的，比的那一項當小標題，每一個的值排在下面。[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)：「Group related items to clearly express related information or functions.」
+- 並排的東西在最大的五種字級（輔助使用字級）改成上下排。Typography：「consider using a stacked layout where text appears above secondary items」。要互相比較的，比的那一項當小標題，每一個的值排在下面：「月費」下面一行「輕量方案：299元」，再一行「全家方案：599元」。[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)：「Group related items to clearly express related information or functions.」
 - 圖示用 SF Symbols，會一起放大。Typography：「When you use SF Symbols, you get icons that scale automatically with Dynamic Type size changes」。自己定的尺寸用 `@ScaledMetric`。
 
 ```swift

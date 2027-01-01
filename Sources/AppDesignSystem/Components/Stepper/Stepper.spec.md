@@ -21,6 +21,8 @@ Stepper(value: $copies, in: 1...500) {
 }
 ```
 
+到了最多或最少，iOS 自己把那一邊停用；為什麼只能到這裡，寫在 `Section` 的 `footer`：「教室最多坐30人。」（[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「Show people when a command can’t be carried out and help them understand why」）。
+
 數字現在不能改時，用 `LabeledContent` 顯示，不要整列停用。iOS 的加減鈕停用以後，名稱和「＋」還是全黑，看起來還能按（iOS 27 的模擬器看過）。只能看的值，照「設定」的「機型名稱」（模擬器的畫面：`settings-about`）。
 
 ## 不是 iOS 給的

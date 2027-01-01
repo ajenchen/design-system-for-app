@@ -1,20 +1,26 @@
 # 做或改一個元件
 
-規則在 `governance/overlay.md`。要寫哪一種檔案，就看這裡的那一節。
+規則在 `governance/overlay.md`。
 
 ## 步驟
 
 1. 查 iOS 有沒有，再決定層級，寫在 `Sources/AppDesignSystem/Components/<名稱>/<名稱>.spec.md` 的開頭，也寫為什麼不是上一種：**原生**（iOS 有，直接用。也要有規格：何時用、怎麼用才跟整套一致）、**原生加固定組法**（例：`TextFieldRow`、`ItemRow`、`SelectionList`）、**自製**（iOS 真的沒有，例：`Tag`、`Avatar`）。
 2. 需要程式的才寫 SwiftUI。內距外面加 `.spec(…)`，裡面加 `.specContent()`，Dev Mode 才看得到。畫的顏色和回報的顏色用同一個值。
 3. 範例寫在 `Catalog/Catalog/Components/<名稱>/`：`<名稱>.examples.json` 寫有哪些範例，`<名稱>Examples.swift` 畫出來。`group` 要是 `Catalog.swift` 裡的一組。虛構的內容放 `Catalog/Catalog/App/SampleData.swift`，只有一個元件用的放它的範例檔。
-   - 拿掉也不會少懂什麼的加 `"proof": true`：照樣錄和量，目錄、側欄和元件頁不列。
-   - 說得出它證明哪一條規則、量測或測試，而且別處看不到，才多錄。只差一列或一個值，加進現有的頁。
+   - 使用者不看也不會少懂什麼的，加 `"proof": true`：照樣錄和量，目錄、側欄和元件頁不列。
+   - 說得出它證明哪一條規則、量測或測試，別處看不到，才多錄；沒有人再提到它，就拿掉。只差一列或一個值，加進現有的頁。
    - 流程和排法隨寬度改變的範例，加 `"devices": ["ipad", "duo", "duo-folded"]`；只是變寬，一個元件有一張就夠。
-   - 深色、字級、橫拿、捲動由工具拍，不另開一頁。測試自己打開、自己量的頁加 `"only": "test"`：不拍，也不列。
+   - 只有測試會打開的頁加 `"only": "test"`：不拍，也不列。下表的由工具拍，不另開一頁。
    - iOS 另外畫的畫面（快速查看、分享面板）還在載入時是空的：用 `"waitFor"` 寫上面一定會有的標籤或識別碼，看到了才拍。
-   - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。元件頁會自己產生。
+   - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。
 4. 推送。CI 先查編譯和不用錄影的，再只重錄改到的畫面、跑 Apple 無障礙稽核，最後用瀏覽器點過每個元件。`node scripts/ios/plan-recordings.mjs plan` 列出會錄哪些。
 5. 沒參與做的人看過才算完成：`packaging/ios-workflow.md` 的第 7 步，`node scripts/ios/reading.mjs --ask`。
+
+| 拍什麼 | 在哪裡 | 哪些範例 |
+|---|---|---|
+| 平常、最大字級 | iPhone，和 `devices` 寫的 | 每一個 |
+| 深色 | 只有 iPhone | 每一個 |
+| 捲動、打字、搜尋、橫放、大一級的字、從右到左 | iPhone；iPad 拍橫放、窄視窗 | 一種排法一個 |
 
 示範產品也一樣：畫面在 `Catalog/Catalog/Products/<產品>/`，步驟在旁邊的 `<流程>.flow.json`（怎麼寫見 `packaging/ios-workflow.md` 的第 6 步），在 `Catalog/CatalogUITests/` 走一遍，畫面的名稱要一致。每一件事照 iOS 的哪裡做，寫在同一個資料夾的 `<產品>.spec.md`，用「在 iOS 哪裡做同一件事」那張表，第四欄直接寫從那裡拿了什麼。
 
@@ -30,7 +36,6 @@
 | 數量 | `limit` 是總共可以有幾個，`remaining` 是還可以加幾個，`maxShown` 是最多畫幾個 |
 | 今天 | 讀 `@Environment(\.today)`，init 不收 `today`。只有預覽和測試會設定它 |
 | 欄位 | 先名稱再 id：`FilterField.text("名稱", id: "name")`。人的參數叫 `people` |
-| 取消和關閉 | 見 NavigationBar 規格的「動作放哪裡」 |
 
 ## 依據怎麼寫
 
@@ -119,7 +124,7 @@
 
 | 技能 | 在這裡怎麼做 |
 |---|---|
-| `ui-flow`、`delivery-handoff` | 流程頁由 `<流程>.flow.json` 和 UI 測試錄到的畫面產生，不手畫；缺畫面就補測試，不補圖。它就是交接物，Dev Mode 看得到尺寸、token 和 SwiftUI 寫法 |
+| `ui-flow`、`delivery-handoff` | 流程頁由 `<流程>.flow.json` 和 UI 測試錄到的畫面產生，不手畫；缺畫面就補測試，不補圖。它就是交接物 |
 | `prototype` | 每個候選做法是同一個產品的另一個起點（`Catalog/Catalog/App/Products.swift` 裡的 `<產品>/<做法>`）和自己的一份 `.flow.json`，在 Storybook 並排比較 |
 | `visual-audit`、`product-ui-audit` | 上面第 5 步 |
 | `ux-audit` | 用 UI 測試實際操作；錄影時已經跑 Apple 的無障礙稽核，結果在每張圖旁邊的 `.json` |

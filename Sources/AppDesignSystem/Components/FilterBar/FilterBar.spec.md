@@ -39,7 +39,7 @@ List(found) { … }
 | 項目 | 規則 | 依據 |
 |---|---|---|
 | 每一個 | 只寫字，不放圖示 | App Store Connect 的「Territories」（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）；[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Consider using text when a short label communicates more clearly than an icon.」 |
-| 關著 | 灰底黑字，iOS 的 `.bordered`，見下面「關著的底」和「關著的字」 | 同一張圖；測試：testFilterMenuSaysWhatIsChosen |
+| 關著 | 灰底黑字：`.bordered` 再換底和字的顏色，見下面「關著的底」和「關著的字」 | 同一張圖；測試：testFilterMenuSaysWhatIsChosen |
 | 開著 | 填滿主色，字是白的，iOS 的 `.borderedProminent` | App Store Connect 的圖上沒有開著的，所以照「提醒事項」的[標籤](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)：也是清單上面的一排，點一下就過濾，能選好幾個，沒選的一樣是灰底黑字；圓角是現在的 iOS 的：實測：filterbar-corner |
 | 點了開選單的 | 字的後面有小一點的向下箭頭，跟字寫在同一個 `Text` 裡。選了以後，欄位名換成選到的值 | App Store Connect 的「Territories」（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)），由 `Text` 排；測試：testFilterMenuSaysWhatIsChosen |
 | 打開全部條件的按鈕 | 第一顆，圓的，只有三條線，跟旁邊的一樣高（測試：testFiltersAreAsHighAsEachOther） | App Store Connect 的第一顆（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）；[Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)「use an interface icon that communicates its purpose」 |

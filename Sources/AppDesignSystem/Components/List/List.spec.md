@@ -14,7 +14,7 @@ List {
     Section {
         ForEach(items) { item in
             NavigationLink(value: item) { ItemRow(…) }
-                .swipeActions { Button("刪除", systemImage: "trash", role: .destructive) { … } }
+                .swipeActions(edge: .leading) { Button("釘選", systemImage: "pin") { … } }   // 再按一次就還原
         }
     } header: {
         Text("可以借")     // 不放筆數：iOS 會把名字畫成細的、數字畫成粗的
@@ -31,7 +31,7 @@ List {
 | 很長、只有一種東西的清單 | `.listStyle(.plain)`，列一直到螢幕邊 | 「聯絡人」（`contacts-list`） |
 | 分組 | `Section`，有標題和說明 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「the grouped style uses headers, footers, and additional space to separate groups of data」 |
 | 重新整理 | `.refreshable`，不另外放按鈕 | [`refreshable`](https://developer.apple.com/documentation/swiftui/view/refreshable(action:))「the list enables a standard pull-to-refresh gesture」 |
-| 滑動動作 | 刪除放右邊的最外面，切換的放左邊 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))「toggle a message as unread on a swipe from the leading edge, and actions to delete or flag messages on a trailing edge swipe」 |
+| 滑動動作 | 刪除放右邊的最外面，寫法見 Menu 規格的「刪除」；切換的放左邊 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))「toggle a message as unread on a swipe from the leading edge, and actions to delete or flag messages on a trailing edge swipe」 |
 | 選好幾列 | `List(selection:)` 加 `.toolbar { EditListButton() }`。選到的列的底色由 iOS 給，不指定 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「people must enter an edit mode before they can select table items」 |
 | 旁邊開著一筆，又能選好幾筆 | 兩種用同一個 `List(selection:)`，綁一個 `Set`，寫法在下面。選完時 iOS 會把它清空：照著清空，開著的那一筆會關掉；不理它，那一列就不再標出來 | [`List`](https://developer.apple.com/documentation/swiftui/list)「creates a list that supports multiple selections」；留在開著的那一筆，測試：testOpenRowStaysWhenChoosingIsOver |
 | 有的列不能選 | `.selectionDisabled(…)`，用 `Section` 的說明寫為什麼。iOS 不在那一列畫圓圈，也不留空位，照它的；選東西的 `SelectionList` 才留著圓圈 | 只有 iOS 的列，測試：testRowsThatIOSDoesNotChoose |

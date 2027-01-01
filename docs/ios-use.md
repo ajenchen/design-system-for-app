@@ -2,10 +2,10 @@
 
 ## 加到已經有的 app
 
-1. 在 app 的資料夾執行 `npm install --save-exact @qijenchen/app-design-system`。它沒有其他相依套件。`node_modules` 不進 git，所以在別台電腦和 CI 上，要先 `npm ci` 才能開 Xcode。
+1. 在 app 的資料夾執行 `npm install --save-exact @qijenchen/app-design-system`。`node_modules` 不進 git，所以在別台電腦和 CI 上，要先 `npm ci` 才能開 Xcode。
 2. 在 Xcode 選 File → Add Package Dependencies → Add Local，選 `node_modules/@qijenchen/app-design-system`，把 `AppDesignSystem` 加到 app。
 3. 在 Build Settings 把 Swift Language Version 設成 6。還不能換的 app，把 Forward Trailing Closures 設成 Yes。兩個都沒設，`ItemRow("…") { … }` 這類寫法會把內容放到別的位置，Xcode 只會警告。
-4. 在專案的 Info → Localizations 加上繁體中文。元件自己的字有中文和英文，app 沒有的語言不會出現。
+4. 在專案的 Info → Localizations 加上繁體中文。元件自己的字有中文和英文，app 沒有的語言不會出現。手機是別的語言時，用手機語言順序裡的下一種；都沒有，就用 app 在 Xcode 設的開發語言。
 5. 會拍照的 app，在 Info 加上相機的用途說明（`NSCameraUsageDescription`），不然一開相機 app 就會關閉。
 6. 在畫面裡匯入，放進系統的 `List`、`Form` 和工具列。邊距、分隔線、深色和字級由 iOS 處理。
 
@@ -27,7 +27,7 @@ struct EquipmentList: View {
 
 app 自己有同名的型別時（例如 `Tag`、`Photo`、`Comment`），元件庫的寫成 `AppDesignSystem.Tag`。
 
-每個元件的規格在套件裡，從 `llms.txt` 開始看。人和 AI 讀的是同一份。
+每個元件的規格在套件裡，從 `llms.txt` 開始看。
 
 ## 開一個新產品
 
@@ -128,8 +128,6 @@ npx @qijenchen/app-design-system init garden-club --closed-network
 `init` 把鏡像的網址寫進產品的 `governance/npm-registry.json`，權杖留在自己的 `~/.npmrc`。`--closed-network` 是說這裡只連得到鏡像；少了哪些檢查，每次 `npm run setup:all` 都會列出來。加到已經有網頁的產品時，這個檔案已經在了。其他設定，例如檢查用的瀏覽器從哪裡下載，看產品 repo 的 `docs/01-first-time-setup.md`；沒有設定時，檢查用電腦上的 Chrome。
 
 只用元件的 app 不需要鏡像，把一個檔案帶進去就好：`npm install ./qijenchen-app-design-system-<版號>.tgz`。
-
-沒有 Mac、也連不到 GitHub 的網路，做得到的就是上一節寫的那些。
 
 ### 把做好的 Storybook 帶進去看
 
