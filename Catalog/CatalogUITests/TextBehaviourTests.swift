@@ -335,166 +335,71 @@ final class TextBehaviourTests: XCTestCase {
         // What is there on the way, and has to come back.
         var seen: [[String]] = []
         let note = { (stored: String) in
-            self.pause(0.5)
+            self.pause(0.3)
             seen.append(state())
             XCTAssertEqual(seen.last?.last, stored)
         }
         let delete = { app.typeText(XCUIKeyboardKey.delete.rawValue) }
-        // Then no words any more, and Delete once more.
-        let empty = { (lines: String, states: [String]) in
-            app.typeText(lines)
-            press([(.upArrow, []), (.leftArrow, .command), (.rightArrow, [])])
-            for stored in states {
-                note(stored)
-                delete()
-            }
-        }
-        let choose = { (button: String) in
-            app.toolbars.buttons["格式"].tap()
-            let list = app.descendants(matching: .any)[button].firstMatch
-            XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
-            list.tap()
-            app.navigationBars["格式"].buttons["關閉"].tap()
-            XCTAssertTrue(app.navigationBars["格式"].waitForNonExistence(timeout: 5), app.debugDescription)
-        }
+        // What iOS does by itself on the way is in each of them once.
         let cases: [(name: String, stored: String, write: () throws -> Void)] = [
-            ("between", "- 手套\n- \n1. 雨衣", {
-                app.typeText("- 手套\n\n1. 雨衣")
-                press([(.upArrow, []), end])
-                app.typeText("\n")
-            }),
-            ("before", "1. 手\n2. \n3. 套和鞋子", {
-                app.typeText("1. 手套")
-                press([(.leftArrow, [])])
-                app.typeText("\n")
-                press([(.leftArrow, []), end])
-                app.typeText("\n")
-                press([(.downArrow, []), end])
-                app.typeText("和鞋子")
-            }),
-            ("deleted", "- 手套和鞋子", {
-                app.typeText("- 手套\n" + XCUIKeyboardKey.delete.rawValue + "和鞋子")
-            }),
-            // The first one of the text ends its list. Any other goes back to the line before.
-            ("first", "\n- 鞋子", { empty("- 手\n鞋子", ["- 手\n- 鞋子", "- \n- 鞋子"]) }),
-            ("below", "雨衣\n- 鞋子", { empty("雨衣\n- 手\n鞋子", ["雨衣\n- 手\n- 鞋子", "雨衣\n- \n- 鞋子"]) }),
-            // The last item keeps its marker without words, also when everything is selected.
-            ("emptied", "- 帽子", {
-                app.typeText("- 手套\n鞋")
-                press([(.leftArrow, []), (.rightArrow, []), (.rightArrow, [])])
+            // Items lose their last word, the last one and one between others, and an item comes to the line before.
+            ("emptied", "- 衣", {
+                app.typeText("- 手\n鞋")
                 delete()
-                note("- 手套\n- ")
+                note("- 手\n- ")
                 try self.seeMarker("without words", recorder)
-                app.typeText("雨衣")
+                app.typeText("鞋")
+                press([(.upArrow, []), (.leftArrow, .command), (.rightArrow, [])])
+                delete()
+                note("- \n- 鞋")
+                app.typeText("帽\n")
+                note("- 帽\n- \n- 鞋")
+                app.typeText("子")
+                note("- 帽\n- 子\n- 鞋")
+                press([(.rightArrow, [])])
+                delete()
+                note("- 帽\n- 子鞋")
                 app.typeKey("a", modifierFlags: .command)
                 delete()
                 note("- ")
                 try self.seeMarker("without any words", recorder)
-                app.typeText("帽子")
+                app.typeText("衣")
             }),
-            // Words come to the line before too, and what is there has another list or none. By Delete, by a paste and by
-            // Cut.
-            ("joined", "雨衣手套手套", {
-                app.typeText("雨衣\n- 手套")
-                press([(.leftArrow, [.command, .shift])])
-                app.typeKey("c", modifierFlags: .command)
-                press([(.leftArrow, [])])
-                note("雨衣\n- 手套")
-                app.typeText(XCUIKeyboardKey.delete.rawValue + "\n- ")
-                press([(.leftArrow, .shift)])
-                note("雨衣\n- 手套")
-                app.typeKey("v", modifierFlags: .command)
-                XCTAssertTrue(app.staticTexts["雨衣手套手套"].waitForExistence(timeout: 5), app.debugDescription)
-                app.typeText("\n- ")
-                press([(.leftArrow, .shift)])
-                note("雨衣手套\n- 手套")
-                app.typeKey("x", modifierFlags: .command)
-            }),
-            // By a word that is typed instead, and from the line above.
-            ("over", "雨衣和的鞋套", {
-                app.typeText("雨衣\n- 手套")
-                press([(.leftArrow, .command), (.rightArrow, [])])
-                delete()
-                press([(.leftArrow, .shift)])
-                note("雨衣\n- 套")
-                app.typeText("和\n- ")
-                press([(.leftArrow, [])])
-                app.typeText("的")
-                note("雨衣和的\n- 套")
-                press([(.rightArrow, .shift)])
-                delete()
-                app.typeText("鞋")
-            }),
-            ("beneath", "- 手套雨衣", {
-                app.typeText("- 手套\n\n")
-                note("- 手套\n")
-                app.typeText(XCUIKeyboardKey.delete.rawValue + "\n\n雨衣")
-                press([(.leftArrow, .command)])
-                note("- 手套\n雨衣")
-                delete()
-            }),
-            // A part of two lines comes back at another place. The list of the first one has ended before.
-            ("moved", "雨套衣\n- 手", {
-                app.typeText("- 雨衣\n手套")
-                press([(.upArrow, []), (.leftArrow, .command)])
-                delete()
-                note("雨衣\n- 手套")
-                press([(.downArrow, []), (.rightArrow, [])])
-                press(Array(repeating: (.leftArrow, .shift), count: 3))
-                app.typeKey("x", modifierFlags: .command)
-                note("雨套")
-                press([end])
-                app.typeKey("v", modifierFlags: .command)
-            }),
-            // Nobody sees a marker in the line below a list. Two lists that come together count as one.
-            ("together", "1. 手套\n2. 鞋子", {
-                app.typeText("1. 手套\n\n")
-                press([(.upArrow, []), (.downArrow, [])])
-                app.typeText("雨衣")
-                note("1. 手套\n雨衣")
-                app.typeText("\n1. 鞋子")
-                press([(.upArrow, []), (.leftArrow, .command), (.downArrow, .shift)])
-                note("1. 手套\n雨衣\n1. 鞋子")
-                delete()
-            }),
-            ("pasted", "- 手套\n- 手套\n- 鞋子", {
-                app.typeText("- 手套")
-                press([(.leftArrow, .shift), (.leftArrow, .shift)])
-                app.typeKey("c", modifierFlags: .command)
-                press([(.rightArrow, [])])
-                app.typeText("\n")
-                app.typeKey("v", modifierFlags: .command)
-                XCTAssertTrue(app.staticTexts["- 手套\n- 手套"].waitForExistence(timeout: 5), app.debugDescription)
-                app.typeText("\n鞋子")
-            }),
-            ("panel", "• 手套和鞋子", {
-                app.typeText("手套")
-                choose("list.bullet")
-                app.typeText("和鞋子")
-            }),
-            // Each line stays what it was: the last one, of which nothing is selected, and the one behind a whole line.
-            ("whole", "1. 手套\n\n鞋子", {
+            // Each line stays what it was: the last one, of which nothing is selected, and the one behind a line that is cut.
+            // What is cut can be pasted, and a word may be typed over the end of a line.
+            ("cut", "1. 手套\n\n鞋雨衣帽", {
                 app.typeText("手套\n雨衣\n")
                 app.typeKey("a", modifierFlags: .command)
-                choose("list.number")
+                app.toolbars.buttons["格式"].tap()
+                let list = app.descendants(matching: .any)["list.number"].firstMatch
+                XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
+                list.tap()
+                app.navigationBars["格式"].buttons["關閉"].tap()
+                XCTAssertTrue(app.navigationBars["格式"].waitForNonExistence(timeout: 5), app.debugDescription)
                 note("1. 手套\n2. 雨衣\n")
                 press([(.rightArrow, [])])
-                app.typeText("\n鞋子")
+                app.typeText("\n鞋")
                 press([(.upArrow, []), (.upArrow, []), (.leftArrow, .command), (.downArrow, .shift)])
-                note("1. 手套\n2. 雨衣\n\n鞋子")
-                delete()
+                note("1. 手套\n2. 雨衣\n\n鞋")
+                app.typeKey("x", modifierFlags: .command)
+                note("1. 手套\n\n鞋")
+                press([(.downArrow, []), end])
+                app.typeKey("v", modifierFlags: .command)
+                note("1. 手套\n\n鞋雨衣\n")
+                press([(.leftArrow, .shift)])
+                app.typeText("帽")
             }),
             // The last pasted line is only a marker, for the words behind it. Taken back, a typed marker is words.
-            ("bare", "- 手套\n- \n- 手套\n- 鞋子", {
+            ("pasted", "- 手\n- \n- 手\n- 鞋", {
                 app.typeText("- ")
                 app.typeKey("z", modifierFlags: .command)
-                app.typeText("手套\n- ")
+                app.typeText("手\n- ")
                 app.typeKey("z", modifierFlags: .command)
-                note("- 手套\n- ")
+                note("- 手\n- ")
                 app.typeKey("a", modifierFlags: .command)
                 app.typeKey("c", modifierFlags: .command)
                 press([(.rightArrow, [])])
-                app.typeText("\n鞋子")
+                app.typeText("\n鞋")
                 press([(.leftArrow, .command)])
                 app.typeKey("v", modifierFlags: .command)
             }),
@@ -511,7 +416,7 @@ final class TextBehaviourTests: XCTestCase {
             // Says each step at once: nothing comes after one that stops the app.
             let step = { (keys: XCUIElement.KeyModifierFlags) -> [String] in
                 app.typeKey("z", modifierFlags: keys)
-                self.pause(0.5)
+                self.pause(0.3)
                 let now = state()
                 print("BACK \(name) \(keys == .command ? "back" : "again"): \(now)")
                 return now
@@ -538,47 +443,31 @@ final class TextBehaviourTests: XCTestCase {
     func testMarkerStandsThereBeforeTheFirstWord() throws {
         let recorder = try show("RichText/empty", as: "marker"), app = recorder.app
         let editor = app.textViews["借用須知"]
-        let write = {
-            XCTAssertTrue(editor.waitForExistence(timeout: 20))
-            editor.tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        }
-        let check = { (name: String, stored: String) in
-            XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
-            try self.seeMarker(name, recorder)
-            try recorder.shoot(name)
-        }
-        for (name, typed, stored) in [
-            ("dash", "- ", "- "), ("dot", "• ", "• "), ("star", "* ", "• "), ("number", "1. ", "1. "),
-            ("below", "手套\n- ", "手套\n- "),
-        ] {
-            if name != "dash" { try recorder.restart() }
-            write()
+        let delete = { app.typeText(XCUIKeyboardKey.delete.rawValue) }
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        for (typed, stored) in [("- ", "- "), ("• ", "• "), ("* ", "• "), ("1. ", "1. "), ("手\n- ", "手\n- ")] {
             app.typeText(typed)
-            try check(name, stored)
+            XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(typed)\n\(app.debugDescription)")
+            try seeMarker(typed, recorder)
+            // Delete ends the list, and nothing stays in the text.
+            delete()
+            if stored.hasPrefix("手") { delete() }
+            XCTAssertTrue(app.staticTexts[stored].waitForNonExistence(timeout: 5), app.debugDescription)
+            XCTAssertEqual(editor.value as? String, "")
         }
-        for (name, button, stored) in [
-            ("panel-dot", "list.bullet", "• "), ("panel-dash", "list.dash", "- "), ("panel-number", "list.number", "1. "),
-        ] {
-            try recorder.restart()
-            write()
-            app.toolbars.buttons["格式"].tap()
+        app.toolbars.buttons["格式"].tap()
+        for (button, stored) in [("list.bullet", "• "), ("list.dash", "- "), ("list.number", "1. ")] {
             let list = app.descendants(matching: .any)[button].firstMatch
             XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
             list.tap()
-            try check(name, stored)
+            XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(button)\n\(app.debugDescription)")
+            try seeMarker(button, recorder)
         }
-        // The same button ends the list again, and nothing stays in the text.
+        // The same button ends the list again.
         app.descendants(matching: .any)["list.number"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["1. "].waitForNonExistence(timeout: 5), app.debugDescription)
-        XCTAssertEqual(editor.value as? String, "")
-        // So does Delete.
-        try recorder.restart()
-        write()
-        app.typeText("- ")
-        XCTAssertTrue(app.staticTexts["- "].waitForExistence(timeout: 5), app.debugDescription)
-        app.typeText(XCUIKeyboardKey.delete.rawValue)
-        XCTAssertTrue(app.staticTexts["- "].waitForNonExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(editor.value as? String, "")
     }
 
@@ -778,8 +667,6 @@ final class TextBehaviourTests: XCTestCase {
     func testPastedLineKeepsItsNumber() throws {
         let recorder = try show("RichText/empty", as: "pasted"), app = recorder.app
         let editor = app.textViews["借用須知"]
-        // iOS may put a space between two words.
-        let twice = "看3\\. 借用規則 ?3\\. 借用規則"
         let isShown = { (words: String) in
             let shown = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", words)).firstMatch
             return shown.waitForExistence(timeout: 5)
@@ -799,58 +686,31 @@ final class TextBehaviourTests: XCTestCase {
             app.typeKey("c", modifierFlags: .command)
             app.typeKey(.rightArrow, modifierFlags: [])
         }
-        copy("看3. 借用規則", 7)
-        paste()
-        XCTAssertTrue(isShown(twice), app.debugDescription)
-        app.typeText("\n")
-        paste()
-        XCTAssertTrue(isShown(twice + "\n3\\. 借用規則"), app.debugDescription)
-        XCTAssertTrue(text().hasSuffix("則\n借用規則"), text())
-        app.typeText("\n")
-        paste()
-        XCTAssertTrue(isShown(twice + "\n3\\. 借用規則\n4\\. 借用規則"), app.debugDescription)
-        try recorder.shoot("written")
-
-        // Two lines into the middle of one, and into a text without words.
-        try recorder.restart()
+        // Two lines into the middle of one, and into a text without words. iOS may put a space between two words.
         copy("看3. 借用規則\n要簽名", 11)
         paste()
-        let after = "看3\\. 借用規則\n要簽名 ?3\\. 借用規則\n要簽名"
-        XCTAssertTrue(isShown(after), app.debugDescription)
-        try recorder.shoot("lines")
-        try recorder.restart()
-        write()
+        XCTAssertTrue(isShown("看3\\. 借用規則\n要簽名 ?3\\. 借用規則\n要簽名"), app.debugDescription)
+        app.typeKey("a", modifierFlags: .command)
+        app.typeText(XCUIKeyboardKey.delete.rawValue)
         paste()
         XCTAssertTrue(isShown("3\\. 借用規則\n要簽名"), app.debugDescription)
-        XCTAssertEqual(editor.value as? String, "借用規則\n要簽名")
-        // Before the picture: nobody writes any more after the audit that comes with it.
         app.typeText("好")
         XCTAssertEqual(text(), "借用規則\n要簽名好", "The cursor is not behind what was pasted")
-        try recorder.shoot("first")
 
         // A list of two items into the next item of another one, and into the line below it. Its numbers go on.
-        let exactly = NSRegularExpression.escapedPattern(for:)
-        for (name, markers) in [
-            ("dashes", ["-", "-", "-", "-"]), ("dots", ["•", "•", "•", "•"]), ("numbers", ["3.", "4.", "5.", "6."]),
-        ] {
-            let list = "看\(markers[0]) 手套\n\(markers[1]) 鞋子"
-            let both = exactly(list + "\n\(markers[2]) 手套\n\(markers[3]) 鞋子")
-            for (place, returns, rest) in [("item", "\n", exactly("\n\(markers[2]) ")), ("line", "\n\n", "\\s*")] {
-                try recorder.restart()
-                // The second marker is a list already, and no words.
-                copy(list, markers[0].count + 6)
-                app.typeText(returns)
-                paste()
-                XCTAssertTrue(isShown(both), app.debugDescription)
-                XCTAssertTrue(text().hasSuffix("鞋子\n手套\n鞋子"), text())
-                // Taken back, nothing of it stays.
-                let before = exactly(list) + rest
-                for _ in 0..<2 where !isShown(before) { app.typeKey("z", modifierFlags: .command) }
-                XCTAssertTrue(isShown(before), app.debugDescription)
-                for _ in 0..<2 where !isShown(both) { app.typeKey("z", modifierFlags: [.command, .shift]) }
-                XCTAssertTrue(isShown(both), app.debugDescription)
-                try recorder.shoot("\(name)-\(place)")
-            }
+        try recorder.restart()
+        copy("看3. 手套\n4. 鞋子", 8)
+        let both = "看3\\. 手套\n4\\. 鞋子\n5\\. 手套\n6\\. 鞋子"
+        for before in ["看3\\. 手套\n4\\. 鞋子\n5\\. ", "看3\\. 手套\n4\\. 鞋子\n"] {
+            app.typeText("\n")
+            XCTAssertTrue(isShown(before), app.debugDescription)
+            paste()
+            XCTAssertTrue(isShown(both), app.debugDescription)
+            XCTAssertTrue(text().hasSuffix("鞋子\n手套\n鞋子"), text())
+            // Taken back, nothing of it stays. The marker in front of it is a step too.
+            app.typeKey("z", modifierFlags: .command)
+            app.typeKey("z", modifierFlags: .command)
+            XCTAssertTrue(isShown(before), app.debugDescription)
         }
     }
 

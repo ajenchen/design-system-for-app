@@ -152,7 +152,7 @@ final class TextView: UITextView {
         return textStorage.attribute(Self.isForMarker, at: last, effectiveRange: nil) == nil ? last + 1 : last
     }
 
-    private func list(of line: NSRange) -> NSTextList? {
+    func list(of line: NSRange) -> NSTextList? {
         line.length > 0 ? textStorage.attributes(at: line.location, effectiveRange: nil).list : nil
     }
 
@@ -293,6 +293,12 @@ final class TextView: UITextView {
             super.deleteBackward()
         }
         delegate?.textViewDidChange?(self)
+    }
+
+    /// What its delegate cuts itself, iOS does not put on the pasteboard.
+    override func cut(_ sender: Any?) {
+        copy(sender)
+        super.cut(sender)
     }
 
     override func toggleBoldface(_ sender: Any?) {
@@ -686,8 +692,12 @@ extension RichTextModel: UITextViewDelegate {
             if words.location < end { edit(NSRange(location: words.location, length: end - words.location), typing: "") }
             return false
         }
-        let hasLines = text(in: words).contains(where: \.isNewline) && hasLists
-        if hasLines, typed.isEmpty {
+        let gone = text(in: words), line = (view.text as NSString).paragraphRange(for: words)
+        let hasLines = gone.contains(where: \.isNewline) && hasLists
+        // iOS puts a space into an item that loses its last word, and does not note it.
+        let item = text(in: NSRange(location: line.location, length: min(NSMaxRange(line), end) - line.location))
+        let isEmptied = view.list(of: line) != nil && item.trimmingCharacters(in: .newlines) == gone
+        if hasLines || isEmptied, typed.isEmpty {
             edit(words, typing: "")
             return false
         }
