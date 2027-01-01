@@ -93,8 +93,8 @@
       "title": "套件附一個技能：把網頁產品做成 iOS app",
       "status": "done",
       "doneRef": "ae663ef8",
-      "evidence": ["使用者 2027-01-01 問「有需要哪一部分變成技能嗎」；步驟在 packaging/ios-workflow.md，規則在 packaging/template/governance/overlay.md"],
-      "notes": "沒有技能檔：設計系統的 governance:check 只收它自己清單裡的技能（GOV-SKILL-004、GOV-EXTENSION-001），子資料夾也不收。所以觸發的那一句寫在 packaging/template/governance/overlay.md，每次都載入；步驟只在 packaging/ios-workflow.md。要放技能檔，得先改 ajenchen/design-system，那要使用者同意。"
+      "evidence": ["使用者 2027-01-01 問「有需要哪一部分變成技能嗎」；步驟在 packaging/ios-workflow.md，規則在 packaging/template/governance/overlay.md", "使用者 2027-01-01 問：「是否要列出不客製化無法滿足的功能需求以及列出如何最符合 iOS 或是世界級設計（若找不到 iOS 依據的話，則是以世界級的設計用 iOS 的設計語言推導？）地滿足功能需求的建議讓執行這個流程的人可以決策？合理的話，看你建議安排在流程的哪一段？」"],
+      "notes": "沒有技能檔：設計系統的 governance:check 只收它自己清單裡的技能（GOV-SKILL-004、GOV-EXTENSION-001），子資料夾也不收。所以觸發的那一句寫在 packaging/template/governance/overlay.md，每次都載入；步驟只在 packaging/ios-workflow.md。要放技能檔，得先改 ajenchen/design-system，那要使用者同意。 2027-01-01 補上「iOS 沒有的」：packaging/ios-workflow.md 第 2 步，跟功能表一起給使用者確認一次；scripts/ios/plan-of-app.mjs 擋下「以後做：iOS 沒有」就帶過的。"
     },
     {
       "id": "TASK-14",
