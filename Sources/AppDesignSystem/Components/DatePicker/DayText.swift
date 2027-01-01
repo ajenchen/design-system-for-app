@@ -12,8 +12,11 @@ public extension Date {
         _ form: Date.FormatStyle.DateStyle = .long, withTime: Bool = false, today: Date = .now,
         calendar: Calendar = .current
     ) -> String {
-        nearText(form, withTime: withTime, today: today, calendar: calendar)
-            ?? formatted(date: form, time: withTime ? .shortened : .omitted)
+        nearText(form, withTime: withTime, today: today, calendar: calendar) ?? formatted(
+            Date.FormatStyle(
+                date: form, time: withTime ? .shortened : .omitted, calendar: calendar, timeZone: calendar.timeZone
+            )
+        )
     }
 
     /// iOS says which days have a word. It counts from now and not from `today`.
@@ -26,6 +29,7 @@ public extension Date {
         guard let day = calendar.date(byAdding: distance, to: self) else { return nil }
         let formatter = DateFormatter()
         formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.dateStyle = .medium
         let date = formatter.string(from: day)
         formatter.doesRelativeDateFormatting = true
