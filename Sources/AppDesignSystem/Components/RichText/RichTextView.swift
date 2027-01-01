@@ -349,11 +349,11 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         if let start = view.selectedTextRange?.start { bubble?.sourceRect = view.caretRect(for: start) }
         goesOn = view.isFirstResponder
         isPanelOpen = false
-        let page = sequence(first: view as UIResponder, next: \.next).first { $0 is UIViewController }
+        let page = view.controllerAround
         view.replaceKeyboard(with: panel)
         panel.loadViewIfNeeded()
         keepPageBright(below: bubble?.adaptiveSheetPresentationController ?? panel.sheetPresentationController)
-        (page as? UIViewController)?.present(panel, animated: true) { [weak self, weak panel] in
+        page?.present(panel, animated: true) { [weak self, weak panel] in
             // Only now the panel has said how high it is.
             self?.keepPageBright(below: panel?.activePresentationController as? UISheetPresentationController)
             self?.goOnWriting()

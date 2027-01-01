@@ -177,8 +177,7 @@ struct ShakeListener: UIViewRepresentable {
 
         /// Not the question of iOS after a shake, which is about this page, nor its search, which is presented as well.
         private var hasSheetAbove: Bool {
-            let page = sequence(first: self as UIResponder, next: \.next).first { $0 is UIViewController }
-            var above = (page as? UIViewController)?.presentedViewController
+            var above = controllerAround?.presentedViewController
             while let one = above {
                 if !(one is UIAlertController), !(one is UISearchController) { return true }
                 above = one.presentedViewController

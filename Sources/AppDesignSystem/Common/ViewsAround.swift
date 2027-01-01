@@ -8,3 +8,12 @@ extension UIView {
         return view as? Kind
     }
 }
+
+extension UIResponder {
+    /// The view controller of the screen that this view is on.
+    var controllerAround: UIViewController? {
+        var responder = next
+        while let current = responder, !(current is UIViewController) { responder = current.next }
+        return responder as? UIViewController
+    }
+}
