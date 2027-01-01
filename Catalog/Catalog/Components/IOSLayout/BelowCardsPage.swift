@@ -1,4 +1,3 @@
-import AppDesignSystem
 import SwiftUI
 
 /// Whether people can scroll to the last row of a list that is a little too long for the screen: alone, below a row of

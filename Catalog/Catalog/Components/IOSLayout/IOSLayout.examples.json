@@ -93,6 +93,17 @@
       ],
       "fullScreen": true,
       "proof": true
+    },
+    {
+      "id": "grey-buttons-column",
+      "title": "左邊那一欄的灰底按鈕",
+      "detail": "同一些按鈕放在左邊那一欄。打開的 iPhone Duo 上，那一欄是白的，關著的看不看得出是按鈕。",
+      "devices": [
+        "ipad",
+        "duo"
+      ],
+      "fullScreen": true,
+      "proof": true
     }
   ]
 }

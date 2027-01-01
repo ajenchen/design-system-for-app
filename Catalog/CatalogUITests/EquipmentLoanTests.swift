@@ -14,7 +14,8 @@ final class EquipmentLoanTests: XCTestCase {
         let app = recorder.app
         try recorder.shoot("list")
         let isBesideItem = app.collectionViews.firstMatch.frame.width < app.windows.firstMatch.frame.width * 0.8
-        XCTAssertEqual(app.navigationBars["三腳架"].exists, isBesideItem, "Only beside the list the first one is open")
+        // On an open iPhone Duo its name is only on the page, not in the title bar.
+        XCTAssertEqual(app.buttons["借用"].exists, isBesideItem, "Only beside the list the first one is open")
         try recorder.step(from: "list", to: "sort", on: app.buttons["更多"].firstMatch)
 
         try recorder.restart()
