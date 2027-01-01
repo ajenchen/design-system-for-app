@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import catalog from '../../../../../Catalog/Catalog/App/Catalog.swift?raw'
 import { useConverted } from '../converted.ts'
-import { byOrder, exampleName, exampleStoryId, groupsIn, isOnlyForTests, type Component, type Product } from '../graph.ts'
+import { byOrder, devicesOf, exampleName, exampleStoryId, groupsIn, isOnlyForTests, type Component, type Product } from '../graph.ts'
 import { levelIn, readNotNative } from '../not-native.ts'
 import { ownFolder, type OwnSpec } from '../own.ts'
 
@@ -87,6 +87,6 @@ export const useOwnSpec = (name: string) => useConverted<Record<string, OwnSpec>
 
 /** The story that shows a recording, or nothing when it is a walk through the apps of iOS. */
 export const storyOfRecording = (name: string) =>
-  components.flatMap(({ component, examples }) => examples.map(({ id }) => ({ component, id })))
-    .filter(({ component, id }) => exampleName(component, id) === name)
-    .map(({ component, id }) => exampleStoryId(component, id))[0]
+  components.flatMap(({ component, examples }) => examples.map((example) => ({ component, example })))
+    .filter(({ component, example }) => exampleName(component, example.id) === name)
+    .map(({ component, example }) => exampleStoryId(component, example.id, devicesOf(example)[0]))[0]

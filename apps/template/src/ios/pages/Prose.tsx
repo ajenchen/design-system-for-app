@@ -132,7 +132,7 @@ const codeAbout = (about?: string) => ({ children: text }: Parts) => {
   const component = components.find((one) => one.component === name)
   const example = component?.examples.find((one) => one.id === id)
   if (example) {
-    return <StoryLink story={exampleStoryId(name, example.id)}>{`${name} › ${example.title}`}</StoryLink>
+    return <StoryLink story={exampleStoryId(name, example.id, devicesOf(example)[0])}>{`${name} › ${example.title}`}</StoryLink>
   }
   if (component && !id && name !== about) return <StoryLink story={aboutStoryId(name)}>{name}</StoryLink>
   return <code className="document-code">{text}</code>

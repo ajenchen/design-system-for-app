@@ -68,16 +68,21 @@ export function onDevices(own: Device, boards: Board[], notRecorded: ReactNode, 
   } as Canvas
 }
 
-/** The bar stands above the canvas, which otherwise takes the whole window. */
+/**
+ * The bar stands above the canvas, which otherwise takes the whole window. Dev Mode keeps what the pointer met last outside
+ * of the canvas, and shows that again in place of what somebody clicks on a screen. So the pointer goes through the words,
+ * and in Dev Mode the canvas lies over the bar too.
+ */
 const css = `
 .flow-board { position: relative; display: flex; flex-direction: column; height: 100dvh; background: var(--surface); }
 .flow-board .uf-app { flex: 1; min-height: 0; height: auto; }
+.flow-board .uf-app[data-inspect=true]::before { content: ''; position: absolute; inset: auto 0 100%; height: 100dvh; }
 .flow-board:not([data-ready]) .uf-scroll { visibility: hidden; }
 .flow-board:not([data-ready])::after {
-  content: '讀取畫面中⋯'; position: absolute; inset: 50% 0 auto; text-align: center; color: var(--fg-secondary); font-size: var(--font-body-size);
+  content: '讀取畫面中⋯'; position: absolute; inset: 50% 0 auto; pointer-events: none; text-align: center; color: var(--fg-secondary); font-size: var(--font-body-size);
 }
 .flow-devices {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--layout-space-tight) calc(2 * var(--layout-space-tight));
+  isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: var(--layout-space-tight) calc(2 * var(--layout-space-tight));
   padding: var(--layout-space-tight) calc(2 * var(--layout-space-tight)); border-bottom: 1px solid var(--border-opaque);
 }
 .flow-devices p { margin: 0; color: var(--fg-secondary); font-size: var(--font-body-size); line-height: 1.5; }
