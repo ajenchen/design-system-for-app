@@ -20,7 +20,7 @@
 | Pack | 打包，用它開一個新產品。錄的就是這一版，不是就停 |
 | Nothing waits for a repair… | 只在發布時跑：平常只列出還沒完成的檢查，這時一個都不能剩 |
 | Installs in a network… | 用設計系統的同一支檢查，在一般網路和「只連得到公司 npm 鏡像」的網路各跑一次：開新產品、安裝、建置。從第二版開始，也把上一版的產品升級一次 |
-| Builds and records on a Mac with Xcode alone, without network | 四台 Mac 同時跑，一台錄一種裝置。每一台只拿到 Linux 打包來的那一個檔。切斷網路，PATH 裡沒有 Node.js、npm 和 Homebrew，用那一行指令建置、錄影、裝成帶回來的檔案。錄 iPhone 的那一台最早錄完，再確認 release 版沒有錄影的程式，和打包好的 Storybook 打得開 |
+| Builds and records on a Mac with Xcode alone, without network | 四台 Mac 同時跑，一台錄一種裝置。每一台只拿到 Linux 打包來的那一個檔。切斷網路，PATH 裡沒有 Node.js、npm 和 Homebrew，用那一行指令建置、錄影、裝成帶回來的檔案。那一行取自產品的 `ios:record` 送去 GitHub 的設定檔。錄 iPhone 的那一台最早錄完，再確認 release 版沒有錄影的程式，和打包好的 Storybook 打得開 |
 | The packed Storybook opens on Windows… | 切斷網路、沒有 Node.js，用 `open.cmd` 打開，再用瀏覽器檢查一遍 |
 | The new product shows its flow in Storybook | 在沒有網路的 Linux 一個一個收下四台 Mac 帶回來的檔案，少一個就是紅的。Dev Mode 看得到，`ios:check -- --release` 沒有問題 |
 | Goes into a product that has a web app… | 在「只連得到公司 npm 鏡像」的網路，把 app 放到產品的網頁旁邊，再升級一次：網頁的程式和產品自己的規則沒有變，不用 Mac 的事都在 Linux 做得到，沒有一步用到 GitHub。指令照 `docs/ios-use.md` 寫的那幾行跑 |

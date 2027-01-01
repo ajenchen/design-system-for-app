@@ -8,6 +8,8 @@
 //   storyTitle  the title of the stories of a flow, with {product} and {flow}. Without it Storybook makes them of the folders.
 //   componentTitle  the title of the pages about the components, with {group} and {component}
 //   language    language and region of the app in the recordings, such as en-US (without it zh-Hant-TW)
+//   recordOn    a public repository on GitHub, such as garden-club/recordings, whose Macs record when this is no Mac
+//   recordingMayCost  true when it may be a private one, where every minute of a Mac costs money
 //   stories     the folder for the generated stories, only in the library itself
 //   specs       the folder with the specs of the components, only in the library itself
 import { execFileSync } from 'node:child_process'

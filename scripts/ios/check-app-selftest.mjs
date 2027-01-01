@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Proves `app-design-system check`: an app that is right passes, and each thing that it forbids is found when an app has it.
-// Proves `app-design-system record --changed` too: a change asks for the recordings that show it, and for no other.
+// Proves `app-design-system record` too: with --changed a change asks for the recordings that show it, and for no other. Without a
+// Mac it goes to GitHub only when all may see it, costs nothing, and leaves nothing there.
 //
 //   node scripts/ios/check-app-selftest.mjs
 //   node scripts/ios/check-app-selftest.mjs --invent   also breaks every part of a right app, one after the other, and lists what nobody
 //                                                      sees. What people did wrong once is in `broken`; this finds what they will do
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
-import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { execFile, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { chmodSync, cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { cpus, tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -414,7 +416,7 @@ const addTo = (name, given = {}) => {
   if (plan.problems.length === 0) writeApp(pair, plan)
   return plan.problems
 }
-const command = (args, folder = '.') => promisify(execFile)(process.execPath, [join(kit, 'cli/app-design-system.mjs'), ...args], { cwd: join(pair, folder) })
+const command = (args, folder = '.', more = {}) => promisify(execFile)(process.execPath, [join(kit, 'cli/app-design-system.mjs'), ...args], { cwd: join(pair, folder), ...more })
   .then(({ stdout, stderr }) => ({ says: stdout + stderr, code: 0 }), ({ stdout, stderr, code }) => ({ says: stdout + stderr, code }))
 async function twoApps() {
   const wrong = (what, { says, code }, isRight) => isRight || problems.push(`兩個 app，${what}（${code}）：\n${says}`)
@@ -465,6 +467,101 @@ async function listed(path) {
   return missing.length > 0 ? '[]' : (await promisify(execFile)('tar', ['-xzOf', file, `pair/${loansApp}/${path}`])).stdout
 }
 await twoApps()
+
+// ── Recording on a Mac of GitHub ──────────────────────────────────────────────────────────────────────────────────────
+
+/** `ios:record` without a Mac, with a folder that stands for GitHub and a `gh` that says what is in `says`. */
+async function onGitHub() {
+  const gitHub = join(work, 'github')
+  const [repo, says, programs] = ['garden/recordings', join(gitHub, 'says'), join(gitHub, 'programs')]
+  const remote = join(gitHub, `${repo}.git`)
+  put(gitHub, { 'says/visibility': 'public', 'says/run': '{}', 'programs/gh': `#!/bin/bash
+case "$*" in
+  "api repos/${repo} "*) cat ${says}/visibility ;;
+  "api repos/${repo}/actions/runs?"*) cat ${says}/run ;;
+  "run download 7 --repo ${repo} --dir "*) cp -r ${says}/back "$7" ;;
+  *) echo "gh $*" >&2; exit 1 ;;
+esac` })
+  chmodSync(join(programs, 'gh'), 0o755)
+  const git = async (...args) => (await promisify(execFile)('git', ['-C', remote, ...args])).stdout.trim()
+  await promisify(execFile)('git', ['init', '--quiet', '--bare', remote])
+  const env = { ...process.env, PATH: `${programs}:${process.env.PATH}`, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${gitHub}/.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/' }
+  // A Mac would record here.
+  const away = process.platform === 'darwin' ? ['handoff', '--send'] : ['record']
+  const record = (...args) => command([...away, ...args], '.', { env })
+  const run = (status, conclusion = null) => put(says, { run: JSON.stringify({ id: 7, status, conclusion, html_url: 'https://github.com/run/7' }) })
+  const branches = async () => (await git('for-each-ref', '--format=%(refname:short)')).split('\n').filter(Boolean)
+  const wrong = async (what, answer, code, pattern, there) => {
+    const left = (await branches()).map((one) => one.replace(/^record-\w+$/, 'record')).join()
+    if (answer.code !== code || !pattern.test(answer.says) || left !== there) problems.push(`在 GitHub 錄，${what}（${answer.code}，分支：${left}）：\n${answer.says}`)
+  }
+  const configure = (more) => [loansApp, clubsApp].forEach((one) => put(pair, { [`${one}/app-design-system.json`]: JSON.stringify({ ...JSON.parse(readFileSync(join(pair, one, 'app-design-system.json'), 'utf8')), ...more }) }))
+
+  await wrong('沒有寫在哪裡錄，就只打包', await record('--all'), 0, /pair-for-mac\.tgz/, '')
+  configure({ recordOn: repo })
+  put(says, { visibility: 'private' })
+  await wrong('私人的', await record('--all'), 1, /is private, and there every minute of a Mac costs money/, '')
+  put(says, { visibility: 'public' })
+  const asked = await record('--all')
+  await wrong('沒有人答應', asked, 1, /^ {2}pair\/apps\/clubs\/Clubs\/WorkshopRegistration\/WorkshopsView\.swift$[^]*^ {2}工作坊$[^]*nobody can answer here/m, '')
+  if (/plan\.md|custom\.json|\.storybook/.test(asked.says)) problems.push(`在 GitHub 錄，不用給 Mac 的也會公開：\n${asked.says}`)
+  const yes = ['--publish', /--publish (\w+)/.exec(asked.says)?.[1]]
+  await wrong('答應的是別的內容', await record('--all', '--publish', '0'), 1, /nobody can answer here/, '')
+
+  // Stopped while the Mac still records.
+  run('in_progress')
+  const first = spawn(process.execPath, [join(kit, 'cli/app-design-system.mjs'), ...away, '--all', ...yes], { cwd: pair, env, detached: true })
+  const stopped = { says: '', code: 0 }
+  for (const stream of [first.stdout, first.stderr]) stream.on('data', (more) => {
+    stopped.says += more
+    if (stopped.says.includes('in progress')) process.kill(-first.pid, 'SIGKILL')
+  })
+  await once(first, 'close')
+  await wrong('送出去了', stopped, 0, /in progress: https/, 'main,record')
+  const [, sent] = await branches()
+  const workflow = await git('show', `${sent}:.github/workflows/record.yml`)
+  const released = readFileSync(join(here, '.github/workflows/release.yml'), 'utf8')
+  for (const [line] of workflow.matchAll(/^\s+(?:- uses|runs-on): .*$/gm)) if (!released.includes(line.trim())) problems.push(`在 GitHub 錄的設定檔有一行，發佈的彩排沒有用到：${line.trim()}`)
+  if (!/^ {4}if: .*private/m.test(workflow)) problems.push(`公開的才能錄，設定檔沒有擋：\n${workflow}`)
+
+  // The same command goes on with it, and takes in what has come.
+  const recorded = async (fails) => {
+    for (const device of ['iphone', 'ipad', 'duo', 'duo-folded']) {
+      const mac = join(gitHub, 'mac', device)
+      for (const one of [loansApp, clubsApp]) {
+        const flows = JSON.parse(readFileSync(join(pair, 'build/for-mac/pair', one, 'build/to-record.json'), 'utf8')).filter((flow) => flow.device === device)
+        // Not one of the flows, because nothing here can be converted.
+        put(join(mac, one, 'build'), { 'recordings/other/recording.json': '{}', 'recordings/sources.json': JSON.stringify(Object.fromEntries(flows.map(({ name, all: print }) => [name, { all: print }]))), 'logs/said.txt': fails ? 'error: A.swift\nNot everything worked.\n' : 'Everything is recorded.\n' })
+      }
+      put(says, { [`back/from-mac-${device}/pair-from-mac.tgz`]: '' })
+      await promisify(execFile)('tar', ['-czf', join(says, `back/from-mac-${device}/pair-from-mac.tgz`), '-C', mac, ...[loansApp, clubsApp].flatMap((one) => [`${one}/build/recordings`, `${one}/build/logs`])])
+    }
+  }
+  await recorded()
+  run('completed', 'success')
+  await wrong('中斷了再接上', await record('--all'), 0, /sent already[^]*Everything is recorded/, 'main')
+  await wrong('錄完就沒有要錄的', await record(), 0, /No flow has changed/, 'main')
+  await wrong('同樣的內容不再問', await record('--all'), 0, /^(?![^]*(?:sent already|Publish it))[^]*Everything is recorded/, 'main')
+  rmSync(join(says, 'back/from-mac-duo'), { recursive: true })
+  await wrong('一台 Mac 沒有帶東西回來', await record('--all'), 1, /Not everything worked there: https/, 'main')
+  rmSync(join(says, 'back'), { recursive: true })
+  await wrong('拿不回來的還留著', await record('--all'), 1, /The same command fetches it again/, 'main,record')
+  await recorded(true)
+  run('completed', 'failure')
+  await wrong('紅的', await record('--all'), 1, /A\.swift[^]*Not everything worked there: https/, 'main')
+
+  // Somebody changed a word while the Mac recorded: nobody waits for that branch any more, and only that word is asked about.
+  await git('branch', 'record-0', 'main')
+  put(pair, { 'build/on-github/sent.json': JSON.stringify({ repo, branch: 'record-0' }) })
+  const screen = join(pair, clubsApp, 'Clubs/WorkshopRegistration/WorkshopsView.swift')
+  writeFileSync(screen, readFileSync(screen, 'utf8').replace('"工作坊"', '"活動"'))
+  await wrong('改了一個字', await record('--all'), 1, /^Files: 1\n {2}\S+WorkshopsView\.swift\n\n[^]*^ {2}活動$[^]*nobody can answer here/m, 'main')
+  put(says, { visibility: 'private' })
+  configure({ recordingMayCost: true })
+  await wrong('私人的，寫明了可以花錢', await record('--all'), 1, /nobody can answer here/, 'main')
+  if (readFileSync(join(pair, 'build/for-mac/.github/workflows/record.yml'), 'utf8').includes('private')) problems.push('寫明了可以花錢，設定檔還是擋')
+}
+await onGitHub()
 
 // What the README of the app says about its folders is so in the template.
 const starter = join(here, 'packaging/template', app)
@@ -553,4 +650,4 @@ if (problems.length > 0) {
 }
 const [fine, faulty] = [false, true].map((isBroken) => cases.filter(({ says, isInvented }) => !isInvented && Boolean(says) === isBroken).length)
 const alone = Object.keys(calls).length + Object.values(nobodys).filter((wanted) => wanted.length > 0).length
-console.log(`自我檢查：${fine} 種對的沒事，弄壞的 ${faulty + alone} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得`)
+console.log(`自我檢查：${fine} 種對的沒事，弄壞的 ${faulty + alone} 種都找到；改 ${Object.keys(changes).length} 種東西，要重錄的都算對；iOS 改外觀的 ${look.length} 個名稱都認得；沒有 Mac 時送去 GitHub 錄的每一步都對`)

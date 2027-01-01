@@ -222,11 +222,11 @@ try {
   assert.equal(Number(/^(\d+) canvases/m.exec(opened)[1]), brought, `The components of the library are not all in the Storybook:\n${opened}`)
   quiet('ios:check')
   assert.match(inside(['npm', 'run', 'ios:check', '--', '--release'], { fails: true }), /要重錄|還沒錄/)
-  assert.match(inside(['npm', 'run', 'ios:record'], { fails: true }), /needs a Mac.*ios:handoff/)
 
   console.log('== The file for a Mac')
   const typedAtMac = documented('錄影和檢查', { 'garden-club': 'shop' })
-  quiet('ios:handoff')
+  // Nobody has said where else to record, so it packs the file.
+  quiet('ios:record')
   const file = join(repo, 'build/shop-for-mac.tgz')
   console.log(`  ${megabytes(file)} to the Mac`)
   const mac = join(work, 'mac')

@@ -54,14 +54,14 @@ app 自己有同名的型別時（例如 `Tag`、`Photo`、`Comment`），元件
 
 寫程式、檢查和看 Storybook 都在 Linux 或 Mac 上做，不需要 GitHub，也沒有費用。iOS 的畫面只有 Mac 上的模擬器畫得出來，所以錄影要到 Mac 上做：一個檔案過去、一個檔案回來。這台 Mac 只要有 Xcode 27，不需要 Node.js、git 或任何網路。
 
-在寫程式的電腦上：
+寫程式的電腦：
 
 ```text
 npm run ios:check
-npm run ios:handoff
+npm run ios:record
 ```
 
-`ios:handoff` 把 app、元件庫和錄影的程式裝成 `build/garden-club-for-mac.tgz`，只錄改過的流程；檔名是 repo 資料夾的名稱。裡面有產品的程式，帶出公司前先確定公司准許。在 Mac 上：
+它把 app、元件庫和錄影的程式裝成 `build/garden-club-for-mac.tgz`，只錄改過的流程；檔名是 repo 資料夾的名稱。裡面有產品的程式，帶出公司前先確定公司准許。在 Mac 上：
 
 ```text
 tar -xzf garden-club-for-mac.tgz && bash garden-club/record.sh
@@ -75,13 +75,13 @@ npm run ios:storybook
 npm run ios:check -- --release
 ```
 
-錄影不放進 git，一個流程錄三種裝置大約 2 MB。每個指令做什麼、還能怎麼用，和程式就在 Mac 上時怎麼錄，寫在 `ios-workflow.md` 的「在 Linux 做什麼，在 Mac 做什麼」。
+錄影不放進 git，一個流程錄三種裝置大約 2 MB。指令還能怎麼用，和程式就在 Mac 上時怎麼錄，寫在 `ios-workflow.md` 的「指令」。
 
 `ios:check` 是 app 的 `build`，所以 `npm run verify:consumer` 會跑到它。推到 GitHub 以外的地方時，推送前的檢查會擋；推到 GitHub 時由 CI 擋。
 
 ### 那台 Mac 要先裝什麼
 
-只裝一次。要 Apple 晶片的 Mac、macOS 26.6 以上（[Xcode 27 的條件](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)），和兩個檔案：
+只裝一次。要 Apple 晶片的 Mac、macOS 26.6 以上（[條件](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)），和兩個檔案：
 
 1. Xcode 27.1 以上，從這一版開始有 iPhone Duo：到 [Apple 的下載頁](https://developer.apple.com/download/all/)下載 `.xip`，在那台 Mac 上打開，移到「應用程式」。
 2. 它的 iOS 模擬器：在一台有網路、裝了同一版 Xcode 的 Mac 上執行 `xcodebuild -downloadPlatform iOS -exportPath ~/Downloads`，會得到一個 `.dmg`。
@@ -107,7 +107,7 @@ xcodebuild -importPlatform <那個 .dmg>
 - 寫計畫和程式，用 `npm run ios:check` 檢查。
 - 看還沒錄影的流程：每個畫面做什麼、用哪些元件，每個元件都有圖。
 
-做不到的是看自己的 app 長什麼樣子、確定 Xcode 建置得過，和上傳。也過不了 `npm run ios:check -- --release`。
+做不到的是看自己的 app 長什麼樣子、確定 Xcode 建置得過，和上傳。也過不了 `npm run ios:check -- --release`。能公開的 app 可以借 GitHub 的 Mac。
 
 ## 封閉網路
 

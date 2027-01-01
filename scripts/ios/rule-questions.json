@@ -700,17 +700,18 @@
       },
       {
         "q": "公司的網路連不到外面，只有 Linux。有一台沒有網路的 Mac。怎麼錄？",
-        "a": "在 Linux 跑 ios:handoff，把檔案帶去 Mac，解開後跑 record.sh，把旁邊那個檔案帶回來 ios:import。Mac 只要 Xcode 27 和 iOS 27 的模擬器，不需要網路。",
+        "a": "在 Linux 跑 ios:record，把檔案帶去 Mac，解開後跑 record.sh，把旁邊那個檔案帶回來 ios:import。Mac 只要 Xcode 27 和 iOS 27 的模擬器，不需要網路。",
         "on": [
           "把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac",
-          "建置一次，錄下流程，在旁邊放一個要帶回去的檔案",
+          "它錄完，在旁邊放 garden-club-from-mac.tgz",
           "收下 Mac 帶回來的錄影"
         ]
       },
       {
         "q": "完全沒有 Mac。現在能做到哪裡，什麼還不知道？",
-        "a": "能寫計畫和程式、跑 ios:check、在 Storybook 看元件和流程；不知道自己的 app 長什麼樣子、Xcode 建置得過嗎，也不能上傳。",
+        "a": "能寫計畫和程式、跑 ios:check、在 Storybook 看元件和流程。app 可以公開的話，ios:record 送去 GitHub 的 Mac 錄；不能公開，就不知道它長什麼樣子、Xcode 建置得過嗎。不能上傳。",
         "on": [
+          "沒有 Mac，app 可以公開，就借 GitHub 的，免費",
           "別的錯，到 Mac 建置時才知道"
         ]
       },

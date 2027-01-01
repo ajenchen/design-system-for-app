@@ -100,28 +100,28 @@
 
 他用 `-- --read <哪些> <誰> <幾處要改>` 記下來，改過的再看一次。沒有要改的，`npm run ios:check -- --release` 也沒有問題，才算完成。
 
-## 在 Linux 做什麼，在 Mac 做什麼
+## 指令
 
-| 在 Linux（Mac 也可以） | 用途 |
+| 指令 | 用途 |
 |---|---|
 | `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。名稱和元件庫的參數寫錯找得到；別的錯，到 Mac 建置時才知道 |
 | `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
 | `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。開著時改了 flow.json，執行 `npm run ios:stories` |
 | `npm run ios:build-storybook` | 做出網站用的 Storybook；`-- --package` 裝成一個檔案 |
 | `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 跟錄影一樣；`-- --library` 也看元件庫 |
-| `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 或 `all` |
+| `npm run ios:record` | Mac 上直接錄，再 `npm run ios:convert`。別的電腦：把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac，照它印的做。`-- --changed` 錄改過的，`--all` 全部，`--only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 或 `all` |
 | `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影 |
 
-好幾個 app 時每個都做，`-- --app apps/<app>` 只做一個。
+好幾個 app 都做，`-- --app apps/<app>` 只做一個。
 
-| 在 Mac | 用途 |
-|---|---|
-| `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。Mac 怎麼準備在套件的 `README.md` |
-| Xcode 的 Product → Archive | 上傳 |
+上傳用 Xcode 的 Product → Archive。Mac 怎麼準備、怎麼升級，寫在套件的 `README.md`；升級看過畫面後開 PR。
 
-在 Mac 上改了程式，要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在 Mac 上的不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert`。
+沒有 Mac，app 可以公開，就借 GitHub 的，免費：
 
-升級照套件的 `README.md`，看過畫面後開 PR。
+1. 在產品的 repo 做好 app。網頁的程式不送去。
+2. 使用者確認字、圖和註解可以公開。
+3. `npm run ios:record`：第一次說怎麼準備。送出前列出會公開的，內容沒變只問一次。AI 不能替他回答。
+4. 它等錄完、帶回來、刪分支。中斷了再執行一次。
 
 ## plan.md
 

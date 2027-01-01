@@ -15,10 +15,10 @@
 npm run setup:all         # 第一次才需要
 npm run ios:check         # 檢查程式和計畫
 npm run ios:storybook     # 看流程、元件和 Dev Mode
-npm run ios:handoff       # 把 app 裝成一個檔案，帶去有 Xcode 27 的 Mac 錄影
+npm run ios:record        # 錄影
 ```
 
-都可以在 Linux 上做，不需要 GitHub。只有錄影和上傳需要 Mac，每一步寫在 `ios-workflow.md`。
+前三個在 Linux 上就能做，不需要 GitHub。錄影和上傳需要有 Xcode 27 的 Mac；沒有 Mac 怎麼錄，和每一步怎麼做，寫在 `ios-workflow.md`。
 
 以下是設計系統的產品範本，規則、GitHub 設定和檢查都適用。
 

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Proves on a Mac of GitHub that the file of `npm run ios:handoff` is all that a Mac needs: without any network, and without
-# Node, npm and Homebrew, its one command builds the app, records it and packs the file for the way back. With the packed
+# Node, npm and Homebrew, its one command builds the app, records it and packs the file for the way back. The command is taken from
+# what `npm run ios:record` sends to GitHub, so that is proved with it. With the packed
 # Storybook it also proves that a Mac without Node shows that, and builds the app the way it goes to the store. Neither
 # depends on what was recorded, so of several Macs only one gets the Storybook.
 #
@@ -72,7 +73,9 @@ echo "== The one command"
 bare tar -xzf "$given"
 folder=$(basename "$(dirname ./*/record.sh)")
 failed=
-bare bash "$folder/record.sh" || failed=1
+step=$(sed -n 's/^ *- run: //p' "$folder/node_modules/@qijenchen/app-design-system/cli/record-on-github.yml")
+echo "$step"
+bare env RECORD_DEVICE="${RECORD_DEVICE:-}" bash -c "$step" || failed=1
 cp "$folder-from-mac.tgz" "$back"
 
 if [ -n "$storybook" ]; then

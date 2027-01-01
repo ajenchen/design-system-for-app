@@ -14,7 +14,10 @@ if (!Object.hasOwn(commands, name ?? '')) {
   for (const [command, { does }] of Object.entries(commands)) console.log(`  ${command.padEnd(16)} ${does}`)
   process.exit(name && name !== '--help' ? 1 : 0)
 }
-const { file, isOfAll } = commands[name]
+// Whoever has no Mac records on another one.
+const isAway = name === 'record' && process.platform !== 'darwin' && !given.includes('--list')
+if (isAway) given.push('--send')
+const { file, isOfAll } = commands[isAway ? 'handoff' : name]
 const { apps, rest } = isOfAll ? { apps: ['.'], rest: given } : chosen(given)
 // A flow, a part, the name of a package and an address belong to one app. So does a Storybook that stays open.
 const isOfOne = rest.some((one) => /^--(?:only|read|name|at)\b/.test(one)) || (name === 'storybook' && !rest.includes('--build'))

@@ -43,7 +43,7 @@ done`
 
 const runtime = (more) => ({ platform: 'iOS', version: '27.0', isAvailable: true, identifier: 'ios-27', supportedDeviceTypes: Object.values(models).map((name) => ({ name })), ...more })
 const flows = [{ name: 'loan', device: 'iphone', all: 'a1' }, { name: 'loan-duo', device: 'duo', all: 'a2' }]
-function record({ system = 'Darwin', xcode = 'Xcode 27.0\nBuild version 27A1', runtimes = [runtime()], simulators = [models.iphone], list = flows } = {}, ...args) {
+function record({ system = 'Darwin', only = '', xcode = 'Xcode 27.0\nBuild version 27A1', runtimes = [runtime()], simulators = [models.iphone], list = flows } = {}, ...args) {
   for (const path of ['recordings', 'logs', 'said.txt', 'build.log', 'test.log', 'tried']) rmSync(join(build, path), { recursive: true, force: true })
   rmSync(join(work, 'made'), { force: true })
   write(join(tools, 'record.sh'), recorder)
@@ -57,7 +57,7 @@ function record({ system = 'Darwin', xcode = 'Xcode 27.0\nBuild version 27A1', r
     *) echo "$*" >> ${join(work, 'made')} ;;
   esac`)
   // Nothing of what this computer has besides: a Mac without Node has these.
-  const { status, stdout, stderr } = spawnSync('/bin/bash', [join(tools, 'on-mac.sh'), ...args], { cwd: args.length > 0 ? product : app, encoding: 'utf8', env: { HOME: work, PATH: `${programs}:/usr/bin:/bin` } })
+  const { status, stdout, stderr } = spawnSync('/bin/bash', [join(tools, 'on-mac.sh'), ...args], { cwd: args.length > 0 ? product : app, encoding: 'utf8', env: { HOME: work, RECORD_DEVICE: only, PATH: `${programs}:/usr/bin:/bin` } })
   return { status, says: stdout + stderr, made: existsSync(join(work, 'made')) ? readFileSync(join(work, 'made'), 'utf8').trim().split('\n') : [] }
 }
 
@@ -103,6 +103,11 @@ try {
   assert.equal(some.status, 1)
   assert.match(inside('logs/said.txt'), /iPhone 18 Pro: 1 of 2 in .*[^]*^Not everything worked\.$/m)
   assert.deepEqual(Object.keys(JSON.parse(inside('recordings/sources.json'))), ['loan', 'loan-duo'])
+
+  // Several Macs get the same file, and each records one device.
+  assert.equal(packed({ only: 'duo' }).status, 0)
+  assert.deepEqual(Object.keys(JSON.parse(inside('recordings/sources.json'))), ['loan-duo'])
+  assert.match(packed({ only: 'ipad' }).says, /No flow is recorded on ipad/)
 
   // Xcode gives up while it starts the app: once more, and only once.
   const again = (name) => record({ list: [{ name, device: 'iphone', all: 'a4' }] })

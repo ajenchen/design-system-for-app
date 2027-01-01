@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Records the flows of an app: here, when this is a Mac, or on another one that gets everything in one file. Here it only
-// decides which flows; scripts/ios/on-mac.sh does the rest, and that needs no Node and no network.
+// Records the flows of an app: here, when this is a Mac, or on another one that gets everything (packaging/cli/handoff.mjs). Here
+// it only decides which flows; scripts/ios/on-mac.sh does the rest, and that needs no Node and no network.
 //
 //   npm run ios:record                          every flow, on every device that it asks for
 //   npm run ios:record -- --changed             only the flows whose code or flow.json has changed since they were recorded
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { devices } from '../../apps/template/src/ios/graph.ts'
 import { outdated, sourcesOfFlows } from './flow-sources.mjs'
-import { app, build, root, stories, storybook } from './project.mjs'
+import { app, build, root, storybook } from './project.mjs'
 import { plan } from './states.mjs'
 
 const stop = (message) => {
@@ -45,7 +45,7 @@ const wanted = (changed ? outdated(all) : all)
   .filter((one) => (device === 'all' || one.device === device) && (!names || names.includes(one.name) || names.includes(one.flow)))
 if (wanted.length === 0) {
   console.log(!changed ? `No flow asks for ${device}. Add it to "devices" in its flow.json.`
-    : `No flow has changed since it was recorded.${into ? ' To record all of them again: npm run ios:handoff -- --all' : ''}`)
+    : `No flow has changed since it was recorded.${into ? ' To record all of them again: npm run ios:record -- --all' : ''}`)
   process.exit()
 }
 if (list) {
@@ -64,8 +64,9 @@ else {
 }
 
 function pack() {
-  const made = [build, join(storybook, 'ui-flow'), stories]
-  cpSync(join(root, app), join(into, app), { recursive: true, dereference: true, filter: (from) => !made.includes(from) && basename(from) !== 'node_modules' })
+  // Nor what only people read, because it can go to a place where everybody can.
+  const stays = [build, storybook, ...['plan.md', 'custom.json', 'README.md'].map((name) => join(root, app, name))]
+  cpSync(join(root, app), join(into, app), { recursive: true, dereference: true, filter: (from) => !stays.includes(from) && basename(from) !== 'node_modules' })
   const toMac = join(into, app, 'build')
   // The Mac says when somebody has changed one of them there.
   const sums = readdirSync(join(into, app), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))

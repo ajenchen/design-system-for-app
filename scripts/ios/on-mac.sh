@@ -5,7 +5,7 @@
 #
 #   on-mac.sh          here, for npm run ios:record
 #   on-mac.sh --pack   in the file of npm run ios:handoff: does it for each app, and packs what came out, and what Xcode said,
-#                      for the way back
+#                      for the way back. RECORD_DEVICE=ipad: only that device, when every Mac of several does one
 #
 # check-on-mac.mjs checks what it says about a Mac that misses something, and what goes back.
 set -euo pipefail
@@ -105,6 +105,11 @@ back=$(dirname "$PWD")/$(basename "$PWD")-from-mac.tgz
 made=()
 for one in $lists; do
   app=${one%"/$list"}
+  if [ -n "${RECORD_DEVICE:-}" ]; then
+    jq --arg device "$RECORD_DEVICE" 'map(select(.device == $device))' "$one" > "$one.new"
+    mv "$one.new" "$one"
+    [ "$(jq length "$one")" != 0 ] || continue
+  fi
   [ "$lists" = "$one" ] || printf '\n== %s\n' "$app"
   rm -rf "$app/build/logs"
   mkdir -p "$app/build/logs" "$app/build/recordings"
@@ -115,6 +120,7 @@ for one in $lists; do
   cp "$app"/build/*.log "$app/build/logs/" 2> /dev/null || true
   made+=("$app/build/logs" "$app/build/recordings")
 done
+[ ${#made[@]} != 0 ] || stop "No flow is recorded on ${RECORD_DEVICE:-any device}."
 # Without the variable macOS adds a file for every file.
 COPYFILE_DISABLE=1 tar -czf "$back" "${made[@]}"
 echo

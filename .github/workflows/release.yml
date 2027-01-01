@@ -142,7 +142,7 @@ jobs:
       - run: for file in pictures package; do npx --no-install npm publish "build/npm/$file.tgz" --dry-run --access public; done
 
       # npm does not have this version yet, so the product takes it from the files.
-      - name: A new product, and the files that it sends to the Macs, one for each device
+      - name: A new product, and the file that it sends to the Macs
         id: product
         run: |
           devices=$(node -e "import('./apps/template/src/ios/graph.ts').then(({ devices }) => console.log(JSON.stringify(Object.keys(devices))))")
@@ -152,11 +152,9 @@ jobs:
           npm pkg set "dependencies.@qijenchen/app-design-system=file:../package.tgz"
           npm pkg set "devDependencies.@qijenchen/app-design-system-pictures=file:../pictures.tgz"
           npm install --ignore-scripts --no-audit --no-fund
-          for device in $(jq -r '.[]' <<< "$devices"); do
-            npm run ios:handoff -- --all --device "$device"
-            mkdir -p "../for-mac/$device"
-            mv build/community-classes-for-mac.tgz "../for-mac/$device"
-          done
+          npm run ios:record -- --all
+          mkdir ../for-mac
+          mv build/community-classes-for-mac.tgz ../for-mac
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -315,7 +313,7 @@ jobs:
       matrix:
         device: ${{ fromJSON(needs.pack.outputs.devices) }}
     env:
-      DEVICE: ${{ matrix.device }}
+      RECORD_DEVICE: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -334,7 +332,7 @@ jobs:
           name: storybook-package
           path: build/brought
 
-      - run: bash scripts/ios/check-handoff.sh "build/brought/$DEVICE/community-classes-for-mac.tgz" build/back ${STORYBOOK:+build/brought/app-design-system-storybook-*.tgz}
+      - run: bash scripts/ios/check-handoff.sh build/brought/community-classes-for-mac.tgz build/back ${STORYBOOK:+build/brought/app-design-system-storybook-*.tgz}
         env:
           STORYBOOK: ${{ strategy.job-index == 0 && 'too' || '' }}
 

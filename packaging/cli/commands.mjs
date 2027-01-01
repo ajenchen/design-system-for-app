@@ -7,7 +7,7 @@ export const commands = {
   check: { file: '../tools/check-app.mjs', does: 'checks the app: its Swift, its plan and what was asked for. Needs no Mac and no network' },
   stories: { file: '../tools/generate-stories.mjs', does: 'writes the Storybook pages of the flows' },
   storybook: { file: '../tools/storybook.mjs', does: 'opens the Storybook of the app, or builds it with --build, and with --package makes one npm package of it for a network without internet' },
-  record: { file: '../tools/record.mjs', does: 'builds the app and records its flows, on a Mac with Xcode 27: record [--changed]' },
+  record: { file: '../tools/record.mjs', does: 'builds the app and records its flows, here on a Mac with Xcode 27, elsewhere on one of GitHub: record [--changed]' },
   handoff: { file: 'handoff.mjs', isOfAll: true, does: 'packs the apps for a Mac that has only Xcode 27 and no network: it builds and records from that file alone' },
   import: { file: '../tools/import-recordings.mjs', does: 'takes in the file that such a Mac made: import <file>' },
   convert: { file: '../tools/convert-recordings.mjs', does: 'turns a recording into what Storybook shows' },

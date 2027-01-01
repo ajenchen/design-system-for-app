@@ -25,7 +25,7 @@ iPhone、iPad、iPhone Duo 用的 app，最低 iOS 26，用 `@qijenchen/app-desi
 
 ## 錄影，看流程和 Dev Mode
 
-錄影要在有 Xcode 27 的 Mac 上，那台 Mac 不需要網路。程式放在別的電腦時，`npm run ios:handoff` 裝成一個檔案帶過去，它會印出接下來的步驟。程式就在 Mac 上，從 repo 的根目錄執行：
+錄影要在有 Xcode 27 的 Mac 上，那台 Mac 不需要網路。程式放在別的電腦，或沒有 Mac，照 `ios-workflow.md` 的「指令」。程式就在 Mac 上，從 repo 的根目錄執行：
 
 ```text
 npm run ios:record       # 每一種裝置走一遍流程，錄下每個畫面。加 -- --changed 只錄改過的
