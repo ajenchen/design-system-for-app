@@ -36,7 +36,7 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
         private weak var list: UIScrollView?
         private var size: NSKeyValueObservation?
         private var last: Value?
-        /// The answers at one size without a rest between them.
+        /// The answers at one size of the view and of the text without a rest between them.
         private var answers = 0
         private var answeredAt = CGSize.zero
         private var rest: Task<Void, Never>?
@@ -50,6 +50,8 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
             registerForTraitChanges(
                 [UITraitHorizontalSizeClass.self, UITraitPreferredContentSizeCategory.self]
             ) { (view: ReaderView, _: UITraitCollection) in
+                // Whatever changes now does not come from what was told here.
+                view.answers = 0
                 view.setNeedsLayout()
             }
         }
