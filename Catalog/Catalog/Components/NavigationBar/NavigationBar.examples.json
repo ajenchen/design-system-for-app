@@ -15,7 +15,6 @@
       "detail": "往下一層一律用小標題。返回鈕由系統畫；副標題只放看內容時一直要知道的一件事。",
       "fullScreen": true,
       "devices": [
-        "duo",
         "duo-folded"
       ]
     },
