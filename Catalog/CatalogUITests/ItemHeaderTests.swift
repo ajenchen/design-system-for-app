@@ -77,7 +77,7 @@ final class ItemHeaderTests: XCTestCase {
         try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
         for (example, text) in [("thing", "取件地點"), ("write", "集合地點")] {
             let app = try ScreenRecorder("itemheader-\(example)-finger", scene: "ItemHeader/\(example)").app
-            let row = app.staticTexts[text].firstMatch, name = app.navigationBars.staticTexts.firstMatch
+            let row = app.staticTexts[text].firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
             let top = row.frame.minY
             var place = top, steps: [CGFloat] = []
@@ -88,13 +88,13 @@ final class ItemHeaderTests: XCTestCase {
                 // With the finger, whichever way that goes.
                 steps.append(distance < 0 ? place - new : new - place)
                 place = new
-                print("FINGER \(example) \(distance): \(new), the bar has a name: \(name.exists)")
+                print("FINGER \(example) \(distance): \(new), the bar has a name: \(!namesInBar(of: app).isEmpty)")
             }
             for _ in 0..<6 { move(by: -30) }
             move(by: 30)
-            XCTAssertTrue(name.exists, "\(example): the bar has no name after \(steps)")
+            XCTAssertFalse(namesInBar(of: app).isEmpty, "\(example): the bar has no name after \(steps)")
             for _ in 0..<15 where abs(place - top) > 1 { move(by: 30) }
-            XCTAssertFalse(name.exists, "\(example): the name stands there twice after \(steps)")
+            XCTAssertEqual(namesInBar(of: app), [], "\(example): the name stands there twice after \(steps)")
             // A list moves once the finger has moved a little, so a step is shorter than that of the finger.
             XCTAssertTrue((10...31).contains(steps[0]), "\(example): the first step is \(steps[0]) long")
             // The last one ends at the top.
@@ -218,13 +218,20 @@ final class ItemHeaderTests: XCTestCase {
     private func pull(_ app: XCUIApplication, by distance: CGFloat) {
         let finger = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let end = finger.withOffset(CGVector(dx: 0, dy: distance))
-        finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        // It rests at the end, so the list does not go on by itself.
+        finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
     }
 
     private func nameInBar(of app: XCUIApplication, _ moment: String) -> Bool {
         pause(2)
-        let names = app.navigationBars.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }
+        let names = namesInBar(of: app)
         print("NAME \(moment): \(names)")
         return !names.isEmpty
+    }
+
+    /// The names that people see in the bar. While its place is empty iOS says the title there all the same, as in Settings,
+    /// General (`settings-general`). Nothing stands there then that is as high as a line.
+    private func namesInBar(of app: XCUIApplication) -> [CGRect] {
+        app.navigationBars.staticTexts.allElementsBoundByIndex.map(\.frame).filter { $0.height > 15 }
     }
 }

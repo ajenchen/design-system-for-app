@@ -18,12 +18,18 @@ extension View {
 
 private struct HeightFollowsWidth: ViewModifier {
     @State private var width: CGFloat = 0
+    @State private var counted: CGFloat = 0
 
     func body(content: Content) -> some View {
         // More lines than anybody writes.
         content
-            .lineLimit(1...(10_000 + Int(width)))
+            .lineLimit(1...(10_000 + Int(counted)))
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .task(id: width) {
+                // Counted while the page still goes to the other display, a field that somebody writes in keeps its lines.
+                try? await Task.sleep(for: .seconds(0.5))
+                if !Task.isCancelled { counted = width }
+            }
             // Or the row of a list keeps the height it had, and the field fills it.
             .fixedSize(horizontal: false, vertical: true)
     }

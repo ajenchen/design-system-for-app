@@ -33,7 +33,7 @@ Section {
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 跟著正在寫的那一行 | `.staysInSight()`：欄位長高、鍵盤打開或轉動手機，表單自己捲到看得到整個欄位；放不下就看得到正在寫的那一行。編輯留言的輸入欄也用這個；`RichTextEditor` 自己會 | 沒有：放進 `List` 或 `Form` 的 `TextField` 和 `UITextView` 不會，字長到鍵盤後面就看不到。「聯絡人」的附註會捲 | 寫下去的字不能在鍵盤後面。做法靠 `List` 的列是 `UICollectionViewCell`、`TextField(axis: .vertical)` 裡面是 `UITextView`，Apple 沒有寫明；哪天不是了，只會不再自己捲，要用手捲，字還在 | 從 iOS 推導：「聯絡人」的附註（`contacts-edit-note`）；測試：testLongTextStaysAboveTheKeyboard、testChangedCommentIsNotCoveredWhenThePhoneTurns；位置：不放東西 |
-| 變寬以後的高度 | 欄位變寬就重算要幾行：`.staysInSight()` 和 `NameField` 都會 | 沒有：iPhone Duo 打開再摺起來，`TextField(axis: .vertical)` 留著比較窄時的行數，一行字的列從 28 變成 56 高 | 字下面不該空一行。做法靠行數的上限變了 iOS 就重算，再由欄位自己說要多高（[fixedSize](https://developer.apple.com/documentation/swiftui/view/fixedsize(horizontal:vertical:))），不然清單的列留著原來的高度；Apple 沒有寫明；哪天不是了，只會多空幾行 | 從 iOS 推導：第一次打開時，同樣寬的欄位只有字的高度；測試：testFieldsCountTheirLinesAnew；位置：不放東西 |
+| 變寬以後的高度 | 欄位變寬，停下來半秒後重算要幾行：`.staysInSight()` 和 `NameField` 都會 | 沒有：iPhone Duo 打開再摺起來，`TextField(axis: .vertical)` 留著比較窄時的行數，一行字的列從 28 變成 56 高 | 字下面不該空一行。做法靠行數的上限變了 iOS 就重算，再由欄位自己說要多高（[fixedSize](https://developer.apple.com/documentation/swiftui/view/fixedsize(horizontal:vertical:))），不然清單的列留著原來的高度；Apple 沒有寫明；哪天不是了，只會多空幾行 | 從 iOS 推導：第一次打開時，同樣寬的欄位只有字的高度；測試：testFieldsCountTheirLinesAnew；位置：不放東西 |
 
 ## 參考
 
