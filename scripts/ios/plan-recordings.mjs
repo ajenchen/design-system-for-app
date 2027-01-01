@@ -59,6 +59,9 @@ const reader = (changes) => {
 const listOf = (text, id) => text.replace(/^( +)switch id \{\n([\s\S]*?)^\1\}/gm, (all, indent, list) => list.split(new RegExp(`^(?=${indent}(?:case|default))`, 'm'))
   .filter((one) => !one.trimStart().startsWith('case') || one.slice(0, one.indexOf(':')).includes(`"${id}"`)).join(''))
 
+/** The version of iOS that draws every recording. */
+const iOSFile = 'scripts/ios/ios-version'
+
 /** How the recorder gets into the states that a recording shows. A setting of the app, such as mirrored, needs no step. */
 const statesFile = 'Sources/SpecRecorderTesting/ScreenStates.swift'
 function stepsInto(taken, text) {
@@ -104,6 +107,8 @@ function sources(changes = new Map()) {
     // Photos in the library are seen only where somebody chooses one, and the list of states is the same from wherever it comes.
     code(join(root, 'scripts/ios/record.sh')).replace(/^.*(?:\/add-photos\.sh|\bnode\(\)).*\n/gm, ''),
     code(join(root, 'scripts/ios/hinge.m')),
+    // iOS draws most of what a recording shows, so with another one all of them are recorded again, at once.
+    code(join(root, iOSFile)),
   ]
 
   /** The declarations that a text of this file names. */
@@ -177,18 +182,6 @@ const earlier = () => {
   return existsSync(file) ? JSON.parse(read(file)) : {}
 }
 
-/**
- * iOS draws most of what a recording shows, so next to those of a newer one the others are of another time. That alone makes
- * nothing out of date: they come along when more than half is recorded again anyway, and until then somebody is told.
- */
-function ofOlderIOS(all, before, outdated) {
-  const isOlder = (one, other) => one.localeCompare(other, 'en', { numeric: true }) < 0
-  const known = all.filter((name) => before[name]?.ios)
-  const newest = known.map((name) => before[name].ios).reduce((one, other) => (one && isOlder(other, one) ? one : other), undefined)
-  const older = known.filter((name) => isOlder(before[name].ios, newest) && !outdated.includes(name))
-  return { newest, older, comeAlong: outdated.length > all.length / 2 }
-}
-
 function plan() {
   mkdirSync(build, { recursive: true })
   rmSync(previousFolder, { recursive: true, force: true })
@@ -204,9 +197,6 @@ function plan() {
   const outdated = Object.keys(now).filter((name) => before[name]?.all !== now[name].all)
     .sort((a, b) => urgency(a) - urgency(b))
   const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
-  const { newest: iOS, older, comeAlong } = ofOlderIOS(Object.keys(now), before, outdated)
-  if (comeAlong) outdated.push(...older)
-  else if (older.length > 0) console.log(`::notice title=Recordings of an older iOS::${older.length} of ${Object.keys(now).length} are not of iOS ${iOS} yet, ${Math.round(secondsOf(older) / 60)} minutes. They come along with the next change that needs more than half of all`)
   // Starting a simulator takes five to ten minutes, and GitHub runs five Macs at a time. So a part has to be worth it, and
   // there are no more than two rounds of five.
   const groups = Object.keys(devices).map((device) => ({ device, count: 1, names: outdated.filter((name) => now[name].device === device) }))
@@ -241,15 +231,13 @@ function merge() {
   rmSync(target, { recursive: true, force: true })
   mkdirSync(target, { recursive: true })
   const kept = {}
-  const version = join(partsFolder, 'ios-version')
-  const ios = existsSync(version) ? read(version).trim() : undefined
   for (const [name, print] of Object.entries(now)) {
     const fresh = join(partsFolder, name)
     const old = join(previousFolder, name)
     // Without this file the recorder did not get to the end.
     if (existsSync(join(fresh, 'recording.json'))) {
       cpSync(fresh, join(target, name), { recursive: true })
-      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT, ios }
+      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT }
     } else if (existsSync(old) && before[name]) {
       cpSync(old, join(target, name), { recursive: true })
       kept[name] = before[name]
@@ -289,6 +277,7 @@ function selftest() {
   const byLayout = change(layout, changed)
   assert.ok(byLayout.includes('itemrow-open') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
   assert.deepEqual(change('scripts/ios/record.sh', (text) => `${text}\ntrue\n`), all)
+  assert.deepEqual(change(iOSFile, () => '99.9\n'), all)
 
   const byTurning = change(statesFile, (text) => text.replace('turn(.landscapeLeft)', 'turn(.landscapeRight)'))
   assert.ok(byTurning.length > 0 && byTurning.length < all.length / 4 && byTurning.every((name) => planStates()[name].includes('landscape')), byTurning.join())
@@ -309,11 +298,7 @@ function selftest() {
   assert.ok(byText.length > 0 && byText.length < all.length, byText.join())
   const byEnglish = change(relative(root, texts), (text) => text.replace(/("en" : \{[^}]*"value" : ")/, '$1Another '))
   assert.equal(byEnglish.length, 0, `English words change no picture made in ${language}: ${byEnglish.join()}`)
-  const taken = { a: { ios: '27.9' }, b: { ios: '27.10' }, c: { ios: '27.9' }, d: {} }
-  const older = (...outdated) => ofOlderIOS(['a', 'b', 'c', 'd', 'new'], taken, outdated)
-  assert.deepEqual(older('a'), { newest: '27.10', older: ['c'], comeAlong: false })
-  assert.equal(older('a', 'b', 'new').comeAlong, true)
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，舊版 iOS 錄的跟著下一次大的錄影')
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算')
 }
 
 function check() {

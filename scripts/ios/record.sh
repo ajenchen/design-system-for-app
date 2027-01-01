@@ -68,13 +68,18 @@ case $device in
   duo-folded) model="iPhone Duo" hinge=0 ;;
   *) echo "A device is iphone, ipad, duo, duo-half or duo-folded, not $device." >&2; exit 1 ;;
 esac
+# One iOS draws all pictures, the one that ios-version names. A Mac without it records with its newest and says so.
+ios=$(cat "$(dirname "$0")/ios-version")
 simulator() {
-  xcrun simctl list devices available --json | jq -r --arg name "$1" "[.devices | to_entries[] | .key as \$runtime |
-    .value[] | select(.name == \$name) + {runtime: \$runtime}] | last // empty | $2"
+  xcrun simctl list devices available --json | jq -r --arg name "$1" --arg ios ".iOS-${ios//./-}" "[.devices | to_entries[] |
+    .key as \$runtime | .value[] | select(.name == \$name) + {runtime: \$runtime}] |
+    (map(select(.runtime | endswith(\$ios))) | last) // last // empty | $2"
 }
 udid=$(simulator "$model" .udid)
 [ -n "$udid" ] ||
   { echo "There is no simulator called $model. Add it in Xcode: Window, Devices and Simulators." >&2; exit 1; }
+[[ $(simulator "$model" .runtime) == *".iOS-${ios//./-}" ]] ||
+  echo "This Mac has no $model with iOS $ios, which the library was measured with, so some pictures can differ. To get it: xcodebuild -downloadPlatform iOS -buildVersion $ios"
 if [ -z "${CI:-}" ]; then
   own="Recording $model"
   udid=$(simulator "$own" .udid)

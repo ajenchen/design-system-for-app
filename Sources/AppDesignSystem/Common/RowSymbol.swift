@@ -3,7 +3,7 @@ import UIKit
 
 extension View {
     /// Draws the symbol of a row as iOS draws that of a `Label` in a list: large, in the middle of a column 24 wide, so
-    /// that the text of all rows starts at the same place whatever the symbol. Measured in the simulator (iOS 27.1).
+    /// that the text of all rows starts at the same place whatever the symbol. Measured in the simulator.
     func rowSymbol() -> some View { modifier(RowSymbol()) }
 
     /// Symbols of rows in here stand before a text of this style, and grow with it as in a `Label`.

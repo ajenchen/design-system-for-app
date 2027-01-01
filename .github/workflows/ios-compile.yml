@@ -29,4 +29,6 @@ jobs:
         with:
           persist-credentials: false
 
+      - run: scripts/ios/use-ios.sh xcode
+
       - run: npm run ios:typecheck
