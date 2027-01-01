@@ -14,6 +14,7 @@ public struct Tag: View {
     private let radius: CGFloat = 4
 
     @State private var cell = RowCell()
+    @Environment(\.redactionReasons) private var redactionReasons
 
     /// - Parameters:
     ///   - hue: One of the 12 hues that sort things, or `nil` for the neutral look.
@@ -50,9 +51,9 @@ public struct Tag: View {
             .specContent()
             .padding(.horizontal, side)
             .padding(.vertical, vertical)
-            .foregroundStyle(hue == nil ? RowStyle(foreground.color) : RowStyle(always: foreground.color))
+            .foregroundStyle(shownHue == nil ? RowStyle(foreground.color) : RowStyle(always: foreground.color))
             .background(background.color, in: shape)
-            .background(TintUnderlay(isTinted: hue != nil), in: shape)
+            .background(TintUnderlay(isTinted: shownHue != nil), in: shape)
             .onGround(of: $cell)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label ?? title)
@@ -78,14 +79,17 @@ public struct Tag: View {
         return Text("\(Image(systemName: systemImage))\(space)\(title)")
     }
 
+    /// A row that is still loading does not know its state yet, so it is grey, as its picture is.
+    private var shownHue: Hue? { redactionReasons.contains(.placeholder) ? nil : hue }
+
     private var backgroundColor: NamedColor {
-        if let hue { return NamedColor(hue.subtleBackground) }
+        if let shownHue { return NamedColor(shownHue.subtleBackground) }
         return NamedColor("Color(.secondarySystemFill)", Color(.secondarySystemFill))
     }
 
     private var foregroundColor: NamedColor {
-        if let hue { return NamedColor(hue.subtleForeground) }
-        return NamedColor("Color(.label)", Color(.label))
+        if let shownHue { return NamedColor(shownHue.subtleForeground) }
+        return .label
     }
 
     private var usage: String {

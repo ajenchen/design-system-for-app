@@ -148,7 +148,7 @@ private struct ContentStateScreen<Actions: View>: View {
     @ViewBuilder
     private var content: some View {
         switch state.kind {
-        case .loading: ProgressView(state.title).scenePadding(.horizontal)
+        case .loading: ProgressView(state.title).multilineTextAlignment(.center).scenePadding(.horizontal)
         case .noSearchResults: ContentUnavailableView.search(text: state.title)
         default: unavailable
         }

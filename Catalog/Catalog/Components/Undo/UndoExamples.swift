@@ -143,8 +143,9 @@ private struct Searching: View {
 }
 
 private struct LoanSheet: View {
+    private static let all = SampleData.equipment.filter { $0.status == .available }
     @State private var isShown = true
-    @State private var items = SampleData.equipment.filter { $0.id != "projector" }
+    @State private var items = all.filter { $0.id != "microphone" }
     @State private var undos: [Undo] = []
 
     var body: some View {
@@ -164,7 +165,7 @@ private struct LoanSheet: View {
                 }
                 .navigationTitle("借用清單")
                 .navigationBarTitleDisplayMode(.inline)
-                .sheetCancelButton(hasChanges: items.count < SampleData.equipment.count)
+                .sheetCancelButton(hasChanges: items.count < Self.all.count)
                 .undoButton($undos) {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("借用", systemImage: "checkmark", role: .confirm) {}
@@ -172,7 +173,7 @@ private struct LoanSheet: View {
                 }
             }
             .specSurface()
-            .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }
+            .onAppear { undos = [Undo("移除") { items = Self.all }] }
         }
     }
 }
