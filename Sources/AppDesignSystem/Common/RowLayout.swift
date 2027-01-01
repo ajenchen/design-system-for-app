@@ -424,7 +424,9 @@ private extension RowPlaces {
         let end = line + controls
         let before = end.firstIndex(of: index).flatMap { $0 > 0 ? end[$0 - 1] : nil } ?? name
         guard let before else { return 0 }
-        return subviews[before].spacing.distance(to: subviews[index].spacing, along: .horizontal)
+        // A row in this one may have empty parts, such as a note that is not there. They ask for no distance at all.
+        let own = subviews[before][RowPartKey.self] == .content ? ViewSpacing() : subviews[before].spacing
+        return own.distance(to: subviews[index].spacing, along: .horizontal)
     }
 
     mutating func readBaselines() {

@@ -110,7 +110,7 @@ function aloneIn({ frame, parts, placement, reason }, { system, id = '' }) {
   const [name] = of('name', 'content')
   const isBeside = ({ box }) => name && box.x >= name.box.right - 1
   return {
-    box: toBox(frame), largeLine: largeLineOf(id, placement, name), placement, reason, marks: [], name, picture: of('picture')[0],
+    box: toBox(frame), largeLine: largeLineOf(id, placement, name), end: toBox(frame).right, placement, reason, marks: [], name, picture: of('picture')[0],
     contents: [{ box: evenIn(toBox(system.frame), toBox(frame)), parts: all }],
     atEnd: of('supplement', 'tag', 'value', 'checkmark', 'control', 'toggle').filter(isBeside), below: of('note', 'tag').filter((one) => one.is === 'note' || !isBeside(one)),
   }
@@ -172,7 +172,7 @@ function rowIn(cell, { own = [], rows = [], id = '' }) {
   }
   const largeLine = largeLineOf(id, decided?.placement, all.find((one) => ['name', 'content'].includes(one.is)))
   return {
-    box, largeLine, isHead: own.some((one) => one.facts.name === 'ItemHeader' && isHere(one)), placement: decided?.placement, reason: decided?.reason, marks: beside, contents: [{ box, parts: all }, ...contents],
+    box, largeLine, end: (decided ? toBox(decided.frame) : box).right, isHead: own.some((one) => one.facts.name === 'ItemHeader' && isHere(one)), placement: decided?.placement, reason: decided?.reason, marks: beside, contents: [{ box, parts: all }, ...contents],
     // The name of a row that is half scrolled away can be above the screen: the tree does not have it any more.
     ...(decided || box.y >= 0 ? partsIn(all, box, largeLine) : {}),
   }
@@ -276,8 +276,7 @@ function offMiddle(row) {
 
 /** The same when it stands from the top. */
 function offTop(row) {
-  const { name, picture, arrow, atEnd, marks, largeLine, contents } = row
-  const content = contents.at(-1).box
+  const { box, name, picture, arrow, atEnd, marks, largeLine, end } = row
   const first = firstLine(name.box, largeLine)
   const isSymbol = picture && picture.box.height < (largeLine ?? line.height) * 1.5
   const touch = picture && !isSymbol ? picture.box.middle : first
@@ -287,7 +286,7 @@ function offTop(row) {
     ...marks.flatMap(({ label, box }) => offBy(label, box.middle - touch)),
     ...atEnd.flatMap((one) => {
       // Beside a row with the largest text, iOS keeps its own switch in the middle, as beside its own rows.
-      if (largeLine && !one.is && one.box.x >= content.right) return []
+      if (largeLine && !one.is && one.box.x >= end) return offBy(called(one), one.box.middle - box.middle)
       // A face has no lines: its middle stands there.
       if (isRead(one)) return offBy(called(one), (one.kind === 'picture' ? one.box.middle : firstLine(one.box, largeLine)) - first)
       // A button as low as a line of words stands on the line of the time beside it.
@@ -324,6 +323,13 @@ const outside = ({ contents }) => [...new Set(contents.flatMap(({ box: row, part
   return by > seen ? [`${called({ kind: one.is ?? one.kind, label: one.label })}超出這一列 ${Math.round(by * 10) / 10}`] : []
 })))]
 
+/** Words that touch the switch or the checkmark behind them. iOS leaves 8 there. */
+const behindWords = { toggle: '開關', checkmark: '勾號' }
+const touching = ({ contents: [{ parts }] }) => parts.filter(({ kind }) => kind in behindWords).flatMap((mark) => parts
+  .filter(({ kind, box }) => ['text', 'tag'].includes(kind) && box.y < mark.box.bottom && box.bottom > mark.box.y && box.right <= mark.box.x + 2)
+  .filter(({ box }) => mark.box.x - box.right < 8 - seen)
+  .map((one) => `${called(one)}貼著${behindWords[mark.kind]}，只離 ${Math.round((mark.box.x - one.box.right) * 10) / 10}，iOS 是 8`))
+
 /** Stands alone and looks only at its own text, such as a part of a list that did not load. */
 const isAlone = ({ placement, reason }) => placement === 'centered' && reason === 'row'
 /** Who made the list says what belongs into it, and some of that can be longer than what is there now. */
@@ -347,7 +353,7 @@ function faultsIn(rows) {
     }
     return middle.length > 0 ? [`${top.length === 0 ? '靠上，但是這一組沒有一列需要' : '這一組在正中間'}：${middle.join('、')}`] : []
   })
-  return rows.flatMap((row, index) => [...faults[index], ...offStart(row), ...outside(row)].map((fault) => ({ row, fault })))
+  return rows.flatMap((row, index) => [...faults[index], ...offStart(row), ...outside(row), ...touching(row)].map((fault) => ({ row, fault })))
 }
 
 /** What is wrong with the rows of a recorded screen: the name of the row and what. Pages with nothing of ours, such as the one for photos, have none. */
@@ -400,7 +406,10 @@ const right = {
   'the largest text': screen([
     cell(100, 320, [text('三腳架', 36, 115, 185, 62.7), text('攝影棚', 36, 182, 170, 58.3), arrow(146.4)]),
     cell(420, 158, [image('', 36, 435, 64, 64), text('投影機', 116, 435.6, 185, 62.7), text('圖書室', 116, 502.3, 170, 58.3)]),
+    // Where nobody wrote `.rows(.fromTop)`, the switch is the one of iOS: layout-rows-library beside layout-rows-ios.
+    cell(578, 166.7, [text('把燈放回櫃子', 36, 593, 245, 136.7), node('Toggle', 305, 647.3, 63, 28)]),
   ], { id: 'largest', rows: [
+    { frame: [36, 593, 261, 136.7], placement: 'stacked', reason: 'size', parts: [] },
     { frame: [36, 115, 308, 200], placement: 'stacked', reason: 'size', parts: [] },
     { frame: [36, 435, 330, 126], placement: 'stacked', reason: 'size', parts: [] },
   ] }),
@@ -509,6 +518,7 @@ function breakGroups(problems) {
     ['the same from right to left', 'a reply', (one) => { const { system, rows } = one; one.page = 'rows-rtl'; mirror(system); mirror(rows[0]); rows[0].parts.forEach(mirror); rows[0].parts[1].frame[0] -= 41 }, 100, '「note」超出這一列 41'],
     ['a line before its row', 'outside of a list', ({ rows }) => { rows[0].parts[2].frame[0] = 30 }, 600, '「note」超出這一列 6', '「text」沒有對齊名字的開頭，太前面 46'],
     ['a line that begins behind the name', 'a line below', ({ system }) => { system.children.at(-1).frame[0] = 123 }, 156.3, '分隔線沒有對齊名字的開頭，太後面 20'],
+    ['a time right beside a switch', 'something to touch', ({ system }) => { system.children[0].children[0].children[0].children[0].frame[2] = 266 }, 100, '「歸還提醒」貼著開關，只離 1，iOS 是 8'],
     ['a row that says the other thing', 'from the top', (one) => { one.rows = [{ frame: [36, 229, 308, 43], placement: 'centered', parts: [] }] }, 214.3, '寫成置中'],
   ]
   for (const [what, name, change, y, ...wanted] of cases) {
