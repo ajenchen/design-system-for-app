@@ -10,6 +10,7 @@ enum FilterBarExamples: ExampleSet {
         case "scrolled": PastLoans()
         case "editor": EquipmentWithEditor()
         case "longest": PastLoans(people: longest, person: longest[0], distance: 0)
+        case "several": SeveralPlaces()
         default: MissingExample(id: id)
         }
     }
@@ -72,6 +73,25 @@ private struct FilteredEquipment: View {
         } else {
             List(found) { EquipmentRow(item: $0) }
         }
+    }
+}
+
+private struct SeveralPlaces: View {
+    @State private var chosen: Set<Place> = []
+
+    var body: some View {
+        List(SampleData.equipment.filter { chosen.isEmpty || chosen.contains($0.place) }) { EquipmentRow(item: $0) }
+            .filterBar {
+                FilterMenu("地點", value: chosen.isEmpty ? nil : "\(chosen.count)個地點") {
+                    ForEach(SampleData.places) { place in
+                        Toggle(
+                            place.name,
+                            isOn: Binding { chosen.contains(place) } set: { _ in chosen.formSymmetricDifference([place]) }
+                        )
+                    }
+                    .menuActionDismissBehavior(.disabled)
+                }
+            }
     }
 }
 

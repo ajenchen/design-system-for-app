@@ -276,6 +276,20 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(becomesTrue { long.value as? String == "0" })
     }
 
+    func testFilterMenuStaysOpenForSeveralChoices() throws {
+        let app = try start("several", of: "FilterBar")
+        let menu = app.buttons["地點"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        for choice in ["東館櫃台", "攝影棚"] {
+            XCTAssertTrue(app.buttons[choice].firstMatch.waitForExistence(timeout: 5), "It is closed before 「\(choice)」")
+            app.buttons[choice].firstMatch.tap()
+            pause(2)
+        }
+        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        XCTAssertTrue(menu.staticTexts["2個地點"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
     func testFiltersStayWhileTheListScrolls() throws {
         let app = try start("scrolled", of: "FilterBar")
         let menu = app.buttons["借用人"].firstMatch
