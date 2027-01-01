@@ -24,7 +24,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     let bar: Bar
 
     /// Until the list has its rows, it is taken for what most lists are.
-    @State private var top = ListTop(hasCards: true, isCard: true)
+    @State private var top = ListTop(isSidebar: false, isCard: true)
     /// The first group can change while the list stays, and then the list is higher or less high.
     @State private var height: CGFloat = 0
 
@@ -40,7 +40,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
                     .accessibilityHidden(true)
             }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { height = $1 }
-            .modifier(CardMargins(hasCards: top.hasCards))
+            .modifier(CardMargins(isSidebar: top.isSidebar))
             .safeAreaBar(edge: .top) {
                 if isPresented { bar.padding(.bottom, BarMetrics.toEdge) }
             }
@@ -48,9 +48,9 @@ private struct BarAboveList<Bar: View>: ViewModifier {
 }
 
 private struct ListTop: Equatable {
-    /// The first column of an iPad has none, and neither has a plain list.
-    let hasCards: Bool
-    /// Whether the list begins with a card. Above the title of a group iOS leaves nothing.
+    let isSidebar: Bool
+    /// Whether the list begins with a card: a sidebar and a plain list have none, and above the title of a group iOS
+    /// leaves nothing.
     let isCard: Bool
 }
 
@@ -61,8 +61,11 @@ private struct ListTop: Equatable {
     let parts = list.collectionViewLayout.layoutAttributesForElements(in: page) ?? []
     let first = parts.filter { $0.representedElementCategory != .decorationView }.min { $0.frame.minY < $1.frame.minY }
     guard let first else { return nil }
-    let hasCards = row.traitCollection.listEnvironment == .insetGrouped
-    return ListTop(hasCards: hasCards, isCard: hasCards && first.representedElementCategory == .cell)
+    let style = row.traitCollection.listEnvironment
+    return ListTop(
+        isSidebar: style == .sidebar || style == .sidebarPlain,
+        isCard: style == .insetGrouped && first.representedElementCategory == .cell
+    )
 }
 
 /// In front of a list, so the list is beside it or beside one of the views around it, on the same screen.

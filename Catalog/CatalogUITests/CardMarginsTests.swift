@@ -27,6 +27,9 @@ final class CardMarginsTests: XCTestCase {
                 print("SIDES \(name) \(kind) \(app.frame.size) \(rows)")
                 try recorder.shoot("\(name)-\(kind)")
                 if !kind.contains("With") { alone = rows }
+                if kind.hasPrefix("plain") {
+                    XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, app.frame.width, "\(name), \(kind): no line")
+                }
                 for thing in ["投影機", "延長線"] {
                     let ours = try XCTUnwrap(rows[thing], "\(name), \(kind), \(thing)")
                     let ios = try XCTUnwrap(alone[thing], "\(name), \(kind), \(thing): without a bar")
@@ -45,16 +48,21 @@ final class CardMarginsTests: XCTestCase {
         try recorder.finish()
     }
 
-    /// The row that holds each word.
+    /// The row that holds each word. Without a card a row is always as wide as the screen, so its sides are those of the
+    /// line below it, which begins and ends with its words.
     private func places(in app: XCUIApplication) throws -> [String: CGRect] {
-        var found: [String: CGRect] = [:]
+        var found: [String: CGRect] = [:], lines: [CGRect] = []
         func look(at one: any XCUIElementSnapshot, in cell: CGRect?) {
             let row = one.elementType == .cell ? one.frame : cell
             if one.elementType == .staticText, let row { found[one.label] = row }
+            if one.elementType == .other, one.frame.height <= 1, one.frame.width > 100 { lines.append(one.frame) }
             one.children.forEach { look(at: $0, in: row) }
         }
         look(at: try app.snapshot(), in: nil)
-        return found
+        return found.mapValues { row in
+            guard let line = lines.first(where: { $0.midY > row.minY + 1 && $0.midY <= row.maxY }) else { return row }
+            return CGRect(x: line.minX, y: row.minY, width: line.width, height: row.height)
+        }
     }
 
     /// An open iPhone Duo is wide when it is held upright, so what counts is that the screen changes.

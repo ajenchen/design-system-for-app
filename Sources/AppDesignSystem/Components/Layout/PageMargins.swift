@@ -16,7 +16,7 @@ extension View {
 }
 
 extension List {
-    /// For a list of cards with a `safeAreaBar`: its cards stand as far from the edges as those of a list without one.
+    /// For a list with a `safeAreaBar`: its rows stand as far from the edges as those of a list without one.
     /// iOS 27 leaves them only 8 or nothing on each side where something else takes room, such as a sidebar, or the
     /// camera of a turned iPhone. `segmentedBar` and `filterBar` do this by themselves. Write it directly behind the
     /// list. Rules: Layout.spec.md.
@@ -25,10 +25,11 @@ extension List {
     }
 }
 
-/// Gives the cards of a list the margins that iOS forgets as soon as the list has a bar. Rules: Layout.spec.md.
+/// Gives the rows of a list the margins that iOS forgets as soon as the list has a bar, with cards and without. Rules:
+/// Layout.spec.md.
 struct CardMargins: ViewModifier {
-    /// Rows without a card reach from edge to edge, or are those of a sidebar. Nothing is wrong there.
-    var hasCards = true
+    /// Its rows have other margins than those of a page.
+    var isSidebar = false
 
     @State private var margins: EdgeInsets?
     @State private var safeArea = EdgeInsets()
@@ -48,7 +49,7 @@ struct CardMargins: ViewModifier {
     /// For the content of a list it counts from the edge of the list, which lies below the sidebar or the camera, not
     /// from the safe area. `nil` is what iOS does: it is right where nothing takes room.
     private func margin(_ ofPage: CGFloat?, beside room: CGFloat) -> CGFloat? {
-        guard hasCards, room > 0, let ofPage else { return nil }
+        guard !isSidebar, room > 0, let ofPage else { return nil }
         return room + ofPage
     }
 }

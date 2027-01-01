@@ -9,7 +9,7 @@
 | 內容 | 做法 |
 |---|---|
 | 一列一列的 | `List`、`Form`，邊距不設定 |
-| 加了 `.safeAreaBar` 的卡片清單，例如底部有留言輸入列 | `List { … }.columnMargins()`，直接接在 `List` 後面。`.segmentedBar` 和 `.filterBar` 自己會做，不用寫（模擬器的畫面：`iosfaults-list-beside-sidebar`） |
+| 加了 `.safeAreaBar` 的清單，例如底部有留言輸入列 | `List { … }.columnMargins()`，直接接在 `List` 後面。`.segmentedBar` 和 `.filterBar` 自己會做，不用寫（模擬器的畫面：`iosfaults-list-beside-sidebar`） |
 | 清單外面的那兩種 | `.pageMargins()`；整頁的上下另外加 `.scenePadding(.vertical)` |
 | 浮在底部的：留言輸入列 | 元件已經包含，不用寫。離多遠見下面「不是 iOS 給的」的「浮在底部的東西離邊多遠」。不疊在分頁列上面（實測：floating-bottom-in-tabs），見 TabBar 規格 |
 | 標題下面的一排，固定在清單上面 | `.segmentedBar`、`.filterBar`，接在清單後面。距離見下面的「卡片上面留多少」 |
@@ -144,7 +144,7 @@
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 清單外面的左右邊距 | `.pageMargins()`：跟同一個畫面的 `List` 和大標題一樣，數字向系統問 | 有：但是只有 UIKit 讀得到，[`systemMinimumLayoutMargins`](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)。SwiftUI 的 [`scenePadding`](https://developer.apple.com/documentation/swiftui/view/scenepadding(_:))、`padding`、`safeAreaPadding` 在 iPad 上都是 16，`contentMargins` 是 0（`layout-margins-ios`） | iPad 的清單和大標題是 20，用 16 就差 4 | Apple 規範：[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」。實測：page-margin-left、page-margin-right、sidebar-margin-left、sidebar-margin-right |
-| 側欄旁邊的清單，左邊的距離 | 維持原來的 20 | 有：`List` 自己留，但是會留錯 | 清單一加 `.safeAreaBar`，左邊就變成 8，打開的 iPhone Duo 變成 0 | iOS 壞掉：iosfaults-list-beside-sidebar |
+| 側欄旁邊、橫放 iPhone 的清單，左右的距離 | 跟沒有橫條時一樣，iPad 20，iPhone 16；有沒有卡片都一樣 | 有：`List` 自己留，但是會留錯 | 清單一加 `.safeAreaBar`，那一邊就變成 8，打開的 iPhone Duo 變成 0；沒有卡片的清單，字就跟標題和那一排對不齊 | iOS 壞掉：iosfaults-list-beside-sidebar；測試：testABarDoesNotMoveTheCards |
 | 字比圖高，或名字旁有補充、下面又有字的一組列 | `.rows(.fromTop)`：從頂端排，見「一列的排法」 | 有：整列的中間 | 圖和列尾不會忽高忽低 | 使用者：一列的排法；實測：row-top-time；位置：跟「訊息」一樣，時間和箭頭在名字那一行（`messages-list`）。兩樣不同：「訊息」的圖在整列中間，我們的跟字的頂端切齊；「訊息」的箭頭對時間的中間，我們的對名字的中間，高1，因為有的列沒有時間，同一個清單的箭頭要一樣高 |
 | 置中的列，字太長 | 用「…」截，截在哪裡見「一列的排法」。只用在別處看得到全文的清單，其他的選 `.rows(.fromTop)`，不截 | 有：`Label`、`Toggle`、`LabeledContent` 一律折行，列跟著變高 | 折行以後字比圖高，圖和字就對不齊，也不再是置中的列。Apple 也只准在別處看得到全文時截（[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Avoid truncating text in scrollable regions unless people can open a separate view to read the rest of the content」） | 使用者：一列的排法；測試：testCentredRowsCutTheirWords；位置：不放東西 |
 | 自己排的列，裡面的距離 | 上面「誰到誰」的幾對；其他的不寫數字 | 沒有 | 跟 iOS 的列放在一起才對得齊 | 從 iOS 推導：[`UIListContentConfiguration.cell()`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct)。實測：row-name-note、sidebar-row-note、row-height-two-lines、row-height-one-line、row-picture-middle、row-text-to-switch、row-text-to-switch-lines、row-switch-to-edge |
