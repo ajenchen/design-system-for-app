@@ -31,6 +31,7 @@ struct RichTextView: UIViewRepresentable {
         if view.isEditable, UIDevice.current.userInterfaceIdiom == .phone { view.formatBar = model.formatBar() }
         view.delegate = model
         view.pasteDelegate = model
+        view.textDropDelegate = model
         model.use(view)
         NotificationCenter.default.addObserver(
             view, selector: #selector(TextView.showSoon), name: UIResponder.keyboardDidChangeFrameNotification,
@@ -256,14 +257,15 @@ final class TextView: UITextView {
     /// It is a step of its own, also when iOS has just typed in the same event. Another group has to be open then: iOS
     /// makes one for each event only, closes it at the end, and stops the app when there is none.
     ///
-    /// - Parameter isNext: Whether it is taken back together with what iOS has just done or does next.
-    func change(isNext: Bool = false, _ edit: () -> Void) {
+    /// - Parameters:
+    ///   - isNext: Whether it is taken back together with what iOS has just done or does next.
+    ///   - before: The text that comes back then, when it has changed already.
+    func change(isNext: Bool = false, from before: Moment? = nil, _ edit: () -> Void) {
         if !isNext, let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
             undoManager.endUndoGrouping()
             undoManager.beginUndoGrouping()
         }
-        let words = NSAttributedString(attributedString: textStorage), look = typingAttributes
-        let cursor = NSMaxRange(selectedRange)
+        let (words, look, cursor) = before ?? now
         // An undo manager does not keep its target alive, but it keeps what the closure has.
         undoManager?.registerUndo(withTarget: words) { [weak self, words] _ in
             guard let self else { return }
@@ -274,6 +276,9 @@ final class TextView: UITextView {
         // Only now: when the text changes and no step is open, iOS forgets all of them.
         edit()
     }
+
+    typealias Moment = (words: NSAttributedString, look: [NSAttributedString.Key: Any], cursor: Int)
+    var now: Moment { (NSAttributedString(attributedString: textStorage), typingAttributes, NSMaxRange(selectedRange)) }
 
     /// Whether iOS is going to put something in that it does not take back exactly.
     var takesTextAlong = false
@@ -370,8 +375,11 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
     /// What iOS pastes it has noted before it asks whether it may. Nobody says no then, or notes something in between.
     @ObservationIgnored private var isPaste = false
-    /// While Writing Tools rewrite the text it is theirs, and what it says is not what somebody has chosen yet.
+    /// While Writing Tools rewrite the text it is theirs, and what it says is not what somebody has chosen yet. It is left
+    /// alone too while iOS moves words in it.
     @ObservationIgnored private var isRewritten = false
+    /// The text before somebody dragged some of its words to another place in it.
+    @ObservationIgnored private var dragged: TextView.Moment?
     /// The last pasted line when it is only a marker: how it looks, and how much is behind it.
     @ObservationIgnored private var bare: (look: [NSAttributedString.Key: Any], rest: Int)?
 
@@ -380,6 +388,7 @@ final class RichTextModel: NSObject {
         self.view = view
         text = nil
         isRewritten = false
+        dragged = nil
     }
 
     func show(_ new: AttributedString, at category: UIContentSizeCategory) {
@@ -879,18 +888,23 @@ extension RichTextModel: UITextPasteDelegate {
         let gone = cursor == view.selectedRange.location ? view.selectedRange : NSRange(location: cursor, length: 0)
         let rest = max(0, view.endOfWords - NSMaxRange(gone))
         let words = NSMutableAttributedString(attributedString: new.shown(at: size, after: above))
-        defer {
-            // Nothing is left of a picture, or of a marker that comes into an item. Then iOS does nothing.
-            isPaste = words.length > 0
-            view.takesTextAlong = isPaste && (words.string.contains(where: \.isNewline) || hasLines(gone))
-        }
         let hasWholeLines = words.string.contains(where: \.isNewline)
         let last = self.look(ofMarkerBehind: words, in: new, after: above)
-        bare = hasWholeLines ? last.map { ($0, rest) } : nil
         let first = (words.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
         let firstLook = first.length > 0 ? words.attributes(at: 0, effectiveRange: nil) : last
         let own = firstLook?[.paragraphStyle] as? NSParagraphStyle
         words.addAttribute(.paragraphStyle, value: look[.paragraphStyle] ?? NSParagraphStyle.line(of: nil), range: first)
+        // What iOS moves within the text it does not note, and it is arranged afterwards.
+        guard dragged == nil else {
+            if isAtStart, hasWholeLines, let own { words.addAttribute(.paragraphStyle, value: own, range: first) }
+            return words
+        }
+        bare = hasWholeLines ? last.map { ($0, rest) } : nil
+        defer {
+            // Nothing is left of a picture, or of a marker that comes into an item. Then iOS does nothing.
+            isPaste = words.length > 0
+            view.takesTextAlong = isPaste && (hasWholeLines || hasLines(gone))
+        }
         guard let own, let marker = ListMarker.at(startOf: String(new.characters.prefix { !$0.isNewline }))
         else { return words }
         // The marker that iOS draws is not one of the words that somebody has copied.
@@ -904,5 +918,22 @@ extension RichTextModel: UITextPasteDelegate {
         }
         words.insert(NSAttributedString(string: String(new.characters.prefix(marker.length)), attributes: look), at: 0)
         return words
+    }
+}
+
+extension RichTextModel: UITextDropDelegate {
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, willPerformDrop drop: any UITextDropRequest) {
+        guard drop.isSameView, let view else { return }
+        dragged = view.now
+        isRewritten = true
+    }
+
+    /// Words that stay in the same text iOS moves without telling anybody, and it forgets all steps.
+    func textDroppableView(_ textDroppableView: any UIView & UITextDroppable, dropSessionDidEnd session: any UIDropSession) {
+        guard let view, let dragged else { return }
+        self.dragged = nil
+        isRewritten = false
+        if !dragged.words.isEqual(to: view.textStorage) { view.change(from: dragged) { view.arrangeLists() } }
+        textViewDidChange(view)
     }
 }

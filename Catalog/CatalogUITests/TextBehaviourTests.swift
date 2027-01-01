@@ -335,12 +335,8 @@ final class TextBehaviourTests: XCTestCase {
         let press = { (keys: [(XCUIKeyboardKey, XCUIElement.KeyModifierFlags)]) in
             for (key, modifier) in keys { app.typeKey(key, modifierFlags: modifier) }
         }
-        // What the app has. The page shows it below the text. The words that the keyboard suggests are in another window.
-        let others = ["", "RichText", "借用須知", "會出現在預約的頁面。", "存起來的文字"] as NSArray
-        let words = app.window.staticTexts
-        let kept = words.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
         let text = { editor.value as? String ?? "" }
-        let state = { [text(), kept.exists ? kept.label : ""] }
+        let state = { [text(), self.kept(in: app)] }
         // What is there on the way, and has to come back.
         var seen: [[String]] = []
         let note = { (stored: String) in
@@ -827,6 +823,41 @@ final class TextBehaviourTests: XCTestCase {
 
     private func first(_ format: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: format)).firstMatch
+    }
+
+    /// Lines that somebody drags to another place in the text go there with their markers, the app gets them, and one step
+    /// takes them back. iOS tells nobody, and forgets all steps.
+    func testDraggedLinesAreTakenBack() throws {
+        let app = try show("RichText/empty", as: "dragged").app
+        let editor = app.textViews["借用須知"], before = "手套\n雨衣\n鞋子\n帽子\n- 圍巾\n- 外套\n- 口罩"
+        begin(editor, in: app)
+        app.typeText("手套\n雨衣\n鞋子\n帽子\n- 圍巾\n外套\n口罩")
+        app.typeKey(.upArrow, modifierFlags: .command)
+        for _ in 0..<4 { app.typeKey(.downArrow, modifierFlags: []) }
+        for _ in 0..<2 { app.typeKey(.downArrow, modifierFlags: .shift) }
+        pause(1)
+        XCTAssertEqual(kept(in: app), before)
+        // Away from both ends of what is selected. What is dragged comes about two lines above the finger.
+        let end = place(CGVector(dx: 150, dy: 50), in: editor)
+        place(CGVector(dx: 110, dy: 112), in: editor)
+            .press(forDuration: 1.2, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
+        pause(1)
+        let after = kept(in: app)
+        XCTAssertNotEqual(after, before, "Nothing was dragged")
+        XCTAssertTrue(after.contains("圍巾\n- 外套\n"), after)
+        let steps: [(XCUIElement.KeyModifierFlags, String)] = [(.command, before), ([.command, .shift], after)]
+        for (keys, stored) in steps {
+            app.typeKey("z", modifierFlags: keys)
+            pause(0.5)
+            XCTAssertEqual(kept(in: app), stored)
+        }
+    }
+
+    /// What the app has. The page shows it below the text. The words that the keyboard suggests are in another window.
+    private func kept(in app: XCUIApplication) -> String {
+        let others = ["", "RichText", "借用須知", "會出現在預約的頁面。", "存起來的文字"] as NSArray
+        let words = app.window.staticTexts.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
+        return words.exists ? words.label : ""
     }
 
     /// The last line has a marker, and behind it the cursor at most.

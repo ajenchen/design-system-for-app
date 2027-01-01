@@ -12,6 +12,8 @@
 //             every list with a bar
 //   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
 //   出了那一列 something in a row reaches over the edge of that row, so it is cut or lies on the next one
+//   擠成一條  words stand in a strip that is narrower than one letter, or a popover is too small for any, because the list in it
+//             has not said how large it is
 //   時間底下  a row that scrolls sideways on an iPhone Duo goes on below the clock and the buttons at the side, which cover it
 //   標題兩次  a bar shows its small title and keeps the room of the large one, which iOS then draws over the first row
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
@@ -122,6 +124,13 @@ function outOfRow({ things }) {
   return [...out.values()]
 }
 
+/** Words that somebody should see and nobody can read. Whoever looks for them by their name still finds them. Popovers begin at 240. */
+function squeezed({ things, screen }) {
+  const isTooSmall = ({ type, label, width }) => width > 0 && (type === 'Popover' ? width < 150 : type === 'Text' && [...label].length > 2 && width < 12)
+  const isSeen = ({ x, y, right, bottom }) => right > screen.x && x < screen.right && bottom > screen.y && y < screen.bottom
+  return things.filter((one) => isTooSmall(one) && isSeen(one)).map((one) => ({ kind: '擠成一條', a: one, b: { type: '看得到的寬', label: '' }, by: one.width }))
+}
+
 /** Beside the cards of an iPhone Duo iOS keeps this much for the clock and the buttons, folded and open on its side. */
 const [sideOfDuo, screensWithSide] = [84, ['466x678', '951x669']]
 function underClock({ things, screen }) {
@@ -208,7 +217,7 @@ function lookAt(folder, example, state, { room, isShown }) {
   if (!recording.screen) return found
   const page = read(recording)
   // Also on a page that only proves something: the longest dates were cut on one of them, and nobody looked there.
-  found.push(...[...outOfRow(page), ...titledTwice(page), ...(example.startsWith('ioslayout-') ? [] : underClock(page))].map((one) => named(example, { state, ...one })))
+  found.push(...[...outOfRow(page), ...titledTwice(page), ...squeezed(page), ...(example.startsWith('ioslayout-') ? [] : underClock(page))].map((one) => named(example, { state, ...one })))
   if (!isShown || !existsSync(join(folder, example, `${state}.png`))) return found
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
@@ -261,6 +270,7 @@ function selftest() {
   provesGround()
   provesOutOfRow()
   provesTitledTwice()
+  provesSqueezed()
   provesLetsThrough()
   provesWithoutGround()
   provesStripes()
@@ -307,6 +317,15 @@ function provesTitledTwice() {
   const small = [184, 90, 34, 21]
   const search = { type: 'SearchField', label: '搜尋', frame: [16, 126, 370, 44] }
   assert.deepEqual([bar(106, small), bar(54, small), bar(106, [16, 136, 97, 41]), bar(108, small, search)], [1, 0, 0, 0])
+}
+
+/** The card of an event as it was on iPad, as it should be, and a short mark or words beside the screen, which are right. */
+function provesSqueezed() {
+  const hits = (size, label, frame) => squeezed(read({ screen: [0, 0, 820, 1180], system: { type: 'Popover', frame: [300, 400, size, 300], children: [
+    { type: 'Text', label, frame },
+  ] } })).length
+  assert.deepEqual([hits(68, '每週會議', [332, 410, 4, 48]), hits(68, '', [332, 410, 4, 48]), hits(320, '每週會議', [332, 410, 120, 22])], [2, 1, 0])
+  assert.deepEqual([hits(320, '14', [332, 410, 4, 22]), hits(320, '每週會議', [900, 410, 4, 48])], [0, 0])
 }
 
 /** The second of two chosen rows in a table, as it was in dark mode, and the first one. */

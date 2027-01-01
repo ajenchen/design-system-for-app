@@ -22,6 +22,24 @@
       "devices": ["ipad", "duo", "duo-folded"]
     },
     {
+      "id": "popover",
+      "title": "按鈕旁邊的一張卡片",
+      "detail": "寬的畫面上，只看一下的東西放在按鈕旁邊，大小自己寫。窄的畫面上，iOS 自己把它變成面板，才有關閉。",
+      "fullScreen": true,
+      "tap": "開放時間",
+      "waitFor": "週日",
+      "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "popover-ios",
+      "title": "只用 iOS，卡片沒有寫大小",
+      "detail": "同一張卡片，沒有寫大小。在 iPad 上縮到什麼都讀不到。",
+      "fullScreen": true,
+      "tap": "開放時間",
+      "proof": true,
+      "devices": ["ipad", "duo"]
+    },
+    {
       "id": "pulled-ios",
       "title": "只用 iOS，往下拉",
       "detail": "表單填了用途，加上 iOS 27 的 `dismissalConfirmationDialog`。往下拉之後沒有問，面板就關掉了，只剩後面的清單。",

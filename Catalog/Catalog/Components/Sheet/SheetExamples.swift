@@ -8,6 +8,8 @@ enum SheetExamples: ExampleSet {
         switch id {
         case "form": Behind { BookingForm() }
         case "next-page": Behind { SharedBookingForm() }
+        case "popover": BesideItsButton { $0.frame(idealWidth: 320, idealHeight: 300) }
+        case "popover-ios": BesideItsButton { $0 }
         case "pulled-ios": Behind { AskingForm() }
         default: MissingExample(id: id)
         }
@@ -93,6 +95,49 @@ private struct SharedBookingForm: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("確認借用", systemImage: "checkmark", role: .confirm) { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+/// A few words about the page: beside their button on a wide screen. On a narrow one iOS makes a sheet of them, and only that
+/// needs a button to close it.
+private struct BesideItsButton<Content: View>: View {
+    @Environment(\.horizontalSizeClass) private var width
+    @State private var isShown = false
+    @ViewBuilder let sized: (RoomHours) -> Content
+
+    var body: some View {
+        NavigationStack {
+            List(SampleData.equipment) { EquipmentRow(item: $0) }
+                .navigationTitle("器材")
+                .toolbar {
+                    Button("開放時間", systemImage: "clock") { isShown = true }
+                        .popover(isPresented: $isShown) {
+                            sized(RoomHours(isSheet: width == .compact)).specSurface()
+                        }
+                }
+        }
+    }
+}
+
+private struct RoomHours: View {
+    @Environment(\.dismiss) private var dismiss
+    let isSheet: Bool
+
+    var body: some View {
+        NavigationStack {
+            List {
+                LabeledContent("週一到週五", value: "9:00–18:00")
+                LabeledContent("週六", value: "10:00–16:00")
+                LabeledContent("週日", value: "休息")
+            }
+            .navigationTitle("器材室")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if isSheet {
+                    ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
                 }
             }
         }
