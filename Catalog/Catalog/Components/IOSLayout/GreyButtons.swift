@@ -1,3 +1,4 @@
+import AppDesignSystem
 import SwiftUI
 
 /// Every control that iOS draws as a grey button while it is off and filled while it is on, in each place where a page
@@ -22,24 +23,36 @@ struct GreyButtonsPage: View {
 
     private var page: some View {
         List {
-            Section("一列裡") { ScrollView(.horizontal) { buttons } }
+            Section("一列裡") { ScrollView(.horizontal) { HStack { kinds } } }
         }
         .safeAreaBar(edge: .bottom) { ScrollView(.horizontal) { buttons } }
         .safeAreaBar(edge: .top) {
             VStack(alignment: .leading) {
                 // All five in a row are wider than a column.
-                if !isInColumn { buttons }
-                ScrollView(.horizontal) { buttons }
+                ScrollView(.horizontal) { HStack { kinds } }
+                ScrollView(.horizontal) { HStack { kinds }.menuStyle(.button) }
                 ScrollView(.horizontal) { repairs }
             }
         }
         .filterBar {
-            Toggle("開關", isOn: $isOn)
-            Ours.filterMenu("選單", nil)
-            Toggle("開著", isOn: .constant(true))
-            Ours.filterMenu("選單", "圖書室")
+            Toggle("八", isOn: $isOn)
+            FilterButton(isOn: isOn) {}
+            kinds
         }
         .navigationTitle("灰底的按鈕")
+    }
+
+    @ViewBuilder private var kinds: some View {
+        Ours.filterMenu("一", nil)
+        Menu("二") { Button("東館櫃台") {} }.buttonStyle(.bordered)
+        Menu { Button("東館櫃台") {} } label: { Text("三").foregroundStyle(Color.primary) }.buttonStyle(.bordered)
+        Menu { Button("東館櫃台") {} } label: {
+            Text("四 \(Text(Image(systemName: "chevron.down")).font(.footnote))")
+        }
+        .buttonStyle(.bordered)
+        Menu("五") { Button("東館櫃台") {} }.buttonStyle(.bordered).accessibilityValue("")
+        Menu("六") { Button("東館櫃台") {} }.buttonStyle(.bordered).tint(.primary)
+        Toggle("七", isOn: $isOn).toggleStyle(.button).buttonStyle(.bordered)
     }
 
     /// What can give all of them the same grey.

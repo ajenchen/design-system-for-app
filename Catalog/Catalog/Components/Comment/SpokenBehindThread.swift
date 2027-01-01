@@ -23,21 +23,6 @@ struct SpokenBehindThread: View {
             .replyThread(item: .constant(Optional("1"))) { _ in
                 Comment("前面的留言", by: SampleData.people[1].item, at: SampleData.today)
             }
-            HStack {
-                Button("舊的列印中", systemImage: "printer", isWorking: true) {}.labelStyle(.iconOnly)
-                Button("沒在做的列印", systemImage: "printer", isWorking: false) {}.labelStyle(.iconOnly)
-                Button {} label: {
-                    WorkingButtonLabel(title: "新的列印中", systemImage: "printer", isWorking: true)
-                        .accessibilityLabel("新的列印中")
-                }
-                .labelStyle(.iconOnly)
-                Button {} label: {
-                    WorkingButtonLabel(title: "新的有字", systemImage: "printer", isWorking: true)
-                        .accessibilityLabel("新的有字")
-                }
-                Button("舊的有字", systemImage: "printer", isWorking: true) {}
-            }
-            .buttonStyle(.bordered)
             if !spoken.isEmpty { Text(spoken).font(.footnote).accessibilityIdentifier("spoken") }
         }
         .task {
