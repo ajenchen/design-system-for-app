@@ -10,8 +10,6 @@ enum SheetExamples: ExampleSet {
         case "unsaved": Behind { BookingForm(purpose: "拍攝社區小旅行") }
         case "next-page": Behind { SharedBookingForm() }
         case "pulled-ios": Behind { AskingForm() }
-        case "trial-first", "trial-rising", "trial-plain", "trial-people", "trial-changed":
-            PullTrial(way: String(id.dropFirst("trial-".count)))
         default: MissingExample(id: id)
         }
     }
