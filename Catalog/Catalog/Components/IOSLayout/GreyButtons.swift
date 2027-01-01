@@ -1,52 +1,18 @@
 import SwiftUI
 
-/// Every control that iOS draws as a grey button while it is off and filled while it is on, in each place where a page
-/// has one. All that are off need the same grey, or people take one of them for the one that is on.
+/// What iOS draws as a grey button while it is off and filled while it is on, in a bar above the left column of a page.
+/// There the grey of iOS itself can be as white as the column, so one of them has a tint.
 struct GreyButtonsPage: View {
     @State private var isOn = false
 
     /// In the left column iOS gives a list a white ground without cards.
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
-            page
+            List { Text("投影機") }
+                .safeAreaBar(edge: .top) { ScrollView(.horizontal) { buttons } }
+                .navigationTitle("灰底的按鈕")
         } detail: {
             Text("未選取器材")
-        }
-    }
-
-    private var page: some View {
-        List {
-            Section("一列裡") { ScrollView(.horizontal) { buttons } }
-        }
-        .safeAreaBar(edge: .bottom) { ScrollView(.horizontal) { buttons } }
-        .safeAreaBar(edge: .top) {
-            VStack(alignment: .leading) {
-                ScrollView(.horizontal) { buttons }
-                ScrollView(.horizontal) { repairs }
-            }
-        }
-        .filterBar {
-            Toggle("開關", isOn: $isOn)
-            Ours.filterMenu("選單", nil)
-            Toggle("開著", isOn: .constant(true))
-            Ours.filterMenu("選單", "圖書室")
-        }
-        .navigationTitle("灰底的按鈕")
-    }
-
-    /// What can give all of them the same grey.
-    private var repairs: some View {
-        HStack {
-            Group {
-                Menu("自己的底") { Button("東館櫃台") {} }
-                Toggle("自己的底", isOn: $isOn).toggleStyle(.button)
-            }
-            .buttonStyle(.borderless)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(Color(.secondarySystemFill), in: .capsule)
-            Menu("灰的色調") { Button("東館櫃台") {} }.buttonStyle(.bordered).tint(.gray)
-            Menu { Button("東館櫃台") {} } label: { Button("按鈕在裡面") {}.buttonStyle(.bordered) }
         }
     }
 
@@ -56,10 +22,10 @@ struct GreyButtonsPage: View {
                 Toggle("開關", isOn: $isOn).toggleStyle(.button)
                 Button("按鈕") {}
                 Menu("選單") { Button("東館櫃台") {} }
-                Menu("按鈕樣式") { Button("東館櫃台") {} }.menuStyle(.button)
+                Menu("灰的色調") { Button("東館櫃台") {} }.tint(.secondary)
             }
             .buttonStyle(.bordered)
-            Menu("開著") { Button("東館櫃台") {} }.buttonStyle(.borderedProminent)
+            Button("開著") {}.buttonStyle(.borderedProminent)
         }
     }
 }

@@ -51,9 +51,9 @@ extension View {
     /// The two grounds of a filter are two styles of iOS.
     @ViewBuilder
     fileprivate func filterGround(isOn: Bool) -> some View {
-        // Without the grey, one that is off is as white as the first column of an open iPhone Duo:
-        // `filterbar-off-ground`, `ioslayout-grey-buttons-column`.
-        if isOn { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered).tint(.gray) }
+        // Without a tint, one that is off is as white as the first column of an open iPhone Duo:
+        // `filterbar-off-ground`, `ioslayout-grey-buttons-column`. `.gray` cannot be seen there in dark mode.
+        if isOn { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered).tint(.secondary) }
     }
 }
 
