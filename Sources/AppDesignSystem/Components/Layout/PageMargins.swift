@@ -92,7 +92,7 @@ struct CardMargins: ViewModifier {
 
 /// What kind of list this is, and what iOS leaves on each side of a row, beside the safe area, as long as nothing is
 /// added there.
-struct ListRows: Equatable {
+private struct ListRows: Equatable {
     let style: UIListEnvironment
     let margins: EdgeInsets
 }
@@ -211,14 +211,4 @@ private struct EndsAtBars: ViewModifier {
     var responder = view.next
     while let current = responder, !(current is UIViewController) { responder = current.next }
     return responder as? UIViewController
-}
-
-@MainActor func traceOfCells(_ view: UIView) -> String {
-    guard let list = nearestList(to: view) else { return "no list" }
-    func say(_ views: [UIView]) -> String {
-        views.map { "\($0.traitCollection.listEnvironment.rawValue)/\($0.traitCollection.preferredContentSizeCategory.rawValue.dropFirst(25))/\(Int($0.frame.minX)),\(Int($0.frame.minY)),\(Int($0.frame.width))" }
-            .joined(separator: " ")
-    }
-    let titles = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
-    return "list \(list.traitCollection.listEnvironment.rawValue) cells \(say(list.visibleCells)) titles \(say(titles))"
 }

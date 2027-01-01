@@ -181,7 +181,7 @@ struct WorkItem: Identifiable, Hashable {
     var watchers: [Person] = []
     /// Who wants it. Usually the person who wrote it down.
     var reporter: Person
-    let reported: Date
+    var reported: Date
     var updated: Date
     var due: Date?
     var start: Date?

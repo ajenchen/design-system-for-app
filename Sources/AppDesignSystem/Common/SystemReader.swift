@@ -75,11 +75,6 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
             guard window != nil else { return }
             watchList()
             guard let value = read?(self), value != last else { return }
-            if Value.self == ListRows.self {
-                let category = traitCollection.preferredContentSizeCategory.rawValue
-                let trace = "Feedback loop trace \(answers) \(Int(bounds.width))x\(Int(bounds.height)) \(category) \(traceOfCells(self))"
-                Logger().fault("\(trace, privacy: .public)")
-            }
             guard !isEndless() else {
                 // `record.sh` looks for these words: of an app that ends here, a simulator keeps no other reason.
                 let message = "Feedback loop detected: \(last.map { "\($0)" } ?? "nothing"), then \(value)"

@@ -1,5 +1,5 @@
 import AppDesignSystem
-import Foundation
+import SwiftUI
 
 /// All items, and how far they are loaded. The network is made up: the examples decide what it answers.
 @MainActor
@@ -17,6 +17,10 @@ final class WorkStore {
     /// Without it people only read.
     let canEdit: Bool
     private var olderFails: Int
+    /// The item that the app itself opened beside the list, until somebody does something with it.
+    var unasked: WorkItem.ID?
+    private let opened = ContinuousClock.now
+    @ObservationIgnored private var moment: Date?
     /// What people chose. Its content can still be in iCloud.
     @ObservationIgnored private var picked: [WorkItem.Photo.ID: PickedFile] = [:]
 
@@ -30,6 +34,27 @@ final class WorkStore {
         self.hasOlder = hasOlder
         self.olderFails = olderFails
         self.canEdit = canEdit
+    }
+
+    // MARK: Time
+
+    /// The only now there is, for the app and for the components. The examples begin on `SampleData.today`, and from there
+    /// the time goes on, so what was done last is the newest. In a recording a second takes a quarter of an hour: what is
+    /// newer stays newer, and every picture shows the same time, however long the Mac needs for it.
+    var now: Date {
+        let passed = (ContinuousClock.now - opened) / .seconds(WorkNetwork.isRecording ? 1000 : 1)
+        return moment ?? SampleData.today.addingTimeInterval(passed)
+    }
+
+    /// Without the time of the day, so that nobody draws 「今天」 again before it is another day.
+    var today: Date { Calendar.current.startOfDay(for: now) }
+
+    /// Everything in it happens in one moment. Items that change together keep their order.
+    func atOnce(_ change: () -> Void) {
+        let before = moment
+        moment = now
+        change()
+        moment = before
     }
 
     // MARK: Network
@@ -60,11 +85,12 @@ final class WorkStore {
     /// Only the first project has more than fits on one page.
     func hasOlder(in project: Project) -> Bool { hasOlder && project == WorkData.projects[0] }
 
-    /// A photo that somebody chose. It is there at once, and `file(of:)` reads its content.
+    /// A photo that somebody chose. It is there at once, and `file(of:)` reads its content. Its name tells it from the
+    /// others, for VoiceOver and in the history.
     func photo(_ file: PickedFile) -> WorkItem.Photo {
         let id = file.id.uuidString
         picked[id] = file
-        return .init(id: id, name: "新的照片", state: .uploading)
+        return .init(id: id, name: picked.count == 1 ? "新的照片" : "新的照片\(picked.count)", state: .uploading)
     }
 
     /// `nil` when it cannot be read, for example without a network. Then people can try again.
@@ -101,7 +127,15 @@ final class WorkStore {
         items.filter { $0.parent == id }.sorted { $0.id.localizedStandardCompare($1.id) == .orderedAscending }
     }
 
-    func add(_ item: WorkItem) { items.insert(item, at: 0) }
+    /// It begins now, and not when somebody opened the form.
+    func add(_ item: WorkItem) {
+        let now = now
+        var item = item
+        (item.reported, item.updated) = (now, now)
+        item.changes = [.start(of: item.id, by: WorkData.me, at: now)]
+        items.insert(item, at: 0)
+    }
+
     func remove(_ id: WorkItem.ID) { items.removeAll { $0.id == id } }
 
     /// Changes one or several items and offers to take it back: 「還原狀態」 for one, 「還原3件」 for several. That
@@ -112,7 +146,7 @@ final class WorkStore {
     ) {
         let before = items.filter { ids.contains($0.id) }
         let undosBefore = self[undosOn: page]
-        ids.forEach(change)
+        atOnce { ids.forEach(change) }
         let after = items.filter { ids.contains($0.id) }
         // The same value again leaves nothing to take back.
         guard after != before else { return }
@@ -130,7 +164,9 @@ final class WorkStore {
         // What was done just before can be about an item that is gone now.
         undos = [:]
         let below = items.filter { $0.parent.map(ids.contains) ?? false }
-        for item in below where item.kind != .sub { edit(item.id, .parent, to: nil) }
+        atOnce {
+            for item in below where item.kind != .sub { edit(item.id, .parent, to: nil) }
+        }
         let lost = ids.union(below.filter { $0.kind == .sub }.map(\.id))
         items.removeAll { lost.contains($0.id) }
     }
@@ -163,4 +199,9 @@ private extension WorkItem {
         }
         changes.removeAll { after.changes.contains($0) && !before.changes.contains($0) }
     }
+}
+
+extension View {
+    /// The items for everything below, and their now: the components say 「今天」 for the same day as the app.
+    func workStore(_ store: WorkStore) -> some View { environment(store).environment(\.today, store.today) }
 }

@@ -37,29 +37,18 @@ struct WorkFactEditor: View {
     let fact: WorkFact
 
     @Environment(WorkStore.self) private var store
+    /// Several taps on one page are one change in the history.
     @State private var start: WorkItem
-    @State private var draft: WorkItem
 
     init(fact: WorkFact, item: WorkItem) {
         self.fact = fact
         _start = State(initialValue: item)
-        _draft = State(initialValue: item)
     }
 
     var body: some View {
-        WorkFactPage(fact: fact, item: $draft)
-            .onChange(of: draft) { save() }
-    }
-
-    /// Several taps on one page are one change in the history.
-    private func save() {
-        store.edit(fact, from: start)
-        store.update(start.id) { $0.changes = start.changes }
-        if isPossible { store.edit(fact, from: draft) }
-    }
-
-    private var isPossible: Bool {
-        fact != .points || WorkPointsPage.arePossible(draft.points)
+        // Never a copy: the list beside this page can change the same item.
+        let item = store.item(start.id) ?? start
+        WorkFactPage(fact: fact, item: Binding { item } set: { store.edit(fact, from: $0, since: start) })
     }
 }
 
@@ -82,6 +71,7 @@ struct WorkVersionPage: View {
     }
 }
 
+/// A number, which can be too large. As long as it is, the one from before stays.
 struct WorkPointsPage: View {
     static let limits = 1...40
 
@@ -90,17 +80,27 @@ struct WorkPointsPage: View {
 
     @Binding var points: Int?
 
+    @State private var number: Int?
+    @State private var start: Int?
+
+    init(points: Binding<Int?>) {
+        _points = points
+        _number = State(initialValue: points.wrappedValue)
+        _start = State(initialValue: points.wrappedValue)
+    }
+
     var body: some View {
         Form {
             Section {
-                Stepper(value: Binding { points ?? 0 } set: { points = $0 }, in: Self.limits) {
-                    NumberFieldRow("故事點數", value: $points, in: Self.limits, unit: "點", prompt: "選填")
+                Stepper(value: Binding { number ?? 0 } set: { number = $0 }, in: Self.limits) {
+                    NumberFieldRow("故事點數", value: $number, in: Self.limits, unit: "點", prompt: "選填")
                 }
             } footer: {
                 Text("跟做過的工作比：改一句話是1點，做一個新畫面大約是8點。")
             }
         }
         .scrollDismissesKeyboard(.immediately)
+        .onChange(of: number) { points = Self.arePossible(number) ? number : start }
     }
 }
 

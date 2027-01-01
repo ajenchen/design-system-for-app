@@ -22,10 +22,11 @@ struct WorkList: View {
 
     let project: Project
     @Binding var selection: WorkItem.ID?
+    @Binding var options: WorkOptions
     let isBesideItem: Bool
 
     @Environment(WorkStore.self) private var store
-    @State private var options = WorkOptions()
+    @Environment(\.today) private var today
     @State private var filter = WorkFilter()
     @FocusState private var isTyping: Bool
     @State private var editMode = EditMode.inactive
@@ -41,14 +42,11 @@ struct WorkList: View {
         store.canEdit && !project.isPrivate && (store.loading == .loaded || !store.items.isEmpty)
     }
     private var items: [WorkItem] { store.items.filter { $0.project == project } }
-    /// Sub-items are in the item they belong to. Whoever looks for something finds them as well.
     private var shown: [WorkItem] {
         // A condition that is not filled in, or switched off, filters nothing.
-        let hidesSubItems = filter.words.isEmpty && filter.count == 0
-        let showsClosed = options.showsClosed || filter.asksForClosed
-        return filter.apply(to: items).filter {
-            // The item that is open stays while it is, also when somebody has just finished it.
-            !(hidesSubItems && $0.kind == .sub) && (showsClosed || !$0.status.isClosed || $0.id == selection)
+        let isLooking = !filter.words.isEmpty || filter.count > 0
+        return filter.apply(to: items, today: today).filter {
+            options.shows($0, open: selection, withSubItems: isLooking, withClosed: filter.asksForClosed)
         }
     }
 
@@ -88,9 +86,16 @@ struct WorkList: View {
         // Only what can be seen can be acted on. A chosen item can be finished or deleted beside the list meanwhile.
         .onChange(of: shown.map(\.id)) { _, ids in chosen.formIntersection(ids) }
         // Beside the list the app opens the first item by itself. Another project begins without one, and a search
-        // leaves the one that is open, all as in Contacts: wide-contacts-root, -list-chosen, -search.
+        // leaves the one that is open, all as in Contacts: wide-contacts-root, -list-chosen, -search. Alone on the screen
+        // the list comes first again, unless somebody has done something with that item.
         .onChange(of: isBesideItem && !store.items.isEmpty, initial: true) { _, hasBoth in
-            if hasBoth, selection == nil { selection = options.groups(shown).first?.items.first?.id }
+            if hasBoth, selection == nil {
+                let first = options.groups(shown).first?.items.first?.id
+                store.unasked = first
+                selection = first
+            } else if !hasBoth, selection == store.unasked {
+                selection = nil
+            }
         }
         .searchable(text: $filter.text, prompt: "搜尋標題或編號")
         .searchFocused($isTyping)
@@ -165,6 +170,7 @@ struct WorkList: View {
                 // When choosing is over. Nobody has closed the item that is open.
                 emptied += 1
             } else {
+                store.unasked = nil
                 if let id = ids.first { store.read(id) }
                 selection = ids.first
             }

@@ -80,31 +80,35 @@ extension WorkItem {
 
 extension WorkStore {
     /// Takes over one fact from a copy that people have changed.
-    func edit(_ fact: WorkFact, from copy: WorkItem) {
+    ///
+    /// - Parameter start: The item when they began. Everything since then is one change.
+    func edit(_ fact: WorkFact, from copy: WorkItem, since start: WorkItem) {
         let id = copy.id
         switch fact {
-        case .title: edit(id, .title, to: copy.title)
+        case .title: edit(id, .title, to: copy.title, since: start)
         case .kind:
-            edit(id, .kind, to: copy.kind)
-            // What the new kind has no place for went away together with the old one.
-            WorkFact.allCases.filter { $0 != .kind && !copy.kind.facts.contains($0) && $0.isOfProject }
-                .forEach { edit($0, from: copy) }
-        case .status: edit(id, .status, to: copy.status)
-        case .details: edit(id, .details, to: copy.details)
-        case .assignees: edit(id, .assignees, to: copy.assignees)
-        case .reporter: edit(id, .reporter, to: copy.reporter)
-        case .watchers: edit(id, .watchers, to: copy.watchers)
-        case .due: edit(id, .due, to: copy.due)
-        case .priority: edit(id, .priority, to: copy.priority)
-        case .parent: edit(id, .parent, to: copy.parent)
-        case .version: edit(id, .version, to: copy.version)
-        case .steps: edit(id, .steps, to: copy.steps)
-        case .module: edit(id, .module, to: copy.module)
-        case .labels: edit(id, .labels, to: copy.labels)
-        case .start: edit(id, .start, to: copy.start)
-        case .reviewers: edit(id, .reviewers, to: copy.reviewers)
-        case .points: edit(id, .points, to: copy.points)
-        case .design: edit(id, .design, to: copy.design)
+            atOnce {
+                edit(id, .kind, to: copy.kind, since: start)
+                // What the new kind has no place for went away together with the old one.
+                WorkFact.allCases.filter { $0 != .kind && !copy.kind.facts.contains($0) && $0.isOfProject }
+                    .forEach { edit($0, from: copy, since: start) }
+            }
+        case .status: edit(id, .status, to: copy.status, since: start)
+        case .details: edit(id, .details, to: copy.details, since: start)
+        case .assignees: edit(id, .assignees, to: copy.assignees, since: start)
+        case .reporter: edit(id, .reporter, to: copy.reporter, since: start)
+        case .watchers: edit(id, .watchers, to: copy.watchers, since: start)
+        case .due: edit(id, .due, to: copy.due, since: start)
+        case .priority: edit(id, .priority, to: copy.priority, since: start)
+        case .parent: edit(id, .parent, to: copy.parent, since: start)
+        case .version: edit(id, .version, to: copy.version, since: start)
+        case .steps: edit(id, .steps, to: copy.steps, since: start)
+        case .module: edit(id, .module, to: copy.module, since: start)
+        case .labels: edit(id, .labels, to: copy.labels, since: start)
+        case .start: edit(id, .start, to: copy.start, since: start)
+        case .reviewers: edit(id, .reviewers, to: copy.reviewers, since: start)
+        case .points: edit(id, .points, to: copy.points, since: start)
+        case .design: edit(id, .design, to: copy.design, since: start)
         }
     }
 }
@@ -122,6 +126,7 @@ struct WorkFactRow: View {
     var isLink = true
 
     @Environment(WorkStore.self) private var store
+    @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -147,8 +152,8 @@ struct WorkFactRow: View {
         case .reporter: item.reporter.name
         case .watchers: names(item.watchers)
         case .reviewers: names(item.reviewers)
-        case .due: item.due?.dayText(today: SampleData.today)
-        case .start: item.start?.dayText(today: SampleData.today)
+        case .due: item.due?.dayText(today: today)
+        case .start: item.start?.dayText(today: today)
         case .parent: item.parent.map { store.item($0)?.title ?? $0 }
         case .version: item.version
         case .module: item.module?.name

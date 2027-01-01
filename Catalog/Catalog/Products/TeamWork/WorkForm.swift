@@ -17,13 +17,11 @@ struct WorkForm: View {
     private var isPiece: Bool { parent?.kind.level == .normal }
 
     private var start: WorkItem {
-        var item = WorkItem(
+        WorkItem(
             id: store.nextID(in: project), project: project, title: "", kind: isPiece ? .sub : .task,
-            status: .todo, module: parent?.module, reporter: WorkData.me, reported: SampleData.today,
-            updated: SampleData.today, parent: parent?.id
+            status: .todo, module: parent?.module, reporter: WorkData.me, reported: store.now,
+            updated: store.now, parent: parent?.id
         )
-        item.changes = [.start(of: item.id, by: item.reporter, at: item.reported)]
-        return item
     }
 }
 
@@ -34,6 +32,7 @@ private struct WorkFormFields: View {
     let save: (WorkItem) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.today) private var today
     @Environment(WorkStore.self) private var store
     @State private var start: WorkItem
     @State private var draft: WorkItem
@@ -57,7 +56,7 @@ private struct WorkFormFields: View {
                 Section {
                     // Nothing is due before it starts.
                     OptionalDatePicker(
-                        "期限", selection: $draft.due, in: max(SampleData.today, draft.start ?? .distantPast)...
+                        "期限", selection: $draft.due, in: max(today, draft.start ?? .distantPast)...
                     )
                     page(.labels)
                 }

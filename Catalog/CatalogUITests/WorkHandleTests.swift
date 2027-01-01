@@ -86,6 +86,8 @@ final class WorkHandleTests: XCTestCase {
             self.write("請客服寫一則公告\n", at: self.textOnTop("標題"))
             $0.tap()
         }
+        let new = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "請客服寫一則公告")).firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 10), "The new sub-item is not there")
 
         try recorder.restart()
         try recorder.step(from: "detail", to: "history", on: segment("活動"))
@@ -100,6 +102,7 @@ final class WorkHandleTests: XCTestCase {
             $0.tap()
             self.reveal(self.last(row: "追蹤的人"))
         }
+        expect("追蹤的人", says: "張哲宇")
 
         try recorder.restart()
         more.tap()
@@ -110,11 +113,7 @@ final class WorkHandleTests: XCTestCase {
         button("刪除").tap()
         XCTAssertTrue(words("留言和照片會一起刪除，底下的工作會留著。").waitForExistence(timeout: 10))
         app.alerts.buttons["刪除"].firstMatch.tap()
-        let below = NSPredicate(format: "label == '標題' AND value == '驗證碼第二次寄送沒有收到'")
-        XCTAssertTrue(
-            app.descendants(matching: .any).matching(below).firstMatch.waitForExistence(timeout: 10),
-            "It took the work below with it"
-        )
+        XCTAssertTrue(page(of: "驗證碼第二次寄送沒有收到").waitForExistence(timeout: 10), "It took the work below with it")
         reveal(last(row: "上層工作"))
         XCTAssertTrue(last(row: "上層工作").label.contains("未設定"), "It is still a part of what is gone")
 
@@ -131,6 +130,17 @@ final class WorkHandleTests: XCTestCase {
         app.back.tap()
         XCTAssertTrue(part.waitForExistence(timeout: 10))
         XCTAssertFalse(unread.exists, "It stays unread")
+
+        // Whoever deletes the item itself is at the list again.
+        try recorder.restart()
+        let menu = more, other = item("深色模式的圖表看不清楚"), isBeside = other.exists && other.isHittable
+        menu.tap()
+        button("刪除").tap()
+        app.alerts.buttons["刪除"].firstMatch.tap()
+        XCTAssertTrue(page(of: "驗證碼第二次寄送沒有收到").waitForNonExistence(timeout: 10), "Its page stays")
+        XCTAssertTrue(other.waitForExistence(timeout: 10) && other.isHittable, "The list is not there")
+        XCTAssertFalse(item("驗證碼第二次寄送沒有收到").exists, "It is still in the list")
+        XCTAssertEqual(app.staticTexts["未選取工作"].exists, isBeside, "Something else lies where it was")
 
         try recorder.shootSettings(from: "detail")
         try recorder.finish()
@@ -154,9 +164,11 @@ final class WorkHandleTests: XCTestCase {
         try recorder.restart()
         try recorder.step(from: "detail", to: "statuses", on: last(row: "狀態"))
         try recorder.step(from: "statuses", to: "status-changed", on: button("等待確認"))
+        expect("狀態", says: "等待確認")
 
         try fieldsOfEverybody()
         try fieldsOfTheProject()
+        try turnOnDue()
 
         try shootSettings(from: "kinds") {
             // With the largest letters it stands below the screen.
@@ -172,6 +184,8 @@ final class WorkHandleTests: XCTestCase {
         try recorder.change(from: "detail", to: "general", showGeneral)
         try recorder.step(from: "general", to: "people", on: last(row: "負責人"))
         try recorder.step(from: "people", to: "people-chosen", on: mark("藍怡娜"))
+        app.back.tap()
+        expect("負責人", says: "藍怡娜")
 
         try recorder.restart()
         showGeneral()
@@ -198,6 +212,9 @@ final class WorkHandleTests: XCTestCase {
         try recorder.restart()
         reveal(last(row: "標籤"))
         try recorder.step(from: "facts", to: "labels", on: last(row: "標籤"))
+        mark("iOS").tap()
+        app.back.tap()
+        expect("標籤", says: "iOS")
 
         try recorder.restart()
         showGeneral()
@@ -213,6 +230,9 @@ final class WorkHandleTests: XCTestCase {
         try recorder.restart()
         try recorder.change(from: "detail", to: "more", showMore)
         try recorder.step(from: "more", to: "version", on: last(row: "影響版本")) { $0.startWriting() }
+        field.write("2")
+        app.back.tap()
+        expect("影響版本", says: "7.4.12")
 
         try recorder.restart()
         showMore()
@@ -228,6 +248,27 @@ final class WorkHandleTests: XCTestCase {
             $0.write(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "8")
             self.app.back.tap()
         }
+        expect("故事點數", says: "8點")
+    }
+
+    /// The switch fills in a date. It is the today of the app, for the calendar and for the list.
+    private func turnOnDue() throws {
+        let title = "深色模式的圖表看不清楚"
+        try recorder.restart(scene: "team-work/list")
+        let row = item(title)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+        XCTAssertTrue(page(of: title).waitForExistence(timeout: 10))
+        reveal(last(row: "標籤"))
+        last(app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "期限")))
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.87, dy: 0.5)).tap()
+        let month = app.descendants(matching: .any).matching(NSPredicate(format: "value == '2027年3月'")).firstMatch
+        XCTAssertTrue(month.waitForExistence(timeout: 10), "The calendar opens in another month")
+        if !row.exists || !row.isHittable { app.back.tap() }
+        let isToday = NSPredicate(
+            format: "label CONTAINS %@ AND label CONTAINS '期限今天' AND NOT (label CONTAINS '已逾期')", title
+        )
+        XCTAssertTrue(app.cells.containing(isToday).firstMatch.waitForExistence(timeout: 10), "The list has another today")
     }
 
     func testReadOnly() throws {
@@ -309,6 +350,9 @@ final class WorkHandleTests: XCTestCase {
         button("移除新的照片").tap()
         button("還原移除").tap()
         XCTAssertTrue(button("移除新的照片").waitForExistence(timeout: 10), "The photo does not come back")
+        segment("活動").tap()
+        let added = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "將新的照片加入照片")).firstMatch
+        XCTAssertTrue(added.waitForExistence(timeout: 10), "The history does not say who has added the photo")
         try recorder.finish()
     }
 
@@ -350,6 +394,17 @@ final class WorkHandleTests: XCTestCase {
             $0.tap()
         }
 
+        button("魏廷安的留言選項").tap()
+        button("回覆").tap()
+        openField.write("好，我改。")
+        button("傳送回覆").tap()
+        // Without the keyboard, and from the first comment on.
+        segment("活動").tap()
+        segment("留言").tap()
+        let reply = words("好，我改。"), next = words("我先把間隔改成60秒")
+        XCTAssertTrue(reply.waitForExistence(timeout: 10) && next.waitForExistence(timeout: 10), "The reply is not there")
+        XCTAssertLessThan(reply.frame.maxY, next.frame.minY, "It is not below the comment that it answers")
+
         try recorder.restart()
         segment("留言").tap()
         button("張哲宇的留言選項").tap()
@@ -369,6 +424,8 @@ final class WorkHandleTests: XCTestCase {
         try recorder.restart()
         finish()
         try recorder.step(from: "finished", to: "undone", on: button("還原狀態"))
+        reveal(last(row: "狀態"))
+        expect("狀態", says: "進行中")
 
         try shootSettings(from: "finished", finish)
         try recorder.finish()
@@ -474,6 +531,21 @@ final class WorkHandleTests: XCTestCase {
         let title = text("標題")
         XCTAssertTrue(title.waitForExistence(timeout: 10) && title.isHittable, "Folding the phone leaves the item")
         XCTAssertEqual(title.value as? String, "深色模式的圖表看不清楚")
+
+        // What the app itself opens beside the list goes when the phone is folded, until somebody puts a finger on it.
+        try recorder.restart(scene: "team-work/list")
+        let row = item("深色模式的圖表看不清楚"), first = page(of: "驗證碼第二次寄送沒有收到")
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        try recorder.turnHinge(to: 180)
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "Nothing is open beside the list")
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(row.waitForExistence(timeout: 10) && row.isHittable, "What nobody has opened lies on the list")
+        try recorder.turnHinge(to: 180)
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "Nothing is open beside the list")
+        scroll(from: 0.65, by: -0.1)
+        try recorder.turnHinge(to: 0)
+        let segments = segment("詳細資訊")
+        XCTAssertTrue(segments.waitForExistence(timeout: 10) && segments.isHittable, "Folding the phone leaves the item")
     }
 
     private func expectWritten(_ words: String) {
@@ -561,6 +633,12 @@ final class WorkHandleTests: XCTestCase {
         app.cells.containing(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
     }
 
+    /// The title on the page of an item that people can change.
+    private func page(of title: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == '標題' AND value == %@", title)).firstMatch
+    }
+
     private func words(_ text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
     }
@@ -598,6 +676,12 @@ final class WorkHandleTests: XCTestCase {
 
     private func rows(_ title: String) -> XCUIElementQuery {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title))
+    }
+
+    /// A row of the item has the value that was chosen for it.
+    private func expect(_ title: String, says value: String) {
+        let row = rows(title).matching(NSPredicate(format: "label CONTAINS %@", value)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "\(title) does not say \(value)")
     }
 
     // MARK: Doing things
@@ -677,11 +761,15 @@ final class WorkHandleTests: XCTestCase {
                     return
                 }
             }
-            let from = way < 0 ? 0.65 : 0.35
-            let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: from))
-            let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: from + way))
-            // Without the speed that would carry it on.
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+            scroll(from: way < 0 ? 0.65 : 0.35, by: way)
         }
+    }
+
+    /// Both are parts of the height of the screen.
+    private func scroll(from: CGFloat, by way: CGFloat) {
+        let start = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: from))
+        let end = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: from + way))
+        // Without the speed that would carry it on.
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 }

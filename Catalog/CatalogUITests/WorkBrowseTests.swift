@@ -226,8 +226,10 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.restart()
         button("更多").tap()
         try recorder.step(from: "more", to: "by-due", on: choice("期限"))
+        expect("生日禮的通知寄了兩次", above: "驗證碼第二次寄送沒有收到", "What is due first does not stand first")
         try recorder.step(from: "by-due", to: "order", on: button("更多"))
         try recorder.step(from: "order", to: "turned", on: choice("期限"))
+        expect("登入不用再記密碼", above: "個人資料可以換頭像", "The order is not turned round")
         try recorder.finish()
     }
 
@@ -248,11 +250,16 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.step(from: "mine", to: "undone", on: button("還原指派")) {
             $0.tap()
             // What changed last stands first. The item went there, and goes back to its place.
-            let (first, second) = (self.cell("驗證碼第二次寄送沒有收到"), self.cell("深色模式的圖表看不清楚"))
-            let end = Date.now.addingTimeInterval(10)
-            while first.frame.minY > second.frame.minY, Date.now < end { RunLoop.current.run(until: .now + 0.5) }
-            XCTAssertLessThan(first.frame.minY, second.frame.minY, "It still stands where the change has put it")
+            self.expect(
+                "驗證碼第二次寄送沒有收到", above: "深色模式的圖表看不清楚", "It still stands where the change has put it"
+            )
         }
+        for title in ["深色模式的圖表看不清楚", "會員卡可以放進手機"] {
+            showActions(row(title))
+            button("指派給我").tap()
+            expect(title, above: "驗證碼第二次寄送沒有收到", "The change does not put it first")
+        }
+        expect("會員卡可以放進手機", above: "深色模式的圖表看不清楚", "What changed last does not stand first")
 
         try recorder.restart()
         showActions(row("深色模式的圖表看不清楚"))
@@ -310,6 +317,7 @@ final class WorkBrowseTests: XCTestCase {
         let inBar = button("刪除").frame
         try recorder.step(from: "chosen", to: "confirm", on: button("刪除"))
         try recorder.step(from: "confirm", to: "deleted", on: button("刪除", besides: inBar))
+        XCTAssertFalse(cell("深色模式的圖表看不清楚").exists, "It is still there")
         try recorder.finish()
         try expectAnotherProjectEndsChoosing()
     }
@@ -386,6 +394,14 @@ final class WorkBrowseTests: XCTestCase {
         }
         try recorder.change(from: "loading", to: "closed") { try recorder.restart(scene: "team-work/closed") }
         try recorder.finish()
+    }
+
+    /// Waits until the rows have moved.
+    private func expect(_ first: String, above second: String, _ message: String) {
+        let (first, second) = (cell(first), cell(second))
+        let end = Date.now.addingTimeInterval(10)
+        while first.frame.minY > second.frame.minY, Date.now < end { RunLoop.current.run(until: .now + 0.5) }
+        XCTAssertLessThan(first.frame.minY, second.frame.minY, message)
     }
 
     // MARK: Finding things

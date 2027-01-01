@@ -45,6 +45,15 @@ struct WorkOptions: Equatable {
 
     var isAscending: Bool { order.startsAscending != isReversed }
 
+    /// Whether the list has an item, and the number beside its project counts it. Sub-items are in the item they belong to,
+    /// unless somebody looks for something. The item that is open stays while it is, also when somebody has just
+    /// finished it.
+    func shows(
+        _ item: WorkItem, open: WorkItem.ID?, withSubItems: Bool = false, withClosed: Bool = false
+    ) -> Bool {
+        (withSubItems || item.kind != .sub) && (withClosed || showsClosed || !item.status.isClosed || item.id == open)
+    }
+
     /// Choosing the same order again turns it round, as in Files.
     mutating func choose(_ order: Order) {
         isReversed = order == self.order && !isReversed

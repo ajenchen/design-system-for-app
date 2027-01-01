@@ -31,8 +31,9 @@ enum WorkActions {
             let isMine = !ids.isEmpty && store.all(ids) { $0.assignees.contains(WorkData.me) }
             Button(isMine ? "不再負責" : "指派給我", systemImage: isMine ? "person.badge.minus" : "person.badge.plus") {
                 store.act(on: "指派", of: ids) { id in
-                    let others = store.item(id)?.assignees.filter { $0 != WorkData.me } ?? []
-                    store.edit(id, .assignees, to: isMine ? others : others + [WorkData.me])
+                    // Whose it is already, with several items, stays where they are among the others.
+                    guard let people = store.item(id)?.assignees, people.contains(WorkData.me) == isMine else { return }
+                    store.edit(id, .assignees, to: isMine ? people.filter { $0 != WorkData.me } : people + [WorkData.me])
                 }
                 done()
             }

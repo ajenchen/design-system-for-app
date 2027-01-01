@@ -12,6 +12,9 @@ struct WorkFilterSheet: View {
     let items: [WorkItem]
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.today) private var today
+
+    private var fields: [FilterField<WorkItem>] { WorkFilter.fields(for: items, today: today) }
 
     var body: some View {
         NavigationStack {
@@ -21,10 +24,7 @@ struct WorkFilterSheet: View {
                     link("負責人", to: .assignees, count: filter.assignees.count)
                     link("提出的人", to: .reporters, count: filter.reporters.count)
                     link("上層工作", to: .parents, count: filter.parents.count)
-                    link(
-                        "更多過濾條件", to: .others,
-                        count: filter.query.activeCount(in: WorkFilter.fields(for: items))
-                    )
+                    link("更多過濾條件", to: .others, count: filter.query.activeCount(in: fields))
                 }
                 if filter.count > 0 {
                     Section {
@@ -46,7 +46,7 @@ struct WorkFilterSheet: View {
                 case .reporters: WorkPeopleList(title: "提出的人", people: $filter.reporters)
                 case .parents: WorkParentFilter(items: items, parents: $filter.parents)
                 case .others:
-                    FilterPage($filter.query, fields: WorkFilter.fields(for: items))
+                    FilterPage($filter.query, fields: fields)
                         .navigationTitle("更多過濾條件")
                 }
             }

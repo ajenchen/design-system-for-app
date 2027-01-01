@@ -30,9 +30,9 @@ extension WorkField where Value == String {
 }
 
 extension WorkField where Value == [Person] {
-    static var assignees: Self { Self(name: "負責人", path: \.assignees) { list($0.map(\.name)) } }
-    static var reviewers: Self { Self(name: "審查者", path: \.reviewers) { list($0.map(\.name)) } }
-    static var watchers: Self { Self(name: "追蹤的人", path: \.watchers) { list($0.map(\.name)) } }
+    static var assignees: Self { Self(name: "負責人", path: \.assignees, text: names) }
+    static var reviewers: Self { Self(name: "審查者", path: \.reviewers, text: names) }
+    static var watchers: Self { Self(name: "追蹤的人", path: \.watchers, text: names) }
 }
 
 extension WorkField where Value == [String] {
@@ -70,6 +70,20 @@ private func list(_ names: [String]) -> String? {
     names.isEmpty ? nil : names.joined(separator: "、")
 }
 
+/// In the order in which people are chosen: whoever takes somebody out and puts them back has changed nothing.
+private func names(_ people: [Person]) -> String? { list(WorkData.people.filter(people.contains).map(\.name)) }
+
+extension WorkItem {
+    /// Writes into the history what somebody did now. What reads as before says nothing, such as bold letters.
+    mutating func log(_ field: String, from before: String?, to after: String?, at now: Date) {
+        updated = now
+        guard before != after else { return }
+        changes.append(
+            .init(id: UUID().uuidString, author: WorkData.me, date: now, field: field, before: before, after: after)
+        )
+    }
+}
+
 extension WorkStore {
     /// Changes one field and writes the change into the history.
     ///
@@ -79,19 +93,13 @@ extension WorkStore {
         let old = start?[keyPath: field.path] ?? current
         // They are about what was done last.
         undos = [:]
+        let now = now
         update(id) { item in
             item[keyPath: field.path] = value
-            item.updated = SampleData.today
             if let start {
                 item.changes.removeAll { $0.field == field.name && !start.changes.contains($0) }
             }
-            guard old != value else { return }
-            item.changes.append(
-                .init(
-                    id: UUID().uuidString, author: WorkData.me, date: SampleData.today,
-                    field: field.name, before: field.text(old), after: field.text(value)
-                )
-            )
+            item.log(field.name, from: field.text(old), to: field.text(value), at: now)
         }
     }
 

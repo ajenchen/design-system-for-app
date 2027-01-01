@@ -243,7 +243,7 @@ struct WorkComments: View {
 
     private func submit() {
         let note = WorkItem.Note(
-            id: UUID().uuidString, author: WorkData.me, date: SampleData.today,
+            id: UUID().uuidString, author: WorkData.me, date: store.now,
             text: item.draft.text.trimmingCharacters(in: .whitespacesAndNewlines), state: .sending,
             isReply: item.draft.answered != nil, pictures: item.draft.pictures
         )

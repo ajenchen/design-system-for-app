@@ -20,12 +20,12 @@ struct WorkFilter: Equatable {
     /// How many conditions there are, without the search.
     var count: Int {
         [!statuses.isEmpty, !assignees.isEmpty, !reporters.isEmpty, !parents.isEmpty].count(where: \.self)
-            + query.activeCount(in: Self.fields(for: []))
+            + query.activeCount(in: Self.fields(for: [], today: .now))
     }
 
-    func apply(to items: [WorkItem]) -> [WorkItem] {
-        let fields = Self.fields(for: items)
-        return items.filter { passes($0) && query.matches($0, fields, today: SampleData.today) }
+    func apply(to items: [WorkItem], today: Date) -> [WorkItem] {
+        let fields = Self.fields(for: items, today: today)
+        return items.filter { passes($0) && query.matches($0, fields, today: today) }
     }
 
     private func passes(_ item: WorkItem) -> Bool {
@@ -41,7 +41,7 @@ struct WorkFilter: Equatable {
 
     /// What people can put together themselves: everything that has no row of its own in the sheet. The modules are
     /// those of the items.
-    static func fields(for items: [WorkItem]) -> [FilterField<WorkItem>] {
+    static func fields(for items: [WorkItem], today: Date) -> [FilterField<WorkItem>] {
         let people = WorkData.people.map(\.item)
         let me = [WorkData.me.item]
         return [
@@ -59,7 +59,7 @@ struct WorkFilter: Equatable {
             .date("開始日期", id: "start") { $0.start },
             .date("建立時間", id: "reported") { $0.reported },
             .date("更新時間", id: "updated") { $0.updated },
-            .yesNo("已逾期", id: "overdue") { $0.isOverdue },
+            .yesNo("已逾期", id: "overdue") { $0.isOverdue(on: today) },
             .choice("模組", id: "module", options: modules(of: items).map {
                 FilterOption($0.name, id: $0.id)
             }) { [$0.module?.id].compactMap(\.self) },
