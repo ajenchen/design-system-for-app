@@ -194,16 +194,7 @@ final class TextView: UITextView {
         else { return }
         // The keyboard has to know what is in front of the cursor.
         inputDelegate?.textWillChange(self)
-        // Only what is different gives way, such as the marker. iOS loses its place in words that are replaced, and what
-        // somebody writes next would come in front of them.
-        let same = zip(old.words.string.utf16.reversed(), new.words.string.utf16.reversed()).prefix { $0 == $1 }.count
-        let first = new.words.attributedSubstring(from: NSRange(location: 0, length: new.words.length - same))
-        textStorage.beginEditing()
-        textStorage.replaceCharacters(in: NSRange(location: place, length: words.length - same), with: first)
-        new.words.enumerateAttributes(in: NSRange(location: first.length, length: same)) { look, part, _ in
-            textStorage.setAttributes(look, range: NSRange(location: place + part.location, length: part.length))
-        }
-        textStorage.endEditing()
+        textStorage.replaceCharacters(in: words, with: new.words)
         inputDelegate?.textDidChange(self)
         selectedRange = NSRange(location: new.cursor, length: 0)
         typingAttributes = new.look
@@ -264,8 +255,8 @@ final class RichTextModel: NSObject {
     /// What the app has, and what the text view makes of it when nobody changes anything.
     @ObservationIgnored private var text: AttributedString?
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
-    /// Where a line with a marker is pasted, and how it looks in its list.
-    @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle)?
+    /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
+    @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
 
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
@@ -280,6 +271,7 @@ final class RichTextModel: NSObject {
         if new != text { start = (new, shown.stored) }
         let isFirst = text == nil, cursor = view.selectedRange.location
         text = new
+        pasted = nil
         view.attributedText = shown
         if !isFirst { view.selectedRange = NSRange(location: min(cursor, shown.length), length: 0) }
         if shown.length == 0 {
@@ -314,7 +306,11 @@ final class RichTextModel: NSObject {
         let pasted = self.pasted
         self.pasted = nil
         guard let view, view.markedTextRange == nil else { return }
-        let words = view.text as NSString, cursor = view.selectedRange
+        let words = view.text as NSString
+        // Words that somebody drags to another line are gone from where they were.
+        guard pasted?.place ?? 0 <= words.length else { return }
+        let cursor = pasted.map { NSRange(location: max($0.place, words.length - $0.rest), length: 0) }
+            ?? view.selectedRange
         var line = words.paragraphRange(for: pasted.map { NSRange(location: $0.place, length: 0) } ?? cursor)
         // An item without words has a space in front of what is pasted into it.
         var start = pasted?.place ?? line.location
@@ -338,7 +334,7 @@ final class RichTextModel: NSObject {
         item.deleteCharacters(in: NSRange(location: 0, length: taken))
         item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
         if item.length == 0 { item.append(itemWithoutWords(look)) }
-        replace(line, with: item, cursor: cursor.location - taken, look: look)
+        replace(line, with: item, cursor: max(line.location, cursor.location - taken), look: look)
     }
 
     private func replace(
@@ -532,13 +528,20 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
 
 extension RichTextModel: UITextViewDelegate {
     func textViewDidChange(_ view: UITextView) {
-        var stored = view.attributedText.stored
         // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
         let undo = view.undoManager, isStep = undo?.isUndoing == true || undo?.isRedoing == true
-        if !isStep, pasted != nil || stored.characters.count > text?.characters.count ?? 0 {
-            beginList()
-            stored = view.attributedText.stored
+        if !isStep, pasted != nil {
+            // iOS puts the cursor behind what it has pasted only after this, and in front of it when the line is another
+            // one by then.
+            Task { if pasted != nil { keep(view, beginsList: true) } }
+        } else {
+            keep(view, beginsList: !isStep && view.attributedText.stored.characters.count > text?.characters.count ?? 0)
         }
+    }
+
+    private func keep(_ view: UITextView, beginsList: Bool) {
+        if beginsList { beginList() }
+        let stored = view.attributedText.stored
         let new = stored == start?.stored ? start?.given ?? stored : stored
         guard new != text else { return }
         text = new
@@ -626,7 +629,8 @@ extension RichTextModel: UITextPasteDelegate {
         let hasWholeLines = words.string.contains(where: \.isNewline)
         // The line begins its list once it is there: what iOS puts in front of it would be an item without words.
         if isAtStart, hasWholeLines || (isWritten && !isInList) {
-            pasted = (cursor, own)
+            let behind = view.textRange(from: textRange.end, to: view.endOfDocument)
+            pasted = (cursor, own, rest: behind.flatMap { view.text(in: $0) }?.utf16.count ?? 0)
         } else if isAtStart || !isWritten {
             return words
         }
@@ -636,5 +640,13 @@ extension RichTextModel: UITextPasteDelegate {
         if marker.length == new.characters.count { words.deleteCharacters(in: first) }
         words.insert(NSAttributedString(string: String(new.characters.prefix(marker.length)), attributes: look), at: 0)
         return words
+    }
+
+    /// iOS would still move the line as it was pasted when it is in its list.
+    func textPasteConfigurationSupporting(
+        _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
+        shouldAnimatePasteOf attributedString: NSAttributedString, to textRange: UITextRange
+    ) -> Bool {
+        pasted == nil
     }
 }
