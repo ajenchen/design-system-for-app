@@ -9,10 +9,11 @@ runs() {
 # A check that is running answers within one or two minutes. One that waits for a Mac, was cancelled or was skipped says
 # nothing about its commit, and the build of the recording finds out as soon.
 for _ in $(seq 1 8); do
-  runs | grep -q in_progress || break
+  answers=$(runs)
+  grep -q in_progress <<< "$answers" || break
   sleep 15
 done
-read -r _ _ conclusion < <(runs) || true
+read -r _ _ conclusion <<< "$answers"
 # No answer after it speaks against a later commit.
 if [ "${conclusion:--}" = success ]; then
   git rev-parse HEAD
@@ -23,5 +24,5 @@ while read -r commit _ conclusion; do
     echo "$commit"
     exit
   fi
-done < <(runs)
+done <<< "$answers"
 git rev-parse HEAD
