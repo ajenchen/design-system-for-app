@@ -27,7 +27,6 @@ List(found) { … }
         FilterMenu("地點", value: place?.name) {
             Picker("地點", selection: $place) {
                 Text("任何").tag(Place?.none)
-                Divider()
                 ForEach(places) { Text($0.name).tag(Optional($0)) }
             }
         }
