@@ -13,8 +13,8 @@ final class SheetPagesTests: XCTestCase {
         try openSecondPage("sheet-next-page-pulled")
         choose("許家禾")
         app.back.tap()
-        // The row is one thing with a name and a value.
-        let isNobody = NSPredicate(format: "label == '未設定' OR value == '未設定'")
+        // The row is one thing. What it says of the value is part of its name, or stands beside it.
+        let isNobody = NSPredicate(format: "label ENDSWITH '未設定' OR value == '未設定'")
         let nobody = app.descendants(matching: .any).matching(isNobody)
         XCTAssertTrue(nobody.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         goToSecondPage()

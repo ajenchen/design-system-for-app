@@ -21,15 +21,29 @@ extension List {
     /// camera of a turned iPhone. `segmentedBar` and `filterBar` do this by themselves. Write it directly behind the
     /// list. Rules: Layout.spec.md.
     @MainActor public func columnMargins() -> some View {
-        modifier(CardMargins())
+        modifier(ColumnMargins())
+    }
+}
+
+private struct ColumnMargins: ViewModifier {
+    /// Until the list has its rows, it is taken for what most lists are.
+    @State private var style = UIListEnvironment.insetGrouped
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                SystemReader(read: { nearestList(to: $0)?.rowStyle }, changed: { style = $0 })
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .modifier(CardMargins(style: style))
     }
 }
 
 /// Gives the rows of a list the margins that iOS forgets as soon as the list has a bar, with cards and without. Rules:
 /// Layout.spec.md.
 struct CardMargins: ViewModifier {
-    /// Its rows have other margins than those of a page.
-    var isSidebar = false
+    let style: UIListEnvironment
 
     @State private var margins: EdgeInsets?
     @State private var safeArea = EdgeInsets()
@@ -46,12 +60,17 @@ struct CardMargins: ViewModifier {
             .onPageMarginsChange { margins = $0 }
     }
 
-    /// For the content of a list it counts from the edge of the list, which lies below the sidebar or the camera, not
-    /// from the safe area. `nil` is what iOS does: it is right where nothing takes room.
+    /// Cards count it from the edge of the list, which lies below the sidebar or the camera, and rows without a card
+    /// from the safe area. `nil` is what iOS does: it is right where nothing takes room, and in a sidebar, which has
+    /// other margins than a page.
     private func margin(_ ofPage: CGFloat?, beside room: CGFloat) -> CGFloat? {
-        guard !isSidebar, room > 0, let ofPage else { return nil }
-        return room + ofPage
+        guard !style.isSidebar, room > 0, let ofPage else { return nil }
+        return style == .insetGrouped ? room + ofPage : ofPage
     }
+}
+
+extension UIListEnvironment {
+    var isSidebar: Bool { self == .sidebar || self == .sidebarPlain }
 }
 
 private struct PageMargins: ViewModifier {

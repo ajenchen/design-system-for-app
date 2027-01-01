@@ -24,7 +24,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     let bar: Bar
 
     /// Until the list has its rows, it is taken for what most lists are.
-    @State private var top = ListTop(isSidebar: false, hasCards: true, isCard: true)
+    @State private var top = ListTop(style: .insetGrouped, isCard: true)
     /// The first group can change while the list stays, and then the list is higher or less high.
     @State private var length = ListLength()
     @State private var barHeight: CGFloat = 0
@@ -51,7 +51,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
                 ListLength(content: place.contentSize.height, top: place.contentInsets.top, screen: place.containerSize)
             } action: { length = $1.after(length) }
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
-            .modifier(CardMargins(isSidebar: top.isSidebar))
+            .modifier(CardMargins(style: top.style))
             .safeAreaBar(edge: .top) {
                 if isPresented {
                     bar.padding(.bottom, BarMetrics.toEdge)
@@ -67,7 +67,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
         guard isPresented, shrinking > 0 else { return 0 }
         let tooLong = length.content + length.top + bottom - length.screen.height
         // What iOS keeps free below the last card may stay out of sight.
-        let hidden = tooLong - (top.hasCards ? 20 : 0)
+        let hidden = tooLong - (top.style == .insetGrouped ? 20 : 0)
         let needed = shrinking / 2 + barHeight + 1
         return hidden > 0.5 && tooLong < needed ? needed - tooLong : 0
     }
@@ -86,8 +86,7 @@ private struct ListLength: Equatable {
 }
 
 private struct ListTop: Equatable {
-    let isSidebar: Bool
-    let hasCards: Bool
+    let style: UIListEnvironment
     /// Whether the list begins with a card: a sidebar and a plain list have none, and above the title of a group iOS
     /// leaves nothing.
     let isCard: Bool
@@ -101,10 +100,7 @@ private struct ListTop: Equatable {
     let first = parts.filter { $0.representedElementCategory != .decorationView }.min { $0.frame.minY < $1.frame.minY }
     guard let first else { return nil }
     let style = row.traitCollection.listEnvironment
-    return ListTop(
-        isSidebar: style == .sidebar || style == .sidebarPlain, hasCards: style == .insetGrouped,
-        isCard: style == .insetGrouped && first.representedElementCategory == .cell
-    )
+    return ListTop(style: style, isCard: style == .insetGrouped && first.representedElementCategory == .cell)
 }
 
 /// How much of the bar with the title goes away while people scroll: what a large title has more than a small one, or
@@ -121,7 +117,7 @@ private struct ListTop: Equatable {
 }
 
 /// In front of a list, so the list is beside it or beside one of the views around it, on the same screen.
-@MainActor private func nearestList(to view: UIView) -> UICollectionView? {
+@MainActor func nearestList(to view: UIView) -> UICollectionView? {
     func search(in view: UIView) -> UICollectionView? {
         (view as? UICollectionView) ?? view.subviews.lazy.compactMap { search(in: $0) }.first
     }
@@ -132,4 +128,9 @@ private struct ListTop: Equatable {
         place = current.superview
     }
     return nil
+}
+
+extension UICollectionView {
+    /// Which kind of list this is, as soon as it has a row.
+    var rowStyle: UIListEnvironment? { visibleCells.first?.traitCollection.listEnvironment }
 }
