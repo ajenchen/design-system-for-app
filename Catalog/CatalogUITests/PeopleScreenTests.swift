@@ -73,7 +73,6 @@ final class PeopleScreenTests: XCTestCase {
         let settings = try SystemApp("people", "com.apple.Preferences")
         for _ in 0..<3 {
             settings.open()
-            settings.toFirstPage()
             guard settings.tapBelow("外觀") else { continue }
             let look = NSPredicate(format: "label ENDSWITH %@", isDark ? "深色" : "淺色")
             settings.app.buttons.matching(look).firstMatch.tap()

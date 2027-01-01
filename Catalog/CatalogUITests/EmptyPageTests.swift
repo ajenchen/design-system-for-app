@@ -25,10 +25,8 @@ final class EmptyPageTests: XCTestCase {
     /// The tab for automations in Shortcuts, before anybody made one.
     func testShortcutsWithoutAutomation() throws {
         let shortcuts = try SystemApp.start("shortcuts-empty", "shortcuts", self)
-        shortcuts.toFirstPage()
         shortcuts.tap("自動化", "Automation")
         shootAlsoLargest(of: shortcuts) {
-            shortcuts.toFirstPage()
             shortcuts.tap("自動化", "Automation")
         }
         print("recorded system-screens-shortcuts-empty")

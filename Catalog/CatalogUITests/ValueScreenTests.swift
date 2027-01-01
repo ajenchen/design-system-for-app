@@ -45,7 +45,6 @@ final class ValueScreenTests: XCTestCase {
         let settings = try SystemApp.start("values-settings", "Preferences", self, parts: pages.map(\.0))
         for (page, way) in pages where settings.parts.contains(page) {
             settings.open()
-            settings.toFirstPage()
             guard way.allSatisfy({ settings.tapBelow($0) }) else { continue }
             settings.shootDown(page)
         }
@@ -76,7 +75,6 @@ final class ValueScreenTests: XCTestCase {
             ("replacement", ["一般", "鍵盤", "替代文字"]), ("pronunciation", ["輔助使用", "語音內容", "發音"]),
         ] {
             settings.open()
-            settings.toFirstPage()
             guard way.allSatisfy({ settings.tapBelow($0) }) else { continue }
             settings.shoot("\(page)-list")
             settings.tap("加入", "add", "新增")

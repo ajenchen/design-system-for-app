@@ -18,13 +18,11 @@ final class OfflineScreenTests: XCTestCase {
     func testShortcuts() throws {
         try walk("shortcuts", "shortcuts") { shortcuts, loss in
             let gallery = ["捷徑資料庫", "捷徑中心", "Gallery"]
-            shortcuts.toFirstPage()
             shortcuts.tap(gallery)
             shortcuts.pause(20)
             shortcuts.shoot("gallery")
             try network("on")
             shortcuts.open()
-            shortcuts.toFirstPage()
             shortcuts.tap(gallery)
             shortcuts.pause(10)
             shortcuts.shoot("gallery-loaded")

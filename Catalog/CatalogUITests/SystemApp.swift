@@ -110,6 +110,7 @@ struct SystemApp {
         switch bundle {
         case "com.apple.Health": tap("UIA.Health.Tab.Summary", "摘要", isNeeded: false)
         case "com.apple.mobilesafari": openNewTab()
+        case "com.apple.Preferences", "com.apple.shortcuts": toFirstPage()
         default: break
         }
     }
@@ -119,14 +120,6 @@ struct SystemApp {
         for _ in 1...10 {
             guard tap("繼續", "下一步", "跳過", "略過", "完成", "Next", "Skip", isNeeded: false) else { return }
         }
-    }
-
-    /// Opens the app anew and taps the first thing with one of the names of every step. What is missing on one way does
-    /// not end the others.
-    func reach(_ way: [String]...) -> Bool {
-        open()
-        toFirstPage()
-        return way.allSatisfy { tapBelow($0) }
     }
 
     /// Writes `<app>-<page>.png` and `.json`.

@@ -73,7 +73,6 @@ final class SelectionScreenTests: XCTestCase {
     /// Languages: those of the system, and all the others.
     func testLongListsOfSettings() throws {
         let settings = try SystemApp.start("long-lists", "Preferences", self)
-        settings.toFirstPage()
         settings.tapBelow("一般")
         settings.tapBelow("語言與地區")
         settings.tapBelow("加入語言⋯", "加入語言", "Add Language…", "Add Language")

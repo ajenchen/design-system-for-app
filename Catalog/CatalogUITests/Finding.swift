@@ -66,7 +66,7 @@ extension XCUIApplication {
         XCTAssertTrue(buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
     }
 
-    /// A quick finger, after which a list goes on to its end.
+    /// By itself a quick finger, after which a list goes on to its end.
     func flickUp(_ velocity: XCUIGestureVelocity = .fast) {
         let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
         let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))

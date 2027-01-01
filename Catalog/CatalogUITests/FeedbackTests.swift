@@ -125,7 +125,6 @@ final class FeedbackTests: XCTestCase {
     /// A page that Screen Time does not allow, and what Safari says after somebody asked for it.
     func testPageThatIsNotAllowed() throws {
         let settings = try SystemApp.start("restricted", "Preferences", self)
-        settings.toFirstPage()
         settings.tapBelow("螢幕使用時間")
         settings.pause(2)
         settings.shoot("screen-time")
