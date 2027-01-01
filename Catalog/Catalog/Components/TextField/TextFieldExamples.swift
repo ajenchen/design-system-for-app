@@ -44,10 +44,11 @@ private struct NamesAndPrompts: View {
                 Text("活動有變動時，會寄信到這裡。")
             }
             Section {
-                Toggle("也傳簡訊給我", isOn: $wantsMessages)
-                TextFieldRow("手機", text: $phone, prompt: wantsMessages ? "必填" : "選填")
-                    .keyboardType(.phonePad)
-                    .disabled(!wantsMessages)
+                Toggle("也傳簡訊給我", isOn: $wantsMessages.animation())
+                if wantsMessages {
+                    TextFieldRow("手機", text: $phone, prompt: "必填")
+                        .keyboardType(.phonePad)
+                }
             } footer: {
                 if let missing { Text(missing) }
             }
