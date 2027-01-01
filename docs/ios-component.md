@@ -144,4 +144,4 @@
 | `npm run ios:recordings`、`npm run ios:convert` | 沒有 Mac 時拿 CI 最新的錄影（先 `gh auth login`），再轉成 Storybook 的格式 |
 | `npm run ios:pack` | 打包 npm 套件。版號和發版見 `docs/ios-release.md` |
 
-沒有 Mac 想先看幾個畫面，在 commit 訊息寫 `Record now: tag-hues,List on ipad duo`：推送後約 10 分鐘，「iOS record now」的 `now` 就有圖。不寫 `on` 只錄 iPhone。一行一台 Mac，圖在 `now`、`now-2`…；整個帳號最多 5 台。
+沒有 Mac 想先看幾個畫面，在 commit 訊息寫 `Record now: tag-hues,List on ipad duo`：約 10 分鐘後，「iOS record now」的 `now` 有圖。不寫 `on` 只錄 iPhone。一行一台 Mac（`now`、`now-2`…），帳號最多 5 台。
