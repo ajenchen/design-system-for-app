@@ -161,6 +161,7 @@ const broken = {
   '測試裡沒有人寫過的': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'func open(_ app: XCUIApplication) { app.buttons.firstMatch.tapp() }\n'), /沒有「\.tapp」/],
   '少排一欄': [swift('var visibility = NavigationSplitViewVisibility.automatic'), /少排一欄/],
   '標題列的照片包進 Label': [swift('let a = Label { Text("a") } icon: { Avatar(.name("a"), size: .bar) }'), /包進 `Label`/],
+  '網頁做的流程圖': [of(`${app}/flows/loan.story.tsx`, () => 'export const Loan = () => null\n'), /用網頁做的畫面[^]*loan\.story\.tsx/],
   '網頁包成 app': [swift('let a = WebView(url: address)'), /4\.2/],
   '重做元件': [swift('struct Avatar: View { var body: some View { Circle() } }'), /元件庫有 `Avatar`/],
   '重做元件，換個名稱': [swift('struct StatusTag: View { var body: some View { Text("可報名") } }'), /元件庫有 `Tag`/],
