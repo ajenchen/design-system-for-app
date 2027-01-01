@@ -37,7 +37,7 @@ undos.append(Undo("移除") { restore() })
 - 放在那一頁的 `@State`，頁面關掉就一起沒有了，跟「備忘錄」一樣（[使用手冊](https://support.apple.com/118442)，最上面引的那一段）。
 - 搖一搖、三指往左滑和鍵盤的 ⌘Z 不用另外接，收回的跟按鈕一樣。正在打字（搜尋欄也算）時先收回打的字：欄位有自己的 [undoManager](https://developer.apple.com/documentation/uikit/uiresponder/undomanager)。按鈕不在或不能按的時候（都收回了、去了別的頁、被面板蓋住），也不會收回，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton、testNothingIsTakenBackBehindASheet。
 - 只寫那件事：「移除」「狀態」「3件」。「還原」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀，搖一搖以後 iOS 問的也是這幾個字。
-- 手機第一次搖、按了「還原」，iOS 會先出現一頁教人用三根手指點兩下，這時候還沒收回。那一頁是 iOS 的，每支手機只出現一次，不用另外做：人按「OK」關掉，還沒收回就再搖一次；測試：testTakingBackWithoutTheButton。
+- 手機第一次搖、按了「還原」，iOS 先不收回，出現一頁教人用三根手指點兩下，按「OK」關掉；在面板裡搖，連那一頁也不會出現。這是 iOS 的，每支手機只有一次，不用另外做：還沒收回就再搖一次；測試：testTakingBackWithoutTheButton。
 - 還原後要看得到：那一列可能不在畫面上時，在還原的那段程式裡也捲過去，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」。
 
 不用錄「最長的字」：按鈕只有圖示，名稱只給旁白讀。

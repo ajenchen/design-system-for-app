@@ -121,9 +121,14 @@ final class UndoTests: XCTestCase {
         takeBackByShaking("投影機")
     }
 
-    /// What is done in a sheet is taken back there too.
+    /// What is done in a sheet is taken back there too. The first shake on a phone is for a page: in a sheet iOS does
+    /// not show its introduction, and takes nothing back either.
     func testShakingInASheet() throws {
         try open("sheet")
+        try recorder.restart(scene: "Undo/list")
+        XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
+        takeBackByShaking("投影機")
+        try recorder.restart(scene: "Undo/sheet")
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
         takeBackByShaking("無線麥克風")
     }
@@ -158,13 +163,15 @@ final class UndoTests: XCTestCase {
     }
 
     private func takeBackByShaking(_ name: String) {
+        // One more than before: the page behind a sheet has the same row, and a test sees that one too.
+        let rows = app.staticTexts.matching(identifier: name), row = rows.element(boundBy: rows.count)
         shake()
         let question = app.alerts.firstMatch
         guard question.waitForExistence(timeout: 5) else { return XCTFail("iOS asks after a shake") }
         print("UNDO \(question.label), \(question.buttons.allElementsBoundByIndex.map(\.label))")
         XCTAssertEqual(question.label, "還原移除", "It names what the button names")
         question.buttons["還原"].firstMatch.tap()
-        let row = app.staticTexts[name].firstMatch, introduction = app.buttons["OK"].firstMatch
+        let introduction = app.buttons["OK"].firstMatch
         if !row.waitForExistence(timeout: 5), introduction.exists {
             // Once on each phone iOS first shows what three fingers can do, and has taken nothing back yet.
             introduction.tap()
