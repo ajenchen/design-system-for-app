@@ -234,9 +234,9 @@ public struct ContentStateRow<Actions: View>: View {
                     tokens: tokens,
                     usage: "ContentStateRow(\(state.usage))"
                 )
-                // The card of a section without content is grey in Health, the others are white: `health-root`,
-                // `health-profile`. It is this colour of iOS: `contentstate-empty-ground`. It has to be the last: the
-                // list does not see it behind the two above.
+                // The card of a section without content is grey in Health, the others are white: `health-steps-card`.
+                // It is this colour of iOS: `contentstate-empty-ground`. It has to be the last: the list does not see
+                // it behind the two above.
                 .listRowBackground(isEmptySection ? Color(.tertiarySystemFill) : nil)
             if !state.canRetry {
                 actions
@@ -266,10 +266,10 @@ public struct ContentStateRow<Actions: View>: View {
     @ViewBuilder
     private var row: some View {
         if state.kind == .loading {
-            // The spinner alone in the middle, as in a section of Health: `health-profile`.
+            // The spinner in the middle, as in News: `loading-news-start-3`.
             ProgressView()
                 .accessibilityLabel(title)
-                .frame(maxWidth: .infinity, minHeight: isBelowOtherRows ? nil : .sectionOnItsWay)
+                .frame(maxWidth: .infinity)
         } else {
             words.accessibilityElement(children: .combine)
         }
@@ -293,18 +293,12 @@ public struct ContentStateRow<Actions: View>: View {
             }
             .labelStyle(LoneRowLabelStyle())
         } else {
-            // Grey when there is nothing, as in a section of Health: `health-root`.
+            // Grey when there is nothing, as in a section of Health: `health-steps-card`.
             RowStack(.alone) {
                 RowTexts(content: texts.foregroundStyle(Color(state.kind == .empty ? .secondaryLabel : .label)))
             }
         }
     }
-}
-
-private extension CGFloat {
-    /// The card of a section that is on its way is 96 high in Health, 15 of it above and below the content:
-    /// `contentstate-loading-height`.
-    static let sectionOnItsWay: CGFloat = 66
 }
 
 extension View {

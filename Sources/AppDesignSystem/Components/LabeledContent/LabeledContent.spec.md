@@ -27,7 +27,7 @@ LabeledContent("電話") { Link(number, destination: url) }
 | 圖示 | 放在名稱前面，由 `Label` 排 | 「行事曆」的「提示」：前面是鈴鐺，值「無」只有字（模擬器的畫面：`calendar-event`；實測：labeledcontent-symbol-name） |
 | 名稱和值一行放不下 | 不用寫，iOS 把整個值放到名稱下面 | [`prefersSideBySideTextAndSecondaryText`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct/preferssidebysidetextandsecondarytext)「side by side if there’s sufficient space. Otherwise, the configuration stacks the text in a vertical layout」 |
 | 還沒填的值 | 見 Writing 規格的「沒有值的時候」 | — |
-| 還在等的值 | `ProgressView()` | 「健康」的「分享」還在載入時（模擬器的畫面：`health-profile`） |
+| 還在等的值 | `ProgressView()` | News 等待時（模擬器的畫面：`loading-news-start-3`） |
 
 看過的例外只有一個：「行事曆」選哪一本行事曆，值的前面有那一本的色點，行程也用那個顏色畫（模擬器的畫面：`calendar-event`）。元件庫裡沒有這種值。
 

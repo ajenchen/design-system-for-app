@@ -59,7 +59,7 @@
       "id": "avatar-letters",
       "pair": "圓圈裡的兩個字母，高度",
       "what": "height",
-      "ios": { "example": "system-screens", "screen": "people-contacts", "from": "white: Cell(John Appleseed) > Image" },
+      "ios": { "example": "system-screens", "screen": "people-contacts-long", "from": "white: Cell(Alexandria…) > Image" },
       "ours": { "example": "avatar-names", "from": "white: Avatar(Amy Chen)" },
       "at": ["standard"]
     },

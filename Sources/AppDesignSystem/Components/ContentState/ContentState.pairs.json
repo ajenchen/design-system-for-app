@@ -19,7 +19,7 @@
       },
       "ios": {
         "example": "system-screens",
-        "screen": "health-root",
+        "screen": "health-steps-card",
         "in": [
           "Text(未釘選主題)"
         ]
@@ -39,17 +39,18 @@
       },
       "ios": {
         "example": "system-screens",
-        "screen": "health-profile",
+        "screen": "health-steps-card",
         "in": [
-          16,
-          693,
-          370,
-          96
+          "Text(未釘選主題)"
         ]
       },
       "same": {
-        "ProgressView(正在載入工作坊)": "底",
-        "ProgressView(正在載入工作坊) 的符號": "符號"
+        "ProgressView(正在載入工作坊)": "底(未釘選主題)"
+      },
+      "because": {
+        "一區還沒好": [
+          "ProgressView(正在載入工作坊) 的符號"
+        ]
       }
     },
     {
@@ -165,42 +166,13 @@
         "Button(回到器材清單) 的字"
       ]
     },
-    "system-screens/health-root": {
+    "system-screens/health-steps-card": {
       "「健康」的別的列，不是沒有東西的那一區": [
         "Text(已釘選)",
         "Text(編輯)",
         "Image(「健康」App心形圖像) 的符號",
         "Text(顯示所有健康資料)",
         "Image(往前) 的符號"
-      ]
-    },
-    "system-screens/health-profile": {
-      "「健康」的別的列，不是還沒好的那一區": [
-        "底(健康詳細資訊)",
-        "Text(健康詳細資訊)",
-        "Image(往前) 的符號 1",
-        "線 1",
-        "Text(醫療卡)",
-        "Image(往前) 的符號 2",
-        "Text(功能)",
-        "底(通知)",
-        "Text(通知)",
-        "Image(往前) 的符號 3",
-        "Text(隱私權)",
-        "底(App)",
-        "Text(App)",
-        "Image(往前) 的符號 4",
-        "線 2",
-        "Text(研究)",
-        "Image(往前) 的符號 5",
-        "線 3",
-        "Text(裝置)",
-        "Image(往前) 的符號 6",
-        "TextEditor(你的資料已在裝置上加密，只有在經過你的同意後才能) 的字",
-        "TextEditor(進一步瞭解健康與隱私權⋯) 的字",
-        "Text(分享)",
-        "底(輸出所有健康資料)",
-        "Text(輸出所有健康資料)"
       ]
     },
     "system-screens/contacts-none-page": {
@@ -216,9 +188,7 @@
     "contentstate-section/standard": {
       "iOS 清單的區塊標題": [
         "Text(借用紀錄)",
-        "Text(今天的工作坊)",
-        "Text(維修進度)",
-        "Text(借用人的聯絡方式)"
+        "Text(今天的工作坊)"
       ]
     }
   },

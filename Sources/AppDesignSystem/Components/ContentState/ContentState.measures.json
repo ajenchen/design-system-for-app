@@ -161,7 +161,7 @@
       "what": "ground",
       "ios": {
         "example": "system-screens",
-        "screen": "health-root",
+        "screen": "health-steps-card",
         "from": "Cell(未釘選主題)"
       },
       "ours": {
@@ -175,7 +175,7 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "health-root",
+        "screen": "health-steps-card",
         "from": "Cell(未釘選主題)"
       },
       "ours": {
@@ -189,7 +189,7 @@
       "what": "inset-left",
       "ios": {
         "example": "system-screens",
-        "screen": "health-root",
+        "screen": "health-steps-card",
         "from": "Cell(未釘選主題)",
         "to": "未釘選主題"
       },
@@ -205,7 +205,7 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "health-root",
+        "screen": "health-steps-card",
         "from": "未釘選主題"
       },
       "ours": {
@@ -219,7 +219,7 @@
       "what": "colour",
       "ios": {
         "example": "system-screens",
-        "screen": "health-root",
+        "screen": "health-steps-card",
         "from": "未釘選主題"
       },
       "ours": {
@@ -233,8 +233,8 @@
       "what": "ground",
       "ios": {
         "example": "system-screens",
-        "screen": "health-profile",
-        "from": "Cell(進行中)"
+        "screen": "health-steps-card",
+        "from": "Cell(未釘選主題)"
       },
       "ours": {
         "example": "contentstate-section",
@@ -247,42 +247,12 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "health-profile",
-        "from": "Cell(進行中)"
+        "screen": "health-steps-card",
+        "from": "Cell(未釘選主題)"
       },
       "ours": {
         "example": "contentstate-section",
         "from": "Cell(正在載入工作坊)"
-      }
-    },
-    {
-      "id": "contentstate-loading-middle",
-      "pair": "轉圈離上下一樣遠",
-      "what": "middle-y",
-      "ios": {
-        "example": "system-screens",
-        "screen": "health-profile",
-        "from": "Cell(進行中)",
-        "to": "Other(進行中)"
-      },
-      "ours": {
-        "example": "contentstate-section",
-        "from": "Cell(正在載入工作坊)",
-        "to": "Cell(正在載入工作坊) > ProgressView"
-      }
-    },
-    {
-      "id": "contentstate-loading-size",
-      "pair": "轉圈的大小",
-      "what": "height",
-      "ios": {
-        "example": "system-screens",
-        "screen": "health-profile",
-        "from": "Other(進行中)"
-      },
-      "ours": {
-        "example": "contentstate-section",
-        "from": "Cell(正在載入工作坊) > ProgressView"
       }
     },
     {
