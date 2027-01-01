@@ -59,11 +59,10 @@
       "id": "arrangement-older",
       "title": "兩塊並排，舊版",
       "detail": "iOS 26.0到27.0還沒有現成的，自己排，要跟新版一樣。",
+      "proof": true,
       "devices": [
-        "ipad",
-        "duo"
-      ],
-      "proof": true
+        "ipad"
+      ]
     },
     {
       "id": "rows-ios",
