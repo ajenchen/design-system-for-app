@@ -1,0 +1,141 @@
+{
+  "title": "只能看，或打不開的工作",
+  "product": "團隊工作",
+  "order": 14,
+  "devices": ["ipad", "duo", "duo-folded"],
+  "start": "detail",
+  "nodes": {
+    "detail": {
+      "title": "一件工作",
+      "detail": "同樣的字在同樣的位置，只是點了不會開始寫；不能改的列也沒有箭頭。"
+    },
+    "general": {
+      "title": "優先順序和人",
+      "detail": "名單和上層工作點得開，其他的列只能看。",
+      "from": "detail",
+      "action": "往下捲到最後"
+    },
+    "people": {
+      "title": "看所有的負責人",
+      "detail": "一列一個人。",
+      "from": "general",
+      "action": "點負責人",
+      "trigger": { "name": "負責人" }
+    },
+    "facts": {
+      "title": "期限和標籤",
+      "detail": "標籤有好幾個，所以那一列點得開。",
+      "from": "detail",
+      "action": "往下捲到標籤"
+    },
+    "labels": {
+      "title": "看所有的標籤",
+      "detail": "一列一個標籤。",
+      "from": "facts",
+      "action": "點標籤",
+      "trigger": { "name": "標籤" }
+    },
+    "more": {
+      "title": "更多欄位",
+      "detail": "這個專案自己的欄位，不能改的就只有字。",
+      "from": "detail",
+      "action": "往下捲，點更多欄位"
+    },
+    "comments": {
+      "title": "留言",
+      "detail": "看得到大家說了什麼，沒有輸入列。",
+      "from": "detail",
+      "action": "點留言",
+      "trigger": { "name": "留言" }
+    },
+    "forbidden": {
+      "title": "沒有權限",
+      "detail": "從別人給的連結進來，說明要找誰，不給沒有用的再試一次。",
+      "from": "detail",
+      "action": "這個人還不是專案的成員"
+    },
+    "missing": {
+      "title": "找不到這件工作",
+      "detail": "可能是別人刪除了，也可能是連結寫錯。",
+      "from": "detail",
+      "action": "工作已經不在"
+    },
+    "failed": {
+      "title": "無法載入",
+      "detail": "說明發生什麼事，在同一個地方再試一次。",
+      "from": "detail",
+      "action": "伺服器沒有回應"
+    },
+    "retried": {
+      "title": "再試一次",
+      "detail": "載入好以後就是平常的畫面，什麼都不用再點。",
+      "from": "failed",
+      "action": "點再試一次",
+      "trigger": { "name": "再試一次" }
+    },
+    "no-comments": {
+      "title": "沒有留言",
+      "detail": "說明這裡放什麼，輸入列就在下面。",
+      "from": "detail",
+      "action": "工作剛寫好，還沒有人留言"
+    },
+    "history": {
+      "title": "第一筆活動",
+      "detail": "寫下這件工作，就是第一筆活動，所以這一頁不會是空的。",
+      "from": "no-comments",
+      "action": "點活動",
+      "trigger": { "name": "活動" }
+    }
+  },
+  "journeys": [
+    {
+      "id": "forbidden",
+      "title": "沒有權限",
+      "goal": "知道要找誰。",
+      "path": ["detail", "forbidden"]
+    },
+    {
+      "id": "missing",
+      "title": "工作不見了",
+      "goal": "知道不是自己的問題。",
+      "path": ["detail", "missing"]
+    },
+    {
+      "id": "failed",
+      "title": "載入失敗再試一次",
+      "goal": "再試一次就看得到。",
+      "path": ["detail", "failed", "retried"]
+    },
+    {
+      "id": "quiet",
+      "title": "剛寫好的工作",
+      "goal": "知道是誰寫的，留言以後會放在哪裡。",
+      "path": ["detail", "no-comments", "history"]
+    },
+    {
+      "id": "people",
+      "title": "看是誰負責",
+      "goal": "知道可以找誰問。",
+      "path": ["detail", "general", "people"]
+    },
+    {
+      "id": "labels",
+      "title": "看標籤",
+      "goal": "知道是哪一類的工作。",
+      "path": ["detail", "facts", "labels"]
+    },
+    {
+      "id": "comments",
+      "title": "看留言",
+      "goal": "知道討論到哪裡。",
+      "path": ["detail", "comments"]
+    },
+    {
+      "id": "more",
+      "title": "看更多欄位",
+      "goal": "知道是哪一版、哪個模組。",
+      "path": ["detail", "more"]
+    }
+  ],
+  "links": []
+}

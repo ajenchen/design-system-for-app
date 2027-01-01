@@ -5,7 +5,7 @@ import Foundation
 public struct FilterField<Item>: Identifiable {
     enum Kind {
         case text((Item) -> String?)
-        case number(unit: String?, (Item) -> Double?)
+        case number(unit: String?, limits: ClosedRange<Double>?, (Item) -> Double?)
         case date((Item) -> Date?)
         case choice([FilterOption], (Item) -> [String])
         case search(FilterOption.Search, (Item) -> [String])
@@ -34,23 +34,25 @@ public struct FilterField<Item>: Identifiable {
         Self(id: id, title: title, kind: .text(value))
     }
 
-    /// - Parameter unit: Written after the number: 「天」, 「元」.
+    /// - Parameters:
+    ///   - limits: Which numbers there are. Only with limits that begin below zero do the keys have a minus.
+    ///   - unit: Written after the number: 「天」, 「元」.
     public static func number(
-        _ title: LocalizedStringResource, id: String,
+        _ title: LocalizedStringResource, id: String, in limits: ClosedRange<Double>? = nil,
         unit: LocalizedStringResource? = nil, value: @escaping (Item) -> Double?
     ) -> Self {
         number(
-            String(localized: title), id: id, unit: unit.map { String(localized: $0) },
+            String(localized: title), id: id, in: limits, unit: unit.map { String(localized: $0) },
             value: value
         )
     }
 
     @_disfavoredOverload
     public static func number(
-        _ title: String, id: String, unit: String? = nil,
+        _ title: String, id: String, in limits: ClosedRange<Double>? = nil, unit: String? = nil,
         value: @escaping (Item) -> Double?
     ) -> Self {
-        Self(id: id, title: title, kind: .number(unit: unit, value))
+        Self(id: id, title: title, kind: .number(unit: unit, limits: limits, value))
     }
 
     public static func date(
@@ -197,14 +199,18 @@ public struct FilterOption: Identifiable, Hashable, Sendable {
 public extension FilterQuery {
     /// Whether the filter lets an item through. Conditions that are not complete, and those of a field that does not
     /// exist any more, are left out.
-    /// - Parameter today: Only for previews and tests.
-    func matches<Item>(_ item: Item, _ fields: [FilterField<Item>], today: Date = .now) -> Bool {
+    /// - Parameters:
+    ///   - today: Only for previews and tests.
+    ///   - calendar: The one of the page, when it has another than the phone.
+    func matches<Item>(
+        _ item: Item, _ fields: [FilterField<Item>], today: Date = .now, calendar: Calendar = .current
+    ) -> Bool {
         guard isOn else { return true }
         let results = conditionsByField.compactMap { conditions -> Bool? in
             let complete = conditions.filter(\.isComplete)
             guard !complete.isEmpty, let field = fields.first(where: { $0.id == complete[0].field })
             else { return nil }
-            return complete.contains { field.matches(item, $0, today: today) }
+            return complete.contains { field.matches(item, $0, today: today, calendar: calendar) }
         }
         return results.isEmpty || (match == .all ? !results.contains(false) : results.contains(true))
     }
@@ -212,7 +218,7 @@ public extension FilterQuery {
 
 extension FilterField {
     /// Nothing is not equal to something, and does not contain it. Any other comparison needs a value.
-    func matches(_ item: Item, _ condition: FilterCondition, today: Date) -> Bool {
+    func matches(_ item: Item, _ condition: FilterCondition, today: Date, calendar: Calendar) -> Bool {
         let comparison = condition.comparison
         switch (kind, condition.value) {
         case (.text(let get), let value):
@@ -226,7 +232,7 @@ extension FilterField {
             case .notEqualTo: return text.localizedCaseInsensitiveCompare(wanted) != .orderedSame
             default: return text.localizedCaseInsensitiveCompare(wanted) == .orderedSame
             }
-        case (.number(_, let get), let value):
+        case (.number(_, _, let get), let value):
             let number = get(item)
             guard comparison != .notSet else { return number == nil }
             guard case .number(let wanted) = value else { return true }
@@ -243,7 +249,7 @@ extension FilterField {
             let date = get(item)
             guard comparison != .notSet else { return date == nil }
             guard case .date(let wanted) = value else { return true }
-            return date.map { wanted.contains($0, today: today) } ?? false
+            return date.map { wanted.contains($0, today: today, calendar: calendar) } ?? false
         case (.choice(_, let get), let value), (.search(_, let get), let value), (.people(_, _, let get), let value):
             let ids = get(item)
             guard comparison != .notSet else { return ids.isEmpty }

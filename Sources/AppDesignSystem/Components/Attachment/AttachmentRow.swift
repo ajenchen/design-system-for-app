@@ -18,6 +18,7 @@ public struct AttachmentRow: View {
     private let pictureToName: CGFloat = 12
     private let radius: CGFloat = 3
 
+    @Environment(\.calendar) private var calendar
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -136,6 +137,8 @@ public struct AttachmentRow: View {
             StateText(words: reason, style: noteStyle, hasFailed: true)
         } else if let size {
             StateText(words: arrived(Int64(Double(size) * progress), of: size), style: noteStyle)
+        } else if let failure = status.failure {
+            StateText(words: failure, style: noteStyle, hasFailed: true)
         }
     }
 
@@ -178,9 +181,9 @@ public struct AttachmentRow: View {
     private var dateAndSize: String {
         let bytes = size.map(amount)
         let day = date.map { date in
-            Calendar.current.isDate(date, inSameDayAs: today)
+            calendar.isDate(date, inSameDayAs: today)
                 ? date.formatted(date: .omitted, time: .shortened)
-                : date.dayText(.numeric, today: today)
+                : date.dayText(.numeric, today: today, calendar: calendar)
         }
         guard let day, let bytes else { return day ?? bytes ?? "" }
         return word("\(day) - \(bytes)", in: "Attachment")

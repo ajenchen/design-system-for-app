@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import UIKit
 
@@ -35,7 +36,7 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
         private weak var list: UIScrollView?
         private var size: NSKeyValueObservation?
         private var last: Value?
-        /// The answers at one size without a rest between them.
+        /// The answers at one size of the view and of the text without a rest between them.
         private var answers = 0
         private var answeredAt = CGSize.zero
         private var rest: Task<Void, Never>?
@@ -49,6 +50,8 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
             registerForTraitChanges(
                 [UITraitHorizontalSizeClass.self, UITraitPreferredContentSizeCategory.self]
             ) { (view: ReaderView, _: UITraitCollection) in
+                // Whatever changes now does not come from what was told here.
+                view.answers = 0
                 view.setNeedsLayout()
             }
         }
@@ -72,8 +75,16 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
             guard window != nil else { return }
             watchList()
             guard let value = read?(self), value != last else { return }
+            if Value.self == ListRows.self {
+                let category = traitCollection.preferredContentSizeCategory.rawValue
+                let trace = "Feedback loop trace \(answers) \(Int(bounds.width))x\(Int(bounds.height)) \(category) \(traceOfCells(self))"
+                Logger().fault("\(trace, privacy: .public)")
+            }
             guard !isEndless() else {
-                assertionFailure("This goes on for ever: \(last.map { "\($0)" } ?? "nothing"), then \(value)")
+                // `record.sh` looks for these words: of an app that ends here, a simulator keeps no other reason.
+                let message = "Feedback loop detected: \(last.map { "\($0)" } ?? "nothing"), then \(value)"
+                Logger().fault("\(message, privacy: .public)")
+                assertionFailure(message)
                 return
             }
             last = value

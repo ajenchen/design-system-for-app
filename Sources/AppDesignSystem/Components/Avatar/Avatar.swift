@@ -227,7 +227,7 @@ public struct Avatar: View {
         case .image(let image?, _):
             face(image)
         case .url(let url, let name):
-            AsyncImage(url: url) { phase in
+            ImageLoadedAgain(url: url) { phase, _ in
                 if let image = phase.image {
                     face(image)
                 } else {

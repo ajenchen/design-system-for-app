@@ -35,7 +35,8 @@ public struct AddPhotosMenu: View {
     @_disfavoredOverload
     public init(_ title: String, remaining: Int? = nil, add: @escaping ([PickedFile]) -> Void) {
         self.title = title
-        self.remaining = remaining
+        // An app that has more than its limit already counts below 0.
+        self.remaining = remaining.map { max($0, 0) }
         self.add = add
     }
 
@@ -67,7 +68,7 @@ public struct AddPhotosMenu: View {
         .labelStyle(.titleOnly)
         // iOS turns a menu round that opens upwards. The one of Notes does, and has its files at the top all the same.
         .menuOrder(.fixed)
-        .disabled(remaining.map { $0 <= 0 } ?? false)
+        .disabled(remaining == 0)
         .photosPicker(
             isPresented: $showsLibrary, selection: $picked, maxSelectionCount: remaining.map { max($0, 1) },
             selectionBehavior: .ordered, matching: .images

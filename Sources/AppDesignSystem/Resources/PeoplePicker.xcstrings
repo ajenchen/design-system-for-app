@@ -5,9 +5,21 @@
       "comment" : "Below the title: how many people can be chosen.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select up to %lld people."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Select up to %lld person."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Select up to %lld people."
+                }
+              }
+            }
           }
         }
       }

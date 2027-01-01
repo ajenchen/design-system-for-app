@@ -8,7 +8,7 @@ final class LayerTests: XCTestCase {
     private struct Thing {
         let kind: XCUIElement.ElementType
         let name: String
-        var frame: CGRect
+        let frame: CGRect
     }
 
     private func open(_ example: String) throws -> ScreenRecorder {
@@ -31,7 +31,7 @@ final class LayerTests: XCTestCase {
         for step in 0...13 {
             let size = step == 13 ? "largest of the phone" : "step \(step)"
             let page = try app.snapshot()
-            let without = onWholePoints(things(in: page, "without")), with = onWholePoints(things(in: page, "with"))
+            let (without, with) = (things(in: page, "without"), things(in: page, "with"))
             XCTAssertGreaterThanOrEqual(without.count, count, "\(size): everything is on the page")
             var moved: CGFloat = 0
             for one in without {
@@ -41,9 +41,10 @@ final class LayerTests: XCTestCase {
                 }
                 let down = other.frame.midY - one.frame.midY, across = other.frame.midX - one.frame.midX
                 print("LAYER \(example) \(size) \(one.name) \(one.frame) \(other.frame)")
-                // What stands below something that moved is not at fault as well. iOS puts each thing on a whole pixel.
-                XCTAssertEqual(down, moved, accuracy: 0.5, "\(size), \(one.name): down")
-                if abs(down - moved) > 0.5 { moved = down }
+                // What stands below something that moved is not at fault as well.
+                // iOS puts each line on a whole pixel, and a text above has two of them.
+                XCTAssertEqual(down, moved, accuracy: 0.7, "\(size), \(one.name): down")
+                if abs(down - moved) > 0.7 { moved = down }
                 XCTAssertEqual(across, 0, accuracy: 0.5, "\(size), \(one.name): across")
                 guard one.kind == .staticText else { continue }
                 XCTAssertEqual(other.frame.width, one.frame.width, accuracy: 0.5, "\(size), \(one.name): width")
@@ -76,23 +77,6 @@ final class LayerTests: XCTestCase {
         }
         look(column, in: nil)
         return found.sorted { ($0.frame.midY, $0.frame.midX) < ($1.frame.midY, $1.frame.midX) }
-    }
-
-    /// iOS makes a field either as high as its lines or rounds that up to a whole point, also where nothing of ours is:
-    /// at the first accessibility size the two lines of 「備註」 are 68.33 high and those of 「留言」 69. So each field counts
-    /// with the whole point, and what is below it as much further down.
-    private func onWholePoints(_ things: [Thing]) -> [Thing] {
-        var added: CGFloat = 0
-        return things.map { one in
-            var thing = one
-            thing.frame.origin.y += added
-            guard one.kind == .textField || one.kind == .textView else { return thing }
-            // A hundredth more than a whole point is the noise of the numbers.
-            let height = (one.frame.height - 0.01).rounded(.up)
-            thing.frame.size.height = height
-            added += height - one.frame.height
-            return thing
-        }
     }
 
     private func isSame(_ one: CGRect, _ other: CGRect) -> Bool {

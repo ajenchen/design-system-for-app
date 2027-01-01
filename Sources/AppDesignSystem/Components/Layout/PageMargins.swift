@@ -92,7 +92,7 @@ struct CardMargins: ViewModifier {
 
 /// What kind of list this is, and what iOS leaves on each side of a row, beside the safe area, as long as nothing is
 /// added there.
-private struct ListRows: Equatable {
+struct ListRows: Equatable {
     let style: UIListEnvironment
     let margins: EdgeInsets
 }
@@ -105,7 +105,7 @@ private struct ListRows: Equatable {
     // A list can have nothing but the title of a group: an `ItemHeader` is one.
     let titles = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
     let rows = list.visibleCells.isEmpty ? titles.compactMap { $0 as? UICollectionViewCell } : list.visibleCells
-    guard let style = rows.first?.traitCollection.listEnvironment else { return nil }
+    guard let style = rows.first?.listStyle else { return nil }
     // As most of them have it. A row can have insets of its own, and they come in no order.
     func margin(_ side: KeyPath<NSDirectionalEdgeInsets, CGFloat>) -> CGFloat {
         rows.map { $0.contentView.directionalLayoutMargins[keyPath: side] }.sorted()[(rows.count - 1) / 2]
@@ -118,6 +118,15 @@ private struct ListRows: Equatable {
 
 private extension UIListEnvironment {
     var isSidebar: Bool { self == .sidebar || self == .sidebarPlain }
+}
+
+extension UICollectionViewCell {
+    /// Nothing while the row does not know it: as soon as the text gets another size it forgets it for a frame. Taken
+    /// for a row without a card, it would lose its margins for so long.
+    var listStyle: UIListEnvironment? {
+        let style = traitCollection.listEnvironment
+        return style == .unspecified || style == .none ? nil : style
+    }
 }
 
 private struct PageAround: Equatable {
@@ -202,4 +211,14 @@ private struct EndsAtBars: ViewModifier {
     var responder = view.next
     while let current = responder, !(current is UIViewController) { responder = current.next }
     return responder as? UIViewController
+}
+
+@MainActor func traceOfCells(_ view: UIView) -> String {
+    guard let list = nearestList(to: view) else { return "no list" }
+    func say(_ views: [UIView]) -> String {
+        views.map { "\($0.traitCollection.listEnvironment.rawValue)/\($0.traitCollection.preferredContentSizeCategory.rawValue.dropFirst(25))/\(Int($0.frame.minX)),\(Int($0.frame.minY)),\(Int($0.frame.width))" }
+            .joined(separator: " ")
+    }
+    let titles = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
+    return "list \(list.traitCollection.listEnvironment.rawValue) cells \(say(list.visibleCells)) titles \(say(titles))"
 }
