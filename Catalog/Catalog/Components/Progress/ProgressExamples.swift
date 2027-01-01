@@ -7,7 +7,6 @@ enum ProgressExamples: ExampleSet {
         switch id {
         case "waiting": WaitingScreen()
         case "skeleton": SkeletonList()
-        case "amount": KnownAmount()
         case "button": ButtonAtWork()
         case "long-job": LongJob()
         case "round-ios": NativeRounds()
@@ -29,20 +28,6 @@ private struct SkeletonList: View {
         List(SampleData.equipment) { EquipmentRow(item: $0) }
             .redacted(reason: .placeholder)
             .accessibilityRepresentation { ProgressView("正在載入器材") }
-    }
-}
-
-private struct KnownAmount: View {
-    var body: some View {
-        List {
-            Section("匯入器材") {
-                ProgressView(value: 32, total: 50) {
-                    Text("正在匯入器材清單")
-                } currentValueLabel: {
-                    Text("50件裡的第32件")
-                }
-            }
-        }
     }
 }
 
