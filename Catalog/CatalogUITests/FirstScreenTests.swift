@@ -58,7 +58,7 @@ final class FirstScreenTests: XCTestCase {
             reminders.switchOn("日期")
             reminders.pause(1)
             reminders.shoot(page)
-            for _ in 0..<8 where !reminders.app.buttons["繼續"].isHittable { reminders.app.swipeUp() }
+            for _ in 0..<8 where !reminders.app.buttons["繼續"].isHittable { reminders.app.window.swipeUp() }
             reminders.pause(1)
             reminders.shoot("\(page)-end")
         }
