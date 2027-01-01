@@ -344,12 +344,12 @@ private struct Shapes: View {
                     BarMark(x: .value("日", "\(day + 1)"), y: .value(title, count))
                         // Only today has a colour.
                         .foregroundStyle(day == counts.count - 1 ? Color.accentColor : Color(.systemGray5))
-                        // The number beside it already says it. Written for the whole chart, this does nothing.
-                        .accessibilityHidden(true)
                 }
                 .chartXAxis(.hidden)
                 .chartYAxis(.hidden)
                 .frame(width: Self.chart.width, height: Self.chart.height)
+                // The number beside it already says it.
+                .accessibilityHidden(true)
             }
         }
     }
