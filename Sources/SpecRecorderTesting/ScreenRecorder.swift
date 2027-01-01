@@ -327,8 +327,9 @@ public final class ScreenRecorder {
     /// The first window, because the frame of the app itself stays upright on an open iPhone Duo.
     public var screen: CGRect { app.windows.firstMatch.frame }
 
-    /// `XCUIScreen.main` is always the outer display of an iPhone Duo.
-    private var isOnOuterDisplay: Bool { Self.difference(XCUIScreen.main.screenshot().image.size, screen.size) == 0 }
+    /// Only the window says on which display of an iPhone Duo the app is: since Xcode 27.3 a picture of the one that is off
+    /// ends the test. The outer one is 466 by 678, and half of the inner one is another size.
+    private var isOnOuterDisplay: Bool { Self.difference(screen.size, CGSize(width: 466, height: 678)) < 2 }
 
     /// Of two displays, whichever way up each of them is.
     private static func difference(_ one: CGSize, _ other: CGSize) -> CGFloat {
@@ -336,17 +337,16 @@ public final class ScreenRecorder {
             + abs(min(one.width, one.height) - min(other.width, other.height))
     }
 
-    /// On an open iPhone Duo the app is on the display that is as large as its window, and the picture of that one is
-    /// stored on its side. So is the one of a device that somebody has turned. Of a narrow window only that window is
-    /// kept.
+    /// The picture of an open iPhone Duo is stored on its side, and so is the one of a device that somebody has turned. Of
+    /// a narrow window only that window is kept. `XCUIScreen.main` is the display that is on. Before Xcode 27.3 it was
+    /// always the outer one, so there the other one is as large as the window.
     private func picture() -> Data {
         let window = screen.size, (width, height) = (window.width, window.height)
-        let isOnSide = ["duo", "duo-half"].contains(driver.device) && !isOnOuterDisplay || width > height
-        let main = isOnSide ? nil : XCUIScreen.main.screenshot()
-        if let main, main.image.size.width <= width { return main.pngRepresentation }
-        let images = main.map { [$0.image] } ?? XCUIScreen.screens.map { $0.screenshot().image }
-        let image = images.min { Self.difference($0.size, window) < Self.difference($1.size, window) }
-        guard let image else { return Data() }
+        let isOpen = driver.device.hasPrefix("duo") && !isOnOuterDisplay, isOnSide = isOpen || width > height
+        let main = XCUIScreen.main.screenshot()
+        if !isOnSide, main.image.size.width <= width { return main.pngRepresentation }
+        let isOther = isOpen && Self.difference(main.image.size, window) > 2
+        let image = (isOther ? XCUIScreen.screens.last?.screenshot() : nil)?.image ?? main.image
         let format = UIGraphicsImageRendererFormat()
         format.scale = image.scale
         format.opaque = true

@@ -55,6 +55,8 @@ public struct AddPhotosMenu: View {
                 // In a list a `Button` takes the whole row, a `Menu` only its words. Where a `CommentComposer` shows
                 // only the symbol there is no title, and so no room for it either.
                 Text(title).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).contentShape(.rect)
+                    // A menu centres the lines of its label.
+                    .multilineTextAlignment(.leading)
             } icon: {
                 Image(systemName: "plus")
             }

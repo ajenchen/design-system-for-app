@@ -62,6 +62,7 @@ public struct Comment<Actions: View, Attachments: View>: View {
                 state
             }
         }
+        .background { SentInSight(isSending: isSending).accessibilityHidden(true) }
         .paleBesideEdited()
         .contextMenu { if hasMenu { actions } }
         .accessibilityElement(children: .contain)
@@ -103,6 +104,10 @@ public struct Comment<Actions: View, Attachments: View>: View {
 
     private var isEdited: Bool {
         if case .editing = status { true } else { false }
+    }
+
+    private var isSending: Bool {
+        if case .sending = status { true } else { false }
     }
 
     private var hasFailed: Bool {

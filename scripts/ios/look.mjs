@@ -39,11 +39,13 @@ const leaves = new Set([...controls, 'Text', 'Image', 'ProgressView', 'Slider', 
 function cardsOf(picture, cells, screen) {
   const cards = []
   for (const cell of cells) {
-    if (!cell.list || cell.x <= cell.list.x + 2 || cell.bottom <= screen.y || cell.y >= screen.bottom) continue
+    // A row without a card reaches from one edge of its list to the other. A card can lie on one of them: layout-arrangement-duo.
+    const [isAtStart, isAtEnd] = cell.list ? [cell.x <= cell.list.x + 2, cell.right >= cell.list.right - 2] : []
+    if (!cell.list || (isAtStart && isAtEnd) || cell.bottom <= screen.y || cell.y >= screen.bottom) continue
     const last = cards.at(-1)
     const line = Math.min(picture.height - 1, Math.max(0, Math.round(middle(cell) * picture.scale)))
     const colour = (x) => picture.at(Math.round(x * picture.scale), line)
-    const ends = [[cell.x - 3, cell.x + 3], [cell.right + 3, cell.right - 3]].filter(([outside]) => outside < screen.right)
+    const ends = [...(isAtStart ? [] : [[cell.x - 3, cell.x + 3]]), [cell.right + 3, cell.right - 3]].filter(([outside]) => outside < screen.right)
     if (ends.some(([outside, inside]) => apart(colour(outside), colour(inside)) <= 4)) continue
     if (last && Math.abs(last.bottom - cell.y) < 1.5 && Math.abs(last.x - cell.x) < 1.5 && last.list === cell.list) {
       Object.assign(last, { bottom: cell.bottom, height: cell.bottom - last.y, rows: [...last.rows, cell] })
@@ -172,13 +174,17 @@ function selftest() {
 
 /** A row with a ground is a card, and a heading whose symbol begins where a ground would begin is none. */
 function provesGround() {
-  const [list, screen] = [{ x: 0 }, { y: 0, right: 402, bottom: 874 }]
+  const [list, screen] = [{ x: 0, right: 402 }, { y: 0, right: 402, bottom: 874 }]
   const cell = { list, x: 16, y: 100, width: 370, height: 52, right: 386, bottom: 152 }
   const [page, white, red] = [[242, 242, 247], [255, 255, 255], [180, 40, 20]]
-  const cardsIn = (colourAt) => cardsOf({ height: 874, scale: 1, at: (x) => colourAt(x) }, [cell], screen).length
+  const cardsIn = (colourAt, sides) => cardsOf({ height: 874, scale: 1, at: (x) => colourAt(x) }, [{ ...cell, ...sides }], screen).length
   assert.equal(cardsIn((x) => (x > 16 && x < 386 ? white : page)), 1)
   assert.equal(cardsIn((x) => (x > 16 && x < 40 ? red : page)), 0)
   assert.equal(cardsIn(() => page), 0)
+  // On the edge of its list, as iOS puts it in the half of an open iPhone Duo. A row of a list without cards has both edges.
+  assert.equal(cardsIn((x) => (x < 386 ? white : page), { x: 0 }), 1)
+  assert.equal(cardsIn(() => white, { x: 0 }), 0)
+  assert.equal(cardsIn((x) => (x < 400 ? white : page), { x: 0, right: 402 }), 0)
 }
 
 /** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */

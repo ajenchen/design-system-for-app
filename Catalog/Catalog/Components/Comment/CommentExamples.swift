@@ -11,6 +11,7 @@ enum CommentExamples: ExampleSet {
         case "states": CommentStates()
         case "versions": EarlierVersions()
         case "composer": WritingComment()
+        case "sending": SendingComment()
         case "empty": OwnComment(text: "")
         case "typing": OwnComment(text: "明天")
         case "long": OwnComment(text: longText)
@@ -70,13 +71,14 @@ private struct Said: Identifiable {
 private struct Conversation<Before: View>: View {
     let sent: [Said]
     @ViewBuilder let before: Before
+    var status: (Said) -> CommentStatus = { _ in .posted }
 
     var body: some View {
         ScrollViewReader { list in
             List {
                 before
                 ForEach(sent) { said in
-                    Comment(said.text, by: said.author, at: said.date) {
+                    Comment(said.text, by: said.author, at: said.date, status: status(said)) {
                         OwnActions()
                     } attachments: {
                         if !said.photos.isEmpty {
@@ -221,6 +223,59 @@ private struct CommentStates: View {
     }
 }
 
+/// More than fits on the page, so that something scrolls under the field.
+private struct ChairTalk: View {
+    var body: some View {
+        Comment("星期五有人可以幫忙搬椅子嗎？大概二十張。", by: mu, at: ago(minutes: 50)) {
+            OtherActions()
+        }
+        Comment("我可以，下班以後過去。", by: cheng, at: ago(minutes: 41)) {
+            OtherActions()
+        }
+        Comment("椅子在西館櫃台後面的倉庫，鑰匙跟櫃台拿。", by: mu, at: ago(minutes: 38)) {
+            OtherActions()
+        }
+        Comment("推車我借好了，一次可以放八張。", by: cheng, at: ago(minutes: 33)) { OtherActions() }
+        Comment("那我們走後面的斜坡，不要走樓梯。", by: he, at: ago(minutes: 30)) { OwnActions() }
+        Comment("後門六點會鎖，要先跟管理員說。", by: mu, at: ago(minutes: 27)) { OtherActions() }
+        Comment("我去說，順便借延長線。", by: cheng, at: ago(minutes: 21)) { OtherActions() }
+        Comment("椅子擺成四排，中間留走道。", by: mu, at: ago(minutes: 16)) { OtherActions() }
+        Comment("好，我把位置畫在白板上。", by: he, at: ago(minutes: 8)) { OwnActions() }
+    }
+}
+
+/// What is sent needs its time, and every second one does not arrive at first.
+private struct SendingComment: View {
+    @State private var text = ""
+    @State private var sent: [Said] = []
+    @State private var states: [String: CommentStatus] = [:]
+
+    var body: some View {
+        Conversation(sent: sent) {
+            ChairTalk()
+        } status: { said in
+            states[said.id] ?? .sending
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaBar(edge: .bottom) {
+            CommentComposer(text: $text) {
+                let said = Said.now(text), fails = !sent.count.isMultiple(of: 2)
+                sent.append(said)
+                text = ""
+                Task { await deliver(said.id, fails: fails) }
+            } buttons: {
+                Button("加入照片", systemImage: "plus") {}
+            }
+        }
+    }
+
+    private func deliver(_ id: String, fails: Bool = false) async {
+        states[id] = .sending
+        try? await Task.sleep(for: .seconds(2))
+        states[id] = fails ? .failed { await deliver(id) } : .posted
+    }
+}
+
 private struct WritingComment: View {
     @State private var text = "樓梯的燈壞了一盞，我先拿補光燈頂著。\n星期五以前要換好，不然晚上搬器材很危險。"
     @State private var photos = ["lightbulb", "stairs"]
@@ -228,22 +283,7 @@ private struct WritingComment: View {
 
     var body: some View {
         Conversation(sent: sent) {
-            Comment("星期五有人可以幫忙搬椅子嗎？大概二十張。", by: mu, at: ago(minutes: 50)) {
-                OtherActions()
-            }
-            Comment("我可以，下班以後過去。", by: cheng, at: ago(minutes: 41)) {
-                OtherActions()
-            }
-            Comment("椅子在西館櫃台後面的倉庫，鑰匙跟櫃台拿。", by: mu, at: ago(minutes: 38)) {
-                OtherActions()
-            }
-            // More than fits on the page, so that something scrolls under the field.
-            Comment("推車我借好了，一次可以放八張。", by: cheng, at: ago(minutes: 33)) { OtherActions() }
-            Comment("那我們走後面的斜坡，不要走樓梯。", by: he, at: ago(minutes: 30)) { OwnActions() }
-            Comment("後門六點會鎖，要先跟管理員說。", by: mu, at: ago(minutes: 27)) { OtherActions() }
-            Comment("我去說，順便借延長線。", by: cheng, at: ago(minutes: 21)) { OtherActions() }
-            Comment("椅子擺成四排，中間留走道。", by: mu, at: ago(minutes: 16)) { OtherActions() }
-            Comment("好，我把位置畫在白板上。", by: he, at: ago(minutes: 8)) { OwnActions() }
+            ChairTalk()
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom) {

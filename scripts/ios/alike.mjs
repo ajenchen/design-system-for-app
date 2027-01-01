@@ -88,7 +88,10 @@ function inTheDark(light, dark) {
   const isInButton = ({ up }) => up && ((up.type === 'Button' && up.label) || isInButton(up))
   const says = (one) => one && [one.type, isInButton(one) ? '' : nameOf(one), one.value ?? ''].join(' ')
   const index = b.concat(a.slice(b.length)).findIndex((_, at) => says(a[at]) !== says(b[at]) || sides.some((side) => !isNear(a[at][side], b[at][side])))
-  if (index < 0) return []
+  // What still loads in one picture has come in the other: that is the moment and not the appearance. It begins with the row that turns.
+  const rowOf = (one) => (one?.type === 'Cell' ? one : one?.cell)
+  const isLate = (all) => Boolean(rowOf(all[index])) && all.some(({ type, cell }) => type === 'ProgressView' && cell === rowOf(all[index]))
+  if (index < 0 || isLate(a) !== isLate(b)) return []
   const [one, other] = [b[index] ?? { type: '沒有' }, a[index] ?? { type: '沒有' }]
   return [{ kind, a: one, b: { ...other, label: `${nameOf(other)} ${other.value ?? ''}，淺色時` }, by: Math.max(0, ...sides.map((side) => Math.abs(one[side] - other[side])).filter(Number.isFinite)) }]
 }
@@ -162,6 +165,7 @@ export function selftest() {
     node('Cell', '', [16, 130 + index * 60, 370, 52], { ...node('Image', '', [x, 140 + index * 60, size, size]), identifier },
       { ...node('Image', '', [357, 150 + index * 60, 7, 12]), identifier: 'chevron.forward' })
   )))
+  const more = ([y, height, held]) => node('List', '', [0, 0, 402, 874], node('Cell', '', [16, y, 370, height], held))
   const page = (...children) => ({ page: read({ screen: [0, 0, 402, 874], system: node('Application', '', [0, 0, 402, 874], ...children) }) })
   const named = (words) => node('Button', '留言選項', [335, 159, 44, 44], node('Text', words, [335, 159, 44, 44]))
   const kinds = (given) => unlike(given).map((one) => one.kind)
@@ -179,6 +183,7 @@ export function selftest() {
     '照片跟小方塊裡的符號': { pages: [{ state: 'standard', ...page(bar(20), pictures([42, 45, ''], [45, 28, 'fan'], [45, 28, 'leaf'])) }] },
     '按鈕和它的符號併成一個': { pages: [{ state: 'standard', ...sends(node('Image', '向上', [330, 812, 38, 28])) }, { state: 'dark', ...sends() }] },
     '深色一樣': { pages: [light, { ...light, state: 'dark' }] },
+    '深色時下一頁已經載入': { pages: [{ state: 'standard', ...page(more([354, 52, node('ProgressView', '正在載入項目', [36, 370, 20, 20])])) }, { state: 'dark', ...page(more([354, 86, node('Text', '場地 9', [36, 370, 80, 20])])) }] },
     '按鈕裡的符號沒有名字': { pages: [{ state: 'standard', ...page(bar(20), named('更多')) }, { state: 'dark', ...page(bar(20), named('')) }] },
     '捲過，標題變小': { pages: [light, { state: 'scrolled', ...page(bar(20, save), list([52, 52, 52], 303, '30%')) }] },
   }

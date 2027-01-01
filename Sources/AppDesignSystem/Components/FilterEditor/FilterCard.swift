@@ -74,7 +74,8 @@ struct NewFilterMenu<Item>: View {
             }
         } label: {
             HStack {
-                Text(word("加入過濾條件", in: "FilterEditor"))
+                // A menu centres the lines of its label.
+                Text(word("加入過濾條件", in: "FilterEditor")).multilineTextAlignment(.leading)
                 Spacer()
                 Image(systemName: "plus").accessibilityHidden(true)
             }

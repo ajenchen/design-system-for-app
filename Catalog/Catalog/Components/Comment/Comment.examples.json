@@ -37,6 +37,13 @@
       "devices": ["ipad"]
     },
     {
+      "id": "sending",
+      "title": "剛送出的留言",
+      "detail": "剛送的那一則一直在輸入列上面：正在傳送、送到了、沒送到再試一次，都看得到。每兩則有一則第一次送不到。",
+      "proof": true,
+      "devices": ["duo", "duo-folded"]
+    },
+    {
       "id": "empty",
       "title": "還沒寫",
       "detail": "沒有字也沒有附件，就沒有傳送鈕。",

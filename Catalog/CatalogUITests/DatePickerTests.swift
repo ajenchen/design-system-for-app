@@ -31,6 +31,23 @@ final class DatePickerTests: XCTestCase {
         XCTAssertTrue(row.label.contains("今天"), "It starts with today: \(row.label)")
     }
 
+    /// Rows that begin at the top, with a name of several lines: the date stays below it and inside its card.
+    func testDatesStayInTheirRows() throws {
+        let isWanted = try ScreenRecorder.isWanted("datepicker-longest", in: "DatePicker")
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let recorder = try ScreenRecorder("datepicker-longest-test", scene: "DatePicker/longest")
+        for look in [ScreenRecorder.Look.standard, .largest] {
+            if look == .largest { try recorder.restart(.largest) }
+            let app = recorder.app
+            let row = app.cells.containing(.datePicker, identifier: nil).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+            let name = row.staticTexts["二樓陶藝教室週末進階拉坏工作坊的報名截止時間"].firstMatch.frame
+            let date = row.datePickers.firstMatch.frame
+            XCTAssertGreaterThanOrEqual(date.minY, name.maxY, "\(look)")
+            XCTAssertEqual(row.frame.maxY - date.maxY, name.minY - row.frame.minY, accuracy: 1, "\(look)")
+        }
+    }
+
     /// The start moves by ten days, so the end does too.
     func testEndMovesWithStart() throws {
         let isWanted = try ScreenRecorder.isWanted("datepicker-range", in: "DatePicker")

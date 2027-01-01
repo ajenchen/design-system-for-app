@@ -68,6 +68,45 @@ final class CommentTests: XCTestCase {
         try recorder.finish()
     }
 
+    /// What was just sent stands above the field, whatever becomes of it. On an iPhone Duo the title of the page comes back
+    /// when 「傳送中」 is gone, and pushes the list down.
+    func testSentCommentStaysAboveTheField() throws {
+        continueAfterFailure = false
+        let name = "comment-sending"
+        let isWanted = try ScreenRecorder.isWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let app = try ScreenRecorder("\(name)-measured", scene: "Comment/sending").app
+        let composer = field(app), sending = app.staticTexts["傳送中"].firstMatch
+        XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
+
+        func send(_ words: String) {
+            composer.write(words)
+            app.buttons["傳送"].firstMatch.tap()
+            XCTAssertTrue(sending.waitForExistence(timeout: 5), "It is on its way: \(app.debugDescription)")
+        }
+        func isSeen(_ words: String, _ when: String) {
+            // Longer than the title needs to come back, and the list to go there again.
+            RunLoop.current.run(until: .now + 3)
+            let comment = app.staticTexts[words].firstMatch.frame, field = composer.frame
+            print("SENT COMMENT \(when): \(comment), the field \(field)")
+            XCTAssertGreaterThan(comment.height, 0, "\(when): it is not there")
+            XCTAssertLessThan(comment.maxY, field.minY, "\(when): the field lies on what was just sent")
+        }
+
+        send("我帶延長線。")
+        XCTAssertTrue(sending.waitForNonExistence(timeout: 10))
+        isSeen("我帶延長線。", "delivered")
+        send("投影機也麻煩你們。")
+        let mark = app.buttons["尚未送達"].firstMatch
+        XCTAssertTrue(mark.waitForExistence(timeout: 10), app.debugDescription)
+        isSeen("投影機也麻煩你們。", "not delivered")
+        mark.tap()
+        app.buttons["再試一次"].firstMatch.tap()
+        XCTAssertTrue(mark.waitForNonExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(sending.waitForNonExistence(timeout: 10))
+        isSeen("投影機也麻煩你們。", "delivered when it was sent again")
+    }
+
     /// What is written on the page comes into it: a changed comment, and a reply below the others.
     func testAnswerAndChangeStayOnThePage() throws {
         let app = try open("answering")

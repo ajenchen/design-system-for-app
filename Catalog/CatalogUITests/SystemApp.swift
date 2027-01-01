@@ -413,14 +413,14 @@ struct SystemApp {
         "瀏覽": "Browse", "我的iPhone": "On My iPhone", "我的iPad": "On My iPad", "新增檔案夾": "New Folder",
     ]
 
-    /// `XCUIScreen.main` is always the outer display of an iPhone Duo, and the picture of a turned device is stored on
-    /// its side.
+    /// The picture of a turned device is stored on its side. `XCUIScreen.main` is the display of an iPhone Duo that is on.
+    /// Before Xcode 27.3 it was always the outer one.
     private func picture() -> Data {
         let (width, height) = (app.windows.firstMatch.frame.width, app.windows.firstMatch.frame.height)
-        guard device == "duo" || width > height else { return XCUIScreen.main.screenshot().pngRepresentation }
-        let pictures = XCUIScreen.screens.map { $0.screenshot().image }
-        let nearest = pictures.min { abs($0.size.width - width) < abs($1.size.width - width) }
-        guard let image = nearest else { return Data() }
+        let main = XCUIScreen.main.screenshot()
+        guard device == "duo" || width > height else { return main.pngRepresentation }
+        let isOther = device == "duo" && abs(main.image.size.width - width) > 1
+        let image = (isOther ? XCUIScreen.screens.last?.screenshot() : nil)?.image ?? main.image
         let format = UIGraphicsImageRendererFormat()
         format.scale = image.scale
         format.opaque = true

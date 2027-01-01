@@ -9,5 +9,5 @@ export const holds = (outer, inner, slack = 1.5) => inner.x >= outer.x - slack &
 /** An element of a screen, and everything in it. */
 export const flat = (node) => [node, ...(node.children ?? []).flatMap(flat)]
 export const round = (number) => Math.round(number * 10) / 10 || 0
-/** Whether a page is read from right to left, by the names of its recording and of its picture. */
-export const isMirrored = (...names) => /\b(?:mirrored|rtl)\b/.test(names.join(' '))
+/** Whether a page is read from right to left: a picture in that state, or a recording made for it. `icon-mirrored` only shows such symbols. */
+export const isMirrored = (recording, state) => /^mirrored\b/.test(state) || /-rtl\b/.test(recording)
