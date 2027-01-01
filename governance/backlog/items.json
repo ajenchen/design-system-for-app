@@ -28,9 +28,10 @@
     {
       "id": "TASK-4",
       "title": "告訴使用者：看不見的層跟純 iOS 比的結果",
-      "status": "in-progress",
+      "status": "done",
       "evidence": ["範例 LoadMoreRow 的 failed；「iOS library」53090805460 在 iPhone：LayerTests 的 testNothingMovesForWhatIsAround 和 testNothingMovesForWhatIsBehind 都過，數字是它們印出的 LAYER"],
-      "notes": "跟使用者說：「看不見的 40 樣，38 樣跟 iOS 一樣。1 樣是故意的：送出中的轉圈會把後面的字推開。1 樣差不到 1：留言輸入框在一個字級矮 0.7。選單自己是一列時，iOS 只有字能點，我們整列都能點。另外更正：先前說 iPhone Duo 的模擬器不會轉，說錯了，它會轉，直拿和橫拿都拍到了。」說完就是做完。「載入更多」他已經說沒問題。"
+      "notes": "跟使用者說：「看不見的 40 樣，38 樣跟 iOS 一樣。1 樣是故意的：送出中的轉圈會把後面的字推開。1 樣差不到 1：留言輸入框在一個字級矮 0.7。選單自己是一列時，iOS 只有字能點，我們整列都能點。另外更正：先前說 iPhone Duo 的模擬器不會轉，說錯了，它會轉，直拿和橫拿都拍到了。」2027-01-02 說了。「載入更多」他已經說沒問題。",
+      "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
     {
       "id": "TASK-5",
@@ -45,14 +46,15 @@
       "title": "發佈兩個 npm 套件",
       "status": "open",
       "evidence": ["使用者 2027-01-01：「做完應該可以直接發版」；docs/ios-release.md；npm 的權杖約 2027-01-07 到期"],
-      "notes": "合併以後依序做，不用再問：1. 看 https://ajenchen.github.io/design-system-for-app/ 有沒有更新。2. gh workflow run release.yml --ref main -f publish=true：它先做完同樣的檢查（TASK-7 剩下的也在裡面），全過才送出。3. 請使用者在 npmjs.com 核准兩個套件。4. 同一次執行的最後一項從 npm 裝一次，要是綠的。"
+      "notes": "合併以後依序做，不用再問：1. 看 https://ajenchen.github.io/design-system-for-app/ 有沒有更新。2. gh workflow run release.yml --ref main -f publish=true：它先做完和 TASK-7 同樣的檢查，全過才送出。3. 請使用者在 npmjs.com 核准兩個套件。4. 同一次執行的最後一項從 npm 裝一次，要是綠的。"
     },
     {
       "id": "TASK-7",
-      "title": "套件的實測：剩下在 Windows 打開 Storybook，和新產品的 Storybook",
-      "status": "in-progress",
-      "evidence": ["演練「npm package」53064091553 綠的：封閉網路和有網路的安裝、加到已經有網頁的產品、只有 Xcode 的 Mac 不連網路建置和錄影（40 分鐘）", "node scripts/ios/check-closed.mjs，77c977e7 打包的元件庫和先前的圖片套件，2027-01-01，沒有網路的 Linux：開新產品、加到產品的網頁旁邊、升級、ios:check、verify:consumer、Storybook，還有替 Mac 和 Windows 列出要的檔案，都過"],
-      "notes": "剩下的兩項在演練時紅，都改好了，還沒有在 GitHub 上再跑。在 Windows 打開 Storybook：有兩個範例的圖一樣，範例改了。新產品的 Storybook：樣板產品被要求 iPhone Duo 三種拿法的圖，不再要求了。發佈那一次（TASK-6）會先做同樣的檢查，全過才送出。"
+      "title": "套件的實測：封閉網路、只有 Xcode 的 Mac、Windows、新產品的 Storybook",
+      "status": "done",
+      "evidence": ["演練「npm package」53136111024，bc860727，2027-01-01，全綠：Windows 沒有 Node、沒有網路也打得開 Storybook；只有 Xcode 的 Mac 不連網路，建置完錄好 iPhone、iPad、iPhone Duo 打開和摺起", "同一次做出來的新產品，它的 Storybook 下載來看：336 頁都打得開，四種裝置的圖都在、能切換，站內連結沒有斷"],
+      "notes": "看的時候發現 Dev Mode 有兩處說錯，改好了。發佈那一次（TASK-6）會用最後的程式再做同樣的檢查，全過才送出。",
+      "doneRef": "https://github.com/ajenchen/design-system-for-app/actions/runs/53136111024"
     },
     {
       "id": "TASK-8",
