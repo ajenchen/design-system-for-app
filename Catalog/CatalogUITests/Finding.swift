@@ -34,6 +34,12 @@ extension XCUIApplication {
             .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
     }
 
+    /// The row of somebody or something, when other rows have the same words further on. Where several can be chosen, iOS
+    /// marks the row itself.
+    func row(beginningWith words: String) -> XCUIElement {
+        cells.containing(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+    }
+
     /// A button that says more after its name, such as what was chosen.
     func button(beginningWith words: String) -> XCUIElement {
         buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch

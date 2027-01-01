@@ -134,10 +134,10 @@ final class ChoosingTests: XCTestCase {
     /// The name, the note and the value: none of them stands out more than the name.
     func testAllWordsOfWhatCannotBeChosenArePale() throws {
         let app = try start("unavailable", of: "SelectionList")
-        XCTAssertTrue(cell("投影機", in: app).waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.row(beginningWith: "投影機").waitForExistence(timeout: 10), app.debugDescription)
         let picture = try Picture(app.screenshot().image, width: app.window.frame.width)
         let contrast = { (word: String, name: String) in
-            let text = self.cell(name, in: app).staticTexts[word].firstMatch
+            let text = app.row(beginningWith: name).staticTexts[word].firstMatch
             XCTAssertTrue(text.exists, "\(word) of \(name)")
             return picture.contrast(in: text.frame)
         }
@@ -150,7 +150,7 @@ final class ChoosingTests: XCTestCase {
     func testWhoCannotBeChosenKeepsTheirPhoto() throws {
         for example in ["one", "several"] {
             let app = try start(example, of: "PeoplePicker")
-            let row = cell("江季恩", in: app), name = row.staticTexts["江季恩"].firstMatch
+            let row = app.row(beginningWith: "江季恩"), name = row.staticTexts["江季恩"].firstMatch
             XCTAssertTrue(name.waitForExistence(timeout: 10), app.debugDescription)
             let picture = try Picture(app.screenshot().image, width: app.window.frame.width)
             XCTAssertLessThan(picture.contrast(in: name.frame), 2, example)
@@ -169,7 +169,7 @@ final class ChoosingTests: XCTestCase {
             let text = recorder.app.staticTexts[name].firstMatch
             XCTAssertTrue(text.waitForExistence(timeout: 10))
             text.tap()
-            let isSelected = cell(name, in: recorder.app).isSelected
+            let isSelected = recorder.app.row(beginningWith: name).isSelected
             print("MARK \(name): \(isSelected) \(text.frame)")
             if name.hasSuffix("isabled") { XCTAssertFalse(isSelected, name) }
         }
@@ -216,7 +216,7 @@ final class ChoosingTests: XCTestCase {
         delete.tap()
         XCTAssertTrue(helper("林以澄", in: app).waitForNonExistence(timeout: 5))
         add.tap()
-        let other = cell("唐語宸", in: app)
+        let other = app.row(beginningWith: "唐語宸")
         XCTAssertTrue(other.waitForExistence(timeout: 10))
         other.tap()
         app.buttons["完成"].firstMatch.tap()
@@ -413,11 +413,6 @@ final class ChoosingTests: XCTestCase {
         let name = "\(component.lowercased())-\(example)"
         try skipUnlessWanted(name, in: component)
         return try ScreenRecorder("\(name)-test", scene: "\(component)/\(example)").app
-    }
-
-    /// Where several can be chosen, iOS marks the cell.
-    private func cell(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
     /// The row, whether it can be chosen or not.
