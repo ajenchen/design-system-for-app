@@ -1,0 +1,107 @@
+{
+  "title": "找到要做的那一件",
+  "product": "團隊工作",
+  "order": 1,
+  "start": "list",
+  "settingsOf": "list",
+  "devices": ["ipad", "duo", "duo-folded"],
+  "nodes": {
+    "list": {
+      "title": "工作清單",
+      "detail": "前面的小圖示是類型，下面是狀態、優先順序和期限，驚嘆號越多越重要，過了期限變紅色。最後是負責人，好幾個人就疊在一起。做完的先不列出來，跟「提醒事項」一樣。",
+      "wide": {
+        "detail": "第一件已經在旁邊打開，跟「聯絡人」一樣。每一列前面的小圖示是類型，下面是狀態、優先順序和期限，驚嘆號越多越重要，過了期限變紅色。"
+      }
+    },
+    "results": {
+      "title": "打字搜尋",
+      "detail": "邊打邊找，只剩標題有「登入」的，做完的也找得到。",
+      "from": "list",
+      "action": "在搜尋欄打「登入」",
+      "trigger": { "name": "搜尋標題或編號" }
+    },
+    "detail": {
+      "title": "打開一件",
+      "detail": "換到下一頁，返回還是剛才的搜尋結果。",
+      "from": "results",
+      "action": "點找到的那一件",
+      "trigger": { "name": "登入後偶爾會跳回首頁" },
+      "wide": {
+        "title": "在旁邊打開",
+        "detail": "右邊是那一件，左邊還是剛才的搜尋結果，可以接著點下一件。"
+      }
+    },
+    "number": {
+      "title": "用編號找",
+      "detail": "別人說了編號，打數字就好。",
+      "from": "list",
+      "action": "在搜尋欄打「125」",
+      "trigger": { "name": "搜尋標題或編號" }
+    },
+    "no-results": {
+      "title": "找不到",
+      "detail": "還沒載入的舊工作也找過，才說找不到；用 iOS 內建的說法。",
+      "from": "list",
+      "action": "在搜尋欄打「發票」",
+      "trigger": { "name": "搜尋標題或編號" }
+    },
+    "projects": {
+      "title": "專案",
+      "detail": "每個專案一列，右邊的數字是還沒看過的。",
+      "from": "list",
+      "action": "回到上一頁",
+      "wide": {
+        "detail": "專案在清單的左邊，自己一欄；右邊的數字是還沒看過的。",
+        "action": "點「顯示側邊欄」"
+      }
+    },
+    "other": {
+      "title": "換專案",
+      "detail": "清單換成那個專案的工作，過濾條件從頭開始。",
+      "wide": { "detail": "清單換成那個專案的工作，過濾條件從頭開始。旁邊等人選了才打開，跟「聯絡人」換列表一樣。" },
+      "from": "projects",
+      "action": "選「官網改版」",
+      "trigger": { "name": "官網改版" }
+    },
+    "private": {
+      "title": "不能看的專案",
+      "detail": "說明要找誰，不給沒有用的「再試一次」。",
+      "from": "projects",
+      "action": "選「資料平台」",
+      "trigger": { "name": "資料平台" }
+    }
+  },
+  "journeys": [
+    {
+      "id": "search",
+      "title": "搜尋",
+      "goal": "記得一點點線索，就找得到。",
+      "path": ["list", "results", "detail"]
+    },
+    {
+      "id": "number",
+      "title": "用編號找",
+      "goal": "開會時有人說了一個編號，馬上打開。",
+      "path": ["list", "number"]
+    },
+    {
+      "id": "nothing",
+      "title": "找不到",
+      "goal": "知道為什麼沒有結果。",
+      "path": ["list", "no-results"]
+    },
+    {
+      "id": "project",
+      "title": "換專案",
+      "goal": "看別的團隊現在在做什麼。",
+      "path": ["list", "projects", "other"]
+    },
+    {
+      "id": "private",
+      "title": "沒有權限的專案",
+      "goal": "知道為什麼看不到，要找誰。",
+      "path": ["list", "projects", "private"]
+    }
+  ],
+  "links": []
+}

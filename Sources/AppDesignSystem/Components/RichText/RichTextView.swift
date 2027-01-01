@@ -140,7 +140,14 @@ final class TextView: UITextView {
 
     /// iOS takes back what it has done in the text itself, and stops the app when the text is not as it was after that. So
     /// what we do takes the whole text along, and what iOS does not take back exactly we do ourselves.
+    ///
+    /// It is a step of its own, also when iOS has just typed in the same event. Another group has to be open then: iOS
+    /// makes one for each event only, closes it at the end, and stops the app when there is none.
     func change(_ edit: () -> Void) {
+        if let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
+            undoManager.endUndoGrouping()
+            undoManager.beginUndoGrouping()
+        }
         let words = NSAttributedString(attributedString: textStorage), look = typingAttributes
         let cursor = NSMaxRange(selectedRange)
         // An undo manager does not keep its target alive, but it keeps what the closure has.
@@ -152,14 +159,6 @@ final class TextView: UITextView {
         }
         // Only now: when the text changes and no step is open, iOS forgets all of them.
         edit()
-    }
-
-    /// What iOS has just typed in the same event stays a step of its own. Another group has to be open then: iOS makes one
-    /// for each event only, closes it at the end, and stops the app when there is none.
-    func beginStep() {
-        guard let undoManager, undoManager.groupingLevel == 1 else { return }
-        undoManager.endUndoGrouping()
-        undoManager.beginUndoGrouping()
     }
 
     /// - Parameter look: How what is typed next looks. It does not belong to a link.
@@ -188,7 +187,6 @@ final class TextView: UITextView {
     // iOS tells its delegate about typed text only, and not when Delete takes the last marker away.
 
     override func deleteBackward() {
-        // When this is called iOS has noted a step already. It changes nothing then, and ours goes with it.
         if (delegate as? RichTextModel)?.endsList() != true { super.deleteBackward() }
         delegate?.textViewDidChange?(self)
     }
@@ -256,8 +254,8 @@ final class RichTextModel: NSObject {
 
     // MARK: Lists
 
-    /// At the end of a text iOS draws a marker only when something stands behind it. Its own Return puts a space into the
-    /// item that it begins, so ours does too. It stays behind the words, and is not one of them.
+    /// At the end of a text iOS draws a marker only when something stands behind it. Its own Return puts a space there, so
+    /// this does too. It stays behind the words, and is not one of them.
     private func itemWithoutWords(_ look: [NSAttributedString.Key: Any]) -> NSAttributedString {
         NSAttributedString(string: " ", attributes: look)
     }
@@ -310,7 +308,6 @@ final class RichTextModel: NSObject {
         item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
         if item.length == 0 { item.append(itemWithoutWords(look)) }
         let place = max(line.location, cursor.location - taken)
-        view.beginStep()
         replace(line, with: item, cursor: place, look: look)
         guard pasted != nil else { return }
         // iOS still sets the cursor after a paste, and in front of the line when that is another one by then.
@@ -498,9 +495,8 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         look[.paragraphStyle] = style
         if marker != nil, lines.length == 0 {
             replace(lines, with: itemWithoutWords(look), cursor: lines.location, look: look)
-        } else if marker == nil, lines.length > 0, text(in: lines).allSatisfy(\.isWhitespace) {
-            let rest = NSAttributedString(string: text(in: lines).replacing(" ", with: ""), attributes: look)
-            replace(lines, with: rest, cursor: lines.location, look: look)
+        } else if marker == nil, lines.length > 0, text(in: lines).allSatisfy({ $0 == " " }) {
+            replace(lines, with: NSAttributedString(), cursor: lines.location, look: look)
         } else {
             view.write(style, for: .paragraphStyle, in: lines)
             view.typingAttributes = look
@@ -524,12 +520,10 @@ extension RichTextModel: UITextViewDelegate {
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
         guard typed == "\n", let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil
         else { return true }
-        view.beginStep()
         guard !endsList() else { return false }
         let look = view.typingAttributes.filter { $0.key != .link }
         let new = NSMutableAttributedString(string: typed, attributes: look)
-        let next = (view.text as NSString).substring(from: NSMaxRange(words)).first
-        if next?.isNewline != false { new.append(itemWithoutWords(look)) }
+        if NSMaxRange(words) == view.textStorage.length { new.append(itemWithoutWords(look)) }
         replace(words, with: new, cursor: words.location + 1, look: look)
         textViewDidChange(view)
         return false
