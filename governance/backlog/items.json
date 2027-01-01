@@ -5,9 +5,9 @@
     {
       "id": "TASK-1",
       "title": "把最新的程式完整錄一次，錄完讓每一項檢查都過",
-      "status": "open",
+      "status": "in-progress",
       "evidence": ["GitHub Actions 的「iOS library」，分支 claude/epic-newton-9huci1。同時只有 5 台 Mac，先排先做；12-31 那次 5 台一起錄，一共 78 分鐘"],
-      "notes": "先把修正的測試在 Mac 上跑過，再凍結程式，錄最後一次：分成 10 份，5 台跑兩輪。錄的時候不推任何改 Swift 或錄影程式的提交。停下來也不會白錄：已經錄好的會留著。錄的同時，由沒參與做的人照 node scripts/ios/reading.mjs --ask 看，PR 也先開。錄完依序跑 ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:check-storybook -- --complete、ios:clean -- --release。紅的先看圖，再決定改規格還是改程式。"
+      "notes": "元件庫的程式 2027-01-01 01:13 UTC 定案（dce27c07），完整錄影從這裡開始：分成 10 份，5 台跑兩輪。之後只改範例、測試和文件的，最後只補錄那幾張；元件庫再改，會讓很多張變舊。停下來也不會白錄：已經錄好的會留著。錄完依序跑 ios:look、ios:states、ios:measured、ios:pairs、ios:basis、account.mjs --measure、ios:clean -- --release、ios:check-storybook -- --complete。"
     },
     {
       "id": "TASK-2",
@@ -19,9 +19,9 @@
     {
       "id": "TASK-3",
       "title": "新圖讓沒參與製作的人看過",
-      "status": "open",
-      "evidence": ["npm run ios:clean -- --ask 列出還沒有人看過的：Attachment 1、Avatar 5、ItemHeader 3、ItemRow 12 和 13、Photo 5、DatePicker 1、NavigationBar 1、TeamWork 14、15、17"],
-      "notes": "簽名寫一個字母，不寫模型名稱。RichText 的範例裡，「常見問題」後面不能有藍色的星號。text-behaviour-link、text-behaviour-link-menu、system-screens-offline-own 是第一次錄，沒過要先修元件。要細看：打開的 Duo 上的未讀點、gallery-grid、notice、textfield-errors、layout-rows-top、settings-overview、attachment-files、itemheader-largest、repair-requests-filter 的「狀態」、contentstate-kept 被切掉的副標題。"
+      "status": "in-progress",
+      "evidence": ["六個沒參與做的人照 node scripts/ios/reading.mjs --ask 看完 66 部分的程式和規格，2027-01-01：約三十處，改完了"],
+      "notes": "圖要等完整錄影：六個人再看一次新的圖，沒有要改的才簽名（node scripts/ios/reading.mjs --read <部分> <誰> 0）。簽名寫一個字母，不寫模型名稱。"
     },
     {
       "id": "TASK-4",
