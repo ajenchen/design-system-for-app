@@ -57,7 +57,10 @@
         "from": "已完成0個", "to": "SegmentedControl"
       },
       "ours": { "example": "segmentedcontrol-views", "from": "Cell(取件地點…)", "to": "SegmentedControl" },
-      "except": { "duo-folded": "「提醒事項」在摺起的 iPhone Duo 上搜尋時，沒有分段按鈕" }
+      "except": {
+        "ipad": "「提醒事項」在 iPad 上搜尋時，沒有分段按鈕",
+        "duo-folded": "「提醒事項」在摺起的 iPhone Duo 上搜尋時，沒有分段按鈕"
+      }
     },
     {
       "id": "segmentedcontrol-in-row-side",
