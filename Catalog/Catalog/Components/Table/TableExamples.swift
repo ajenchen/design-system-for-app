@@ -115,7 +115,8 @@ private struct ChosenLoans: View {
     var body: some View {
         NavigationStack {
             table
-                .navigationTitle(chosen.isEmpty ? "借出中" : "已選取\(chosen.count)件")
+                .navigationTitle(editMode.isEditing && !chosen.isEmpty ? "已選取\(chosen.count)件" : "借出中")
+                .onChange(of: editMode) { if !editMode.isEditing { chosen = [] } }
                 .toolbar {
                     EditListButton()
                     if editMode.isEditing {

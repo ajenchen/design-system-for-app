@@ -236,6 +236,7 @@
         "Search"
       ],
       "seen": "27.2",
+      "fullScreen": true,
       "devices": [
         "ipad",
         "duo"
@@ -245,6 +246,7 @@
       "id": "search-scopes-ours",
       "title": "分段按鈕固定在清單上面",
       "detail": "開始搜尋才出現，左右跟清單對齊。",
+      "fullScreen": true,
       "devices": [
         "ipad",
         "duo"
@@ -294,6 +296,7 @@
         "Layout"
       ],
       "seen": "27.2",
+      "fullScreen": true,
       "devices": [
         "ipad",
         "duo"
@@ -303,6 +306,7 @@
       "id": "list-beside-sidebar-ours",
       "title": "跟沒有按鈕時一樣遠",
       "detail": "`.columnMargins()`。",
+      "fullScreen": true,
       "devices": [
         "ipad",
         "duo"

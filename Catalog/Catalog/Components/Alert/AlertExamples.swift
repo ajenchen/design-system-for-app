@@ -17,7 +17,7 @@ private struct ProblemAlert: View {
     @State private var isShown = true
 
     var body: some View {
-        List(SampleData.equipment) { EquipmentRow(item: $0) }
+        List(SampleData.onLoan("tripod") + SampleData.equipment.filter { $0.id != "tripod" }) { EquipmentRow(item: $0) }
             .alert("三腳架剛剛被借走了", isPresented: $isShown) {
                 Button("看其他三腳架") {}
                 Button("取消", role: .cancel) {}

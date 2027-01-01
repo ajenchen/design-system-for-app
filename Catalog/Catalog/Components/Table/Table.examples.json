@@ -13,7 +13,7 @@
     {
       "id": "selection",
       "title": "選好幾列",
-      "detail": "跟清單一樣先按「選取」，動作在畫面底部。",
+      "detail": "跟清單一樣先按「編輯」，動作在畫面底部。",
       "fullScreen": true,
       "devices": ["ipad", "duo"],
       "proof": true

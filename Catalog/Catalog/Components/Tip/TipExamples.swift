@@ -47,7 +47,7 @@ private struct InlineTip: View {
                 TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
             }
             Section("借用中") {
-                ForEach(SampleData.equipment.prefix(4)) { EquipmentRow(item: $0) }
+                ForEach(SampleData.onLoan("projector", "tripod", "microphone")) { EquipmentRow(item: $0) }
             }
         }
     }
@@ -65,7 +65,7 @@ private struct PopoverTip: View {
                     .popoverTip(tip)
             }
             Section("可借用") {
-                ForEach(SampleData.equipment.prefix(5)) { EquipmentRow(item: $0) }
+                ForEach(SampleData.equipment.filter { $0.status == .available }) { EquipmentRow(item: $0) }
             }
         }
     }

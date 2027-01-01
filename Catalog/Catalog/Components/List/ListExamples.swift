@@ -121,7 +121,8 @@ private struct EditList: View {
                 items.isEmpty
                     ? .empty("沒有喜好項目", systemImage: "star", description: "加入常借的器材，下次從這裡直接借。") : .ready
             )
-            .navigationTitle(selection.isEmpty ? "喜好項目" : "已選取\(selection.count)件")
+            .navigationTitle(editMode.isEditing && !selection.isEmpty ? "已選取\(selection.count)件" : "喜好項目")
+            .onChange(of: editMode) { if !editMode.isEditing { selection = [] } }
             .undoButton($undos) {
                 ToolbarItem(placement: .topBarLeading) {
                     if editMode.isEditing {

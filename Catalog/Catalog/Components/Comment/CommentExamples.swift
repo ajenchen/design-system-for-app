@@ -33,6 +33,7 @@ private func ago(minutes: Int) -> Date {
 
 private struct OwnActions: View {
     var body: some View {
+        Button("回覆", systemImage: "arrowshape.turn.up.left") {}
         Button("編輯", systemImage: "pencil") {}
         Button("拷貝", systemImage: "document.on.document") {}
         Divider()

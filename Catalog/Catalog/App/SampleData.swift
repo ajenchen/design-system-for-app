@@ -99,6 +99,15 @@ enum SampleData {
         item("trowel", "園藝工具組", "leaf", .green, "garden", 14, .available),
     ]
 
+    /// The same things, and somebody has them.
+    static func onLoan(_ ids: String...) -> [Equipment] {
+        ids.compactMap { id in equipment.first { $0.id == id } }.map { item in
+            var lent = item
+            lent.status = .onLoan
+            return lent
+        }
+    }
+
     static let people = [
         Person(id: "he", name: "許家禾", team: "週末木工班"),
         Person(id: "cheng", name: "林以澄", team: "星空觀察社"),

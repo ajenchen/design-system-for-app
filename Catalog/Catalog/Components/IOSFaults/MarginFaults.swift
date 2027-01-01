@@ -14,7 +14,7 @@ struct ListBesideSidebar: View {
     @State private var place: Place.ID? = "studio"
 
     var body: some View {
-        NavigationSplitView(columnVisibility: .constant(.all)) {
+        NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.detail)) {
             List(SampleData.places, selection: $place) { Text($0.name) }
                 .navigationTitle("取件地點")
         } detail: {

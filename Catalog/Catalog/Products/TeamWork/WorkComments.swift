@@ -204,18 +204,19 @@ struct WorkComments: View {
     private func actions(for note: WorkItem.Note) -> some View {
         if !store.canEdit {
             EmptyView()
-        } else if note.author == WorkData.me {
-            Button("編輯", systemImage: "pencil") {
-                draft {
-                    $0.edited = note.id
-                    $0.newWords = note.text
-                }
-            }
         } else {
             Button("回覆", systemImage: "arrowshape.turn.up.left") {
                 draft {
                     $0.edited = nil
                     $0.answered = note.id
+                }
+            }
+            if note.author == WorkData.me {
+                Button("編輯", systemImage: "pencil") {
+                    draft {
+                        $0.edited = note.id
+                        $0.newWords = note.text
+                    }
                 }
             }
         }

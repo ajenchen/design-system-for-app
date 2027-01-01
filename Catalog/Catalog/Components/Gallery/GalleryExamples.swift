@@ -23,7 +23,7 @@ private struct SeasonPhotos: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: gap)], spacing: gap) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: gap)], spacing: gap) {
                     ForEach(Painting.allCases) { painting in
                         Button {
                             shown = painting.file()

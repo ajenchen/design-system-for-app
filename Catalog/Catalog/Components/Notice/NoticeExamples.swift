@@ -71,7 +71,7 @@ private struct LongestNotice: View {
                 }
             }
             Section("借用中") {
-                ForEach(SampleData.equipment.prefix(3)) { EquipmentRow(item: $0) }
+                ForEach(SampleData.onLoan("telescope", "tripod")) { EquipmentRow(item: $0) }
             }
         }
     }
