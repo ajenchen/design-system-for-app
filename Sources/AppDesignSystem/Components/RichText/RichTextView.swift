@@ -198,6 +198,10 @@ final class TextView: UITextView {
         inputDelegate?.textDidChange(self)
         selectedRange = NSRange(location: new.cursor, length: 0)
         typingAttributes = new.look
+        // What iOS has just typed is a step of its own, also when it comes at the same moment.
+        if let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
+            undoManager.endUndoGrouping()
+        }
         undoManager?.registerUndo(withTarget: old.words) { [weak self, old] _ in
             guard let self else { return }
             replace(new, with: old, at: place)
@@ -207,7 +211,12 @@ final class TextView: UITextView {
 
     // MARK: Formats
 
-    // iOS tells its delegate about typed text only.
+    // iOS tells its delegate about typed text only, and not when Delete takes the last marker away.
+
+    override func deleteBackward() {
+        super.deleteBackward()
+        delegate?.textViewDidChange?(self)
+    }
 
     override func toggleBoldface(_ sender: Any?) {
         super.toggleBoldface(sender)
@@ -295,9 +304,14 @@ final class RichTextModel: NSObject {
         self.pasted = nil
         guard let view, view.markedTextRange == nil else { return }
         let words = view.text as NSString, cursor = view.selectedRange
-        let line = words.paragraphRange(for: pasted.map { NSRange(location: $0.place, length: 0) } ?? cursor)
+        var line = words.paragraphRange(for: pasted.map { NSRange(location: $0.place, length: 0) } ?? cursor)
         // An item without words has a space in front of what is pasted into it.
-        let start = pasted?.place ?? line.location
+        var start = pasted?.place ?? line.location
+        // iOS puts an empty line in front of what is pasted into the empty last line.
+        if pasted != nil, text(in: line) == "\n", NSMaxRange(line) < words.length {
+            start = NSMaxRange(line)
+            line = line.union(words.paragraphRange(for: NSRange(location: start, length: 0)))
+        }
         guard let marker = ListMarker.at(startOf: text(in: NSRange(location: start, length: NSMaxRange(line) - start)))
         else { return }
         let taken = start - line.location + marker.length
@@ -308,7 +322,7 @@ final class RichTextModel: NSObject {
         let style = pasted?.style ?? .line(of: marker.list(after: list(before: line)))
         var look = view.typingAttributes
         // Of several pasted lines the cursor is in the last one.
-        if words.paragraphRange(for: cursor) == line { look[.paragraphStyle] = style }
+        if NSMaxRange(words.paragraphRange(for: cursor)) == NSMaxRange(line) { look[.paragraphStyle] = style }
         let item = NSMutableAttributedString(attributedString: view.textStorage.attributedSubstring(from: line))
         item.deleteCharacters(in: NSRange(location: 0, length: taken))
         item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
@@ -599,8 +613,7 @@ extension RichTextModel: UITextPasteDelegate {
         let isWritten = itemStrings.first { $0.length > 0 }
             .map { list(in: $0.attributes(at: 0, effectiveRange: nil)) == nil } ?? false
         let hasWholeLines = words.string.contains(where: \.isNewline)
-        // iOS puts an item without words in front of a list that comes into another line. So the line begins its list
-        // once it is there.
+        // The line begins its list once it is there: what iOS puts in front of it would be an item without words.
         if isAtStart, hasWholeLines || (isWritten && !isInList) {
             pasted = (cursor, own)
         } else if isAtStart || !isWritten {

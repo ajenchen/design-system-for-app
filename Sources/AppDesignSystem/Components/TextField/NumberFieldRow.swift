@@ -92,16 +92,8 @@ public struct NumberFieldRow: View {
     /// the first digit of the number was gone. So this does it everywhere: `testWholeNumberIsSeenAtTheLargestText`.
     @ViewBuilder
     private var row: some View {
-        let field = field.focused($isFocused)
-        if isStacked {
-            VStack(alignment: .leading, spacing: RowMetrics.titleToNote) {
-                // VoiceOver stops once, at the field with its name, as with the row of iOS.
-                Text(title).accessibilityHidden(true)
-                field.accessibilityLabel(title)
-            }
-        } else {
-            LabeledContent(title) { field }
-        }
+        let row = LabeledContent(title) { field.focused($isFocused) }
+        if isStacked { row.labeledContentStyle(NameAbove()) } else { row }
     }
 
     @ViewBuilder
@@ -110,10 +102,10 @@ public struct NumberFieldRow: View {
         switch value {
         case .whole(let value):
             let format = NumberWithUnit(number: IntegerFormatStyle<Int>(), unit: unit)
-            TextField(title, value: value, format: format, prompt: prompt).keyboardType(.numberPad)
+            TextField(title, value: value, format: format, prompt: prompt).closableKeyboard(.numberPad)
         case .fraction(let value):
             let format = NumberWithUnit(number: Decimal.FormatStyle(), unit: unit)
-            TextField(title, value: value, format: format, prompt: prompt).keyboardType(.decimalPad)
+            TextField(title, value: value, format: format, prompt: prompt).closableKeyboard(.decimalPad)
         }
     }
 
@@ -141,6 +133,16 @@ public struct NumberFieldRow: View {
     private var usage: String {
         let limits = limits.map { ", in: \($0.lowerBound)...\($0.upperBound)" } ?? ""
         return "NumberFieldRow(\"\(title)\", value: $value\(limits)\(unit.map { ", unit: \"\($0)\"" } ?? ""))"
+    }
+}
+
+/// Still a `LabeledContent`, so that VoiceOver says the name once: for the field, and for the buttons of a `Stepper`.
+private struct NameAbove: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: RowMetrics.titleToNote) {
+            configuration.label
+            configuration.content
+        }
     }
 }
 
