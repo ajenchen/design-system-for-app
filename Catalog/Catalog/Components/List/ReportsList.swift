@@ -63,9 +63,8 @@ struct ReportsList: View {
         .onChange(of: width, initial: true) {
             if width == .regular, open == nil { open = shown.first?.id }
         }
-        // Whoever folds an iPhone Duo stays where they are.
         .onChange(of: open) {
-            if open != nil { column = .detail } else if column == .detail { column = .content }
+            if open == nil, column == .detail { column = .content }
             // Whatever opened it: beside the list its first row opens by itself.
             if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
         }
@@ -127,6 +126,8 @@ struct ReportsList: View {
                 emptied += 1
             } else {
                 open = ids.first
+                // Whoever folds an iPhone Duo stays on the page that they chose. What opened by itself leaves them the list.
+                column = .detail
             }
         }
     }

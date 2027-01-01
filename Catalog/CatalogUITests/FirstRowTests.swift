@@ -46,7 +46,7 @@ final class FirstRowTests: XCTestCase {
     /// is marked again.
     func testOpenRowStaysWhenChoosingIsOver() throws {
         try skipUnlessWanted("list-reports", in: "List", devices: ["ipad", "duo"], iphone: false)
-        let app = try ScreenRecorder("list-reports-chosen", scene: "List/reports").app
+        let recorder = try ScreenRecorder("list-reports-chosen", scene: "List/reports"), app = recorder.app
         let page = app.staticTexts["水滴在小說那一排的書架上，先用水桶接著。"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["編輯"].firstMatch.tap()
@@ -58,6 +58,16 @@ final class FirstRowTests: XCTestCase {
         let isMarked = NSPredicate(format: "isSelected == true")
         let marked = XCTNSPredicateExpectation(predicate: isMarked, object: app.row("冷氣在滴水"))
         XCTAssertEqual(XCTWaiter().wait(for: [marked], timeout: 10), .completed, "The row of the open page is not marked")
+        guard ProcessInfo.processInfo.environment["RECORDING_DEVICE"] == "duo" else { return }
+        // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
+        let row = app.row("冷氣在滴水")
+        try recorder.turnHinge(to: 0)
+        let isThere = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: row)
+        XCTAssertEqual(XCTWaiter().wait(for: [isThere], timeout: 10), .completed, "The page that opened by itself lies on the list")
+        row.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
+        for angle in [180.0, 0, 180] { try recorder.turnHinge(to: angle) }
+        XCTAssertTrue(page.exists, "The page that was chosen is gone")
     }
 
     /// When people can fetch the first one. Only its own page says so.

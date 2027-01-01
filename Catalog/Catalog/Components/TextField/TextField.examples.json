@@ -38,48 +38,6 @@
       "only": "test"
     },
     {
-      "id": "trial-rows",
-      "title": "試拍",
-      "detail": "試拍。",
-      "only": "test"
-    },
-    {
-      "id": "trial-menus",
-      "title": "試拍",
-      "detail": "試拍。",
-      "only": "test"
-    },
-    {
-      "id": "trial-zones",
-      "title": "試拍",
-      "detail": "試拍。",
-      "only": "test"
-    },
-    {
-      "id": "trial-photos",
-      "title": "試拍",
-      "detail": "試拍。",
-      "only": "test"
-    },
-    {
-      "id": "trial-photos-list",
-      "title": "試拍",
-      "detail": "試拍。",
-      "only": "test"
-    },
-    {
-      "id": "trial-midnight",
-      "title": "試拍",
-      "detail": "試拍。",
-      "only": "test"
-    },
-    {
-      "id": "trial-zhuyin",
-      "title": "試拍",
-      "detail": "試拍。",
-      "only": "test"
-    },
-    {
       "id": "ios",
       "title": "iOS自己的文字",
       "detail": "全部是系統的，沒有我們的值。我們的字、距離和顏色跟它比。",

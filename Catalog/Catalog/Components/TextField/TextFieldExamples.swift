@@ -12,13 +12,6 @@ enum TextFieldExamples: ExampleSet {
         case "password": FieldPassword()
         case "longest": FieldLongest()
         case "from-top": FieldsFromTop()
-        case "trial-rows": TrialRows()
-        case "trial-menus": TrialMenus()
-        case "trial-zones": TrialZones()
-        case "trial-photos": TrialPhotos(isList: false)
-        case "trial-photos-list": TrialPhotos(isList: true)
-        case "trial-midnight": TrialMidnight()
-        case "trial-zhuyin": TrialZhuyin()
         case "ios": TextOfSystem()
         default: MissingExample(id: id)
         }

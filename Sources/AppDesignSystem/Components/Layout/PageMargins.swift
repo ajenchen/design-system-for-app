@@ -105,7 +105,7 @@ private struct ListRows: Equatable {
     // A list can have nothing but the title of a group: an `ItemHeader` is one.
     let titles = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
     let rows = list.visibleCells.isEmpty ? titles.compactMap { $0 as? UICollectionViewCell } : list.visibleCells
-    guard let style = rows.first?.listStyle else { return nil }
+    guard let style = rows.listStyle else { return nil }
     // As most of them have it. A row can have insets of its own, and they come in no order.
     func margin(_ side: KeyPath<NSDirectionalEdgeInsets, CGFloat>) -> CGFloat {
         rows.map { $0.contentView.directionalLayoutMargins[keyPath: side] }.sorted()[(rows.count - 1) / 2]
@@ -120,12 +120,11 @@ private extension UIListEnvironment {
     var isSidebar: Bool { self == .sidebar || self == .sidebarPlain }
 }
 
-extension UICollectionViewCell {
-    /// Nothing while the row does not know it: as soon as the text gets another size it forgets it for a frame. Taken
-    /// for a row without a card, it would lose its margins for so long.
-    var listStyle: UIListEnvironment? {
-        let style = traitCollection.listEnvironment
-        return style == .unspecified || style == .none ? nil : style
+extension [UICollectionViewCell] {
+    /// The style of the list that these rows are in. iOS gives them in no order, and one of them can have no card among
+    /// others that have: `ItemHeader`. The values of iOS go up from a plain list to one with cards.
+    @MainActor var listStyle: UIListEnvironment? {
+        map { $0.traitCollection.listEnvironment }.max { $0.rawValue < $1.rawValue }
     }
 }
 
