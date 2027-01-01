@@ -117,7 +117,7 @@ final class WorkBrowseTests: XCTestCase {
     }
 
     func testFilter() throws {
-        let recorder = try ScreenRecorder.flow("team-work-filter", product: "team-work")
+        recorder = try ScreenRecorder.flow("team-work-filter", product: "team-work")
         app = recorder.app
         try recorder.shoot("list")
         try recorder.step(from: "list", to: "conditions", on: control("過濾條件"))
@@ -179,6 +179,25 @@ final class WorkBrowseTests: XCTestCase {
         XCTAssertTrue(row("驗證碼第二次寄送沒有收到").waitForExistence(timeout: 10))
 
         try recorder.finish()
+        try expectPageStaysWithoutItsRow()
+    }
+
+    /// An item that no longer fits the filter leaves the list. Its page stays.
+    private func expectPageStaysWithoutItsRow() throws {
+        try recorder.restart()
+        control("過濾條件").tap()
+        condition("狀態").tap()
+        row("進行中", onTop: true).tap()
+        app.back.tap()
+        button("關閉").tap()
+        XCTAssertTrue(cell("深色模式的圖表看不清楚").waitForNonExistence(timeout: 10), "The filter")
+        row("驗證碼第二次寄送沒有收到").tap()
+        XCTAssertTrue(opened.waitForExistence(timeout: 10))
+        choice("狀態").tap()
+        choice("等待確認").tap()
+        let changed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '狀態' AND label CONTAINS '等待確認'")).firstMatch
+        XCTAssertTrue(changed.waitForExistence(timeout: 10), "The page closes when the item leaves the list")
+        XCTAssertFalse(changed.waitForNonExistence(timeout: 3), "The page closes when the item leaves the list")
     }
 
     func testView() throws {

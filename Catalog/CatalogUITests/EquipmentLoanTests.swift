@@ -18,9 +18,7 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.step(from: "list", to: "sort", on: app.buttons["更多"].firstMatch)
 
         try recorder.restart()
-        // A filter that is on or off is a switch for some versions of iOS and a button for others.
-        let available = [app.switches["可借用"].firstMatch, app.buttons["可借用"].firstMatch]
-        try recorder.step(from: "list", to: "available", on: available.first(where: \.exists) ?? available[0])
+        try recorder.step(from: "list", to: "available", on: available(in: app))
         try recorder.step(from: "available", to: "places", on: app.buttons["取件地點"].firstMatch)
         try recorder.step(from: "places", to: "filtered", on: app.buttons["圖書室"].firstMatch)
 
@@ -101,13 +99,33 @@ final class EquipmentLoanTests: XCTestCase {
         XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 5), "It can be borrowed again")
     }
 
+    /// What is borrowed is no longer free and leaves a list that shows only what is. Its page stays.
+    func testBorrowingFromAFilteredList() throws {
+        let app = try openForm("equipment-loan-filtered", onlyAvailable: true)
+        app.buttons["確認借用"].firstMatch.tap()
+        let giveBack = app.buttons["歸還"].firstMatch
+        XCTAssertTrue(giveBack.waitForExistence(timeout: 10), "The page closes when the thing leaves the list")
+        XCTAssertFalse(giveBack.waitForNonExistence(timeout: 3), "The page closes when the thing leaves the list")
+    }
+
+    /// A filter that is on or off is a switch for some versions of iOS and a button for others.
+    private func available(in app: XCUIApplication) -> XCUIElement {
+        let both = [app.switches["可借用"].firstMatch, app.buttons["可借用"].firstMatch]
+        return both.first(where: \.exists) ?? both[0]
+    }
+
     /// The form of the telescope, without recording the way to it.
-    private func openForm(_ name: String) throws -> XCUIApplication {
+    private func openForm(_ name: String, onlyAvailable: Bool = false) throws -> XCUIApplication {
         let isWanted = try ScreenRecorder.isWanted("equipment-loan-borrow", in: "equipment-loan")
         try XCTSkipUnless(isWanted, "This run does not record it")
         let app = try ScreenRecorder(name, scene: "equipment-loan").app
         let telescope = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "天文望遠鏡")).firstMatch
         XCTAssertTrue(telescope.waitForExistence(timeout: 10), "The list")
+        if onlyAvailable {
+            available(in: app).tap()
+            let lent = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "投影機")).firstMatch
+            XCTAssertTrue(lent.waitForNonExistence(timeout: 10), "The filter")
+        }
         telescope.tap()
         let borrow = app.buttons["借用"].firstMatch
         XCTAssertTrue(borrow.waitForExistence(timeout: 5), "The page of the telescope")
