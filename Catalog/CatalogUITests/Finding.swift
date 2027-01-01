@@ -45,6 +45,11 @@ extension XCUIApplication {
         buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
     }
 
+    /// Leaves a search or a sheet. A folded iPhone Duo has the button in the column at the side.
+    func cancel() {
+        buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
+    }
+
     /// Pulls a sheet down by its title bar, and waits until it is gone or back in its place.
     func pullDown(_ bar: XCUIElement) {
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))

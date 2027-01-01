@@ -37,8 +37,7 @@ final class EquipmentLoanTests: XCTestCase {
         XCTAssertTrue(discard.exists, "Nothing asks when the sheet is pulled down")
         app.closeQuestion()
         XCTAssertTrue(bar.isHittable, "What was filled in is gone after the sheet was pulled down")
-        // A folded iPhone Duo has it in the column of buttons at the side.
-        app.buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
+        app.cancel()
         XCTAssertTrue(discard.waitForExistence(timeout: 5), "The cancel button does not ask")
         app.closeQuestion()
         try recorder.step(from: "purpose", to: "borrowed", on: app.buttons["確認借用"].firstMatch)
