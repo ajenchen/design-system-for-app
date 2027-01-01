@@ -145,7 +145,7 @@ private struct ListProbe: UIViewRepresentable {
         }
 
         @objc private func look() {
-            guard let list = nearestList(), !list.visibleCells.isEmpty else { return }
+            guard let list = nearestList, !list.visibleCells.isEmpty else { return }
             let titles = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
             let top = list.layer.presentation()?.bounds.minY ?? list.bounds.minY
             func distance(of views: [UIView]) -> CGFloat {
@@ -159,22 +159,13 @@ private struct ListProbe: UIViewRepresentable {
             if seenAtSide.last != side, seenAtSide.count < 40 { seenAtSide.append(side) }
         }
 
-        private func nearestList() -> UICollectionView? {
-            var above: UIView? = superview
-            while let view = above {
-                if let found = Self.list(in: view) { return found }
-                above = view.superview
-            }
-            return nil
-        }
-
         override var accessibilityLabel: String? {
             get { says() }
             set {}
         }
 
         private func says() -> String {
-            guard let list = nearestList() else { return "no list" }
+            guard let list = nearestList else { return "no list" }
             var screens: [UIViewController] = []
             var responder: UIResponder? = list
             while let one = responder {
@@ -203,11 +194,6 @@ private struct ListProbe: UIViewRepresentable {
             return parts.sorted { $0.frame.minY < $1.frame.minY }.prefix(4).map { part in
                 "\(part.representedElementCategory.rawValue) \(part.representedElementKind ?? "row") \(part.frame)"
             }
-        }
-
-        private static func list(in view: UIView) -> UICollectionView? {
-            if let list = view as? UICollectionView { return list }
-            return view.subviews.lazy.compactMap { list(in: $0) }.first
         }
     }
 }

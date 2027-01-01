@@ -35,8 +35,11 @@ private final class ScrollingView: UIView {
             }
         }
     }
+}
 
-    private var nearestList: UIScrollView? {
+extension UIView {
+    /// The list in front of this view, or beside it: the first one in the nearest view around this one that has a list.
+    var nearestList: UICollectionView? {
         var parent = superview
         while let view = parent {
             if let list = view.firstList { return list }
@@ -44,10 +47,8 @@ private final class ScrollingView: UIView {
         }
         return nil
     }
-}
 
-extension UIView {
-    fileprivate var firstList: UIScrollView? {
+    private var firstList: UICollectionView? {
         if let list = self as? UICollectionView { return list }
         for view in subviews {
             if let list = view.firstList { return list }
