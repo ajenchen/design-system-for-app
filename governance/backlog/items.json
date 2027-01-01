@@ -6,10 +6,7 @@
       "id": "TASK-1",
       "title": "把最新的程式完整錄一次，錄完讓每一項檢查都過",
       "status": "done",
-      "evidence": [
-        "「iOS library」【填：執行編號。錄完看 gh run list --workflow ios.yml --status success --limit 1 --json databaseId,headSha 的 databaseId】，程式【填：同一行的 headSha，前 8 個字】：每一個錄影都跟合併的程式一樣新（node scripts/ios/plan-recordings.mjs check 說 0 個）",
-        "合併前在同一個提交跑，都過：ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:clean -- --release、ios:check-storybook -- --complete（【填：提交。這七個都沒有紅的那一次，git rev-parse --short HEAD 印的】）"
-      ],
+      "evidence": ["「iOS library」【填：執行編號。錄完看 gh run list --workflow ios.yml --status success --limit 1 --json databaseId,headSha 的 databaseId】，程式【填：同一行的 headSha，前 8 個字】：每一個錄影都跟合併的程式一樣新（node scripts/ios/plan-recordings.mjs check 說 0 個）", "合併前在同一個提交跑，都過：ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:clean -- --release、ios:check-storybook -- --complete（【填：提交。這七個都沒有紅的那一次，git rev-parse --short HEAD 印的】）"],
       "notes": "一次完整錄影分成 10 份，同時 5 台 Mac，跑兩輪。已經錄好的會留著，所以停下來或之後再改，只補錄變舊的那幾個；要錄幾個，先看 node scripts/ios/plan-recordings.mjs cost <檔案>。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -18,18 +15,13 @@
       "title": "錄完以後，ios.yml 也看卡片左右的距離",
       "status": "done",
       "doneRef": "684b96e",
-      "evidence": [
-        "ios.yml 的「Nothing is cut, covered, …」跑 npm run ios:look，每一種都看"
-      ]
+      "evidence": ["ios.yml 的「Nothing is cut, covered, …」跑 npm run ios:look，每一種都看"]
     },
     {
       "id": "TASK-3",
       "title": "新圖讓沒參與製作的人看過",
       "status": "done",
-      "evidence": [
-        "六個沒參與做的人照 node scripts/ios/reading.mjs --ask 看完 66 部分的程式和規格，2027-01-01：約三十處，改完了",
-        "完整錄影的新圖：【填：幾。錄完數 scripts/ios/read.json 裡有幾個不同的 reader】個沒參與做的人在【填：日期。同一個檔最晚的 date】看完每一部分，【填：幾。每個人第一次記的 wrong 加起來，看 git log -p scripts/ios/read.json，因為改完會變成 0】處要改，改完後每一部分都簽了名"
-      ],
+      "evidence": ["六個沒參與做的人照 node scripts/ios/reading.mjs --ask 看完 66 部分的程式和規格，2027-01-01：約三十處，改完了", "完整錄影的新圖：【填：幾。錄完數 scripts/ios/read.json 裡有幾個不同的 reader】個沒參與做的人在【填：日期。同一個檔最晚的 date】看完每一部分，【填：幾。每個人第一次記的 wrong 加起來，看 git log -p scripts/ios/read.json，因為改完會變成 0】處要改，改完後每一部分都簽了名"],
       "notes": "之後改了哪一部分，npm run ios:clean -- --release 會列出來，那一部分要再給沒參與做的人看一次才能發佈。簽名寫一個字母，不寫模型名稱。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -37,19 +29,14 @@
       "id": "TASK-4",
       "title": "告訴使用者：看不見的層跟純 iOS 比的結果",
       "status": "in-progress",
-      "evidence": [
-        "範例 LoadMoreRow 的 failed；「iOS library」53090805460 在 iPhone：LayerTests 的 testNothingMovesForWhatIsAround 和 testNothingMovesForWhatIsBehind 都過，數字是它們印出的 LAYER"
-      ],
+      "evidence": ["範例 LoadMoreRow 的 failed；「iOS library」53090805460 在 iPhone：LayerTests 的 testNothingMovesForWhatIsAround 和 testNothingMovesForWhatIsBehind 都過，數字是它們印出的 LAYER"],
       "notes": "「載入更多」他已經說沒問題，做完了。40 樣裡 38 樣一樣、1 樣故意（送出中的轉圈）、1 樣差不到 1（留言輸入框在一個字級矮 0.7）。先前要再量的兩樣，在最大兩級字都一樣。只說幾個一樣、幾個改過，並一起說：選單自己是一列時，iOS 只有字能點，我們整列都能點。還要一起更正：先前說過 iPhone Duo 的「模擬器就是不轉」，說錯了，它會轉，直拿和橫拿都拍到了（TASK-10）。"
     },
     {
       "id": "TASK-5",
       "title": "開 PR，合併進 main",
       "status": "done",
-      "evidence": [
-        "使用者 2026-12-31 同意：所有檢查過了就合併",
-        "PR 1 的最後一個提交，Verify consumer 是綠的才合併；合併的提交寫在 PR 1 的頁面"
-      ],
+      "evidence": ["使用者 2026-12-31 同意：所有檢查過了就合併", "PR 1 的最後一個提交，Verify consumer 是綠的才合併；合併的提交寫在 PR 1 的頁面"],
       "notes": "分支先收成一個提交才合併，因為舊的提交標題不能進 main。合併以後看 https://ajenchen.github.io/design-system-for-app/ 有沒有更新，是 TASK-6 的第一步。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -57,38 +44,28 @@
       "id": "TASK-6",
       "title": "發佈兩個 npm 套件",
       "status": "open",
-      "evidence": [
-        "使用者 2027-01-01：「做完應該可以直接發版」；docs/ios-release.md；npm 的權杖約 2027-01-07 到期"
-      ],
+      "evidence": ["使用者 2027-01-01：「做完應該可以直接發版」；docs/ios-release.md；npm 的權杖約 2027-01-07 到期"],
       "notes": "合併以後依序做，不用再問：1. 看 https://ajenchen.github.io/design-system-for-app/ 有沒有更新。2. gh workflow run release.yml --ref main -f publish=true：它先做完同樣的檢查（TASK-7 剩下的也在裡面），全過才送出。3. 請使用者在 npmjs.com 核准兩個套件。4. 同一次執行的最後一項從 npm 裝一次，要是綠的。"
     },
     {
       "id": "TASK-7",
       "title": "套件的實測：剩下在 Windows 打開 Storybook，和新產品的 Storybook",
       "status": "in-progress",
-      "evidence": [
-        "演練「npm package」53064091553 綠的：封閉網路和有網路的安裝、加到已經有網頁的產品、只有 Xcode 的 Mac 不連網路建置和錄影（40 分鐘）",
-        "node scripts/ios/check-closed.mjs，77c977e7 打包的元件庫和先前的圖片套件，2027-01-01，沒有網路的 Linux：開新產品、加到產品的網頁旁邊、升級、ios:check、verify:consumer、Storybook，還有替 Mac 和 Windows 列出要的檔案，都過"
-      ],
+      "evidence": ["演練「npm package」53064091553 綠的：封閉網路和有網路的安裝、加到已經有網頁的產品、只有 Xcode 的 Mac 不連網路建置和錄影（40 分鐘）", "node scripts/ios/check-closed.mjs，77c977e7 打包的元件庫和先前的圖片套件，2027-01-01，沒有網路的 Linux：開新產品、加到產品的網頁旁邊、升級、ios:check、verify:consumer、Storybook，還有替 Mac 和 Windows 列出要的檔案，都過"],
       "notes": "演練紅的兩項都改好了，還沒有在 GitHub 上再跑：在 Windows 打開 Storybook，是兩個範例的圖一樣，範例改了，要用新的錄影看；新產品的 Storybook，是樣板產品被要求 iPhone Duo 三種拿法的圖，不再要求了。不另外演練：發佈那一次（TASK-6）先做同樣的檢查，全過才送出。"
     },
     {
       "id": "TASK-8",
       "title": "問使用者：錄影存檔裡約 540 張 Apple app 的畫面要不要拿掉",
       "status": "open",
-      "evidence": [
-        "GitHub Actions 的存檔 recordings，留 90 天，登入 GitHub 的人都能下載"
-      ],
+      "evidence": ["GitHub Actions 的存檔 recordings，留 90 天，登入 GitHub 的人都能下載"],
       "notes": "它們只用來量尺寸，不在 repo、Storybook 或套件裡。"
     },
     {
       "id": "TASK-9",
       "title": "看過新圖以後，該改的改完",
       "status": "done",
-      "evidence": [
-        "「iOS library」53067718276：testFaceStandsOnTheFirstLine 在 iPhone，testAllWordsOfChosenRowsCanBeRead 在 iPad 和打開的 Duo，都過",
-        "「iOS library」53090805460：testAnotherGroupOpensNothing 在 iPad 和 Duo，testMarksStayWhenARowIsMoved 和 testMenusStay 在 iPhone，都過；list-middle-ipad 和 list-reports-ipad 的標題在淺色、深色和最大的字都是小的"
-      ],
+      "evidence": ["「iOS library」53067718276：testFaceStandsOnTheFirstLine 在 iPhone，testAllWordsOfChosenRowsCanBeRead 在 iPad 和打開的 Duo，都過", "「iOS library」53090805460：testAnotherGroupOpensNothing 在 iPad 和 Duo，testMarksStayWhenARowIsMoved 和 testMenusStay 在 iPhone，都過；list-middle-ipad 和 list-reports-ipad 的標題在淺色、深色和最大的字都是小的"],
       "notes": "一個範例產品拿掉了，只看它的那幾項跟著拿掉。其他的結果：1. iPad 上清單和內容並排時的標題：iOS 把中間那一欄的大標題捲在上面，點過一筆才出現，所以剛打開時是小的、之後變大。現在一直是小標題，跟「聯絡人」一樣（wide-contacts-root），寫在 NavigationBar 規格的「標題」，範例 List 的 middle 和 reports 都這樣寫，ios:look 找得到會變的標題。打開的 Duo 和 iPhone 不變。2. testAllWordsOfChosenRowsCanBeRead 在打開的 Duo 紅，是底部的按鈕蓋住最後幾列、把手指接走了；測試先捲開再點。3. testFaceStandsOnTheFirstLine 紅，是 iOS 把一個人多說了一次，在整組人的裡面；測試改成一組一組數。4. testAnotherGroupOpensNothing 在 53067718276 紅，是測試找不到側欄裡只有名稱的那一列，找法改了。5. testMarksStayWhenARowIsMoved 和 testMenusStay 在 53067718276 紅，是前一個測試留下 iOS 的評分視窗，把手指都擋住；現在會關掉它。6. 「器材借用」在 iPad 的第一欄，名字和圖的上緣、名字和標籤的中線都差 0（53067718276 的 equipment-loan-borrow-ipad，list）。7. 左滑跟只有 iOS 的那一頁一樣（layout-rows-swipe 和 -ios），最大字級少一顆按鈕是 iOS 自己的，寫在 Menu 規格。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -96,10 +73,7 @@
       "id": "TASK-10",
       "title": "iPhone Duo 直拿、橫拿、半摺的畫面",
       "status": "done",
-      "evidence": [
-        "「iOS library」53090805460 在 iPhone Duo：EquipmentLoanTests 的 testFold 過了，equipment-loan-fold 有打開後直拿（upright，2006×2852）、摺著橫拿（sideways，2034×1398）和半摺（half）的圖",
-        "scripts/ios/hinge.m；Sources/SpecRecorderTesting/ScreenRecorder.swift 的 turn(isWide:)；equipment-loan-fold.flow.json"
-      ],
+      "evidence": ["「iOS library」53090805460 在 iPhone Duo：EquipmentLoanTests 的 testFold 過了，equipment-loan-fold 有打開後直拿（upright，2006×2852）、摺著橫拿（sideways，2034×1398）和半摺（half）的圖", "scripts/ios/hinge.m；Sources/SpecRecorderTesting/ScreenRecorder.swift 的 turn(isWide:)；equipment-loan-fold.flow.json"],
       "notes": "更正：先前跟使用者說過「模擬器就是不轉」，說錯了。不聽的只有 XCUIDevice；送 Xcode「Device Hub」面板的訊號就會轉（hinge.m 收 portrait、landscape-left、landscape-right）。Mac 很忙時，轉一次要等幾分鐘。底部：打開和半摺時，iOS 把底部工具列的按鈕和分頁列直排到旁邊（layout-bottom-ios、layout-field-in-tabs），不會碰到摺線。我們的留言輸入列留在底部，半摺時橫跨摺線（layout-bottom-library）：Duo 的模擬器沒有「訊息」可以比，照 Apple 的「Move only what’s necessary」不動，因為字的開頭和按鈕都不在摺線上，寫在 Layout 規格。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -107,9 +81,7 @@
       "id": "TASK-11",
       "title": "文字裡的連結：寫字時打開的選單",
       "status": "done",
-      "evidence": [
-        "只有 iOS 的輸入框試過：選單自己關的時間跟我們的一樣；iPhone、iPad、打開的 iPhone Duo 都試過標題列的提示"
-      ],
+      "evidence": ["只有 iOS 的輸入框試過：選單自己關的時間跟我們的一樣；iPhone、iPad、打開的 iPhone Duo 都試過標題列的提示"],
       "notes": "寫字時的連結選單是 iOS 自己關的，規格寫明。標題列只有圖示的按鈕，iOS 不顯示提示，改放在內容裡，範例 iosfaults-tip-in-toolbar。",
       "doneRef": "962f5341"
     },
@@ -117,9 +89,7 @@
       "id": "TASK-12",
       "title": "網頁產品變成 iOS app 的實測，在 Mac 上編譯並拍到畫面",
       "status": "done",
-      "evidence": [
-        "「Trial on a Mac」：試做的產品放在 apps/<產品>/app，iPhone 4 條流程、打開的 iPhone Duo 5 條流程都過，產品自己的 ios:check 也過"
-      ],
+      "evidence": ["「Trial on a Mac」：試做的產品放在 apps/<產品>/app，iPhone 4 條流程、打開的 iPhone Duo 5 條流程都過，產品自己的 ios:check 也過"],
       "notes": "五點的原因：1. testCollect：拍圖後的無障礙檢查會拿走鍵盤焦點，ScreenRecorder 的 write 等到有焦點才打字。2. testRemind：編輯中的列自己沒有名稱，用 app.row(\"…\") 找。3. testFold：Mac 太忙，轉動等 5 分鐘。4. 底部只有一顆按鈕時 iOS 放中間：規格寫明前面放 ToolbarSpacer，也加了檢查。5. 編輯時不能選的列沒有圓圈：iOS 自己就是這樣，有只用 iOS 元件的錄影，維持原樣。途中修好：選完好幾筆後，旁邊開著的那一筆不會再關掉。",
       "doneRef": "c3984e80"
     },
@@ -128,10 +98,7 @@
       "title": "套件附一個技能：把網頁產品做成 iOS app",
       "status": "done",
       "doneRef": "ae663ef8",
-      "evidence": [
-        "使用者 2027-01-01 問「有需要哪一部分變成技能嗎」；步驟在 packaging/ios-workflow.md，規則在 packaging/template/governance/overlay.md",
-        "使用者 2027-01-01 問：「是否要列出不客製化無法滿足的功能需求以及列出如何最符合 iOS 或是世界級設計（若找不到 iOS 依據的話，則是以世界級的設計用 iOS 的設計語言推導？）地滿足功能需求的建議讓執行這個流程的人可以決策？合理的話，看你建議安排在流程的哪一段？」"
-      ],
+      "evidence": ["使用者 2027-01-01 問「有需要哪一部分變成技能嗎」；步驟在 packaging/ios-workflow.md，規則在 packaging/template/governance/overlay.md", "使用者 2027-01-01 問：「是否要列出不客製化無法滿足的功能需求以及列出如何最符合 iOS 或是世界級設計（若找不到 iOS 依據的話，則是以世界級的設計用 iOS 的設計語言推導？）地滿足功能需求的建議讓執行這個流程的人可以決策？合理的話，看你建議安排在流程的哪一段？」"],
       "notes": "沒有技能檔：設計系統的 governance:check 只收它自己清單裡的技能（GOV-SKILL-004、GOV-EXTENSION-001），子資料夾也不收。所以觸發的那一句寫在 packaging/template/governance/overlay.md，每次都載入；步驟只在 packaging/ios-workflow.md。要放技能檔，得先改 ajenchen/design-system，那要使用者同意。 2027-01-01 補上「iOS 沒有的」：packaging/ios-workflow.md 第 2 步，跟功能表一起給使用者確認一次；scripts/ios/plan-of-app.mjs 擋下「以後做：iOS 沒有」就帶過的。"
     },
     {
@@ -139,19 +106,14 @@
       "title": "裝進使用者的私人產品 repo，並把其中一個網頁產品做成 iOS app",
       "status": "blocked",
       "blockedReason": "要等 TASK-6 發佈完，才能從 npm 安裝。",
-      "evidence": [
-        "使用者 2027-01-01 的要求；細節只寫在私人 repo ajenchen/workspace 的待辦，分支 claude/epic-newton-9huci1，不寫進這個公開 repo"
-      ],
+      "evidence": ["使用者 2027-01-01 的要求；細節只寫在私人 repo ajenchen/workspace 的待辦，分支 claude/epic-newton-9huci1，不寫進這個公開 repo"],
       "notes": "發佈以前能做的（盤點功能、整理資料夾、用打包檔試裝）在那邊做，進度也只寫在那邊。發佈以後：把打包檔換成 npm 上的完整版號，再跑 npm run setup:all 和 npm run ios:check。"
     },
     {
       "id": "TASK-15",
       "title": "發版前的最後清理",
       "status": "done",
-      "evidence": [
-        "npm run ios:clean -- --release：0 處，【填：日期】在【填：提交。全部錄完、看完、node scripts/ios/account.mjs --measure 也跑完以後，它印「沒有要修的」的那一個】",
-        "node scripts/ios/account.mjs --measure：每一種弄壞的都找到，量得到的檢查都至少有一種只有它找得到；檢查在 a93147a6 從 23 道收成 11 道，後來沒有再拿掉"
-      ],
+      "evidence": ["npm run ios:clean -- --release：0 處，【填：日期】在【填：提交。全部錄完、看完、node scripts/ios/account.mjs --measure 也跑完以後，它印「沒有要修的」的那一個】", "node scripts/ios/account.mjs --measure：每一種弄壞的都找到，量得到的檢查都至少有一種只有它找得到；檢查在 a93147a6 從 23 道收成 11 道，後來沒有再拿掉"],
       "notes": "沒看過的人答了規則的題目；暫時的試驗拿掉了；搖一搖在清單、面板裡、搜尋結束後都會問；iosfaults 看完：拿掉 sorted-table，改寫 small-button，加 tip-in-toolbar，其他還是壞的，留著。每道檢查留著的理由在 scripts/ios/checks.json。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -160,29 +122,21 @@
       "title": "工具也收產品資料夾裡面的 app：apps/<產品>/app",
       "status": "done",
       "doneRef": "ae663ef8",
-      "evidence": [
-        "packaging/cli/app.mjs、add.mjs、init.mjs 只做 apps/<名稱>；忽略的路徑也只有 apps/*/.storybook/ui-flow/、apps/*/.storybook/flows/"
-      ],
+      "evidence": ["packaging/cli/app.mjs、add.mjs、init.mjs 只做 apps/<名稱>；忽略的路徑也只有 apps/*/.storybook/ui-flow/、apps/*/.storybook/flows/"],
       "notes": "`app-design-system add <名稱> --in apps/<產品>/app`。check-closed.mjs 在一個有網頁的產品、沒有網路時試過：裝、verify:consumer、Storybook、打包、升級都過。放在這個位置的 app 還沒在 Mac 上建置過，跟 TASK-12 的下一次試做一起。"
     },
     {
       "id": "TASK-17",
       "title": "錄影更快、更穩，範例再精簡",
       "status": "in-progress",
-      "evidence": [
-        "scripts/ios/record.sh；scripts/ios/plan-recordings.mjs；Sources/SpecRecorderTesting/ScreenRecorder.swift；Catalog/CatalogUITests/Finding.swift 的 answerRatingWindow"
-      ],
+      "evidence": ["scripts/ios/record.sh；scripts/ios/plan-recordings.mjs；Sources/SpecRecorderTesting/ScreenRecorder.swift；Catalog/CatalogUITests/Finding.swift 的 answerRatingWindow"],
       "notes": "錄影工具這一半寫好了，還沒有在 Mac 上完整錄過。第一次完整錄影錄完看三件事，都對就拿掉這一段：同一個範例、同一種狀態的圖和以前一樣；每台 Mac 花的時間差不多；沒有變的捲動沒有圖。還沒做的有兩件。1. 共用的檔案一改，用到它的錄影全部過期（RowSymbol.swift 398 段、Common.xcstrings 454 段），畫面常常沒變：過期超過 60 段時，每個元件、每種裝置先錄一段，位置、大小、顏色和旁白的字都跟上一次一樣，其餘才算還有效；有一處不同，那個元件全部重錄。抽樣只說得出沒看到變，所以發版前還是完整錄一次。2. 只差一列或一個值的範例併成一頁，跟 iOS 並排卻看不出差別的頁拿掉；這一版已經拿掉 10 個範例和 8 段別的裝置的錄影，共 59 張圖，其餘約 220 張等這一項一起做。"
     },
     {
       "id": "TASK-18",
       "title": "從別處複製來、之後會悄悄不同步的東西，真的不同時有人說",
       "status": "in-progress",
-      "evidence": [
-        "使用者 2027-01-01：「現在沒有東西會提醒你兩邊版本不同。我建議補一道檢查：workspace 的設計系統版本跟 iOS 套件當初讀的不一樣，而且顏色真的有變時，就列出差在哪裡。這只是檢查，不影響畫面，我會排進待辦一起做。」「確保所有類似情況都有最佳實務，然後這版可以處理一下」",
-        "使用者 2027-01-01：「這應該只有 ds for app 的範疇而已？只有 ds for app 依賴別人的東西要確保ssot?」「確保是最有效率的最佳實務且對消費者和作者也是最有效率且不浪費時間的最佳實務即可」",
-        "scripts/ios/check-app-selftest.mjs：弄壞的都找到，沒有不同就不說；scripts/ios/check-closed.mjs：先裝新版再 update 也會帶上範本"
-      ],
+      "evidence": ["使用者 2027-01-01：「現在沒有東西會提醒你兩邊版本不同。我建議補一道檢查：workspace 的設計系統版本跟 iOS 套件當初讀的不一樣，而且顏色真的有變時，就列出差在哪裡。這只是檢查，不影響畫面，我會排進待辦一起做。」「確保所有類似情況都有最佳實務，然後這版可以處理一下」", "使用者 2027-01-01：「這應該只有 ds for app 的範疇而已？只有 ds for app 依賴別人的東西要確保ssot?」「確保是最有效率的最佳實務且對消費者和作者也是最有效率且不浪費時間的最佳實務即可」", "scripts/ios/check-app-selftest.mjs：弄壞的都找到，沒有不同就不說；scripts/ios/check-closed.mjs：先裝新版再 update 也會帶上範本"],
       "notes": "產品（npm run ios:check，多不到 0.3 秒，不用 Mac 和網路）：網頁的顏色或分類色變了就列出來，不擋；共用檔裡 Hue 沒有的分類色、只升了元件庫或圖片其中一個、共用的檔案網頁沒有讀，會擋。作者：ios:colors --check 只在顏色真的不同時紅；只用一版 iOS，寫在 scripts/ios/ios-version，換版就全部重錄。不做：另外每週比 npm 上的設計系統，因為 Dependabot 每天看，滿三天就開升級的 PR，ios:colors --check 在 PR 上就會紅；`Hue(rawValue:) ?? .blue` 這種寫法，因為共用檔裡的名字已經先擋了；每週看 Apple 有沒有新的 iOS，因為 CI 的 Mac 還沒有那一版時做不了什麼；Node、Storybook、有漏洞的套件，governance:check 和 setup:all 已經在看。設計系統發佈時也通知這裡：TASK-20。"
     },
     {
@@ -212,35 +166,8 @@
     "to": "0.1.0-beta.169",
     "entries": [],
     "auto": {
-      "clear": [
-        "0.1.0-beta.169/Calendar.agenda-row",
-        "0.1.0-beta.169/CalendarLabels.agendaDayOf",
-        "0.1.0-beta.169/CalendarLabels.agendaFrom",
-        "0.1.0-beta.169/CalendarLabels.agendaUntil",
-        "0.1.0-beta.169/CalendarLabels.goToMonth",
-        "0.1.0-beta.169/CalendarLabels.viewYear",
-        "0.1.0-beta.169/CalendarLabels.year",
-        "0.1.0-beta.169/CalendarLabels.yearNext",
-        "0.1.0-beta.169/CalendarLabels.yearPrev",
-        "0.1.0-beta.169/CalendarOwnProps.onViewChange",
-        "0.1.0-beta.169/CalendarOwnProps.views",
-        "0.1.0-beta.169/DropdownMenuRadioItem.closes",
-        "0.1.0-beta.169/InlineEdit.link-value",
-        "0.1.0-beta.169/LinkInput.label-non-url"
-      ],
-      "checked": [
-        "0.1.0-beta.169/CalendarView",
-        "0.1.0-beta.169/CalendarViewOption",
-        "0.1.0-beta.169/CalendarViewOption.view",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.agendaDayOf",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.agendaFrom",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.agendaUntil",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.goToMonth",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.viewYear",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.year",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.yearNext",
-        "0.1.0-beta.169/I18nLabelCatalog.calendar.yearPrev"
-      ]
+      "clear": ["0.1.0-beta.169/Calendar.agenda-row", "0.1.0-beta.169/CalendarLabels.agendaDayOf", "0.1.0-beta.169/CalendarLabels.agendaFrom", "0.1.0-beta.169/CalendarLabels.agendaUntil", "0.1.0-beta.169/CalendarLabels.goToMonth", "0.1.0-beta.169/CalendarLabels.viewYear", "0.1.0-beta.169/CalendarLabels.year", "0.1.0-beta.169/CalendarLabels.yearNext", "0.1.0-beta.169/CalendarLabels.yearPrev", "0.1.0-beta.169/CalendarOwnProps.onViewChange", "0.1.0-beta.169/CalendarOwnProps.views", "0.1.0-beta.169/DropdownMenuRadioItem.closes", "0.1.0-beta.169/InlineEdit.link-value", "0.1.0-beta.169/LinkInput.label-non-url"],
+      "checked": ["0.1.0-beta.169/CalendarView", "0.1.0-beta.169/CalendarViewOption", "0.1.0-beta.169/CalendarViewOption.view", "0.1.0-beta.169/I18nLabelCatalog.calendar.agendaDayOf", "0.1.0-beta.169/I18nLabelCatalog.calendar.agendaFrom", "0.1.0-beta.169/I18nLabelCatalog.calendar.agendaUntil", "0.1.0-beta.169/I18nLabelCatalog.calendar.goToMonth", "0.1.0-beta.169/I18nLabelCatalog.calendar.viewYear", "0.1.0-beta.169/I18nLabelCatalog.calendar.year", "0.1.0-beta.169/I18nLabelCatalog.calendar.yearNext", "0.1.0-beta.169/I18nLabelCatalog.calendar.yearPrev"]
     }
   }
 }
