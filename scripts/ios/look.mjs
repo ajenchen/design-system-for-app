@@ -11,6 +11,7 @@
 //   卡片左右  the cards of a list stand nearer to its sides than iOS puts them: the table 「左右邊距」 there. iOS does it to
 //             every list with a bar
 //   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
+//   出了那一列 something in a row reaches over the edge of that row, so it is cut or lies on the next one
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //
@@ -102,6 +103,18 @@ const offGaps = (example, page, cards) => wrongGaps({ example, ...page, cards, t
 const offSides = (example, { things, screen }, cards) => wrongSides({ example, screen, lists: things.filter(({ type }) => type === 'List'), cards })
   .map(({ card, list, side, by, wanted }) => ({ kind: '卡片左右', a: card, b: { ...list, label: `的${side}邊，iOS 是 ${wanted}` }, by }))
 
+/** A wheel is higher than the row that it is cut to. A part named as the whole is no place of its own: iOS reads the whole. */
+function outOfRow({ things }) {
+  const out = new Map()
+  for (const one of things) {
+    const { cell, type } = one
+    if (!cell?.height || !one.height || type === 'Picker' || (one.label && one.up?.label === one.label)) continue
+    const by = Math.max(cell.y - one.y, one.bottom - cell.bottom)
+    if (by > 4 && by > (out.get(cell)?.by ?? 0)) out.set(cell, { kind: '出了那一列', a: one, b: { ...cell, type: '那一列', label: '' }, by })
+  }
+  return [...out.values()]
+}
+
 /** iOS says of the scroll bar how many pages a list has, and how far it is scrolled. */
 function stopsEarly(system) {
   const all = [system]
@@ -119,8 +132,11 @@ function lookAt(folder, example, state, { room, isShown }) {
     .concat(faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
   const stop = state === 'end' && stopsEarly(system)
   if (stop) found.push({ kind: '捲不到底', example, state, a: '最後一列', b: `停在 ${stop}`, by: 0, types: '' })
-  if (!isShown || !recording.screen || !existsSync(join(folder, example, `${state}.png`))) return found
+  if (!recording.screen) return found
   const page = read(recording)
+  // Also on a page that only proves something: the longest dates were cut on one of them, and nobody looked there.
+  found.push(...outOfRow(page).map((one) => named(example, { state, ...one })))
+  if (!isShown || !existsSync(join(folder, example, `${state}.png`))) return found
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
 }
@@ -165,6 +181,7 @@ function selftest() {
   assert.deepEqual([scrolled(2, '0%'), scrolled(2, '100%'), scrolled(1, '0%')], ['0%', undefined, undefined])
   provesOwnBar()
   provesGround()
+  provesOutOfRow()
   provesAlike()
   provesCards()
   provesSpoken()
@@ -185,6 +202,18 @@ function provesGround() {
   assert.equal(cardsIn((x) => (x < 386 ? white : page), { x: 0 }), 1)
   assert.equal(cardsIn(() => white, { x: 0 }), 0)
   assert.equal(cardsIn((x) => (x < 400 ? white : page), { x: 0, right: 402 }), 0)
+}
+
+/** A row as it was when the date stood half a row too low, and one with a switch whose parts iOS names again. */
+function provesOutOfRow() {
+  const cell = (children) => outOfRow(read({ screen: [0, 0, 402, 874], system: { type: 'List', frame: [0, 0, 402, 874], children: [
+    { type: 'Cell', frame: [16, 168, 370, 113], children },
+  ] } })).map(({ a, by }) => `${a.type} ${Math.round(by)}`)
+  const words = { type: 'Text', label: '報名截止時間', frame: [36, 183, 200, 41] }
+  assert.deepEqual(cell([words, { type: 'DatePicker', frame: [36, 263, 220, 34] }]), ['DatePicker 16'])
+  assert.deepEqual(cell([words, { type: 'DatePicker', frame: [36, 232, 220, 34] }]), [])
+  assert.deepEqual(cell([{ type: 'Toggle', label: '提醒', frame: [16, 168, 370, 113], children: [{ type: 'Toggle', label: '提醒', frame: [36, 150, 330, 119] }] }]), [])
+  assert.deepEqual(cell([{ type: 'Picker', frame: [36, 146, 330, 216] }]), [])
 }
 
 /** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */
