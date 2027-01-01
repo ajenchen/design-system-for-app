@@ -38,7 +38,8 @@ private struct ReplyThread<Item, Thread: View>: ViewModifier {
                     // A blurred page behind the thread: https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios
                     .scrollContentBackground(.hidden)
                     // "Use standard materials and effects" for "the content beneath Liquid Glass", here the field.
-                    .background(.regularMaterial)
+                    // Down to behind the keyboard: beside its round corners the page would be sharp again.
+                    .background { Rectangle().fill(.regularMaterial).ignoresSafeArea() }
                     .onTapGesture(perform: leave)
                     .accessibilityAction(.escape, leave)
                 }

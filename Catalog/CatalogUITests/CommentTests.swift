@@ -40,6 +40,20 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(becomesTrue(every: 0.25) { other.isHittable }, "A tap goes back")
     }
 
+    /// The blurred page goes on beside the round corners of the keyboard. In the dark an edge would be seen there.
+    func testBlurGoesBehindTheKeyboard() throws {
+        let recorder = try record("answering", as: "blur"), app = recorder.app
+        try recorder.restart(.dark)
+        let menu = app.buttons["林以澄的留言選項"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+        menu.tap()
+        app.buttons["回覆"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), "「回覆」 opens the keyboard")
+        pause(2)
+        let edge = CGRect(x: 0, y: field(app).frame.maxY, width: 1, height: 34)
+        XCTAssertLessThan(try Picture(recorder).contrast(in: edge), 1.1, "Nothing ends where the keyboard begins")
+    }
+
     /// With the largest text the thread has no room as a whole, and the newest reply is what stands above the field.
     func testNewestReplyStandsAboveTheField() throws {
         let recorder = try record("answering", as: "newest"), app = recorder.app
