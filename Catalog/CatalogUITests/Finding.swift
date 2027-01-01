@@ -112,12 +112,46 @@ extension XCUIApplication {
     }
 }
 
+private let device = ProcessInfo.processInfo.environment["RECORDING_DEVICE"] ?? "iphone"
+
+/// The test whose first page this run records.
+@MainActor private var testOfThisRun: String?
+
+/// What a complete recording has on this device: `layout-rows-edit`, `equipment-loan-borrow`.
+@MainActor private let pagesOfThisDevice = Result {
+    struct Page: Decodable {
+        let id: String?, devices: [String]?, iphone: Bool?
+        var isRecorded: Bool { device == "iphone" ? iphone ?? true : devices?.contains(device) == true }
+    }
+    struct Component: Decodable {
+        let component: String, examples: [Page]
+    }
+    let definitions = try ScreenRecorder.definitions
+    return try FileManager.default.subpathsOfDirectory(atPath: definitions.path).reduce(into: Set<String>()) { pages, path in
+        let file = definitions.appending(path: path), name = file.lastPathComponent
+        if name.hasSuffix(".examples.json") {
+            let set = try JSONDecoder().decode(Component.self, from: Data(contentsOf: file))
+            pages.formUnion(set.examples.filter(\.isRecorded).map { "\(set.component.lowercased())-\($0.id ?? "")" })
+        } else if name.hasSuffix(".flow.json"), try JSONDecoder().decode(Page.self, from: Data(contentsOf: file)).isRecorded {
+            pages.insert(String(name.dropLast(".flow.json".count)))
+        }
+    }
+}
+
 @MainActor
 extension XCTestCase {
-    /// Skips a test in a run that did not ask for its recording, with what `ScreenRecorder.isWanted` takes.
+    /// Skips a test in a run that does not record the first page it opens, with what `ScreenRecorder.isWanted` takes. The
+    /// pages it opens after that one may be recorded by another Mac. So each test runs once in a complete recording.
     func skipUnlessWanted(_ name: String, in group: String, devices: [String]? = nil, iphone: Bool = true) throws {
+        guard testOfThisRun != self.name else { return }
         let isWanted = try ScreenRecorder.isWanted(name, in: group, devices: devices, iphone: iphone)
+        let isForIt = device == "iphone" ? iphone : devices?.contains(device) == true
+        XCTAssertTrue(
+            try isWanted || !isForIt || pagesOfThisDevice.get().contains(name),
+            "Nobody records \(name) on \(device), so this test would never run"
+        )
         try XCTSkipUnless(isWanted, "This run does not record it")
+        testOfThisRun = self.name
     }
 
     /// For when nothing on the page tells that iOS is done.

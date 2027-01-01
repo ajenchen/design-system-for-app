@@ -531,11 +531,9 @@ final class TextBehaviourTests: XCTestCase {
     }
 
     private func show(_ scene: String, as id: String) throws -> ScreenRecorder {
-        let name = "text-behaviour"
-        let component = String(scene.prefix { $0 != "/" })
-        let isWanted = try [name, "\(name)-\(id)"].contains { try ScreenRecorder.isWanted($0, in: component) }
-        try XCTSkipUnless(isWanted, "This run does not record it")
-        return try ScreenRecorder("\(name)-\(id)", scene: scene)
+        let page = scene.lowercased().replacing("/", with: "-")
+        try skipUnlessWanted(page, in: String(scene.prefix { $0 != "/" }))
+        return try ScreenRecorder("\(page)-\(id)", scene: scene)
     }
 
     private func place(

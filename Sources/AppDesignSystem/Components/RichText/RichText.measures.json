@@ -32,7 +32,7 @@
     {
       "id": "keyboard-gap", "pair": "正在寫的那一行到蓋住它的東西", "what": "gap-y",
       "ios": { "example": "system-screens", "screen": "contacts-edit-note", "from": "TextEditor(附註)", "to": "Cell(我, 我們的我)" },
-      "ours": { "example": "text-behaviour-long", "screen": "written", "from": "TextEditor(借用須知)", "to": "around: Button(格式)" }
+      "ours": { "example": "richtext-long-prompt-long", "screen": "written", "from": "TextEditor(借用須知)", "to": "around: Button(格式)" }
     },
     {
       "id": "format-bar-gap", "pair": "鍵盤上面的玻璃到鍵盤", "what": "gap-y",
