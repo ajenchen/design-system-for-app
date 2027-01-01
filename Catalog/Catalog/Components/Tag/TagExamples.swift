@@ -51,6 +51,7 @@ private struct LongestTag: View {
         List {
             ItemRow("集塵機", tag: Tag("東館二樓木工教室和陶藝教室一起用的大型器材", hue: .turquoise))
         }
+        .rows(.fromTop)
     }
 }
 
