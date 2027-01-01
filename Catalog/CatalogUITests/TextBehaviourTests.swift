@@ -142,13 +142,19 @@ final class TextBehaviourTests: XCTestCase {
         words.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.05)).doubleTap()
         pause(1)
         try recorder.shoot("chosen")
-        let more = app.buttons.matching(NSPredicate(format: "label == '更多'"))
-        for index in 0..<min(more.count, 3) where more.element(boundBy: index).isHittable {
-            more.element(boundBy: index).tap()
+        for name in ["with-words", "without"] {
+            let more = app.buttons.matching(NSPredicate(format: "label == '更多'")).firstMatch
+            print("TRIAL \(name): exists \(more.exists), enabled \(more.exists && more.isEnabled), at \(more.exists ? more.frame : .zero)")
+            let place = more.exists ? CGPoint(x: more.frame.midX, y: more.frame.midY) : CGPoint(x: 42.5, y: 421)
+            app.window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.x, dy: place.y)).tap()
+            pause(2)
+            try recorder.shoot("more-\(name)")
+            for one in app.descendants(matching: .any).matching(NSPredicate(format: "label IN {'格式', '貼上', '還原', '重做', '文字格式', '粗體'}")).allElementsBoundByIndex {
+                print("TRIAL \(name) \(one.elementType.rawValue) \(one.label) \(one.frame)")
+            }
+            app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
             pause(1)
-            try recorder.shoot("more-\(index)")
-            print("TRIAL more \(index) \(app.debugDescription)")
-            app.typeKey(.escape, modifierFlags: [])
+            words.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.6)).tap()
             pause(1)
         }
     }
