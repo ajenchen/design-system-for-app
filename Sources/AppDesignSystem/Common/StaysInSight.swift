@@ -55,35 +55,52 @@ struct StaysInSight: UIViewRepresentable {
             showSoon()
         }
 
-        /// Not in the middle of a layout, nor while the phone turns: until it has, the list does not know how much of
-        /// it the keyboard covers.
+        private var looking: Task<Void, Never>?
+
+        /// iOS says that the phone has turned or the keyboard has come, and the list knows a little later how much of it is
+        /// covered, and how high its rows are. So this looks again until nothing has moved for half a second.
         @objc private func showSoon() {
-            let turn = window?.rootViewController?.transitionCoordinator
-            let isAfterTurn = turn?.animate(alongsideTransition: nil) { [weak self] _ in self?.show() } ?? false
-            // A turn that is just ending takes nothing more.
-            if !isAfterTurn { Task { [weak self] in self?.show() } }
+            looking?.cancel()
+            looking = Task { [weak self] in
+                var before: [CGRect] = [], still = 0
+                while still < 5, !Task.isCancelled {
+                    // Somebody who scrolls goes somewhere else.
+                    guard let now = self?.show() else { return }
+                    still = now == before && !now.isEmpty ? still + 1 : 0
+                    before = now
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+            }
         }
 
-        private func show() {
+        /// Returns what has to be seen and what is seen, neither while they move, and `nil` when nobody writes here.
+        private func show() -> [CGRect]? {
             var view = superview, row: UIView?
             while let current = view, !(current is UIScrollView) {
                 if current is UICollectionViewCell { row = current }
                 view = current.superview
             }
             // Another field on the page may be the one that is written in.
-            guard let list = view as? UIScrollView, let text = written(in: row ?? list) else { return }
+            guard let list = view as? UIScrollView, let text = written(in: row ?? list) else { return nil }
+            guard !list.isTracking, !list.isDecelerating else { return nil }
             list.layoutIfNeeded()
-            let room = list.bounds.inset(by: list.adjustedContentInset).height
+            let seen = list.bounds.inset(by: list.adjustedContentInset)
             let field = convert(bounds, to: list)
             var place = field
             if let row { place.size.height = row.convert(row.bounds, to: list).maxY - field.minY }
-            if place.height > room { place = field }
-            if place.height > room, let end = text.selectedTextRange?.end {
+            if place.height > seen.height { place = field }
+            if place.height > seen.height, let end = text.selectedTextRange?.end {
                 place = text.convert(text.caretRect(for: end), to: list).insetBy(dx: 0, dy: -CommentField.vertical)
-                place = place.insetBy(dx: 0, dy: max(0, place.height - room) / 2)
+                place = place.insetBy(dx: 0, dy: max(0, place.height - seen.height) / 2)
             }
-            // A field that scrolls inside does so at once, as a `UITextView` does.
-            list.scrollRectToVisible(place, animated: row != nil)
+            let isTurning = window?.rootViewController?.transitionCoordinator != nil
+            let way = place.maxY > seen.maxY ? place.maxY - seen.maxY : min(0, place.minY - seen.minY)
+            if abs(way) > 0.5, !isTurning, !list.isScrollAnimating {
+                // A field that scrolls inside does so at once, as a `UITextView` does.
+                let offset = CGPoint(x: list.contentOffset.x, y: list.contentOffset.y + way)
+                list.setContentOffset(offset, animated: row != nil)
+            }
+            return isTurning || list.isScrollAnimating ? [] : [place, seen]
         }
 
         private func written(in view: UIView) -> UITextView? {

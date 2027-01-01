@@ -40,7 +40,7 @@ struct CardMarginsPage: View {
             .accessibilityValue(kind.rawValue)
     }
 
-    private var list: some View {
+    private var list: List<Never, some View> {
         List {
             Section { Text("投影機") }
             Section("附件") { Text("延長線") }
