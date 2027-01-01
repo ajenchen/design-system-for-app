@@ -252,7 +252,7 @@ struct SystemApp {
 
     func switchOn(_ name: String) {
         let named = NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + "、")
-        for _ in 0..<4 {
+        for _ in 0..<8 {
             let one = app.switches.matching(named).firstMatch
             if one.exists, one.isHittable {
                 if one.value as? String != "1" {
@@ -261,9 +261,12 @@ struct SystemApp {
                 }
                 return
             }
-            // A finger beside a popover would close it.
+            // A finger beside a popover would close it, and one on the keyboard scrolls nothing. At the largest text a whole
+            // swipe passes a row by.
             let popover = app.popovers.firstMatch
-            (popover.exists ? popover : app.window).swipeUp(velocity: .slow)
+            let finger = (popover.exists ? popover : app.window).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            finger.press(forDuration: 0.05, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -120)), withVelocity: .slow,
+                         thenHoldForDuration: 0.1)
             pause(0.7)
         }
         print("SYSTEM \(name): there is no switch \(name)")
