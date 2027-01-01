@@ -57,6 +57,20 @@
         "example": "chart-chosen",
         "from": "Text(2027年3月6日…)"
       }
+    },
+    {
+      "id": "chart-months-period",
+      "pair": "從哪一年到哪一年的字，到圖",
+      "what": "gap-y",
+      "ios": { "example": "system-screens", "screen": "segments-health-steps", "from": "Button(UIA.Health.Chart.LollipopContainer.Date)", "to": "Other(UIA.Health.Chart.BodyView)" },
+      "ours": { "example": "chart-lines", "from": "Text(2026年9月至2027年2月)", "to": "Other(2026年9月)" }
+    },
+    {
+      "id": "chart-months-period-size",
+      "pair": "從哪一年到哪一年的字，一行的高",
+      "what": "height",
+      "ios": { "example": "system-screens", "screen": "segments-health-steps", "from": "Button(UIA.Health.Chart.LollipopContainer.Date)" },
+      "ours": { "example": "chart-lines", "from": "Text(2026年9月至2027年2月)" }
     }
   ]
 }

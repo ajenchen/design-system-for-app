@@ -247,6 +247,13 @@
       "ours": {
         "example": "attachment-uploading", "from": "AttachmentThumbnail(完成的書架)", "to": "Text(超過50 MB，請換小一點的照片)"
       }
+    },
+    {
+      "id": "transfer-stopped-bar-place",
+      "pair": "停下來的列，檔名的中間到進度條的中間",
+      "what": "middle-y",
+      "ios": { "example": "system-screens", "screen": "downloads-stopped", "from": "Cell(10Gb…) > Text(DownloadName)", "to": "Cell(10Gb…) > Other(DownloadProgress)" },
+      "ours": { "example": "attachment-uploading", "from": "Text(老師的提醒.m4a)", "to": "ProgressView(老師的提醒.m4a…) > ProgressView" }
     }
   ]
 }

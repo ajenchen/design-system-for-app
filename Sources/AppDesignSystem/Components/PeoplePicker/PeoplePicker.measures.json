@@ -62,6 +62,13 @@
         "example": "peoplepicker-ios-photos", "screen": "two", "from": "Text(選取最多5張照片。)", "to": "Button(完成)"
       },
       "ours": { "example": "peoplepicker-limit", "from": "Text(選取最多2位。)", "to": "Button(完成)" }
+    },
+    {
+      "id": "peoplepicker-name-left",
+      "pair": "螢幕的左邊，到名字",
+      "what": "inset-left",
+      "ios": { "example": "peoplepicker-ios-chosen", "from": "Application", "to": "Text(Anna Haro)" },
+      "ours": { "example": "peoplepicker-several", "from": "Application", "to": "Text(林以澄)" }
     }
   ]
 }
