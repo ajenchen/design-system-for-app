@@ -198,9 +198,11 @@ final class TextView: UITextView {
         inputDelegate?.textDidChange(self)
         selectedRange = NSRange(location: new.cursor, length: 0)
         typingAttributes = new.look
-        // What iOS has just typed is a step of its own, also when it comes at the same moment.
+        // What iOS has just typed is a step of its own, also when it comes in the same event. Another group has to be open
+        // then: iOS makes one for each event only, closes it at the end, and stops the app when there is none.
         if let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
             undoManager.endUndoGrouping()
+            undoManager.beginUndoGrouping()
         }
         undoManager?.registerUndo(withTarget: old.words) { [weak self, old] _ in
             guard let self else { return }
