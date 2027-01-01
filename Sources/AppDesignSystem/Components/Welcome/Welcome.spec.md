@@ -63,7 +63,7 @@
 | 重點到重點 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-point-point | 22 |
 | 重點的符號 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-symbol-size、welcome-symbol-left、welcome-symbol-top | 放進40的正方形，離重點的左邊4、上緣2，由 `UIImageView` 縮放：每個符號留著自己周圍的空白，看得到的部分是30到36，例如報紙寬33，離重點的左邊7.67、上緣6.33（最大字級寬92.67，都離14）。正方形對著前兩行，跟著字級放大 |
 | 重點的字 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-text-left、welcome-text-left-largest | 在符號右邊，每一種字級都是。字的左邊都對齊 |
-| 按鈕 | 系統的 `.glassProminent`；「提醒事項」、News 和「健身」的第一頁；實測：welcome-button-width、welcome-button-middle | 大的，iPhone 和 iPad 上寬 326，打開的 iPhone Duo 上寬 400，離中線 0，字半粗 |
+| 按鈕 | 系統的 `.glassProminent`；「提醒事項」、News 和「健身」的第一頁；實測：welcome-button-width、welcome-button-middle | 大的，離中線 0，字半粗。iPad 上寬 326。iPhone 上左右至少留 38，最寬 400：直拿是 326，打開的 iPhone Duo 是 400（「健身」在那裡不是面板，是 326）。橫拿的沒有量過，照這樣算是 400 |
 | 最大字級的按鈕 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-points-button | 跟在最後一個重點後面 24，一起捲動 |
 
 ## 不是 iOS 給的
