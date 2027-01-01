@@ -29,8 +29,9 @@ extension List {
 /// Gives the rows of a list the margins that iOS forgets as soon as the list has a bar or begins in the middle of a
 /// page, with cards and without. Rules: Layout.spec.md.
 struct CardMargins: ViewModifier {
-    /// Until the list has its rows, it is taken for what most lists are.
-    @State private var rows = ListRows(style: .insetGrouped, margins: EdgeInsets())
+    /// Nothing until the list has its rows. Before, a list was taken for one with cards so long, and on an open iPhone
+    /// Duo the lines of one without cards kept that margin: they ended 84 too early.
+    @State private var rows: ListRows?
     @State private var page: PageAround?
     @State private var safeArea = EdgeInsets()
 
@@ -42,9 +43,12 @@ struct CardMargins: ViewModifier {
             .contentMargins(.trailing, ofCards(\.trailing), for: .scrollContent)
             // In front of the list, so it is asked after the list has put its rows, before anybody sees them.
             .overlay {
-                SystemReader(after: safeArea.leading + safeArea.trailing, read: rowsOfList, changed: { rows = $0 })
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                SystemReader(
+                    after: safeArea.leading + safeArea.trailing, list: nearestList(to:), read: rowsOfList,
+                    changed: { rows = $0 }
+                )
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             // Not the upper one: it changes all the time while a large title becomes small.
             .onGeometryChange(for: EdgeInsets.self) { proxy in
@@ -57,14 +61,15 @@ struct CardMargins: ViewModifier {
     /// Cards count it from the edge of the list, which lies below the sidebar or the camera. `nil` is what iOS does: it
     /// is right where nothing takes room, and in a sidebar, which has other margins than a page.
     private func ofCards(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat? {
-        guard rows.style == .insetGrouped, let margin = forgotten(side) else { return nil }
+        guard rows?.style == .insetGrouped, let margin = forgotten(side) else { return nil }
         return safeArea[keyPath: side] + margin
     }
 
     /// What iOS leaves too little beside rows without a card. As a margin of the content it would move the lines below
     /// the rows twice at the end.
     private func missing(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat {
-        guard rows.style != .insetGrouped, !rows.style.isSidebar, let margin = forgotten(side) else { return 0 }
+        guard let rows, rows.style != .insetGrouped, !rows.style.isSidebar else { return 0 }
+        guard let margin = forgotten(side) else { return 0 }
         return max(0, margin - rows.margins[keyPath: side])
     }
 
@@ -83,7 +88,12 @@ private struct ListRows: Equatable {
 }
 
 @MainActor private func rowsOfList(around view: UIView) -> ListRows? {
-    guard let row = nearestList(to: view)?.visibleCells.first else { return nil }
+    guard let list = nearestList(to: view) else { return nil }
+    // A list can have nothing but the title of a group: an `ItemHeader` is one.
+    let titles = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
+    guard let row = list.visibleCells.first ?? titles.lazy.compactMap({ $0 as? UICollectionViewCell }).first else {
+        return nil
+    }
     let sides = row.contentView.directionalLayoutMargins
     return ListRows(
         style: row.traitCollection.listEnvironment,
