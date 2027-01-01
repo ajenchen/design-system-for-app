@@ -19,9 +19,7 @@ final class BelowCardsTests: XCTestCase {
             let name = before.components(separatedBy: " | ")[0]
             guard seen.insert(name).inserted else { break }
             for _ in 0..<2 {
-                let start = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
-                let end = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
-                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+                app.flickUp()
             }
             pause(1)
             let field = app.searchFields.firstMatch

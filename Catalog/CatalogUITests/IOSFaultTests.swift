@@ -47,9 +47,7 @@ final class IOSFaultTests: XCTestCase {
             let app = recorder.app
             XCTAssertTrue(app.staticTexts["借出前先檢查一次"].firstMatch.waitForExistence(timeout: 10))
             try recorder.shoot("start")
-            let start = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
-            let end = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+            app.flickUp()
             try recorder.shoot("end")
             // The glass of the search field begins 20 above it.
             let free = app.searchFields.firstMatch.frame.minY - 20

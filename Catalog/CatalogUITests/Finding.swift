@@ -50,6 +50,13 @@ extension XCUIApplication {
         buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
     }
 
+    /// A quick finger, after which a list goes on to its end.
+    func flickUp() {
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
+        let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+    }
+
     /// Pulls a sheet down by its title bar, and waits until it is gone or back in its place.
     func pullDown(_ bar: XCUIElement) {
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
