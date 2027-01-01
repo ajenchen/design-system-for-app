@@ -216,7 +216,7 @@ final class ItemHeaderTests: XCTestCase {
         try recorder.restart(.largest)
         XCTAssertTrue(writing.waitForExistence(timeout: 20), app.debugDescription)
         writing.write(words, at: CGVector(dx: 0.97, dy: 0.97))
-        let keyboard = app.keyboards.firstMatch.frame.minY
+        let keyboard = app.keyboardTop
         let isSeen = becomesTrue { app.staticTexts["每個月第一個星期六"].firstMatch.frame.minY - 4 <= keyboard }
         XCTAssertTrue(isSeen, "The line that is written is behind the keyboard: \(app.debugDescription)")
     }

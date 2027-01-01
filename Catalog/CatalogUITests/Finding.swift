@@ -7,10 +7,35 @@ extension XCUIApplication {
     /// Duo, so a finger that counts from it goes elsewhere, and a test passes that has touched nothing.
     var window: XCUIElement { windows.firstMatch }
 
+    /// Where the keyboard begins. The element that is called a keyboard has only the keys, without the row of suggestions
+    /// above them, which covers what is behind it as well.
+    var keyboardTop: CGFloat {
+        let suggestions = descendants(matching: .any)["SystemInputAssistantView"].firstMatch
+        let keys = keyboards.firstMatch.frame.minY
+        return suggestions.exists ? min(suggestions.frame.minY, keys) : keys
+    }
+
     /// What opens the search: the field itself, or on a folded iPhone Duo a button in its place.
     var search: XCUIElement {
         let field = searchFields.firstMatch
         return field.waitForExistence(timeout: 5) ? field : buttons["搜尋"].firstMatch
+    }
+
+    /// The same on the page or the sheet that was opened last. What a sheet covers cannot be tapped. Beside a list the
+    /// page stands on its right, and there an iPhone Duo can have a button for the page and a field for the list.
+    /// Afterwards `typeText` of the app writes into it.
+    var searchOnTop: XCUIElement {
+        let ways = descendants(matching: .any).matching(NSPredicate(
+            format: "elementType == %d OR (elementType == %d AND label == %@)",
+            XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.button.rawValue, "搜尋"
+        ))
+        _ = ways.firstMatch.waitForExistence(timeout: 10)
+        let all = ways.allElementsBoundByIndex
+        guard let top = all.filter({ $0.isHittable }).max(by: { $0.frame.midX < $1.frame.midX }) ?? all.last
+        else { return ways.firstMatch }
+        // The field that somebody writes in comes first on iPad, so a number would mean the other one from then on.
+        let named = ways.matching(NSPredicate(format: "elementType == %d AND label == %@", top.elementType.rawValue, top.label))
+        return named.count == 1 ? named.firstMatch : top
     }
 
     /// The way back from the page on top. A folded iPhone Duo has it in the column of buttons at the side.
@@ -197,7 +222,11 @@ extension XCUIElementQuery {
     /// A sheet and what lies behind it can hold the same words. Only what is in the sheet can be tapped.
     var onTop: XCUIElement {
         _ = firstMatch.waitForExistence(timeout: 10)
-        let all = allElementsBoundByIndex
-        return all.last { $0.isHittable } ?? all.last ?? firstMatch
+        // What lies behind a sheet is there before the sheet is.
+        for _ in 0..<8 {
+            if let top = allElementsBoundByIndex.last(where: { $0.isHittable }) { return top }
+            RunLoop.current.run(until: .now + 0.25)
+        }
+        return allElementsBoundByIndex.last ?? firstMatch
     }
 }

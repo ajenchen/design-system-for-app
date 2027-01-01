@@ -80,6 +80,20 @@
       "what": "width",
       "ios": { "example": "system-screens", "screen": "calendar-event", "from": "Image(上下山形符號)" },
       "ours": { "example": "filtereditor-conditions", "from": "last ink: Cell(符合、所有過濾條件)" }
+    },
+    {
+      "id": "filtereditor-quick-top",
+      "pair": "兩行的列，列的上緣到第一行的字",
+      "what": "inset-top",
+      "ios": { "example": "layout-rows-ios", "from": "Cell(東館櫃台)", "to": "ink: 投影機" },
+      "ours": { "example": "filtereditor-conditions", "from": "Cell(快速過濾…)", "to": "ink: Text(快速過濾)" }
+    },
+    {
+      "id": "filtereditor-quick-gap",
+      "pair": "兩行的列，第一行的字到第二行的字",
+      "what": "gap-y",
+      "ios": { "example": "layout-rows-ios", "from": "ink: 投影機", "to": "ink: 東館櫃台" },
+      "ours": { "example": "filtereditor-conditions", "from": "ink: Text(快速過濾)", "to": "ink: Text(顯示：…)" }
     }
   ]
 }
