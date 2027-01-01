@@ -6,6 +6,9 @@ struct RowCell: Equatable {
     /// Whether iOS fills it with the accent colour. SwiftUI says so only to the row with the focus, which a row that is
     /// open from the start has not, and makes the words of all of them white.
     var isFilled = false
+    /// Whether iOS makes all accents grey, and with them that ground, behind a question. To the row with the focus
+    /// SwiftUI goes on saying that the ground is strong.
+    var isDimmed = false
     /// How wide the arrow of a link and its distance to the row are, or 0 without one.
     var roomOfArrow: CGFloat = 0
     /// Whether the grip for moving the row is there.
@@ -61,6 +64,11 @@ final class RowCellView: UIView {
         setNeedsLayout()
     }
 
+    override func tintColorDidChange() {
+        super.tintColorDidChange()
+        setNeedsLayout()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         var view = superview
@@ -91,7 +99,7 @@ final class RowCellView: UIView {
         Task { [weak self, now] in
             guard let self else { return }
             var room = now
-            room.isFilled = last.isFilled
+            (room.isFilled, room.isDimmed) = (last.isFilled, last.isDimmed)
             tell(room)
         }
     }
@@ -112,7 +120,7 @@ final class RowCellView: UIView {
                 if look > 0 { try? await Task.sleep(for: .seconds(0.1)) }
                 guard !Task.isCancelled, let self, let cell, cell.window != nil else { return }
                 var now = last
-                now.isFilled = isFilled(cell)
+                (now.isFilled, now.isDimmed) = (isFilled(cell), cell.tintAdjustmentMode == .dimmed)
                 tell(now)
                 guard cell.isSelected || look < 6 else { return }
             }

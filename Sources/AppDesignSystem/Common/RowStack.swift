@@ -37,7 +37,9 @@ struct RowStack<Content: View>: View {
             if isUnread == true, UnreadDot.inset(in: list) > 0 { UnreadDot() }
         }
         .padding(.leading, isUnread == nil ? 0 : UnreadDot.inset(in: list))
-        .transformEnvironment(\.backgroundProminence) { if cell.isFilled { $0 = .increased } }
+        .transformEnvironment(\.backgroundProminence) {
+            if cell.isFilled { $0 = .increased } else if cell.isDimmed { $0 = .standard }
+        }
         .background { if !isInRow { RowCellReader(cell: $cell) } }
         .specRow(placement: "\(arrangement)", reason: reason, line: .rowName)
         .rowAccessories(at: arrangement == .centered || isInRow ? nil : .rowTouch)
