@@ -11,8 +11,7 @@ final class PeopleToChooseTests: XCTestCase {
     /// Few words leave the row as high as in Contacts. Many go on in the next line, and at the largest text the picture
     /// stays between the circle and the name.
     func testLongNamesAreNotCut() throws {
-        let isWanted = try ScreenRecorder.isWanted("peoplepicker-longest", in: "PeoplePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("peoplepicker-longest", in: "PeoplePicker")
         let recorder = try ScreenRecorder("peoplepicker-longest-measured", scene: "PeoplePicker/longest")
         let app = recorder.app
         let short = app.staticTexts["林以澄"].firstMatch

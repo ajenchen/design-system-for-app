@@ -7,10 +7,7 @@ import XCTest
 final class AboveCardsTests: XCTestCase {
     func testAboveCards() throws {
         continueAfterFailure = true
-        let isWanted = try ScreenRecorder.isWanted(
-            "ioslayout-above-cards", in: "IOSLayout", devices: ["ipad", "duo", "duo-folded"]
-        )
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("ioslayout-above-cards", in: "IOSLayout", devices: ["ipad", "duo", "duo-folded"])
         let recorder = try ScreenRecorder("ioslayout-above-cards-walk", scene: "IOSLayout/above-cards")
         let app = recorder.app
         var seen: Set<String> = []

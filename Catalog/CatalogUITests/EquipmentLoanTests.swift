@@ -162,8 +162,7 @@ final class EquipmentLoanTests: XCTestCase {
 
     /// The form of the telescope, without recording the way to it.
     private func openForm(_ name: String, onlyAvailable: Bool = false) throws -> XCUIApplication {
-        let isWanted = try ScreenRecorder.isWanted("equipment-loan-borrow", in: "equipment-loan")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan")
         let app = try ScreenRecorder(name, scene: "equipment-loan").app
         let telescope = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "天文望遠鏡")).firstMatch
         XCTAssertTrue(telescope.waitForExistence(timeout: 10), "The list")

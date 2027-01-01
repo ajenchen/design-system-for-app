@@ -146,8 +146,4 @@ final class NativePhotoTests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 10), "There is no button \(label)")
         button.tap()
     }
-
-    private func skipUnlessWanted(_ name: String, in component: String) throws {
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: component), "This run does not record it")
-    }
 }

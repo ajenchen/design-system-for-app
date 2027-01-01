@@ -10,8 +10,7 @@ final class PhotoMenuInBarTests: XCTestCase {
     }
 
     func testPageWithPhotoMenuInTheBarAnswers() throws {
-        let isWanted = try ScreenRecorder.isWanted("photospicker-message", in: "PhotosPicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("photospicker-message", in: "PhotosPicker")
         let recorder = try ScreenRecorder("photospicker-message-test", scene: "PhotosPicker/message")
         for look in [ScreenRecorder.Look.standard, .largest] {
             if look != .standard { try recorder.restart(look) }

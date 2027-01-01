@@ -11,8 +11,7 @@ final class FirstRowTests: XCTestCase {
     /// Where both columns are there, the first row is open from the start, also on an iPhone Duo that somebody opens
     /// while it shows the list. Where one page comes after the other, people start with the list.
     func testFirstRowIsOpenBesideTheList() throws {
-        let isWanted = try ScreenRecorder.isWanted("navigationbar-split", in: "NavigationBar", devices: ["ipad", "duo"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("navigationbar-split", in: "NavigationBar", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("navigationbar-split-first", scene: "NavigationBar/split")
         let device = ProcessInfo.processInfo.environment["RECORDING_DEVICE"] ?? "iphone"
         if device == "iphone" { return expectList(in: recorder.app) }
@@ -27,8 +26,7 @@ final class FirstRowTests: XCTestCase {
 
     /// As in Contacts, where another list has been chosen: `wide-contacts-list-chosen`.
     func testAnotherGroupOpensNothing() throws {
-        let isWanted = try ScreenRecorder.isWanted("list-middle", in: "List", devices: ["ipad", "duo"], iphone: false)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("list-middle", in: "List", devices: ["ipad", "duo"], iphone: false)
         let app = try ScreenRecorder("list-middle-group", scene: "List/middle").app
         expectFirstRow(in: app)
         // The tag of a row in the list says the same. A row with nothing but its name is a button without a text in it.
@@ -47,8 +45,7 @@ final class FirstRowTests: XCTestCase {
     /// When choosing is over iOS empties the selection. Nobody has closed the page beside the list: it stays, and its row
     /// is marked again.
     func testOpenRowStaysWhenChoosingIsOver() throws {
-        let isWanted = try ScreenRecorder.isWanted("list-reports", in: "List", devices: ["ipad", "duo"], iphone: false)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad", "duo"], iphone: false)
         let app = try ScreenRecorder("list-reports-chosen", scene: "List/reports").app
         func row(_ name: String) -> XCUIElement {
             app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch

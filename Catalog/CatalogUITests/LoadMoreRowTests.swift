@@ -9,7 +9,7 @@ final class LoadMoreRowTests: XCTestCase {
     }
 
     func testRetryOfLastRow() throws {
-        try skipUnlessWanted("loadmorerow-failed")
+        try skipUnlessWanted("loadmorerow-failed", in: "LoadMoreRow")
         let app = try ScreenRecorder("loadmorerow-failed-measured", scene: "LoadMoreRow/failed").app
         let retry = app.buttons["再試一次"].firstMatch
         XCTAssertTrue(retry.waitForExistence(timeout: 10))
@@ -27,7 +27,7 @@ final class LoadMoreRowTests: XCTestCase {
     }
 
     func testLoadsOnePageEachTime() throws {
-        try skipUnlessWanted("loadmorerow-paging")
+        try skipUnlessWanted("loadmorerow-paging", in: "LoadMoreRow")
         let app = try ScreenRecorder("loadmorerow-paging-measured", scene: "LoadMoreRow/paging").app
         func list(_ shown: Int) -> XCUIElement { app.collectionViews["shown-\(shown)"] }
         XCTAssertTrue(list(20).waitForExistence(timeout: 10))
@@ -43,7 +43,7 @@ final class LoadMoreRowTests: XCTestCase {
 
     /// The row that loads leaves the screen and comes back before its page is there.
     func testLoadsPageOnceWhenRowComesBack() throws {
-        try skipUnlessWanted("loadmorerow-slow")
+        try skipUnlessWanted("loadmorerow-slow", in: "LoadMoreRow")
         let app = try ScreenRecorder("loadmorerow-slow-measured", scene: "LoadMoreRow/slow").app
         func list(_ shown: Int) -> XCUIElement { app.collectionViews["shown-\(shown)"] }
         XCTAssertTrue(list(20).waitForExistence(timeout: 10))
@@ -58,14 +58,9 @@ final class LoadMoreRowTests: XCTestCase {
 
     /// A page of two rows pushes nothing away, and nobody can scroll there.
     func testShortPagesLoadUntilTheLast() throws {
-        try skipUnlessWanted("loadmorerow-short-pages")
+        try skipUnlessWanted("loadmorerow-short-pages", in: "LoadMoreRow")
         let app = try ScreenRecorder("loadmorerow-short-pages-measured", scene: "LoadMoreRow/short-pages").app
         XCTAssertTrue(app.collectionViews["shown-8"].waitForExistence(timeout: 20), app.debugDescription)
-    }
-
-    private func skipUnlessWanted(_ name: String) throws {
-        let isWanted = try ScreenRecorder.isWanted(name, in: "LoadMoreRow")
-        try XCTSkipUnless(isWanted, "This run does not record it")
     }
 
     private func wait(_ seconds: TimeInterval) {

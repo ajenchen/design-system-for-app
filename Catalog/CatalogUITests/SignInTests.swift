@@ -8,8 +8,7 @@ import XCTest
 final class SignInTests: XCTestCase {
     /// The words of the other button need more than one line then.
     func testAppleButtonIsAsLargeAtTheLargestText() throws {
-        let isWanted = try ScreenRecorder.isWanted("signin-ways", in: "SignIn", devices: ["ipad", "duo"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("signin-ways", in: "SignIn", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("signin-ways-largest", scene: "SignIn/ways")
         try recorder.restart(.largest)
         let buttons = recorder.app.buttons

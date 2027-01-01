@@ -56,6 +56,12 @@ extension XCUIApplication {
 
 @MainActor
 extension XCTestCase {
+    /// Skips a test in a run that did not ask for its recording, with what `ScreenRecorder.isWanted` takes.
+    func skipUnlessWanted(_ name: String, in group: String, devices: [String]? = nil, iphone: Bool = true) throws {
+        let isWanted = try ScreenRecorder.isWanted(name, in: group, devices: devices, iphone: iphone)
+        try XCTSkipUnless(isWanted, "This run does not record it")
+    }
+
     /// Turns the phone on its side until the test ends. It does not lie there for the recordings after it, even when the
     /// test stops at a failure: that one skips every `defer`.
     func layOnItsSide(_ app: XCUIApplication) {

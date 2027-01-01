@@ -14,8 +14,7 @@ final class CommentTests: XCTestCase {
     ) throws -> ScreenRecorder {
         continueAfterFailure = false
         let name = "\(component.lowercased())-\(example)"
-        let isWanted = try ScreenRecorder.isWanted(component == "Comment" ? "comment-answering" : name, in: component)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(component == "Comment" ? "comment-answering" : name, in: component)
         return try ScreenRecorder("\(name)-\(kind)", scene: "\(component)/\(example)")
     }
 
@@ -73,8 +72,7 @@ final class CommentTests: XCTestCase {
     func testSentCommentStaysAboveTheField() throws {
         continueAfterFailure = false
         let name = "comment-sending"
-        let isWanted = try ScreenRecorder.isWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
         let app = try ScreenRecorder("\(name)-measured", scene: "Comment/sending").app
         let composer = field(app), sending = app.staticTexts["傳送中"].firstMatch
         XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
@@ -118,8 +116,7 @@ final class CommentTests: XCTestCase {
     func testFirstTouchSends() throws {
         continueAfterFailure = false
         let name = "comment-sending"
-        let isWanted = try ScreenRecorder.isWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
         let app = try ScreenRecorder("\(name)-touched", scene: "Comment/sending").app
         let composer = field(app)
         XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
@@ -295,7 +292,7 @@ final class CommentTests: XCTestCase {
     /// Without avatars a reply begins where the comment above it does.
     func testLargestTextHasTheWholeWidth() throws {
         let name = "comment-thread"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "Comment"), "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment")
         let recorder = try ScreenRecorder("\(name)-measured", scene: "Comment/thread")
         try recorder.restart(.largest)
         let names = ["林以澄", "許家禾"].map {
@@ -308,7 +305,7 @@ final class CommentTests: XCTestCase {
     /// Whoever changes a comment can always reach the button to send it, also when the words fill the page.
     func testCheckmarkIsNotCoveredAtTheLargestText() throws {
         let name = "comment-editing"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "Comment"), "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment")
         let recorder = try ScreenRecorder("\(name)-measured", scene: "Comment/editing")
         try recorder.restart(.largest)
         let app = recorder.app
@@ -351,7 +348,7 @@ final class CommentTests: XCTestCase {
     /// behind the keyboard, also when there is no room for the photos.
     func testLineBelowPhotosIsNotCoveredWhenThePhoneTurns() throws {
         let name = "comment-composer"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "Comment"), "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment")
         let recorder = try ScreenRecorder("\(name)-test", scene: "Comment/composer")
         let app = recorder.app
         let photo = app.images["壞掉的燈"].firstMatch, send = app.buttons["傳送"].firstMatch, words = field(app)

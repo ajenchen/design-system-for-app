@@ -12,8 +12,7 @@ final class UndoTests: XCTestCase {
 
     private func open(_ example: String, devices: [String]? = nil) throws {
         continueAfterFailure = false
-        let isWanted = try ScreenRecorder.isWanted("undo-\(example)", in: "Undo", devices: devices)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("undo-\(example)", in: "Undo", devices: devices)
         recorder = try ScreenRecorder("undo-\(example)-measured", scene: "Undo/\(example)")
     }
 

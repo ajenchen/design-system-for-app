@@ -62,8 +62,7 @@ final class PeopleScreenTests: XCTestCase {
 
     /// The page where an app lets people choose several contacts. Those without a mail address cannot be chosen.
     func testChoosingContacts() throws {
-        let isWanted = try ScreenRecorder.isWanted("peoplepicker-ios", in: "PeoplePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("peoplepicker-ios", in: "PeoplePicker")
         let recorder = try ScreenRecorder("peoplepicker-ios-chosen", scene: "PeoplePicker/ios")
         for (look, name) in [(ScreenRecorder.Look.standard, "standard"), (.dark, "dark"), (.largest, "largest")] {
             if look != .standard { try recorder.restart(look) }
@@ -77,8 +76,7 @@ final class PeopleScreenTests: XCTestCase {
 
     /// Where the page of iOS to choose photos says how many are possible, and what is left when they are chosen.
     func testChoosingPhotos() throws {
-        let isWanted = try ScreenRecorder.isWanted("peoplepicker-ios", in: "PeoplePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("peoplepicker-ios", in: "PeoplePicker")
         PhotoLibrary.fill()
         let recorder = try ScreenRecorder("peoplepicker-ios-photos", scene: "PhotosPicker/menu")
         for look in [ScreenRecorder.Look.standard, .largest] {

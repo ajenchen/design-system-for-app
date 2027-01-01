@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class ColorTests: XCTestCase {
     func testIncreasedContrastIsEnough() throws {
-        try XCTSkipUnless(ScreenRecorder.isWanted("color-contrast", in: "Color"), "This run does not record it")
+        try skipUnlessWanted("color-contrast", in: "Color")
         continueAfterFailure = true
         let recorder = try ScreenRecorder("color-contrast-measured", scene: "Color/hues")
         for look in [ScreenRecorder.Look.standard, .dark] {

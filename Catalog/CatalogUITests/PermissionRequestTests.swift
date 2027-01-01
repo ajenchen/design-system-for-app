@@ -6,7 +6,7 @@ final class PermissionRequestTests: XCTestCase {
     /// The page before the question of iOS stays when somebody pulls it down, and goes with its only button.
     func testExplanationStays() throws {
         let name = "permissionrequest-explain"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "PermissionRequest"), "This run does not record it")
+        try skipUnlessWanted(name, in: "PermissionRequest")
         let recorder = try ScreenRecorder("\(name)-walk", scene: "PermissionRequest/explain")
         let app = recorder.app
         let next = app.buttons["繼續"].firstMatch

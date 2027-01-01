@@ -7,9 +7,7 @@ final class IOSFaultTests: XCTestCase {
     /// `Slider` with `enabledBounds` ends the app. When Apple has repaired it, the expected failure does not come and
     /// this test fails: then the warning in Slider.spec.md goes.
     func testSliderWithBounds() throws {
-        try XCTSkipUnless(
-            ScreenRecorder.isWanted("iosfaults-slider-bounds", in: "IOSFaults"), "This run does not record it"
-        )
+        try skipUnlessWanted("iosfaults-slider-bounds", in: "IOSFaults")
         let recorder = try ScreenRecorder("iosfaults-slider-bounds-test", scene: "IOSFaults/slider-bounds")
         let button = recorder.app.buttons["只能選到12歲"].firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 10))
@@ -23,7 +21,7 @@ final class IOSFaultTests: XCTestCase {
     /// Apple has repaired it, the expected failure does not come and this test fails: then `.id(colorScheme)` goes.
     func testAppleButtonInDark() throws {
         let name = "iosfaults-apple-button"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "IOSFaults"), "This run does not record it")
+        try skipUnlessWanted(name, in: "IOSFaults")
         for page in ["", "-ours"] {
             let recorder = try ScreenRecorder("\(name)\(page)-measured", scene: "IOSFaults/apple-button\(page)")
             try recorder.restart(.dark)
@@ -43,7 +41,7 @@ final class IOSFaultTests: XCTestCase {
     /// expected failure does not come and this test fails: then what `BarAboveList` adds below the last row goes.
     func testListComesBack() throws {
         let name = "iosfaults-list-comes-back"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "IOSFaults"), "This run does not record it")
+        try skipUnlessWanted(name, in: "IOSFaults")
         for page in ["", "-ours"] {
             let recorder = try ScreenRecorder("\(name)\(page)-walk", scene: "IOSFaults/list-comes-back\(page)")
             let app = recorder.app

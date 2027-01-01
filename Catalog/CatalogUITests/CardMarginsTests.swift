@@ -8,10 +8,7 @@ import XCTest
 final class CardMarginsTests: XCTestCase {
     func testABarDoesNotMoveTheCards() throws {
         continueAfterFailure = true
-        let isWanted = try ScreenRecorder.isWanted(
-            "layout-card-margins", in: "Layout", devices: ["ipad", "duo", "duo-folded"]
-        )
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("layout-card-margins", in: "Layout", devices: ["ipad", "duo", "duo-folded"])
         let recorder = try ScreenRecorder("layout-card-margins-walk", scene: "Layout/card-margins"), app = recorder.app
         defer { XCUIDevice.shared.orientation = .portrait }
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {

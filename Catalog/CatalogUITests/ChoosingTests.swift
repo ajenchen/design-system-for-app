@@ -161,8 +161,7 @@ final class ChoosingTests: XCTestCase {
 
     /// Three ways to keep iOS from choosing a row, before and after a tap on each.
     func testRowsThatIOSDoesNotChoose() throws {
-        let isWanted = try ScreenRecorder.isWanted("selectionlist-unavailable-ios", in: "SelectionList")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("selectionlist-unavailable-ios", in: "SelectionList")
         let recorder = try ScreenRecorder(
             "selectionlist-unavailable-ios-touched", scene: "SelectionList/unavailable-ios"
         )
@@ -181,8 +180,7 @@ final class ChoosingTests: XCTestCase {
     /// Where a row that is a menu takes a touch, that of iOS and ours: on its words, from the edge down, and on the plus
     /// at its end. Beside the plus is the margin of the card, where a menu of iOS does not open either.
     func testWholeRowOpensTheMenu() throws {
-        let isWanted = try ScreenRecorder.isWanted("filtereditor-empty", in: "FilterEditor")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("filtereditor-empty", in: "FilterEditor")
         let recorder = try ScreenRecorder("filtereditor-empty-touch", scene: "FilterEditor/empty")
         let app = recorder.app
         var closed: [String] = []
@@ -379,8 +377,7 @@ final class ChoosingTests: XCTestCase {
 
     /// A tap opens the page and changes nothing. Only the conditions there do.
     func testFilterButtonStaysAsItIs() throws {
-        let isWanted = try ScreenRecorder.isWanted("filtereditor-button", in: "FilterEditor")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("filtereditor-button", in: "FilterEditor")
         let recorder = try ScreenRecorder("filtereditor-button-test", scene: "FilterEditor/button")
         let app = recorder.app
         let button = app.navigationBars["器材"].buttons["過濾條件"].firstMatch, page = app.navigationBars["過濾"]
@@ -417,8 +414,7 @@ final class ChoosingTests: XCTestCase {
 
     private func start(_ example: String, of component: String) throws -> XCUIApplication {
         let name = "\(component.lowercased())-\(example)"
-        let isWanted = try ScreenRecorder.isWanted(name, in: component)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: component)
         return try ScreenRecorder("\(name)-test", scene: "\(component)/\(example)").app
     }
 

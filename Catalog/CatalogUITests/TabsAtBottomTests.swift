@@ -8,8 +8,7 @@ final class TabsAtBottomTests: XCTestCase {
     func testFieldTakesThePlaceOfTheTabs() throws {
         continueAfterFailure = false
         let name = "layout-field-in-tabs"
-        let isWanted = try ScreenRecorder.isWanted(name, in: "Layout", devices: ["duo"], iphone: false)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: "Layout", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("\(name)-upright", scene: "Layout/field-in-tabs")
         let app = recorder.app
         let photo = app.buttons["加入照片"].firstMatch

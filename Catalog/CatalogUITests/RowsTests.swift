@@ -422,8 +422,7 @@ final class RowsTests: XCTestCase {
     }
 
     private func recorder(_ scene: String) throws -> ScreenRecorder {
-        let isWanted = try ScreenRecorder.isWanted("layout-\(scene)", in: "Layout")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("layout-\(scene)", in: "Layout")
         return try ScreenRecorder("layout-\(scene)-measured", scene: "Layout/\(scene)")
     }
 
