@@ -362,6 +362,7 @@ final class RichTextModel: NSObject {
         text = new
         pasted = nil
         bare = nil
+        isPaste = false
         view.attributedText = shown
         view.arrangeLists(next: look(ofMarkerBehind: shown, in: new) ?? [:])
         if isOther { start = (new, view.stored) }
@@ -840,7 +841,7 @@ extension RichTextModel: UITextPasteDelegate {
             isPaste = words.length + gone.length > 0
             if isPaste { prepare(gone, for: words.string) }
             // An item has its own marker: nothing is left of one that is pasted into it.
-            if words.length == 0, isInList { bare = (look, rest) }
+            if isPaste, words.length == 0, isInList { bare = (look, rest) }
         }
         let hasWholeLines = words.string.contains(where: \.isNewline)
         let last = self.look(ofMarkerBehind: words, in: new, after: above)
