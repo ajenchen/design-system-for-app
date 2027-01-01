@@ -6,7 +6,6 @@ enum BadgeExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "tabs": TabBadges()
-        case "toolbar": ToolbarBadges()
         case "rows": RowBadges()
         default: MissingExample(id: id)
         }
@@ -24,6 +23,16 @@ private struct TabBadges: View {
                         }
                     }
                     .navigationTitle("器材")
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("借用籃", systemImage: "basket") {}
+                                .badge(2)
+                        }
+                        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("通知，有新的", systemImage: "bell.badge") {}
+                        }
+                    }
                 }
             }
             Tab("借用", systemImage: "calendar") { Color.clear }
@@ -32,26 +41,6 @@ private struct TabBadges: View {
                 .badge(128)
             Tab("我的", systemImage: "person") { Color.clear }
                 .badge(0)
-        }
-    }
-}
-
-private struct ToolbarBadges: View {
-    var body: some View {
-        List(SampleData.equipment.prefix(4)) { item in
-            ItemRow(item.name, subtitle: item.place.name) {
-                Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("借用籃", systemImage: "basket") {}
-                    .badge(2)
-            }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("通知，有新的", systemImage: "bell.badge") {}
-            }
         }
     }
 }
