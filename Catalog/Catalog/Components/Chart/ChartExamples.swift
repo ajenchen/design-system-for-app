@@ -137,8 +137,12 @@ private struct LoansPerPlace: View {
                     BarMark(x: .value("借出", count), y: .value("地點", place))
                         .accessibilityLabel(place)
                         .accessibilityValue("\(count)件")
+                        // The axis of iOS 27 puts a name on the line between two bars, where the upper one covers it.
+                        .annotation(position: .top, alignment: .leading) {
+                            Text(place).font(.caption2).foregroundStyle(.secondary).accessibilityHidden(true)
+                        }
                 }
-                .chartYAxis { AxisMarks(position: .leading) }
+                .chartYAxis(.hidden)
                 .frame(height: height)
             }
         }
@@ -148,53 +152,58 @@ private struct LoansPerPlace: View {
 private struct LoansPerTopic: View {
     private struct Part: Identifiable {
         let topic: String
-        let shape: BasicChartSymbolShape
         let month: Date
         let count: Int
+        /// How many lie below it in the same bar.
+        let below: Int
 
         var id: String { month.formatted(.iso8601) + topic }
     }
 
     /// As wide as between the parts of the storage of an iPhone in Settings: Chart.spec.md.
     private static let gap: CGFloat = 1
-    /// As large as iOS draws the points of a line and the shapes of the legend: `chart-lines`.
-    private static let symbol: CGFloat = 8
 
     private static let topics: [(name: String, shape: BasicChartSymbolShape, counts: [Int])] = [
         ("攝影", .circle, [120, 134, 151, 162]), ("露營", .square, [60, 82, 74, 98]),
         ("園藝", .triangle, [31, 44, 63, 87]), ("天文", .diamond, [48, 39, 52, 41]),
     ]
 
-    private let parts: [Part] = topics.flatMap { topic, shape, counts in
-        counts.enumerated().map { index, count in
-            Part(
-                topic: topic, shape: shape,
-                month: Calendar.current.date(byAdding: .month, value: index - 4, to: SampleData.today)!, count: count
-            )
+    private static let parts: [Part] = {
+        var parts: [Part] = []
+        for index in 0..<4 {
+            let month = Calendar.current.date(byAdding: .month, value: index - 4, to: SampleData.today)!
+            var below = 0
+            for topic in topics {
+                let count = topic.counts[index]
+                parts.append(Part(topic: topic.name, month: month, count: count, below: below))
+                below += count
+            }
         }
-    }
+        return parts
+    }()
 
     var body: some View {
         List {
             Section("每個月借了什麼") {
-                Chart(parts) { part in
+                Chart(Self.parts) { part in
                     BarMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.count))
                         .foregroundStyle(by: .value("主題", part.topic))
-                        // Gives the legend the shapes too.
-                        .symbol(by: .value("主題", part.topic))
                         // The upper edge of each part comes down: 「adding separators between the marks can help people
                         // distinguish individual ones」,
                         // https://developer.apple.com/design/human-interface-guidelines/charts
                         .offset(x: 0, yStart: 0, yEnd: Self.gap)
                         .accessibilityLabel("\(part.month.formatted(.dateTime.month(.wide)))，\(part.topic)")
                         .accessibilityValue("\(part.count)件")
-                        .annotation(position: .overlay) {
-                            // White is below 3:1 on the green and the orange of iOS, in light and in dark mode:
-                            // 「it’s important that there’s enough contrast between foreground text and icons and
-                            // background colors」,
-                            // https://developer.apple.com/design/human-interface-guidelines/accessibility
-                            part.shape.fill(.black).frame(width: Self.symbol, height: Self.symbol)
-                        }
+                    // In the middle of its part. A bar has no shape of its own, and only a point gives the legend one.
+                    PointMark(
+                        x: .value("月", part.month, unit: .month), y: .value("借出", part.below + part.count / 2)
+                    )
+                    .symbol(by: .value("主題", part.topic))
+                    // White is below 3:1 on the green and the orange of iOS, in light and in dark mode: 「it’s important
+                    // that there’s enough contrast between foreground text and icons and background colors」,
+                    // https://developer.apple.com/design/human-interface-guidelines/accessibility
+                    .foregroundStyle(.black)
+                    .accessibilityHidden(true)
                 }
                 .chartSymbolScale(domain: Self.topics.map(\.name), range: Self.topics.map(\.shape))
                 .frame(height: .chartToRead)
