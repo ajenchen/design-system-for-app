@@ -120,13 +120,13 @@
       "下面是 iOS 的清單，不是這個元件": [
         "底(日期)"
       ],
-      "另一個符號，圖一樣大": [
-        "Avatar(leaf) 的符號"
+      "名字前面的小圖示，量過（avatar-inline-symbol、item-row-picture-to-name）；站在哪裡是使用者決定的": [
+        "Avatar(leaf)"
       ]
     }
   },
   "without": {
     "long": "跟「thing」一樣：名字折成幾行，按鈕跟著往下",
-    "write": "跟「thing」一樣：名字是可以寫的欄位，寫的時候標題列多一顆 ✓"
+    "write": "跟「thing」一樣：名字是可以寫的欄位，前面是小圖示，寫的時候標題列多一顆 ✓"
   }
 }

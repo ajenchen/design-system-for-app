@@ -349,6 +349,9 @@
         "線 1",
         "線 2",
         "線 3"
+      ],
+      "白色的符號在漸層上，邊分不清楚，改量白色的地方：avatar-company-symbol、avatar-company-low": [
+        "Avatar(東館文具行) 的符號"
       ]
     },
     "avatar-sizes/standard": {
@@ -395,6 +398,11 @@
       ],
       "第四個人，跟前面三個一樣疊": [
         "第四張臉"
+      ]
+    },
+    "avatar-shapes/standard": {
+      "照片還沒來時畫的符號，跟「地圖」一樣是一張圖片的符號（`loading-maps-place-4`），放在哪裡跟其他的圖一樣": [
+        "Avatar(星空攝影展) 的符號"
       ]
     }
   },

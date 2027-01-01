@@ -235,8 +235,20 @@
           402,
           76
         ],
-        "ground": "#ffffff",
+        "ground": "#f3f2f6",
         "parts": [
+          {
+            "name": "卡片",
+            "kind": "底",
+            "at": [
+              15.2,
+              2.4,
+              371.5,
+              72.2
+            ],
+            "colour": "#ffffff",
+            "corner": 26.7
+          },
           {
             "name": "圖",
             "kind": "圖",
@@ -292,7 +304,19 @@
             ],
             "colour": "#0087ff"
           }
-        ]
+        ],
+        "in": [
+          "圖",
+          "名字",
+          "版本",
+          "按鈕",
+          "按鈕的字"
+        ],
+        "words": {
+          "名字": "Exercise App",
+          "版本": "Version 1.4 (72)",
+          "按鈕的字": "Open"
+        }
       },
       "same": {
         "Avatar(lightbulb)": "圖",
@@ -323,8 +347,19 @@
           402,
           84
         ],
-        "ground": "#ffffff",
+        "ground": "#f1f1f6",
         "parts": [
+          {
+            "name": "卡片",
+            "kind": "底",
+            "at": [
+              15.7,
+              11.2,
+              370.7,
+              72.8
+            ],
+            "colour": "#ffffff"
+          },
           {
             "name": "圖示",
             "kind": "符號",
@@ -364,14 +399,31 @@
               53.5,
               239.9,
               15
-            ]
+            ],
+            "colour": "#7c7c7c"
           }
-        ]
+        ],
+        "in": [
+          "圖示",
+          "名字",
+          "時間"
+        ],
+        "words": {
+          "名字": "Schedule started",
+          "時間": "9:35 AM"
+        }
       },
       "same": {
         "Avatar(bell)": "圖示",
         "Text(星期五晚上的星空講座改到屋頂菜園，請從東側的樓梯)": "名字",
         "Text(9:30)": "時間"
+      },
+      "because": {
+        "使用者：一列的排法": [
+          "Avatar(bell)，和右邊的 Text(星期五晚上的星空講座改到屋頂菜園，請從東側的樓梯)｜高低",
+          "Text(星期五晚上的星空講座改到屋頂菜園，請從東側的樓梯)，到右邊的 Text(9:30)",
+          "Text(星期五晚上的星空講座改到屋頂菜園，請從東側的樓梯)，和右邊的 Text(9:30)｜高低"
+        ]
       }
     },
     {
@@ -379,7 +431,7 @@
       "ours": {
         "example": "itemrow-open-ipad",
         "in": [
-          "Button(三腳架、攝影棚、可借用)"
+          "Button(三腳架、可借用、攝影棚)"
         ]
       },
       "ios": {
@@ -390,12 +442,12 @@
         ]
       },
       "same": {
-        "Button(三腳架、攝影棚、可借用)": "Button(一般)",
+        "Button(三腳架、可借用、攝影棚)": "Button(一般)",
         "Text(三腳架) 1": "Text(一般) 2"
       },
       "because": {
         "使用者：主色": [
-          "Button(三腳架、攝影棚、可借用)｜顏色"
+          "Button(三腳架、可借用、攝影棚)｜顏色"
         ],
         "使用者：標籤的樣子和位置": [
           "Tag(可借用) 1",
@@ -413,14 +465,16 @@
         "Text(附近的工作坊)",
         "Text(要先開啟這台手機的通知，才會收到提醒。)"
       ],
-      "驚嘆號量過（item-row-importance），標籤是使用者決定的，其他的跟上面那一列一樣": [
-        "Button(重要性高 圖書室的冷氣在滴水、處理中、許家禾)"
+      "驚嘆號量過（item-row-importance），標籤是使用者決定的，名字折行時標籤在名字下面，其他的跟上面那一列一樣": [
+        "Button(活動中心的投影機開不了，換過燈泡也一樣、等東館櫃)"
       ],
       "iOS 的開關，變淡也是 iOS 畫的": [
         "底(歸還提醒)"
       ],
       "載入中的形狀，iOS 的 `redacted` 畫的": [
-        "底(器材的名字在這裡)"
+        "底(器材的名字在這裡)",
+        "Avatar(circle) 2",
+        "Tag(可借用) 2"
       ],
       "那則訊息說了什麼，在「看誰寄來什麼、說了什麼」比過": [
         "Text(望遠鏡可以多借兩天嗎？)"
@@ -681,6 +735,39 @@
       "標籤，在 Tag 比過；放在哪裡是使用者決定的": [
         "Tag(報名中)",
         "Text(報名中)"
+      ]
+    },
+    "itemrow-trailing/standard": {
+      "沒有按鈕的列：值、標籤、箭頭和開關，iOS 的清單放的，標籤在 Tag 比過": [
+        "底(還露營燈)"
+      ]
+    },
+    "https://cdsassets.apple.com/live/7WUAS350/images/home/ios-26-iphone-16-pro-home-security-activity-history.png": {
+      "名字下面的一行灰字，在「不打開那一頁，直接做一件事」比過；我們的這一則一句話就說完，沒有那一行": [
+        "說明"
+      ]
+    },
+    "itemrow-open-ipad/standard": {
+      "右邊那一欄，是打開的那一頁": [
+        "底(三腳架) 2",
+        "底(狀態)",
+        "符號"
+      ],
+      "圖：這一列的在「從一份清單裡找到要的那一個」比過，右邊那一頁的在 ItemHeader 比過": [
+        "Avatar(camera.aperture) 1",
+        "Avatar(camera.aperture) 2"
+      ],
+      "清單的其他列，沒有打開": [
+        "Avatar(lamp.table)",
+        "Avatar(videoprojector)",
+        "Avatar(music.microphone)",
+        "Avatar(wrench.and.screwdriver)",
+        "Avatar(lightbulb)",
+        "Avatar(binoculars)",
+        "Avatar(leaf)"
+      ],
+      "名字下面的一行灰字，在「不打開那一頁，直接做一件事」比過；這裡在藍底上，跟名字一樣變白": [
+        "Text(攝影棚)"
       ]
     }
   },
