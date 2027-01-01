@@ -194,16 +194,22 @@ if ! run_tests; then
     date "+%T The test runner did not start. Once more…"
     ! run_tests || failed=
   fi
-  # A screen that stops answering ends the test, and with it every example that comes after it. A walk through an app
-  # of Apple is a test of its own.
+  # A screen that stops answering ends the test, and with it every example that comes after it. On a busy Mac the first
+  # start of the app can take longer than Xcode waits. A walk through an app of Apple is a test of its own.
   left=
   for name in ${only//,/ }; do
-    [ "build/recordings/$name" -nt build/status-bar.log ] || [[ $name == system-screens-* ]] || grep -q "^recorded $name " build/test.log || left+=${left:+,}$name
+    [ -n "$(find "build/recordings/$name" -name "*.png" -newer build/status-bar.log 2> /dev/null)" ] ||
+      [[ $name == system-screens-* ]] || grep -q "^recorded $name " build/test.log || left+=${left:+,}$name
   done
-  if [ -n "$failed" ] && [ -n "$left" ] && [ "$left" != "$only" ]; then
-    date "+%T These were never begun, so they get a test of their own: $left"
+  late="while launching application via Xcode" isLate=
+  if grep -q "$late" build/test.log && [ -z "$(grep "error: -\[" build/test.log | grep -v "$late")" ]; then isLate=1; fi
+  if [ -n "$failed" ] && [ -n "$left" ] && { [ "$left" != "$only" ] || [ -n "$isLate" ]; }; then
+    date "+%T These have no picture, so they get a test of their own: $left"
     mv build/test.log build/test-first.log
     TEST_RUNNER_RECORDING_ONLY=$left run_tests || true
+    # Nothing else was wrong the first time, so nothing is when every test that failed has passed now.
+    named() { sed -nE "s/^Test Case '(.*)' $1 .*/\1/p" "$2" | sort -u; }
+    [ -z "$isLate" ] || [ -n "$(comm -23 <(named failed build/test-first.log) <(named passed build/test.log))" ] || failed=
     cat build/test.log >> build/test-first.log
     mv build/test-first.log build/test.log
   fi
