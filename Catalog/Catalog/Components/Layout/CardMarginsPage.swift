@@ -95,8 +95,10 @@ struct CardMarginsPage: View {
         ScrollView {
             VStack {
                 ForEach(["投影機", "延長線"], id: \.self) { name in
-                    Color.clear.frame(height: 44).overlay { Text(name) }.accessibilityElement(children: .ignore)
+                    // With its text inside, the element would be as wide as the text.
+                    Color.clear.frame(height: 44).accessibilityElement()
                         .accessibilityLabel(name).accessibilityAddTraits(.isStaticText)
+                        .overlay { Text(name).accessibilityHidden(true) }
                 }
             }
             .pageMargins()
