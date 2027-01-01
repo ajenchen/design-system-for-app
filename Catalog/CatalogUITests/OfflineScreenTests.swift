@@ -317,7 +317,7 @@ final class OfflineScreenTests: XCTestCase {
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         try network(Loss.offline.rawValue)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
-        app.cells.containing(NSPredicate(format: "label CONTAINS %@", "三腳架")).firstMatch.tap()
+        app.row("三腳架").tap()
         XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 10), "The page")
         try network("on")
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))

@@ -24,7 +24,7 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.step(from: "places", to: "filtered", on: app.buttons["圖書室"].firstMatch)
 
         try recorder.restart()
-        let telescope = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "天文望遠鏡")).firstMatch
+        let telescope = app.row("天文望遠鏡")
         try recorder.step(from: "list", to: "detail", on: telescope)
         try recorder.step(from: "detail", to: "form", on: app.buttons["借用"].firstMatch)
         let purpose = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "選填")).firstMatch
@@ -69,15 +69,12 @@ final class EquipmentLoanTests: XCTestCase {
     func testFold() throws {
         let recorder = try ScreenRecorder.flow("equipment-loan-fold", product: "equipment-loan")
         let app = recorder.app
-        func row(_ name: String) -> XCUIElement {
-            app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-        }
         let purpose = app.textFields.matching(NSPredicate(format: "label == %@ OR placeholderValue == %@", "用途", "選填")).firstMatch
         let end = CGVector(dx: 0.97, dy: 0.5)
         try recorder.turnHinge(to: 0)
         try recorder.restart()
         try recorder.shoot("list")
-        try recorder.step(from: "list", to: "detail", on: row("天文望遠鏡"))
+        try recorder.step(from: "list", to: "detail", on: app.row("天文望遠鏡"))
         try recorder.step(from: "detail", to: "form", on: app.buttons["借用"].firstMatch)
         try recorder.step(from: "form", to: "writing", on: purpose) { $0.write("看月") }
         purpose.startWriting(at: end)
@@ -103,7 +100,7 @@ final class EquipmentLoanTests: XCTestCase {
 
         // Whoever goes to another one on the large display stays at that one.
         try recorder.turnHinge(to: 180)
-        row("三腳架").tap()
+        app.row("三腳架").tap()
         try recorder.turnHinge(to: 0)
         let borrow = app.buttons["借用"].firstMatch
         XCTAssertTrue(borrow.waitForExistence(timeout: 10) && borrow.isHittable, "Folding the phone leaves the page")
@@ -164,11 +161,11 @@ final class EquipmentLoanTests: XCTestCase {
     private func openForm(_ name: String, onlyAvailable: Bool = false) throws -> XCUIApplication {
         try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan")
         let app = try ScreenRecorder(name, scene: "equipment-loan").app
-        let telescope = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "天文望遠鏡")).firstMatch
+        let telescope = app.row("天文望遠鏡")
         XCTAssertTrue(telescope.waitForExistence(timeout: 10), "The list")
         if onlyAvailable {
             available(in: app).tap()
-            let lent = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "投影機")).firstMatch
+            let lent = app.row("投影機")
             XCTAssertTrue(lent.waitForNonExistence(timeout: 10), "The filter")
         }
         telescope.tap()

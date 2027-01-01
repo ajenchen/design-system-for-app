@@ -117,7 +117,7 @@ final class ItemRowTests: XCTestCase {
         ]
         for (name, _) in rows {
             // The buttons at the bottom of an open iPhone Duo lie on the last rows, and would take the tap.
-            let hidden = row(name, in: app).frame.maxY - (recorder.screen.height - 80)
+            let hidden = app.row(name).frame.maxY - (recorder.screen.height - 80)
             if hidden > 0 {
                 let start = title(rows[0].0, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
                 let end = start.withOffset(CGVector(dx: 0, dy: -hidden - 10))
@@ -140,12 +140,8 @@ final class ItemRowTests: XCTestCase {
         }
     }
 
-    private func row(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-    }
-
     private func title(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        row(name, in: app).staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        app.row(name).staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
     }
 
     private func checkWords(
@@ -159,13 +155,13 @@ final class ItemRowTests: XCTestCase {
             let marks = CGRect(origin: title.origin, size: CGSize(width: 14, height: title.height))
             XCTAssertGreaterThan(picture.contrast(in: marks), 3, "The first letters of \(name)")
             // The small picture that says what kind it is. A picture with a ground of its own keeps its colour.
-            let small = row(name, in: app).images.allElementsBoundByIndex.map(\.frame)
+            let small = app.row(name).images.allElementsBoundByIndex.map(\.frame)
                 .filter { $0.maxX < title.minX && $0.width < 30 }
             for frame in small { XCTAssertGreaterThan(picture.contrast(in: frame), 3, "The picture of \(name)") }
             for word in words {
                 let named = NSPredicate(format: "label CONTAINS %@", word)
                 // A tag is a text as well, with its words as another one in it.
-                let texts = row(name, in: app).staticTexts.matching(named).allElementsBoundByIndex.map(\.frame)
+                let texts = app.row(name).staticTexts.matching(named).allElementsBoundByIndex.map(\.frame)
                 guard let text = texts.min(by: { $0.width < $1.width }) else {
                     XCTFail("\(word): \(app.debugDescription)")
                     continue
@@ -182,7 +178,7 @@ final class ItemRowTests: XCTestCase {
     func testButtonIsEasyToTouch() throws {
         try skipUnlessWanted("itemrow-trailing", in: "ItemRow")
         let app = try ScreenRecorder("itemrow-trailing-touch", scene: "ItemRow/trailing").app
-        let row = app.cells.containing(NSPredicate(format: "label CONTAINS '補光燈'")).firstMatch
+        let row = app.row("補光燈")
         XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
         let button = row.buttons["借用"].firstMatch.frame
         XCTAssertGreaterThanOrEqual(min(button.width, button.height), 43.5, "\(button)")

@@ -71,7 +71,7 @@ final class ChoosingTests: XCTestCase {
     /// The server suggests three events, and the one that was found is none of them.
     func testWhatWasFoundCanStillBeTakenOut() throws {
         let app = try start("found", of: "FilterEditor")
-        let rule = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "快速過濾")).firstMatch
+        let rule = app.row("快速過濾")
         XCTAssertTrue(rule.waitForExistence(timeout: 10))
         rule.tap()
         let suggested = row("屋頂觀星夜", in: app), found = row("親子木工課", in: app)
@@ -304,7 +304,7 @@ final class ChoosingTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "規則")).firstMatch.tap()
         app.buttons["隱藏"].firstMatch.tap()
         app.navigationBars["狀態"].buttons.firstMatch.tap()
-        let rule = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "隱藏：「維修中」")).firstMatch
+        let rule = app.row("隱藏：「維修中」")
         XCTAssertTrue(rule.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(all.exists)
         XCTAssertTrue(app.buttons["加入規則"].firstMatch.exists)
@@ -330,12 +330,9 @@ final class ChoosingTests: XCTestCase {
     /// filters nothing and takes no place.
     func testRowSaysWhatIsGone() throws {
         let app = try start("gone", of: "FilterEditor")
-        let rule = { (words: String) in
-            app.cells.containing(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
-        }
-        let place = rule("顯示：「攝影棚」、1個已經不在的項目")
+        let place = app.row("顯示：「攝影棚」、1個已經不在的項目")
         XCTAssertTrue(place.waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(rule("顯示：1個已經不在的項目").exists, app.debugDescription)
+        XCTAssertTrue(app.row("顯示：1個已經不在的項目").exists, app.debugDescription)
         XCTAssertTrue(app.buttons["加入過濾條件"].firstMatch.isEnabled, "Two of three rules")
         place.tap()
         let library = row("圖書室", in: app)
@@ -343,7 +340,7 @@ final class ChoosingTests: XCTestCase {
         library.tap()
         app.navigationBars["地點"].buttons.firstMatch.tap()
         // In the order of the list, not of the taps.
-        XCTAssertTrue(rule("顯示：「圖書室」、「攝影棚」").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.row("顯示：「圖書室」、「攝影棚」").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(place.exists)
     }
 
@@ -353,7 +350,7 @@ final class ChoosingTests: XCTestCase {
         let words = app.staticTexts.matching(NSPredicate(format: "label == %@", "符合其中一條規則即可。"))
         XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(words.count, 1, "Only 「名稱」 has more than one rule")
-        app.cells.containing(NSPredicate(format: "label CONTAINS %@", "包含「架」")).firstMatch.swipeLeft()
+        app.row("包含「架」").swipeLeft()
         // A long swipe deletes at once.
         let delete = app.buttons["刪除"].firstMatch
         if delete.waitForExistence(timeout: 2) { delete.tap() }
@@ -367,7 +364,7 @@ final class ChoosingTests: XCTestCase {
         let most = app.staticTexts["最多3條規則。"].firstMatch
         XCTAssertTrue(most.waitForExistence(timeout: 10), app.debugDescription)
         for one in adding { XCTAssertFalse(one.isEnabled, one.label) }
-        app.cells.containing(NSPredicate(format: "label CONTAINS %@", "包含「燈」")).firstMatch.swipeLeft()
+        app.row("包含「燈」").swipeLeft()
         // A long swipe deletes at once.
         let delete = app.buttons["刪除"].firstMatch
         if delete.waitForExistence(timeout: 2) { delete.tap() }
