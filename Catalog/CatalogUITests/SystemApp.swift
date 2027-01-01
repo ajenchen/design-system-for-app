@@ -304,6 +304,12 @@ struct SystemApp {
         return nil
     }
 
+    /// What the calendar of iOS calls the day that is so many days from today.
+    static func nameOfDay(_ days: Int) -> String {
+        Date(timeIntervalSinceNow: 86_400 * TimeInterval(days))
+            .formatted(.dateTime.month().day().locale(Locale(identifier: "zh_TW")))
+    }
+
     /// Pulls a sheet down by its title.
     func pullDown() {
         app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(

@@ -147,8 +147,7 @@ final class SystemDateTests: XCTestCase {
 
     /// Taps a day of the calendar that is open. So many days from today, at most in the month beside this one.
     private func choose(_ days: Int, in system: SystemApp) {
-        let format = Date.FormatStyle.dateTime.month().day().locale(Locale(identifier: "zh_TW"))
-        let name = Date(timeIntervalSinceNow: 86_400 * TimeInterval(days)).formatted(format)
+        let name = SystemApp.nameOfDay(days)
         // The page behind the sheet can have a button for the same day.
         let day = {
             system.app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex

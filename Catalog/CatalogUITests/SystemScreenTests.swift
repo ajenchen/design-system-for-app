@@ -162,8 +162,7 @@ final class SystemScreenTests: XCTestCase {
         reminders.tap("編輯詳細資訊", "詳細資訊", "資訊")
         reminders.tap("日期")
         if daysAgo > 0 {
-            let format = Date.FormatStyle.dateTime.month().day().locale(Locale(identifier: "zh_TW"))
-            let day = Date(timeIntervalSinceNow: -86_400 * TimeInterval(daysAgo)).formatted(format)
+            let day = SystemApp.nameOfDay(-daysAgo)
             let button = reminders.app.buttons.matching(NSPredicate(format: "label CONTAINS %@", day)).firstMatch
             // On the first of a month it stands on the page before.
             if !button.exists { reminders.tap("上個月") }
