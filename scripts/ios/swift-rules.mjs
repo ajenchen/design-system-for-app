@@ -27,10 +27,28 @@ function blocksOf(code) {
   return blocks
 }
 
-/** The lines with a keyboard that has no key to close it, on a page that does not close it when somebody scrolls. */
-const keysThatStay = (code) => blocksOf(code)
-  .filter(({ opener, inner }) => /\bstruct \w+/.test(opener) && /\b(?:Form|List|ScrollView)\b *[({]/.test(inner) && !inner.includes('.scrollDismissesKeyboard('))
-  .flatMap(({ at, inner }) => [...inner.matchAll(/\bNumberFieldRow\(|\.keyboardType\(\.(?:numberPad|decimalPad|phonePad|asciiCapableNumberPad)\)/g)].map(({ index }) => lineAt(code, at + index)))
+/**
+ * Number keys have no key that closes them: `{ file, index }` of such keys on a page that does not close them when somebody
+ * scrolls. A view without a page of its own brings its keys to the page that uses it, as `NumberFieldRow` does. A specification teaches
+ * both the keys and what closes them, so this reads the code as it was before `withoutTaught`.
+ */
+function keysThatStay(sources) {
+  const views = sources.flatMap(({ file, text, whole = text }) => {
+    const code = bare(whole)
+    return blocksOf(code).flatMap(({ opener, at, inner }) => {
+      const name = /\bstruct (\w+)/.exec(opener)?.[1]
+      const closes = /\.scrollDismissesKeyboard\(\.(?:immediately|interactively)\)/.test(inner)
+      return name && !closes ? [{ name, inner, file, isPage: /\b(?:Form|List|ScrollView)\b *[({]/.test(inner), lineOf: (index) => lineAt(code, at + index) }] : []
+    })
+  })
+  const names = new Set(['NumberFieldRow'])
+  const keysIn = ({ inner }) => [...inner.matchAll(new RegExp(`\\b(?:${[...names].join('|')})\\(|\\.keyboardType\\(\\.(?:numberPad|decimalPad|phonePad|asciiCapableNumberPad)\\)`, 'g'))]
+  for (let before; before !== names.size;) {
+    before = names.size
+    for (const view of views) if (!view.isPage && keysIn(view).length > 0) names.add(view.name)
+  }
+  return views.filter(({ isPage }) => isPage).flatMap((view) => [...new Set(keysIn(view).map(({ index }) => view.lineOf(index)))].map((index) => ({ file: view.file, index })))
+}
 
 /** The texts of the code stay, its comments are gone. */
 const said = (text) => text.replace(/(^|\s)\/\/.*/g, (found) => ' '.repeat(found.length))
@@ -58,18 +76,21 @@ const chosen = [
  * modifier, above the view that it changes, or above the member with both. A drawing has its own sizes. `isShown(block)` leaves out
  * what an example has around it and nobody sees as its code.
  */
-export const faultsInSwift = (sources, hasReason) => sources.flatMap(({ file, text, isShown = () => true }) => {
-  const lines = text.split('\n')
-  const code = said(text)
-  const drawings = blocksOf(bare(text)).filter(({ around, inner }) => around.length === 0 && drawing.test(inner) && !words.test(inner))
-  const above = (index) => lines.slice(0, index).findLastIndex((line) => !/^\s*(?:\.|\/\/|$)/.test(line))
-  const member = (index) => lines.slice(0, index).findLastIndex((line) => /^\s*(?:@\w+ )*(?:private |public |static )*(?:var|func|let) .*\{\s*$/.test(line))
-  const isReasoned = (index) => [index, above(index), member(index)].some((at) => at >= 0 && hasReason(lines, at)) || drawings.some(({ from, to }) => from <= index && index <= to)
-  const found = chosen.flatMap(([rule, fault, more]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault, ...more })))
-  const stays = [...new Set(keysThatStay(bare(text)))].map((index) => ({ file, index, fault: '數字鍵盤沒有收起來的鍵：`Form` 加 `.scrollDismissesKeyboard(.immediately)`' }))
-  return [...found, ...stays]
-    .filter(({ index }) => !isReasoned(index) && isShown(lines.slice(index, index + 2).join('\n')))
-})
+export function faultsInSwift(sources, hasReason) {
+  const stay = keysThatStay(sources)
+  return sources.flatMap(({ file, text, isShown = () => true }) => {
+    const lines = text.split('\n')
+    const code = said(text)
+    const drawings = blocksOf(bare(text)).filter(({ around, inner }) => around.length === 0 && drawing.test(inner) && !words.test(inner))
+    const above = (index) => lines.slice(0, index).findLastIndex((line) => !/^\s*(?:\.|\/\/|$)/.test(line))
+    const member = (index) => lines.slice(0, index).findLastIndex((line) => /^\s*(?:@\w+ )*(?:private |public |static )*(?:var|func|let) .*\{\s*$/.test(line))
+    const isReasoned = (index) => [index, above(index), member(index)].some((at) => at >= 0 && hasReason(lines, at)) || drawings.some(({ from, to }) => from <= index && index <= to)
+    const found = chosen.flatMap(([rule, fault, more]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault, ...more })))
+    const stays = stay.filter((one) => one.file === file).map((one) => ({ ...one, fault: '數字鍵盤沒有收起來的鍵：`Form` 加 `.scrollDismissesKeyboard(.immediately)`' }))
+    return [...found, ...stays]
+      .filter(({ index }) => !isReasoned(index) && isShown(lines.slice(index, index + 2).join('\n')))
+  })
+}
 
 // ── What a product takes from iOS or from the library ─────────────────────────────────────────────────────────────────
 
@@ -153,6 +174,7 @@ export function withoutTaught(sources, specifications, { onlyThere = false } = {
   const taught = new Set(specifications.flatMap(codeForProducts).flatMap(callsIn).filter((call) => !onlyThere || !call.says.startsWith('.') || call.owner).map(nameOf))
   return sources.map((source) => ({
     ...source,
+    whole: source.text,
     text: callsIn(source.text).filter((call) => taught.has(nameOf(call)))
       .reduce((text, { at, end }) => text.slice(0, at) + text.slice(at, end).replace(/[^\n]/g, ' ') + text.slice(end), source.text),
   }))

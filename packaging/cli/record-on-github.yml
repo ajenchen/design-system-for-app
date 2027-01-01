@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iphone, ipad, duo, duo-folded]
+        device: [] # github.mjs writes those that have something to record
     env:
       RECORD_DEVICE: ${{ matrix.device }}
     steps:

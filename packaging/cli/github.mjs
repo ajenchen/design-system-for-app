@@ -80,12 +80,12 @@ ${before.repo === repo ? 'It is only what is new since somebody last said yes. '
   writeFileSync(agreed, JSON.stringify({ repo, files: { ...(before.repo === repo && before.files), ...Object.fromEntries(files) } }))
 }
 
-/** @param stage The folder that `handoff` has filled. @param answer The value of --publish. */
-export async function recordOnGitHub({ stage, apps, repo, mayCost, answer }) {
+/** @param stage The folder that `handoff` has filled, with all of it in `folder`. @param answer The value of --publish. */
+export async function recordOnGitHub({ stage, folder, apps, repo, mayCost, answer }) {
   const seen = need(ask('gh', ['api', `repos/${repo}`, '--jq', '.visibility']), `GitHub does not show ${repo}. Is there such a repository, and is gh installed and signed in? gh auth login -s workflow`)
   if (seen !== 'public' && !mayCost) stop(`Nothing was sent: ${repo} is ${seen}, and there every minute of a Mac costs money. Make it public, or write "recordingMayCost": true into app-design-system.json.`)
 
-  const devices = new Set(globSync('*/apps/**/build/to-record.json', { cwd: stage }).flatMap((path) => read(join(stage, path)).map(({ device }) => device)))
+  const devices = new Set(apps.map((app) => join(stage, folder, app, 'build/to-record.json')).filter((path) => existsSync(path)).flatMap((path) => read(path).map(({ device }) => device)))
   let workflow = readFileSync(file('record-on-github.yml'), 'utf8').replace(/(?<=\bdevice: )\[.*\]/, `[${[...devices].join(', ')}]`)
   if (mayCost) workflow = workflow.replace(/^.*free in a public.*\n.*\bif: .*\n/m, '')
   mkdirSync(join(stage, '.github/workflows'), { recursive: true })
@@ -105,9 +105,10 @@ export async function recordOnGitHub({ stage, apps, repo, mayCost, answer }) {
   if (commit) console.log('This was sent already, so it goes on from there.')
   else {
     for (const app of apps) run(app, [process.execPath, file('../tools/check-app.mjs')])
-    const isOfApp = (path) => path.includes('/apps/') && !path.includes('/node_modules/') && !path.includes('/build/')
+    // Whatever else goes along is asked about.
+    const isOurs = (path) => ['.github', ...['node_modules', 'record.sh', ...apps.map((app) => join(app, 'build'))].map((one) => join(folder, one))].some((one) => path === one || path.startsWith(`${one}/`))
     const files = git(['ls-tree', '-r', '-z', tree]).split('\0').filter(Boolean).map((line) => /^\S+ \S+ (\S+)\t([^]*)$/.exec(line).slice(1).reverse())
-    await agree(files.filter(([path]) => isOfApp(path)), repo, stage, answer)
+    await agree(files.filter(([path]) => !isOurs(path)), repo, stage, answer)
     if (read('package.json').scripts?.['ios:private']) run('.', ['npm', 'run', '--silent', 'ios:private', '--', stage])
     const send = (content, message, name) => {
       const made = need(git(['commit-tree', content, '-m', message]), 'git')

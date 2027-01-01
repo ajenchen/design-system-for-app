@@ -107,7 +107,7 @@ xcodebuild -importPlatform <那個 .dmg>
 - 寫計畫和程式，用 `npm run ios:check` 檢查。
 - 看還沒錄影的流程：每個畫面做什麼、用哪些元件，每個元件都有圖。
 
-做不到的是看自己的 app 長什麼樣子、確定 Xcode 建置得過，和上傳。也過不了 `npm run ios:check -- --release`。能公開的 app 可以借 GitHub 的 Mac。
+做不到的是看自己的 app 長什麼樣子、確定 Xcode 建置得過，和上傳。也過不了 `npm run ios:check -- --release`。能公開的 app 可以借 GitHub 的 Mac，見 `ios-workflow.md`。
 
 ## 封閉網路
 

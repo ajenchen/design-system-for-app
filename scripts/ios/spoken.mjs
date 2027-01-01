@@ -16,16 +16,16 @@ function drawn(node) {
 
 /**
  * Each thing that says something more often than it is written in it: `{ type, label, part, frame }`. The name of a stepper
- * lies beside it, so a thing without texts is compared with those of its row. The name of a field is not written there.
+ * lies beside it, so a thing without texts is compared with those beside it. The name of a field is not written there.
  */
-export function saidTwice(node, row = []) {
+export function saidTwice(node, beside = []) {
   const own = drawn({ ...node, type: undefined })
   const said = node.label ? partsOf(node.label) : []
-  const written = (own.length > 0 ? own : row).flatMap((one) => partsOf(one.label))
+  const written = (own.length > 0 ? own : beside).flatMap((one) => partsOf(one.label))
   const part = said.find((one) => written.includes(one) && count(said, one) > count(written, one))
   if (part) return [{ type: node.type, label: node.label, part, frame: node.frame }]
-  const inside = node.type === 'Cell' ? own.filter(({ type }) => type !== 'TextField') : row
-  return (node.children ?? []).flatMap((child) => saidTwice(child, inside))
+  const inside = own.filter(({ type }) => type !== 'TextField')
+  return (node.children ?? []).flatMap((child) => saidTwice(child, inside.length > 0 ? inside : beside))
 }
 
 /** Each field of one line without a name; a text of several lines can also be one to read. Ours get theirs from `.accessibilityLabel`. */
@@ -44,9 +44,10 @@ export function selftest() {
   const menu = { type: 'Button', label: '週六', children: [text('週六')] }
   assert.deepEqual([says('Button', '場次、週六、週六', text('場次'), menu), says('Button', '場次、週六', text('場次'), menu)], [['週六'], []])
   const named = (label) => ({ type: 'TextField', label, value: '120張' })
-  const stepper = (label, ...beside) => saidTwice({ type: 'Cell', children: [...beside, { type: 'Stepper', label, children: [
+  // Also on a page that is no list, where the title says the same once more.
+  const stepper = (label, ...beside) => saidTwice({ type: 'Application', children: [text('傳單'), { type: 'Other', children: [...beside, { type: 'Stepper', label, children: [
     { type: 'Button', label: `${label}, 減量` }, { type: 'Button', label: `${label}, 增量` },
-  ] }] }).map(({ type, part }) => `${type} ${part}`)
+  ] }] }] }).map(({ type, part }) => `${type} ${part}`)
   assert.deepEqual(stepper('傳單、傳單', text('傳單'), named('傳單')), ['Stepper 傳單'])
   assert.deepEqual([stepper('傳單', text('傳單'), named('傳單')), stepper('傳單、傳單', text('傳單'), text('傳單'))], [[], []])
   assert.deepEqual(stepper('海報', text('傳單'), named('傳單、傳單')), ['TextField 傳單'])

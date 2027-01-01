@@ -22,7 +22,7 @@ simulators() { xcrun simctl list "$@" --json; }
 
 # The one thing that is missing, or the simulators that still have to be made.
 prepare() {
-  [ "$(uname)" = Darwin ] || stop "Recording needs a Mac with Xcode $wanted. npm run ios:handoff packs the app for one, and everything else works here."
+  [ "$(uname)" = Darwin ] || stop "Recording needs a Mac with Xcode $wanted."
   version=$(xcodebuild -version 2> /dev/null | sed -nE 's/^Xcode ([0-9]+).*/\1/p' || true)
   [ -n "$version" ] || stop "Xcode $wanted is missing, or not chosen: sudo xcode-select -s /Applications/Xcode.app"
   [ "$version" -ge $wanted ] || stop "This is Xcode $version, and recording needs $wanted. When both are installed, choose it: sudo xcode-select -s /Applications/<Xcode $wanted>.app"

@@ -47,7 +47,7 @@ cd "$(dirname "$0")" && exec bash ${library}/tools/on-mac.sh --pack
 `)
 chmodSync(join(inside, 'record.sh'), 0o755)
 if (repo) {
-  await recordOnGitHub({ stage, apps, repo, mayCost, answer })
+  await recordOnGitHub({ stage, folder, apps, repo, mayCost, answer })
   process.exit()
 }
 const file = resolve('build', `${folder}-for-mac.tgz`)

@@ -63,7 +63,7 @@ function record({ system = 'Darwin', only = '', xcode = 'Xcode 27.0\nBuild versi
 
 try {
   const missing = [
-    [{ system: 'Linux' }, /needs a Mac.*ios:handoff/],
+    [{ system: 'Linux' }, /needs a Mac/],
     [{ xcode: '' }, /Xcode 27 is missing/],
     [{ xcode: 'Xcode 26.4' }, /This is Xcode 26/],
     [{ runtimes: null }, /has not been set up/],

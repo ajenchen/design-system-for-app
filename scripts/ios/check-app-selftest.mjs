@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { named } from '../../packaging/cli/product.mjs'
 import { bare, faultsInCalls } from './library-calls.mjs'
+import { devices } from '../../apps/template/src/ios/graph.ts'
 import { codeForProducts, faultsInSwift, linesNotForProducts, lookNotTaught, withoutTaught } from './swift-rules.mjs'
 
 const here = resolve(fileURLToPath(new URL('../..', import.meta.url)))
@@ -81,6 +82,7 @@ const right = {
   '有計畫，Apple 也沒有的': of(plan, () => goodPlan.replace(/「行事曆」的「日」：\[[^|]+\)/, 'Apple 也沒有：Google 日曆、Outlook、Notion 日曆都把一天直著排')),
   '使用者要求的': { ...yellow, [custom]: () => asked() },
   '使用者要求的，改了兩行': { ...of(view, after('            .listRowBackground(Color.yellow)\n            .scrollContentBackground(.hidden)')), [custom]: () => asked({ code: ['.listRowBackground(Color.yellow)', '.scrollContentBackground(.hidden)'] }) },
+  '數字鍵盤，捲動就收': of(view, more('struct Seats: View { var body: some View { Form { NumberFieldRow("名額", value: $seats) }.scrollDismissesKeyboard(.immediately) } }')),
   '名稱像元件，裡面用了它': of(view, more('struct WorkshopTag: View { var body: some View { Tag("可報名", hue: .green) } }')),
   'Apple 的頁面說的': of(view, after('            // https://developer.apple.com/documentation/swiftui/view/liststyle(_:)\n            .listStyle(.sidebar)')),
   '網頁也讀同一個檔案': of(view, more('// workshops.json, which the web app reads too.')),
@@ -143,7 +145,7 @@ const drawn = (code, named = ownFile) => ({ ...of(`${app}/${ownFile}`, () => `im
 const hour = 'struct HoursView: View { var body: some View { VStack(spacing: 12) { Text("9:00").font(.caption2) }.background(.tint, in: .rect(cornerRadius: 4)) } }'
 Object.assign(right, { '自己做的，自己留距離和圓角': drawn(hour) })
 
-/** What it may not do, and what the check says then. The rules of `faultsInSwift` have theirs in basis.mjs; here two show that a product gets them. */
+/** What it may not do, and what the check says then. The rules of `faultsInSwift` have theirs in basis.mjs; here some show that a product gets them. */
 const broken = {
   '自己的距離': [swift('let a = VStack(spacing: 12) {}'), /距離由 iOS/],
   '自己的邊距': [swift('let a = Text("a").padding(16)'), /距離由 iOS/],
@@ -152,6 +154,8 @@ const broken = {
   '自己的圓角': [swift('let a = Text("a").background(.blue, in: .rect(cornerRadius: 8))'), /卡片、圓角/],
   '規格給別的東西的寫法': [swift('let a = Text("a").clipShape(.capsule)'), /卡片、圓角/],
   '元件裡面的寫法': [swift('let a = Button("借用") {}.controlSize(.small)'), /控制項的樣子/],
+  // Each half stands in a specification, and the keys are in a view of their own.
+  '數字鍵盤收不起來': [swift('struct Code: View { var body: some View { Form { CodeRow() } } }\nstruct CodeRow: View { var body: some View { TextField("驗證碼", text: $code).keyboardType(.numberPad) } }'), /數字鍵盤沒有收起來的鍵/],
   '改 iOS 的外觀': [swift('func a() { UINavigationBar.appearance().tintColor = .red }'), /控制項的樣子/],
   '沒有人寫過的元件': [swift('struct Empty: View { var body: some View { EmptySelection("未選取") } }'), /沒有「EmptySelection」/],
   '測試裡沒有人寫過的': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'func open(_ app: XCUIApplication) { app.buttons.firstMatch.tapp() }\n'), /沒有「\.tapp」/],
@@ -502,9 +506,11 @@ esac` })
   put(says, { visibility: 'private' })
   await wrong('私人的', await record('--all'), 1, /is private, and there every minute of a Mac costs money/, '')
   put(says, { visibility: 'public' })
+  // Another folder with the name of what is built.
+  put(pair, { [`${clubsApp}/Clubs/build/Steps.swift`]: '// 只有我們知道\n' })
   const asked = await record('--all')
-  await wrong('沒有人答應', asked, 1, /^ {2}pair\/apps\/clubs\/Clubs\/WorkshopRegistration\/WorkshopsView\.swift$[^]*^ {2}工作坊$[^]*nobody can answer here/m, '')
-  if (/plan\.md|custom\.json|\.storybook/.test(asked.says)) problems.push(`在 GitHub 錄，不用給 Mac 的也會公開：\n${asked.says}`)
+  await wrong('沒有人答應', asked, 1, /^ {2}pair\/apps\/clubs\/Clubs\/WorkshopRegistration\/WorkshopsView\.swift$[^]*^ {2}pair\/apps\/clubs\/Clubs\/build\/Steps\.swift$[^]*^ {2}工作坊$[^]*^ {2}只有我們知道$[^]*nobody can answer here/m, '')
+  if (/plan\.md|custom\.json|\.storybook|to-record\.json|pair\/node_modules/.test(asked.says)) problems.push(`在 GitHub 錄，不用給 Mac 的也會公開：\n${asked.says}`)
   const yes = ['--publish', /--publish (\w+)/.exec(asked.says)?.[1]]
   await wrong('答應的是別的內容', await record('--all', '--publish', '0'), 1, /nobody can answer here/, '')
 
@@ -522,11 +528,11 @@ esac` })
   const workflow = await git('show', `${sent}:.github/workflows/record.yml`)
   const released = readFileSync(join(here, '.github/workflows/release.yml'), 'utf8')
   for (const [line] of workflow.matchAll(/^\s+(?:- uses|runs-on): .*$/gm)) if (!released.includes(line.trim())) problems.push(`在 GitHub 錄的設定檔有一行，發佈的彩排沒有用到：${line.trim()}`)
-  if (!/^ {4}if: .*private/m.test(workflow)) problems.push(`公開的才能錄，設定檔沒有擋：\n${workflow}`)
+  if (!/^ {4}if: .*private/m.test(workflow) || !workflow.includes(`device: [${Object.keys(devices).join(', ')}]`)) problems.push(`設定檔沒有擋私人的，或少了裝置：\n${workflow}`)
 
   // The same command goes on with it, and takes in what has come.
   const recorded = async (fails) => {
-    for (const device of ['iphone', 'ipad', 'duo', 'duo-folded']) {
+    for (const device of Object.keys(devices)) {
       const mac = join(gitHub, 'mac', device)
       for (const one of [loansApp, clubsApp]) {
         const flows = JSON.parse(readFileSync(join(pair, 'build/for-mac/pair', one, 'build/to-record.json'), 'utf8')).filter((flow) => flow.device === device)
