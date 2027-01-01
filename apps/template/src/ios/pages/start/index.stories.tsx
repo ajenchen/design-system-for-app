@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { aboutStoryId, devices, devicesOf, exampleStoryId, productStoryId } from '../../graph.ts'
+import { aboutStoryId, devices, devicesOf, lineOf, productStoryId } from '../../graph.ts'
 import { groups, levelOf, productNames, products } from '../library.ts'
 import { Card, Cards, Heading, Page, StoryLink } from '../parts.tsx'
 import { Prose } from '../Prose.tsx'
@@ -74,7 +74,7 @@ function Start() {
               <Card
                 key={component}
                 story={aboutStoryId(component)}
-                picture={examples[0] && { story: exampleStoryId(component, examples[0].id), screen: 'standard' }}
+                picture={examples[0] && { story: lineOf(component, examples[0]), screen: 'standard' }}
                 title={component}
               >
                 <span className="block text-body text-fg-secondary">{summary}</span>

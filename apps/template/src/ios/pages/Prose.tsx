@@ -1,7 +1,7 @@
 import { Children, Fragment, isValidElement, type CSSProperties, type ReactNode } from 'react'
 import { ScrollArea, ScrollBar } from '@qijenchen/design-system'
 import { Markdown } from '@storybook/addon-docs/blocks'
-import { aboutStoryId, devicesOf, exampleName, exampleStoryId, faultSet, productStoryId } from '../graph.ts'
+import { aboutStoryId, devicesOf, exampleName, faultSet, lineOf, productStoryId } from '../graph.ts'
 import { components, drawingOf, products, storyOfRecording } from './library.ts'
 import { proofOf } from '../not-native.ts'
 import { FactRow, Facts, StoryLink, type Fact } from './parts.tsx'
@@ -132,7 +132,7 @@ const codeAbout = (about?: string) => ({ children: text }: Parts) => {
   const component = components.find((one) => one.component === name)
   const example = component?.examples.find((one) => one.id === id)
   if (example) {
-    return <StoryLink story={exampleStoryId(name, example.id, devicesOf(example)[0])}>{`${name} › ${example.title}`}</StoryLink>
+    return <StoryLink story={lineOf(name, example)}>{`${name} › ${example.title}`}</StoryLink>
   }
   if (component && !id && name !== about) return <StoryLink story={aboutStoryId(name)}>{name}</StoryLink>
   return <code className="document-code">{text}</code>

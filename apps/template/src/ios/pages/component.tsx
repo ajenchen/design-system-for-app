@@ -1,6 +1,6 @@
 import type { StoryObj } from '@storybook/react-vite'
 import {
-  aboutStoryId, devices, devicesOf, exampleGraph, exampleStoryId, faultSet, isProof, isRepair, isSet, layoutSet, repairOf, usersOf,
+  aboutStoryId, devices, devicesOf, exampleGraph, exampleStoryId, faultSet, isProof, isRepair, isSet, layoutSet, lineOf, repairOf, usersOf,
   type Component, type Example, type Fault,
 } from '../graph.ts'
 import { Drawings } from './Drawings.tsx'
@@ -37,7 +37,7 @@ function ExampleSection({ component, id }: { component: Component; id: string })
 }
 
 const ExampleLink = ({ of: { component }, example, children = example.title }: { of: Component; example: Example; children?: string }) =>
-  <StoryLink story={exampleStoryId(component, example.id, devicesOf(example)[0])}>{children}</StoryLink>
+  <StoryLink story={lineOf(component, example)}>{children}</StoryLink>
 
 /** Where iOS is broken for this component. The page of the faults shows both pictures beside each other. */
 const Faults = ({ set, faults }: { set: Component; faults: Fault[] }) => (

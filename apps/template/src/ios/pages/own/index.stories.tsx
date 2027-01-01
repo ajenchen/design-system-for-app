@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { aboutStoryId, exampleStoryId, faultSet } from '../../graph.ts'
+import { aboutStoryId, faultSet, lineOf } from '../../graph.ts'
 import { groupsOf, type Group, type NotNative } from '../../not-native.ts'
 import { own } from '../../own.ts'
 import { find, notNative, useMeasured } from '../library.ts'
@@ -10,7 +10,7 @@ import { Inline } from '../Prose.tsx'
 const Ours = () => (
   <Cards>
     {own.flatMap(({ components }) => components).map(({ component, title, drawn: [{ in: [example] }] }) => (
-      <Card key={component} story={aboutStoryId(component)} picture={{ story: exampleStoryId(component, example), screen: 'standard' }} title={`${title} ${component}`}>
+      <Card key={component} story={aboutStoryId(component)} picture={{ story: lineOf(component, find(component).examples.find(({ id }) => id === example)!), screen: 'standard' }} title={`${title} ${component}`}>
         <span className="block text-body text-fg-secondary">{find(component).summary}</span>
       </Card>
     ))}

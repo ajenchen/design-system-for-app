@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { devicesOf, exampleGraph, exampleStoryId, isProof } from '../../apps/template/src/ios/graph.ts'
+import { devicesOf, exampleGraph, exampleStoryId, isProof, lineOf } from '../../apps/template/src/ios/graph.ts'
 import { picturesOf } from '../../packaging/cli/product.mjs'
 import { components, groups } from './definitions.mjs'
 import { notices } from './origins.mjs'
@@ -27,7 +27,7 @@ function chosen() {
   return components.filter(({ group }) => groups.includes(group)).flatMap((component) => {
     const examples = component.examples.filter((one) => !isProof(component, one))
     return examples.flatMap((example, index) => devicesOf(example).map((device) => ({
-      component: component.component, id: example.id, story: exampleStoryId(component.component, example.id, device),
+      component: component.component, example, story: exampleStoryId(component.component, example.id, device),
       screens: Object.keys(exampleGraph(component, example.id, device).nodes).filter((screen) => screen === 'standard' || (index === 0 && device === 'iphone')),
     })))
   })
@@ -43,9 +43,9 @@ export async function packPictures(stage, manifest, specs) {
   const wanted = chosen()
   const missing = wanted.filter(({ story }) => !recorded[story]).map(({ story }) => story)
   const pictures = {}
-  /** Everything leads to an example through its story of the iPhone. */
-  const isThere = (component, id) => Boolean(recorded[exampleStoryId(component, id)])
-  await shrink((encode) => Promise.all(wanted.filter(({ component, id, story }) => recorded[story] && isThere(component, id)).map(async ({ story, screens }) => {
+  /** Everything leads to an example through the story of its first device. */
+  const isThere = (component, example) => Boolean(recorded[lineOf(component, example)])
+  await shrink((encode) => Promise.all(wanted.filter(({ component, example, story }) => recorded[story] && isThere(component, example)).map(async ({ story, screens }) => {
     const [from, to] = [source, join(stage, 'ui-flow')].map((folder) => join(folder, story))
     mkdirSync(to, { recursive: true })
     const { edges, specs, ...size } = JSON.parse(readFileSync(join(from, 'anchors.json'), 'utf8'))
@@ -79,7 +79,7 @@ export async function packPictures(stage, manifest, specs) {
     ...component,
     spec: specOf(component.component),
     // A page has no line for an example that nobody can see.
-    examples: examples.filter((one) => !isProof(component, one) && isThere(component.component, one.id)).map(({ id, title, detail, devices, iphone }) => ({ id, title, detail, devices, iphone })),
+    examples: examples.filter((one) => !isProof(component, one) && isThere(component.component, one)).map(({ id, title, detail, devices, iphone }) => ({ id, title, detail, devices, iphone })),
   }))
   writeFileSync(join(stage, 'components.json'), JSON.stringify({ groups, components: about, pictures }))
   writeFileSync(join(stage, 'package.json'), JSON.stringify({

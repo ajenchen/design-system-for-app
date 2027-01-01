@@ -11,7 +11,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import {
-  aboutStoryId, devices, devicesOf, exampleStoryId, faultSet, isProof, isPublic, isRepair, isSet, repairOf, shotOf, usersOf,
+  aboutStoryId, devices, devicesOf, exampleStoryId, faultSet, isProof, isPublic, isRepair, isSet, lineOf, repairOf, shotOf, usersOf,
 } from '../../apps/template/src/ios/graph.ts'
 import { components, groups, products } from './definitions.mjs'
 import { app, componentTitle, ending, library, root, specs, stories, storybook, storybookModule, storyTitle } from './project.mjs'
@@ -124,7 +124,7 @@ async function partsOfFlows() {
     const others = ofCode(swift.get(name)).filter((one) => !planned.has(one))
     const about = Object.fromEntries([...planned, ...others].map((one) => {
       const { summary, examples: [example] } = library.components.find(({ component }) => component === one)
-      return [one, { story: aboutStoryId(one), summary, shot: example && shotOf(library.pictures, exampleStoryId(one, example.id), 'standard') }]
+      return [one, { story: aboutStoryId(one), summary, shot: example && shotOf(library.pictures, lineOf(one, example), 'standard') }]
     }))
     return { screens, others, about }
   }

@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import {
-  byOrder, devicesOf, exampleGraph, exampleName, exampleStoryId, groupsIn, isOnlyForTests, isProof, layoutSet, productGraph,
+  byOrder, devicesOf, exampleGraph, exampleName, exampleStoryId, groupsIn, isOnlyForTests, isProof, layoutSet, lineOf, productGraph,
   productName, productStoryId,
 } from '../../apps/template/src/ios/graph.ts'
 import { definitions, specs } from './project.mjs'
@@ -42,7 +42,7 @@ export const recordings = [
     page: exampleName(component.component, example.id),
     isProof: isProof(component, example),
     isOfIOS: component.component === layoutSet || example.id.endsWith('-ios'),
-    line: exampleStoryId(component.component, example.id, devicesOf(example)[0]),
+    line: lineOf(component.component, example),
     look: example.look,
     device,
   })))),

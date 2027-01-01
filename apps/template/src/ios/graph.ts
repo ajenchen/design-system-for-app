@@ -158,6 +158,8 @@ export const exampleName = (component: string, id: string, device: Device = 'iph
 const inAddress = (id: string) => id.replace(/(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/g, '-')
 export const exampleStoryId = (component: string, id: string, device: Device = 'iphone') =>
   `ios-${component.toLowerCase()}--${inAddress(id)}${devices[device].suffix}`
+/** The story that stands for an example wherever something leads to it: that of its first device, because not every one has an iPhone. */
+export const lineOf = (component: string, example: Pick<Example, 'id' | 'devices' | 'iphone'>) => exampleStoryId(component, example.id, devicesOf(example)[0])
 export const productName = (name: string, device: Device = 'iphone') => `${name}${devices[device].suffix}`
 export const productStoryId = (name: string, device: Device = 'iphone') => `ios-${name}--flow${devices[device].suffix}`
 /** The page of a component: what it is, its examples and its specification. */
