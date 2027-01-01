@@ -29,6 +29,7 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: messa
 | 同一組裡的按鈕，例如「新增子任務」 | [`.labelStyle`](https://developer.apple.com/documentation/swiftui/labelstyle)`(.besideUnread)`：上面的列空了點的位置，按鈕的符號和字才跟它們對齊 |
 | 重要性低、中、高 | `priority: .low`、`.medium`、`.high`；叫法不同時 `.high(label: "優先順序最高")`，給旁白讀 |
 | 點進下一頁的箭頭 | 列放進 `NavigationLink`，箭頭由 iOS 畫。列尾已經有按鈕或開關的列不放，跟「電話」的[通話記錄](https://support.apple.com/guide/iphone/make-a-call-iph3c993cbc/ios)一樣。寬螢幕的第一欄 iOS 不畫，iPad 的「設定」也沒有（`signin-settings`） |
+| 按一下就打開或就做，沒有下一頁 | 列放進 `Button`，按鈕後面加 `.foregroundStyle(.primary)`。名字說的是一件東西，所以是黑的，說明是灰的，跟 Safari 的「下載項目」一樣：點一列就打開檔案，只有後面的動作是主色（`downloads-list`；實測：item-row-button-name）。不加的話，iPhone 卡片裡的這一列會被 iOS 當成動作，字都變成主色。只說動作的一列，例如「新增子任務」，不用 `ItemRow`，直接寫 `Button` |
 | 目前開著（寬螢幕的第一欄） | 見 List 規格的「怎麼用」 |
 | 不能用 | 外面的連結、按鈕、開關或選項加 [`.disabled(true)`](https://developer.apple.com/documentation/swiftui/view/disabled(_:))，名字和說明就跟 iOS 自己的列一樣淡（實測：item-row-unavailable-button-name、item-row-unavailable-button-note、item-row-unavailable-link-name、item-row-unavailable-link-note、item-row-unavailable-switch-name、item-row-unavailable-switch-note、item-row-unavailable-choice-name、item-row-unavailable-choice-note） |
 | 載入中 | 用長度差不多的假資料畫出幾列，加 `.redacted(reason: .placeholder)` 和 `.accessibilityHidden(true)`（[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)「consider showing placeholder text, graphics, or animations as content loads」） |

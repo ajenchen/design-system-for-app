@@ -23,27 +23,21 @@ private struct WhatMoves: View {
     var body: some View {
         List {
             Section {
-                Button { withAnimation { isSaved.toggle() } } label: {
-                    row("符號換樣子", ".contentTransition(.symbolEffect(.replace))") {
-                        Image(systemName: isSaved ? "star.fill" : "star")
-                            .contentTransition(.symbolEffect(.replace))
-                    }
+                row("符號換樣子", ".contentTransition(.symbolEffect(.replace))") { isSaved.toggle() } specimen: {
+                    Image(systemName: isSaved ? "star.fill" : "star")
+                        .contentTransition(.symbolEffect(.replace))
                 }
-                Button { withAnimation { seats = seats == 0 ? 8 : seats - 1 } } label: {
-                    row("數字變了", ".contentTransition(.numericText())") {
-                        Text(seats, format: .number)
-                            .monospacedDigit()
-                            .contentTransition(.numericText(value: Double(seats)))
-                    }
+                row("數字變了", ".contentTransition(.numericText())") { seats = seats == 0 ? 8 : seats - 1 } specimen: {
+                    Text(seats, format: .number)
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(seats)))
                 }
-                Button { withAnimation { isReady.toggle() } } label: {
-                    row("一塊內容換成另一塊", "withAnimation { … }") {
-                        ZStack {
-                            if isReady {
-                                Avatar(.symbol("binoculars", hue: .blue), shape: .thing, size: .inline)
-                            } else {
-                                ProgressView()
-                            }
+                row("一塊內容換成另一塊", "withAnimation { … }") { isReady.toggle() } specimen: {
+                    ZStack {
+                        if isReady {
+                            Avatar(.symbol("binoculars", hue: .blue), shape: .thing, size: .inline)
+                        } else {
+                            ProgressView()
                         }
                     }
                 }
@@ -51,11 +45,9 @@ private struct WhatMoves: View {
                 Text("點一下看怎麼動")
             }
             Section {
-                Button { withAnimation { isQueued.toggle() } } label: {
-                    row("列加進來、拿掉", "withAnimation { … }") {
-                        Image(systemName: isQueued ? "minus.circle" : "plus")
-                            .contentTransition(.symbolEffect(.replace))
-                    }
+                row("列加進來、拿掉", "withAnimation { … }") { isQueued.toggle() } specimen: {
+                    Image(systemName: isQueued ? "minus.circle" : "plus")
+                        .contentTransition(.symbolEffect(.replace))
                 }
                 if isQueued { ItemRow("天文望遠鏡", subtitle: "候補第2位") }
             } footer: {
@@ -65,9 +57,10 @@ private struct WhatMoves: View {
     }
 
     private func row<Specimen: View>(
-        _ title: String, _ code: String, @ViewBuilder specimen: () -> Specimen
+        _ title: String, _ code: String, change: @escaping () -> Void, @ViewBuilder specimen: () -> Specimen
     ) -> some View {
-        ItemRow(title, subtitle: code, trailing: specimen)
+        Button { withAnimation { change() } } label: { ItemRow(title, subtitle: code, trailing: specimen) }
+            .foregroundStyle(.primary)
     }
 }
 
@@ -100,6 +93,7 @@ private struct Haptics: View {
                     } label: {
                         ItemRow(kind.when, subtitle: kind.id)
                     }
+                    .foregroundStyle(.primary)
                 }
             }
             Section("本來就會震，不再加") {

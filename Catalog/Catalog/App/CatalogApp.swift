@@ -76,6 +76,7 @@ private struct CatalogHome: View {
                                         } label: {
                                             ItemRow(example.title, subtitle: example.detail)
                                         }
+                                        .foregroundStyle(.primary)
                                     } else {
                                         NavigationLink {
                                             ExamplePage(component: component, example: example)
