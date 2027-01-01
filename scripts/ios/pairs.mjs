@@ -409,8 +409,10 @@ export function differences(own, ios, pairs, known = { own: [], ios: [] }, isOfL
     if (pair.own.kind === '字' && theirs.kind === '字') {
       const isByFrame = !ios.isWritten && isTight(pair.own) && isTight(theirs)
       const lineHeight = own.screen?.own?.find(({ facts }) => facts.name === 'Text' && facts.label === pair.own.is?.label)?.facts.tokens?.find((token) => token.lineHeight)?.lineHeight ?? 22
+      // Two lines of iOS may stand further apart than ours.
+      const theirLineHeight = Math.max(lineHeight, lineSpace(theirs, ios.picture) ?? 0)
       const inTheirWords = isByFrame ? 1 : shareOf(theirs) / shareOf(pair.own)
-      compare(pair.name, '字高', lineOf(pair.own, own.picture, isByFrame, lineHeight) * inTheirWords, lineOf(theirs, ios.picture, isByFrame, lineHeight), isByFrame ? mostOfLine : mostOfInk, pair.own)
+      compare(pair.name, '字高', lineOf(pair.own, own.picture, isByFrame, lineHeight) * inTheirWords, lineOf(theirs, ios.picture, isByFrame, theirLineHeight), isByFrame ? mostOfLine : mostOfInk, pair.own)
       const [space, there] = [lineSpace(pair.own, own.picture), lineSpace(theirs, ios.picture)]
       if (space && there) compare(pair.name, '行距', space, there, mostOfLine, pair.own)
     // The page says how large a photo is.
