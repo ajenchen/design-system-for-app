@@ -16,12 +16,12 @@
     "sign": "d18fe97190"
   },
   "Attachment": {
-    "reader": "M",
+    "reader": "P",
     "date": "2027-01-01",
-    "commit": "ba6abddc",
+    "commit": "ebdf2e57",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "db84d9ad7f"
+    "sign": "a253357722"
   },
   "Avatar": {
     "reader": "O",
@@ -58,10 +58,10 @@
   "Chart": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "8b197455",
+    "commit": "ebdf2e57",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "5049489810"
+    "sign": "0ba97a8cff"
   },
   "Color": {
     "reader": "L",
@@ -78,6 +78,14 @@
     "iOS": "27.3",
     "wrong": 0,
     "sign": "089847443b"
+  },
+  "Comment": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "ebdf2e57",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "4410100bbb"
   },
   "Common": {
     "reader": "L",
@@ -128,12 +136,12 @@
     "sign": "4b428d0ab3"
   },
   "FilterEditor": {
-    "reader": "N",
+    "reader": "P",
     "date": "2027-01-01",
-    "commit": "afe52162",
+    "commit": "ebdf2e57",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "91fc76ea47"
+    "sign": "867efc3438"
   },
   "Gallery": {
     "reader": "P",
@@ -264,12 +272,12 @@
     "sign": "4d33319801"
   },
   "PeoplePicker": {
-    "reader": "N",
+    "reader": "P",
     "date": "2027-01-01",
-    "commit": "afe52162",
+    "commit": "ebdf2e57",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "15ead107d2"
+    "sign": "8bdd269862"
   },
   "PermissionRequest": {
     "reader": "N",
@@ -352,12 +360,12 @@
     "sign": "72c14a9d87"
   },
   "SelectionList": {
-    "reader": "N",
+    "reader": "P",
     "date": "2027-01-01",
-    "commit": "45b0174d",
+    "commit": "ebdf2e57",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "bb0df75796"
+    "sign": "ff49130aa5"
   },
   "Settings": {
     "reader": "P",
