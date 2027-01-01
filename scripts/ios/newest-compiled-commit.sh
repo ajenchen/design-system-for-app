@@ -6,9 +6,10 @@ runs() {
   gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios-compile.yml/runs?branch=$GITHUB_REF_NAME&per_page=50" \
     --jq '.workflow_runs[]|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")|[.head_sha,.status,(.conclusion//"-")]|@tsv'
 }
-# A check that is running answers within one or two minutes. One that waits for a Mac, was cancelled or was skipped says
-# nothing about its commit, and the build of the recording finds out as soon.
-for _ in $(seq 1 8); do
+# A check that is running answers in about three minutes, and its workflow stops it after 15. Nobody goes on without it: that
+# recorded an older commit. One that waits for a Mac, was cancelled or was skipped says nothing about its commit, and the
+# build of the recording finds out as soon.
+for _ in $(seq 1 60); do
   answers=$(runs)
   grep -q in_progress <<< "$answers" || break
   sleep 15

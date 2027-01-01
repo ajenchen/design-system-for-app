@@ -53,7 +53,7 @@
       "title": "套件的實測：封閉網路、只有 Xcode 的 Mac、Windows、新產品的 Storybook",
       "status": "done",
       "evidence": ["演練「npm package」53136111024，bc860727，2027-01-01，全綠：Windows 沒有 Node、沒有網路也打得開 Storybook；只有 Xcode 的 Mac 不連網路，建置完錄好 iPhone、iPad、iPhone Duo 打開和摺起", "同一次做出來的新產品，它的 Storybook 下載來看：336 頁都打得開，四種裝置的圖都在、能切換，站內連結沒有斷"],
-      "notes": "看的時候發現 Dev Mode 有兩處說錯，改好了。發佈那一次（TASK-6）會用最後的程式再做同樣的檢查，全過才送出。",
+      "notes": "看的時候發現 Dev Mode 有兩處說錯，改好了。在 GitHub 的 Mac 上錄影加進套件之後又演練一次（53194379461），也全綠。發佈那一次（TASK-6）會用最後的程式再做同樣的檢查，全過才送出。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/actions/runs/53136111024"
     },
     {
