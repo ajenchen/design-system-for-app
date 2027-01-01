@@ -36,6 +36,9 @@ struct RichTextView: UIViewRepresentable {
             view, selector: #selector(TextView.showSoon), name: UIResponder.keyboardDidChangeFrameNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            view, selector: #selector(TextView.stepBegins), name: .NSUndoManagerDidOpenUndoGroup, object: nil
+        )
         return view
     }
 
@@ -260,6 +263,17 @@ final class TextView: UITextView {
         edit()
     }
 
+    /// Whether iOS is going to paste something that it does not take back exactly.
+    var takesTextAlong = false
+
+    /// iOS begins a step for what it pastes, and notes it there before it asks whether it may. Only now we are in the same
+    /// step and in front of it: when iOS is done, everything is as it was.
+    @objc func stepBegins(_ step: Notification) {
+        guard takesTextAlong, step.object as? UndoManager === undoManager else { return }
+        takesTextAlong = false
+        change(isNext: true) {}
+    }
+
     /// - Parameter look: How what is typed next looks. It does not belong to a link.
     func put(_ words: NSAttributedString, in place: NSRange, cursor: Int, look: [NSAttributedString.Key: Any]) {
         // The keyboard has to know what is in front of the cursor.
@@ -342,7 +356,7 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
     /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
-    /// iOS notes what it pastes before it asks whether it may. So we are in front of it, and never between it or against it.
+    /// What iOS pastes it has noted before it asks whether it may. Nobody says no then, or notes something in between.
     @ObservationIgnored private var isPaste = false
     /// The last pasted line when it is only a marker: how it looks, and how much is behind it.
     @ObservationIgnored private var bare: (look: [NSAttributedString.Key: Any], rest: Int)?
@@ -707,11 +721,11 @@ extension RichTextModel: UITextViewDelegate {
         return true
     }
 
-    /// Before iOS writes over several lines, or several of them.
+    /// Before somebody types over several lines, or several of them.
     private func prepare(_ words: NSRange, for typed: String) {
         guard let view else { return }
         if typed.contains(where: \.isNewline) {
-            if isPaste || typed.count > 1 || hasLines(words) { view.change {} }
+            if typed.count > 1 || hasLines(words) { view.change {} }
         } else if hasLines(words) {
             // The last line comes to the first and looks like it, also when iOS does this again together with a Return.
             let line = (view.text as NSString).paragraphRange(for: words)
@@ -841,7 +855,7 @@ extension RichTextModel: UITextPasteDelegate {
             // Nothing is left of a picture, or of a marker that comes into an item: then the selected words stay.
             if words.length == 0 { words.setAttributedString(view.textStorage.attributedSubstring(from: gone)) }
             isPaste = words.length > 0
-            if isPaste { prepare(gone, for: words.string) }
+            view.takesTextAlong = words.string.contains(where: \.isNewline) || hasLines(gone)
         }
         let hasWholeLines = words.string.contains(where: \.isNewline)
         let last = self.look(ofMarkerBehind: words, in: new, after: above)
