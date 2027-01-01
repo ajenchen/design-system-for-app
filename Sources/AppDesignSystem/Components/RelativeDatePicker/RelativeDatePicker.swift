@@ -12,6 +12,7 @@ public struct RelativeDatePicker: View {
     @Binding private var selection: DateFilter?
     /// `nil` where people cannot look for what has no date.
     private let isNotSet: Binding<Bool>?
+    @Environment(\.calendar) private var calendar
     @Environment(\.today) private var today
 
     /// - Parameter selection: `nil` when the date does not matter.
@@ -46,7 +47,7 @@ public struct RelativeDatePicker: View {
         case .after(let date):
             picker("日期", date) { selection = .after($0) }
         case .between(let first, let last):
-            picker("開始", first) { selection = .between($0, last.following(first, to: $0)) }
+            picker("開始", first) { selection = .between($0, last.following(first, to: $0, calendar: calendar)) }
             picker("結束", last, from: first) { selection = .between(first, $0) }
         // One case for both: with two, the row would be another one after 「未來」, and its wheel would close.
         case .next(let number, let unit), .last(let number, let unit):
@@ -103,6 +104,8 @@ public struct RelativeDatePicker: View {
             case .next, .last: .relative
             }
         } set: { choice in
+            // The menu also tells when people choose what is chosen already.
+            guard choice != self.choice.wrappedValue else { return }
             withAnimation {
                 isNotSet?.wrappedValue = choice == .notSet
                 selection = switch choice {

@@ -312,14 +312,20 @@ public final class ScreenRecorder {
         try restart()
     }
 
-    private func keep(_ picture: Data, as id: String, isAudited: Bool) throws {
-        let system = try describe(app.snapshot())
+    private func keep(_ settled: Data, as id: String, isAudited: Bool) throws {
+        var picture = settled, page = try app.snapshot(), tries = 10
+        // The grey place of a photo stands still as well. One that never comes is shown as it is.
+        while tries > 0, Self.isLoading(page) {
+            picture = settledPicture()
+            page = try app.snapshot()
+            tries -= 1
+        }
         let screen: [String: Any] = [
             "id": id,
             "screen": Self.list(screen),
             "own": driver.reported("nodes"),
             "rows": driver.reported("rows"),
-            "system": system,
+            "system": describe(page),
             "audit": isAudited ? audit(id) : [],
         ]
         try picture.write(to: folder.appending(path: id + ".png"))
@@ -435,6 +441,12 @@ public final class ScreenRecorder {
 
     private static func list(_ rect: CGRect) -> [Double] {
         [rect.minX, rect.minY, rect.width, rect.height].map { (Double($0) * 1000).rounded() / 1000 }
+    }
+
+    /// As `Photo` says it to VoiceOver.
+    private static func isLoading(_ element: any XCUIElementSnapshot) -> Bool {
+        ["正在載入照片", "Loading photo"].contains { "\(element.label) \(element.value ?? "")".contains($0) }
+            || element.children.contains(where: isLoading)
     }
 
     private func describe(_ element: any XCUIElementSnapshot) -> [String: Any] {

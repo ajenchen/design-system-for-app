@@ -16,12 +16,13 @@ public enum AttachmentStatus {
         return reason ?? word("無法上傳", in: "Attachment")
     }
 
-    /// How much has arrived, or had arrived when it stopped.
+    /// How much has arrived, or had arrived when it stopped, from 0 to 1. 0 of 0 bytes is no number, and counts as 0.
     var progress: Double? {
-        switch self {
+        let given: Double? = switch self {
         case .ready: nil
         case .uploading(let progress), .failed(_, let progress, _): progress
         }
+        return given.map { $0.isFinite ? min(max($0, 0), 1) : 0 }
     }
 
     var isUploading: Bool {

@@ -40,7 +40,7 @@ Button(isSending ? "送出中⋯" : "送出", isWorking: isSending) { send() }
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 處理中的按鈕 | 轉圈加文字 | 沒有：UIKit 的按鈕有 [`showsActivityIndicator`](https://developer.apple.com/documentation/uikit/uibutton/configuration-swift.struct/showsactivityindicator)，SwiftUI 的沒有 | 照 UIKit 那一個做：轉圈放在文字旁，蓋掉圖示 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「the system displays the activity indicator next to the original or alternative label, hiding the button image」；實測：button-working-small、button-working-regular、button-working-large |
+| 處理中的按鈕 | 轉圈加文字 | 沒有：UIKit 的按鈕有 [`showsActivityIndicator`](https://developer.apple.com/documentation/uikit/uibutton/configuration-swift.struct/showsactivityindicator)，SwiftUI 的沒有 | 照 UIKit 那一個做：轉圈放在文字旁，蓋掉圖示。中間不一樣：UIKit 預設是 0，貼在一起；我們的是 SwiftUI 留的，沒有圖示的是 8，有圖示的跟 `Label` 一樣，清單外 8、清單裡 16。Apple 規範的圖也有距離 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「the system displays the activity indicator next to the original or alternative label, hiding the button image」；實測：button-working-small、button-working-regular、button-working-large |
 | 轉圈的顏色 | 跟文字一樣 | 有：`ProgressView` 是灰色 | 灰色在主色的底上看不見 | iOS 壞掉：iosfaults-spinner-in-button |
 | 清單裡有底色、有圖示的按鈕 | 加 `.labelStyle(.titleAndIcon)` | 有：清單的 `Label`，圖示是主色，佔一整欄 | 實心的看不見圖示；最大字級時，轉圈旁邊的字被切掉 | iOS 壞掉：iosfaults-filled-button、iosfaults-small-button |
 | 清單裡有圖示、會停用的按鈕和選單 | 加 `.labelStyle(.fadesWhenDisabled)`，圖示和字都變淡 | 有：停用時字變黑，圖示還是主色；`.titleAndIcon` 會變淡，但是不留圖示那一欄 | 看起來還能按；上下兩列的字要對齊 | iOS 壞掉：iosfaults-menu-disabled；實測：disabled-words |

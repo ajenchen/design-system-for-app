@@ -19,7 +19,7 @@ PeoplePicker(selection: $draft, suggestions: recent) { text in try await api.peo
 
 - `selection` 是 `[PersonItem]` 就能選好幾位，是 `PersonItem?` 就只能選一位。其他的參數見 SelectionList 規格的「怎麼用」。
 - `PersonItem` 是這個元件庫共用的「一個人」：`id`、名字、第二行（`subtitle`，例如團隊）、照片（`image` 或網址 `imageURL`）。產品把自己的資料轉成它。
-- 向伺服器找時，選好的人列在「建議」的最前面，後面是 `suggestions`；沒給就是伺服器對空的文字回的那些。
+- 向伺服器找時，選好的人列在「建議」的最前面，後面是 `suggestions`；沒給就是伺服器對空的文字回的那些。名單在手上時，選好的人不在名單裡，也列在那裡，才拿得掉（測試：testWhoIsNotInTheListCanBeTakenOut）。
 
 選好的人要留在表單裡、可以一個一個拿掉時，用「聯絡人」編輯電話的那種列（`wide-contacts-edit`）。選的不是人也一樣，「加入」那一列改成打開 `SelectionList`：
 
@@ -66,4 +66,4 @@ Form {
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 選 app 自己的人 | `SelectionList` 的列，前面放頭像，樣子照 iOS 選聯絡人的畫面：白底，沒有卡片；第二行跟名字一樣大，灰色 | 沒有：系統的畫面只列通訊錄 | 成員不在通訊錄裡 | 從 iOS 推導：iOS 選聯絡人的畫面（`peoplepicker-ios-chosen`）；測試：testNothingMoreCanBeChosenAtTheLimit；實測：peoplepicker-row-height、peoplepicker-row-to-picture、peoplepicker-picture-to-name、peoplepicker-name-to-note、peoplepicker-chosen-ground、peoplepicker-circle-width、peoplepicker-row-to-circle；位置：跟「聯絡人」不一樣，旁邊沒有字母索引，因為索引是用來跳到那個字母的一區：[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「People can jump to a specific section in the list by choosing the index letter that maps to it」。我們的第一區是「建議」，其他人照產品給的順序，不分字母，找人用搜尋。照片也不能單獨點，因為成員沒有「聯絡人」的卡片可以打開 |
-| 標題的線 | 在標題下面，從名字開始，離螢幕117 | 有：選聯絡人的畫面從標題開始，離螢幕16 | `List` 照第一列畫這條線。把第一列的線移到標題，這一區每個人之間的線就不能留：它們只能跟著同一列一起移或一起拿掉 | 從 iOS 推導：[`listRowSeparatorLeading`](https://developer.apple.com/documentation/swiftui/horizontalalignment/listrowseparatorleading)「Use this guide to align the leading end of the bottom List row separator」，沒有另外給標題下面那一條；實測：peoplepicker-name-left；畫面：`people-contacts`；位置：跟選聯絡人的畫面不一樣，它從標題開始（`peoplepicker-ios-chosen`），我們的由 `List` 排 |
+| 標題的線 | 在標題下面，從名字開始，離螢幕117 | 有：選聯絡人的畫面從標題開始，離螢幕16 | `List` 照第一列畫這條線。把第一列的線移到標題，這一區每個人之間的線就不能留：它們只能跟著同一列一起移或一起拿掉 | 從 iOS 推導：[`listRowSeparatorLeading`](https://developer.apple.com/documentation/swiftui/horizontalalignment/listrowseparatorleading)「Use this guide to align the leading end of the bottom List row separator」，沒有另外給標題下面那一條；實測：peoplepicker-name-left；畫面：`people-contacts`；位置：跟選聯絡人的畫面不一樣，它從標題開始（`peoplepicker-ios-chosen`），我們的由 `List` 排；量的是名字離螢幕多遠，線從哪裡開始是看圖的（`peoplepicker-several`） |

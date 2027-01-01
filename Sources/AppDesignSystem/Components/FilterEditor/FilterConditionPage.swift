@@ -47,10 +47,10 @@ struct FilterConditionPage<Item>: View {
     }
 
     @ViewBuilder private var value: some View {
-        if case .number(let unit, _) = field.kind {
+        if case .number(let unit, let limits, _) = field.kind {
             let format = NumberWithUnit(number: FloatingPointFormatStyle<Double>(), unit: unit)
             TextField(word("數字", in: "FilterEditor"), value: number, format: format)
-                .keyboardType(.decimalPad)
+                .numberKeys(.decimalPad, from: limits.map { Decimal($0.lowerBound) })
                 .accessibilityLabel(field.title)
         } else {
             TextField(word("文字", in: "FilterEditor"), text: text)
