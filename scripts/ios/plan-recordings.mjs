@@ -18,13 +18,14 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSyn
 import { basename, dirname, join, relative } from 'node:path'
 import { devices, devicesOf, isOnlyForTests } from '../../apps/template/src/ios/graph.ts'
 import { products, recordings, root, sets } from './definitions.mjs'
-import { download, newestRecordings } from './fetch-recordings.mjs'
+import { download, logsOf, newestRecordings } from './fetch-recordings.mjs'
 import { plan as planStates } from './states.mjs'
 import { blocksIn, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
 
 const build = join(root, 'build')
 const previousFolder = join(build, 'previous')
 const partsFolder = join(build, 'parts')
+const logsFolder = join(build, 'logs')
 const planFile = join(build, 'plan.json')
 const target = join(build, 'recordings')
 
@@ -138,8 +139,8 @@ function sources(changes = new Map()) {
   const names = new Map(recordings.map((recording) => [recording.name, recording]))
   states ??= planStates()
   /**
-   * What a recording is made of, besides the code: the states that the recorder takes itself. `seconds` is how long that
-   * took on the Macs of GitHub: a step of a flow taps, types and waits for the network, an example is only shown again.
+   * What a recording is made of, besides the code: the states that the recorder takes itself. `seconds` is a guess until it
+   * has been recorded once: a step of a flow taps, types and waits for the network, an example is only shown again.
    */
   const withStates = (name, print, secondsForScreen) => {
     const taken = states[name] ?? []
@@ -182,6 +183,59 @@ const earlier = () => {
   return existsSync(file) ? JSON.parse(read(file)) : {}
 }
 
+/**
+ * How long each of these recordings of one device took, as the log of its Mac says, with the tests that open the same page:
+ * `layout-columns-measured` belongs to `layout-columns`. Without those tests two Macs with as much to do on paper took 46
+ * and 22 minutes.
+ */
+function secondsIn(log, names, suffix) {
+  const seconds = {}
+  const add = (recorder, more) => {
+    const own = recorder.slice(0, recorder.length - suffix.length)
+    const [name] = names.filter((one) => `${own}-`.startsWith(`${one.slice(0, one.length - suffix.length)}-`)).sort((a, b) => b.length - a.length)
+    if (name) seconds[name] = (seconds[name] ?? 0) + more
+  }
+  let opened
+  let counted = 0
+  for (const [, recorder, name, took, whole] of log.matchAll(/^(?:opening (\S+)|recorded (\S+) in ([\d.]+) s|Test Case .* (?:passed|failed) \(([\d.]+) seconds\))/gm)) {
+    opened ??= recorder
+    if (name) {
+      add(name, Number(took))
+      counted += Number(took)
+    }
+    if (!whole) continue
+    if (opened) add(opened, Number(whole) - counted)
+    opened = undefined
+    counted = 0
+  }
+  return seconds
+}
+
+/** The same of all Macs of the run that made the newest recordings. */
+function secondsOfRun(newest, now) {
+  rmSync(logsFolder, { recursive: true, force: true })
+  const all = {}
+  for (const log of logsOf(newest)) {
+    const device = log.name.slice('logs-'.length, log.name.lastIndexOf('-'))
+    const folder = join(logsFolder, log.name)
+    download(log, folder)
+    if (!existsSync(join(folder, 'test.log'))) continue
+    Object.assign(all, secondsIn(read(join(folder, 'test.log')), Object.keys(now).filter((name) => now[name].device === device), devices[device].suffix))
+  }
+  return all
+}
+
+/** The names in their order, each to the machine that has the least to do until then. */
+function share(names, count, secondsOf) {
+  const machines = Array.from({ length: count }, () => ({ seconds: 0, names: [] }))
+  for (const name of names) {
+    const next = machines.reduce((one, other) => (other.seconds < one.seconds ? other : one))
+    next.names.push(name)
+    next.seconds += secondsOf(name)
+  }
+  return machines
+}
+
 function plan() {
   mkdirSync(build, { recursive: true })
   rmSync(previousFolder, { recursive: true, force: true })
@@ -189,6 +243,8 @@ function plan() {
   if (newest) download(newest, previousFolder)
   const before = earlier()
   const now = sources()
+  const measured = newest ? secondsOfRun(newest, now) : {}
+  for (const name of Object.keys(now)) now[name].seconds = measured[name] ?? before[name]?.seconds ?? now[name].seconds
   // First what has no picture, flows before examples because a wrong step only shows while it runs, then what changed
   // itself, then what uses something that changed.
   const flows = new Set(products.map(({ name }) => name))
@@ -204,18 +260,10 @@ function plan() {
   const most = Math.min(10, secondsOf(outdated) / 300)
   const sizeOf = ({ names, count }) => secondsOf(names) / count
   for (let count = groups.length; count < most; count++) groups.reduce((one, other) => (sizeOf(other) > sizeOf(one) ? other : one)).count++
-  const parts = []
-  for (const group of groups) {
-    const { device, names } = group
-    let part
-    for (const name of names) {
-      if (!part || part.seconds >= sizeOf(group)) parts.push((part = { device, part: (part?.part ?? 0) + 1, screens: 0, seconds: 0, only: [] }))
-      part.only.push(name)
-      part.screens += now[name].screens
-      part.seconds += now[name].seconds
-    }
-  }
-  parts.sort((a, b) => a.part - b.part)
+  // The longest first. One that begins when the others are nearly done keeps everybody waiting.
+  const parts = groups.flatMap(({ device, names, count }) => share(names, count, (name) => now[name].seconds).map(({ seconds, names: only }, index) =>
+    ({ device, part: index + 1, screens: only.reduce((sum, name) => sum + now[name].screens, 0), seconds, only })))
+    .sort((a, b) => b.seconds - a.seconds)
   writeFileSync(planFile, JSON.stringify(now, null, 1))
   console.log(`${Object.keys(now).length} recordings, ${outdated.length} out of date`)
   for (const { device, part, screens, seconds, only } of parts) console.log(`${device} ${part}, ${screens} screens, ${Math.round(seconds / 60)} minutes: ${only.join(' ')}`)
@@ -298,7 +346,17 @@ function selftest() {
   assert.ok(byText.length > 0 && byText.length < all.length, byText.join())
   const byEnglish = change(relative(root, texts), (text) => text.replace(/("en" : \{[^}]*"value" : ")/, '$1Another '))
   assert.equal(byEnglish.length, 0, `English words change no picture made in ${language}: ${byEnglish.join()}`)
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算')
+
+  const log = `opening tag-hues-duo
+recorded tag-hues-duo in 9.5 s, audits 2.0 s
+recorded tag-long-duo in 4.0 s, audits 2.0 s
+Test Case '-[CatalogUITests.ExampleTests testExamples]' passed (13.5 seconds).
+opening tag-hues-measured-duo
+Test Case '-[CatalogUITests.TagTests testHues]' failed (20.0 seconds).
+Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
+  assert.deepEqual(secondsIn(log, ['tag-hues-duo', 'tag-long-duo', 'tag-duo'], '-duo'), { 'tag-hues-duo': 29.5, 'tag-long-duo': 4 })
+  assert.deepEqual(share(['a', 'bbbb', 'c', 'dd', 'e'], 2, ({ length }) => length).map(({ names }) => names.join('')), ['acdde', 'bbbb'])
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的')
 }
 
 function check() {

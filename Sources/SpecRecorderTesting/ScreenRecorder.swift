@@ -72,6 +72,8 @@ public final class ScreenRecorder {
         self.name = driver.recording(name)
         self.scene = scene
         folder = driver.output.appending(path: self.name)
+        // plan-recordings.mjs adds the time of a test to the recording whose page it opens.
+        print("opening \(self.name)")
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try restart()
