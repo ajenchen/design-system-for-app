@@ -26,7 +26,8 @@
   ],
   "FilterEditor": [
     "- 它就是整個面板的內容，外面不用再包 `NavigationStack`。",
-    "- 清單自己用 `filter.matches` 過濾。資料在伺服器時，把 `filter` 送過去：`FilterQuery` 可以編碼，也可以存起來。欄位的 `id` 會存進去，不要改。",
+    "- 數字可以是負數時，寫範圍：`.number(\"最低溫\", id: \"low\", in: -20...40, unit: \"度\")`，鍵盤才有負號，跟 `NumberFieldRow` 一樣。",
+    "- 清單自己用 `filter.matches` 過濾。app 自己設了 `\\.calendar` 或 `\\.timeZone`，也傳同一個日曆，時區也要一樣：`filter.matches($0, fields, calendar: calendar)`。資料在伺服器時，把 `filter` 送過去：`FilterQuery` 可以編碼，也可以存起來。欄位的 `id` 會存進去，不要改。",
     "- 選項在伺服器時，用 `.choice(\"活動\", id: \"event\", search: { text in try await api.events(text) }) { $0.events }`。還沒打字時會先用空的文字問建議。選到的名稱跟條件一起存（`titles`），不用再問一次。"
   ],
   "ItemHeader": [
@@ -57,7 +58,7 @@
     "選好就馬上拿到 `PickedFile`，內容可能還在 iCloud。先把它放上畫面，狀態是 `.uploading(nil)`，再讀內容："
   ],
   "RelativeDatePicker": [
-    "- 按鈕上寫 `due.title()`，例如「過去2個月」。查詢資料庫用 `due.limits()`，拿到第一天和最後一天。"
+    "- 按鈕上寫 `due.title()`，例如「過去2個月」。查詢資料庫用 `due.limits()`，拿到第一天和最後一天。app 自己設了 `\\.calendar` 或 `\\.timeZone`，三個都傳同一個日曆，時區也要一樣：`due.contains(date, calendar: calendar)`。"
   ],
   "RichText": [
     "- 頁面怎麼放、什麼時候有「完成」，見 `TextField.spec.md` 的「直接寫在頁面上」。",
