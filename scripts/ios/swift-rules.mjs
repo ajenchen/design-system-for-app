@@ -131,8 +131,9 @@ function callsIn(text) {
   return [...calls, ...conditions].map((call) => ({ ...call, get owner() { return ownerOf(code, call.at) } }))
 }
 
-/** What a component does inside, and nobody writes who uses it. */
-const inside = /^## (?:不是 iOS 給的|從 iOS 拿的)$[^]*?(?=^## |(?![^]))/gm
+/** The parts of a specification for those who change the component: what it does inside, and why. Who makes a product does not need them. */
+export const reasons = ['從 iOS 拿的', '不是 iOS 給的', '參考']
+const inside = new RegExp(`^## (?:${reasons.join('|')})$[^]*?(?=^## |(?![^]))`, 'gm')
 /** The code that a specification gives to those who use the component. */
 export const codeForProducts = (specification) => codeIn(specification.replace(inside, ''))
 

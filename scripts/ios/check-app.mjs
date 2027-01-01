@@ -99,14 +99,16 @@ function withoutCustom(faults, sources) {
     return { left: faults, wrong: [`${relative(root, custom)}｜讀不到：${error.message}`], used: 0 }
   }
   const lineOf = ({ file, index }) => sources.find((one) => one.file === file).text.split('\n')[index].trim()
-  const isFor = ({ file, code }, fault) => join(app, file ?? '') === fault.file && code === lineOf(fault)
+  const linesIn = ({ code }) => [code].flat()
+  const isFor = (one, fault) => join(app, one.file ?? '') === fault.file && linesIn(one).includes(lineOf(fault))
   const wrong = asked.flatMap((one, index) => {
     const place = `${relative(root, custom)}，第 ${index + 1} 項`
-    const missing = ['what', 'file', 'code', 'words', 'date'].filter((field) => typeof one[field] !== 'string' || !one[field].trim())
+    const missing = ['what', 'file', 'code', 'words', 'date'].filter((field) => [one[field]].flat().some((text) => typeof text !== 'string' || !text.trim()))
     if (missing.length > 0) return [`${place}｜少了 ${missing.join('、')}`]
     if (!isDay(one.date) || Date.parse(one.date) > Date.now() + 864e5) return [`${place}｜date 是說的那一天，例如 2027-01-04`]
-    if (!faults.some((fault) => isFor(one, fault))) return [`${place}｜${one.file} 裡沒有這一行，或是它不用寫在這裡，拿掉：${one.code}`]
-    return []
+    const same = asked.findIndex((other) => other.file === one.file && other.words === one.words)
+    if (same < index) return [`${place}｜跟第 ${same + 1} 項是同一句話、同一個檔案：合成一項，code 寫成 ["…", "…"]`]
+    return linesIn(one).filter((code) => !faults.some((fault) => isFor({ ...one, code }, fault))).map((code) => `${place}｜${one.file} 裡沒有這一行，或是它不用寫在這裡，拿掉：${code}`)
   })
   const left = faults.filter((fault) => !asked.some((one) => isFor(one, fault)))
   return { left, wrong, used: faults.length - left.length }
