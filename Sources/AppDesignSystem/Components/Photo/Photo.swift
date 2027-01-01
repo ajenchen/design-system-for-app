@@ -137,7 +137,8 @@ public struct Photo: View {
         if isInButton || isInRow {
             emptyAfterFailure
         } else {
-            ViewThatFits {
+            // Only the height counts. Beside the words iOS leaves more than a small photo has, and there it breaks them.
+            ViewThatFits(in: .vertical) {
                 unavailable { Label(failed, systemImage: "exclamationmark.triangle") }
                 // Two photos in a row on iPhone have no room for the symbol, but for the words and the button.
                 unavailable { Text(failed) }
