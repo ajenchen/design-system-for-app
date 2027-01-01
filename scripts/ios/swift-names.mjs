@@ -27,5 +27,9 @@ export function wordsOf({ kind, name, text }, types) {
     .filter((label) => !['_', 'systemImage', 'role', 'action'].includes(label))
   return [...members.map((member) => `${name.endsWith('Style') ? 'Style(' : ''}.${member}`), ...labels.map((label) => `${label}:`)]
 }
-export const wordsIn = (text) => new Set(['\\w+', '\\w+:', '\\.\\w+', '\\.\\w+\\(\\s*\\w+:', 'Style\\(\\.\\w+']
-  .flatMap((word) => text.match(new RegExp(word, 'g')) ?? []).map((word) => word.replace(/\s+/, '')))
+export const wordsIn = (text) => {
+  // What is added to a type of iOS calls what else is added to it without a dot: `barAboveList { … }`.
+  const code = /^(?:public )?extension /.test(text) ? text.replace(/(?<![.\w]|func )(?=[a-z]\w*(?:\(| \{))/g, '.') : text
+  return new Set(['\\w+', '\\w+:', '\\.\\w+', '\\.\\w+\\(\\s*\\w+:', 'Style\\(\\.\\w+']
+    .flatMap((word) => code.match(new RegExp(word, 'g')) ?? []).map((word) => word.replace(/\s+/, '')))
+}
