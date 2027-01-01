@@ -114,10 +114,10 @@
   "Gallery": {
     "reader": "P",
     "date": "2027-01-01",
-    "commit": "8b197455",
+    "commit": "6198b952",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "a9363cb74c"
+    "sign": "65847efef0"
   },
   "Gauge": {
     "reader": "L",
