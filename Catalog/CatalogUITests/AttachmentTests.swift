@@ -7,9 +7,7 @@ import XCTest
 @MainActor
 final class AttachmentTests: XCTestCase {
     func testOneTapSendsAgain() throws {
-        try XCTSkipUnless(
-            ScreenRecorder.isWanted("attachment-uploading", in: "Attachment"), "This run does not record it"
-        )
+        try skipUnlessWanted("attachment-uploading", in: "Attachment")
         let app = try ScreenRecorder("attachment-again-test", scene: "Attachment/uploading").app
         for name in ["老師的提醒.m4a", "上漆"] {
             let again = app.buttons["\(name)，再試一次"].firstMatch
@@ -32,11 +30,9 @@ final class AttachmentTests: XCTestCase {
 
     /// Calendar says 移除 for a file of an event, and 刪除 is what `onDelete` would say. The minus of 編輯 shows it too.
     func testFileIsTakenAwayWithTheWordOfCalendar() throws {
-        try XCTSkipUnless(ScreenRecorder.isWanted("attachment-files", in: "Attachment"), "This run does not record it")
+        try skipUnlessWanted("attachment-files", in: "Attachment")
         let app = try ScreenRecorder("attachment-away-test", scene: "Attachment/files").app
-        func file(_ name: String) -> XCUIElement {
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        }
+        func file(_ name: String) -> XCUIElement { app.button(beginningWith: name) }
         func takeAway(_ name: String, _ open: () -> Void) {
             open()
             let button = app.buttons["移除"].firstMatch

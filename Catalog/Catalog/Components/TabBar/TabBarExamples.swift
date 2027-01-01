@@ -5,30 +5,44 @@ enum TabBarExamples: ExampleSet {
     @ViewBuilder
     static func example(_ id: String) -> some View {
         switch id {
-        case "sections": Sections()
+        case "sidebar": Sidebar()
         case "search": SearchTab()
         case "search-at-once": SearchAtOnce()
-        case "sidebar": Sidebar()
         case "accessory": Accessory()
         default: MissingExample(id: id)
         }
     }
 }
 
-private struct Sections: View {
+private struct Sidebar: View {
+    @State private var customization = TabViewCustomization()
+
     var body: some View {
         TabView {
             Tab("器材", systemImage: "shippingbox") {
                 Screen("器材") { EquipmentList() }
             }
-            Tab("課程", systemImage: "book") {
-                Screen("課程") { CourseList(courses: Course.all) }
-            }
+            .customizationID("equipment")
             Tab("我的借用", systemImage: "clock") {
                 Screen("我的借用") { LoanList() }
             }
+            .customizationID("loans")
             .badge(1)
+            TabSection("課程") {
+                ForEach(Course.all) { course in
+                    Tab(course.topic, systemImage: course.symbol) {
+                        Screen(course.topic) { CourseList(courses: [course]) }
+                    }
+                    .customizationID("courses.\(course.id)")
+                }
+            }
+            .customizationID("courses")
         }
+        // “The sidebarAdaptable style supports declaring a secondary tab hierarchy by grouping tabs with a TabSection”:
+        // https://developer.apple.com/documentation/swiftui/tabview
+        .tabViewStyle(.sidebarAdaptable)
+        .defaultAdaptableTabBarPlacement(.sidebar)
+        .tabViewCustomization($customization)
     }
 }
 
@@ -105,38 +119,6 @@ private struct SearchOfApp: View {
     }
 
     private func has(_ text: String) -> Bool { text.localizedStandardContains(words) }
-}
-
-private struct Sidebar: View {
-    @State private var customization = TabViewCustomization()
-
-    var body: some View {
-        TabView {
-            Tab("器材", systemImage: "shippingbox") {
-                Screen("器材") { EquipmentList() }
-            }
-            .customizationID("equipment")
-            Tab("我的借用", systemImage: "clock") {
-                Screen("我的借用") { LoanList() }
-            }
-            .customizationID("loans")
-            .badge(1)
-            TabSection("課程") {
-                ForEach(Course.all) { course in
-                    Tab(course.topic, systemImage: course.symbol) {
-                        Screen(course.topic) { CourseList(courses: [course]) }
-                    }
-                    .customizationID("courses.\(course.id)")
-                }
-            }
-            .customizationID("courses")
-        }
-        // “The sidebarAdaptable style supports declaring a secondary tab hierarchy by grouping tabs with a TabSection”:
-        // https://developer.apple.com/documentation/swiftui/tabview
-        .tabViewStyle(.sidebarAdaptable)
-        .defaultAdaptableTabBarPlacement(.sidebar)
-        .tabViewCustomization($customization)
-    }
 }
 
 private struct Accessory: View {

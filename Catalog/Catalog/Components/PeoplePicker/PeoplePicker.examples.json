@@ -13,6 +13,7 @@
       "id": "limit",
       "title": "選滿了",
       "detail": "到了上限，其他人不能選；標題上面一直寫著最多幾位，選到的仍然可以取消。",
+      "devices": ["ipad", "duo"],
       "fullScreen": true,
       "proof": true
     },

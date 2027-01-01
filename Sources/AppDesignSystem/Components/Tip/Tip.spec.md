@@ -54,7 +54,3 @@ Button("選取件地點", systemImage: "mappin.and.ellipse") { … tip.invalidat
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 說的是標題列上的按鈕 | 用 `TipView`，放在內容的最上面 | 有：`.popoverTip` 指著那顆按鈕 | 只有圖示的按鈕，提示不出現 | iOS 壞掉：iosfaults-tip-in-toolbar |
-
-## 參考
-
-- Apple：[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)、[Highlighting app features with TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)

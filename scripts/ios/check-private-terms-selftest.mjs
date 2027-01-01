@@ -48,6 +48,10 @@ else {
     writeFileSync('${at('got.bundle')}', Buffer.from(git('show', input.outgoing + ':outgoing.bundle.uri').split(',')[1], 'base64'))
     input.heads = git('bundle', 'list-heads', '${at('got.bundle')}').trim().split('\\n').map((line) => line.split(' ')[0])
   }
+  if (state.meanwhile) {
+    delete process.env.GIT_DIR
+    execFileSync('git', ['commit', '--quiet', '--allow-empty', '--message', 'Nobody has compared this page'], { cwd: '${clone}' })
+  }
   state.sent = [...state.sent, input]
   state.runs.unshift({ id: state.sent.length, display_title: 'Before a public push ' + input.receipt, status: 'completed', conclusion: state.verdict, html_url: 'https://example.com/run/' + state.sent.length })
   writeFileSync('${at('gh.json')}', JSON.stringify(state))
@@ -161,6 +165,15 @@ try {
   const same = { heads: [sent.heads[0]], names: ['work'], texts: [] }
   assert.notEqual(nameOf({ repository: all[0], ...same }), nameOf({ repository: all[1], ...same }))
   assert.equal(git('for-each-ref', 'refs/private-scan'), '')
+  // What somebody commits during the comparison does not go along.
+  commit('The lilies have a page of their own', { 'lilies.md': 'White.' })
+  const sentSoFar = () => git('ls-remote', 'origin', 'refs/heads/work')
+  const before = sentSoFar()
+  state({ meanwhile: true })
+  expect(push(), false, /somebody committed to \S+ during the comparison/)
+  assert.equal(sentSoFar(), before)
+  state({ meanwhile: false })
+  expect(push(), true, /The private repository found none either/)
   // Both have to pass.
   state({ verdict: 'failure' })
   refused(/did not let it pass[^]*✗ line 3 of the list: notes\.md/, 'The tulips have a page of their own')

@@ -6,8 +6,7 @@ import XCTest
 @MainActor
 final class DatePickerTests: XCTestCase {
     func testDateThatMayBeMissing() throws {
-        let isWanted = try ScreenRecorder.isWanted("datepicker-optional", in: "DatePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("datepicker-optional", in: "DatePicker")
         let app = try ScreenRecorder("datepicker-optional-test", scene: "DatePicker/optional").app
         let row = app.switches["due"].firstMatch
         let nextMonth = app.buttons["DatePicker.NextMonth"].firstMatch
@@ -33,8 +32,7 @@ final class DatePickerTests: XCTestCase {
 
     /// Rows that begin at the top, with a name of several lines: the date stays below it and inside its card.
     func testDatesStayInTheirRows() throws {
-        let isWanted = try ScreenRecorder.isWanted("datepicker-longest", in: "DatePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("datepicker-longest", in: "DatePicker")
         let recorder = try ScreenRecorder("datepicker-longest-test", scene: "DatePicker/longest")
         for look in [ScreenRecorder.Look.standard, .largest] {
             if look == .largest { try recorder.restart(.largest) }
@@ -50,33 +48,30 @@ final class DatePickerTests: XCTestCase {
 
     /// The start moves by ten days, so the end does too.
     func testEndMovesWithStart() throws {
-        let isWanted = try ScreenRecorder.isWanted("datepicker-range", in: "DatePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("datepicker-range", in: "DatePicker")
         let app = try ScreenRecorder("datepicker-range-test", scene: "DatePicker/range").app
         XCTAssertEqual(dates(app), ["2027年3月10日", "2027年3月13日"])
-        choose("3月20日", for: 0, in: app)
+        app.choose(day: "3月20日", of: 0)
         XCTAssertEqual(dates(app), ["2027年3月20日", "2027年3月23日"])
-        XCTAssertFalse(isOffered("3月19日", for: 1, in: app), "The end cannot be before the start")
+        XCTAssertFalse(app.openCalendar(of: 1, at: "3月19日").isEnabled, "The end cannot be before the start")
     }
 
     /// The two dates of a filter move by the same rule.
     func testEndOfFilterMovesWithStart() throws {
-        let isWanted = try ScreenRecorder.isWanted("relativedatepicker-range", in: "RelativeDatePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("relativedatepicker-range", in: "RelativeDatePicker")
         let app = try ScreenRecorder("relativedatepicker-range-test", scene: "RelativeDatePicker/range").app
         XCTAssertEqual(dates(app), ["2027年3月2日", "2027年3月10日"])
-        choose("3月20日", for: 0, in: app)
+        app.choose(day: "3月20日", of: 0)
         XCTAssertEqual(dates(app), ["2027年3月20日", "2027年3月28日"])
-        XCTAssertFalse(isOffered("3月19日", for: 1, in: app), "The end cannot be before the start")
+        XCTAssertFalse(app.openCalendar(of: 1, at: "3月19日").isEnabled, "The end cannot be before the start")
     }
 
     /// Another way to compare is no other day.
     func testDateStaysWhenTheComparisonChanges() throws {
-        let isWanted = try ScreenRecorder.isWanted("relativedatepicker-before", in: "RelativeDatePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("relativedatepicker-before", in: "RelativeDatePicker")
         let app = try ScreenRecorder("relativedatepicker-before-test", scene: "RelativeDatePicker/before").app
-        choose("3月20日", for: 0, in: app)
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "歸還日")).firstMatch.tap()
+        app.choose(day: "3月20日", of: 0)
+        app.button(beginningWith: "歸還日").tap()
         let after = app.buttons["晚於日期"].firstMatch
         XCTAssertTrue(after.waitForExistence(timeout: 5), app.debugDescription)
         after.tap()
@@ -86,8 +81,7 @@ final class DatePickerTests: XCTestCase {
 
     /// Every column of the wheel changes the filter, and what was chosen in the others stays.
     func testRelativeRange() throws {
-        let isWanted = try ScreenRecorder.isWanted("relativedatepicker-relative", in: "RelativeDatePicker")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("relativedatepicker-relative", in: "RelativeDatePicker")
         let app = try ScreenRecorder("relativedatepicker-relative-test", scene: "RelativeDatePicker/relative").app
         let wheels = app.pickerWheels, range = app.buttons["RelativeDatePicker.range"].firstMatch
         XCTAssertTrue(range.waitForExistence(timeout: 10))
@@ -110,25 +104,6 @@ final class DatePickerTests: XCTestCase {
     private func dates(_ app: XCUIApplication) -> [String?] {
         XCTAssertTrue(app.datePickers.element(boundBy: 1).waitForExistence(timeout: 10), "There are two dates")
         return [0, 1].map { app.datePickers.element(boundBy: $0).buttons.firstMatch.value as? String }
-    }
-
-    private func choose(_ day: String, for row: Int, in app: XCUIApplication) {
-        self.day(day, for: row, in: app).tap()
-        // The calendar stays open after a choice. A tap beside it closes it.
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
-        XCTAssertTrue(app.buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
-    }
-
-    private func isOffered(_ day: String, for row: Int, in app: XCUIApplication) -> Bool {
-        self.day(day, for: row, in: app).isEnabled
-    }
-
-    /// Opens the calendar of a row and finds a day in it.
-    private func day(_ day: String, for row: Int, in app: XCUIApplication) -> XCUIElement {
-        app.datePickers.element(boundBy: row).buttons.firstMatch.tap()
-        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", day)).firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "The calendar has \(day)")
-        return button
     }
 
     private func expect(_ element: XCUIElement, _ condition: String) {

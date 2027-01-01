@@ -62,11 +62,13 @@ Apple 沒有指定的，從 SF Symbols 挑一個，挑了就一直用它（[Icon
 
 | 要決定的事 | 規則 | 依據 |
 |---|---|---|
-| 外框或實心 | 寫外框的名字，狀態也是，跟 [Apple Pay 的付款畫面](https://developer.apple.com/design/human-interface-guidelines/apple-pay#Payment-sheet-error-messaging)一樣。分頁列、滑動按鈕和 `Avatar` 會自己換成實心。已經開啟的開關用實心 | [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols)「The outline variant works well in toolbars, lists, and other places where you display a symbol alongside text」「an iOS tab bar prefers the fill variant, whereas a toolbar takes the outline variant」「use the fill variant to indicate selection」 |
+| 外框或實心 | 寫外框的名字。列裡灰色的字前面、有顏色的狀態符號用實心，跟 [App Store Connect](https://apps.apple.com/tw/app/id1234793120) 一樣。分頁列、滑動按鈕和 `Avatar` 會自己換成實心。已經開啟的開關用實心 | [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols)「The outline variant works well in toolbars, lists, and other places where you display a symbol alongside text」「an iOS tab bar prefers the fill variant, whereas a toolbar takes the outline variant」「use the fill variant to indicate selection」 |
 | 大小和粗細 | 用 `Label`，跟著旁邊的字。不寫固定的點數 | Icons：「match the weights of interface icons and adjacent text」；[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「When you use SF Symbols, you get icons that scale automatically with Dynamic Type size changes」 |
 | 顏色 | 不設，由 iOS 給。只有狀態用 `ColorToken` 的狀態色 | 使用者：狀態色 |
 | 有方向的 | 用 `forward`、`backward` 的名字，從右到左的語言會自己翻 | [Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)「When you use SF Symbols to supply interface icons for your app, you get variants for the RTL context」 |
 | 要不要文字 | 每個人都認得的才只放圖示：關閉、搜尋、喜好項目、分享、更多 | [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Consider using text when a short label communicates more clearly than an icon」 |
+
+固定的點數只有一種情況才寫：iOS 自己也不跟字級變大，例如留言輸入列的圓鈕和傳送鈕（實測：composer-button-symbol），見 Comment 規格的「旁邊的圓鈕」。
 
 ## 怎麼用
 

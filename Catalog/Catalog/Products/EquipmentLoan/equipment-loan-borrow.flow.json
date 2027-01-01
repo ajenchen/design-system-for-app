@@ -44,10 +44,13 @@
       }
     },
     "leaving": {
-      "title": "還沒送出就往下拉",
-      "detail": "填過東西才問，沒填過就直接關掉。按取消也一樣。",
+      "title": "還沒送出就按取消",
+      "detail": "填過東西才問，沒填過就直接關掉。往下拉也一樣。",
       "from": "purpose",
-      "action": "把面板往下拉"
+      "action": "按取消",
+      "trigger": {
+        "name": "取消"
+      }
     },
     "borrowed": {
       "title": "借用完成",

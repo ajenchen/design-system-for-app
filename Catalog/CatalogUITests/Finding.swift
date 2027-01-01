@@ -21,7 +21,8 @@ extension XCUIApplication {
     func answerRatingWindow() {
         for _ in 0..<ScreenRecorder.Look.allCases.count {
             let later = buttons["Not Now"].firstMatch
-            guard later.exists else { return }
+            // The next one comes a moment after the one before it is gone.
+            guard later.waitForExistence(timeout: 1) else { return }
             later.tap()
             _ = later.waitForNonExistence(timeout: 5)
         }
@@ -32,6 +33,44 @@ extension XCUIApplication {
         let types = [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.tab.rawValue]
         return descendants(matching: .any)
             .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
+    }
+
+    /// The row of somebody or something, when other rows have the same words further on. Where several can be chosen, iOS
+    /// marks the row itself.
+    func row(beginningWith words: String) -> XCUIElement {
+        cells.containing(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+    }
+
+    /// A button that says more after its name, such as what was chosen.
+    func button(beginningWith words: String) -> XCUIElement {
+        buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+    }
+
+    /// Leaves a search or a sheet. A folded iPhone Duo has the button in the column at the side.
+    func cancel() {
+        buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
+    }
+
+    /// Opens the calendar of a date, counted from the top of the page, and finds a day in it.
+    func openCalendar(of date: Int, at day: String) -> XCUIElement {
+        datePickers.element(boundBy: date).buttons.firstMatch.tap()
+        let button = button(beginningWith: day)
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "The calendar has \(day)")
+        return button
+    }
+
+    /// The calendar stays open after a choice. A tap beside it closes it.
+    func choose(day: String, of date: Int) {
+        openCalendar(of: date, at: day).tap()
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        XCTAssertTrue(buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
+    }
+
+    /// A quick finger, after which a list goes on to its end.
+    func flickUp() {
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
+        let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
     }
 
     /// A form closes the keyboard when somebody scrolls. The finger starts on something that stands in the form:
@@ -55,20 +94,46 @@ extension XCUIApplication {
         _ = bar.waitForNonExistence(timeout: 3)
     }
 
-    /// The question before changes are thrown away. By tapping next to it, as people do. Where it stands depends on the
-    /// device.
-    func closeQuestion() {
-        let discard = buttons["捨棄所作更動"].firstMatch
+    /// Pulls a sheet down where its title stands, when it has none or nobody knows its name.
+    func pullDownSheet() {
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+        start.press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+    }
+
+    /// The question before something is gone for good. By tapping next to it, as people do. Where it stands depends on
+    /// the device.
+    func closeQuestion(about answer: String = "捨棄所作更動") {
+        let question = buttons[answer].firstMatch
         for place in [CGVector(dx: 0.75, dy: 0.1), CGVector(dx: 0.2, dy: 0.1), CGVector(dx: 0.5, dy: 0.6)]
-        where discard.exists {
+        where question.exists {
             window.coordinate(withNormalizedOffset: place).tap()
-            _ = discard.waitForNonExistence(timeout: 2)
+            _ = question.waitForNonExistence(timeout: 2)
         }
     }
 }
 
 @MainActor
 extension XCTestCase {
+    /// Skips a test in a run that did not ask for its recording, with what `ScreenRecorder.isWanted` takes.
+    func skipUnlessWanted(_ name: String, in group: String, devices: [String]? = nil, iphone: Bool = true) throws {
+        let isWanted = try ScreenRecorder.isWanted(name, in: group, devices: devices, iphone: iphone)
+        try XCTSkipUnless(isWanted, "This run does not record it")
+    }
+
+    /// For when nothing on the page tells that iOS is done.
+    func pause(_ seconds: TimeInterval) {
+        RunLoop.current.run(until: .now + seconds)
+    }
+
+    /// Looks up to 20 times whether something has become true.
+    func becomesTrue(every seconds: TimeInterval = 0.1, _ condition: () -> Bool) -> Bool {
+        for _ in 0..<20 {
+            if condition() { return true }
+            pause(seconds)
+        }
+        return condition()
+    }
+
     /// Turns the phone on its side until the test ends. It does not lie there for the recordings after it, even when the
     /// test stops at a failure: that one skips every `defer`.
     func layOnItsSide(_ app: XCUIApplication) {

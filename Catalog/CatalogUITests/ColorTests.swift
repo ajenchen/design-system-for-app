@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class ColorTests: XCTestCase {
     func testIncreasedContrastIsEnough() throws {
-        try XCTSkipUnless(ScreenRecorder.isWanted("color-contrast", in: "Color"), "This run does not record it")
+        try skipUnlessWanted("color-contrast", in: "Color")
         continueAfterFailure = true
         let recorder = try ScreenRecorder("color-contrast-measured", scene: "Color/hues")
         for look in [ScreenRecorder.Look.standard, .dark] {
@@ -51,7 +51,7 @@ final class ColorTests: XCTestCase {
     /// What is beside something or below it comes after it.
     private func words(in app: XCUIApplication) throws -> [Words] {
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 1.5))
+        pause(1.5)
         let picture = try Picture(app.screenshot().image, width: app.window.frame.width)
         let screen = app.window.frame, bar = app.navigationBars.firstMatch.frame
         // A row and a tag are texts as well, with the same words as the letters in them. The letters are the smallest.

@@ -290,7 +290,7 @@ final class OfflineScreenTests: XCTestCase {
         let nothing = app.staticTexts["沒有網際網路連線"].firstMatch
         XCTAssertTrue(nothing.waitForExistence(timeout: 10))
         try network(Loss.offline.rawValue)
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
+        pause(5)
         try network("on")
         XCTAssertTrue(nothing.waitForNonExistence(timeout: 60), "The page is back")
 
@@ -302,7 +302,7 @@ final class OfflineScreenTests: XCTestCase {
         app.buttons["連上網路"].firstMatch.tap()
         XCTAssertFalse(photo.waitForNonExistence(timeout: 5), "The network was there")
         try network(Loss.offline.rawValue)
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
+        pause(5)
         try network("on")
         XCTAssertTrue(photo.waitForNonExistence(timeout: 60), "The photo is back")
         XCTAssertTrue(app.descendants(matching: .any)["東館的工具牆"].firstMatch.exists, "It is shown")
@@ -316,11 +316,11 @@ final class OfflineScreenTests: XCTestCase {
         let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '離線'")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         try network(Loss.offline.rawValue)
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
-        app.cells.containing(NSPredicate(format: "label CONTAINS %@", "三腳架")).firstMatch.tap()
+        pause(5)
+        app.row("三腳架").tap()
         XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 10), "The page")
         try network("on")
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
+        pause(5)
         app.back.tap()
         XCTAssertTrue(app.buttons["借用"].firstMatch.waitForNonExistence(timeout: 10), "The list is on top")
         XCTAssertTrue(line.waitForNonExistence(timeout: 20), "It has loaded")
@@ -352,7 +352,7 @@ final class OfflineScreenTests: XCTestCase {
         try Data(word.utf8).write(to: build.appending(path: "network"), options: .atomic)
         for _ in 0..<300 {
             if (try? String(contentsOf: state, encoding: .utf8)) == word { return print("NETWORK \(word)") }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            pause(0.3)
         }
         XCTFail("The network is not \(word)")
     }

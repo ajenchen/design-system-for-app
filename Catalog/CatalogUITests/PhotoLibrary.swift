@@ -18,10 +18,8 @@ enum PhotoLibrary {
         if welcome.waitForExistence(timeout: 20) { welcome.tap() }
         _ = photos.images["PXGGridLayout-Info"].firstMatch.waitForExistence(timeout: 60)
 
-        // An app that follows another one gets a link back to it in the status bar.
         photos.terminate()
-        XCUIDevice.shared.press(.home)
-        _ = home.wait(for: .runningForeground, timeout: 10)
+        SystemApp.goHome()
     }
 
     /// The photos to choose from, once they are there. iOS shows them in a process of its own, and they have a name for

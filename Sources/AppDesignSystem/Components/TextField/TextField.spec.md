@@ -5,7 +5,7 @@
 ## 何時不用
 
 - 答案列得出來 → `Picker` 或 `SelectionList`；日期 → `DatePicker`；數量只差一兩個 → `Stepper`。Entering data：「When possible, offer choices instead of requiring text entry」
-- 會超過一行 → TextEditor。Text fields：「To let people input larger amounts of text, use a text view instead」
+- 會超過一行 → 見 `TextEditor.spec.md`，表單裡還是 `TextField`，多一個 `axis: .vertical`。Text fields：「To let people input larger amounts of text, use a text view instead」
 
 ## 怎麼用
 
@@ -67,8 +67,8 @@ List {
 
 ## 填錯時
 
-1. 離開那一格才檢查，所以錯誤也要改好、離開了才消失。取新的帳號或密碼時例外，還在那一格就檢查。Text fields：「it’s best to validate when people switch to another field」
-2. 必填的都填了，送出鈕才能按。Entering data：「make the button available only after people enter the data you require」。還不能按時，表單最下面的 footer 寫還缺什麼：「還缺電子郵件，填好才能送出。」
+1. 離開那一格才檢查，所以改好以後，離開那一格錯誤才會消失。取新的帳號或密碼時例外，還在那一格就檢查。Text fields：「it’s best to validate when people switch to another field」
+2. 必填的都填了，送出鈕才能按。Entering data：「make the button available only after people enter the data you require」。還不能按時，表單最下面的 footer 寫還缺什麼：「還缺電子郵件，填好才能送出。」只有一格要填的不用寫，跟「提醒事項」的「新增列表」一樣（`reminders-new-list`）。
 3. 按送出時檢查全部填得對不對，把游標放到第一個錯的欄位，跟 Apple 的 [FocusState](https://developer.apple.com/documentation/swiftui/focusstate) 範例一樣。
 
 錯誤說明怎麼寫見 Writing 規格的「每個地方怎麼寫」。
@@ -88,6 +88,7 @@ List {
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 名稱按換行鍵就結束 | 換行拿掉，鍵盤收起來；貼上的換行變成空格 | 有：`axis: .vertical` 的換行鍵會多一行 | 名稱不分段 | 從 iOS 推導：「提醒事項」的標題放不下會換行，按換行鍵就是下一則，`reminders-writing` 的四則就是這樣一則接一則打的；測試：testReturnEndsAName；位置：不放東西 |
+| 最大的字級，數字的名稱 | `NumberFieldRow` 自己把名稱放在上面、數字放在下面 | 有：表單裡的 `LabeledContent` 也這樣排（`textfield-ios`），但是放進 `Stepper` 的名稱裡就還是一排 | 一排放不下，「120張」的「1」會被切掉，讀成「20張」 | 從 iOS 推導：`LabeledContent` 在表單裡最大字級的排法，`textfield-ios`；測試：testWholeNumberIsSeenAtTheLargestText；位置：跟那裡一樣，在名稱的正下方、從左邊開始（`textfield-ios`），隔 `RowMetrics.titleToNote` |
 | 單位 | 寫在數字後面，是數字格式的一部分：一起顯示、一起讀；沒有數字時不顯示 | 沒有：`.percent` 和 `.currency` 才有 | 要看得出是人還是元 | 從 iOS 推導：`TextField(value:format:)` 的 `.percent` 就是這樣寫；測試：testUnitStandsBehindTheNumber；位置：跟 `.percent` 一樣，在數字後面（`textfield-ios`）。數字和單位是同一串字，隔多遠由 `TextField` 排。空格寫在單位裡：中文的不用，跟「行事曆」的「30分鐘前」一樣（`values-calendar-choose-alert-cell`）；英文的寫一個，`" GB"`，跟「設定」的「38.2 GB」一樣（`settings-about`） |
 | 超過或不到範圍 | 「最多30人。」馬上說，「至少要1人。」離開才說；打好的數字不會自己變 | 沒有 | 還沒打完的 12 一開始是 1 | Apple 規範：[Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)「provide feedback as soon as you detect a problem」；測試：testOwnUnitStandsBehindTheNumber |
 | 清除鈕 | UIKit 的那一顆，正在輸入、有字時出現，離右邊多遠由 `UITextField` 排 | 沒有：SwiftUI 沒有這個開關 | 做法靠 `TextField` 裡面是 `UITextField`，Apple 沒有寫明；哪天不是了，只會少掉清除鈕 | Apple 規範：[Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)「Display a Clear button in the trailing end of a text field」；測試：testClearButtonInContacts |

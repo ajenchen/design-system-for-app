@@ -9,7 +9,6 @@
     NavigationStack {
         PeoplePicker(members, selection: $draft, suggestions: recent, limit: 5)
             .navigationTitle("負責的志工")
-            .navigationBarTitleDisplayMode(.inline)
             .sheetCancelButton(hasChanges: draft != chosen)
             .toolbar { ToolbarItem(placement: .confirmationAction) { … } }
     }
@@ -50,7 +49,7 @@ Form {
 | 最大的五種字級 | 照片留著，在圓圈和名字中間，跟平常一樣大，45。別的清單裡，人的照片在這五級不畫，見 Avatar | iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；測試：testLongNamesAreNotCut |
 | 只選一位 | 人不多、不用搜尋時，不用這個元件，用系統的選單 `Picker`。人多時用這個元件，列尾打勾。可以沒有人時，第一個是「無」 | 提醒事項的[「指派」](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)「重新指派提醒事項給其他人，或選擇「無」」，從選單選；[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「adding an image — such as a checkmark」 |
 | 常找的人 | 最前面一區寫「建議」，其他人在下面；一個人只出現一次。每一區的標題下面一條線，從名字開始，最後一個人的下面沒有 | 標題和線：`peoplepicker-ios-chosen`；實測：peoplepicker-title-to-picture；「設定」的搜尋一打開先列「建議」：`recent-search-settings` |
-| 不能選的人 | 留在清單裡，字變淡，圓圈和照片不變，選一個和選好幾個都一樣 | iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`，[`predicateForEnablingContact`](https://developer.apple.com/documentation/contactsui/cncontactpickerviewcontroller/predicateforenablingcontact)；測試：testWhoCannotBeChosenKeepsTheirPhoto |
+| 不能選的人 | 留在清單裡，字變淡，照片不變；選好幾位時，前面的圓圈也不變 | iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`，[`predicateForEnablingContact`](https://developer.apple.com/documentation/contactsui/cncontactpickerviewcontroller/predicateforenablingcontact)；測試：testWhoCannotBeChosenKeepsTheirPhoto |
 | 選好的人留在表單裡 | 一人一列，照選的順序，照片跟「聯絡人」的清單一樣大，45。前面是紅色減號，按了出現「刪除」，再按一次才拿掉。最後一列是綠色加號。減號由 `editMode` 排，加號由 `Label` 排 | 減號和「刪除」是系統的編輯模式：[`EditMode`](https://developer.apple.com/documentation/swiftui/editmode)「provides controls to delete or move list items while in edit mode」；減號和加號都照「聯絡人」編輯電話的列：`wide-contacts-edit`；照片：Avatar 規格的 avatar-row-size；測試：testPeopleInAFormAreAddedAndTakenOut |
 
 ## 在 iOS 哪裡做同一件事

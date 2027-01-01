@@ -24,7 +24,7 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.step(from: "places", to: "filtered", on: app.buttons["圖書室"].firstMatch)
 
         try recorder.restart()
-        let telescope = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "天文望遠鏡")).firstMatch
+        let telescope = app.row("天文望遠鏡")
         try recorder.step(from: "list", to: "detail", on: telescope)
         try recorder.step(from: "detail", to: "form", on: app.buttons["借用"].firstMatch)
         let purpose = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "選填")).firstMatch
@@ -33,13 +33,13 @@ final class EquipmentLoanTests: XCTestCase {
         }
         let bar = app.navigationBars["借用天文望遠鏡"].firstMatch
         let discard = app.buttons["捨棄所作更動"].firstMatch
-        try recorder.step(from: "purpose", to: "leaving", on: bar) { app.pullDown($0) }
-        XCTAssertTrue(discard.exists, "Nothing asks when the sheet is pulled down")
+        app.pullDown(bar)
+        XCTAssertTrue(discard.waitForExistence(timeout: 5), "Nothing asks when the sheet is pulled down")
         app.closeQuestion()
         XCTAssertTrue(bar.isHittable, "What was filled in is gone after the sheet was pulled down")
-        // A folded iPhone Duo has it in the column of buttons at the side.
-        app.buttons.matching(NSPredicate(format: "label IN %@", ["取消", "關閉"])).onTop.tap()
-        XCTAssertTrue(discard.waitForExistence(timeout: 5), "The cancel button does not ask")
+        // The only picture of the question after this button. `sheet-next-page` has the one after a pull.
+        try recorder.step(from: "purpose", to: "leaving", on: app.buttons.matching(identifier: "取消").onTop)
+        XCTAssertTrue(discard.exists, "The cancel button does not ask")
         app.closeQuestion()
         try recorder.step(from: "purpose", to: "borrowed", on: app.buttons["確認借用"].firstMatch)
 
@@ -69,15 +69,12 @@ final class EquipmentLoanTests: XCTestCase {
     func testFold() throws {
         let recorder = try ScreenRecorder.flow("equipment-loan-fold", product: "equipment-loan")
         let app = recorder.app
-        func row(_ name: String) -> XCUIElement {
-            app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-        }
         let purpose = app.textFields.matching(NSPredicate(format: "label == %@ OR placeholderValue == %@", "用途", "選填")).firstMatch
         let end = CGVector(dx: 0.97, dy: 0.5)
         try recorder.turnHinge(to: 0)
         try recorder.restart()
         try recorder.shoot("list")
-        try recorder.step(from: "list", to: "detail", on: row("天文望遠鏡"))
+        try recorder.step(from: "list", to: "detail", on: app.row("天文望遠鏡"))
         try recorder.step(from: "detail", to: "form", on: app.buttons["借用"].firstMatch)
         try recorder.step(from: "form", to: "writing", on: purpose) { $0.write("看月") }
         purpose.startWriting(at: end)
@@ -103,7 +100,7 @@ final class EquipmentLoanTests: XCTestCase {
 
         // Whoever goes to another one on the large display stays at that one.
         try recorder.turnHinge(to: 180)
-        row("三腳架").tap()
+        app.row("三腳架").tap()
         try recorder.turnHinge(to: 0)
         let borrow = app.buttons["借用"].firstMatch
         XCTAssertTrue(borrow.waitForExistence(timeout: 10) && borrow.isHittable, "Folding the phone leaves the page")
@@ -127,13 +124,7 @@ final class EquipmentLoanTests: XCTestCase {
     /// What is fetched on a later day is not out yet: there is nothing to give back, and it can be cancelled.
     func testBookingForLater() throws {
         let app = try openForm("equipment-loan-booked")
-        app.datePickers.firstMatch.buttons.firstMatch.tap()
-        let day = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "3月15日")).firstMatch
-        XCTAssertTrue(day.waitForExistence(timeout: 5), "The calendar")
-        day.tap()
-        // The calendar stays open after a choice. A tap beside it closes it.
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
-        XCTAssertTrue(app.buttons["DatePicker.NextMonth"].firstMatch.waitForNonExistence(timeout: 5))
+        app.choose(day: "3月15日", of: 0)
         app.buttons["確認借用"].firstMatch.tap()
         let cancel = app.buttons["取消預約"].firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 10), "It can be cancelled")
@@ -162,14 +153,13 @@ final class EquipmentLoanTests: XCTestCase {
 
     /// The form of the telescope, without recording the way to it.
     private func openForm(_ name: String, onlyAvailable: Bool = false) throws -> XCUIApplication {
-        let isWanted = try ScreenRecorder.isWanted("equipment-loan-borrow", in: "equipment-loan")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan")
         let app = try ScreenRecorder(name, scene: "equipment-loan").app
-        let telescope = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "天文望遠鏡")).firstMatch
+        let telescope = app.row("天文望遠鏡")
         XCTAssertTrue(telescope.waitForExistence(timeout: 10), "The list")
         if onlyAvailable {
             available(in: app).tap()
-            let lent = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "投影機")).firstMatch
+            let lent = app.row("投影機")
             XCTAssertTrue(lent.waitForNonExistence(timeout: 10), "The filter")
         }
         telescope.tap()

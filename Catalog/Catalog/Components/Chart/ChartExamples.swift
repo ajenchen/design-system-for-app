@@ -7,8 +7,7 @@ enum ChartExamples: ExampleSet {
     @ViewBuilder
     static func example(_ id: String) -> some View {
         switch id {
-        case "bars": LoansPerDay()
-        case "chosen": LoansPerDay(isChosen: true)
+        case "chosen": LoansPerDay()
         case "lines": VisitorsPerMonth()
         case "places": LoansPerPlace()
         case "stacked": LoansPerTopic()
@@ -34,12 +33,8 @@ private struct LoansPerDay: View {
     @Environment(\.dynamicTypeSize) private var size
     /// As in `MonthByMonth`: a long date of a chosen day would reach the uppermost number.
     @ScaledMetric(relativeTo: .caption2) private var above = CGFloat.halfOfNumber
-    @State private var selection: Date?
-
-    /// - Parameter isChosen: Looks as while a finger rests on the sixth day.
-    init(isChosen: Bool = false) {
-        _selection = State(initialValue: isChosen ? Self.days[5].id : nil)
-    }
+    /// As while a finger rests on the sixth day.
+    @State private var selection: Date? = Self.days[5].id
 
     var body: some View {
         List {

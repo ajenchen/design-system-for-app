@@ -7,9 +7,7 @@ final class IOSFaultTests: XCTestCase {
     /// `Slider` with `enabledBounds` ends the app. When Apple has repaired it, the expected failure does not come and
     /// this test fails: then the warning in Slider.spec.md goes.
     func testSliderWithBounds() throws {
-        try XCTSkipUnless(
-            ScreenRecorder.isWanted("iosfaults-slider-bounds", in: "IOSFaults"), "This run does not record it"
-        )
+        try skipUnlessWanted("iosfaults-slider-bounds", in: "IOSFaults")
         let recorder = try ScreenRecorder("iosfaults-slider-bounds-test", scene: "IOSFaults/slider-bounds")
         let button = recorder.app.buttons["只能選到12歲"].firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 10))
@@ -23,7 +21,7 @@ final class IOSFaultTests: XCTestCase {
     /// Apple has repaired it, the expected failure does not come and this test fails: then `.id(colorScheme)` goes.
     func testAppleButtonInDark() throws {
         let name = "iosfaults-apple-button"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "IOSFaults"), "This run does not record it")
+        try skipUnlessWanted(name, in: "IOSFaults")
         for page in ["", "-ours"] {
             let recorder = try ScreenRecorder("\(name)\(page)-measured", scene: "IOSFaults/apple-button\(page)")
             try recorder.restart(.dark)
@@ -43,19 +41,23 @@ final class IOSFaultTests: XCTestCase {
     /// expected failure does not come and this test fails: then what `BarAboveList` adds below the last row goes.
     func testListComesBack() throws {
         let name = "iosfaults-list-comes-back"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "IOSFaults"), "This run does not record it")
+        try skipUnlessWanted(name, in: "IOSFaults")
         for page in ["", "-ours"] {
             let recorder = try ScreenRecorder("\(name)\(page)-walk", scene: "IOSFaults/list-comes-back\(page)")
             let app = recorder.app
             XCTAssertTrue(app.staticTexts["借出前先檢查一次"].firstMatch.waitForExistence(timeout: 10))
             try recorder.shoot("start")
-            let start = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
-            let end = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+            // iOS does it most of the time, not every time.
+            var last: CGFloat = 0, free: CGFloat = 0
+            for _ in 0..<5 where last <= free + 1 {
+                app.window.swipeDown()
+                app.flickUp()
+                pause(1)
+                // The glass of the search field begins 20 above it.
+                free = app.searchFields.firstMatch.frame.minY - 20
+                last = app.cells.containing(.staticText, identifier: "最後一列").firstMatch.frame.maxY
+            }
             try recorder.shoot("end")
-            // The glass of the search field begins 20 above it.
-            let free = app.searchFields.firstMatch.frame.minY - 20
-            let last = app.cells.containing(.staticText, identifier: "最後一列").firstMatch.frame.maxY
             let isRead = { XCTAssertLessThanOrEqual(last, free + 1, "Nobody can read the last row") }
             if page.isEmpty { XCTExpectFailure("iOS lets the list come back", failingBlock: isRead) } else { isRead() }
             try recorder.finish()

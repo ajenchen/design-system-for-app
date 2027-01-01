@@ -35,7 +35,7 @@ undos.append(Undo("移除") { restore() })
 - 寫在做完以後人看著的那一頁。動作做完會回到上一頁，就寫在上一頁，兩頁共用同一個值；面板關掉才看得到的，等面板關了再加。
 - 做一件加一件，按一次還原最後一件，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「Let people undo multiple times. Avoid placing unnecessary limits on the number of times people can undo or redo」；測試：testOneAfterTheOther。
 - 放在那一頁的 `@State`，頁面關掉就一起沒有了，跟「備忘錄」一樣（[使用手冊](https://support.apple.com/118442)，最上面引的那一段）。
-- 搖一搖、三指往左滑和鍵盤的 ⌘Z 不用另外接，收回的跟按鈕一樣。按鈕不在或不能按的時候（都收回了、去了別的頁、被面板蓋住），也不會收回，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton、testNothingIsTakenBackBehindASheet。
+- 搖一搖、三指往左滑和鍵盤的 ⌘Z 不用另外接，收回的跟按鈕一樣。正在打字（搜尋欄也算）時先收回打的字：欄位有自己的 [undoManager](https://developer.apple.com/documentation/uikit/uiresponder/undomanager)。按鈕不在或不能按的時候（都收回了、去了別的頁、被面板蓋住），也不會收回，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton、testNothingIsTakenBackBehindASheet。
 - 只寫那件事：「移除」「狀態」「3件」。「還原」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀，搖一搖以後 iOS 問的也是這幾個字。
 - 還原後要看得到：那一列可能不在畫面上時，在還原的那段程式裡也捲過去，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」。
 
@@ -54,7 +54,7 @@ undos.append(Undo("移除") { restore() })
 |---|---|---|
 | 位置 | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「use the standard system-provided symbols and put the buttons in a toolbar」 | 標題列的後面，自己一塊玻璃，分享和「更多」是另一塊；「備忘錄」的圖就是這樣（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem`、`ToolbarSpacer` 排；大小和兩塊玻璃之間的距離跟「提醒事項」的「編輯」和「搜尋」一樣，實測：undo-width、undo-height、undo-beside-width、undo-sheet-beside-width、undo-beside-gap |
 | 圖示 | [Icons](https://developer.apple.com/design/human-interface-guidelines/icons) 給還原的符號 | `arrow.uturn.backward` |
-| 搖一搖、三指往左滑、⌘Z | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「people can use a three-finger swipe to initiate an undo or redo, or shake their iPhone」 | 由 iOS 的 `UndoManager` 做；測試：testTakingBackWithoutTheButton（⌘Z 和搖一搖）、testShakingInASheet、testWhileSearching（搜尋結束以後）；模擬器量不到：測試沒有三根手指 |
+| 搖一搖、三指往左滑、⌘Z | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「people can use a three-finger swipe to initiate an undo or redo, or shake their iPhone」 | 由 iOS 的 `UndoManager` 做；測試：testTakingBackWithoutTheButton（⌘Z 和搖一搖）、testShakingInASheet、testWhileSearching（關掉搜尋、沒在打字以後才搖）；模擬器量不到：測試沒有三根手指 |
 | 「還原」 | iOS 自己的字；測試：testWordsOfWriting | 後面接剛做的那件事 |
 
 ## 不是 iOS 給的
@@ -62,7 +62,3 @@ undos.append(Undo("移除") { restore() })
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 什麼時候放 | 第一次有東西可以還原時出現，留到離開這一頁；都還原了就變灰 | 有：「備忘錄」的圖有時有這顆，有時沒有，Apple 沒寫什麼時候；Pages、Numbers、Keynote 一直放著，沒有東西時是灰的 | 沒做過事的人用不到；做過以後拿掉，摺起來的 iPhone Duo 上「分享」會移到手指下面，再按一次就按錯 | 從 iOS 推導：[有這顆的圖](https://support.apple.com/zh-tw/118442)、[沒有的圖](https://support.apple.com/zh-tw/guide/iphone/iph1a9cae52c/ios)，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)「Provide undo and redo buttons only when necessary」，[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Controls that disappear or shift dramatically are harder to find and track, so favor small adjustments over rearrangement.」；測試：testOneAfterTheOther、testBesideOtherButtons；位置：跟「備忘錄」一樣，標題列的後面，在分享的前面（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem` 排 |
-
-## 參考
-
-- Apple：[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)、[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)

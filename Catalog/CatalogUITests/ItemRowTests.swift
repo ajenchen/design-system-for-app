@@ -6,8 +6,7 @@ import XCTest
 final class ItemRowTests: XCTestCase {
     /// Reminders on the Mac has it at the middle of the name: https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac
     func testFaceStandsOnTheFirstLine() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemrow-person", in: "ItemRow")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemrow-person", in: "ItemRow")
         continueAfterFailure = true
         let recorder = try ScreenRecorder("itemrow-person-place", scene: "ItemRow/person")
         let texts = recorder.app.staticTexts
@@ -34,8 +33,7 @@ final class ItemRowTests: XCTestCase {
 
     /// Beside letters three times as high nobody could tell whose face it is: the row writes the name as its last line.
     func testNameOfAPersonIsWritten() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemrow-person", in: "ItemRow")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemrow-person", in: "ItemRow")
         let recorder = try ScreenRecorder("itemrow-person-largest", scene: "ItemRow/person")
         try recorder.restart(.largest)
         let row = recorder.app.cells.firstMatch
@@ -49,8 +47,7 @@ final class ItemRowTests: XCTestCase {
 
     /// The name gives way to a tag, but not more than half of its width: then the tag stands below it.
     func testWideTagStandsBelowTheName() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemrow-states", in: "ItemRow")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemrow-states", in: "ItemRow")
         let app = try ScreenRecorder("itemrow-states-tags", scene: "ItemRow/states").app
         let name = app.staticTexts["活動中心的投影機開不了，換過燈泡也一樣"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 20), app.debugDescription)
@@ -69,10 +66,7 @@ final class ItemRowTests: XCTestCase {
 
     /// On iPad iOS paints an open row in the blue of the app. Our blue marks and red dates would be gone there.
     func testAllWordsOfAnOpenRowCanBeRead() throws {
-        let isWanted = try ScreenRecorder.isWanted(
-            "itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false
-        )
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false)
         continueAfterFailure = true
         let recorder = try ScreenRecorder("itemrow-open-words", scene: "ItemRow/arrows-in-columns")
         let app = recorder.app
@@ -95,10 +89,7 @@ final class ItemRowTests: XCTestCase {
 
     /// The same after a menu, which makes the row grey for as long as it is open. Here it sorts the list anew.
     func testAllWordsCanBeReadAfterAMenu() throws {
-        let isWanted = try ScreenRecorder.isWanted(
-            "itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false
-        )
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false)
         continueAfterFailure = true
         let recorder = try ScreenRecorder("itemrow-open-after-menu", scene: "List/reports")
         let app = recorder.app
@@ -107,7 +98,7 @@ final class ItemRowTests: XCTestCase {
         for (index, order) in ["期限", "通報時間"].enumerated() {
             app.buttons["更多"].firstMatch.tap()
             app.buttons.matching(identifier: order).onTop.tap()
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
+            pause(2)
             try recorder.shoot("after-\(index + 1)")
             try checkWords([(name, ["圖書室", "處理中"])], in: recorder)
         }
@@ -115,10 +106,7 @@ final class ItemRowTests: XCTestCase {
 
     /// The same for every one of several chosen rows. SwiftUI says only to the last one that it stands on blue.
     func testAllWordsOfChosenRowsCanBeRead() throws {
-        let isWanted = try ScreenRecorder.isWanted(
-            "itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false
-        )
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false)
         continueAfterFailure = true
         let recorder = try ScreenRecorder("itemrow-chosen-words", scene: "List/reports")
         let app = recorder.app
@@ -129,7 +117,7 @@ final class ItemRowTests: XCTestCase {
         ]
         for (name, _) in rows {
             // The buttons at the bottom of an open iPhone Duo lie on the last rows, and would take the tap.
-            let hidden = row(name, in: app).frame.maxY - (recorder.screen.height - 80)
+            let hidden = app.row(name).frame.maxY - (recorder.screen.height - 80)
             if hidden > 0 {
                 let start = title(rows[0].0, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
                 let end = start.withOffset(CGVector(dx: 0, dy: -hidden - 10))
@@ -152,12 +140,8 @@ final class ItemRowTests: XCTestCase {
         }
     }
 
-    private func row(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-    }
-
     private func title(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        row(name, in: app).staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        app.row(name).staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
     }
 
     private func checkWords(
@@ -171,13 +155,13 @@ final class ItemRowTests: XCTestCase {
             let marks = CGRect(origin: title.origin, size: CGSize(width: 14, height: title.height))
             XCTAssertGreaterThan(picture.contrast(in: marks), 3, "The first letters of \(name)")
             // The small picture that says what kind it is. A picture with a ground of its own keeps its colour.
-            let small = row(name, in: app).images.allElementsBoundByIndex.map(\.frame)
+            let small = app.row(name).images.allElementsBoundByIndex.map(\.frame)
                 .filter { $0.maxX < title.minX && $0.width < 30 }
             for frame in small { XCTAssertGreaterThan(picture.contrast(in: frame), 3, "The picture of \(name)") }
             for word in words {
                 let named = NSPredicate(format: "label CONTAINS %@", word)
                 // A tag is a text as well, with its words as another one in it.
-                let texts = row(name, in: app).staticTexts.matching(named).allElementsBoundByIndex.map(\.frame)
+                let texts = app.row(name).staticTexts.matching(named).allElementsBoundByIndex.map(\.frame)
                 guard let text = texts.min(by: { $0.width < $1.width }) else {
                     XCTFail("\(word): \(app.debugDescription)")
                     continue
@@ -192,10 +176,9 @@ final class ItemRowTests: XCTestCase {
     /// The button is 28 high. A touch five points above it or below it presses it all the same, and what helps people
     /// to touch gets a place of 44.
     func testButtonIsEasyToTouch() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemrow-trailing", in: "ItemRow")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemrow-trailing", in: "ItemRow")
         let app = try ScreenRecorder("itemrow-trailing-touch", scene: "ItemRow/trailing").app
-        let row = app.cells.containing(NSPredicate(format: "label CONTAINS '補光燈'")).firstMatch
+        let row = app.row("補光燈")
         XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
         let button = row.buttons["借用"].firstMatch.frame
         XCTAssertGreaterThanOrEqual(min(button.width, button.height), 43.5, "\(button)")

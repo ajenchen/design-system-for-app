@@ -51,7 +51,3 @@ Section {
 ## 無障礙
 
 - `RichTextEditor` 的第一個參數是旁白讀的名稱。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)：「Provide alternative labels for all key interface elements」
-
-## 參考
-
-- Apple：[Text views](https://developer.apple.com/design/human-interface-guidelines/text-views)

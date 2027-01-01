@@ -9,7 +9,7 @@ final class FeedbackTests: XCTestCase {
 
     private func open(_ name: String, of component: String, _ example: String) throws {
         continueAfterFailure = false
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: component), "This run does not record it")
+        try skipUnlessWanted(name, in: component)
         recorder = try ScreenRecorder("\(name)-measured", scene: "\(component)/\(example)")
     }
 

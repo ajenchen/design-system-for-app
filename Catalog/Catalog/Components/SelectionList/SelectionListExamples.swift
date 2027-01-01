@@ -187,7 +187,7 @@ private struct ReportToSave: View {
                     .dismissesAfterChoice()
                     .navigationTitle("資料夾")
                 } label: {
-                    LabeledContent("資料夾", value: Folder.name(of: folder) ?? "未設定")
+                    LabeledContent("資料夾", value: Folder.name(of: folder) ?? "無")
                 }
             }
             .navigationTitle("新增紀錄")

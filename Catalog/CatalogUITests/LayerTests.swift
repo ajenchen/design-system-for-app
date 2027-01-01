@@ -13,8 +13,7 @@ final class LayerTests: XCTestCase {
 
     private func open(_ example: String) throws -> ScreenRecorder {
         continueAfterFailure = true
-        let isWanted = try ScreenRecorder.isWanted("layout-\(example)", in: "Layout")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("layout-\(example)", in: "Layout")
         return try ScreenRecorder("layout-\(example)-measured", scene: "Layout/\(example)")
     }
 

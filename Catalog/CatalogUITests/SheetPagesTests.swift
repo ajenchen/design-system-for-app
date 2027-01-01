@@ -42,8 +42,7 @@ final class SheetPagesTests: XCTestCase {
 
     private func openSecondPage(_ name: String) throws {
         continueAfterFailure = false
-        let isWanted = try ScreenRecorder.isWanted("sheet-next-page", in: "Sheet", devices: ["ipad", "duo", "duo-folded"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("sheet-next-page", in: "Sheet", devices: ["ipad", "duo", "duo-folded"])
         app = try ScreenRecorder(name, scene: "Sheet/next-page").app
         goToSecondPage()
     }

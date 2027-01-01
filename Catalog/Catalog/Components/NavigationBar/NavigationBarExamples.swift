@@ -85,6 +85,7 @@ private struct ManyActions: View {
     /// What iOS 26 shows.
     var isOlder = false
     @State private var path = [SampleData.equipment[6]]
+    @State private var asks = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -100,14 +101,18 @@ private struct ManyActions: View {
                                 ShareLink(item: item.name)
                             }
                             .visibilityPriority(.high)
-                            ToolbarOverflowMenu { MoreActions() }
+                            ToolbarOverflowMenu { MoreActions { asks = true } }
                         } else {
                             ToolbarItemGroup {
                                 ShareLink(item: item.name)
                                 // What MoreMenu draws before iOS 27: navigationbar-overflow-older.
-                                Menu("更多", systemImage: "ellipsis") { MoreActions() }
+                                Menu("更多", systemImage: "ellipsis") { MoreActions { asks = true } }
                             }
                         }
+                    }
+                    .alert("要刪除「\(item.name)」嗎？", isPresented: $asks) {
+                        Button("取消", role: .cancel) {}
+                        Button("刪除", role: .destructive) {}
                     }
             }
         }
@@ -115,13 +120,15 @@ private struct ManyActions: View {
 }
 
 private struct MoreActions: View {
+    let delete: @MainActor () -> Void
+
     var body: some View {
         Section {
             Button("複製", systemImage: "plus.square.on.square") {}
             Button("印標籤", systemImage: "printer") {}
         }
         Section {
-            Button("刪除", systemImage: "trash", role: .destructive) {}
+            Button("刪除", systemImage: "trash", role: .destructive, action: delete)
         }
     }
 }

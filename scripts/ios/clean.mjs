@@ -9,10 +9,11 @@
 //   npm run ios:clean -- --selftest
 //   npm run ios:clean -- leftovers      only this part
 import * as account from './account.mjs'
+import * as enough from './enough.mjs'
 import * as leftovers from './leftovers.mjs'
 import * as reading from './reading.mjs'
 
-const all = { leftovers, account, reading }
+const all = { leftovers, account, reading, enough }
 const wanted = process.argv.slice(2).filter((one) => !one.startsWith('--'))
 const parts = (wanted.length > 0 ? wanted : Object.keys(all)).map((name) => all[name])
 

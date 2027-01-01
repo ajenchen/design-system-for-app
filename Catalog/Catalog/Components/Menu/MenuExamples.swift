@@ -15,6 +15,8 @@ enum MenuExamples: ExampleSet {
 }
 
 private struct PlaceActions: View {
+    @State private var asks = false
+
     var body: some View {
         List {
             LabeledContent("取件地點", value: "攝影棚")
@@ -36,9 +38,13 @@ private struct PlaceActions: View {
                     Button("回報損壞", systemImage: "exclamationmark.bubble") {}
                 }
                 Section {
-                    Button("刪除", systemImage: "trash", role: .destructive) {}
+                    Button("刪除", systemImage: "trash", role: .destructive) { asks = true }
                 }
             }
+        }
+        .alert("要刪除「攝影棚」嗎？", isPresented: $asks) {
+            Button("取消", role: .cancel) {}
+            Button("刪除", role: .destructive) {}
         }
     }
 }

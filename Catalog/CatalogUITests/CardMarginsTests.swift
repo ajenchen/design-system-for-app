@@ -8,10 +8,7 @@ import XCTest
 final class CardMarginsTests: XCTestCase {
     func testABarDoesNotMoveTheCards() throws {
         continueAfterFailure = true
-        let isWanted = try ScreenRecorder.isWanted(
-            "layout-card-margins", in: "Layout", devices: ["ipad", "duo", "duo-folded"]
-        )
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("layout-card-margins", in: "Layout", devices: ["ipad", "duo", "duo-folded"])
         let recorder = try ScreenRecorder("layout-card-margins-walk", scene: "Layout/card-margins"), app = recorder.app
         defer { XCUIDevice.shared.orientation = .portrait }
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
@@ -23,7 +20,7 @@ final class CardMarginsTests: XCTestCase {
                 guard next.waitForExistence(timeout: 10) else { return XCTFail("No button: \(app.debugDescription)") }
                 let kind = next.value as? String ?? "?"
                 guard seen.insert(kind).inserted else { break }
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+                pause(1)
                 let rows = try places(in: app)
                 print("SIDES \(name) \(kind) \(app.window.frame.size) \(rows)")
                 try recorder.shoot("\(name)-\(kind)")
@@ -71,6 +68,6 @@ final class CardMarginsTests: XCTestCase {
     private func turn(_ app: XCUIApplication, to orientation: UIDeviceOrientation) {
         let before = app.window.frame.size
         XCUIDevice.shared.orientation = orientation
-        for _ in 0..<30 where app.window.frame.size == before { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1)) }
+        for _ in 0..<30 where app.window.frame.size == before { pause(0.1) }
     }
 }

@@ -44,8 +44,7 @@ final class BarAboveListTests: XCTestCase {
         control: (XCUIApplication) -> XCUIElement
     ) throws {
         let name = "\(component.lowercased())-\(example)"
-        let isWanted = try ScreenRecorder.isWanted(name, in: component, devices: devices)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: component, devices: devices)
         let recorder = try ScreenRecorder("\(name)-distance", scene: "\(component)/\(example)")
         for look in [ScreenRecorder.Look.standard, .largest] {
             if look == .largest { try recorder.restart(.largest) }

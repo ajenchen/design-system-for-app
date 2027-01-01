@@ -16,19 +16,21 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
-import { devices, devicesOf } from '../../apps/template/src/ios/graph.ts'
-import { components, products, recordings, root } from './definitions.mjs'
-import { download, newestRecordings } from './fetch-recordings.mjs'
+import { devices, devicesOf, isOnlyForTests } from '../../apps/template/src/ios/graph.ts'
+import { products, recordings, root, sets } from './definitions.mjs'
+import { download, logsOf, newestRecordings } from './fetch-recordings.mjs'
 import { plan as planStates } from './states.mjs'
 import { blocksIn, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
 
 const build = join(root, 'build')
 const previousFolder = join(build, 'previous')
 const partsFolder = join(build, 'parts')
+const logsFolder = join(build, 'logs')
 const planFile = join(build, 'plan.json')
 const target = join(build, 'recordings')
 
-const hash = (texts) => createHash('sha256').update(texts.join('\0')).digest('hex').slice(0, 16)
+/** What stands behind the last line of a declaration changes no picture. */
+const hash = (texts) => createHash('sha256').update(texts.map((text) => text.trimEnd()).join('\0')).digest('hex').slice(0, 16)
 const read = (path) => readFileSync(path, 'utf8')
 const files = (folder) => readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && /\.(swift|xcstrings)$/.test(entry.name))
@@ -59,6 +61,9 @@ const reader = (changes) => {
 const listOf = (text, id) => text.replace(/^( +)switch id \{\n([\s\S]*?)^\1\}/gm, (all, indent, list) => list.split(new RegExp(`^(?=${indent}(?:case|default))`, 'm'))
   .filter((one) => !one.trimStart().startsWith('case') || one.slice(0, one.indexOf(':')).includes(`"${id}"`)).join(''))
 
+/** The version of iOS that draws every recording. */
+const iOSFile = 'scripts/ios/ios-version'
+
 /** How the recorder gets into the states that a recording shows. A setting of the app, such as mirrored, needs no step. */
 const statesFile = 'Sources/SpecRecorderTesting/ScreenStates.swift'
 function stepsInto(taken, text) {
@@ -66,6 +71,9 @@ function stepsInto(taken, text) {
   const steps = cases.split(/^(?= {8}case )/m).filter((one) => !/: break\s*$/.test(one) && taken.some((state) => one.slice(0, one.indexOf(':')).includes(`.${state}`)))
   return steps.length > 0 ? [before, ...steps, after] : []
 }
+
+/** Whether a recording shows something else than the code now: other code, or a state is missing. One too many is no fault. */
+const isOld = (before, now) => before?.all !== now.all || Object.entries(now.states).some(([state, steps]) => before.states?.[state] !== steps)
 
 let states
 function sources(changes = new Map()) {
@@ -104,6 +112,8 @@ function sources(changes = new Map()) {
     // Photos in the library are seen only where somebody chooses one, and the list of states is the same from wherever it comes.
     code(join(root, 'scripts/ios/record.sh')).replace(/^.*(?:\/add-photos\.sh|\bnode\(\)).*\n/gm, ''),
     code(join(root, 'scripts/ios/hinge.m')),
+    // iOS draws most of what a recording shows, so with another one all of them are recorded again, at once.
+    code(join(root, iOSFile)),
   ]
 
   /** The declarations that a text of this file names. */
@@ -133,16 +143,16 @@ function sources(changes = new Map()) {
   const names = new Map(recordings.map((recording) => [recording.name, recording]))
   states ??= planStates()
   /**
-   * What a recording is made of, besides the code: the states that the recorder takes itself. `seconds` is how long that
-   * took on the Macs of GitHub: a step of a flow taps, types and waits for the network, an example is only shown again.
+   * What a recording is made of, besides the code: the states that the recorder takes itself. `seconds` is a guess until it
+   * has been recorded once: a step of a flow taps, types and waits for the network, an example is only shown again.
    */
   const withStates = (name, print, secondsForScreen) => {
     const taken = states[name] ?? []
-    const steps = Object.keys(names.get(name).graph.nodes).length
-    const all = taken.length > 0 ? hash([print.all, ...taken, ...stepsInto(taken, code(join(root, statesFile)))]) : print.all
-    return { ...print, all, screens: steps + taken.length, seconds: steps * secondsForScreen + taken.length * 10 }
+    const steps = Object.keys(names.get(name)?.graph.nodes ?? {}).length
+    const byState = Object.fromEntries(taken.map((state) => [state, hash(stepsInto([state], code(join(root, statesFile))))]))
+    return { ...print, states: byState, screens: steps + taken.length, seconds: steps * secondsForScreen + taken.length * 10 }
   }
-  for (const { component, examples: list } of components) {
+  for (const { component, examples: list } of sets) {
     const { file, text } = lists.get(component)
     for (const example of list) {
       const steps = [example.tap, example.press, example.swipe, example.waitFor]
@@ -151,7 +161,7 @@ function sources(changes = new Map()) {
       const print = fingerprint([line, JSON.stringify(steps)], namedIn(line, file), (one) => basename(dirname(one.file)) === component)
       for (const device of devicesOf(example)) {
         const name = `${component.toLowerCase()}-${example.id}${device === 'iphone' ? '' : `-${device}`}`
-        if (!names.has(name)) throw Error(`plan-recordings and graph.ts disagree about the name ${name}`)
+        if (!names.has(name) && !isOnlyForTests(example)) throw Error(`plan-recordings and graph.ts disagree about the name ${name}`)
         result[name] = { ...withStates(name, print, 4), device }
       }
     }
@@ -178,15 +188,56 @@ const earlier = () => {
 }
 
 /**
- * iOS draws most of what a recording shows, so next to those of a newer one the others are of another time. That alone makes
- * nothing out of date: they come along when more than half is recorded again anyway, and until then somebody is told.
+ * How long each of these recordings of one device took, as the log of its Mac says, with the tests that open the same page:
+ * `layout-columns-measured` belongs to `layout-columns`. Without those tests two Macs with as much to do on paper took 46
+ * and 22 minutes.
  */
-function ofOlderIOS(all, before, outdated) {
-  const isOlder = (one, other) => one.localeCompare(other, 'en', { numeric: true }) < 0
-  const known = all.filter((name) => before[name]?.ios)
-  const newest = known.map((name) => before[name].ios).reduce((one, other) => (one && isOlder(other, one) ? one : other), undefined)
-  const older = known.filter((name) => isOlder(before[name].ios, newest) && !outdated.includes(name))
-  return { newest, older, comeAlong: outdated.length > all.length / 2 }
+function secondsIn(log, names, suffix) {
+  const seconds = {}
+  const add = (recorder, more) => {
+    const own = recorder.slice(0, recorder.length - suffix.length)
+    const [name] = names.filter((one) => `${own}-`.startsWith(`${one.slice(0, one.length - suffix.length)}-`)).sort((a, b) => b.length - a.length)
+    if (name) seconds[name] = (seconds[name] ?? 0) + more
+  }
+  let opened
+  let counted = 0
+  for (const [, recorder, name, took, whole] of log.matchAll(/^(?:opening (\S+)|recorded (\S+) in ([\d.]+) s|Test Case .* (?:passed|failed) \(([\d.]+) seconds\))/gm)) {
+    opened ??= recorder
+    if (name) {
+      add(name, Number(took))
+      counted += Number(took)
+    }
+    if (!whole) continue
+    if (opened) add(opened, Number(whole) - counted)
+    opened = undefined
+    counted = 0
+  }
+  return seconds
+}
+
+/** The same of all Macs of the run that made the newest recordings. */
+function secondsOfRun(newest, now) {
+  rmSync(logsFolder, { recursive: true, force: true })
+  const all = {}
+  for (const log of logsOf(newest)) {
+    const device = log.name.slice('logs-'.length, log.name.lastIndexOf('-'))
+    const folder = join(logsFolder, log.name)
+    download(log, folder)
+    if (!existsSync(join(folder, 'test.log'))) continue
+    Object.assign(all, secondsIn(read(join(folder, 'test.log')), Object.keys(now).filter((name) => now[name].device === device), devices[device].suffix))
+  }
+  return all
+}
+
+/** The names in their order, each to the machine that has the least to do until then. */
+function share(names, count, secondsOf) {
+  const machines = Array.from({ length: count }, () => ({ seconds: 0, names: [] }))
+  for (const name of names) {
+    const next = machines.reduce((one, other) => (other.seconds < one.seconds ? other : one))
+    next.names.push(name)
+    next.seconds += secondsOf(name)
+  }
+  return machines
 }
 
 function plan() {
@@ -196,17 +247,16 @@ function plan() {
   if (newest) download(newest, previousFolder)
   const before = earlier()
   const now = sources()
+  const measured = newest ? secondsOfRun(newest, now) : {}
+  for (const name of Object.keys(now)) now[name].seconds = measured[name] ?? before[name]?.seconds ?? now[name].seconds
   // First what has no picture, flows before examples because a wrong step only shows while it runs, then what changed
   // itself, then what uses something that changed.
   const flows = new Set(products.map(({ name }) => name))
   const isFlow = (name) => Object.values(devices).some(({ suffix }) => name.endsWith(suffix) && flows.has(name.slice(0, name.length - suffix.length)))
   const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
-  const outdated = Object.keys(now).filter((name) => before[name]?.all !== now[name].all)
+  const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]))
     .sort((a, b) => urgency(a) - urgency(b))
   const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
-  const { newest: iOS, older, comeAlong } = ofOlderIOS(Object.keys(now), before, outdated)
-  if (comeAlong) outdated.push(...older)
-  else if (older.length > 0) console.log(`::notice title=Recordings of an older iOS::${older.length} of ${Object.keys(now).length} are not of iOS ${iOS} yet, ${Math.round(secondsOf(older) / 60)} minutes. They come along with the next change that needs more than half of all`)
   // Starting a simulator takes five to ten minutes, and GitHub runs five Macs at a time. So a part has to be worth it, and
   // there are no more than two rounds of five.
   const groups = Object.keys(devices).map((device) => ({ device, count: 1, names: outdated.filter((name) => now[name].device === device) }))
@@ -214,18 +264,10 @@ function plan() {
   const most = Math.min(10, secondsOf(outdated) / 300)
   const sizeOf = ({ names, count }) => secondsOf(names) / count
   for (let count = groups.length; count < most; count++) groups.reduce((one, other) => (sizeOf(other) > sizeOf(one) ? other : one)).count++
-  const parts = []
-  for (const group of groups) {
-    const { device, names } = group
-    let part
-    for (const name of names) {
-      if (!part || part.seconds >= sizeOf(group)) parts.push((part = { device, part: (part?.part ?? 0) + 1, screens: 0, seconds: 0, only: [] }))
-      part.only.push(name)
-      part.screens += now[name].screens
-      part.seconds += now[name].seconds
-    }
-  }
-  parts.sort((a, b) => a.part - b.part)
+  // The longest first. One that begins when the others are nearly done keeps everybody waiting.
+  const parts = groups.flatMap(({ device, names, count }) => share(names, count, (name) => now[name].seconds).map(({ seconds, names: only }, index) =>
+    ({ device, part: index + 1, screens: only.reduce((sum, name) => sum + now[name].screens, 0), seconds, only })))
+    .sort((a, b) => b.seconds - a.seconds)
   writeFileSync(planFile, JSON.stringify(now, null, 1))
   console.log(`${Object.keys(now).length} recordings, ${outdated.length} out of date`)
   for (const { device, part, screens, seconds, only } of parts) console.log(`${device} ${part}, ${screens} screens, ${Math.round(seconds / 60)} minutes: ${only.join(' ')}`)
@@ -241,29 +283,27 @@ function merge() {
   rmSync(target, { recursive: true, force: true })
   mkdirSync(target, { recursive: true })
   const kept = {}
-  const version = join(partsFolder, 'ios-version')
-  const ios = existsSync(version) ? read(version).trim() : undefined
   for (const [name, print] of Object.entries(now)) {
     const fresh = join(partsFolder, name)
     const old = join(previousFolder, name)
     // Without this file the recorder did not get to the end.
     if (existsSync(join(fresh, 'recording.json'))) {
       cpSync(fresh, join(target, name), { recursive: true })
-      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT, ios }
+      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT }
     } else if (existsSync(old) && before[name]) {
       cpSync(old, join(target, name), { recursive: true })
       kept[name] = before[name]
     }
   }
   writeFileSync(join(target, 'sources.json'), JSON.stringify(kept, null, 1))
-  const old = Object.keys(kept).filter((name) => kept[name].all !== now[name].all)
+  const old = Object.keys(kept).filter((name) => isOld(kept[name], now[name]))
   console.log(`${Object.keys(kept).length} of ${Object.keys(now).length} recordings, ${old.length} with an earlier picture${old.length ? ': ' + old.join(' ') : ''}`)
 }
 
 /** The recordings that a change of these texts makes out of date. */
 function outdatedBy(changes, before = sources()) {
   const now = sources(new Map(changes))
-  return Object.keys(before).filter((name) => before[name].all !== now[name].all)
+  return Object.keys(before).filter((name) => isOld(before[name], now[name]))
 }
 
 /** Every declaration of a file, changed; one more text in a list of texts. */
@@ -289,6 +329,12 @@ function selftest() {
   const byLayout = change(layout, changed)
   assert.ok(byLayout.includes('itemrow-open') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
   assert.deepEqual(change('scripts/ios/record.sh', (text) => `${text}\ntrue\n`), all)
+  assert.deepEqual(change(iOSFile, () => '99.9\n'), all)
+  // Whoever takes the last declaration of a file away leaves one line less behind the one before it.
+  assert.deepEqual(change(layout, (text) => `${text}\n\n`), [])
+
+  const print = (...taken) => ({ all: 'a', states: Object.fromEntries(taken.map((state) => [state, state])) })
+  assert.deepEqual([isOld(print('end', 'typing'), print('end')), isOld(print('end'), print('end', 'typing')), isOld(undefined, print())], [false, true, true])
 
   const byTurning = change(statesFile, (text) => text.replace('turn(.landscapeLeft)', 'turn(.landscapeRight)'))
   assert.ok(byTurning.length > 0 && byTurning.length < all.length / 4 && byTurning.every((name) => planStates()[name].includes('landscape')), byTurning.join())
@@ -309,17 +355,23 @@ function selftest() {
   assert.ok(byText.length > 0 && byText.length < all.length, byText.join())
   const byEnglish = change(relative(root, texts), (text) => text.replace(/("en" : \{[^}]*"value" : ")/, '$1Another '))
   assert.equal(byEnglish.length, 0, `English words change no picture made in ${language}: ${byEnglish.join()}`)
-  const taken = { a: { ios: '27.9' }, b: { ios: '27.10' }, c: { ios: '27.9' }, d: {} }
-  const older = (...outdated) => ofOlderIOS(['a', 'b', 'c', 'd', 'new'], taken, outdated)
-  assert.deepEqual(older('a'), { newest: '27.10', older: ['c'], comeAlong: false })
-  assert.equal(older('a', 'b', 'new').comeAlong, true)
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，舊版 iOS 錄的跟著下一次大的錄影')
+
+  const log = `opening tag-hues-duo
+recorded tag-hues-duo in 9.5 s, audits 2.0 s
+recorded tag-long-duo in 4.0 s, audits 2.0 s
+Test Case '-[CatalogUITests.ExampleTests testExamples]' passed (13.5 seconds).
+opening tag-hues-measured-duo
+Test Case '-[CatalogUITests.TagTests testHues]' failed (20.0 seconds).
+Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
+  assert.deepEqual(secondsIn(log, ['tag-hues-duo', 'tag-long-duo', 'tag-duo'], '-duo'), { 'tag-hues-duo': 29.5, 'tag-long-duo': 4 })
+  assert.deepEqual(share(['a', 'bbbb', 'c', 'dd', 'e'], 2, ({ length }) => length).map(({ names }) => names.join('')), ['acdde', 'bbbb'])
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的')
 }
 
 function check() {
   const file = join(target, 'sources.json')
   const recorded = existsSync(file) ? JSON.parse(read(file)) : {}
-  const outdated = Object.entries(sources()).filter(([name, { all }]) => recorded[name]?.all !== all).map(([name]) => name)
+  const outdated = Object.entries(sources()).filter(([name, print]) => isOld(recorded[name], print)).map(([name]) => name)
   console.log(`${outdated.length} recordings in build/recordings are missing or older than the code${outdated.length ? `: ${outdated.join(' ')}` : ''}`)
   if (outdated.length) process.exitCode = 1
 }

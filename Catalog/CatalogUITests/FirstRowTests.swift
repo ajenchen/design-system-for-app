@@ -11,8 +11,7 @@ final class FirstRowTests: XCTestCase {
     /// Where both columns are there, the first row is open from the start, also on an iPhone Duo that somebody opens
     /// while it shows the list. Where one page comes after the other, people start with the list.
     func testFirstRowIsOpenBesideTheList() throws {
-        let isWanted = try ScreenRecorder.isWanted("navigationbar-split", in: "NavigationBar", devices: ["ipad", "duo"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("navigationbar-split", in: "NavigationBar", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("navigationbar-split-first", scene: "NavigationBar/split")
         let device = ProcessInfo.processInfo.environment["RECORDING_DEVICE"] ?? "iphone"
         if device == "iphone" { return expectList(in: recorder.app) }
@@ -27,8 +26,7 @@ final class FirstRowTests: XCTestCase {
 
     /// As in Contacts, where another list has been chosen: `wide-contacts-list-chosen`.
     func testAnotherGroupOpensNothing() throws {
-        let isWanted = try ScreenRecorder.isWanted("list-middle", in: "List", devices: ["ipad", "duo"], iphone: false)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("list-middle", in: "List", devices: ["ipad", "duo"], iphone: false)
         let app = try ScreenRecorder("list-middle-group", scene: "List/middle").app
         expectFirstRow(in: app)
         // The tag of a row in the list says the same. A row with nothing but its name is a button without a text in it.
@@ -38,7 +36,7 @@ final class FirstRowTests: XCTestCase {
         }
         XCTAssertTrue(group.waitForExistence(timeout: 10), app.debugDescription)
         // The column slides over the list.
-        RunLoop.current.run(until: .now + 1)
+        pause(1)
         group.tap()
         XCTAssertTrue(app.staticTexts["未選取器材"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(hoursOfFirst(in: app).exists, "What was open is still there")
@@ -47,22 +45,18 @@ final class FirstRowTests: XCTestCase {
     /// When choosing is over iOS empties the selection. Nobody has closed the page beside the list: it stays, and its row
     /// is marked again.
     func testOpenRowStaysWhenChoosingIsOver() throws {
-        let isWanted = try ScreenRecorder.isWanted("list-reports", in: "List", devices: ["ipad", "duo"], iphone: false)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad", "duo"], iphone: false)
         let app = try ScreenRecorder("list-reports-chosen", scene: "List/reports").app
-        func row(_ name: String) -> XCUIElement {
-            app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-        }
         let page = app.staticTexts["水滴在小說那一排的書架上，先用水桶接著。"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["編輯"].firstMatch.tap()
-        row("大門關不緊").tap()
+        app.row("大門關不緊").tap()
         XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["標示為已處理"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["全部通報"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(page.exists, "The page of the open row closes when choosing is over")
         let isMarked = NSPredicate(format: "isSelected == true")
-        let marked = XCTNSPredicateExpectation(predicate: isMarked, object: row("冷氣在滴水"))
+        let marked = XCTNSPredicateExpectation(predicate: isMarked, object: app.row("冷氣在滴水"))
         XCTAssertEqual(XCTWaiter().wait(for: [marked], timeout: 10), .completed, "The row of the open page is not marked")
     }
 
@@ -77,7 +71,7 @@ final class FirstRowTests: XCTestCase {
     }
 
     private func expectList(in app: XCUIApplication) {
-        let row = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "三腳架")).firstMatch
+        let row = app.row("三腳架")
         XCTAssertTrue(row.waitForExistence(timeout: 20) && row.isHittable, app.debugDescription)
         XCTAssertFalse(hoursOfFirst(in: app).exists, "The page of the first row lies on the list")
     }

@@ -44,7 +44,7 @@ List {
 | `.ready` | 「上午9:32 - 2.4 MB」：日期和大小，只給一個就只有一個 | 照片本身 |
 | `.uploading(nil)`，還在排隊 | 「等待中⋯」，後面的叉叉是取消 | 蓋一層霧面，中間轉圈 |
 | `.uploading(0.45)` | 檔名下面是進度條和「1.2 MB/2.7 MB」，後面的叉叉是取消。沒給 `size` 就只有進度條 | 蓋一層霧面，中間是一圈進度 |
-| `.failed(reason:progress:retry:)` | 進度條留在停下來的地方，變成灰色，下面是紅色的原因；後面是箭頭，點一下就繼續傳，不先問。沒給 `reason` 時寫傳了多少；再傳一次要從頭來的，不給 `progress`，就沒有進度條 | 蓋一層霧面，那一圈留在停下來的地方，變成灰色，中間是同一個箭頭，點照片就繼續傳；原因是照片下面的紅字。沒給 `progress` 就只有箭頭 |
+| `.failed(reason:progress:retry:)` | 後面是箭頭，點一下就再傳，不先問。可以從停下來的地方接著傳的才給 `progress`：進度條停在那裡，變成灰色；要從頭傳的不給，就沒有進度條。下面是紅色的原因；有進度條又沒給 `reason` 時，改寫傳了多少 | 蓋一層霧面，那一圈留在停下來的地方，變成灰色，中間是同一個箭頭，點照片就繼續傳；原因是照片下面的紅字。沒給 `progress` 就只有箭頭 |
 | `.failed(reason:)`，再試也沒用 | 只有紅色的原因 | 照片本身，下面是紅色的原因 |
 
 ## 規則
@@ -52,7 +52,7 @@ List {
 | 規則 | 依據 |
 |---|---|
 | 沒傳成就寫原因和怎麼辦，不只變紅：「超過50 MB，請換小一點的檔案」。這時再試一次也沒用，所以不給 `retry` | [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「When an error message is necessary, display it as close to the problem as possible, avoid blame, and be clear about what someone can do to fix it.」；[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Convey information with more than color alone.」 |
-| 移除一張照片：照片角落的叉叉。已經存檔的先不先問，見 Alert 規格的「選哪一種」 | 表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`conversation-photo`） |
+| 移除一張照片：照片角落的叉叉。還沒送出的直接拿掉；已經存檔的回不來，先問，見 Alert 規格的「選哪一種」 | 表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`conversation-photo`） |
 
 ## 在 iOS 哪裡做同一件事
 

@@ -8,8 +8,7 @@ final class SignInTests: XCTestCase {
     ///
     ///     Record now: signin-ways on iphone ipad duo
     func testAppleButtonIsAsLargeAtTheLargestText() throws {
-        let isWanted = try ScreenRecorder.isWanted("signin-ways", in: "SignIn", devices: ["ipad", "duo"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("signin-ways", in: "SignIn", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("signin-ways-largest", scene: "SignIn/ways")
         try recorder.restart(.largest)
         let buttons = recorder.app.buttons
@@ -24,8 +23,7 @@ final class SignInTests: XCTestCase {
     ///
     ///     Record now: signin-code on iphone
     func testWritingGoesOnWhereItIsNeeded() throws {
-        let isWanted = try ScreenRecorder.isWanted("signin-code", in: "SignIn")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("signin-code", in: "SignIn")
         let app = try ScreenRecorder("signin-code-test", scene: "SignIn/ways").app
         let (email, code) = ("電子郵件", "6位數驗證碼")
         let keyboard = app.keyboards.firstMatch

@@ -197,7 +197,7 @@ public struct Avatar: View {
 
         var foreground: NamedColor {
             switch self {
-            case .plain: NamedColor("Color(.label)", Color(.label))
+            case .plain: .label
             case .contact: NamedColor("Color.white", .white)
             case .category(let hue): NamedColor(hue.subtleForeground)
             }

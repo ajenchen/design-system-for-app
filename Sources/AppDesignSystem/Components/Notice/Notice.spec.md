@@ -35,7 +35,7 @@ Section {
 - 沒有圖示，也沒有顏色，哪裡不對用字說：「重要電池訊息」就只有字（[電池健康度](https://support.apple.com/zh-tw/101575)）。
 - 動作寫原生的 `Button`，不加樣式，一顆就是一列。
 - 背景做的事失敗就給 `retry`，元件會放「再試一次」，按下去會轉圈，見 `ContentState.spec.md`。
-- 頁面開著之後才加上去的，旁白也要說一次（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)），怎麼寫見 Layout 規格的「畫面自己變了」。
+- 頁面開著之後才加上去的，`Notice` 自己不會說，要另外寫一行讓旁白說（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)），見 Layout 規格的「畫面自己變了」。
 - 只放在 `List` 或 `Form` 裡：列、線、底色和圓角都是清單的。頁面不是清單時，把這幾列放進一個 `List`，不另外做一張卡片。
 
 ## 在 iOS 哪裡做同一件事
@@ -60,7 +60,3 @@ Section {
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 這個元件本身 | 把「電池健康度」那幾列的順序固定下來 | 有：「設定」自己排的，沒有給 app 用的零件 | 每一頁說同一種事都長得一樣 | 從 iOS 推導：[電池健康度](https://support.apple.com/zh-tw/101575)；實測：notice-title-top、notice-title-message、notice-action-height；位置：跟「電池健康度」一樣，標題、說明，再下面一列是動作（[電池健康度](https://support.apple.com/zh-tw/101575)） |
-
-## 參考
-
-- Apple：[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)、[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)、[電池健康度](https://support.apple.com/zh-tw/101575)

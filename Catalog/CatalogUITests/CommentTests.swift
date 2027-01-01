@@ -14,17 +14,8 @@ final class CommentTests: XCTestCase {
     ) throws -> ScreenRecorder {
         continueAfterFailure = false
         let name = "\(component.lowercased())-\(example)"
-        let isWanted = try ScreenRecorder.isWanted(component == "Comment" ? "comment-answering" : name, in: component)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(component == "Comment" ? "comment-answering" : name, in: component)
         return try ScreenRecorder("\(name)-\(kind)", scene: "\(component)/\(example)")
-    }
-
-    private func becomesTrue(_ condition: () -> Bool) -> Bool {
-        for _ in 0..<20 {
-            if condition() { return true }
-            RunLoop.current.run(until: .now + 0.25)
-        }
-        return condition()
     }
 
     private func field(_ app: XCUIApplication) -> XCUIElement {
@@ -37,16 +28,16 @@ final class CommentTests: XCTestCase {
         // What is behind the thread is still in the tree of a test, but no finger reaches it.
         let other = app.staticTexts["鑰匙在東館櫃台，找值班的人拿。"].firstMatch
         XCTAssertTrue(other.waitForExistence(timeout: 10))
-        XCTAssertTrue(becomesTrue { other.isHittable }, "Before that it is reached")
+        XCTAssertTrue(becomesTrue(every: 0.25) { other.isHittable }, "Before that it is reached")
         app.buttons["林以澄的留言選項"].firstMatch.tap()
         app.buttons["回覆"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), "「回覆」 opens the keyboard")
-        XCTAssertTrue(becomesTrue { !other.isHittable }, "Only the thread is left")
+        XCTAssertTrue(becomesTrue(every: 0.25) { !other.isHittable }, "Only the thread is left")
         // Beside the comments, between the last one and the field.
         let thread = app.staticTexts["帶延長線，兩條。"].firstMatch.frame, field = field(app).frame
         app.window.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: app.window.frame.midX, dy: (thread.maxY + field.minY) / 2 + 20)).tap()
-        XCTAssertTrue(becomesTrue { other.isHittable }, "A tap goes back")
+        XCTAssertTrue(becomesTrue(every: 0.25) { other.isHittable }, "A tap goes back")
     }
 
     /// With the largest text the thread has no room as a whole, and the newest reply is what stands above the field.
@@ -58,7 +49,7 @@ final class CommentTests: XCTestCase {
         menu.tap()
         app.buttons["回覆"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), "「回覆」 opens the keyboard")
-        RunLoop.current.run(until: .now + 2)
+        pause(2)
         // The page behind has the same words.
         let replies = app.staticTexts.matching(identifier: "帶延長線，兩條。").allElementsBoundByIndex.map(\.frame)
         let top = app.navigationBars.firstMatch.frame.maxY, end = field(app).frame.minY
@@ -73,8 +64,7 @@ final class CommentTests: XCTestCase {
     func testSentCommentStaysAboveTheField() throws {
         continueAfterFailure = false
         let name = "comment-sending"
-        let isWanted = try ScreenRecorder.isWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
         let app = try ScreenRecorder("\(name)-measured", scene: "Comment/sending").app
         let composer = field(app), sending = app.staticTexts["傳送中"].firstMatch
         XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
@@ -82,7 +72,7 @@ final class CommentTests: XCTestCase {
         func send(_ words: String) {
             composer.write(words)
             // The button comes with the first letter.
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             let button = app.buttons["傳送"].firstMatch, place = button.frame
             button.tap()
             let isThere = app.staticTexts[words].firstMatch.waitForExistence(timeout: 10)
@@ -91,7 +81,7 @@ final class CommentTests: XCTestCase {
         }
         func isSeen(_ words: String, _ when: String) {
             // Longer than the title needs to come back, and the list to go there again.
-            RunLoop.current.run(until: .now + 3)
+            pause(3)
             let comment = app.staticTexts[words].firstMatch.frame, field = composer.frame
             print("SENT COMMENT \(when): \(comment), the field \(field)")
             XCTAssertGreaterThan(comment.height, 0, "\(when): it is not there")
@@ -118,8 +108,7 @@ final class CommentTests: XCTestCase {
     func testFirstTouchSends() throws {
         continueAfterFailure = false
         let name = "comment-sending"
-        let isWanted = try ScreenRecorder.isWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
         let app = try ScreenRecorder("\(name)-touched", scene: "Comment/sending").app
         let composer = field(app)
         XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
@@ -131,7 +120,7 @@ final class CommentTests: XCTestCase {
         var missed: [String] = []
         for (words, x, y) in touches {
             composer.write(words)
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             let button = app.buttons["傳送"].firstMatch, place = button.frame
             button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: x, dy: y)).tap()
             let isSent = app.staticTexts[words].firstMatch.waitForExistence(timeout: 5)
@@ -255,6 +244,29 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(app.buttons["拷貝"].exists, "and has what the menu of a comment has")
     }
 
+    /// 「刪除」 asks at the comment, in its menu and at the mark of what was not delivered.
+    func testDeletingAsks() throws {
+        for (example, menu, words) in [
+            ("menu", "許家禾的留言選項", "投影機的線我放回活動中心了。"), ("states", "尚未送達", "那我負責開門。"),
+        ] {
+            let app = try open(example)
+            let comment = app.staticTexts[words].firstMatch, delete = app.buttons["刪除留言"].firstMatch
+            let ask = {
+                app.buttons[menu].firstMatch.tap()
+                app.buttons["刪除"].firstMatch.tap()
+                XCTAssertTrue(delete.waitForExistence(timeout: 5), "\(example): it asks")
+            }
+            XCTAssertTrue(comment.waitForExistence(timeout: 10))
+            ask()
+            app.closeQuestion(about: "刪除留言")
+            XCTAssertFalse(delete.exists, "\(example): the question is gone")
+            XCTAssertTrue(comment.exists, "\(example): without an answer it stays")
+            ask()
+            delete.tap()
+            XCTAssertTrue(comment.waitForNonExistence(timeout: 5), "\(example): it is gone")
+        }
+    }
+
     /// A photo has room for two fingers, one opens it and one takes it away, and the × leaves the next photo alone.
     func testPhotoHasRoomForTwoButtons() throws {
         let app = try open("photos", of: "Attachment")
@@ -295,7 +307,7 @@ final class CommentTests: XCTestCase {
     /// Without avatars a reply begins where the comment above it does.
     func testLargestTextHasTheWholeWidth() throws {
         let name = "comment-thread"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "Comment"), "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment")
         let recorder = try ScreenRecorder("\(name)-measured", scene: "Comment/thread")
         try recorder.restart(.largest)
         let names = ["林以澄", "許家禾"].map {
@@ -308,7 +320,7 @@ final class CommentTests: XCTestCase {
     /// Whoever changes a comment can always reach the button to send it, also when the words fill the page.
     func testCheckmarkIsNotCoveredAtTheLargestText() throws {
         let name = "comment-editing"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "Comment"), "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment")
         let recorder = try ScreenRecorder("\(name)-measured", scene: "Comment/editing")
         try recorder.restart(.largest)
         let app = recorder.app
@@ -316,7 +328,7 @@ final class CommentTests: XCTestCase {
         app.typeText("還有燈和工具箱。")
         let send = app.buttons["傳送編輯項目"].firstMatch, plus = app.buttons["加入照片"].firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 5))
-        RunLoop.current.run(until: .now + 1)
+        pause(1)
         print("CHECKMARK \(send.frame), plus \(plus.frame)")
         XCTAssertLessThanOrEqual(send.frame.maxY, plus.frame.minY, "Above the field for a new comment")
         XCTAssertTrue(send.isHittable)
@@ -332,9 +344,9 @@ final class CommentTests: XCTestCase {
             app.putUpright()
             app.terminate()
             try recorder.restart()
-            RunLoop.current.run(until: .now + wait)
+            pause(wait)
             layOnItsSide(app)
-            RunLoop.current.run(until: .now + 4)
+            pause(4)
             let title = app.navigationBars.firstMatch.frame
             let places = "after \(wait) s ✓ \(send.frame), title \(title), plus \(plus.frame)"
             print("TURNED \(places)")
@@ -351,7 +363,7 @@ final class CommentTests: XCTestCase {
     /// behind the keyboard, also when there is no room for the photos.
     func testLineBelowPhotosIsNotCoveredWhenThePhoneTurns() throws {
         let name = "comment-composer"
-        try XCTSkipUnless(ScreenRecorder.isWanted(name, in: "Comment"), "This run does not record it")
+        try skipUnlessWanted(name, in: "Comment")
         let recorder = try ScreenRecorder("\(name)-test", scene: "Comment/composer")
         let app = recorder.app
         let photo = app.images["壞掉的燈"].firstMatch, send = app.buttons["傳送"].firstMatch, words = field(app)
@@ -363,7 +375,7 @@ final class CommentTests: XCTestCase {
         // A `defer` does not run when an assertion ends the test, and all pictures after it would be on their side.
         addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
-        RunLoop.current.run(until: .now + 3)
+        pause(3)
         try recorder.shoot("turned")
         app.typeText("了")
         try recorder.shoot("turned-written")
@@ -400,7 +412,7 @@ final class CommentTests: XCTestCase {
         var heights = [glass.frame.height]
         for more in [1, 1, 1, 1, 30, 10] {
             field.typeText(String(repeating: "\n帶梯子", count: more))
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             heights.append(glass.frame.height)
         }
         let title = app.navigationBars.firstMatch.frame.maxY

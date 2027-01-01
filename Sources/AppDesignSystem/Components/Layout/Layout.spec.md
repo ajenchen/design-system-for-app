@@ -4,37 +4,35 @@
 
 ## 左右邊距
 
-邊距照系統給這個畫面的，不自己定：先放進 `List`，它自己就對；放在清單外面的只有兩種，捲動時要留在畫面上的，和整頁都不是一列一列的，例如照片格、圖表、卡片（[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」）。
+邊距照系統給這個畫面的，不自己定：先放進 `List`，它自己就對；放在清單外面的只有兩種，捲動時要留在畫面上的，和整頁都不是一列一列的，例如圖表、卡片、名稱寫在照片上的格子；只有照片的格子沒有邊距，見 Gallery 規格的「格子」（[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」）。
 
 | 內容 | 做法 |
 |---|---|
 | 一列一列的 | `List`、`Form`，邊距不設定 |
 | 加了 `.safeAreaBar` 的清單，例如底部有留言輸入列；跟別的東西並排的清單，例如左邊是圖、右邊是步驟 | `List { … }.columnMargins()`，直接接在 `List` 後面，`Form` 不能用。`.segmentedBar` 和 `.filterBar` 自己會做，不用寫（模擬器的畫面：`iosfaults-list-beside-sidebar`、`iosfaults-list-beside-picture`、`layout-arrangement`） |
-| 清單外面的那兩種 | `.pageMargins()`；整頁的上下另外加 `.scenePadding(.vertical)` |
+| 清單外面的那兩種 | `.pageMargins()`，面板、分割畫面的每一欄、由右到左都對；整頁的上下另外加 `.scenePadding(.vertical)` |
 | 浮在底部的：留言輸入列 | 元件已經包含，不用寫。離多遠見下面「不是 iOS 給的」的「浮在底部的東西離邊多遠」。不疊在分頁列上面（實測：floating-bottom-in-tabs），見 TabBar 規格 |
 | 標題下面的一排，固定在清單上面 | `.segmentedBar`、`.filterBar`，接在清單後面。距離見下面的「卡片上面留多少」 |
 | 圖片、大標題、一組卡片，要跟清單一起捲走 | 放進 `List` 當一列，加 `.listRowInsets(.horizontal, 0)` 和 `.listRowBackground(Color.clear)`，上下留 iOS 的距離。沒有卡片的列，iOS 也照圓角切：貼著最上面或最下面的字會少一角，改放在沒有列的 `Section` 的 `header:`，iOS 不切它，寫法見 `ItemHeader` |
 | 橫向捲動的一排 | `ScrollView(.horizontal)` 加 `.pageMargins(for: .scrollContent)`：從邊距開始，捲動時滑到螢幕邊 |
 | 圖片、地圖鋪滿整頁 | `.ignoresSafeArea()`，上面的字和按鈕仍然留在安全範圍 |
 
-左右不寫 `.padding(.horizontal, 16)`，也不用 `.scenePadding()`：它們一律是 16，`List` 和大標題看畫面，有 16，有 20，iPhone Duo 摺起來或打開橫拿時有一邊是 0（實測：page-margin-left、page-margin-right、sidebar-margin-left、sidebar-margin-right）。
+左右不寫 `.padding(.horizontal, 16)`，也不用 `.scenePadding()`：它們一律是 16，`List` 和大標題看畫面，有 16，有 20。iPhone Duo 摺起來或打開橫拿時，時間和工具列直排在旁邊，靠它們的那一邊是 0，這是對的（實測：page-margin-left、page-margin-right、sidebar-margin-left、sidebar-margin-right）。
 
-`.pageMargins()` 讀系統給這個畫面的 [systemMinimumLayoutMargins](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)，所以面板、分割畫面的每一欄、由右到左的語言都不用另外處理。
-
-`.columnMargins()` 補的是 iOS 的一個錯，差多少見「不是 iOS 給的」（測試：testABarDoesNotMoveTheCards）。`.safeAreaInset` 沒有這個錯，但是內容捲到按鈕底下時不會變淡，所以不用它代替。
+`.columnMargins()` 補的是 iOS 的一個錯，iOS 修好就拿掉：靠側欄或另一塊內容的那一邊太近，差多少見「不是 iOS 給的」（測試：testABarDoesNotMoveTheCards）。`.safeAreaInset` 沒有這個錯，但是內容捲到按鈕底下時不會變淡，所以不用它代替。
 
 從有橫條的頁面打開的面板，寫在橫條後面：`List { … }.segmentedBar { … }.sheet(…)`。寫在前面，SwiftUI 會把頁面的邊距帶進面板，裡面的卡片就離邊太遠。只能寫在前面時，面板的內容加 `.contentMargins(.all, nil, for: .scrollContent)`（測試：testABarDoesNotMoveTheCards）。
 
 ## 卡片上面留多少
 
-卡片離上面的東西 35，跟卡片到卡片一樣遠，最大字級也是。上面是別的東西時是多少、誰留的（實測：cards-apart、card-below-small-title、card-below-large-title）：
+卡片離上一張卡片 35，最大字級也是。上面不是卡片時，離多遠、誰留的（實測：cards-apart、card-below-small-title、card-below-large-title）：
 
 | 卡片上面是 | 距離 | 誰留的 |
 |---|---|---|
 | 小標題 | iPhone 35；iPhone Duo 摺起來時標題列高58，卡片直接接在下面，0 | `List`（`ioslayout-groups-inline`） |
 | 大標題 | 0，它跟著清單一起捲 | `List` |
 | 固定的一排：`.segmentedBar`、`.filterBar` | 35，大標題、小標題都一樣（使用者：固定的一排離卡片的距離） | 我們（`BarMetrics`）：那一排下面 10 才到標題列的下緣，清單再留 25。10 跟 iOS 的搜尋欄一樣，往下捲時那一排不貼著邊（實測：segmentedcontrol-to-list、segmentedcontrol-to-list-inline、filterbar-to-list、filterbar-to-list-inline、segmentedcontrol-to-edge、filterbar-to-edge） |
-| 固定的一排，下面不是卡片：組標題、ItemHeader、寬螢幕第一欄的列 | 10，從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title、filterbar-to-list；測試：testAboveCards、testSegmentsAboveATitle、testFiltersBelowALargeTitle）。「設定」和「聯絡人」的搜尋欄到第一列也是 10（`signin-settings`、`wide-contacts-root`） |
+| 固定的一排，下面不是卡片：組標題、ItemHeader、寬螢幕第一欄的列 | 10 | 我們：只有那一排下面的 10，清單不再留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title、filterbar-to-list；測試：testAboveCards、testSegmentsAboveATitle、testFiltersBelowALargeTitle）。「設定」和「聯絡人」的搜尋欄到第一列也是 10（`signin-settings`、`wide-contacts-root`） |
 | 組標題、說明 | iOS 自己排，貼著自己的卡片 | `Section` 的 `header`、`footer` |
 
 - 大標題下面固定的一排也留 35，是使用者 2026-12-31 看圖決定的。問：「大標題的頁面，固定的那一排（分段按鈕、過濾條件）離第一張卡片多遠？A 是 0：iOS 自己的搜尋範圍就貼在一起。B 是 35：跟小標題的頁面一樣，這是我推導的」，建議 B。答：「1，照你建議」（使用者：固定的一排離卡片的距離）。
@@ -52,7 +50,7 @@
 | 名稱，到下面小一號的一行 | 4 | [`textToSecondaryTextVerticalPadding`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct/texttosecondarytextverticalpadding) | `RowMetrics.titleToNote` |
 | 名稱，到旁邊的值 | 8 | [`textToSecondaryTextHorizontalPadding`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct/texttosecondarytexthorizontalpadding) | `RowMetrics.nameToValue` |
 
-數字是程式執行時向 iOS 問來的，表上寫的是 iOS 27.1 的值。`npm run ios:basis` 列出程式裡沒有名字的距離。
+數字是程式執行時向 iOS 問來的，表上寫的是錄影那一版的值。`npm run ios:basis` 列出程式裡沒有名字的距離。
 
 ## 看不見的東西
 
@@ -65,11 +63,11 @@
 
 1. **能置中就置中；置中會歪，整組才靠上。** 會歪只有兩種：字超過兩行又比圖高；有補充、字又不只一行。
 2. **置中：全部對著整列的正中間。** 這就是 iOS 原本的列。
-3. **靠上：字從頂端往下排；讀的站名字線，碰的站圖線。** 手指按的是整列，它就是讀的；按的是它自己，就是碰的。
+3. **靠上：字從頂端往下排；只給人看的，對著名字的第一行；自己按得到的，對著圖的正中間。** 下面叫「讀的站名字線，碰的站圖線」。要按整列才有用的，例如箭頭，算讀的。
 
 ![置中的列，和靠上的列](Layout.rows.spec.svg)
 
-名字線是名字的第一行。圖線是圖的正中間；沒有圖、或圖自己站在名字線上，圖線就是名字線（使用者：一列的排法）：
+沒有圖、或圖自己站在名字線上，圖線就是名字線（使用者：一列的排法）：
 
 | | 置中 | 靠上 |
 |---|---|---|
@@ -143,7 +141,7 @@
 | 底部有自己的東西的那一頁，收起下面的分頁列 | `.hidesTabBarAtBottom()`：只收那一頁的，回上一頁就回來。別的頁都不收 | 有：分頁列一直在，頁面自己的東西疊在它上面 | Apple 的規範只准面板蓋住分頁列，怕人忘了在哪一區。它自己的 app 在這種頁還是收起來：底部只有一排，都是這一頁的；左上角的返回還在 | 從 iOS 推導：「照片」打開一張照片、「檔案」選取時，分頁列都換成那一頁的按鈕。寫字的一頁沒有圖可以比：有分頁的 app 只有「照片」的[共享相簿](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)有留言，是從打開的照片進去的，那一頁已經沒有分頁列；畫面：files-selected；實測：floating-bottom-in-tabs；測試：testFieldTakesThePlaceOfTheTabs；位置：跟「照片」一樣，在分頁列原來的地方（[圖](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios)） |
 | 鍵盤有沒有打開 | 這個東西下面的安全區比整個視窗的大，就算打開 | 沒有：SwiftUI 只給安全區，不說是誰佔的 | 鍵盤打開時離邊的距離不一樣 | 從 iOS 推導：鍵盤會讓安全區變大（[`safeAreaInsets`](https://developer.apple.com/documentation/uikit/uiview/safeareainsets)）。實測：floating-bottom、composer-above-keyboard |
 | 小按鈕按得到的範圍 | `.touchTarget()`：補到 44×44，看起來不變，旁邊的東西不會被推開 | 有：`.borderless` 只有字或符號本身那麼大；「訊息」的傳送鈕是 38×28，點在旁邊什麼都沒送出 | 手指按得到 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「a button needs a hit region of at least 44x44 pt」；實測：button-touch-height；測試：testTargetOfTextButton、testRetryOfLastRow、testFirstTouchSends、testButtonIsEasyToTouch、testStarsAreButtonsWithNames |
-| 畫面自己變了 | 旁白主動說一次：沒送到、上傳失敗、填錯、後來才出現的 `Notice`。元件自己會說；自己加上去的，加的那一行程式也寫 `AccessibilityNotification.Announcement("無法同步借用紀錄").post()` | 沒有 | 看不到的人也要知道 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話；位置：不放東西 |
+| 畫面自己變了 | 旁白主動說一次。留言沒送到、檔案上傳失敗、`.fieldError`、`.contentState` 自己會說。其他的都不會，後來才加上去的 `Notice` 也不會：在加它的那一行程式後面寫 `AccessibilityNotification.Announcement("無法同步借用紀錄").post()` | 沒有 | 看不到的人也要知道 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話；位置：不放東西 |
 | 兩塊並排，iOS 26.0 到 27.0 | 寬大於高就左右排，不然上下排 | 沒有。27.1 才有 `ArrangementView` | 舊版也要能看 | Apple 規範：[`ArrangementView`](https://developer.apple.com/documentation/swiftui/arrangementview)「next to each other horizontally when someone is holding a device in landscape orientation or above and below each other when someone is holding a device in portrait orientation」；實測：arrangement-width、arrangement-height |
 
 ## 無障礙

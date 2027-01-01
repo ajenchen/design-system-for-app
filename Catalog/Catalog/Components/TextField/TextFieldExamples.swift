@@ -7,7 +7,6 @@ enum TextFieldExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "names": NamesAndPrompts()
-        case "typing": FieldTyping()
         case "errors": FieldErrors()
         case "units": FieldUnits()
         case "password": FieldPassword()
@@ -72,22 +71,6 @@ private struct NamesAndPrompts: View {
 private func whatIsMissing(_ fields: KeyValuePairs<String, String>) -> String? {
     let missing = fields.filter { $0.value.isEmpty }.map { $0.key }
     return missing.isEmpty ? nil : "還缺\(missing.joined(separator: "、"))，填好才能送出。"
-}
-
-private struct FieldTyping: View {
-    @State private var name = "屋頂菜園"
-    @State private var phone = ""
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        Form {
-            TextFieldRow("社團", text: $name, prompt: "必填")
-                .focused($isFocused)
-            TextFieldRow("聯絡電話", text: $phone, prompt: "選填")
-                .keyboardType(.phonePad)
-        }
-        .task { isFocused = true }
-    }
 }
 
 private struct FieldErrors: View {

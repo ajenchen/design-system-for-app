@@ -7,10 +7,7 @@ import XCTest
 final class AboveCardsTests: XCTestCase {
     func testAboveCards() throws {
         continueAfterFailure = true
-        let isWanted = try ScreenRecorder.isWanted(
-            "ioslayout-above-cards", in: "IOSLayout", devices: ["ipad", "duo", "duo-folded"]
-        )
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("ioslayout-above-cards", in: "IOSLayout", devices: ["ipad", "duo", "duo-folded"])
         let recorder = try ScreenRecorder("ioslayout-above-cards-walk", scene: "IOSLayout/above-cards")
         let app = recorder.app
         var seen: Set<String> = []
@@ -20,7 +17,7 @@ final class AboveCardsTests: XCTestCase {
             let name = next.value as? String ?? "?"
             guard seen.insert(name).inserted else { break }
             if name.hasSuffix("pushed") { app.buttons["打開"].firstMatch.tap() }
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+            pause(1)
             tell(name, app)
             // From the first frame on. The first one of a sheet is still below the screen, where nobody sees it.
             let first = distances("first", in: app), wanted = name.contains("plain") ? 25 : 0
@@ -30,7 +27,7 @@ final class AboveCardsTests: XCTestCase {
             try recorder.shoot(name)
             if name.contains("changing") {
                 app.buttons["拿掉標題"].firstMatch.tap()
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+                pause(1)
                 tell("\(name) without title", app)
                 try recorder.shoot("\(name)-changed")
                 let cards = distances("card", in: app)

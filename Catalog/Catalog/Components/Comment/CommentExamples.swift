@@ -32,13 +32,35 @@ private func ago(minutes: Int) -> Date {
     SampleData.today.addingTimeInterval(TimeInterval(-60 * minutes))
 }
 
-private struct OwnActions: View {
+/// 「刪除」 asks at the comment and takes it away. None of these has replies, which would go too.
+private struct MyComment: View {
+    let text: AttributedString
+    let date: Date
+    var status = CommentStatus.posted
+    var photos: [String] = []
+
+    @State private var asks = false
+    @State private var isDeleted = false
+
     var body: some View {
-        Button("回覆", systemImage: "arrowshape.turn.up.left") {}
-        Button("編輯", systemImage: "pencil") {}
-        Button("拷貝", systemImage: "document.on.document") {}
-        Divider()
-        Button("刪除", systemImage: "trash", role: .destructive) {}
+        if !isDeleted {
+            Comment(text, by: he, at: date, status: status) {
+                Button("回覆", systemImage: "arrowshape.turn.up.left") {}
+                Button("編輯", systemImage: "pencil") {}
+                Button("拷貝", systemImage: "document.on.document") {}
+                Divider()
+                Button("刪除", systemImage: "trash", role: .destructive) { asks = true }
+            } attachments: {
+                if !photos.isEmpty {
+                    AttachmentGrid {
+                        ForEach(photos, id: \.self) { FieldPhoto(symbol: $0, contentMode: .fill) }
+                    }
+                }
+            }
+            .confirmationDialog("要刪除這則留言嗎？", isPresented: $asks, titleVisibility: .visible) {
+                Button("刪除留言", role: .destructive) { withAnimation { isDeleted = true } }
+            }
+        }
     }
 }
 
@@ -78,15 +100,7 @@ private struct Conversation<Before: View>: View {
             List {
                 before
                 ForEach(sent) { said in
-                    Comment(said.text, by: said.author, at: said.date, status: status(said)) {
-                        OwnActions()
-                    } attachments: {
-                        if !said.photos.isEmpty {
-                            AttachmentGrid {
-                                ForEach(said.photos, id: \.self) { FieldPhoto(symbol: $0, contentMode: .fill) }
-                            }
-                        }
-                    }
+                    MyComment(text: said.text, date: said.date, status: status(said), photos: said.photos)
                 }
             }
             .columnMargins()
@@ -124,8 +138,10 @@ private struct OneThread: View {
     var body: some View {
         List {
             CommentThread(tripod) { said in
-                Comment(said.text, by: said.author, at: said.date) {
-                    if said.author == he { OwnActions() } else { OtherActions() }
+                if said.author == he {
+                    MyComment(text: said.text, date: said.date)
+                } else {
+                    Comment(said.text, by: said.author, at: said.date) { OtherActions() }
                 }
             }
             Comment("場地先看好了，屋頂比中庭暗很多。", by: mu, at: ago(minutes: 32)) { OtherActions() }
@@ -169,9 +185,7 @@ private struct CommentPhotos: View {
 private struct EarlierVersions: View {
     var body: some View {
         List {
-            Comment("改成星期四下午兩點集合。", by: he, at: ago(minutes: 95), status: .edited(earlier: earlier)) {
-                OwnActions()
-            }
+            MyComment(text: "改成星期四下午兩點集合。", date: ago(minutes: 95), status: .edited(earlier: earlier))
             Comment("收到，我下午去確認。", by: mu, at: ago(minutes: 5)) { OtherActions() }
         }
     }
@@ -182,9 +196,7 @@ private struct EarlierVersions: View {
 private struct CommentMenu: View {
     var body: some View {
         List {
-            Comment("投影機的線我放回活動中心了。", by: he, at: ago(minutes: 12)) {
-                OwnActions()
-            }
+            MyComment(text: "投影機的線我放回活動中心了。", date: ago(minutes: 12))
             Comment("收到，我下午去確認。", by: mu, at: ago(minutes: 5)) {
                 OtherActions()
             }
@@ -198,19 +210,13 @@ private struct CommentStates: View {
     var body: some View {
         List {
             Section("改過") {
-                Comment("改成星期四下午兩點集合。", by: he, at: ago(minutes: 95), status: .edited()) {
-                    OwnActions()
-                }
+                MyComment(text: "改成星期四下午兩點集合。", date: ago(minutes: 95), status: .edited())
             }
             Section("傳送中") {
-                Comment("我也去，順便拿之前借的梯子。", by: he, at: SampleData.today, status: .sending) {
-                    OwnActions()
-                }
+                MyComment(text: "我也去，順便拿之前借的梯子。", date: SampleData.today, status: .sending)
             }
             Section("尚未送達") {
-                Comment("那我負責開門。", by: he, at: SampleData.today, status: again ?? .failed(retry: sendAgain)) {
-                    OwnActions()
-                }
+                MyComment(text: "那我負責開門。", date: SampleData.today, status: again ?? .failed(retry: sendAgain))
             }
         }
     }
@@ -236,11 +242,11 @@ private struct ChairTalk: View {
             OtherActions()
         }
         Comment("推車我借好了，一次可以放八張。", by: cheng, at: ago(minutes: 33)) { OtherActions() }
-        Comment("那我們走後面的斜坡，不要走樓梯。", by: he, at: ago(minutes: 30)) { OwnActions() }
+        MyComment(text: "那我們走後面的斜坡，不要走樓梯。", date: ago(minutes: 30))
         Comment("後門六點會鎖，要先跟管理員說。", by: mu, at: ago(minutes: 27)) { OtherActions() }
         Comment("我去說，順便借延長線。", by: cheng, at: ago(minutes: 21)) { OtherActions() }
         Comment("椅子擺成四排，中間留走道。", by: mu, at: ago(minutes: 16)) { OtherActions() }
-        Comment("好，我把位置畫在白板上。", by: he, at: ago(minutes: 8)) { OwnActions() }
+        MyComment(text: "好，我把位置畫在白板上。", date: ago(minutes: 8))
     }
 }
 

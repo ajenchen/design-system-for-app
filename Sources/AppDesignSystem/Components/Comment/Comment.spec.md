@@ -39,8 +39,8 @@ List {
 | `.posted` | 名字後面是時間，每一種狀態都是。照片放在 `attachments:`，在字的上面 |
 | `.sending` | 留言下面寫「傳送中」 |
 | `.edited(earlier:)` | 留言下面寫「已編輯」。給了之前的版本，它就是藍色的按鈕：點了，之前的版本出現在上面，按鈕變成「隱藏編輯」；沒給就是灰色的字 |
-| `.failed(retry:)` | 留言下面寫紅色的「尚未送達」，「⋯」換成紅色驚嘆號，裡面多了「再試一次」 |
-| `.editing(_:earlier:send:cancel:)` | 字放進輸入欄，前面是叉叉，後面是勾勾。之前就改過的，下面還是有「已編輯」 |
+| `.failed(retry:)` | 留言下面寫紅色的「尚未送達」，「⋯」換成紅色驚嘆號，裡面多了「再試一次」。驚嘆號跟那幾個字是同一種紅（`errorText`），跟[「訊息」](https://support.apple.com/zh-tw/118433)一樣 |
+| `.editing(_:earlier:send:cancel:)` | 字放進輸入欄，前面是叉叉，後面是勾勾。按叉叉就回到原來的字，改過也不問（testChangingACommentOpensTheKeyboard）。之前就改過的，下面還是有「已編輯」 |
 
 ## 規則
 
@@ -48,7 +48,7 @@ List {
 |---|---|
 | 每一則都可以回覆、拷貝；自己的還可以編輯、刪除。不能做的不放 | 回覆：[Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「點一下註解底部的「回覆」，輸入你的回覆，然後點一下「完成」。」，沒有分是誰的註解；[「訊息」](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios)「按住要回覆的訊息泡泡，然後點一下「回覆」」；拷貝：「訊息」長按一則的選單（`conversation-menu`）；編輯、刪除：[Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「點一下「編輯回覆」」「刪除回覆」；不放：[Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)「Hide unavailable menu items, don’t dim them.」 |
 | 選單有兩個入口：「⋯」和長按整則 | 「⋯」：[Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「編輯你的回覆：點一下你想編輯的回覆旁邊的」「動作」按鈕；長按：[「照片」](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)「請按住留言，然後點一下「編輯」或「刪除」」 |
-| 刪除：整則不見，不留一句話。有回覆的，回覆也一起刪除；回覆可以單獨刪除。先不先問，見 Alert 規格的「選哪一種」 | [Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「若有人回覆註解，此動作會刪除整個對話。」；[「照片」](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)「刪除的所有項目都會從你和所有成員裝置上的共享相簿中自動移除。」 |
+| 刪除：整則不見，不留一句話。有回覆的，回覆也一起刪除；回覆可以單獨刪除。刪了回不來，所以先問；那一頁有 `.undoButton`、連回覆都收得回來，才不問，見 Alert 規格的「選哪一種」 | [Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「若有人回覆註解，此動作會刪除整個對話。」；[「照片」](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)「刪除的所有項目都會從你和所有成員裝置上的共享相簿中自動移除。」；測試：testDeletingAsks |
 | 按傳送以後，留言馬上出現在串裡，輸入列清空 | 「訊息」（`conversation-sent`） |
 | 沒送到的留在原位，字不會不見 | [「訊息」沒有送達](https://support.apple.com/zh-tw/118433)「紅色驚嘆號，並出現「尚未送達」提示」 |
 | 沒寫字也沒附件時，沒有傳送鈕；Return 是換行 | 「訊息」（`conversation-rest`、`conversation-lines-3`） |
@@ -87,8 +87,8 @@ List {
 | 輸入列的高和圓角 | 「訊息」；實測：composer-height、composer-corner | 寫一行字時高 40，圓角 20 |
 | 輸入列長到多高 | 「訊息」（`conversation-lines-16`）；測試：testFieldForACommentGrows | 到標題下面為止，由 `safeAreaBar` 排，再多就在裡面捲 |
 | 輸入列的字 | 「訊息」；實測：composer-text-start、composer-three-lines | `body`，[行距](https://developer.apple.com/documentation/swiftui/font/leading)用 `.tight`，一行20；離左邊17.33，寫三行時輸入列高80 |
-| 旁邊的圓鈕 | 「訊息」的加號；實測：composer-button-size、composer-button-gap、composer-button-symbol | 40，符號也跟它的一樣大，字級再大也一樣；離輸入列 12，對齊最後一行字 |
-| 傳送鈕 | 「訊息」；實測：composer-send-width、composer-send-height、composer-send-side、composer-send-bottom、composer-send-symbol | 寬 38、高 28，符號也跟它的一樣大，離右邊和下緣 6，字級再大也一樣；對齊最後一行字 |
+| 旁邊的圓鈕 | 「訊息」的加號；實測：composer-button-size、composer-button-gap、composer-button-symbol | 40，裡面的加號寬15.33，字級再大也不變；離輸入列 12，對齊最後一行字 |
+| 傳送鈕 | 「訊息」；實測：composer-send-width、composer-send-height、composer-send-side、composer-send-bottom、composer-send-symbol | 寬 38、高 28，裡面的箭頭寬13.67，離右邊和下緣 6，字級再大也不變；對齊最後一行字 |
 | 沒有字時的勾勾 | iOS 停用的圓鈕，「檔案」的「更多」（`files-select`）；那裡沒有：「訊息」[編輯的圖](https://support.apple.com/zh-tw/guide/iphone/iphe67195653/ios)都有字，模擬器的「訊息」選單沒有「編輯」（`conversation-menu`）；實測：disabled-words | 符號用 `Color.primary.tertiary`，沒有藍底 |
 | 輸入列裡照片上的叉叉 | 「訊息」輸入欄裡的照片（`conversation-photo`）；實測：attachment-remove-size、attachment-remove-place | 在照片的右上角裡面：`xmark.circle.fill`，18，裡面的叉寬7.33，叉的中心在照片中心上方63.5，加 `.touchTarget()` |
 
@@ -119,7 +119,7 @@ List {
 | [Pages 的「註解」](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios) | 「回覆」是整串共用的按鈕，寫好按「完成」 | 回覆照「訊息」，有輸入列和傳送鈕 |
 | 同上，[別人在2020年拍的畫面](https://www.idownloadblog.com/2020/05/15/use-comments-pages-numbers-keynote/)；Apple 的頁面沒有圖，模擬器裡也沒有 Pages，現在可能已經不一樣 | 沒有頭像，名字有顏色 | 好幾個人輪流說話，靠頭像一眼就認得是誰，不用再靠顏色分 |
 | 同上 | 時間在字的下面，寫多久以前（57分鐘前） | 字的下面已經有「傳送中」「已編輯」「尚未送達」，也是灰色的小字。寫日子和幾點，不用點開選單就知道是什麼時候，跟「訊息」的對話一樣（`conversation-failed`） |
-| 同上 | 回覆往右縮 | 頭像已經佔了61，再往右縮，字更窄 |
+| 同上 | 回覆往右縮 | 頭像45加旁邊的16已經佔了61，再往右縮，字更窄 |
 | 同上 | 從下面打開一張面板，一次看一則和它的回覆 | 留言是頁面的一段，不用打開就看得到 |
 | [「照片」共享相簿的「留言」](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios) | 可以用表情符號回應 | 沒有人要求。要加，先問使用者 |
 

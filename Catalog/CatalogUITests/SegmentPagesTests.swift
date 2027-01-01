@@ -7,8 +7,7 @@ final class SegmentPagesTests: XCTestCase {
     /// Somebody has scrolled down and goes to another page. Its newest entry, the first one, is there to see.
     func testAnotherPageBeginsAtItsTop() throws {
         continueAfterFailure = false
-        let isWanted = try ScreenRecorder.isWanted("segmentedcontrol-views", in: "SegmentedControl")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("segmentedcontrol-views", in: "SegmentedControl")
         let app = try ScreenRecorder("segmentedcontrol-views-switched", scene: "SegmentedControl/views").app
         let place = app.staticTexts["取件地點"].firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 20), app.debugDescription)

@@ -40,6 +40,25 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("too-many")
     }
 
+    /// The name stands above the number, also where a `Stepper` leaves less room. Beside its name 120 read as 20.
+    func testWholeNumberIsSeenAtTheLargestText() throws {
+        let recorder = try show("Stepper/typing", as: "whole-number"), app = recorder.app
+        try recorder.restart(.largest)
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertEqual(app.textFields["傳單"].value as? String, "120張")
+        let name = app.staticTexts["傳單"].firstMatch.frame, buttons = app.steppers.firstMatch.buttons.firstMatch.frame
+        let below = CGRect(
+            x: name.minX - 4, y: name.maxY, width: buttons.minX - name.minX,
+            height: app.cells.firstMatch.frame.maxY - name.maxY - 1
+        )
+        let number = try Picture(recorder).pieces(in: below).reduce(CGRect.null) { $0.union($1) }
+        let largest = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: largest)
+        let whole = ("120張" as NSString).size(withAttributes: [.font: font]).width
+        XCTAssertGreaterThan(number.width, whole * 0.9, "The number is cut")
+        XCTAssertLessThan(number.maxX, buttons.minX, "The number goes below the buttons")
+    }
+
     /// One tap on the clear button takes away what is there, without a question.
     func testClearButtonNeedsOneTap() throws {
         let recorder = try show("TextField/ios", as: "clearing"), app = recorder.app
@@ -512,7 +531,7 @@ final class TextBehaviourTests: XCTestCase {
             let arrow = first("label IN {'下一頁', '前進', '向前', '顯示更多項目'}", in: app)
             guard arrow.waitForExistence(timeout: 5) else { break }
             arrow.tap()
-            RunLoop.current.run(until: .now + 1)
+            pause(1)
             wanted = inMenu().first(where: \.isHittable)
         }
         // A command further down in the menu comes up for the finger.

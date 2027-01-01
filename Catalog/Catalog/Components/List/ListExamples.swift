@@ -11,7 +11,6 @@ enum ListExamples: ExampleSet {
         case "sidebar": SidebarList()
         case "middle": MiddleList()
         case "reports": ReportsList()
-        case "heights": ListHeights()
         default: MissingExample(id: id)
         }
     }
@@ -154,50 +153,6 @@ private struct EditList: View {
         withAnimation { items.removeAll { selection.contains($0.id) } }
         selection = []
         undos.append(Undo("移除") { withAnimation { items = before } })
-    }
-}
-
-/// Rows with two, three and five lines, that open a page and that people can choose and move.
-private struct ListHeights: View {
-    private struct Course: Identifiable {
-        let name: String
-        let room: String
-        let symbol: String
-        let hue: Hue
-        var text: String?
-        var id: String { name }
-    }
-
-    @State private var chosen: Set<Course.ID> = []
-    @State private var courses = [
-        Course(name: "木工入門", room: "木工坊", symbol: "hammer", hue: .amber),
-        Course(
-            name: "認識春天的星座", room: "活動中心", symbol: "moon.stars", hue: .indigo,
-            text: "雲太多就改到星期一晚上，望遠鏡和腳架都由我們準備，穿暖一點就好。"
-        ),
-        Course(name: "屋頂菜園換土", room: "東館屋頂", symbol: "leaf", hue: .green, text: "帶手套和帽子"),
-        Course(
-            name: "用回收木料做一張可以收起來的小茶几", room: "木工坊", symbol: "table.furniture", hue: .purple,
-            text: "材料費在現場收，記得穿包住腳趾的鞋子。做到一半的作品可以先放在木工坊，下個星期再來完成。"
-        ),
-    ]
-
-    var body: some View {
-        List(selection: $chosen) {
-            ForEach(courses) { course in
-                NavigationLink(value: course.id) {
-                    ItemRow(course.name, subtitle: course.room) {
-                        Avatar(.symbol(course.symbol, hue: course.hue), shape: .thing)
-                    } details: {
-                        if let text = course.text { Text(text) }
-                    }
-                }
-            }
-            .onMove { courses.move(fromOffsets: $0, toOffset: $1) }
-        }
-        .rows(.fromTop)
-        .navigationDestination(for: Course.ID.self) { Text($0) }
-        .toolbar { EditListButton() }
     }
 }
 

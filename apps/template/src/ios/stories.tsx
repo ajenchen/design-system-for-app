@@ -14,15 +14,14 @@ import { recordedStory } from './RecordedApp.tsx'
 
 /** The board of an example. Its switch has only the devices on which it looks different. */
 export function exampleStory(component: Component, id: string, device?: Device) {
-  const graph = exampleGraph(component, id)
   const all = devicesOf(component.examples.find((one) => one.id === id)!)
   return onDevices(
     device ?? all[0],
     all.map((one) => {
       const story = exampleStoryId(component.component, id, one)
-      return { device: one, story, canvas: recordedStory(story, graph) }
+      return { device: one, story, canvas: recordedStory(story, exampleGraph(component, id, one)) }
     }),
-    <NotRecorded graph={graph} isExample />,
+    <NotRecorded graph={exampleGraph(component, id)} isExample />,
     all,
   )
 }

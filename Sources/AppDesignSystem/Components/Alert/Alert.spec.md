@@ -6,13 +6,13 @@
 
 | 情況 | 用 | 例 | 依據 |
 |---|---|---|---|
-| 可以還原 | 都不用，直接做，見 `Undo.spec.md` | 從喜好項目中移除 | Alerts：「Avoid displaying alerts for common, undoable actions, even when they’re destructive」 |
-| 人按了按鈕，而且救不回來，或要選怎麼做 | `.confirmationDialog`，掛在那顆按鈕上 | 取消預約 | Action sheets：「Use an action sheet — not an alert — to offer choices related to an intentional action」；Alerts：「In comparison, when people take an uncommon destructive action that they can’t undo, it’s important to display an alert in case they initiated the action accidentally.」；模擬器的畫面：`contacts-delete` |
-| 同一件事，但是從「更多」的選單裡選的 | `.alert`，有「取消」和那個動作 | 從「更多」刪除預約 | 「提醒事項」的「刪除列表」（`deleting-reminders-question`）：選單收起來了，沒有按鈕可以指，問句在畫面中間 |
+| 可以還原：再按一次就回得去，或那一頁有 `.undoButton` 收得回來 | 都不用，直接做，見 `Undo.spec.md` | 從喜好項目中移除 | Alerts：「Avoid displaying alerts for common, undoable actions, even when they’re destructive」 |
+| 人按了按鈕，而且救不回來，或要選怎麼做 | `.confirmationDialog`，掛在那顆按鈕上；從一列的選單或滑動選的，掛在那一列上 | 取消預約；從「⋯」刪除一則留言 | Action sheets：「Use an action sheet — not an alert — to offer choices related to an intentional action」；Alerts：「In comparison, when people take an uncommon destructive action that they can’t undo, it’s important to display an alert in case they initiated the action accidentally.」；模擬器的畫面：`contacts-delete` |
+| 同一件事，但是從標題列的「更多」選的 | `.alert`，有「取消」和那個動作 | 從「更多」刪除預約 | 「提醒事項」的「刪除列表」（`deleting-reminders-question`）：選單收起來了，沒有東西可以指，問句在畫面中間 |
 | App 主動說的事，不處理就做不下去 | `.alert` | 器材剛剛被借走 | Action sheets：「an alert is usually unexpected, generally telling people about a problem or a change in the current situation that might require them to act」 |
 | App 要人填一個字才做得下去 | `.alert` 加 `SecureField` 或 `TextField` | 打開有密碼的合約 | Alerts：「If supported, include a text field only if you need people’s input to resolve the situation. For example, you might need to present a secure text field to receive a password.」 |
 | 人要做一件事，得填資料 | 見 `Sheet.spec.md` | 新增工作坊 | Sheets：「A sheet is useful for requesting specific information from people or presenting a simple task that they can complete before returning to the parent view.」 |
-| 只是告知，也就是只有「好」可以按 | 寫在它說的東西旁邊：`Notice`，或欄位、標題下面的字 | 休館日、掃到別的倉庫的箱子 | Alerts：「Avoid using an alert merely to provide information」 |
+| 只是告知，也就是只有「好」可以按 | 寫在它說的東西旁邊：要人處理的用 `Notice`，不用的用 `Section` 的 `footer`，其他見 Notice 規格的「何時不用」 | 掃到別的倉庫的箱子；休館日 | Alerts：「Avoid using an alert merely to provide information」 |
 | App 剛打開 | 不跳對話框 | 沒有網路 | Alerts：「Avoid showing an alert when your app starts」 |
 
 ## 怎麼用

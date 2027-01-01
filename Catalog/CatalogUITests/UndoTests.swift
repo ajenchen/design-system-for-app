@@ -12,8 +12,7 @@ final class UndoTests: XCTestCase {
 
     private func open(_ example: String, devices: [String]? = nil) throws {
         continueAfterFailure = false
-        let isWanted = try ScreenRecorder.isWanted("undo-\(example)", in: "Undo", devices: devices)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("undo-\(example)", in: "Undo", devices: devices)
         recorder = try ScreenRecorder("undo-\(example)-measured", scene: "Undo/\(example)")
     }
 
@@ -62,7 +61,7 @@ final class UndoTests: XCTestCase {
     func testBesideOtherButtons() throws {
         try open("detail", devices: ["duo-folded"])
         let undo = app.buttons["還原歸還"].firstMatch
-        let share = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '分享'")).firstMatch
+        let share = app.button(beginningWith: "分享")
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
         let (before, place) = (share.frame, undo.frame)
         let isApart = place.maxX + 8 < before.minX || place.maxY + 8 < before.minY

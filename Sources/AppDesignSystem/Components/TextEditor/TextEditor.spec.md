@@ -1,6 +1,6 @@
 # TextEditor
 
-輸入好幾行的文字。層級：**原生**。表單裡用 `axis: .vertical` 的 [TextField](https://developer.apple.com/documentation/swiftui/textfield/init(_:text:prompt:axis:))：它有提示字，會跟著字長高。整頁都是文字時用 [TextEditor](https://developer.apple.com/documentation/swiftui/texteditor)：「A view that can display and edit long-form text」，要格式就用 `RichTextEditor`。
+輸入好幾行的文字。層級：**原生**。表單裡用 `axis: .vertical` 的 [TextField](https://developer.apple.com/documentation/swiftui/textfield/init(_:text:prompt:axis:))：它有提示字，會跟著字長高；面板裡只有這一格也用它（`sheet`）。像「備忘錄」那樣整頁都是文字，用 [TextEditor](https://developer.apple.com/documentation/swiftui/texteditor)：「A view that can display and edit long-form text」，要格式就用 `RichTextEditor`。
 
 ## 怎麼用
 
@@ -18,7 +18,7 @@ Section {
 | 要決定的事 | 規則 |
 |---|---|
 | 高度 | 系統決定：一開始一行，寫多了長高，不設上限。欄位自己不要捲動，讓整張表單捲。「聯絡人」的附註也這樣（`contacts-edit-note`）。每一個都加 `.staysInSight()`，寫長了表單才會跟著捲 |
-| 名稱 | 表單裡就是欄位的提示字，不另外寫標題，跟「行事曆」新增行程的「附註」一樣（`segments-calendar-new-scrolled`）。頁面上自成一張、已經有字的，用 `Section` 的標題，不然看不出是哪一段；緊接著名稱的說明不用寫，跟「提醒事項」一樣（`reminders-writing`）。同一個名稱也寫進 `.accessibilityLabel`，不然填了字以後旁白只讀內容，見 `TextField.spec.md` 的「不是 iOS 給的」 |
+| 名稱 | 表單裡就是欄位的提示字，不另外寫標題，跟「行事曆」新增行程的「附註」一樣（`segments-calendar-new-scrolled`）。頁面上自成一張、已經有字的，用 `Section` 的標題，不然看不出是哪一段；說明就在那件東西的名稱下面時不用標題，跟「提醒事項」一樣（`reminders-writing`）。同一個名稱也寫進 `.accessibilityLabel`，見 `TextField.spec.md` 的「不是 iOS 給的」 |
 | 字數有上限 | 不算字數給人看，提醒事項和行事曆也不算。超過了才用 `.fieldError` 說要刪掉幾個字元。Entering data：「provide feedback as soon as you detect a problem」 |
 | 已經寫好的文字 | 見 `NavigationBar.spec.md` |
 
@@ -37,4 +37,4 @@ Section {
 
 ## 參考
 
-- Apple：[Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)、[Text views](https://developer.apple.com/design/human-interface-guidelines/text-views)、[Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)、[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+- Apple：[Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)

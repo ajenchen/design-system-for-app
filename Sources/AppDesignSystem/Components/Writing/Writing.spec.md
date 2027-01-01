@@ -46,9 +46,9 @@
 | 日子，在一件東西的頁面上，或當一天的標題 | `date.dayText()`：離今天近的用 iOS 的字，其他是日期，今年的也寫年份，跟「行事曆」的行程（`calendar-event`）和「檔案」的簡介（`values-files-info`）一樣 | 今天、2027年3月8日 |
 | 日子，跟名字在同一行：一列的值、一則留言 | `date.dayText(.numeric)`，跟「訊息」的對話列表一樣（`messages-list`） | 今天、2027/3/8 |
 | 日子和時間 | `date.dayText(withTime: true)`，跟名字在同一行加 `.numeric`。中間要空格、逗號還是一個字，由 iOS 照語言決定 | 今天 下午2:30 |
-| 要知道星期 | `.dateTime.year().month().day().weekday()`，跟「行事曆」一樣（`calendar-root`） | 2027年3月8日 週一 |
+| 要知道星期 | `.dateTime.year().month().day().weekday()`，跟「行事曆」一樣（`calendar-root`） | 2027年3月8日週一 |
 | 時間 | `.dateTime.hour().minute()` | 跟著手機的12或24小時制 |
-| 剛發生的事 | `.relative(presentation: .named)` | 昨天、3天前 |
+| 隔了多久，寫在句子裡，例如「3天前更新」；一則留言、一列的值用上面那幾種 | `.relative(presentation: .named)` | 昨天、3天前 |
 | 一段時間 | `(start..<end).formatted(.interval.year().month().day())`，iOS 自動省略重複的年和月，跟「健康」一樣（`segments-health-steps`） | 2027年3月8日至12日 |
 | 千以上的數字 | `.number` | 1,280 |
 | 錢 | `.currency(code: "TWD").precision(.fractionLength(0))`；iOS 的資料裡新臺幣有兩位小數，不寫 `.precision` 就是 $1,280.00 | $1,280 |

@@ -37,7 +37,3 @@ LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 5 / 3)], spacing:
 ## 無障礙
 
 - 每張都要[有說明](https://developer.apple.com/design/human-interface-guidelines/voiceover)：它是按鈕的名稱。
-
-## 參考
-
-- Apple：[Collections](https://developer.apple.com/design/human-interface-guidelines/collections)、[Quick Look](https://developer.apple.com/documentation/quicklook)、[Page controls](https://developer.apple.com/design/human-interface-guidelines/page-controls)

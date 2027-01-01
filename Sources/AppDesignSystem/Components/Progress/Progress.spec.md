@@ -52,4 +52,4 @@ List(anyItems) { EquipmentRow(item: $0) }
 
 ## 參考
 
-- Apple：[Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)、[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)、[背景繼續執行](https://developer.apple.com/documentation/backgroundtasks/performing-long-running-tasks-on-ios-and-ipados)
+- Apple：[Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)、[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)

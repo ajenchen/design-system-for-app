@@ -61,14 +61,10 @@ let url = try await file.file()      // 複製到 app 的暫存資料夾
 | 清單裡的樣子 | 只有字，沒有圖示 | 有：清單裡的選單，`Label` 的圖示和字都會出現 | 表單裡的按鈕，字已經說清楚 | 從 iOS 推導：TestFlight「Send Feedback」裡的「Attach Screenshots」，只有主色的字（[第三張圖](https://apps.apple.com/tw/app/id899247664)）；模擬器量不到：模擬器裡沒有 TestFlight；實測：photospicker-words-left；位置：跟 TestFlight 一樣，在照片上面，自己一張卡片（[第三張圖](https://apps.apple.com/tw/app/id899247664)） |
 | 留言時的樣子 | 只有加號 | 有：選單的按鈕，`Label` 有圖示也有字 | 寬度留給輸入欄 | 從 iOS 推導：「訊息」輸入欄前面的加號（`conversation-rest`）；實測：photospicker-to-field；位置：跟「訊息」一樣，在輸入欄前面（`conversation-rest`） |
 | 清單裡能按的範圍 | 整列的寬，高44 | 有：選單只有字的地方能按 | 只有一行字高，不到 44 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「a button needs a hit region of at least 44x44 pt」；測試：testMenuOpensFromTheWholeRow |
-| 滿了的時候 | 按鈕停用，下面寫「選取最多5張照片。」。還沒滿不用寫，選照片時 iOS 自己會寫 | 有：`photosPicker` 滿了就選不了，那一句一直在照片上面 | 只變淡，看不出為什麼不能按 | 從 iOS 推導：`photosPicker` 的同一句（`peoplepicker-ios-photos`）；實測：disabled-words；測試：testPhotoPickerStopsAtTheLimit；位置：跟 `photosPicker` 一樣，在照片上面，由 `footer` 排（`peoplepicker-ios-photos`） |
+| 滿了的時候 | 按鈕停用，下面寫「選取最多5張照片。」。還沒滿不用寫：選照片時 iOS 自己會寫，選檔案選太多了才說，見下一列 | 有：`photosPicker` 滿了就選不了，那一句一直在照片上面 | 只變淡，看不出為什麼不能按 | 從 iOS 推導：`photosPicker` 的同一句（`peoplepicker-ios-photos`）；實測：disabled-words；測試：testPhotoPickerStopsAtTheLimit；位置：跟 `photosPicker` 一樣，在照片上面，由 `footer` 排（`peoplepicker-ios-photos`） |
 | 檔案選太多 | 加入前幾個，再跳出提醒 | 有：`fileImporter` 選幾個就收幾個，不能設上限 | 不能超過上限，也要說哪些沒加入 | 從 iOS 推導：`photosPicker` 的 `maxSelectionCount` 到了上限就選不了；測試：testPhotoPickerStopsAtTheLimit；位置：跟 `photosPicker` 不一樣，它把上限寫在照片上面；選檔案的畫面是 iOS 的，不能加字，所以用 iOS 的提醒 |
 | 不能用相機時 | iOS 的提醒，「無法取用相機」「你可以在「設定」中啟用相機取用權限。」和「前往「設定」」，三句都是 iOS 自己的字 | 有：直接打開相機，只有黑色的畫面，沒有說為什麼 | 說出發生什麼事和怎麼辦 | Apple 規範：[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)「describe what happened, the context in which it happened, and why」；測試：testWordsOfPhotosPicker |
 
 ## 無障礙
 
 - 圖庫和相機的照片，`name` 都是「照片」。加上號碼再給 `AttachmentThumbnail`，「照片1」「照片2」，不然每一顆叉叉都讀「移除照片」，聽不出是哪一張；選來的檔案用自己的檔名。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Provide alternative labels for all key interface elements」
-
-## 參考
-
-- Apple：[PhotosPicker](https://developer.apple.com/documentation/photosui/photospicker)、[Bringing Photos picker to your SwiftUI app](https://developer.apple.com/documentation/photokit/bringing-photos-picker-to-your-swiftui-app)、[Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy)

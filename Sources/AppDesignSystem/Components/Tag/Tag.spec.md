@@ -6,16 +6,17 @@
 
 - 可以按的東西 → [`Button`](https://developer.apple.com/design/human-interface-guidelines/buttons)。
 - 數量 → [`.badge`](https://developer.apple.com/documentation/swiftui/view/badge(_:))。
-- 一件東西的主題，可以有好幾個 → `ItemRow` 的 `details`，只寫字。「提醒事項」的 #標籤 也只有字，沒有底（[圖](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)）。`Tag` 一列最多一個，寫的是狀態。狀態和優先順序都要看得到時，兩樣都不用標籤，寫法見 ItemRow 規格的「怎麼用」。
+- 一件東西的主題有好幾個 → `ItemRow` 的 `details`，只寫字。「提醒事項」的 #標籤 也只有字，沒有底（[圖](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)）。`Tag` 一列最多一個：它的狀態，或它是哪一類。
+- 優先順序 → `ItemRow` 的 `priority`。狀態、優先順序、負責的人都要看得到時，狀態也不用標籤，見 ItemRow 規格的「怎麼用」（使用者：一列的排法）。
 - 搜尋欄裡可以拿掉的條件 → [`.searchable(text:tokens:)`](https://developer.apple.com/documentation/swiftui/view/searchable(text:tokens:ispresented:placement:prompt:token:))。
 
 ## 怎麼用
 
 ```swift
 Tag("借出中", hue: .blue)
-Tag("急件", systemImage: "exclamationmark", hue: .red)
+Tag("維修中", systemImage: "wrench.and.screwdriver", hue: .orange)
 Tag("草稿")                                              // 沒有分類色
-Tag("中", systemImage: "exclamationmark", hue: .green, label: "優先順序中")  // 旁白讀 label
+Tag("滿", hue: .red, label: "名額已滿")                     // 旁白讀 label
 ```
 
 ## 在 iOS 哪裡做同一件事
@@ -32,7 +33,7 @@ Tag("中", systemImage: "exclamationmark", hue: .green, label: "優先順序中"
 | 留白 | 搜尋欄裡的條件；使用者：標籤的樣子和位置；實測：tag-width、tag-height、tag-left、tag-top | 字放大時不變 |
 | 圓角 | 搜尋欄裡的條件；使用者：標籤的樣子和位置；實測：tag-corner | 4，字放大時不變 |
 | 字 | 搜尋欄裡的條件；使用者：標籤的樣子和位置；實測：tag-width、tag-height | `body`，不指定就是它 |
-| 圖示 | 搜尋欄裡的條件；[`UISearchToken`](https://developer.apple.com/documentation/uikit/uisearchtoken)「A search token should always have text and may also have an icon」；實測：tag-symbol-width、tag-symbol-height | 可以有，在字的前面，`imageScale(.small)`，中間是一個空格，不跟著字級放大 |
+| 圖示 | 搜尋欄裡的條件；[`UISearchToken`](https://developer.apple.com/documentation/uikit/uisearchtoken)「A search token should always have text and may also have an icon」；實測：tag-symbol-width、tag-symbol-height | 可以有，在字的前面，不能只放它，`imageScale(.small)`，中間是一個空格，不跟著字級放大 |
 | 沒有分類色時的底 | 系統的底色照大小選，標籤跟開關差不多大：[`secondarySystemFill`](https://developer.apple.com/documentation/uikit/uicolor/secondarysystemfill)「Use this color to fill medium-size shapes, such as the background of a switch」 | `secondarySystemFill`，字是 `label` |
 | 字太長、字很大 | Apple 的規則：[字放大時盡量不截斷](https://developer.apple.com/design/human-interface-guidelines/typography) | 換行，不截斷 |
 
@@ -46,4 +47,4 @@ Tag("中", systemImage: "exclamationmark", hue: .green, label: "優先順序中"
 
 ## 無障礙
 
-- 只聽到「中」不知道在說什麼時，給 `label`：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Provide alternative labels for all key interface elements」。
+- 只聽到「滿」不知道在說什麼時，給 `label`：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Provide alternative labels for all key interface elements」。

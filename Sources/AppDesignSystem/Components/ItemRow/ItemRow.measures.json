@@ -204,6 +204,23 @@
       }
     },
     {
+      "id": "item-row-button-name",
+      "pair": "整列是按鈕，名字的顏色",
+      "what": "colour",
+      "ios": {
+        "example": "itemrow-unavailable-ios",
+        "from": "歸還提醒"
+      },
+      "ours": {
+        "example": "motion-when",
+        "from": "符號換樣子"
+      },
+      "at": [
+        "standard",
+        "dark"
+      ]
+    },
+    {
       "id": "item-row-unavailable-button-name",
       "pair": "停用的按鈕，名字的顏色",
       "what": "colour",

@@ -40,7 +40,7 @@ SelectionList(from: .search { text in
 | 情況 | 做法 | 依據 |
 |---|---|---|
 | 不能選 | 這一列的字都變淡，圓圈留著，所以每一列還是對齊，點了不會打勾；為什麼，寫在那一列的值或第二行。選了以後才變成不能選的，字不變淡，還拿得掉 | 圓圈和名字照 iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；第二行跟著變淡，照 iOS 停用的按鈕：`selectionlist-unavailable-ios`；[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「Show people when a command can’t be carried out and help them understand why」；測試：testWhatCannotBeChosenKeepsItsMark、testAllWordsOfWhatCannotBeChosenArePale、testWhatIsChosenCanAlwaysBeTakenOut |
-| 標題 | 一直是在選的東西的名字：「地點」。小標題，`SelectionList` 自己設好。選了幾個不寫。搜尋的時候標題列也留著，看得到最多幾個 | 「行事曆」：`text-lists-calendars`；系統的 `Picker` 推進去的一頁也是小標題，實測：selectionlist-title-middle；[`avoidHidingContent`](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)；測試：testNothingMoreCanBeChosenAtTheLimit |
+| 標題 | 一直是在選的東西的名字，自己寫：`.navigationTitle("地點")`。小標題，`SelectionList` 設好了。選了幾個不寫。搜尋的時候標題列也留著，看得到最多幾個 | 「行事曆」：`text-lists-calendars`；系統的 `Picker` 推進去的一頁也是小標題，實測：selectionlist-title-middle；[`avoidHidingContent`](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)；測試：testNothingMoreCanBeChosenAtTheLimit |
 | 一打開 | 從第一個開始列，離標題列35；選好的那個在很後面也不會自己捲過去 | 系統的 `Picker` 推進去的一頁也一樣，40個選項選好第35個，打開還是第1個在最上面。實測：selectionlist-opens-at-first |
 | 分區 | 猜得到的先列，寫「建議」；其他的在下面。標題和列的距離由 `Section` 排 | 「設定」：加入語言的第一區是系統的語言（`long-lists-languages`），搜尋一打開先列「建議」（`recent-search-settings`） |
 | 打字問伺服器 | 每打一個字就問，前一次的取消 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「If possible, start search immediately when a person types」 |
@@ -66,7 +66,7 @@ SelectionList(from: .search { text in
 |---|---|---|---|---|
 | 只選一個時的勾號 | 照系統的 `Picker` 畫。沒選到的也留著勾號的位置，字才不會動 | 有：`Picker` 的 `.inline`，但不能搜尋、分層，也不能問伺服器 | 這種清單要能搜尋 | 從 iOS 推導：跟 `Picker` 的勾號一樣大、一樣遠；實測：checkmark-width、checkmark-width-accessibility2、checkmark-width-accessibility3、checkmark-width-accessibility5、checkmark-to-edge、checkmark-to-edge-accessibility5 |
 | 選好幾個時的圓圈 | `circle` 和 `checkmark.circle.fill`，跟 iOS 的一樣大、一樣遠 | 有：`List` 的編輯模式，但選到的列會變灰。換成白底，圓圈就不再是主色 | 「行事曆」和選聯絡人的畫面，選到的列都不變灰 | 從 iOS 推導：「行事曆」的清單（`text-lists-calendars`）；實測：selectionlist-circle-width、selectionlist-row-to-circle、selectionlist-row-to-name、selectionlist-chosen-ground |
-| 選滿了 | 其他列不能選，標題上面一直寫著「選取最多2個。」，字高15.7，中間比「完成」的中間高38.5 | 沒有：選照片的畫面（`photosPicker`）有上限，但只能選照片 | 看得出為什麼不能再選 | 從 iOS 推導：選照片的畫面寫「選取最多5張照片。」，還沒選就看得到（`peoplepicker-ios-photos`）；實測：peoplepicker-limit-size、peoplepicker-limit-colour、peoplepicker-limit-place；測試：testPhotoPickerStopsAtTheLimit、testNothingMoreCanBeChosenAtTheLimit；位置：跟選照片的畫面一樣，在標題的上面（`peoplepicker-ios-photos`），是標題列的 [`prompt`](https://developer.apple.com/documentation/uikit/uinavigationitem/prompt)「A single line of text that displays at the top of the navigation bar.」，往下捲也看得到 |
+| 選滿了 | 其他列不能選，標題上面一直寫著「選取最多2個。」，字高15.7，中間比「完成」的中間高38.5 | 沒有：選照片的畫面（`photosPicker`）有上限，但只能選照片 | 看得出為什麼不能再選 | 從 iOS 推導：選照片的畫面寫「選取最多5張照片。」，還沒選就看得到（`peoplepicker-ios-photos`）；實測：peoplepicker-limit-size、peoplepicker-limit-colour、peoplepicker-limit-place；測試：testPhotoPickerStopsAtTheLimit、testNothingMoreCanBeChosenAtTheLimit、testLimitStandsAboveTheTitle；位置：跟選照片的畫面一樣，在標題的上面（`peoplepicker-ios-photos`），是標題列的 [`prompt`](https://developer.apple.com/documentation/uikit/uinavigationitem/prompt)「A single line of text that displays at the top of the navigation bar.」，往下捲也看得到 |
 
 ## 無障礙
 
