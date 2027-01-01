@@ -12,7 +12,6 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
     private let buttons: Buttons
     private let attachments: Attachments
 
-    @Environment(\.floatingEdge) private var edge
     @FocusState private var isFocused: Bool
     @State private var place = FloatingPlace()
     @ScaledMetric(relativeTo: .body) private var lineHeight = CommentField.lineHeight
@@ -111,16 +110,10 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
             }
         }
         // Only the distances move. A text field that is measured while it is animated keeps a wrong height.
-        .animation(.default) { $0.padding(.horizontal, sides).padding(.bottom, sides - place.homeIndicator) }
+        .animation(.default) { $0.padding(place.distances) }
         // Behind the padding, so that what is measured always ends where the safe area begins.
         .onFloatingPlaceChange { place = $0 }
         .onChange(of: isReply) { if isReply { isFocused = true } }
-    }
-
-    /// To the sides, and to the keyboard or the lower edge of the screen. On a phone the field gets wider for somebody
-    /// who types, on iPad it does not: `conversation-lines-1`.
-    private var sides: CGFloat {
-        place.isAboveKeyboard && UIDevice.current.userInterfaceIdiom == .phone ? 16 : edge
     }
 
     private func sendButton(canSend: Bool) -> some View {

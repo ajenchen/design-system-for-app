@@ -92,10 +92,7 @@
       "title": "元件庫的底部",
       "detail": "浮在底部的留言輸入列，離螢幕的邊跟「訊息」的輸入列、iOS 的工具列一樣遠。",
       "proof": true,
-      "fullScreen": true,
-      "devices": [
-        "duo"
-      ]
+      "fullScreen": true
     },
     {
       "id": "field-in-tabs",

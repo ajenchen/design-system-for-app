@@ -245,17 +245,15 @@
       "pair": "分頁裡的輸入列到螢幕下緣",
       "what": "inset-bottom",
       "ios": {
-        "example": "layout-bottom-ios",
+        "example": "system-screens",
+        "screen": "conversation-rest",
         "from": "Application",
-        "to": "around: Button(新增)"
+        "to": "around: TextField(訊息)"
       },
       "ours": {
         "example": "layout-field-in-tabs",
         "from": "Application",
         "to": "CommentComposer(留言)"
-      },
-      "except": {
-        "ipad": "iOS 的工具列在 iPad 上比「訊息」的輸入列靠邊，我們照「訊息」，量在 Comment 的 composer-rest-side、composer-rest-bottom"
       }
     },
     {

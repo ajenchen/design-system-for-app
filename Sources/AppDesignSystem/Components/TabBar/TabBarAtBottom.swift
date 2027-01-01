@@ -22,3 +22,19 @@ private struct TabBarAtBottom: ViewModifier {
         UIDevice.current.userInterfaceIdiom == .phone ? !hasBarsAtSide : width == .compact
     }
 }
+
+private extension EnvironmentValues {
+    /// Where iOS puts the clock and its bars into a column at the side, as on an iPhone Duo.
+    var hasBarsAtSide: Bool { self[BarsAtSide.self] }
+}
+
+private struct BarsAtSide: UITraitBridgedEnvironmentKey {
+    static let defaultValue = false
+
+    static func read(from traits: UITraitCollection) -> Bool {
+        guard #available(iOS 27.1, *) else { return false }
+        return traits.verticalBarEdge != .unspecified
+    }
+
+    static func write(to traits: inout any UIMutableTraits, value: Bool) {}
+}

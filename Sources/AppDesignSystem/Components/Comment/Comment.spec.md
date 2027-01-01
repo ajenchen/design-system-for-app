@@ -81,7 +81,7 @@ List {
 | 狀態寫在留言的下面 | 「訊息」的「已送達」（`conversation-sent`）；實測：comment-state-height、comment-state-colour、comment-state-gap | `caption2`，高13.33，灰色，離上面的字或照片6 |
 | 名字粗體，時間灰色 | 「訊息」的對話列表（`people-messages`）；實測：comment-name-height、comment-time-height、comment-time-colour | `headline`、`subheadline` |
 | 每一則後面的「⋯」 | [Pages 的「註解」](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)，每一則註解和回覆的旁邊都有，頁面上的圖是灰色的三個點；模擬器量不到：模擬器裡沒有 Pages | 跟時間一樣灰（`secondaryLabel`）；放在哪裡見 Layout 規格的「一列的排法」 |
-| 打字時，輸入列的位置 | 「訊息」；實測：composer-typing-side、composer-above-keyboard | iPhone 離兩邊和鍵盤都是 16；iPad 跟沒在打字時一樣，22 |
+| 打字時，輸入列的位置 | 「訊息」；實測：composer-typing-side、composer-typing-start、composer-above-keyboard | 見 Layout 規格的「浮在底部的東西離邊多遠」 |
 | 沒在打字時，輸入列的位置 | 「訊息」；實測：composer-rest-side、composer-rest-bottom、composer-sideways-bottom | 見 Layout 規格的「浮在底部的東西離邊多遠」。有分頁的 app，這一頁收起分頁列，見 TabBar 規格 |
 | 最新的一則到輸入列 | 「訊息」（`conversation-sent`）：「已送達」離輸入列16.7 | 清單加 `.safeAreaPadding(.bottom)`，捲到最新的一則時，距離由 iOS 留；沒加會貼在輸入列上。加 `.scrollDismissesKeyboard(.interactively)`，往下捲就把鍵盤推下去：[interactively](https://developer.apple.com/documentation/swiftui/scrolldismisseskeyboardmode/interactively)「People can dismiss the keyboard by scrolling it off the display」 |
 | 輸入列的高和圓角 | 「訊息」；實測：composer-height、composer-corner | 寫一行字時高 40，圓角 20 |

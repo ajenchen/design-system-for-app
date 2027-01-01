@@ -32,6 +32,14 @@
       "ours": { "example": "comment-typing", "from": "Application", "to": "CommentComposer(留言)" }
     },
     {
+      "id": "composer-typing-start",
+      "pair": "打字時，輸入列左邊的圓鈕到螢幕左邊",
+      "what": "inset-left",
+      "ios": { "example": "system-screens", "screen": "conversation-lines-1", "from": "Application", "to": "Button(加號)" },
+      "ours": { "example": "comment-typing", "from": "Application", "to": "around: Button(加入照片)" },
+      "except": { "ipad": "「訊息」的對話在第二欄，左邊是第一欄，不是螢幕的邊；右邊量在 composer-typing-side" }
+    },
+    {
       "id": "composer-above-keyboard",
       "pair": "打字時，輸入列到鍵盤",
       "what": "gap-y",
@@ -51,7 +59,7 @@
         "example": "system-screens", "screen": "conversation-rest",
         "from": "Application", "to": "around: TextField(訊息)"
       },
-      "ours": { "example": "comment-composer", "from": "Application", "to": "CommentComposer(留言)" }
+      "ours": { "example": "comment-sending", "from": "Application", "to": "CommentComposer(留言)" }
     },
     {
       "id": "composer-rest-bottom",
@@ -61,7 +69,7 @@
         "example": "system-screens", "screen": "conversation-rest",
         "from": "Application", "to": "around: TextField(訊息)"
       },
-      "ours": { "example": "comment-composer", "from": "Application", "to": "CommentComposer(留言)" }
+      "ours": { "example": "comment-sending", "from": "Application", "to": "CommentComposer(留言)" }
     },
     {
       "id": "composer-sideways-bottom",
