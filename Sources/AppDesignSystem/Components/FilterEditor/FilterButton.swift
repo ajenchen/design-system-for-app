@@ -18,8 +18,7 @@ public struct FilterButton: View {
         let button = Toggle(isOn: Binding { isOn } set: { _ in open() }) {
             let name = word("過濾條件", in: "FilterEditor"), symbol = "line.3.horizontal.decrease"
             if isInFilterBar {
-                // As high as the words beside it: at the largest sizes iOS makes a symbol less high than a letter.
-                ZStack {
+                SquareOfLine {
                     Text(name.prefix(1)).hidden()
                     Text(Image(systemName: symbol)).accessibilityLabel(Text(name))
                 }
@@ -29,5 +28,21 @@ public struct FilterButton: View {
         }
         // Round as in App Store Connect, picture 5: https://apps.apple.com/us/app/id1234793120
         if isInFilterBar { button.buttonBorderShape(.circle) } else { button }
+    }
+}
+
+/// A square as high as a line of its first view, with the others in the middle. iOS makes a round button as large as the
+/// shorter side of what is in it (`button-icons`). At the largest sizes the symbol is narrower than a line is high, and
+/// the button was smaller than those with words.
+private struct SquareOfLine: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let height = subviews[0].sizeThatFits(.unspecified).height
+        return CGSize(width: height, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for view in subviews {
+            view.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: .unspecified)
+        }
     }
 }
