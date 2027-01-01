@@ -1,0 +1,239 @@
+{
+  "title": "修改每一種欄位",
+  "product": "團隊工作",
+  "order": 13,
+  "devices": ["ipad", "duo", "duo-folded"],
+  "start": "detail",
+  "settingsOf": "kinds",
+  "nodes": {
+    "detail": {
+      "title": "一件工作",
+      "detail": "會改的欄位右邊有箭頭，點了就到下一頁改，跟設定一樣。改好就算數。"
+    },
+    "kinds": {
+      "title": "類型",
+      "detail": "依大小分組。已經建立的工作不能換大小，原因寫在那一組下面。",
+      "from": "detail",
+      "action": "點類型",
+      "trigger": { "name": "類型" }
+    },
+    "kind-asks": {
+      "title": "換類型之前",
+      "detail": "有欄位會清空才問，並寫明從哪一種改成哪一種、會少掉什麼。",
+      "from": "kinds",
+      "action": "點需求",
+      "trigger": { "name": "需求" }
+    },
+    "kind-changed": {
+      "title": "類型換好了",
+      "detail": "圖示和欄位一起變，活動裡也會寫。",
+      "from": "kind-asks",
+      "action": "點更改類型",
+      "trigger": { "name": "更改類型" }
+    },
+    "story-fields": {
+      "title": "需求的欄位",
+      "detail": "需求有設計連結，沒有重現步驟。",
+      "from": "kind-changed",
+      "action": "往下捲，點更多欄位"
+    },
+    "link": {
+      "title": "連結",
+      "detail": "鍵盤是打網址用的那一種。寫對了就算數，直接返回。",
+      "from": "story-fields",
+      "action": "點設計連結",
+      "trigger": { "name": "設計連結" }
+    },
+    "link-wrong": {
+      "title": "不是有效的網址",
+      "detail": "按換行才檢查，錯誤寫在下面。這時候返回，留著原來的網址。",
+      "from": "link",
+      "action": "寫錯網址並按換行",
+      "trigger": { "name": "設計連結" }
+    },
+    "statuses": {
+      "title": "狀態",
+      "detail": "一件工作有好幾種狀態，所以從選單裡選，不是「提醒事項」那種只有做完或沒做完的圓圈。",
+      "from": "detail",
+      "action": "點狀態",
+      "trigger": { "name": "狀態" }
+    },
+    "status-changed": {
+      "title": "狀態改好了",
+      "detail": "點一下就選好，選單也關上了。",
+      "from": "statuses",
+      "action": "點等待確認",
+      "trigger": { "name": "等待確認" }
+    },
+    "facts": {
+      "title": "期限和標籤",
+      "detail": "排的順序跟「提醒事項」一樣：日期、標籤、子任務、優先順序、人、照片。",
+      "from": "detail",
+      "action": "往下捲到標籤"
+    },
+    "date": {
+      "title": "期限",
+      "detail": "月曆在這一列下面打開，關掉開關就是沒有日期。",
+      "from": "facts",
+      "action": "點期限",
+      "trigger": { "name": "期限" }
+    },
+    "labels": {
+      "title": "好幾個選項",
+      "detail": "標籤可以選好幾個，再點一次就取消。",
+      "from": "facts",
+      "action": "點標籤",
+      "trigger": { "name": "標籤" }
+    },
+    "general": {
+      "title": "優先順序和人",
+      "detail": "每一列的右邊是目前的值，不用打開就看得到。",
+      "from": "detail",
+      "action": "往下捲"
+    },
+    "people": {
+      "title": "負責人",
+      "detail": "已經選的人排在最上面，點一下就移除，下面可以搜尋。",
+      "from": "general",
+      "action": "點負責人",
+      "trigger": { "name": "負責人" }
+    },
+    "people-chosen": {
+      "title": "加了一個人",
+      "detail": "馬上算數，不用再按儲存。返回以後，活動裡只寫一筆。",
+      "from": "people",
+      "action": "點藍怡娜",
+      "trigger": { "name": "藍怡娜" }
+    },
+    "nobody": {
+      "title": "找不到人",
+      "detail": "說明找的是什麼字，可以馬上換一個。",
+      "from": "people",
+      "action": "搜尋一個不在名單裡的名字",
+      "trigger": { "name": "搜尋" }
+    },
+    "priorities": {
+      "title": "優先順序",
+      "detail": "只有四個，所以在原地用選單選。",
+      "from": "general",
+      "action": "點優先順序",
+      "trigger": { "name": "優先順序" }
+    },
+    "parents-loading": {
+      "title": "正在找別的工作",
+      "detail": "工作從伺服器來，還沒到之前說明正在載入。",
+      "from": "general",
+      "action": "點上層工作",
+      "trigger": { "name": "上層工作" }
+    },
+    "parents": {
+      "title": "換一件上層工作",
+      "detail": "還沒打字就先建議幾件，也可以搜尋標題或編號。不屬於哪一件就選「無」。",
+      "from": "parents-loading",
+      "action": "載入完成"
+    },
+    "more": {
+      "title": "更多欄位",
+      "detail": "這個專案自己的欄位有自己的一頁，每一種類型要填的不一樣。",
+      "from": "detail",
+      "action": "往下捲，點更多欄位"
+    },
+    "version": {
+      "title": "一行字",
+      "detail": "影響版本，寫一行就好。寫了就算數，直接返回。",
+      "from": "more",
+      "action": "點影響版本",
+      "trigger": { "name": "影響版本" }
+    },
+    "modules": {
+      "title": "一個選項",
+      "detail": "模組一層一層打開，只有最後一層可以選。不屬於哪一個就選「無」。",
+      "from": "more",
+      "action": "點模組",
+      "trigger": { "name": "模組" }
+    },
+    "number": {
+      "title": "數字",
+      "detail": "可以打字，也可以一次加減一點。",
+      "from": "more",
+      "action": "點故事點數",
+      "trigger": { "name": "故事點數" }
+    },
+    "number-saved": {
+      "title": "數字改好了",
+      "detail": "返回就看得到，不用再按儲存。",
+      "from": "number",
+      "action": "打8並返回",
+      "trigger": { "name": "故事點數" }
+    }
+  },
+  "journeys": [
+    {
+      "id": "kind",
+      "title": "換類型",
+      "goal": "寫錯類型時改過來，也知道會少掉什麼。",
+      "path": ["detail", "kinds", "kind-asks", "kind-changed", "story-fields", "link", "link-wrong"]
+    },
+    {
+      "id": "status",
+      "title": "改狀態",
+      "goal": "讓大家知道現在卡在哪裡。",
+      "path": ["detail", "statuses", "status-changed"]
+    },
+    {
+      "id": "people",
+      "title": "改負責人",
+      "goal": "再找一個人一起做。",
+      "path": ["detail", "general", "people", "people-chosen"]
+    },
+    {
+      "id": "nobody",
+      "title": "找不到人",
+      "goal": "知道是打錯字，還是這個人不在。",
+      "path": ["detail", "general", "people", "nobody"]
+    },
+    {
+      "id": "priority",
+      "title": "改優先順序",
+      "goal": "客人一直問的先做。",
+      "path": ["detail", "general", "priorities"]
+    },
+    {
+      "id": "date",
+      "title": "改期限",
+      "goal": "說好的日期做不到時，先讓大家知道。",
+      "path": ["detail", "facts", "date"]
+    },
+    {
+      "id": "parent",
+      "title": "改上層工作",
+      "goal": "放到對的目標底下。",
+      "path": ["detail", "general", "parents-loading", "parents"]
+    },
+    {
+      "id": "version",
+      "title": "改影響版本",
+      "goal": "知道哪一版開始壞掉。",
+      "path": ["detail", "more", "version"]
+    },
+    {
+      "id": "module",
+      "title": "改模組",
+      "goal": "讓對的小組看到。",
+      "path": ["detail", "more", "modules"]
+    },
+    {
+      "id": "labels",
+      "title": "改標籤",
+      "goal": "之後找得到同一類的工作。",
+      "path": ["detail", "facts", "labels"]
+    },
+    {
+      "id": "points",
+      "title": "改故事點數",
+      "goal": "發現比想的還要大。",
+      "path": ["detail", "more", "number", "number-saved"]
+    }
+  ],
+  "links": []
+}

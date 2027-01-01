@@ -1,0 +1,150 @@
+{
+  "title": "只看一部分",
+  "product": "團隊工作",
+  "order": 2,
+  "start": "list",
+  "devices": ["ipad", "duo", "duo-folded"],
+  "nodes": {
+    "list": {
+      "title": "工作清單",
+      "detail": "過濾條件有自己的按鈕；選取、分組和排序在旁邊的「更多」。"
+    },
+    "conditions": {
+      "title": "過濾條件",
+      "detail": "最常用的四個條件各有一列，右邊寫著選了幾個。",
+      "from": "list",
+      "action": "點「過濾條件」",
+      "trigger": { "name": "過濾條件" }
+    },
+    "statuses": {
+      "title": "選狀態",
+      "detail": "只有六種，不用搜尋。",
+      "from": "conditions",
+      "action": "點「狀態」",
+      "trigger": { "name": "狀態" }
+    },
+    "statuses-chosen": {
+      "title": "選了兩種",
+      "detail": "可以選好幾種，選到的前面有打勾的圓圈。",
+      "from": "statuses",
+      "action": "選「等待上線」和「完成」",
+      "trigger": { "name": "完成" }
+    },
+    "with-statuses": {
+      "title": "回到過濾條件",
+      "detail": "「狀態」右邊寫著兩個，下面多了「移除過濾條件」。",
+      "from": "statuses-chosen",
+      "action": "回到上一頁"
+    },
+    "only-ready": {
+      "title": "只剩選到的",
+      "detail": "過濾條件的按鈕亮著，提醒這不是全部的工作。",
+      "from": "with-statuses",
+      "action": "關掉面板",
+      "trigger": { "name": "關閉" }
+    },
+    "locked": {
+      "title": "一定看得到完成的",
+      "detail": "正在找完成的工作，所以「顯示已完成」已經打勾，也關不掉。",
+      "from": "only-ready",
+      "action": "點「更多」",
+      "trigger": { "name": "更多" }
+    },
+    "people": {
+      "title": "選負責人",
+      "detail": "自己排在最前面，也可以搜尋。",
+      "from": "conditions",
+      "action": "點「負責人」",
+      "trigger": { "name": "負責人" }
+    },
+    "parents": {
+      "title": "選上層工作",
+      "detail": "先建議這個專案裡底下還有工作的那幾件。",
+      "from": "conditions",
+      "action": "點「上層工作」",
+      "trigger": { "name": "上層工作" }
+    },
+    "parents-found": {
+      "title": "搜尋上層工作",
+      "detail": "專案裡可能有上千件，所以打了字才向伺服器找。",
+      "from": "parents",
+      "action": "打「登入」",
+      "trigger": { "name": "搜尋標題或編號" }
+    },
+    "editor": {
+      "title": "更多過濾條件",
+      "detail": "其他的條件自己組。還沒有條件時，只有加入的那一列。",
+      "from": "conditions",
+      "action": "點「更多過濾條件」",
+      "trigger": { "name": "更多過濾條件" }
+    },
+    "fields": {
+      "title": "選要比什麼",
+      "detail": "其他每一種資料都能當條件。",
+      "from": "editor",
+      "action": "點「加入過濾條件」",
+      "trigger": { "name": "加入過濾條件" }
+    },
+    "condition": {
+      "title": "組一個條件",
+      "detail": "馬上打開它的規則。上面選顯示或隱藏，下面打勾，可以選好幾個。",
+      "from": "fields",
+      "action": "選「類型」",
+      "trigger": { "name": "類型" }
+    },
+    "chosen": {
+      "title": "任務或需求",
+      "detail": "一個欄位一張卡片，選到的值寫在規則下面。後面的清單也已經換了。",
+      "from": "condition",
+      "action": "選兩種類型",
+      "trigger": { "name": "任務" }
+    },
+    "counted": {
+      "title": "回到過濾條件",
+      "detail": "右邊寫著有一個條件。",
+      "from": "chosen",
+      "action": "回到上一頁"
+    },
+    "filtered": {
+      "title": "篩好的清單",
+      "detail": "只剩任務和需求。",
+      "from": "counted",
+      "action": "關掉面板",
+      "trigger": { "name": "關閉" }
+    },
+    "nothing": {
+      "title": "一件都不剩",
+      "detail": "說明是條件太多，不是沒有工作，並給一個按鈕清掉過濾條件。",
+      "from": "filtered",
+      "action": "再搜尋「寄」",
+      "trigger": { "name": "搜尋標題或編號" }
+    }
+  },
+  "journeys": [
+    {
+      "id": "statuses",
+      "title": "看做完的",
+      "goal": "準備上線，要確認哪些已經好了。",
+      "path": ["list", "conditions", "statuses", "statuses-chosen", "with-statuses", "only-ready", "locked"]
+    },
+    {
+      "id": "people",
+      "title": "看某個人的",
+      "goal": "知道一個人手上有多少事。",
+      "path": ["list", "conditions", "people"]
+    },
+    {
+      "id": "parent",
+      "title": "看一個專題底下的",
+      "goal": "只看「登入不用再記密碼」底下的工作。",
+      "path": ["list", "conditions", "parents", "parents-found"]
+    },
+    {
+      "id": "editor",
+      "title": "組合幾個條件",
+      "goal": "只看任務和需求，準備排下一版。",
+      "path": ["list", "conditions", "editor", "fields", "condition", "chosen", "counted", "filtered", "nothing"]
+    }
+  ],
+  "links": []
+}
