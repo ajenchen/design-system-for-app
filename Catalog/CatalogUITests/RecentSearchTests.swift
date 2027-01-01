@@ -7,13 +7,8 @@ import XCTest
 @MainActor
 final class RecentSearchTests: XCTestCase {
     func testSettings() throws { try searchTwice(in: "Preferences", "settings", for: "顯示") }
-    func testFiles() throws { try searchTwice(in: "DocumentsApp", "files", for: "照片") }
-    func testMaps() throws { try searchTwice(in: "Maps", "maps", for: "Apple Park") }
     func testPhotos() throws { try searchTwice(in: "mobileslideshow", "photos", for: "瀑布") }
-    func testContacts() throws { try searchTwice(in: "MobileAddressBook", "contacts", for: "Kate") }
     func testReminders() throws { try searchTwice(in: "reminders", "reminders", for: "木工") }
-    func testCalendar() throws { try searchTwice(in: "mobilecal", "calendar", for: "工作坊") }
-    func testMessages() throws { try searchTwice(in: "MobileSMS", "messages", for: "Kate") }
 
     private func searchTwice(in bundle: String, _ page: String, for text: String) throws {
         let system = try SystemApp.start("recent-search", bundle, self, parts: [page])

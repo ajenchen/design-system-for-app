@@ -21,7 +21,7 @@ import { devices, devicesOf, isOnlyForTests } from '../../apps/template/src/ios/
 import { products, recordings, root, sets } from './definitions.mjs'
 import { download, logsOf, newestRecordings } from './fetch-recordings.mjs'
 import { plan as planStates } from './states.mjs'
-import { blocksIn, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
+import { blocksIn, filled, quoted, testsOf, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
 
 const build = join(root, 'build')
 const previousFolder = join(build, 'previous')
@@ -78,28 +78,21 @@ function stepsInto(taken, text) {
  * as Finding.swift, does not count: everything would be recorded again, and what it repairs runs anyway, because it had failed.
  */
 function testsIn(file, text, names) {
-  const textsIn = (part) => [...part.matchAll(/"((?:\\\((?:[^()]|\(.*?\))*\)|[^"\\\n]|\\.)*)"/g)].map(([, one]) => one)
-  const parts = blocksIn(file, text.replace(/^ {4}|\b(?:static|override) /gm, '')).filter(({ name }) => name)
-  const isTest = ({ kind, name }) => kind === 'func' && name.startsWith('test')
-  return parts.filter(isTest).map((test) => {
-    const used = new Set(parts.filter((one) => one === test || one.name === 'setUp'))
-    for (const { text } of used) {
-      for (const one of parts) if (!isTest(one) && RegExp(`(?<!\\.)\\b${one.name}${one.kind === 'func' ? '(\\(| \\{)' : '\\b'}`).test(text)) used.add(one)
-    }
-    const code = [...used].map(({ text }) => text).join('\n')
+  const textsIn = (part) => [...part.matchAll(quoted)].map(([, one]) => one)
+  return testsOf(file, text).map(({ name: test, code }) => {
     const said = new Set(textsIn(code).map((one) => one.toLowerCase().replace('/', '-')))
     const recordings = [...code.matchAll(/((?:^ *let \w+ = ".*"\n)?)^.*\bskipUnlessWanted\((.+?), in: (.*)$/gm)].flatMap(([, above, name, where]) => {
       // `"undo-\(example)"` is made of what the test says somewhere, and so is a name that a helper is given as a whole.
-      const forms = textsIn(above + name).map((one) => one.split(/\\\((?:[^()]|\(.*?\))*\)/).join('(.+?)'))
+      const forms = textsIn(above + name).map((one) => filled(one, '(.+?)'))
       const form = RegExp(`^(?:${forms.join('|') || '(.+)'})$`)
       const found = Object.entries(devices).filter(([device]) => (device === 'iphone' ? !where.includes('iphone: false') : said.has(device)))
         .flatMap(([, { suffix }]) => names.filter((one) => one.endsWith(suffix)
           && form.exec(one.slice(0, one.length - suffix.length))?.slice(1).every((word) => !word || said.has(word))))
       // Nothing else would say so: five of ItemHeader were not run for days.
-      if (found.length === 0) throw Error(`${test.name} in ${basename(file)} waits for what is no recording`)
+      if (found.length === 0) throw Error(`${test} in ${basename(file)} waits for what is no recording`)
       return found
     })
-    return { test: `${basename(file, '.swift')} ${test.name}`, code: hash([code]), recordings }
+    return { test: `${basename(file, '.swift')} ${test}`, code: hash([code]), recordings }
   })
 }
 

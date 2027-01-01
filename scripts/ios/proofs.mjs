@@ -6,6 +6,7 @@ import { devices } from '../../apps/template/src/ios/graph.ts'
 import { recordings as pages } from './definitions.mjs'
 import { readMeasures } from './measures.mjs'
 import { definitions } from './project.mjs'
+import { filled, quoted, testsOf } from './swift-names.mjs'
 
 const folder = join(dirname(definitions), `${basename(definitions)}UITests`)
 const tests = readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.swift'))
@@ -34,28 +35,27 @@ const devicesIn = (code) => {
   return new Set(lines.length === 0 ? ['iphone'] : lines.flatMap((line) => line.split(/\s+/).filter((one) => one in devices || one === 'duo-half')
     .concat(/\S/.test(line) ? [] : ['iphone'])))
 }
-/** What a function shoots of the app that it, or another function of the file, has started: `calendar-new`. */
-const shown = tests.map(({ code }) => {
-  const cases = all(code, /^\s*case (\w+ = "[^"]*"(?:, \w+ = "[^"]*")*)$/gm).flatMap((line) => all(line, /(\w+) = /g))
-  const functions = code.split(/^(?=.*\bfunc )/m).map((text) => {
-    // A name can be made of a value: then it is a number, a case of an enum, or one of the words in the function or where it is called.
-    const calls = all(code, new RegExp(`(?<!func )\\b(${/func (\w+)/.exec(text)?.[1]}\\(.*)`, 'g')).join('\n')
-    const value = `(?:${['\\d+', ...cases, ...all(text + calls, /"([a-z][\w-]*)"/g)].join('|')})`
-    const pattern = (name) => name.split(/\\\(.*?\)+/).join(value)
+/** What each test of a file shoots of the app that it, or a function that it calls, has started: `calendar-new`. */
+export function shownIn(file, whole) {
+  const cases = all(whole, /^\s*case (\w+ = "[^"]*"(?:, \w+ = "[^"]*")*)$/gm).flatMap((line) => all(line, /(\w+) = /g))
+  return testsOf(file, whole).map(({ name, code }) => {
+    // A name can be made of a value: then it is a number, a case of an enum, or one of the words that the test says.
+    const value = `(?:${['\\d+', ...cases, ...all(code, /"(\p{L}[\p{L}\d-]*)"/gu)].join('|')})`
+    const pattern = (name) => filled(name, value)
+    const starts = all(code, /\bScreenRecorder\(\s*"([^"]+)"/g)
+    const apps = all(code, /\bSystemApp(?:\.start)?\(\s*"([^"]+)"/g).map(pattern)
+    const pages = all(code, RegExp(`\\bshoot(?:Down|AtOnce)?\\((?:app, )?(${quoted.source}|[a-z][\\w.]*)[^:]`, 'g'))
+      .map((name) => (name.startsWith('"') ? pattern(name.slice(1, -1)) : value))
+    const names = [...starts.map(pattern), ...apps.flatMap((app) => pages.map((page) => `${app}-${page}`))]
     return {
-      apps: all(text, /\bSystemApp(?:\.start)?\(\s*"([^"]+)"/g).map(pattern),
-      pages: all(text, /\bshoot(?:Down|AtOnce)?\((?:app, )?("[^"]+"|[a-z][\w.]*)[^:]/g)
-        .map((name) => name.startsWith('"') ? pattern(name.slice(1, -1)) : value),
+      file, name, isWalk: apps.length > 0,
+      walks: new Set(all(code, /recorded (system-screens-[\w-]+)/g)),
+      screen: new RegExp(`^(?:${names.join('|') || '(?!)'})(?:-\\d+)?$`),
+      devices: devicesIn(whole),
     }
   })
-  const helpers = functions.filter(({ apps }) => apps.length === 0).flatMap(({ pages }) => pages)
-  const screens = functions.flatMap(({ apps, pages }) => apps.flatMap((app) => [...pages, ...helpers].flatMap((page) => [`${app}-${page}`, page])))
-  return {
-    walks: new Set(all(code, /recorded (system-screens-[\w-]+)/g)),
-    screen: new RegExp(screens.length > 0 ? `^(?:${[...new Set(screens)].join('|')})(?:-\\d+)?$` : '(?!)'),
-    devices: devicesIn(code),
-  }
-})
+}
+const shown = tests.flatMap(({ name, code }) => shownIn(name, code))
 const asked = new Map()
 function showing(name) {
   if (!asked.has(name)) asked.set(name, shown.filter(({ walks, screen }) => walks.has(name) || (name.includes('-') && screen.test(name))))

@@ -12,6 +12,23 @@ export const blocksIn = (file, text) => text.split(/^(?=\S)/m)
   .reduce((all, part) => (/^[})]/.test(part) && all.length > 0 ? [...all.slice(0, -1), all.at(-1) + part] : [...all, part]), [])
   .map((part) => ({ file, text: part, isPrivate: isPrivate.test(part), kind: declared.exec(part)?.[1], name: declared.exec(part)?.[2] }))
 
+/** A text in Swift, also one with values in it: `"\(page)-found"`. */
+export const quoted = /"((?:\\\((?:[^()]|\(.*?\))*\)|[^"\\\n]|\\.)*)"/g
+export const filled = (text, value) => text.split(/\\\((?:[^()]|\(.*?\))*\)/).join(value)
+
+/** The tests of a file, each with what it uses of this file. */
+export function testsOf(file, text) {
+  const parts = blocksIn(file, text.replace(/^ {4}|\b(?:static|override) /gm, '')).filter(({ name }) => name)
+  const isTest = ({ kind, name }) => kind === 'func' && name.startsWith('test')
+  return parts.filter(isTest).map((test) => {
+    const used = new Set(parts.filter((one) => one === test || one.name === 'setUp'))
+    for (const { text } of used) {
+      for (const one of parts) if (!isTest(one) && RegExp(`(?<!\\.)\\b${one.name}${one.kind === 'func' ? '(\\(| \\{)' : '\\b'}`).test(text)) used.add(one)
+    }
+    return { name: test.name, code: [...used].map(({ text }) => text).join('\n') }
+  })
+}
+
 /**
  * How other code can use a declaration: by its name, or by what it adds to a type of iOS, such as `.undoButton(…)`,
  * `toggleStyle(.checkmark)` or `Text(badgeCount:)`. `wordsIn` finds the same words in the code that uses it.

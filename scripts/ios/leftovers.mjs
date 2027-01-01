@@ -19,7 +19,7 @@ import { allowedByUser, jobHeading } from '../../apps/template/src/ios/not-nativ
 import { ownScripts } from '../../packaging/cli/product.mjs'
 import { withoutSource } from './origins.mjs'
 import { filesOfGit, root } from './project.mjs'
-import { hasMeasure, hasScreen } from './proofs.mjs'
+import { hasMeasure, hasScreen, shownIn } from './proofs.mjs'
 import { withoutComments } from './swift-names.mjs'
 import { reasons } from './swift-rules.mjs'
 
@@ -91,12 +91,12 @@ function unlisted(all) {
   })
 }
 
-/** A walk through an app of Apple is for what a specification says of its screens, or it proves something itself. */
+/** A walk through an app of Apple is for what a specification says, which names one of its screens or the test. */
 function walksWithoutReader(all) {
-  const [walks, readers] = [true, false].map((isWalk) => all.filter(({ file }) => file.includes('UITests/') === isWalk && !file.endsWith('recordings.json')))
-  return walks.flatMap(({ file, text }) => text.split(/^(?=    func )/m).filter((test) => !/XCTAssert|XCTFail/.test(test))
-    .flatMap((test) => [...test.matchAll(/\bSystemApp(?:\.start)?\(\s*"([\w-]+)"/g)].map(([, name]) => name))
-    .filter((name) => !readers.some((one) => new RegExp(`\\b${name}-[a-z]|system-screens-${name}\\b|[\`"]${name}[\`"]`).test(one.text))).map((name) => `${file}｜${name}`))
+  const [tests, readers] = [true, false].map((isTest) => all.filter(({ file }) => file.includes('UITests/') === isTest && !file.endsWith('recordings.json')))
+  const said = new Set(readers.flatMap(({ text }) => text.match(/[a-z][\p{L}\d-]+/gu) ?? []))
+  return tests.flatMap(({ file, text }) => shownIn(file, text)).filter(({ name, isWalk, screen }) => isWalk && !said.has(name) && ![...said].some((one) => screen.test(one)))
+    .map(({ file, name }) => `${file}｜${name}`)
 }
 
 // 3. Scripts
@@ -241,9 +241,8 @@ const suffix = new RegExp(`(?:${Object.values(devices).map((device) => device.su
 function gone(everything) {
   const examplesOf = new Map(everything.filter(({ file }) => file.endsWith('.examples.json')).map(({ text }) => JSON.parse(text))
     .map(({ component, examples }) => [component.toLowerCase(), examples.map(({ id }) => id)]))
-  const tests = everything.filter(({ file }) => file.includes('UITests/')).map(({ text }) => text).join('\n')
   return ([, component, id]) => examplesOf.has(component) && ![id, id.replace(suffix, '')].some((one) => examplesOf.get(component).includes(one))
-    && !hasScreen(`${component}-${id}`) && !hasMeasure(`${component}-${id}`) && !tests.includes(`"${component}-${id}`)
+    && !hasScreen(`${component}-${id}`) && !hasMeasure(`${component}-${id}`)
 }
 
 /** What a document can be asked for: its headings and the first cells of its rows, also only up to 「：」 or 「，」. */
@@ -363,7 +362,9 @@ export function selftest() {
   const [nobody, folder] = ['nobody', 'Catalog/Catalog/Components/Example']
   const broken = {
     '沒有人用的 Swift': [['Sources/AppDesignSystem/Example.swift', 'struct NobodyUsesThis {}\n']],
-    '走過 iOS 的 app，沒有一份規格用那些畫面': [[`${'Catalog'}/CatalogUITests/ExampleWalk.swift`, `    func testWalk() {\n        SystemApp.start("${'walk'}-of-nobody", "Health", self)\n    }\n`]],
+    // Others read that walk, its name is made of a value, and it looks at something that no specification speaks of.
+    '走過 iOS 的 app，沒有一份規格用那些畫面': ['segments").shoot("', '\\(word)-', `${nobody}"); XCTAssert("`]
+      .map((name) => [`${'Catalog'}/CatalogUITests/ExampleWalk.swift`, `    func test${nobody}() {\n        let word = "page"; SystemApp("${name}${nobody}").shoot("list")\n    }\n`]),
     '範例沒有寫進它的 JSON': [[`${folder}/ExampleExamples.swift`, '        case "nobody-lists": Color.red\n']],
     '沒有人用的工具': [
       [`scripts/ios/${nobody}.mjs`, ''], ['scripts/ios/kept.mjs', `export const ${nobody}TakesThis = 1\nconst isIt = process.argv.includes('--${nobody}-asks')\n`],

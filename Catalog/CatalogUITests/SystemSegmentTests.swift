@@ -20,16 +20,6 @@ final class SystemSegmentTests: XCTestCase {
         print("recorded system-screens-segments")
     }
 
-    func testSegmentsOfSafari() throws {
-        let safari = try SystemApp.start("segments", "mobilesafari", self)
-        safari.tap("書籤")
-        safari.shoot("safari-bookmarks")
-        safari.app.window.swipeUp(velocity: .slow)
-        safari.pause(1)
-        safari.shoot("safari-bookmarks-scrolled")
-        print("recorded system-screens-segments")
-    }
-
     func testSegmentsOfHealth() throws {
         let health = try SystemApp.start("segments", "Health", self)
         for _ in 1...6 {

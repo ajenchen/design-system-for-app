@@ -91,20 +91,6 @@ final class RowScreenTests: XCTestCase {
         print("recorded system-screens-files-columns")
     }
 
-    func testHealth() throws {
-        let health = try SystemApp.start("health", "Health", self)
-        for step in 1...5 {
-            guard health.tap("下一步", "跳過", "略過", "完成", "Next", "Skip", "Done", isNeeded: false) else { break }
-            health.shoot("start-\(step)")
-        }
-        health.shoot("root")
-        health.tap("個人檔案", "描述檔", "帳號", "Profile")
-        health.shoot("profile")
-        health.tap("健康詳細資訊", "健康詳細資料", "Health Details")
-        health.shoot("details")
-        print("recorded system-screens-health")
-    }
-
     func testMaps() throws {
         let maps = try SystemApp.start("maps", "Maps", self)
         maps.shoot("root")
