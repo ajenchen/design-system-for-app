@@ -542,6 +542,8 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertTrue(isShown("3\\. 借用規則\n要簽名"), app.debugDescription)
         XCTAssertEqual(editor.value as? String, "借用規則\n要簽名")
         try recorder.shoot("first")
+        app.typeText("好")
+        XCTAssertEqual(text(), "借用規則\n要簽名好", "The cursor is not behind what was pasted")
 
         // A list of two items into the next item of another one, and into the line below it. Its numbers go on.
         let exactly = NSRegularExpression.escapedPattern(for:)
