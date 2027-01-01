@@ -22,6 +22,8 @@ enum ButtonExamples: ExampleSet {
 private let workshop = URL(string: "https://example.com/workshops/stool")!
 
 private struct ButtonLevels: View {
+    @State private var asks = false
+
     var body: some View {
         List {
             Section {
@@ -36,7 +38,13 @@ private struct ButtonLevels: View {
                 ShareLink(item: workshop)
             }
             Section {
-                Button("刪除報名草稿", role: .destructive) {}
+                Button(role: .destructive) { asks = true } label: {
+                    // As wide as the row, so that the question stands above the row and not at the words.
+                    Text("刪除報名草稿").frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .confirmationDialog("要刪除報名草稿嗎？", isPresented: $asks, titleVisibility: .visible) {
+                    Button("刪除草稿", role: .destructive) {}
+                }
             }
         }
     }
