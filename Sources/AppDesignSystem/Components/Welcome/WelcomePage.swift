@@ -151,14 +151,14 @@ public struct WelcomePage<Points: View, Action: View>: View {
             }
             .multilineTextAlignment(.center)
             .specContent()
-            .padding(.horizontal, sheet.sentenceEdge)
+            .padding(.horizontal, WelcomeMetrics.sentenceEdge)
             .padding(.top, sheet.pictureToTitle)
         }
         .spec(
             "WelcomePage",
             label: title,
             tokens: [
-                .spacing("WelcomeMetrics.sentenceEdge", sheet.sentenceEdge),
+                .spacing("WelcomeMetrics.sentenceEdge", WelcomeMetrics.sentenceEdge),
                 .spacing("WelcomeMetrics.pictureToTitle", sheet.pictureToTitle),
                 .spacing("WelcomeMetrics.titleToSentence", WelcomeMetrics.titleToSentence),
             ],
@@ -217,7 +217,6 @@ private struct SheetSize: Equatable {
     var textEdge: CGFloat { width < WelcomeMetrics.wideSheet ? WelcomeMetrics.edge : WelcomeMetrics.wideEdge }
     var barToTitle: CGFloat { max(0, height * WelcomeMetrics.topToTitle - top) }
     var buttonToSafeArea: CGFloat { max(0, WelcomeMetrics.edge - bottom) }
-    var sentenceEdge: CGFloat { width * WelcomeMetrics.sentenceEdge }
     var pictureToTitle: CGFloat {
         height < WelcomeMetrics.lowSheet ? WelcomeMetrics.lowPictureToTitle : WelcomeMetrics.pictureToTitle
     }
@@ -329,8 +328,9 @@ enum WelcomeMetrics {
     /// Between 641 and 802. Where it changes is ours: Welcome.spec.md, 不是 iOS 給的.
     static let lowSheet: CGFloat = 720
     static let titleToSentence: CGFloat = 4
-    /// A part of the width: 258 are left for the words of 402, and between 379 and 401 of 624 and of 653.
-    static let sentenceEdge: CGFloat = 0.18
+    /// The same in every sheet. The sentence of Reminders has three lines in one of 402 and two in those of 624 and 653,
+    /// as with 72. Its width, 252 and 378, is not the room that it has: iOS makes the lines of a short text equally long.
+    static let sentenceEdge: CGFloat = 72
     /// At the largest sizes of text, where the button follows the sentence: `permission-sentence-button`.
     static let sentenceToButton: CGFloat = 16
     /// Only a wide sheet has room for it: `permission-button-width-duo`.

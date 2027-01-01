@@ -50,7 +50,7 @@
 
 | 東西 | iOS 的來源 | 值 |
 |---|---|---|
-| 圖、標題、那一句話和按鈕的位置 | 「提醒事項」問通知之前的那一頁；實測：permission-title-height、permission-title-top、permission-title-sentence、permission-title-middle、permission-button-width、permission-button-below、permission-button-width-duo | 圖在上面；`title` 粗體從面板的 48% 開始，打開的 iPhone Duo 面板比較矮，從 46.5%，一行高 34，灰色的 `title2` 在它下面 4，都離中線 0；那一句左右各留面板的 18%，寬的面板也一樣；按鈕寬 326，離面板的下緣 38；面板比較寬時（iPad、打開的 iPhone Duo）按鈕是 360 |
+| 圖、標題、那一句話和按鈕的位置 | 「提醒事項」問通知之前的那一頁；實測：permission-title-height、permission-title-top、permission-title-sentence、permission-title-middle、permission-button-width、permission-button-below、permission-button-width-duo | 圖在上面；`title` 粗體從面板的 48% 開始，矮的面板（打開的 iPhone Duo）從 46.5%，一行高 34；灰色的 `title2` 在它下面 4；兩個都離中線 0，左右至少留 72，「提醒事項」的那一句在三種面板上各折幾行都對得上；按鈕寬 326，寬的面板（iPad、打開的 iPhone Duo）是 360，離面板的下緣 38 |
 | 最大字級的按鈕 | 同一頁；實測：permission-sentence-button | 圖一樣占面板的 44%，按鈕跟在那一句話後面 16，一起捲動。一打開可能還看不到按鈕，iOS 也一樣，往上捲就看得到 |
 
 ## 不是 iOS 給的
