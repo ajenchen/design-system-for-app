@@ -51,7 +51,7 @@ extension View {
     /// The two grounds of a filter are two styles of iOS.
     @ViewBuilder
     fileprivate func filterGround(isOn: Bool) -> some View {
-        if isOn { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered).tint(.gray) }
+        if isOn { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered) }
     }
 }
 

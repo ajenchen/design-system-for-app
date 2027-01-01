@@ -8,6 +8,7 @@ enum BadgeExamples: ExampleSet {
         case "tabs": TabBadges()
         case "toolbar": ToolbarBadges()
         case "rows": RowBadges()
+        case "dot": DotBadges()
         default: MissingExample(id: id)
         }
     }
@@ -79,3 +80,24 @@ private struct RowBadges: View {
     }
 }
 
+private struct DotBadges: View {
+    var body: some View {
+        List {
+            Section("今天") {
+                ItemRow("投影機明天到期", subtitle: "記得還到活動中心", value: "8:00", isUnread: true) {
+                    Avatar(.symbol("videoprojector", hue: .purple), shape: .thing)
+                }
+                ItemRow(
+                    "天文望遠鏡可以取件了", subtitle: "圖書室，到\(SampleData.day(4))為止", value: "7:30", isUnread: false
+                ) {
+                    Avatar(.symbol("binoculars", hue: .blue), shape: .thing)
+                }
+            }
+            Section("我的") {
+                Label("通知，有新的", systemImage: "bell.badge")
+                Label("借用紀錄有更新", systemImage: "clock.badge")
+                Label("有新的訊息", systemImage: "message.badge")
+            }
+        }
+    }
+}
