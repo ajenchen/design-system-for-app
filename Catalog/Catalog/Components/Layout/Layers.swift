@@ -231,7 +231,7 @@ private struct LayersAround: View {
     }
 
     @ViewBuilder private var layouts: some View {
-        let field = TextField("留言", text: .constant("少一條\n電源線"), axis: .vertical)
+        let field = TextField("留言", text: .constant("少一條\n電源線"), axis: .vertical).accessibilityLabel("留言")
         let photo = Color.teal.aspectRatio(2, contentMode: .fit)
         if has {
             AsHighAsItsContent { ScrollView { field } }

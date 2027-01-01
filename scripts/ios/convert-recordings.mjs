@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { spacing } from '@qijenchen/storybook-config/dist/addons/ds-devmode/utils/spacing.js'
-import { walkOf } from '../../apps/template/src/ios/graph.ts'
+import { isFromTest, walkOf } from '../../apps/template/src/ios/graph.ts'
 import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { needsAll, recordings, reportMissing } from './definitions.mjs'
 import { shrink } from './pictures.mjs'
@@ -510,9 +510,9 @@ const origins = specsOfLibrary && await import('./origins.mjs')
 const missing = recordings.filter(({ name }) => !existsSync(join(source, name, 'recording.json')))
 const present = recordings.filter((one) => !missing.includes(one))
 /** What only the test of a fault shows: `look` in graph.ts. */
-const walks = present.filter(({ look }) => look === 'end')
-  .map((one) => ({ ...one, name: walkOf(one.name), story: walkOf(one.story), graph: { nodes: { end: {} } } }))
-  .filter(({ name }) => existsSync(join(source, name, 'end.json')))
+const walks = present.filter(({ look }) => isFromTest(look))
+  .map((one) => ({ ...one, name: walkOf(one.name), story: walkOf(one.story), graph: { nodes: { [one.look]: {} } } }))
+  .filter(({ name, look }) => existsSync(join(source, name, `${look}.json`)))
 rmSync(target, { recursive: true, force: true })
 mkdirSync(target, { recursive: true })
 const converted = {}

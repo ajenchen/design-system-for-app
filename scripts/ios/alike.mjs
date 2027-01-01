@@ -52,8 +52,10 @@ export function read({ system, own, screen }) {
   }
   if (system) visit(system, {})
   const keyboard = things.find((one) => one.type === 'Keyboard' && one.height > 0)
-  // The words that it offers are a low list above it, and the button for more of them reaches down to its keys.
-  const isOfKeyboard = (one) => keyboard && (one.y >= keyboard.y - 1 || (one.type === 'Button' && one.bottom > keyboard.y + 1) || (one.list && one.list.height < 60))
+  // The words that it offers are a low list above it, and the button for more of them reaches down to its keys. Passwords stand
+  // in a low row that scrolls, once iOS has found them.
+  const offers = keyboard && things.find((one) => one.type === 'ScrollView' && one.height < 60 && isNear(one.bottom, keyboard.y))
+  const isOfKeyboard = (one) => keyboard && (one.y >= (offers ?? keyboard).y - 1 || (one.type === 'Button' && one.bottom > keyboard.y + 1) || (one.list && one.list.height < 60))
   const cells = things.filter((one) => one.type === 'Cell' && !isOfKeyboard(one))
   const ours = (own ?? []).filter((one) => one.frame).map(({ facts, frame }) => ({ type: facts.name, label: facts.label ?? '', facts, ...box(frame) }))
   for (const one of ours) {
@@ -86,8 +88,11 @@ function inTheDark(light, dark) {
   const [a, b] = [shown(light), shown(dark)].map((all) => all.filter((one) => !isSymbolOf(one, all)))
   // What a button with a name holds is not read out, and iOS gives the symbol in it a name only now and then.
   const isInButton = ({ up }) => up && ((up.type === 'Button' && up.label) || isInButton(up))
-  const says = (one) => one && [one.type, isInButton(one) ? '' : nameOf(one), one.value ?? ''].join(' ')
-  const index = b.concat(a.slice(b.length)).findIndex((_, at) => says(a[at]) !== says(b[at]) || sides.some((side) => !isNear(a[at][side], b[at][side])))
+  const says = (one) => one && [one.type, isInButton(one) ? '' : nameOf(one), one.value ?? '']
+  // A symbol in a text has no name yet right after the app was opened: 「 草稿」, and then 「編輯 草稿」.
+  const sameWords = (one, other) => one === other || [[one, other], [other, one]].some(([short, long]) => /^ ./.test(short) && long.endsWith(short))
+  const isSaid = (one, other) => one && other && says(one).every((words, at) => sameWords(String(words), String(says(other)[at])))
+  const index = b.concat(a.slice(b.length)).findIndex((_, at) => !isSaid(a[at], b[at]) || sides.some((side) => !isNear(a[at][side], b[at][side])))
   // What still loads in one picture has come in the other: that is the moment and not the appearance. It begins with the row that turns.
   const rowOf = (one) => (one?.type === 'Cell' ? one : one?.cell)
   const isLate = (all) => Boolean(rowOf(all[index])) && all.some(({ type, cell }) => type === 'ProgressView' && cell === rowOf(all[index]))
@@ -172,8 +177,10 @@ export function selftest() {
   const [rows, save] = [list([52, 52, 52], 303), node('Button', '儲存', [346, 66, 36, 36])]
   const light = { state: 'standard', ...page(bar(20, save), rows) }
   const sends = (...symbol) => page(bar(20), node('Button', '傳送', [330, 812, 38, 28], ...symbol))
+  const keyboard = node('Keyboard', '', [0, 590, 402, 226])
   const wrong = {
     '深色少了一顆': [{ pages: [light, { state: 'dark', ...page(bar(20), rows) }] }, kind],
+    '深色的字換了': [{ pages: [{ state: 'standard', ...page(node('Text', '草稿', [300, 220, 60, 24])) }, { state: 'dark', ...page(node('Text', '編輯 草稿', [300, 220, 60, 24])) }] }, kind],
     '深色站在別的地方': [{ pages: [light, { state: 'dark', ...page(bar(24, save), rows) }] }, kind],
     '同一列換了高度': [{ pages: [light, { state: 'after', ...page(bar(20, save), list([52, 52, 80], 303)) }] }, kind],
     '一個開關不在一條線': [{ pages: [{ state: 'standard', ...page(bar(20), list([52, 52, 52], 280)) }] }, '不在一條線'],
@@ -185,6 +192,8 @@ export function selftest() {
     '深色一樣': { pages: [light, { ...light, state: 'dark' }] },
     '深色時下一頁已經載入': { pages: [{ state: 'standard', ...page(more([354, 52, node('ProgressView', '正在載入項目', [36, 370, 20, 20])])) }, { state: 'dark', ...page(more([354, 86, node('Text', '場地 9', [36, 370, 80, 20])])) }] },
     '按鈕裡的符號沒有名字': { pages: [{ state: 'standard', ...page(bar(20), named('更多')) }, { state: 'dark', ...page(bar(20), named('')) }] },
+    '符號剛打開時還沒有名字': { pages: [{ state: 'standard', ...page(node('Text', ' 草稿', [300, 220, 60, 24])) }, { state: 'dark', ...page(node('Text', '編輯 草稿', [300, 220, 60, 24])) }] },
+    '鍵盤上面多了密碼': { pages: [{ state: 'standard', ...page(keyboard) }, { state: 'dark', ...page(keyboard, node('ScrollView', '', [0, 546, 402, 44]), node('Button', '密碼', [140, 546, 120, 44])) }] },
     '捲過，標題變小': { pages: [light, { state: 'scrolled', ...page(bar(20, save), list([52, 52, 52], 303, '30%')) }] },
   }
   for (const [name, [given, says]] of Object.entries(wrong)) assert.deepEqual(kinds(given), [says], name)

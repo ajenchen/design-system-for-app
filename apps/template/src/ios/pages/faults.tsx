@@ -1,10 +1,10 @@
 import type { StoryObj } from '@storybook/react-vite'
-import { aboutStoryId, devices, devicesOf, exampleStoryId, faultSet, isProof, isRepair, repairOf, walkOf, type Example, type Fault } from '../graph.ts'
+import { aboutStoryId, devices, devicesOf, exampleStoryId, faultSet, isProof, isFromTest, isRepair, repairOf, walkOf, type Example, type Fault } from '../graph.ts'
 import { components } from './library.ts'
 import { Facts, JumpLink, Page, Picture, StoryLink } from './parts.tsx'
 import { Inline } from './Prose.tsx'
 
-const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後' }
+const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後', written: '打完字以後' }
 
 /** One place where iOS is broken: how it looks there, and what the library does instead. */
 function FaultSection({ fault }: { fault: Fault }) {
@@ -23,7 +23,7 @@ function FaultSection({ fault }: { fault: Fault }) {
           return (
             <li key={story}>
               <StoryLink story={story} className="block">
-                <Picture isWhole story={look === 'end' ? walkOf(story) : story} screen={look} alt={`${title}：${name}`} />
+                <Picture isWhole story={isFromTest(look) ? walkOf(story) : story} screen={look} alt={`${title}：${name}`} />
                 <span className="document-label document-gap-tight block">{name}</span>
               </StoryLink>
             </li>

@@ -45,11 +45,11 @@ final class TextBehaviourTests: XCTestCase {
         let recorder = try show("Stepper/typing", as: "whole-number"), app = recorder.app
         try recorder.restart(.largest)
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
-        XCTAssertEqual(app.textFields["傳單"].value as? String, "120張")
-        let name = app.staticTexts["傳單"].firstMatch.frame, buttons = app.steppers.firstMatch.buttons.firstMatch.frame
+        let field = app.textFields.firstMatch, buttons = app.steppers.firstMatch.buttons.firstMatch.frame
+        XCTAssertEqual([field.label, field.value as? String], ["傳單", "120張"])
         let below = CGRect(
-            x: name.minX - 4, y: name.maxY, width: buttons.minX - name.minX,
-            height: app.cells.firstMatch.frame.maxY - name.maxY - 1
+            x: field.frame.minX - 4, y: field.frame.minY, width: buttons.minX - field.frame.minX,
+            height: app.cells.firstMatch.frame.maxY - field.frame.minY - 1
         )
         let number = try Picture(recorder).pieces(in: below).reduce(CGRect.null) { $0.union($1) }
         let largest = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)

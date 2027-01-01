@@ -19,6 +19,7 @@
 //             only in dark mode, where our grounds are not opaque
 //   看不出底  a filter above a list has the colour of what is around it, as in the white first column of an open iPhone Duo
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
+//   沒有名稱  VoiceOver reads what stands in a field, and not what it is for: the same file
 //
 // 換了樣子 and 不在一條線 are the rules of alike.mjs. All of them are too small for the eye, or show only beside another picture. What one picture
 // shows, such as words that are cut or lie on each other, is for the reader (reading.mjs), and how far the parts of a component
@@ -37,7 +38,7 @@ import { measureAll, readMeasures } from './measures.mjs'
 import { Picture, apart, isTint } from './pixels.mjs'
 import { readJson, root, specs } from './project.mjs'
 import { faultsOfRows, selftest as provesRows } from './row-places.mjs'
-import { saidTwice, selftest as provesSpoken } from './spoken.mjs'
+import { nameless, saidTwice, selftest as provesSpoken } from './spoken.mjs'
 
 const leaves = new Set([...controls, 'Text', 'Image', 'ProgressView', 'Slider', 'Link'])
 
@@ -186,6 +187,7 @@ function lookAt(folder, example, state, { room, isShown }) {
   // It has the places of the light one. Only the colours are others.
   if (state === 'dark') return grounds()
   const found = saidTwice(system).map(({ type, label, part }) => ({ kind: '讀兩次', example, state, a: name({ type, label }), b: `「${part}」`, by: 0, types: label }))
+    .concat(isIOSAlone(example) ? [] : nameless(system).map(({ type, value }) => ({ kind: '沒有名稱', example, state, a: type, b: `「${value.slice(0, 16)}」`, by: 0, types: value })))
     .concat(grounds(), faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
   const stop = state === 'end' && stopsEarly(system)
   if (stop) found.push({ kind: '捲不到底', example, state, a: '最後一列', b: `停在 ${stop}`, by: 0, types: '' })
@@ -197,6 +199,9 @@ function lookAt(folder, example, state, { room, isShown }) {
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
 }
+/** A page that shows what iOS does wrong, and one that shows what it does alone. */
+const isFaultOfIOS = (page) => /^iosfaults-(?!.*-ours$)/.test(page)
+const isIOSAlone = (page) => isFaultOfIOS(page) || /-ios(?:-|$)/.test(page)
 const named = (example, { kind, state, a, b, by }) => ({ kind, example, state, by: round(by), a: name(a), b: name(b), types: [a.type, b.type].sort().join() })
 
 /** How far iOS stays away from the edge. A product has no picture of the search field, so it takes the number measured here. */
@@ -236,7 +241,7 @@ function selftest() {
     { type: 'List', frame: [0, 0, 402, 874], children: [{ label: `垂直捲軸, ${pages}頁`, value, frame: [369, 116, 30, 696] }] },
   ] })
   assert.deepEqual([scrolled(2, '0%'), scrolled(2, '100%'), scrolled(1, '0%')], ['0%', undefined, undefined])
-  const taken = ['itemrow-open', 'itemrow-open-words-ipad', 'peoplepicker-ios-chosen', 'ioslayout-below-cards-walk-ipad', 'contacts-list']
+  const taken = ['itemrow-open-ipad', 'itemrow-open-words-ipad', 'peoplepicker-ios-chosen', 'ioslayout-below-cards-walk-ipad', 'contacts-list']
   assert.deepEqual(onTheWay(taken).map(({ name }) => name), ['itemrow-open-words-ipad'])
   provesOwnBar()
   provesGround()
@@ -343,7 +348,7 @@ else if (isMainThread) {
     process.exitCode = 1
   }
   // Pages of iOS alone nobody looks at, and pages that only prove something can be of any kind: there only the rows and what is read count.
-  const isOurs = ({ isProof, page }) => !isProof && !/^iosfaults-(?!.*-ours$)/.test(page)
+  const isOurs = ({ isProof, page }) => !isProof && !isFaultOfIOS(page)
   const shows = [...recordings.filter((one) => !one.isOfIOS && existsSync(join(folder, one.name))), ...onTheWay(readdirSync(folder))]
     .filter(({ name }) => wanted.length === 0 || wanted.some((one) => name === one || name.startsWith(`${one}-`)))
   const pagesOf = (example) => readdirSync(join(folder, example)).filter((file) => /^(?!recording).*\.json$/.test(file)).map((file) => file.replace('.json', ''))

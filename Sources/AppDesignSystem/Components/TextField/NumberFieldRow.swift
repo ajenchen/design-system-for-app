@@ -16,7 +16,6 @@ public struct NumberFieldRow: View {
     private let prompt: String?
 
     @FocusState private var isFocused: Bool
-    @Namespace private var names
     @Environment(\.dynamicTypeSize.isAccessibilitySize) private var isStacked
     @Environment(\.locale) private var locale
     @Environment(\.hasFieldError) private var hasFieldError
@@ -96,8 +95,9 @@ public struct NumberFieldRow: View {
         let field = field.focused($isFocused)
         if isStacked {
             VStack(alignment: .leading, spacing: RowMetrics.titleToNote) {
-                Text(title).accessibilityLabeledPair(role: .label, id: title, in: names)
-                field.accessibilityLabeledPair(role: .content, id: title, in: names)
+                // VoiceOver stops once, at the field with its name, as with the row of iOS.
+                Text(title).accessibilityHidden(true)
+                field.accessibilityLabel(title)
             }
         } else {
             LabeledContent(title) { field }

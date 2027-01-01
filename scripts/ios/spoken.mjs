@@ -1,6 +1,7 @@
 // What VoiceOver reads of a row, a button or a switch that is one element: every text that stands in it once, and no text
 // more often. SwiftUI joins what the parts say, also what a part says that nobody sees, such as the name of a switch
 // without its label. iOS reads its own rows once: `layout-rows-ios`.
+// And what people write in has a name: with only 「36人」 nobody knows which number it is.
 import assert from 'node:assert/strict'
 
 const partsOf = (label) => label.split('、').map((part) => part.trim()).filter(Boolean)
@@ -23,7 +24,15 @@ export function saidTwice(node) {
   return (node.children ?? []).flatMap(saidTwice)
 }
 
+/** Each field of one line without a name; a text of several lines can also be one to read. Ours get theirs from `.accessibilityLabel`. */
+export function nameless(node) {
+  const isField = ['TextField', 'SecureTextField'].includes(node.type) && !node.label
+  return isField ? [{ type: node.type, value: node.value ?? '', frame: node.frame }] : (node.children ?? []).flatMap(nameless)
+}
+
 export function selftest() {
+  const field = (label) => ({ type: 'Cell', children: [{ type: 'Text', label: '押金' }, { type: 'TextField', label, value: '1,500元' }] })
+  assert.deepEqual([field(), field('押金')].map((one) => nameless(one).map(({ value }) => value)), [['1,500元'], []])
   const text = (label) => ({ type: 'Text', label })
   const says = (type, label, ...children) => saidTwice({ type: 'Cell', children: [{ type, label, children }] }).map(({ part }) => part)
   const toggle = { type: 'Toggle', value: '1' }
