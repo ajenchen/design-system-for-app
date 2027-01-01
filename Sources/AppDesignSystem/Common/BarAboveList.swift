@@ -30,7 +30,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     @State private var barHeight: CGFloat = 0
     @State private var bottom: CGFloat = 0
     @State private var titleGoesAway = false
-    /// Half of what a large title has more than a small one is 26, and half of the bar on a folded iPhone Duo is 29.
+    /// A little more than half of what a large title has more than a small one: that is 52.
     @ScaledMetric(relativeTo: .largeTitle) private var halfTitle: CGFloat = 29
 
     func body(content: Content) -> some View {
@@ -112,12 +112,10 @@ private struct ListTop: Equatable {
 /// Whether iOS may bring a list back with its title: a large one opens again together with the list. An iPhone Duo, open
 /// or folded, takes the whole bar away while people scroll down, also with a small title, and brings it back alone. The
 /// list stays at its last row, between 10 and 78 too long: `plain`, `bar`, `filtersSmall` in `testLastRowCanBeSeen`. So a
-/// small title needs nothing from us there either. A folded one still gets it, which only leaves more free below.
+/// small title needs nothing from us there either.
 @MainActor private func titleGoesAway(above view: UIView) -> Bool? {
-    guard let window = view.window, let screen = view.controllerAround else { return nil }
+    guard view.window != nil, let screen = view.controllerAround else { return nil }
     guard let pages = screen.navigationController else { return false }
-    let sides = window.safeAreaInsets
-    if window.bounds.width < 500, max(sides.left, sides.right) > 60 { return true }
     guard pages.navigationBar.prefersLargeTitles else { return false }
     switch screen.navigationItem.largeTitleDisplayMode {
     case .always: return true
