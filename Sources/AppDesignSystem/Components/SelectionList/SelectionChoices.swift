@@ -158,8 +158,9 @@ extension List {
     func styled(as look: SelectionLook) -> some View {
         switch look {
         case .native: self
-        // `peoplepicker-ios-chosen`
-        case .contacts: listStyle(.plain).listSectionSpacing(0)
+        // `peoplepicker-ios-chosen`. On the first page of a sheet on iPad iOS makes only the rows white, and no more the titles
+        // between them.
+        case .contacts: listStyle(.plain).listSectionSpacing(0).background(Color(.systemBackground))
         }
     }
 }

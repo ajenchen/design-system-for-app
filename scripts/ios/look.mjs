@@ -18,6 +18,7 @@
 //   透出藍底  a tag or picture on a row that iOS fills with the accent colour lets that colour through, so nobody can read it:
 //             only in dark mode, where our grounds are not opaque
 //   看不出底  a filter above a list has the colour of what is around it, as in the white first column of an open iPhone Duo
+//   底不一樣  in a list without cards a title has another ground than the rows, as on the first page of a sheet on iPad
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //   沒有名稱  VoiceOver reads what stands in a field, and not what it is for: the same file
 //
@@ -162,6 +163,18 @@ const withoutGround = ({ things, ours }, at) => ours.filter(({ type }) => type =
     return inside && beside && apart(inside, beside) <= 8 ? [{ kind: '看不出底', a: one, b: { type: '旁邊', label: '' }, by: apart(inside, beside) }] : []
   }))
 
+/** Rows that go from edge to edge, where nothing but the ground is: three from the edge. What lies over them, as a menu, makes many grounds. */
+const stripes = ({ things, screen }, at) => things.filter(({ type }) => type === 'List').flatMap((list) => {
+  const rows = things.filter((one) => one.list === list && one.type === 'Cell' && !one.isSelected && one.width > list.width - 1 && holds(list, one) && holds(screen, one))
+    .map((one) => ({ ...one, ground: at(one.x + 3, middle(one)) })).filter(({ ground }) => ground)
+  const kinds = []
+  for (const row of rows) (kinds.find(([one]) => apart(one.ground, row.ground) <= 2) ?? kinds[kinds.push([]) - 1]).push(row)
+  if (kinds.length !== 2 || kinds.some(({ length }) => length < 2)) return []
+  const [[a], [b]] = kinds
+  const by = apart(a.ground, b.ground)
+  return by > 4 ? [{ kind: '底不一樣', a, b, by }] : []
+})
+
 /** iOS says of the scroll bar how many pages a list has, and how far it is scrolled. */
 function stopsEarly(system) {
   const all = [system]
@@ -178,12 +191,12 @@ function lookAt(folder, example, state, { room, isShown }) {
   const file = join(folder, example, `${state}.png`)
   const grounds = () => {
     const page = read(recording)
-    const isNeeded = page.things.some((one) => one.type === 'Cell' && one.isSelected) || page.ours.some(({ type }) => type === 'FilterBar')
+    const isNeeded = page.things.some((one) => one.type === 'Cell' && one.isSelected) || page.ours.some(({ type }) => type === 'FilterBar') || page.things.some((one) => one.type === 'Cell' && one.width > (one.list?.width ?? Infinity) - 1)
     if (!recording.screen || !isNeeded || !existsSync(file)) return []
     const picture = new Picture(file, page.screen.width)
     const at = (x, y) => picture.point(x, y)
     // On a page that only proves something the filter can be below the column beside it.
-    return [...letsThrough(page, at), ...(isShown ? withoutGround(page, at) : [])].map((one) => named(example, { state, ...one }))
+    return [...letsThrough(page, at), ...stripes(page, at), ...(isShown ? withoutGround(page, at) : [])].map((one) => named(example, { state, ...one }))
   }
   // It has the places of the light one. Only the colours are others.
   if (state === 'dark') return grounds()
@@ -250,6 +263,7 @@ function selftest() {
   provesTitledTwice()
   provesLetsThrough()
   provesWithoutGround()
+  provesStripes()
   provesUnderClock()
   provesAlike()
   provesCards()
@@ -311,6 +325,14 @@ function provesWithoutGround() {
   const hits = (inside, beside) => withoutGround({ things: [filter], ours: [bar] }, (x) => (x > filter.x ? inside : beside)).length
   const [white, column] = [[255, 255, 255], [56, 59, 63]]
   assert.deepEqual([hits(white, white), hits([60, 61, 65], column), hits([235, 235, 236], white), hits([28, 30, 32], column)], [1, 1, 0, 0])
+}
+
+/** Two titles and the people below each: as iOS left them on iPad, all white, and with a shade that nobody sees. */
+function provesStripes() {
+  const list = { type: 'List', x: 0, y: 0, width: 300, height: 400, right: 300, bottom: 400 }
+  const rows = [0, 1, 2, 3].map((index) => ({ type: 'Cell', label: `${index}`, list, x: 0, y: index * 50, width: 300, height: 50, right: 300, bottom: (index + 1) * 50 }))
+  const hits = (title) => stripes({ things: [list, ...rows], screen: list }, (x, y) => (y % 100 < 50 ? [title, title, title] : [255, 255, 255])).length
+  assert.deepEqual([hits(243), hits(255), hits(252)], [1, 0, 0])
 }
 
 /** The filters of a folded iPhone Duo as they were, and as they end beside the clock. Upright an open one has no such side. */
