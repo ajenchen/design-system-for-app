@@ -24,7 +24,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     let bar: Bar
 
     /// Until the list has its rows, it is taken for what most lists are.
-    @State private var top = ListTop(style: .insetGrouped, isCard: true)
+    @State private var top = ListTop(hasCards: true, isCard: true)
     /// The first group can change while the list stays, and then the list is higher or less high.
     @State private var length = ListLength()
     @State private var barHeight: CGFloat = 0
@@ -55,7 +55,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
                 ListLength(content: place.contentSize.height, top: place.contentInsets.top, screen: place.containerSize)
             } action: { length = $1.after(length) }
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
-            .modifier(CardMargins(style: top.style))
+            .modifier(CardMargins())
             .safeAreaBar(edge: .top) {
                 if isPresented {
                     bar.padding(.bottom, BarMetrics.toEdge)
@@ -71,7 +71,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
         guard isPresented, titleGoesAway else { return 0 }
         let tooLong = length.content + length.top + bottom - length.screen.height
         // What iOS keeps free below the last card may stay out of sight.
-        let hidden = tooLong - (top.style == .insetGrouped ? 20 : 0)
+        let hidden = tooLong - (top.hasCards ? 20 : 0)
         let needed = halfTitle + barHeight
         return hidden > 0.5 && tooLong < needed ? needed - tooLong : 0
     }
@@ -90,7 +90,7 @@ private struct ListLength: Equatable {
 }
 
 private struct ListTop: Equatable {
-    let style: UIListEnvironment
+    let hasCards: Bool
     /// Whether the list begins with a card: a sidebar and a plain list have none, and above the title of a group iOS
     /// leaves nothing.
     let isCard: Bool
@@ -103,8 +103,8 @@ private struct ListTop: Equatable {
     let parts = list.collectionViewLayout.layoutAttributesForElements(in: page) ?? []
     let first = parts.filter { $0.representedElementCategory != .decorationView }.min { $0.frame.minY < $1.frame.minY }
     guard let first else { return nil }
-    let style = row.traitCollection.listEnvironment
-    return ListTop(style: style, isCard: style == .insetGrouped && first.representedElementCategory == .cell)
+    let hasCards = row.traitCollection.listEnvironment == .insetGrouped
+    return ListTop(hasCards: hasCards, isCard: hasCards && first.representedElementCategory == .cell)
 }
 
 /// Whether part of the title bar goes away while people scroll: a large title, or the whole bar on a folded iPhone Duo,
@@ -137,9 +137,4 @@ private struct ListTop: Equatable {
         place = current.superview
     }
     return nil
-}
-
-extension UICollectionView {
-    /// Which kind of list this is, as soon as it has a row.
-    var rowStyle: UIListEnvironment? { visibleCells.first?.traitCollection.listEnvironment }
 }

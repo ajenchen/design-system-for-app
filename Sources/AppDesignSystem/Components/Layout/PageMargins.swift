@@ -21,37 +21,30 @@ extension List {
     /// camera of a turned iPhone. `segmentedBar` and `filterBar` do this by themselves. Write it directly behind the
     /// list. Rules: Layout.spec.md.
     @MainActor public func columnMargins() -> some View {
-        modifier(ColumnMargins())
-    }
-}
-
-private struct ColumnMargins: ViewModifier {
-    /// Until the list has its rows, it is taken for what most lists are.
-    @State private var style = UIListEnvironment.insetGrouped
-
-    func body(content: Content) -> some View {
-        content
-            .overlay {
-                SystemReader(read: { nearestList(to: $0)?.rowStyle }, changed: { style = $0 })
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-            .modifier(CardMargins(style: style))
+        modifier(CardMargins())
     }
 }
 
 /// Gives the rows of a list the margins that iOS forgets as soon as the list has a bar, with cards and without. Rules:
 /// Layout.spec.md.
 struct CardMargins: ViewModifier {
-    let style: UIListEnvironment
-
+    /// Until the list has its rows, it is taken for what most lists are.
+    @State private var rows = ListRows(style: .insetGrouped, margins: EdgeInsets())
     @State private var margins: EdgeInsets?
     @State private var safeArea = EdgeInsets()
 
     func body(content: Content) -> some View {
         content
-            .contentMargins(.leading, margin(margins?.leading, beside: safeArea.leading), for: .scrollContent)
-            .contentMargins(.trailing, margin(margins?.trailing, beside: safeArea.trailing), for: .scrollContent)
+            .safeAreaPadding(.leading, missing(\.leading))
+            .safeAreaPadding(.trailing, missing(\.trailing))
+            .contentMargins(.leading, ofCards(\.leading), for: .scrollContent)
+            .contentMargins(.trailing, ofCards(\.trailing), for: .scrollContent)
+            // In front of the list, so it is asked after the list has put its rows, before anybody sees them.
+            .overlay {
+                SystemReader(after: safeArea.leading + safeArea.trailing, read: rowsOfList, changed: { rows = $0 })
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             // Not the upper one: it changes all the time while a large title becomes small.
             .onGeometryChange(for: EdgeInsets.self) { proxy in
                 let insets = proxy.safeAreaInsets
@@ -60,16 +53,39 @@ struct CardMargins: ViewModifier {
             .onPageMarginsChange { margins = $0 }
     }
 
-    /// Cards count it from the edge of the list, which lies below the sidebar or the camera, and rows without a card
-    /// from the safe area. `nil` is what iOS does: it is right where nothing takes room, and in a sidebar, which has
-    /// other margins than a page.
-    private func margin(_ ofPage: CGFloat?, beside room: CGFloat) -> CGFloat? {
-        guard !style.isSidebar, room > 0, let ofPage else { return nil }
-        return style == .insetGrouped ? room + ofPage : ofPage
+    /// Cards count it from the edge of the list, which lies below the sidebar or the camera. `nil` is what iOS does: it
+    /// is right where nothing takes room, and in a sidebar, which has other margins than a page.
+    private func ofCards(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat? {
+        guard rows.style == .insetGrouped, safeArea[keyPath: side] > 0, let margins else { return nil }
+        return safeArea[keyPath: side] + margins[keyPath: side]
+    }
+
+    /// What iOS leaves too little beside rows without a card. As a margin of the content it would move the lines below
+    /// the rows twice at the end.
+    private func missing(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat {
+        guard rows.style != .insetGrouped, !rows.style.isSidebar, safeArea[keyPath: side] > 0, let margins else {
+            return 0
+        }
+        return max(0, margins[keyPath: side] - rows.margins[keyPath: side])
     }
 }
 
-extension UIListEnvironment {
+/// What kind of list this is, and what iOS leaves on each side of a row, beside the safe area.
+private struct ListRows: Equatable {
+    let style: UIListEnvironment
+    let margins: EdgeInsets
+}
+
+@MainActor private func rowsOfList(around view: UIView) -> ListRows? {
+    guard let row = nearestList(to: view)?.visibleCells.first else { return nil }
+    let sides = row.contentView.directionalLayoutMargins
+    return ListRows(
+        style: row.traitCollection.listEnvironment,
+        margins: EdgeInsets(top: 0, leading: sides.leading, bottom: 0, trailing: sides.trailing)
+    )
+}
+
+private extension UIListEnvironment {
     var isSidebar: Bool { self == .sidebar || self == .sidebarPlain }
 }
 
