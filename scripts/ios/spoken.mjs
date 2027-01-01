@@ -1,6 +1,6 @@
 // What VoiceOver reads of a row, a button or a switch that is one element: every text that stands in it once, and no text
 // more often. SwiftUI joins what the parts say, also what a part says that nobody sees, such as the name of a switch
-// without its label. iOS reads its own rows once: `layout-rows-short-ios`.
+// without its label. iOS reads its own rows once: `layout-rows-ios`.
 import assert from 'node:assert/strict'
 
 const partsOf = (label) => label.split('、').map((part) => part.trim()).filter(Boolean)

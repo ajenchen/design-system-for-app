@@ -83,7 +83,7 @@ private struct RowToggleStyle: ToggleStyle {
             Toggle(configuration).labelsHidden().rowPart(.toggle)
         }
         .accessibilityElement(children: .combine)
-        // The switch says the name as well, and iOS reads it once: `layout-layers-around`.
+        // The switch says the name as well, and iOS reads it once: `layout-rows-ios`.
         .accessibilityLabel { _ in configuration.label }
     }
 }

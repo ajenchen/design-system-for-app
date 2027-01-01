@@ -175,7 +175,7 @@
       "id": "rows-short-ios",
       "title": "iOS 的列，字短",
       "detail": "iOS 自己的列，什麼都沒加。",
-      "proof": true
+      "only": "test"
     },
     {
       "id": "rows-long",
@@ -241,21 +241,21 @@
       "id": "layers-behind",
       "title": "看不見的東西：後面的",
       "detail": "向 iOS 問位置的、記錄這些圖的、說哪裡按得到的。上面是 iOS 自己的，往下捲是同樣的內容加上去之後。每樣東西的位置要一樣。",
-      "proof": true,
+      "only": "test",
       "fullScreen": true
     },
     {
       "id": "layers-around",
       "title": "看不見的東西：外面的",
       "detail": "包在 iOS 的東西外面的樣式和排法。上面是 iOS 自己的，往下捲是同樣的內容加上去之後。每樣東西的位置要一樣。",
-      "proof": true,
+      "only": "test",
       "fullScreen": true
     },
     {
       "id": "layers-touch",
       "title": "看不見的東西：按得到的範圍",
       "detail": "整頁沒有內容時、頁面上、清單裡的小按鈕，範圍加大。上面是 iOS 自己的，往下捲是同樣的內容加上去之後。每樣東西的位置要一樣。",
-      "proof": true,
+      "only": "test",
       "fullScreen": true
     },
     {
