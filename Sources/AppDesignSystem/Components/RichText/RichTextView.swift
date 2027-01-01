@@ -321,7 +321,9 @@ final class RichTextModel: NSObject {
             start = NSMaxRange(line)
             line = line.union(words.paragraphRange(for: NSRange(location: start, length: 0)))
         }
-        guard let marker = ListMarker.at(startOf: text(in: NSRange(location: start, length: NSMaxRange(line) - start)))
+        // Words that come from further up in the same text leave something else here, which has to stay.
+        guard let marker = ListMarker.at(startOf: text(in: NSRange(location: start, length: NSMaxRange(line) - start))),
+              text(in: NSRange(location: line.location, length: start - line.location)).allSatisfy(\.isWhitespace)
         else { return }
         let taken = start - line.location + marker.length
         // Further behind, the marker is one that somebody has taken back.
@@ -381,16 +383,14 @@ final class RichTextModel: NSObject {
 
     private func commands(at words: NSRange) -> [UIMenuElement] {
         guard let link = link(at: words) else {
-            return [UIAction(title: word("加入連結", in: "RichText")) { [weak self] _ in
-                guard let self else { return }
-                ask(for: LinkDraft(words: words, name: text(in: words)))
-            }]
+            let new = LinkDraft(words: words, name: text(in: words))
+            return [UIAction(title: word("加入連結", in: "RichText")) { [weak self] _ in self?.ask(for: new) }]
         }
         return [
             UIAction(title: word("編輯連結", in: "RichText")) { [weak self] _ in self?.ask(for: link) },
             UIAction(title: word("移除連結", in: "RichText")) { [weak self] _ in
-                guard let self, let view else { return }
-                view.write(nil, for: .link, in: link.words)
+                guard let self, let view, let words = place(of: link) else { return }
+                view.write(nil, for: .link, in: words)
                 textViewDidChange(view)
             }
         ]
@@ -401,9 +401,20 @@ final class RichTextModel: NSObject {
         draft = link
     }
 
+    /// The app may have given another text while the menu or the sheet was open. Then the words are somewhere else, or
+    /// gone.
+    private func place(of link: LinkDraft) -> NSRange? {
+        guard let view else { return nil }
+        let all = view.text as NSString
+        if NSMaxRange(link.words) <= all.length, text(in: link.words) == link.written { return link.words }
+        let found = all.range(of: link.written)
+        return found.location == NSNotFound ? nil : found
+    }
+
     func write(_ link: LinkDraft) {
         guard let view, let url = link.url else { return }
-        var words = link.words
+        // A link whose words are gone comes to where the cursor is.
+        var words = place(of: link) ?? NSRange(location: view.selectedRange.location, length: 0)
         let name = link.name.isEmpty ? link.address : link.name
         if name != text(in: words), let place = view.textRange(words) {
             view.replace(place, withText: name)
@@ -608,19 +619,28 @@ extension RichTextModel: UITextPasteDelegate {
         combineItemAttributedStrings itemStrings: [NSAttributedString], for textRange: UITextRange
     ) -> NSAttributedString {
         let new = itemStrings.reduce(into: AttributedString()) { $0 += $1.stored }
-        guard let view, let style = view.typingAttributes[.paragraphStyle] else { return new.shown(at: size) }
+        guard let view else { return new.shown(at: size) }
         let before = view.textRange(from: view.beginningOfDocument, to: textRange.start)
         let cursor = before.flatMap { view.text(in: $0) }?.utf16.count ?? 0
         let line = (view.text as NSString).paragraphRange(for: NSRange(location: cursor, length: 0))
         let inFront = text(in: NSRange(location: line.location, length: cursor - line.location))
-        let isInList = list(in: view.typingAttributes) != nil
+        // What is dropped may come somewhere else than where the cursor is.
+        var look = view.typingAttributes
+        if cursor != view.selectedRange.location {
+            let there = line.length > 0 ? view.textStorage.attributes(at: line.location, effectiveRange: nil) : [:]
+            look = AttributedString.look(
+                .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: list(in: there))
+            )
+        }
+        look[.link] = nil
+        let isInList = list(in: look) != nil
         // iOS puts a space into an item without words.
         let isAtStart = inFront.isEmpty || (isInList && inFront.allSatisfy { $0 == " " })
 
         let words = NSMutableAttributedString(attributedString: shown(of: new, after: list(before: line)))
         let first = (words.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
         let own = first.length > 0 ? words.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle : nil
-        words.addAttribute(.paragraphStyle, value: style, range: first)
+        words.addAttribute(.paragraphStyle, value: look[.paragraphStyle] ?? NSParagraphStyle.line(of: nil), range: first)
         guard let own, let marker = ListMarker.at(startOf: String(new.characters.prefix { !$0.isNewline }))
         else { return words }
         // The marker that iOS draws is not one of the words that somebody has copied.
@@ -634,8 +654,6 @@ extension RichTextModel: UITextPasteDelegate {
         } else if isAtStart || !isWritten {
             return words
         }
-        var look = view.typingAttributes
-        look[.link] = nil
         // Without words there is only the space for the marker.
         if marker.length == new.characters.count { words.deleteCharacters(in: first) }
         words.insert(NSAttributedString(string: String(new.characters.prefix(marker.length)), attributes: look), at: 0)

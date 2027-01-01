@@ -5,8 +5,17 @@ struct LinkDraft: Identifiable {
     let id = UUID()
     /// Where it stands in the text.
     let words: NSRange
-    var address = ""
-    var name = ""
+    /// What stands there.
+    let written: String
+    var address: String
+    var name: String
+
+    init(words: NSRange, address: String = "", name: String) {
+        self.words = words
+        self.address = address
+        self.name = name
+        written = name
+    }
 
     var url: URL? { Self.url(written: address) }
 
