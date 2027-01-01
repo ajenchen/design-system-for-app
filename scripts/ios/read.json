@@ -512,11 +512,11 @@
     "sign": "a4748c1b09"
   },
   "規則": {
-    "reader": "R",
+    "reader": "Q",
     "date": "2027-01-01",
-    "commit": "0fe7fb98",
+    "commit": "235b7c24",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "5af844a466"
+    "sign": "8a81c21163"
   }
 }

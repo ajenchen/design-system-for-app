@@ -53,9 +53,16 @@
       "ours": { "example": "filterbar-editor", "from": "Button(地點)" },
       "at": ["dark"],
       "except": {
-        "ipad": "深色只在 iPhone 錄；第一欄裡的看 testFilterThatIsOffHasAGround",
-        "duo": "深色只在 iPhone 錄；第一欄裡的看 testFilterThatIsOffHasAGround"
+        "ipad": "深色只在 iPhone 錄；第一欄裡的量在 filterbar-off-ground-dark-duo",
+        "duo": "深色只在 iPhone 錄；第一欄裡的量在 filterbar-off-ground-dark-duo"
       }
+    },
+    {
+      "id": "filterbar-off-ground-dark-duo",
+      "pair": "深色時，打開的 iPhone Duo 的第一欄裡，關著的一顆的底色，跟 iOS 的選單",
+      "what": "ground",
+      "ios": { "example": "ioslayout-grey-buttons-column-dark", "screen": "dark", "from": "Button(選單)" },
+      "ours": { "example": "filterbar-editor-dark", "screen": "dark", "from": "Button(地點)" }
     },
     {
       "id": "filterbar-corner",

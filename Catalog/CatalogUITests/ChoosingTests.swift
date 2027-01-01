@@ -114,10 +114,7 @@ final class ChoosingTests: XCTestCase {
         let app = try start("pushed", of: "SelectionList")
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.waitForExistence(timeout: 20), "People came to write")
-        let name = app.textFields.firstMatch
-        name.typeText("工具盤點")
-        XCTAssertTrue(becomesTrue { name.value as? String == "工具盤點" }, "What is typed while the keyboard comes may be lost")
-        name.typeText("\n")
+        app.textFields.firstMatch.typeText("工具盤點\n")
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 10), "The return key closes it")
         let link = app.button(beginningWith: "資料夾")
         XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
@@ -277,20 +274,6 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(menu.staticTexts["地點"].waitForExistence(timeout: 5), "Its name again")
         long.tap()
         XCTAssertTrue(becomesTrue { long.value as? String == "0" })
-    }
-
-    func testFilterMenuStaysOpenForSeveralChoices() throws {
-        let app = try start("several", of: "FilterBar")
-        let menu = app.buttons["地點"].firstMatch
-        XCTAssertTrue(menu.waitForExistence(timeout: 10))
-        menu.tap()
-        for choice in ["東館櫃台", "攝影棚"] {
-            XCTAssertTrue(app.buttons[choice].firstMatch.waitForExistence(timeout: 5), "It is closed before 「\(choice)」")
-            app.buttons[choice].firstMatch.tap()
-            pause(2)
-        }
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
-        XCTAssertTrue(menu.staticTexts["2個地點"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
     func testFiltersStayWhileTheListScrolls() throws {

@@ -26,7 +26,7 @@ public struct TextFieldRow: View {
                 .clearButton()
         }
         // `.rows(.fromTop)` makes one element of a name and its value, and takes the keyboard away when the text gets
-        // another size.
+        // larger.
         .labeledContentStyle(.automatic)
         .spec(
             "TextFieldRow",

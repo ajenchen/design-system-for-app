@@ -702,7 +702,7 @@
       },
       {
         "q": "iPad 上清單和內容並排，流程的走法跟 iPhone 不同。flow.json 怎麼寫？",
-        "a": "加 \"devices\": [\"ipad\", \"duo\", \"duo-folded\"]，那一步在 \"wide\" 裡寫不一樣的 action、detail。",
+        "a": "加 \"devices\": [\"ipad\", \"duo\"]，那一步在 \"wide\" 裡寫不一樣的 action、detail。",
         "on": [
           "寬螢幕上清單和內容並排，不用返回：那一步不一樣的欄位寫在 \"wide\" 裡：action、detail"
         ]
@@ -716,7 +716,7 @@
       },
       {
         "q": "公司的網路連不到外面，只有 Linux。有一台沒有網路的 Mac。怎麼錄？",
-        "a": "在 Linux 跑 ios:record，把檔案帶去 Mac，解開後跑 record.sh，把旁邊那個檔案帶回來 ios:import。Mac 只要 Xcode 27.1 以上和它的 iOS 模擬器，不需要網路。",
+        "a": "在 Linux 跑 ios:record，把檔案帶去 Mac，解開後跑 record.sh，把旁邊那個檔案帶回來 ios:import。Mac 只要 Xcode 27 和 iOS 27 的模擬器，不需要網路。",
         "on": [
           "把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac",
           "它錄完，在旁邊放 garden-club-from-mac.tgz",
@@ -754,7 +754,7 @@
       },
       {
         "q": "使用者說：「整個 app 都不要用大標題」。這是一樣還是很多樣？怎麼記？",
-        "a": "他明確說了，可以做；改掉的程式都要寫進 custom.json：一個檔案一項，code 列出那個檔案的每一行，words 是同一句原話。",
+        "a": "他明確說了，可以做；改掉的程式都要寫進 custom.json：一個檔案一項，code 列出每一行，原話只寫一次。",
         "on": [
           "code 是那一整行程式，好幾行寫成"
         ]

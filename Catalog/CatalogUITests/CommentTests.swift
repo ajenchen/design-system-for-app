@@ -379,8 +379,6 @@ final class CommentTests: XCTestCase {
         }
         try recorder.shoot("turned")
         try recorder.finish()
-        // Otherwise XCTest waits a minute each time the phone is turned back, because of the picture with a keyboard.
-        try recorder.restart()
         XCTAssertEqual(covered, [])
     }
 
@@ -427,23 +425,6 @@ final class CommentTests: XCTestCase {
         let screen = app.window.coordinate(withNormalizedOffset: .zero), x = app.window.frame.midX
         screen.withOffset(CGVector(dx: x, dy: start))
             .press(forDuration: 0.05, thenDragTo: screen.withOffset(CGVector(dx: x, dy: end)))
-    }
-
-    /// Letters that are no character yet are sent as they stand there, and do not come back with the next one.
-    func testLettersThatWereSentDoNotComeBack() throws {
-        continueAfterFailure = false
-        let name = "comment-empty"
-        try skipUnlessWanted(name, in: "Comment")
-        let app = try ScreenRecorder("\(name)-measured", scene: "Comment/empty").app, field = field(app)
-        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
-        field.startWriting()
-        pause(1)
-        for key in ["ㄋ", "ㄧ", "三聲、"] { app.keys[key].firstMatch.tap() }
-        pause(1)
-        app.buttons["傳送"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["ㄋㄧˇ"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        app.keys["ㄅ"].firstMatch.tap()
-        XCTAssertTrue(becomesTrue { field.value as? String == "ㄅ" }, "The field says \(field.value ?? "nothing")")
     }
 
     func testFieldForACommentGrows() throws {

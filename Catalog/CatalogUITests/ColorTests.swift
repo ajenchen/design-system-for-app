@@ -2,10 +2,10 @@ import SpecRecorderTesting
 import XCTest
 
 /// Whether the colours of ours are strong enough while the person has Increase Contrast turned on, and whether a filter
-/// that is off is seen as a button.
+/// that is off is seen in the dark.
 ///
 ///     Record now: color-contrast
-///     Record now: filterbar-editor on iphone ipad duo
+///     Record now: filterbar-editor on duo
 @MainActor
 final class ColorTests: XCTestCase {
     func testIncreasedContrastIsEnough() throws {
@@ -32,21 +32,18 @@ final class ColorTests: XCTestCase {
         }
     }
 
-    /// Otherwise nobody sees that it can be tapped. In the first column of an iPad and of an open iPhone Duo, and in the
-    /// dark, the ground behind it is another one.
-    func testFilterThatIsOffHasAGround() throws {
-        try skipUnlessWanted("filterbar-editor", in: "FilterBar", devices: ["ipad", "duo"])
-        continueAfterFailure = true
-        let recorder = try ScreenRecorder("filterbar-editor-ground", scene: "FilterBar/editor")
-        for look in [ScreenRecorder.Look.standard, .dark] {
-            try recorder.restart(look)
-            for name in ["過濾條件", "地點", "一週以上"] {
-                let filter = recorder.app.descendants(matching: .any)[name].firstMatch
-                XCTAssertTrue(filter.waitForExistence(timeout: 10), name)
-                let start = CGRect(x: filter.frame.minX - 4, y: filter.frame.midY - 2, width: 10, height: 4)
-                XCTAssertGreaterThan(try Picture(recorder).contrast(in: start), 1.1, "\(name), \(look)")
-            }
-        }
+    /// The first column of an open iPhone Duo has a ground of its own in the dark, and the library shows the dark only on
+    /// the iPhone. The menu of iOS there and the filter: `filterbar-off-ground-dark-duo`.
+    func testFilterInTheDark() throws {
+        try skipUnlessWanted("filterbar-editor", in: "FilterBar", devices: ["duo"], iphone: false)
+        try shootDark(ScreenRecorder("ioslayout-grey-buttons-column-dark", scene: "IOSLayout/grey-buttons-column"))
+        try shootDark(ScreenRecorder("filterbar-editor-dark", scene: "FilterBar/editor"))
+    }
+
+    private func shootDark(_ recorder: ScreenRecorder) throws {
+        try recorder.restart(.dark)
+        try recorder.shoot("dark")
+        try recorder.finish()
     }
 
     private struct Words {

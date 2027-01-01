@@ -38,28 +38,29 @@ extension EnvironmentValues {
     @Entry var isInFilterBar = false
 }
 
-/// A button that is filled while it is on and grey while it is off. The button that iOS makes of a toggle has no ground
-/// while it is off in the style of `FilterGround`. For VoiceOver it is the toggle of iOS.
+/// The button that iOS makes of a toggle, filled while it is on and grey while it is off.
 struct FilterToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
-        Button { configuration.isOn.toggle() } label: {
-            FilterWords(isOn: configuration.isOn) { configuration.label }
-        }
-        .modifier(FilterGround(isOn: configuration.isOn))
-        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.button) }
+        Toggle(isOn: configuration.$isOn) { FilterWords(isOn: configuration.isOn) { configuration.label } }
+            .toggleStyle(.button)
+            .modifier(FilterGround(isOn: configuration.isOn))
     }
 }
 
-/// The two grounds of a filter are two colours of one style. With the other style of iOS, `.bordered`, a menu would be
-/// another one as soon as something is chosen, and close before the second choice. That is also as white as the first
-/// column of an open iPhone Duo: `filterbar-off-ground`, `ioslayout-grey-buttons-column`.
+/// The two grounds of a filter are two styles of iOS.
 private struct FilterGround: ViewModifier {
     let isOn: Bool
 
+    @Environment(\.colorScheme) private var scheme
+
     func body(content: Content) -> some View {
-        // “An overlay fill color for medium-size shapes.”
-        // https://developer.apple.com/documentation/uikit/uicolor/secondarysystemfill
-        content.buttonStyle(.borderedProminent).tint(isOn ? nil : Color(.secondarySystemFill))
+        if isOn {
+            content.buttonStyle(.borderedProminent)
+        } else {
+            // In the first column of an open iPhone Duo a light one without a tint is as white as the column, and a dark one
+            // with a tint can hardly be seen: `filterbar-off-ground`, `ioslayout-grey-buttons-column`.
+            content.buttonStyle(.bordered).tint(scheme == .dark ? nil : Color.secondary)
+        }
     }
 }
 

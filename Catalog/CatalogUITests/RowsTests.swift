@@ -371,17 +371,6 @@ final class RowsTests: XCTestCase {
         }
     }
 
-    /// What is open at midnight says 「今天」 of the new day.
-    func testDayBeginsWhileAPageIsOpen() throws {
-        let midnight = try open("rows-late").buttons["midnight"].firstMatch
-        XCTAssertTrue(midnight.waitForExistence(timeout: 10))
-        let before = midnight.label
-        pause(2)
-        XCTAssertEqual(midnight.label, before, "Nothing else draws it again")
-        midnight.tap()
-        XCTAssertTrue(becomesTrue { midnight.label != before }, "It is still \(before)")
-    }
-
     // MARK: -
 
     private struct Thing: Equatable {

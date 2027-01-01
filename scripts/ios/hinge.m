@@ -52,8 +52,7 @@ int main(int argc, char **argv) {
         };
         NSData *data = CFBridgingRelease(IOCFSerialize((__bridge CFTypeRef)event, 1));
         IOHIDEventSystemClientRef client = IOHIDEventSystemClientCreateWithType(NULL, 4, NULL);
-        // A turn has no angle. It counted as 0, and a folded phone that said so in time was never turned.
-        for (int attempt = 0; turns ? attempt < 1 : attempt < 10 && fabs(reported - degrees) > 8; attempt++) {
+        for (int attempt = 0; attempt < (turns ? 1 : 10) && fabs(reported - degrees) > 8; attempt++) {
             IOHIDEventSystemClientDispatchEvent(client, IOHIDEventCreateVendorDefinedEvent(
                 NULL, mach_absolute_time(), 0xFF61, 0x5B, 0, data.bytes, data.length, 0));
             [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:2]];

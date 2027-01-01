@@ -96,7 +96,7 @@ public struct NumberFieldRow: View {
             // Above the field the name is no longer in the `LabeledContent` that gives it to the field.
             field.focused($isFocused).accessibilityLabel(Text(title), isEnabled: isStacked)
         }
-        .labeledContentStyle(NumberFieldStyle(nameAbove: isStacked ? title : nil))
+        .labeledContentStyle(NumberFieldStyle(isStacked: isStacked))
     }
 
     @ViewBuilder
@@ -145,18 +145,15 @@ public struct NumberFieldRow: View {
 /// Still a `LabeledContent`, so that VoiceOver says the name once: for the field, and for the buttons of a `Stepper`.
 /// Only the name goes to another place. The field stays the same view and keeps its keyboard.
 private struct NumberFieldStyle: LabeledContentStyle {
-    let nameAbove: String?
+    let isStacked: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading, spacing: RowMetrics.titleToNote) {
-            if let nameAbove {
-                // The field says it. A `Stepper` puts both together, also a name with `.accessibilityHidden`.
-                Text(nameAbove).accessibilityLabel(Text(verbatim: ""))
-            }
+            if isStacked { configuration.label }
             LabeledContent {
                 configuration.content
             } label: {
-                if nameAbove == nil { configuration.label }
+                if !isStacked { configuration.label }
             }
             // As in `TextFieldRow`.
             .labeledContentStyle(.automatic)
