@@ -15,6 +15,7 @@ import { isFromTest, walkOf } from '../../apps/template/src/ios/graph.ts'
 import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { needsAll, recordings, reportMissing } from './definitions.mjs'
 import { shrink } from './pictures.mjs'
+import { isTint, Picture } from './pixels.mjs'
 import { build, specs as specsOfLibrary, storybook } from './project.mjs'
 
 const source = resolve(process.argv.slice(2).find((one) => !one.startsWith('--')) ?? join(build, 'recordings'))
@@ -37,10 +38,10 @@ const controls = new Set([
   'ConfirmationDialog', 'PageControl', 'ProgressView', 'Row',
 ])
 /** What only holds other things. A text straight on one of them is selected by itself. */
-const containers = new Set(['Screen', 'Sheet', 'List', 'ScrollView', 'Popover'])
+const containers = new Set(['Screen', 'Sheet', 'List', 'ScrollView', 'Popover', 'QuickLookPreview'])
 const bars = new Set(['NavigationBar', 'TabBar', 'Toolbar'])
 /** What floats above the app. While one of them is open, nothing else is in the tree of XCUITest. */
-const floats = new Set(['Menu', 'Alert', 'Popover', 'ConfirmationDialog'])
+const floats = new Set(['Menu', 'Alert', 'Popover', 'ConfirmationDialog', 'QuickLookPreview'])
 /** The names of XCUITest that say something else in SwiftUI. */
 const swiftNames = { Cell: 'Row', Sheet: 'ConfirmationDialog' }
 const isPart = ({ name }) => name === 'Text' || name === 'Image'
@@ -70,6 +71,8 @@ function systemElements(tree, screen, sheets) {
   const hasNavigation = flat(tree).some(({ type }) => type === 'NavigationBar')
   const elements = []
   const spoken = []
+  /** What scrolls the page, or one of its columns. */
+  const pages = []
   const add = (name, label, rect, parent, more) => {
     // Some controls are in the tree twice. A button that VoiceOver finds over one that it leaves out is larger by the
     // edge of the row: `SelectionRow`.
@@ -84,7 +87,7 @@ function systemElements(tree, screen, sheets) {
     const children = node.children ?? []
     const isTabs = isTabBar(node)
     const rect = isTabs ? union(children.map((child) => toRect(child.frame))) : toRect(node.frame)
-    const name = isTabs ? 'TabBar' : swiftNames[node.type] ?? node.type
+    const name = isTabs ? 'TabBar' : node.identifier === 'QLPreviewControllerView' ? 'QuickLookPreview' : swiftNames[node.type] ?? node.type
     if (name === 'Window') {
       // The keyboard is in windows of its own, in many pieces.
       const pieces = flat(node).filter(typing).map((piece) => toRect(piece.frame)).filter(isVisible)
@@ -100,6 +103,8 @@ function systemElements(tree, screen, sheets) {
     const isSheet = name === 'Popover' && sheets.some((sheet) => holds(rect, sheet.rect, 20))
     const floating = isFloating || isMenu || (floats.has(name) && !isSheet)
     const says = !['Other', 'Application', 'Window'].includes(name) &&
+      // All of the screen around what is open. A tap there closes it.
+      node.identifier !== 'PopoverDismissRegion' &&
       // One text around several texts is how VoiceOver reads them, not something on the screen.
       !(name === 'Text' && children.length > 0) &&
       // The container of a bar can be as large as the screen. What is in it is still found.
@@ -113,7 +118,10 @@ function systemElements(tree, screen, sheets) {
       : parent
     const scrolls = ['List', 'ScrollView'].includes(name)
     if (scrolls && own !== parent) own.isPinned = false
-    for (const child of children) visit(child, own, rect, floating, isScrolled || scrolls)
+    // A long text scrolls in its bar, and the bar lies still over the page.
+    const isInBar = scrolls && pages.some((page) => holds(page, rect) && area(page) > 2 * area(rect))
+    if (scrolls && !isScrolled && !isInBar) pages.push(rect)
+    for (const child of children) visit(child, own, rect, floating, isScrolled || (scrolls && !isInBar))
   }
   visit(tree, undefined, screen, false, false)
   // A long menu scrolls.
@@ -131,11 +139,15 @@ function systemElements(tree, screen, sheets) {
     inside[0].parent = row.parent
     elements.splice(elements.indexOf(row), 1)
   }
-  return { elements, spoken }
+  return { elements, spoken, all: flat(tree).map(({ type, frame }) => ({ type, rect: toRect(frame) })) }
 }
 
-/** The components of the library, as they reported themselves. */
-function ownElements(nodes, screen) {
+/**
+ * The components of the library, as they reported themselves. iOS also builds pages that it does not show, such as the column
+ * beside a list on a phone. What fills the screen without one of its words in the tree of iOS is such a page.
+ * @param words What the tree says.
+ */
+function ownElements(nodes, screen, words) {
   const byId = new Map(nodes.map((node) => [
     node.id,
     {
@@ -155,8 +167,10 @@ function ownElements(nodes, screen) {
   const isVisible = isOn(screen)
   const elements = []
   const isIn = (element, outer) => element !== undefined && (element === outer || isIn(byId.get(element.parentId), outer))
+  const notShown = [...byId.values()].filter(({ label, rect }) =>
+    label && area(rect) > area(screen) / 2 && !words.some((said) => said.includes(label)))
   for (const [id, element] of byId) {
-    if (!isVisible(element.rect)) continue
+    if (!isVisible(element.rect) || notShown.some((page) => isIn(element, page))) continue
     // What `accessibilityRepresentation` builds for VoiceOver reports itself as well, in the same place.
     const known = elements.find((one) => one.name === element.name && one.label === element.label && one.level === element.level
       && sameRect(one.rect, element.rect) && !isIn(one, element) && !isIn(element, one))
@@ -174,10 +188,14 @@ const overlay = 90
  * Says for each control of the system whether it lies on the screen, on a sheet or above everything. iOS takes a screen
  * out of the tree while something covers it.
  */
-function sortIntoLevels(theirs, spoken, mine) {
+function sortIntoLevels({ elements: theirs, spoken, all }, mine) {
   const app = theirs.filter(({ name, isFloating }) => !isFloating && name !== 'Keyboard')
-  const says = (element) => app.some((other) => isSame(other, element)) ||
-    spoken.some((other) => other.label.includes(element.label) && meets(other.rect, element.rect))
+  const middle = ({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2, width: 0, height: 0 })
+  // A symbol has other words for VoiceOver than its name, and is in the middle of its avatar. Other views are in the tree
+  // without a word, but in their place.
+  const says = (element) => app.some((other) => other.label === element.label || isSame(other, element)) ||
+    spoken.some((other) => other.label.includes(element.label) && meets(other.rect, element.rect)) ||
+    all.some(({ type, rect }) => sameRect(rect, element.rect) || (type === 'Image' && holds(middle(element.rect), middle(rect), 1)))
   /** Its components say something, and nothing of that is in the tree. */
   const isCovered = (level) => {
     const here = mine.filter((element) => element.level === level && element.label)
@@ -213,8 +231,9 @@ function findPinned(theirs, mine) {
       while (up && up !== element) up = up.parent
       return up
     })
+    const same = near.filter((other) => isSame(other, element))
     const known =
-      near.find((other) => isSame(other, element)) ??
+      same.find(({ label, rect }) => label === element.label || sameRect(rect, element.rect)) ?? same[0] ??
       near.find((other) => family.some((one) => isSame(other, one))) ??
       near.filter((other) => holds(other.rect, element.rect, 1)).sort((a, b) => area(a.rect) - area(b.rect))[0] ??
       near.find(({ rect, isPinned }) => isPinned && holds(element.rect, rect, 1))
@@ -225,20 +244,24 @@ function findPinned(theirs, mine) {
 function assemble({ own, system, screen: frame }) {
   const screen = toRect(frame)
   const base = { kind: 'system', name: 'Screen', label: '', rect: screen, level: 0 }
-  const mine = ownElements(own, screen)
-  const { elements: theirs, spoken } = systemElements(system, screen, mine.filter(({ name }) => name === 'Sheet'))
-  const sheets = sortIntoLevels(theirs, spoken, mine)
+  const mine = ownElements(own, screen, flat(system).map(({ label }) => label ?? ''))
+  const tree = systemElements(system, screen, mine.filter(({ name }) => name === 'Sheet'))
+  const { elements: theirs } = tree
+  const sheets = sortIntoLevels(tree, mine)
   findPinned(theirs, mine)
   const isLevel = (a, b) => a.level === b.level && a.isPinned === b.isPinned
 
-  // A component of the library already tells more about its own text and symbols than the system does.
-  const kept = theirs.filter((element) => !isPart(element) ||
-    !mine.some((other) => other.name !== 'Sheet' && isLevel(other, element) && holds(other.rect, element.rect, 2)))
+  // A component of the library already tells more about its own text and symbols than the system does. What is in the rows of
+  // a whole column is not its own.
+  const isOfRow = (other, { parent }) => parent?.name === 'Row' && holds(other.rect, parent.rect)
+  const kept = theirs.filter((element) => !isPart(element) || !mine.some((other) => other.name !== 'Sheet' &&
+    isLevel(other, element) && holds(other.rect, element.rect, 3) && !isOfRow(other, element)))
   for (const element of kept) while (element.parent && !kept.includes(element.parent)) element.parent = element.parent.parent
-  const smallest = (list) => list.sort((a, b) => area(a.rect) - area(b.rect))[0]
-  /** What scrolls reaches beyond the view in which it does. */
-  const scrollsIn = (outer, inner) => ['List', 'ScrollView'].includes(outer.name) &&
-    outer.rect.x <= inner.rect.x && right(inner.rect) <= right(outer.rect) && meets(outer.rect, inner.rect)
+  /** What holds all of it is nearer than what it scrolls in. */
+  const nearest = (list, { rect }) => list.sort((a, b) => holds(b.rect, rect) - holds(a.rect, rect) || area(a.rect) - area(b.rect))[0]
+  /** What scrolls reaches beyond the view in which it does, down or to the side. */
+  const scrollsIn = ({ name, rect: outer }, { rect: inner }) => ['List', 'ScrollView'].includes(name) && meets(outer, inner) &&
+    ((outer.x <= inner.x && right(inner) <= right(outer)) || (outer.y <= inner.y && bottom(inner) <= bottom(outer)))
   const fits = (outer, inner) => outer !== inner && isLevel(outer, inner) && !isPart(outer) &&
     (holds(outer.rect, inner.rect, 1) || scrollsIn(outer, inner))
 
@@ -246,20 +269,20 @@ function assemble({ own, system, screen: frame }) {
   for (const element of mine) {
     if (element.name === 'Sheet') continue
     const { parent } = element
-    element.parent = smallest(kept.filter((other) =>
+    element.parent = nearest(kept.filter((other) =>
       fits(other, element) && (!parent || parent.name === 'Sheet' ||
-        (fits(parent, other) && !sameRect(parent.rect, other.rect))))) ?? parent
+        (fits(parent, other) && !sameRect(parent.rect, other.rect)))), element) ?? parent
   }
   // A control of the system inside a component: the buttons in a bar of the library.
   for (const element of kept) {
     const { parent } = element
     const above = new Set()
     for (let up = parent; up; up = up.parent) above.add(up)
-    element.parent = smallest(mine.filter((other) =>
+    element.parent = nearest(mine.filter((other) =>
       other.name !== 'Sheet' && fits(other, element) && !sameRect(other.rect, element.rect) &&
       (!other.parent || above.has(other.parent) || other.parent.name === 'Sheet') &&
-      (!parent || fits(parent, other)))) ?? parent ??
-      smallest(sheets.filter((sheet) => sheet.level === element.level && holds(sheet.rect, element.rect, 60)))
+      (!parent || fits(parent, other))), element) ?? parent ??
+      nearest(sheets.filter((sheet) => sheet.level === element.level && holds(sheet.rect, element.rect, 60)), element)
   }
   for (const sheet of sheets) {
     for (const element of [...kept, ...mine]) {
@@ -268,6 +291,8 @@ function assemble({ own, system, screen: frame }) {
   }
   const elements = [base, ...kept, ...mine]
   for (const element of elements) if (element !== base) element.parent ??= base
+  // A picture that fills a button is larger than that, and cut at its edge.
+  for (const element of elements) if (element.name === 'Image' && !containers.has(element.parent.name)) element.visible ??= element.parent.rect
   return elements
 }
 
@@ -366,6 +391,29 @@ function inspect(element, siblings) {
   }
 }
 
+/**
+ * In a row that is chosen and filled with the accent colour, iOS makes words and symbols white, and the recorder only hears the
+ * colour that they have in the other rows. The picture says how white they are: a name is, and what stands below it only by half.
+ */
+function readChosenRows({ own, system, screen }, file) {
+  const rows = flat(system).filter(({ type, isSelected }) => type === 'Cell' && isSelected).map(({ frame }) => toRect(frame))
+  if (rows.length === 0) return
+  const picture = new Picture(file, screen[2])
+  const isSeen = ({ x, y, width, height }) => picture.point(x + width / 2, y + height / 2) !== undefined
+  for (const row of rows.filter(isSeen)) {
+    const ground = picture.ground(row)
+    if (!isTint(ground)) continue
+    for (const { frame, facts: { tokens } } of own) {
+      const place = toRect(frame)
+      const token = tokens.find(({ property }) => property === 'foreground')
+      // A tag or a picture with a ground of its own keeps its colours.
+      if (!token || tokens.some(({ property }) => property === 'background') || !holds(row, place) || !isSeen(place)) continue
+      const [red, green] = picture.colour(place, ground).map((one, index) => (one - ground[index]) / (255 - ground[index]))
+      if (Math.abs(red - green) < 0.1) token.color = [1, 1, 1, red]
+    }
+  }
+}
+
 /** @param canvas What the picture has around it: one flow has pictures of one size, and a phone that folds has two. */
 function convertScreen(story, id, recording, canvas) {
   const elements = assemble(recording)
@@ -385,11 +433,14 @@ function convertScreen(story, id, recording, canvas) {
   })
   const { rect: screen } = elements[0]
   const depth = (element) => (element.parent ? depth(element.parent) + 1 : 0)
+  /** What is in something else counts as no larger than that, also when it scrolls there or iOS rounds them differently. */
+  const size = ({ rect, parent }) => Math.min(area(rect), parent ? size(parent) : Infinity)
   // The first area that contains the pointer wins: what lies on top, then what is smaller, then what is deeper.
   const hits = elements
     .map((element, position) => ({ element, position }))
     .sort((a, b) =>
-      b.element.level - a.element.level || Boolean(b.element.isPinned) - Boolean(a.element.isPinned) || area(a.element.rect) - area(b.element.rect) || depth(b.element) - depth(a.element))
+      b.element.level - a.element.level || Boolean(b.element.isPinned) - Boolean(a.element.isPinned) || size(a.element) - size(b.element) || depth(b.element) - depth(a.element) ||
+      a.element.kind.localeCompare(b.element.kind))
     .map(({ element: { rect, visible = screen }, position }) => [
       Math.max(screen.x, visible.x, rect.x), Math.max(screen.y, visible.y, rect.y),
       Math.min(right(screen), right(visible), right(rect)), Math.min(bottom(screen), bottom(visible), bottom(rect)), position,
@@ -459,10 +510,11 @@ async function convertFlow({ name, story, graph, component }, encode) {
     const other = origins?.otherApp(recording)
     if (other) throw Error(`${name}: ${id} shows ${other}. Only screens of our own app are handed out`)
     const file = join(folder, id)
-    const frame = convertScreen(story, id, recording, size)
     const png = readFileSync(file + '.png')
     const own = sizes[id]
     if (!isOfScreen(png, own)) throw Error(`${name}: the picture of ${id} is not of the screen that the app was on`)
+    readChosenRows(recording, file + '.png')
+    const frame = convertScreen(story, id, recording, size)
     const isSmaller = own.width < size.width || own.height < size.height
     if (isSmaller && !recorded.folds) throw Error(`${name}: ${id} has another size`)
     const pixels = png.readUInt32BE(16) / own.width
