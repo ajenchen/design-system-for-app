@@ -286,13 +286,24 @@ final class TextBehaviourTests: XCTestCase {
         // What the app has. The page shows it below the text.
         let others = ["", "RichText", "借用須知", "會出現在預約的頁面。", "存起來的文字"] as NSArray
         let kept = app.staticTexts.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
+        let text = { editor.value as? String ?? "" }
+        let state = { [text(), kept.exists ? kept.label : ""] }
+        // What was there before two lines became one. Each of them has to come back.
+        var seen: [[String]] = []
+        let note = {
+            self.pause(0.5)
+            seen.append(state())
+        }
         // Return behind the space for the marker leaves it there. Then no words any more, and Delete once more.
         let empty = { (item: String) in
             app.typeText(item)
             press([(.rightArrow, [])])
             app.typeText("\n鞋子")
             press([(.upArrow, []), (.leftArrow, .command), (.rightArrow, [])])
-            for _ in 0..<2 { app.typeText(XCUIKeyboardKey.delete.rawValue) }
+            for _ in 0..<2 {
+                note()
+                app.typeText(XCUIKeyboardKey.delete.rawValue)
+            }
         }
         let cases: [(name: String, stored: String, write: () -> Void)] = [
             ("between", "- 手套\n- \n1. 雨衣", {
@@ -313,9 +324,49 @@ final class TextBehaviourTests: XCTestCase {
             ("deleted", "- 手套和鞋子", {
                 app.typeText("- 手套\n" + XCUIKeyboardKey.delete.rawValue + "和鞋子")
             }),
-            // The first one of the text ends its list. Any other goes back to the line before, with its space.
+            // The first one of the text ends its list. Any other goes back to the line before.
             ("first", "\n- 鞋子", { empty("- 手") }),
-            ("below", "雨衣 \n- 鞋子", { empty("雨衣\n- 手") }),
+            ("below", "雨衣\n- 鞋子", { empty("雨衣\n- 手") }),
+            // Words come to the line before too, and what is there has another list or none. By Delete, by a paste and by
+            // Cut.
+            ("joined", "雨衣手套手套", {
+                app.typeText("雨衣\n- 手套")
+                press([(.leftArrow, [.command, .shift])])
+                app.typeKey("c", modifierFlags: .command)
+                press([(.leftArrow, [])])
+                note()
+                app.typeText(XCUIKeyboardKey.delete.rawValue + "\n- ")
+                press([(.leftArrow, .shift)])
+                note()
+                app.typeKey("v", modifierFlags: .command)
+                XCTAssertTrue(app.staticTexts["雨衣手套手套"].waitForExistence(timeout: 5), app.debugDescription)
+                app.typeText("\n- ")
+                press([(.leftArrow, .shift)])
+                note()
+                app.typeKey("x", modifierFlags: .command)
+            }),
+            // By a word that is typed instead, and by the other Delete.
+            ("over", "雨衣和的鞋套", {
+                app.typeText("雨衣\n- 手套")
+                press([(.leftArrow, .command), (.rightArrow, [])])
+                app.typeText(XCUIKeyboardKey.delete.rawValue)
+                press([(.leftArrow, .shift)])
+                note()
+                app.typeText("和\n- ")
+                press([(.leftArrow, [])])
+                app.typeText("的")
+                note()
+                press([(.forwardDelete, [])])
+                app.typeText("鞋")
+            }),
+            ("beneath", "- 手套雨衣", {
+                app.typeText("- 手套\n\n")
+                note()
+                app.typeText(XCUIKeyboardKey.delete.rawValue + "\n\n雨衣")
+                press([(.leftArrow, .command)])
+                note()
+                app.typeText(XCUIKeyboardKey.delete.rawValue)
+            }),
             ("pasted", "- 手套\n- 手套\n- 鞋子", {
                 app.typeText("- 手套")
                 press([(.leftArrow, .shift), (.leftArrow, .shift)])
@@ -342,10 +393,10 @@ final class TextBehaviourTests: XCTestCase {
             XCTAssertTrue(editor.waitForExistence(timeout: 20))
             editor.tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+            seen = []
             write()
             XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
-            let text = { editor.value as? String ?? "" }
-            let state = { [text(), kept.exists ? kept.label : ""] }, last = state()
+            let last = state()
             // Says each step at once: nothing comes after one that stops the app.
             let step = { (keys: XCUIElement.KeyModifierFlags) -> [String] in
                 app.typeKey("z", modifierFlags: keys)
@@ -354,17 +405,20 @@ final class TextBehaviourTests: XCTestCase {
                 print("BACK \(name) \(keys == .command ? "back" : "again"): \(now)")
                 return now
             }
-            var steps = 0
+            var back = [last], steps = 0
             while !text().isEmpty, steps < 25 {
-                _ = step(.command)
+                let now = step(.command)
+                if now != back.last { back.append(now) }
                 steps += 1
             }
             XCTAssertEqual(text(), "", name)
+            XCTAssertEqual(seen.filter { !back.contains($0) }, [], "\(name): it does not come back")
             // Two more, because a new simulator may lose a key. Without anything to do again nothing happens.
             var said = (0..<steps + 2).map { _ in step([.command, .shift]) }
             XCTAssertEqual(said.last, last, name)
             while said.dropLast().last == last { said.removeLast() }
             XCTAssertTrue(zip(said, said.dropFirst()).allSatisfy { $0 != $1 }, "\(name) has an empty step: \(said)")
+            XCTAssertEqual(said, back.dropLast().reversed(), "\(name): done again in another way")
         }
     }
 
