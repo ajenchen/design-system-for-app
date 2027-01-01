@@ -166,13 +166,11 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("listed")
         app.descendants(matching: .any)["list.number"].firstMatch.tap()
         try recorder.shoot("numbered")
-        close("手套", "1. 手套")
+        close("• 手套", "1. 手套")
         // It ends a list too. What iOS notes of that may have the space for the marker in it.
         try recorder.restart()
         select("- 手套", 40)
         open()
-        XCTAssertTrue(list.waitForExistence(timeout: 5), "The panel has no lists")
-        list.tap()
         app.descendants(matching: .any)["list.dash"].firstMatch.tap()
         close("- 手套", "手套")
     }
@@ -327,9 +325,10 @@ final class TextBehaviourTests: XCTestCase {
         let press = { (keys: [(XCUIKeyboardKey, XCUIElement.KeyModifierFlags)]) in
             for (key, modifier) in keys { app.typeKey(key, modifierFlags: modifier) }
         }
-        // What the app has. The page shows it below the text.
+        // What the app has. The page shows it below the text. The words that the keyboard suggests are in another window.
         let others = ["", "RichText", "借用須知", "會出現在預約的頁面。", "存起來的文字"] as NSArray
-        let kept = app.staticTexts.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
+        let words = app.windows.firstMatch.staticTexts
+        let kept = words.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
         let text = { editor.value as? String ?? "" }
         let state = { [text(), kept.exists ? kept.label : ""] }
         // What is there on the way, and has to come back.
