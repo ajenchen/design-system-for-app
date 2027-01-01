@@ -98,12 +98,12 @@ private struct ListTop: Equatable {
 
 /// Where the list has no card at its top, it keeps the distance of iOS.
 @MainActor private func topOfList(around view: UIView) -> ListTop? {
-    guard let list = nearestList(to: view), let row = list.visibleCells.first else { return nil }
+    guard let list = nearestList(to: view), let style = list.visibleCells.first?.listStyle else { return nil }
     let page = CGRect(origin: .zero, size: list.bounds.size)
     let parts = list.collectionViewLayout.layoutAttributesForElements(in: page) ?? []
     let first = parts.filter { $0.representedElementCategory != .decorationView }.min { $0.frame.minY < $1.frame.minY }
     guard let first else { return nil }
-    let hasCards = row.traitCollection.listEnvironment == .insetGrouped
+    let hasCards = style == .insetGrouped
     // A row that begins at the edge of the list has no card: a name that people change, `ItemHeader`.
     let isCard = first.representedElementCategory == .cell && first.frame.minX > 0
     return ListTop(hasCards: hasCards, isCard: hasCards && isCard)
