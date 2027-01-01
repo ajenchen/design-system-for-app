@@ -125,6 +125,7 @@ private struct RichTextEmpty: View {
             } footer: {
                 Text("會出現在預約的頁面。")
             }
+            Button("換一份") { text = AttributedString("1. 雨衣\n2. 帽子") }
             if !text.characters.isEmpty {
                 Section("存起來的文字") { Text(String(text.characters)) }
             }
