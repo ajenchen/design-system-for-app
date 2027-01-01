@@ -16,7 +16,7 @@
     "- `contentState` 直接接在清單後面，`.refreshable`、搜尋和上下的列都寫在它後面，沒有內容時才照樣能用。",
     "- 沒有內容時，清單自己也要是空的：這個元件只疊在清單上面，不會把列藏起來。底色是 iOS 給空清單的。",
     "- 沒有清單的畫面掛在 `Color.clear` 上。",
-    "- 「再試一次」按下去會轉圈，`retry` 做完才停。要換成「正在載入」就在 `retry` 裡改狀態，位置不變。"
+    "- 按下「再試一次」以後要換成「正在載入」，就在 `retry` 裡改狀態，位置不變。"
   ],
   "DatePicker": [
     "選日期、時間，或兩個一起選。層級：**原生**，直接用系統的 `DatePicker` 和 `MultiDatePicker`。清單和表單裡用兩個小元件（**原生加固定組法**）：`DatePickerRow` 就是系統的 `DatePicker`，補上最大字級的缺口；`OptionalDatePicker` 處理「可以沒有日期」。"
@@ -32,9 +32,6 @@
   "ItemHeader": [
     "- 它自己就是一個 `Section`，不要再包一層。"
   ],
-  "LabeledContent": [
-    "一個名稱配一個值，用在詳情頁和表單。層級：**原生**，直接用系統的 `LabeledContent`。"
-  ],
   "Layout": [
     "數字是程式執行時向 iOS 問來的，表上寫的是 iOS 27.1 的值。`npm run ios:basis` 列出程式裡沒有名字的距離。"
   ],
@@ -49,7 +46,7 @@
     "- 只放在 `List` 或 `Form` 裡：列、線、底色和圓角都是清單的。頁面不是清單時，把這幾列放進一個 `List`，不另外做一張卡片。"
   ],
   "PeoplePicker": [
-    "- `selection` 是 `[PersonItem]` 就能選好幾位，是 `PersonItem?` 就只能選一位；推進下一頁的加 `.dismissesAfterChoice()`，選了就回去。可以沒有人時加 `none: \"無\"`，排在最前面。",
+    "- `selection` 是 `[PersonItem]` 就能選好幾位，是 `PersonItem?` 就只能選一位。其他的參數見 SelectionList 規格的「怎麼用」。",
     "- `PersonItem` 是這個元件庫共用的「一個人」：`id`、名字、第二行（`subtitle`，例如團隊）、照片（`image` 或網址 `imageURL`）。產品把自己的資料轉成它。"
   ],
   "PermissionRequest": [

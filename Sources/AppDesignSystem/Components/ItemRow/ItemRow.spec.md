@@ -76,8 +76,3 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: messa
 ## 無障礙
 
 - 整列讀成一句，先讀「未讀」。列尾的按鈕會變成這一列的動作（[combine](https://developer.apple.com/documentation/swiftui/accessibilitychildbehavior/combine)「a default action may become a named action」）。
-
-## 參考
-
-- [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)：「Keep item text succinct」。
-- iPhone 使用手冊的畫面：[郵件](https://support.apple.com/guide/iphone/check-your-email-iph461684497/ios)、[訊息](https://support.apple.com/guide/iphone/send-and-reply-to-messages-iph82fb73ba3/ios)。名字 17、時間 15，在同一條基線上。

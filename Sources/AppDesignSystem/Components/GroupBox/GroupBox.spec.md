@@ -31,7 +31,3 @@ GroupBox("做一個書架") {
 ## 不是 iOS 給的
 
 全部是 iOS 給的。
-
-## 參考
-
-- Apple：[Boxes](https://developer.apple.com/design/human-interface-guidelines/boxes)、[GroupBox](https://developer.apple.com/documentation/swiftui/groupbox)

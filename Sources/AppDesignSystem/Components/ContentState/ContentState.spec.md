@@ -48,17 +48,15 @@ Section("借用紀錄") {
 - 沒有清單的畫面掛在 `Color.clear` 上。
 - 標題的大小屬於那一頁，不屬於載入的狀態：還沒好、失敗、沒有權限、找不到，都跟有內容時用同一種，載入後內容才不會往上跳。`.navigationBarTitleDisplayMode(…)` 寫在切換狀態的外面。「捷徑」的「捷徑資料庫」沒有網路時和載入後，標題一樣大，也在同一個位置（模擬器的畫面：`offline-shortcuts-gallery`、`offline-shortcuts-gallery-loaded`）。
 - 頁面其他內容都好、只有一區有問題 → 只有那一區放 `ContentStateRow`，其他照常顯示，[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「display it as close to the problem as possible」。`.ready` 時它不佔位置。
-- 「再試一次」按下去會轉圈，`retry` 做完才停。要換成「正在載入」就在 `retry` 裡改狀態，位置不變。
-- 沒有網路時，網路一回來就自己載入一次，跟按「再試一次」是同一件事：`.offline` 的整頁和一區，元件自己做；留著舊內容、寫著「離線」的頁面加 `.onNetworkReturn(isOffline:load:)`。
-- 一區的下一步是一顆 `Button` 或 `Link`，不加樣式，清單把它排成自己的一列，跟[電池健康度](https://support.apple.com/zh-tw/101575)的下一步一樣。
-- 給得出下一步就給按鈕，[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「guide people on actions they can take, and give them a button or link to do so if possible」。
-- 按鈕不加樣式，樣子由 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 決定。
+- 按下「再試一次」以後要換成「正在載入」，就在 `retry` 裡改狀態，位置不變。
+- 網路一回來，`.offline` 的整頁和一區自己會載入；留著舊內容、寫著「離線」的頁面加 `.onNetworkReturn(isOffline:load:)`，見「不是 iOS 給的」（測試：testLoadsWhenNetworkIsBack）。
+- 下一步是一顆 `Button` 或 `Link`，不加樣式：整頁的樣子由 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 決定，一區的由清單排成自己的一列，跟[電池健康度](https://support.apple.com/zh-tw/101575)的下一步一樣。
 - 兩顆以上時，每一顆自己佔44高，一顆接著一顆，按得到的範圍才不會疊在一起；只有一顆時位置不變。[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)：「a button needs a hit region of at least 44x44 pt」；測試：testActionsDoNotOverlap。
 - 標題說哪一件事，不寫「載入失敗」「錯誤」，也不寫錯誤代碼；說明寫原因或怎麼解決，不怪使用者。[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「avoid blame, and be clear about what someone can do to fix it」；[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)：「Avoid writing a title that doesn’t convey useful information」。
 
 ## iOS 給的
 
-整頁是 iOS 的 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 和 `ProgressView`，樣子不設定，只有按鈕按得到的範圍是我們加大的，只有一顆時，字和字之間的距離不變；實測：contentstate-page-words、contentstate-page-action、contentstate-page-action-width、contentstate-page-action-colour、contentstate-page-top。轉圈馬上出現，不先等，[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)：「Show something as soon as possible」。一區裡的見下表。
+整頁是 iOS 的 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 和 `ProgressView`，樣子不設定；實測：contentstate-page-words、contentstate-page-action、contentstate-page-action-width、contentstate-page-action-colour、contentstate-page-top。轉圈馬上出現，不先等，[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)：「Show something as soon as possible」。一區裡的見下表。
 
 ## 在 iOS 哪裡做同一件事
 
@@ -91,7 +89,3 @@ Section("借用紀錄") {
 | 「移除過濾條件」 | 過濾後沒有東西時，在頁面中間，跟 `ContentUnavailableView` 的圖示和字一起 | 有：「照片」放在過濾選單的最後，頁面上只寫沒有項目 | 不用再打開選單找 | Apple 規範：[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「Provide clear next steps on any blank screens」；測試：testTargetOfTextButton；位置：跟「照片」不一樣，Apple 說空的畫面上要看得到下一步 |
 | 按下「再試一次」 | 轉圈，字換成「重試中⋯」，做完才停；旁白也說，又失敗就再說一次哪裡失敗 | 有：`UIButton` 自己會，SwiftUI 的按鈕沒有 | 知道按到了，還在等 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Configure a button to display an activity indicator when you need to provide feedback about an action that doesn’t instantly complete」；測試：testTryingAgain |
 | 旁白 | 狀態改變時讀出標題，標題沒變就讀出新的說明；畫面剛打開時照一般順序讀 | 沒有 | 看不到畫面換了 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話 |
-
-## 參考
-
-- Apple：[ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview)、[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)（盡快顯示東西，不要留白）

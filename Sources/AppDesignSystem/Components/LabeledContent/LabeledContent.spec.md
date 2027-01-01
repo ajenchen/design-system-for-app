@@ -1,6 +1,6 @@
 # LabeledContent
 
-一個名稱配一個值，用在詳情頁和表單。層級：**原生**，直接用系統的 `LabeledContent`。
+一個名稱配一個值，用在詳情頁和表單。層級：**原生**，直接用系統的 [`LabeledContent`](https://developer.apple.com/documentation/swiftui/labeledcontent)。
 
 ## 怎麼用
 
@@ -42,7 +42,3 @@ LabeledContent("電話") { Link(number, destination: url) }
 ## 不是 iOS 給的
 
 全部是 iOS 給的。
-
-## 參考
-
-- [SwiftUI `LabeledContent`](https://developer.apple.com/documentation/swiftui/labeledcontent)

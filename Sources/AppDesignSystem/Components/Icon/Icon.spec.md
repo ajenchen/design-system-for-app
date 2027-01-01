@@ -86,8 +86,7 @@ ContentUnavailableView("離線", systemImage: "wifi.slash")          // 單獨�
 ## 無障礙
 
 - 單獨的 `Image` 給 `.accessibilityLabel`；旁邊的文字已經說了，就加 `.accessibilityHidden(true)`。`Label` 自己會處理。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Exclude purely decorative images」。
-- 狀態不只靠顏色，每一種的形狀也不同。[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Convey information with more than color alone」。
 
 ## 參考
 
-- Apple：[Icons](https://developer.apple.com/design/human-interface-guidelines/icons)、[SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols)
+- Apple：[Icons](https://developer.apple.com/design/human-interface-guidelines/icons)

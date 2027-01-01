@@ -31,7 +31,6 @@
 | 今天 | 讀 `@Environment(\.today)`，init 不收 `today`。只有預覽和測試會設定它 |
 | 欄位 | 先名稱再 id：`FilterField.text("名稱", id: "name")`。人的參數叫 `people` |
 | 取消和關閉 | 見 NavigationBar 規格的「動作放哪裡」 |
-| 按得到的範圍、間距 | 見 Layout 規格的「無障礙」和「元件裡的間距」 |
 
 ## 依據怎麼寫
 

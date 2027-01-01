@@ -85,4 +85,4 @@ ItemRow(item.name)
 
 ## 參考
 
-- Apple：[Pull-down buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons)、[Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)、[Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)、[Menus](https://developer.apple.com/design/human-interface-guidelines/menus)、[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)、[swipeActions](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))
+- Apple：[Pull-down buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons)、[Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)、[Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)、[Menus](https://developer.apple.com/design/human-interface-guidelines/menus)、[swipeActions](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))

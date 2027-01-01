@@ -2,10 +2,6 @@
 
 app 最上層的主要區域。層級：**原生**。用 `TabView` 加 `Tab`，不自己畫一條。元件庫只補一件：`.hidesTabBarAtBottom()`，見「往下一層」。
 
-## 何時用
-
-- app 有幾個常常來回切換的主要區域，[Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)：「A tab bar lets people navigate between top-level sections of your app」。
-
 ## 何時不用
 
 | 情況 | 改用 |
@@ -21,9 +17,9 @@ app 最上層的主要區域。層級：**原生**。用 `TabView` 加 `Tab`，�
 | 名稱 | 圖一定配字，字盡量只有一個詞 | Tab bars：「Include tab labels to help with navigation」；Tab bars：「Use single words whenever possible」 |
 | 符號 | 給沒有填滿的那一種，系統會換成填滿的 | Enhancing your app’s content with tab navigation：「use the outline variant. The system automatically selects the filled variant when it appears in a tab bar」 |
 | 沒有內容或沒有權限 | 分頁不停用也不藏起來，在那一區裡說明 | Tab bars：「Don’t disable or hide tab bar buttons, even when their content is unavailable」；Tab bars：「If a section is empty, explain why its content is unavailable」 |
-| 徽章 | 只給重要、需要人注意的事；看過就更新數字，剩零就不見 | Tab bars：「Reserve badges for critical information so you don’t dilute their impact and meaning」；Notifications：「Keep badges up to date」 |
+| 徽章 | 見 `Badge.spec.md` | — |
 | 切走再回來 | 還在原來的地方：每個分頁裡面各有一個 `NavigationStack` | Tab bars：「preserving the current navigation state within each section」 |
-| 往下一層 | 分頁列留著，只有面板和全螢幕可以蓋住它。底部要放自己的東西的那一頁，例如留言輸入列、選取時的動作，不把東西疊在分頁列上面：分頁列在下面時，那一頁把它收起來，寫 `.hidesTabBarAtBottom()`。iPad 的在上面，iPhone Duo 摺起來或打開橫拿時在旁邊（`layout-field-in-tabs`），都留著。寬不代表不在下面：iPhone Duo 打開直拿時跟 iPad 一樣寬，分頁列還是在下面（測試：testFieldTakesThePlaceOfTheTabs）。Apple 的哪些 app 這樣做，見 Layout 規格的「不是 iOS 給的」 | Tab bars：「Make sure the tab bar is visible when people navigate to different sections of your app. If you hide the tab bar, people can forget which area of the app they’re in. The exception is when a modal view covers the tab bar, because a modal is temporary and self-contained」；Tab bars：「If you need to provide controls that act on elements in the current view, use a toolbar instead」；實測：floating-bottom-in-tabs |
+| 往下一層 | 分頁列留著，只有面板和全螢幕可以蓋住它。底部要放自己的東西的那一頁，例如留言輸入列、選取時的動作，不把東西疊在分頁列上面：那一頁寫 `.hidesTabBarAtBottom()`：分頁列在下面時收起來，在上面或旁邊時留著（`layout-field-in-tabs`），它自己分得出來（測試：testFieldTakesThePlaceOfTheTabs）。Apple 的哪些 app 這樣做，見 Layout 規格的「不是 iOS 給的」 | Tab bars：「Make sure the tab bar is visible when people navigate to different sections of your app. If you hide the tab bar, people can forget which area of the app they’re in. The exception is when a modal view covers the tab bar, because a modal is temporary and self-contained」；Tab bars：「If you need to provide controls that act on elements in the current view, use a toolbar instead」；實測：floating-bottom-in-tabs |
 
 ## 怎麼用
 

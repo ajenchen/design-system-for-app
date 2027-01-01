@@ -112,7 +112,7 @@
 
 在 Mac 上改了程式，要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在 Mac 上的不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert`。
 
-升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。範本的檔案會跟著升級，產品改過的只列出來。
+升級照套件的 `README.md`，看過畫面後開 PR。
 
 ## plan.md
 

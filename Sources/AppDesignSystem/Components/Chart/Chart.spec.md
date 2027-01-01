@@ -83,7 +83,3 @@ Chart(places) { place in                                       // 名稱長：�
 
 - 每個點都要有[名稱和數值](https://developer.apple.com/design/human-interface-guidelines/charts)，日期寫全名，不寫「一」「二」。
 - 同一個位置有好幾個 mark 時，例如幾條折線、疊起來的長條，寫在 mark 上的名稱不會被唸：iOS 合成一句「介於820到310之間，3個系列」，日期也不對（`chart-lines`）。在 `Chart` 上加 [`.accessibilityChildren`](https://developer.apple.com/documentation/swiftui/view/accessibilitychildren(children:))，一個月一個元素：「2026年9月」，「圖書室820人次、木工坊310人次、攝影棚540人次」。
-
-## 參考
-
-- Apple：[Charts](https://developer.apple.com/design/human-interface-guidelines/charts)、[Charting data](https://developer.apple.com/design/human-interface-guidelines/charting-data)、[Swift Charts](https://developer.apple.com/documentation/charts)
