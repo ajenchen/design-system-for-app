@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import catalog from '../../../../../Catalog/Catalog/App/Catalog.swift?raw'
 import { useConverted } from '../converted.ts'
-import { byOrder, exampleName, exampleStoryId, groupsIn, type Component, type Product } from '../graph.ts'
+import { byOrder, exampleName, exampleStoryId, groupsIn, isOnlyForTests, type Component, type Product } from '../graph.ts'
 import { levelIn, readNotNative } from '../not-native.ts'
 import { ownFolder, type OwnSpec } from '../own.ts'
 
@@ -29,7 +29,9 @@ const drawings = import.meta.glob<string>('../../../../../Sources/AppDesignSyste
 
 const fileName = (path: string, ending: string) => path.slice(path.lastIndexOf('/') + 1, -ending.length)
 
-export const components = Object.values(definitions).sort((a, b) => a.component.localeCompare(b.component))
+export const components = Object.values(definitions)
+  .map((one) => ({ ...one, examples: one.examples.filter((example) => !isOnlyForTests(example)) }))
+  .sort((a, b) => a.component.localeCompare(b.component))
 export const groups = groupsIn(catalog).map((name) => ({
   name,
   components: components.filter((one) => one.group === name),

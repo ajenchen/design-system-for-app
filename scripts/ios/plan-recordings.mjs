@@ -16,8 +16,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
-import { devices, devicesOf } from '../../apps/template/src/ios/graph.ts'
-import { components, products, recordings, root } from './definitions.mjs'
+import { devices, devicesOf, isOnlyForTests } from '../../apps/template/src/ios/graph.ts'
+import { products, recordings, root, sets } from './definitions.mjs'
 import { download, newestRecordings } from './fetch-recordings.mjs'
 import { plan as planStates } from './states.mjs'
 import { blocksIn, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
@@ -143,11 +143,11 @@ function sources(changes = new Map()) {
    */
   const withStates = (name, print, secondsForScreen) => {
     const taken = states[name] ?? []
-    const steps = Object.keys(names.get(name).graph.nodes).length
+    const steps = Object.keys(names.get(name)?.graph.nodes ?? {}).length
     const all = taken.length > 0 ? hash([print.all, ...taken, ...stepsInto(taken, code(join(root, statesFile)))]) : print.all
     return { ...print, all, screens: steps + taken.length, seconds: steps * secondsForScreen + taken.length * 10 }
   }
-  for (const { component, examples: list } of components) {
+  for (const { component, examples: list } of sets) {
     const { file, text } = lists.get(component)
     for (const example of list) {
       const steps = [example.tap, example.press, example.swipe, example.waitFor]
@@ -156,7 +156,7 @@ function sources(changes = new Map()) {
       const print = fingerprint([line, JSON.stringify(steps)], namedIn(line, file), (one) => basename(dirname(one.file)) === component)
       for (const device of devicesOf(example)) {
         const name = `${component.toLowerCase()}-${example.id}${device === 'iphone' ? '' : `-${device}`}`
-        if (!names.has(name)) throw Error(`plan-recordings and graph.ts disagree about the name ${name}`)
+        if (!names.has(name) && !isOnlyForTests(example)) throw Error(`plan-recordings and graph.ts disagree about the name ${name}`)
         result[name] = { ...withStates(name, print, 4), device }
       }
     }

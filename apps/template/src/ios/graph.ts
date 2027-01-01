@@ -20,7 +20,7 @@ export const devicesOf = (definition: { devices?: string[]; iphone?: boolean }):
   (Object.keys(devices) as Device[]).filter((device) =>
     device === 'iphone' ? definition.iphone !== false : definition.devices?.includes(device))
 
-export type Example = { id: string; title: string; detail: string; proof?: boolean; tap?: string; press?: string; swipe?: string; pull?: string; waitFor?: string; thenTap?: string; fullScreen?: boolean; devices?: string[] }
+export type Example = { id: string; title: string; detail: string; proof?: boolean; only?: string; tap?: string; press?: string; swipe?: string; pull?: string; waitFor?: string; thenTap?: string; fullScreen?: boolean; devices?: string[] }
 
 export type Component = { component: string; group: string; summary: string; examples: Example[] }
 
@@ -42,6 +42,9 @@ export const isSet = (component: string) => component === faultSet || component 
  * an example: the catalog app, the sidebar and the page of its component leave it out. A link still opens it.
  */
 export const isProof = ({ component }: { component: string }, { proof }: Example) => component === layoutSet || proof === true
+
+/** A page that tests open and measure, and nobody looks at. It has no picture, and nothing lists it. */
+export const isOnlyForTests = ({ only }: Example) => only === 'test'
 
 /** What the sidebar has a line for. */
 export const isPublic = (component: { component: string }, example: Example) =>
