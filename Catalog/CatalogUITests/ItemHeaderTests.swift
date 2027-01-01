@@ -6,8 +6,7 @@ import XCTest
 final class ItemHeaderTests: XCTestCase {
     func testNameStandsOnce() throws {
         continueAfterFailure = true
-        let isWanted = try ScreenRecorder.isWanted("itemheader-name-once", in: "ItemHeader", devices: ["ipad", "duo"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["ipad", "duo"])
         let app = try ScreenRecorder("itemheader-name-once", scene: "ItemHeader/thing").app
         let list = app.collectionViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 10))
@@ -22,8 +21,7 @@ final class ItemHeaderTests: XCTestCase {
     /// The numbers are from Apple's picture of the page of an app in the App Store, which the simulator does not have.
     /// One point is what can be read there: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
     func testStandsAsInTheAppStore() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemheader-get", in: "ItemHeader", devices: ["ipad", "duo"])
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("itemheader-get", scene: "ItemHeader/thing")
         let list = recorder.app.collectionViews.firstMatch
         let button = list.buttons["借用"].firstMatch
@@ -45,8 +43,7 @@ final class ItemHeaderTests: XCTestCase {
 
     /// The name is never cut: it begins at the top of the picture, and the button gives way.
     func testLongNameMovesTheButton() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemheader-long-name", in: "ItemHeader")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemheader-long", in: "ItemHeader")
         let app = try ScreenRecorder("itemheader-long-name", scene: "ItemHeader/long").app
         let list = app.collectionViews.firstMatch
         let button = list.buttons["報名"].firstMatch
@@ -60,8 +57,8 @@ final class ItemHeaderTests: XCTestCase {
 
     /// On a folded iPhone Duo a long name has more lines. Opened again it has as many as at first, with no empty ones.
     func testNameCountsItsLinesAnew() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemheader-folded", in: "ItemHeader", devices: ["duo"], iphone: false)
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        // The page to write is recorded on the iPhone only, so this goes with the other one.
+        try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("itemheader-folded", scene: "ItemHeader/write")
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
         let name = recorder.app.descendants(matching: .any)
@@ -78,8 +75,7 @@ final class ItemHeaderTests: XCTestCase {
     /// A tap on the name begins to write there, and goes on when the name needs more lines: in `itemheader-write` the
     /// keyboard once went away in the third line. The button in the bar appears with the cursor and puts it away.
     func testNameIsWrittenInPlace() throws {
-        let isWanted = try ScreenRecorder.isWanted("itemheader-written", in: "ItemHeader")
-        try XCTSkipUnless(isWanted, "This run does not record it")
+        try skipUnlessWanted("itemheader-write", in: "ItemHeader")
         let recorder = try ScreenRecorder("itemheader-written", scene: "ItemHeader/write")
         let app = recorder.app
         let name = app.descendants(matching: .any).matching(

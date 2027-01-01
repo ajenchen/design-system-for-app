@@ -179,6 +179,12 @@ function sources(changes = new Map()) {
       result[name] = { ...withStates(name, print, 13), device }
     }
   }
+  // A test that asks for a recording nobody makes is never run, and nothing says so: five of ItemHeader were not for days.
+  for (const text of tests.map(code)) {
+    for (const [, name] of text.matchAll(/\b(?:isWanted|skipUnlessWanted)\("([^"\\]+)"/g)) {
+      if (!Object.values(devices).some(({ suffix }) => result[name + suffix])) throw Error(`A test waits for ${name}, which is no recording`)
+    }
+  }
   return result
 }
 
