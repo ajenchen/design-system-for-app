@@ -229,10 +229,10 @@ if [ -n "${failed:-}" ]; then
       ' "build/crash-$number.log" || cat "build/crash-$number.log"
   done < <(find ~/Library/Logs/DiagnosticReports -name "$scheme*.ips" -newer build/status-bar.log 2> /dev/null | sort)
   # A page that lays itself out again and again stops answering. UIKit names the view and what it depends on.
-  if true; then
+  if [ $number -gt 0 ] || [ -f build/stuck-1.log ]; then
     xcrun simctl spawn "$udid" log show --last 1h --style compact \
       --predicate "process == \"$scheme\" AND eventMessage CONTAINS[c] \"feedback loop\"" > build/loops.log 2>&1 || true
-    grep -i "loop detected" build/loops.log | cut -c1-6000 | head -3 || true
+    grep -i "loop detected" build/loops.log | cut -c1-1500 | head -3 || true
   fi
   if [ $number = 0 ] && grep -qE "is not running|The app crashed" build/test.log; then
     echo "The app was gone, but there is no crash report. The last it said:"

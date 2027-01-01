@@ -1,4 +1,3 @@
-import os
 import SwiftUI
 import UIKit
 
@@ -74,10 +73,7 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
             watchList()
             guard let value = read?(self), value != last else { return }
             guard !isEndless() else {
-                // `record.sh` looks for these words: of an app that ends here, a simulator keeps no other reason.
-                let message = "Feedback loop detected: \(last.map { "\($0)" } ?? "nothing"), then \(value)"
-                Logger().fault("\(message, privacy: .public)")
-                assertionFailure(message)
+                assertionFailure("This goes on for ever: \(last.map { "\($0)" } ?? "nothing"), then \(value)")
                 return
             }
             last = value

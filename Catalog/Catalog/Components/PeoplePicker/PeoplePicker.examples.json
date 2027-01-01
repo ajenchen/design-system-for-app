@@ -33,6 +33,12 @@
       "proof": true
     },
     {
+      "id": "missing",
+      "title": "選好的人不在名單裡",
+      "detail": "他列在「建議」的最前面，還拿得掉。",
+      "only": "test"
+    },
+    {
       "id": "one",
       "title": "只能選一位",
       "detail": "選新的會取代舊的。",

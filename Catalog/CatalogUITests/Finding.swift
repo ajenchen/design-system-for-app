@@ -21,23 +21,6 @@ extension XCUIApplication {
         return field.waitForExistence(timeout: 5) ? field : buttons["搜尋"].firstMatch
     }
 
-    /// The same on the page or the sheet that was opened last. What a sheet covers cannot be tapped. Beside a list the
-    /// page stands on its right, and there an iPhone Duo can have a button for the page and a field for the list.
-    /// Afterwards `typeText` of the app writes into it.
-    var searchOnTop: XCUIElement {
-        let ways = descendants(matching: .any).matching(NSPredicate(
-            format: "elementType == %d OR (elementType == %d AND label == %@)",
-            XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.button.rawValue, "搜尋"
-        ))
-        _ = ways.firstMatch.waitForExistence(timeout: 10)
-        let all = ways.allElementsBoundByIndex
-        guard let top = all.filter({ $0.isHittable }).max(by: { $0.frame.midX < $1.frame.midX }) ?? all.last
-        else { return ways.firstMatch }
-        // The field that somebody writes in comes first on iPad, so a number would mean the other one from then on.
-        let named = ways.matching(NSPredicate(format: "elementType == %d AND label == %@", top.elementType.rawValue, top.label))
-        return named.count == 1 ? named.firstMatch : top
-    }
-
     /// The way back from the page on top. A folded iPhone Duo has it in the column of buttons at the side.
     var back: XCUIElement { buttons.matching(identifier: "BackButton").onTop }
 
@@ -222,11 +205,7 @@ extension XCUIElementQuery {
     /// A sheet and what lies behind it can hold the same words. Only what is in the sheet can be tapped.
     var onTop: XCUIElement {
         _ = firstMatch.waitForExistence(timeout: 10)
-        // What lies behind a sheet is there before the sheet is.
-        for _ in 0..<8 {
-            if let top = allElementsBoundByIndex.last(where: { $0.isHittable }) { return top }
-            RunLoop.current.run(until: .now + 0.25)
-        }
-        return allElementsBoundByIndex.last ?? firstMatch
+        let all = allElementsBoundByIndex
+        return all.last { $0.isHittable } ?? all.last ?? firstMatch
     }
 }

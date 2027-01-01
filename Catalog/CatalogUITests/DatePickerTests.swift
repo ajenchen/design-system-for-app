@@ -86,6 +86,12 @@ final class DatePickerTests: XCTestCase {
         let wheels = app.pickerWheels, range = app.buttons["RelativeDatePicker.range"].firstMatch
         XCTAssertTrue(range.waitForExistence(timeout: 10))
         XCTAssertEqual(wheels.count, 0, "The wheel is closed until people ask for it")
+        app.button(beginningWith: "借出日").tap()
+        let same = app.buttons["相對範圍"].firstMatch
+        XCTAssertTrue(same.waitForExistence(timeout: 5), app.debugDescription)
+        same.tap()
+        XCTAssertTrue(same.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(range.label.contains("過去2個月"), "Another choice of the same is no other range: \(range.label)")
         range.tap()
         XCTAssertTrue(wheels.element(boundBy: 2).waitForExistence(timeout: 10), "There are three columns")
         let values = { (0...2).map { wheels.element(boundBy: $0).value as? String } }

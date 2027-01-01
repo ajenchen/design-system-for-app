@@ -2,6 +2,8 @@
 
 有 `app-design-system.json` 的資料夾是 iOS app，用 `@qijenchen/app-design-system` 做。這一節只管它，其他的照 `AGENTS.md` 和設計系統，跟沒有 iOS app 時一樣。
 
+使用者要流程圖（`ui-flow`）、原型或交接，先認是網頁還是 app；兩種都有又沒說，就問。app 的照 `ios-workflow.md`，不用網頁的元件。只是想先看走法，可以用網頁做示意：放在 app 的資料夾外，標明不是 iOS 的樣子。
+
 | 在 app 的資料夾裡 | 照誰的 |
 |---|---|
 | 工作原則、開 PR | `AGENTS.md` |
@@ -16,4 +18,4 @@
 5. 可以自己決定的只有分類色、狀態色、主色、一列的排法（`ItemRow` 的參數）、標籤的樣子和位置（`Tag`）。其他地方要跟 iOS 不同，使用者要明確說過那一樣，並寫進 `custom.json`：改了什麼、哪一行程式、他的原話、日期。沒說的、差不多的、覺得比較好看的，都不算。
 6. iPhone、iPad、iPhone Duo 都要能用，最低 iOS 26。版面看 size class 和寬度，不看裝置種類，也不看方向。
 
-`npm run ios:check` 擋得下違反這些的程式和計畫，不用 Mac 也不用網路；`npm run verify:consumer`、推送前的檢查和任何 CI 都會跑到。它看不出使用者是不是真的說過那句話，也看不出對人來說對不對：由沒參與做的人看，見 `ios-workflow.md` 的第 7 步。
+`npm run ios:check` 擋得下違反這些的程式和計畫，不用 Mac 和網路；`npm run build` 會跑它，CI 也會。它看不出使用者是不是真的說過那句話，也看不出對人來說對不對：由沒參與做的人看，見 `ios-workflow.md` 的第 7 步。

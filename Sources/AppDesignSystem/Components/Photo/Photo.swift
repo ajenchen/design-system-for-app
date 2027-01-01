@@ -20,6 +20,7 @@ public struct Photo: View {
     private let isRounded: Bool
     private let name: String?
 
+    @State private var attempt = 0
     @Environment(\.redactionReasons) private var redactionReasons
     @Environment(\.photoIsInButton) private var isInButton
     @Environment(\.photoIsInRow) private var isInRow
@@ -99,13 +100,20 @@ public struct Photo: View {
         if redactionReasons.contains(.placeholder) {
             NoPictureSymbol().inEmptyPlace()
         } else if let url {
-            ImageLoadedAgain(url: url) { phase, load in
+            AsyncImage(url: url) { phase in
                 switch phase {
                 case .success(let image): picture(image)
-                case .failure: failure(load).inEmptyPlace().preference(key: PhotoHasFailed.self, value: true)
+                case .failure(let error):
+                    failure
+                        .inEmptyPlace()
+                        .modifier(LoadingAgain { attempt += 1 })
+                        .onNetworkReturn(isOffline: error.isOffline) { attempt += 1 }
+                        .preference(key: PhotoHasFailed.self, value: true)
                 default: described(NoPictureSymbol(), state: word("正在載入照片", in: "Photo")).inEmptyPlace()
                 }
             }
+            // A new identity is the only way to make it load again.
+            .id(attempt)
         } else {
             described(NoPictureSymbol(), state: word("沒有照片", in: "Photo")).inEmptyPlace()
         }
@@ -125,24 +133,24 @@ public struct Photo: View {
 
     /// What iOS shows on a page without content, for a photo that stands alone and has room for it. Elsewhere the place
     /// only stays empty, as in Maps: `unreachable-maps-place-3-below-1`.
-    @ViewBuilder private func failure(_ load: @escaping () -> Void) -> some View {
+    @ViewBuilder private var failure: some View {
         if isInButton || isInRow {
             emptyAfterFailure
         } else {
             // Only the height counts. Beside the words iOS leaves more than a small photo has, and there it breaks them.
             ViewThatFits(in: .vertical) {
-                unavailable(load) { Label(failed, systemImage: "exclamationmark.triangle") }
+                unavailable { Label(failed, systemImage: "exclamationmark.triangle") }
                 // Two photos in a row on iPhone have no room for the symbol, but for the words and the button. iOS makes
                 // the title bold only beside a symbol: `photo-states`.
-                unavailable(load) { Text(failed).bold() }
+                unavailable { Text(failed).bold() }
                 emptyAfterFailure
             }
         }
     }
 
-    private func unavailable(_ load: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
+    private func unavailable(@ViewBuilder label: () -> some View) -> some View {
         ContentUnavailableView(label: label, actions: {
-            Button(word("再試一次"), action: load)
+            Button(word("再試一次")) { attempt += 1 }
                 .touchTarget()
                 .accessibilityIdentifier("Photo.retry")
         })
@@ -230,30 +238,6 @@ private extension View {
     /// As pale as the place of a photo in Maps: `unreachable-maps-place-3-below-1`.
     func inEmptyPlace() -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.tertiarySystemFill))
-    }
-}
-
-/// `AsyncImage` that loads again by itself what failed: when it comes back on the screen, and when the network is back.
-struct ImageLoadedAgain<Content: View>: View {
-    let url: URL?
-    /// The second one loads it again.
-    @ViewBuilder let content: (AsyncImagePhase, @escaping () -> Void) -> Content
-
-    @State private var attempt = 0
-
-    var body: some View {
-        let load = { attempt += 1 }
-        AsyncImage(url: url) { phase in
-            if let error = phase.error {
-                content(phase, load)
-                    .modifier(LoadingAgain(load: load))
-                    .onNetworkReturn(isOffline: error.isOffline) { load() }
-            } else {
-                content(phase, load)
-            }
-        }
-        // A new identity is the only way to make it load again.
-        .id(attempt)
     }
 }
 

@@ -11,6 +11,10 @@ enum TextFieldExamples: ExampleSet {
         case "units": FieldUnits()
         case "password": FieldPassword()
         case "longest": FieldLongest()
+        case "from-top": FieldsFromTop()
+        case "trial-rows": TrialRows()
+        case "trial-menus": TrialMenus()
+        case "trial-zhuyin": TrialZhuyin()
         case "ios": TextOfSystem()
         default: MissingExample(id: id)
         }
@@ -190,6 +194,25 @@ private struct FieldLongest: View {
             NumberFieldRow("押金", value: $deposit, in: 0...1_000_000, unit: "元（含來回運費）")
         }
         .scrollDismissesKeyboard(.immediately)
+    }
+}
+
+/// What is asked of all rows of a form, and another size of the text, must not take the fields away from who writes.
+private struct FieldsFromTop: View {
+    @State private var name = ""
+    @State private var seats: Int?
+    @State private var temperature: Int?
+    @State private var isLargest = false
+
+    var body: some View {
+        Form {
+            TextFieldRow("聯絡人", text: $name)
+            NumberFieldRow("名額", value: $seats, in: 1...30)
+            NumberFieldRow("氣溫", value: $temperature, in: -20...40)
+        }
+        .rows(.fromTop)
+        .toolbar { Button("換字級") { isLargest.toggle() } }
+        .dynamicTypeSize(isLargest ? .accessibility5 : .large)
     }
 }
 

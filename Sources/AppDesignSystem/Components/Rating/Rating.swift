@@ -10,10 +10,8 @@ public struct Rating: View {
 
     private let content: Content
 
-    /// Shows the average of what several people gave, from 0 to 5: the number, and behind it whole stars. Divided by
-    /// nobody it is no number, and counts as 0.
+    /// Shows the average of what several people gave, from 0 to 5: the number, and behind it whole stars.
     public init(_ average: Double) {
-        let average = average.isFinite ? average : 0
         content = .shown(Int(average.rounded()), average: average)
     }
 
