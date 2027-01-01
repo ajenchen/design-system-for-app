@@ -454,6 +454,8 @@ function selftest() {
   const known = { measure: readMeasures()[0].id, test: 'testWordsOfItemRow', screen: 'calendar-new', walk: 'system-screens-history', example: recordings[0].name }
   const table = (row, above = '') => [spec, `# Example\n\n## 規則\n\n${above}\n\n| 項目 | 規則 |\n|---|---|\n${row}\n\n## 參考\n\n- ${link}`]
   const isRight = [
+    ['number keys that go when somebody scrolls', [swift, 'struct Page: View { var body: some View { Form { NumberFieldRow("名額", value: $seats) }.scrollDismissesKeyboard(.immediately) } }']],
+    ['a row with number keys, whose page is elsewhere', [swift, 'struct Row: View { var body: some View { NumberFieldRow("名額", value: $seats) } }']],
     ['a link', table(`| 名稱 | 一行，${link} |`)],
     ['a page of 參考', table('| 名稱 | 一行，見 Lists |')],
     ['a measure', table(`| 名稱 | 離邊 16，實測：${known.measure} |`)],
@@ -519,6 +521,8 @@ function selftest() {
       ['Text("可借").frame(height: 60)', '高度'], ['Text("可借").font(.system(size: 13))', '大小寫死了'], ['HStack(alignment: .top) { Text("提醒") }', '自己對齊'], ['Card()\n    .background(Color(.systemGray6))', '底色'],
       ['Notice().listRowBackground(Color.yellow)', '底色'], ['List {}.listStyle(.plain)', '清單的樣子'], ['Text("可借").foregroundStyle(.black)', '顏色寫死了'], ['Image(systemName: "chevron.right")', '從右到左'],
       ['// It looks better.\nBadge().controlSize(.small)', '控制項'], ['if UIDevice.current.userInterfaceIdiom == .pad {}', '照裝置'], ['VStack(spacing: 12) {}', '距離要有名字'],
+      ['struct Page: View { var body: some View { Form { NumberFieldRow("名額", value: $seats) } } }', '數字鍵盤沒有收起來的鍵'],
+      ['struct Page: View { var body: some View { Form { TextField("手機", text: $phone).keyboardType(.phonePad) } } }', '數字鍵盤沒有收起來的鍵'],
     ].map(([code, fault]) => [code, [swift, code], code.split('\n').length, fault]),
     ...['news.app.swipeUp()', 'app.coordinate(withNormalizedOffset: .zero).tap()', 'let edge = app.frame.width'].map((code) => [code, [uiTest, code], 1, '從 app 算']),
   ]

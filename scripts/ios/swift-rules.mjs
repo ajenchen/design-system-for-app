@@ -27,6 +27,11 @@ function blocksOf(code) {
   return blocks
 }
 
+/** The lines with a keyboard that has no key to close it, on a page that does not close it when somebody scrolls. */
+const keysThatStay = (code) => blocksOf(code)
+  .filter(({ opener, inner }) => /\bstruct \w+/.test(opener) && /\b(?:Form|List|ScrollView)\b *[({]/.test(inner) && !inner.includes('.scrollDismissesKeyboard('))
+  .flatMap(({ at, inner }) => [...inner.matchAll(/\bNumberFieldRow\(|\.keyboardType\(\.(?:numberPad|decimalPad|phonePad|asciiCapableNumberPad)\)/g)].map(({ index }) => lineAt(code, at + index)))
+
 /** The texts of the code stay, its comments are gone. */
 const said = (text) => text.replace(/(^|\s)\/\/.*/g, (found) => ' '.repeat(found.length))
 const decides = (what) => `${what}由 iOS 決定，要寫依據`
@@ -60,7 +65,9 @@ export const faultsInSwift = (sources, hasReason) => sources.flatMap(({ file, te
   const above = (index) => lines.slice(0, index).findLastIndex((line) => !/^\s*(?:\.|\/\/|$)/.test(line))
   const member = (index) => lines.slice(0, index).findLastIndex((line) => /^\s*(?:@\w+ )*(?:private |public |static )*(?:var|func|let) .*\{\s*$/.test(line))
   const isReasoned = (index) => [index, above(index), member(index)].some((at) => at >= 0 && hasReason(lines, at)) || drawings.some(({ from, to }) => from <= index && index <= to)
-  return chosen.flatMap(([rule, fault, more]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault, ...more })))
+  const found = chosen.flatMap(([rule, fault, more]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault, ...more })))
+  const stays = [...new Set(keysThatStay(bare(text)))].map((index) => ({ file, index, fault: '數字鍵盤沒有收起來的鍵：`Form` 加 `.scrollDismissesKeyboard(.immediately)`' }))
+  return [...found, ...stays]
     .filter(({ index }) => !isReasoned(index) && isShown(lines.slice(index, index + 2).join('\n')))
 })
 

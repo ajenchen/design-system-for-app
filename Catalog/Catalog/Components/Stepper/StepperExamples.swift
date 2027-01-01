@@ -54,6 +54,7 @@ private struct StepperTyping: View {
                 Stepper("\(posters)張海報", value: $posters, in: 1...20)
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .task { isTyping = true }
     }
 }

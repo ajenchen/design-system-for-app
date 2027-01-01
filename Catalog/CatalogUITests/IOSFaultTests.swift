@@ -62,6 +62,19 @@ final class IOSFaultTests: XCTestCase {
         try recorder.finish()
     }
 
+    /// Do the number keys go when somebody scrolls, as Apple says of a form? When Apple has repaired it, the expected
+    /// failure does not come and this test fails: then no form needs `.scrollDismissesKeyboard(.immediately)`.
+    func testNumberKeys() throws {
+        let name = "iosfaults-number-keys"
+        try skipUnlessWanted(name, in: "IOSFaults")
+        let recorder = try ScreenRecorder("\(name)-walk", scene: "IOSFaults/number-keys")
+        let isClosed = recorder.app.closesKeyboardByScrolling()
+        try recorder.shoot("end")
+        let goes = { XCTAssertTrue(isClosed, "The number keys stay") }
+        XCTExpectFailure("iOS leaves them there", failingBlock: goes)
+        try recorder.finish()
+    }
+
     /// Can people read the last row of a list that is a little too long for the screen? When Apple has repaired it, the
     /// expected failure does not come and this test fails: then what `BarAboveList` adds below the last row goes.
     func testListComesBack() throws {

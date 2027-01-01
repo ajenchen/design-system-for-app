@@ -102,10 +102,10 @@ public struct NumberFieldRow: View {
         switch value {
         case .whole(let value):
             let format = NumberWithUnit(number: IntegerFormatStyle<Int>(), unit: unit)
-            TextField(title, value: value, format: format, prompt: prompt).closableKeyboard(.numberPad)
+            TextField(title, value: value, format: format, prompt: prompt).keyboardType(.numberPad)
         case .fraction(let value):
             let format = NumberWithUnit(number: Decimal.FormatStyle(), unit: unit)
-            TextField(title, value: value, format: format, prompt: prompt).closableKeyboard(.decimalPad)
+            TextField(title, value: value, format: format, prompt: prompt).keyboardType(.decimalPad)
         }
     }
 

@@ -129,6 +129,22 @@ struct FieldWithoutName: View {
     }
 }
 
+struct NumberKeys: View {
+    @State private var seats = 12
+    @FocusState private var isWriting: Bool
+
+    var body: some View {
+        Form {
+            LabeledContent("名額") {
+                TextField("名額", value: $seats, format: .number)
+                    .keyboardType(.numberPad)
+                    .focused($isWriting)
+            }
+        }
+        .task { isWriting = true }
+    }
+}
+
 struct ItalicWords: View {
     @Environment(\.isOurs) private var isOurs
 

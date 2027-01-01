@@ -9,39 +9,20 @@ import XCTest
 /// pictures come last.
 @MainActor
 final class TextBehaviourTests: XCTestCase {
-    /// The number pad has no key that closes it, and scrolling does not close it on a page of iOS that is not longer than
-    /// the screen. So a button above it does, also where the field stands in a `Stepper` or in a rule of a filter. Once
-    /// scrolling does it again, this test says so, and the button can go.
-    func testNumberPadHasAButtonThatClosesIt() throws {
-        let recorder = try show("TextField/ios", as: "number-pad"), app = recorder.app, keyboard = app.keyboards.firstMatch
-        app.textFields["percent"].tap()
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 20))
-        let finger = app.staticTexts["最多30人。"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        // A finger that comes while the keyboard still moves is lost sometimes.
-        for _ in 0..<3 {
-            finger.press(forDuration: 0.1, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -150)))
-            XCTAssertFalse(keyboard.waitForNonExistence(timeout: 3), "Scrolling closes the number pad of iOS")
-        }
-        for (scene, page, name) in [
-            ("TextField/units", nil, "名額"), ("TextField/units", nil, "重量"), ("Stepper/typing", nil, "傳單"),
-            ("FilterEditor/conditions", "大於或等於7天", "最長天數"),
-        ] as [(String, String?, String)] {
+    /// The number keys have none that closes them, so scrolling does it. iOS alone leaves them there:
+    /// `IOSFaultTests.testNumberKeys`.
+    func testScrollingClosesTheNumberPad() throws {
+        let recorder = try show("TextField/units", as: "scrolling"), app = recorder.app
+        for scene in ["TextField/units", "Stepper/typing", "SignIn/code", "FilterEditor/conditions"] {
             try recorder.restart(scene: scene)
-            if let page {
-                XCTAssertTrue(app.buttons[page].waitForExistence(timeout: 20), app.debugDescription)
-                app.buttons[page].tap()
+            if scene == "FilterEditor/conditions" {
+                XCTAssertTrue(app.buttons["大於或等於7天"].waitForExistence(timeout: 20), app.debugDescription)
+                app.buttons["大於或等於7天"].tap()
+                XCTAssertTrue(app.textFields["最長天數"].waitForExistence(timeout: 20), app.debugDescription)
+                app.textFields["最長天數"].tap()
             }
-            XCTAssertTrue(app.textFields[name].waitForExistence(timeout: 20), app.debugDescription)
-            app.textFields[name].tap()
-            XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout: 20), "\(name)\n\(app.debugDescription)")
-            XCTAssertTrue(keyboard.exists, app.debugDescription)
-            app.buttons["完成"].tap()
-            XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
-            XCTAssertFalse(app.buttons["完成"].exists, app.debugDescription)
+            XCTAssertTrue(app.closesKeyboardByScrolling(), "\(scene)\n\(app.debugDescription)")
         }
-        app.textFields["最長天數"].tap()
-        XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout: 20), app.debugDescription)
-        try recorder.shoot("filter")
     }
 
     /// The unit that iOS writes itself stands behind the number.

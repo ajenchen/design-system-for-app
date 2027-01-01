@@ -35,6 +35,8 @@ struct FilterConditionPage<Item>: View {
                     if condition.comparison != .notSet { value }
                 }
             }
+            // The number keys have none that closes them: `iosfaults-number-keys`.
+            .scrollDismissesKeyboard(.immediately)
         }
     }
 
@@ -48,7 +50,7 @@ struct FilterConditionPage<Item>: View {
         if case .number(let unit, _) = field.kind {
             let format = NumberWithUnit(number: FloatingPointFormatStyle<Double>(), unit: unit)
             TextField(word("數字", in: "FilterEditor"), value: number, format: format)
-                .closableKeyboard(.decimalPad)
+                .keyboardType(.decimalPad)
                 .accessibilityLabel(field.title)
         } else {
             TextField(word("文字", in: "FilterEditor"), text: text)

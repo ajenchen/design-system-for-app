@@ -73,6 +73,19 @@ extension XCUIApplication {
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
     }
 
+    /// Waits for the keyboard and scrolls up to three times: a finger that comes while the keyboard still moves is lost
+    /// sometimes. The finger stays above it.
+    func closesKeyboardByScrolling() -> Bool {
+        let keyboard = keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 20), debugDescription)
+        let finger = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        for _ in 0..<3 where keyboard.exists {
+            finger.press(forDuration: 0.1, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -150)))
+            _ = keyboard.waitForNonExistence(timeout: 3)
+        }
+        return !keyboard.exists
+    }
+
     /// Pulls a sheet down by its title bar, and waits until it is gone or back in its place.
     func pullDown(_ bar: XCUIElement) {
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))

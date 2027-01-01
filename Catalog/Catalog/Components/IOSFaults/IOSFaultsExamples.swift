@@ -17,6 +17,7 @@ enum IOSFaultsExamples: ExampleSet {
         case "slider-bounds": SliderWithBounds()
         case "menu-disabled": DisabledMenu()
         case "field-name": FieldWithoutName()
+        case "number-keys": NumberKeys()
         case "chinese-italic": ItalicWords()
         case "chart-height": ChartWithoutHeight()
         default: rows(id)

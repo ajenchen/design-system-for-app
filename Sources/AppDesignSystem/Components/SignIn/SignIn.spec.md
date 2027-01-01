@@ -39,6 +39,7 @@ WelcomePage("登入後才能借器材", message: "…") {
 TextField("電子郵件", text: $email).keyboardType(.emailAddress).textContentType(.username).focused($isWriting)
     .task { try? await authorizationController.performAutoFillAssistedRequest(passkey) }
 TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode).focused($isWriting)
+// 這一頁的 Form 加 .scrollDismissesKeyboard(.immediately)：TextField 規格的「隱藏鍵盤」
 // 兩頁都是一打開就能打字；電子郵件那一頁上面還疊著驗證碼，所以只做第一次：TextField 規格的「一打開就能打字」
 ```
 

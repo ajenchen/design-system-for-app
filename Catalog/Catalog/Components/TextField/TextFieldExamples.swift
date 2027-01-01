@@ -52,6 +52,7 @@ private struct NamesAndPrompts: View {
                 if let missing { Text(missing) }
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("送出", systemImage: "checkmark", role: .confirm) {}
@@ -144,6 +145,7 @@ private struct FieldUnits: View {
                 .focused($isTypingDeposit)
             NumberFieldRow("重量", value: $weight, unit: "公斤", prompt: "選填")
         }
+        .scrollDismissesKeyboard(.immediately)
         .task { isTypingDeposit = true }
     }
 }
@@ -185,6 +187,7 @@ private struct FieldLongest: View {
             NumberFieldRow("需要遮雨棚的戶外場地面積", value: $area, unit: "平方公尺")
             NumberFieldRow("押金", value: $deposit, in: 0...1_000_000, unit: "元（含來回運費）")
         }
+        .scrollDismissesKeyboard(.immediately)
     }
 }
 

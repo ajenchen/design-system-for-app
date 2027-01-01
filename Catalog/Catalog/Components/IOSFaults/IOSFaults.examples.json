@@ -64,6 +64,18 @@
       "seen": "27.3"
     },
     {
+      "id": "number-keys",
+      "title": "捲動表單，數字鍵盤不收",
+      "detail": "往上拖三次，數字鍵盤還在，它自己也沒有收起來的鍵。捲得動的一頁也一樣。",
+      "native": "`TextField(…).keyboardType(.numberPad)` 放在 `Form` 裡",
+      "instead": "`Form` 加 `.scrollDismissesKeyboard(.immediately)`，捲動就收起來。",
+      "usedBy": [
+        "TextField"
+      ],
+      "look": "end",
+      "seen": "27.3"
+    },
+    {
       "id": "chinese-italic",
       "title": "中文沒有斜體",
       "detail": "英文斜了，中文跟沒有設定時一樣。",

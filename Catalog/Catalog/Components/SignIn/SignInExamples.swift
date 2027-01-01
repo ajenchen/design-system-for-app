@@ -164,6 +164,7 @@ private struct CodeStep: View {
                 }
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle("輸入驗證碼")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
