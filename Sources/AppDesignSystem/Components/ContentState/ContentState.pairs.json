@@ -67,22 +67,19 @@
         "example": "system-screens",
         "screen": "contacts-none-page",
         "in": [
-          "Image(帳號)",
           "Text(沒有聯絡人)",
           "Text(你加入的聯絡人會顯示於此。)",
           "Text(新增聯絡人)"
         ]
       },
       "same": {
-        "Image(喜好項目)": "Image(帳號)",
         "Text(沒有喜好項目)": "Text(沒有聯絡人)",
         "Text(加入常借的器材，下次從這裡直接借。)": "Text(你加入的聯絡人會顯示於此。)",
         "Button(找器材) 的字": "Text(新增聯絡人)"
       },
       "because": {
         "整頁用兩種裡的哪一種": [
-          "Image(喜好項目)｜寬",
-          "Image(喜好項目)｜高"
+          "Image(喜好項目)"
         ],
         "使用者：主色": [
           "Button(找器材) 的字｜顏色"

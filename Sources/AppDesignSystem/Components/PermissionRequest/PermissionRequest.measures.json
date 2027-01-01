@@ -28,6 +28,9 @@
         "example": "permissionrequest-explain",
         "from": "ScrollView",
         "to": "快到期時通知你"
+      },
+      "except": {
+        "ipad": "面板的大小不一樣：「提醒事項」自己設成 624×840，我們的是系統給的 580×660，見規格的「iPad 的面板多大」"
       }
     },
     {

@@ -55,9 +55,9 @@
     },
     {
       "id": "filterbar-corner",
-      "pair": "一顆條件的圓角，跟「行事曆」的時間",
+      "pair": "開著的一顆的圓角，跟 iOS 填滿主色的按鈕",
       "what": "corner",
-      "ios": { "example": "system-screens", "screen": "calendar-new", "from": "Button(清晨6:00)" },
+      "ios": { "example": "ioslayout-grey-buttons-column", "from": "Button(開著)" },
       "ours": { "example": "filterbar-on", "from": "Toggle(可借用)" },
       "at": ["standard"]
     }

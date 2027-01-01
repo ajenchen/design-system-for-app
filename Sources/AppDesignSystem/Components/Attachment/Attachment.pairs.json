@@ -17,7 +17,7 @@
       },
       "same": {
         "Text(材料清單.xlsx)": "Text(照片)",
-        "Text(昨天 - 48 kB)": "Text(上午9:32 - 0個項目) 2"
+        "Text(昨天 - 48 kB)": "Text(… - 0個項目…) 2"
       },
       "because": {
         "檔案列的排法": [
@@ -42,7 +42,7 @@
       },
       "same": {
         "Text(木工入門.pdf)": "Text(10Gb.dat)",
-        "Text(1.2 MB/2.7 MB)": "Text(756.3 MB/10.74 GB)",
+        "Text(1.2 MB/2.7 MB)": "Text(…/10.74 GB…)",
         "ProgressView(木工入門.pdf、1.2 MB/2.7 MB) 的符號": "符號",
         "Button(取消上傳木工入門.pdf) 的符號": "Button(取消) 的符號",
         "線 1": "線 2",
@@ -80,7 +80,7 @@
       },
       "same": {
         "Text(老師的提醒.m4a)": "Text(10Gb.dat)",
-        "Text(沒有網際網路連線) 1": "Text(776.7 MB/10.74 GB)",
+        "Text(沒有網際網路連線) 1": "Text(…/10.74 GB…)",
         "ProgressView(老師的提醒.m4a、沒有網際網路連線) 的符號": "符號",
         "Button(老師的提醒.m4a，再試一次) 的符號": "Button(繼續下載) 的符號",
         "Image 3": "Image 2"
