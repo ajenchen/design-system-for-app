@@ -29,13 +29,6 @@
       "detail": "一段字和旁邊的東西離多遠。數字向 iOS 的列問，不跟著字放大；藍色是量的那一段。"
     },
     {
-      "id": "rows-centered",
-      "title": "置中的列",
-      "detail": "名字加一行說明：圖、字、箭頭都在整列的正中間，跟 iOS 一樣，什麼都不用寫。",
-      "fullScreen": true,
-      "proof": true
-    },
-    {
       "id": "rows-top",
       "title": "靠上的列",
       "detail": "名字旁邊有時間，下面又有字：時間和箭頭都對名字那一行，說明往下長。`ItemRow` 自己就會這樣排。",
@@ -102,7 +95,6 @@
       "proof": true,
       "fullScreen": true,
       "devices": [
-        "ipad",
         "duo"
       ]
     },

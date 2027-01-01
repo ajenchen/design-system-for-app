@@ -13,7 +13,6 @@ enum LayoutExamples: ExampleSet {
         case "arrangement": LessonArrangement()
         case "arrangement-ios": ArrangementOfIOS()
         case "arrangement-older": LessonArrangement(isOlder: true)
-        case "rows-centered": CentredRows()
         case "rows-top": RowsFromTop()
         default: measured(id)
         }

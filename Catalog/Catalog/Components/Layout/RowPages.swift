@@ -25,28 +25,6 @@ struct RowMessage: Identifiable {
     ]
 }
 
-/// A name and a short note: nothing is written for it.
-struct CentredRows: View {
-    private let groups = [
-        RowMessage(id: "星空觀察社", text: "圖書室，每個月兩次"),
-        RowMessage(id: "週末木工班", text: "木工坊，星期六下午", symbol: "hammer", hue: .amber),
-        RowMessage(id: "屋頂菜園", text: "活動中心頂樓", symbol: "leaf", hue: .green),
-    ]
-
-    var body: some View {
-        NavigationStack {
-            List(groups) { group in
-                NavigationLink(value: group.id) {
-                    ItemRow(group.id, subtitle: group.text) {
-                        Avatar(.symbol(group.symbol, hue: group.hue), shape: .thing)
-                    }
-                }
-            }
-            .navigationTitle("社團")
-        }
-    }
-}
-
 /// Short words, and words that are too long for the middle: a name with a note, and a name alone. The next page has all
 /// of them.
 struct CutRows: View {

@@ -31,13 +31,6 @@
         "底(取件地點)"
       ]
     },
-    "layout-rows-centered/standard": {
-      "有顏色的圖，不是這個規則的事": [
-        "Avatar(moon.stars) 的符號",
-        "Avatar(hammer) 的符號",
-        "Avatar(leaf) 的符號"
-      ]
-    },
     "layout-rows-top/standard": {
       "有顏色的圖，不是這個規則的事": [
         "Avatar(moon.stars) 的符號",
@@ -50,7 +43,6 @@
     "margins": "整個畫面是 iOS 的：`ScrollView`、`GroupBox` 和 `LabeledContent`。我們的只有左右邊距，跟 iOS 的比過（page-margin-left、page-margin-right）",
     "columns": "整個畫面是 iOS 的：`NavigationSplitView`、`List` 和分段的 `Picker`。我們的只有清單外面的左右邊距，跟 iOS 的比過（sidebar-margin-left、sidebar-margin-right）",
     "gaps": "iOS 沒有這種狀態：這一頁把 `UIListContentConfiguration` 給的三個距離畫出來，數字向它問",
-    "rows-centered": "跟 ItemRow 的「lines」一樣：換成有顏色的圖",
     "rows-top": "跟 ItemRow 的「states」一樣：是一整份清單，訊息更長",
     "arrangement": "整個畫面是 iOS 的：`ArrangementView`。iOS 27.1 以前沒有它，我們的由錄影跟它比（arrangement-width、arrangement-height）"
   }

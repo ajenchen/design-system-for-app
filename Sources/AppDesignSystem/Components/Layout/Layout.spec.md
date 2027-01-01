@@ -124,7 +124,7 @@
 |---|---|---|---|---|
 | `margins`、`columns`、`gaps` | 自己排的東西跟 iOS 的清單對在同一條線上 | iOS 的 [`List`](https://developer.apple.com/documentation/swiftui/list)，數字向 `UIListContentConfiguration` 問 | 自己排的列，裡面的距離 | — |
 | `arrangement` | 照著步驟做的時候，一直看得到圖 | iOS 的 [`ArrangementView`](https://developer.apple.com/documentation/swiftui/arrangementview) | 兩塊並排，iOS 26.0 到 27.0 | — |
-| `rows-centered`、`rows-top` | 從上往下掃一份清單，每一列都在同樣的地方找到同樣的東西 | 「訊息」的清單（`messages-list`）、「設定」（`settings-root`） | 字比圖高，或名字旁有補充、下面又有字的一組列 | 「郵件」 |
+| `rows-top` | 從上往下掃一份清單，每一列都在同樣的地方找到同樣的東西 | 「訊息」的清單（`messages-list`）、「設定」（`settings-root`） | 字比圖高，或名字旁有補充、下面又有字的一組列 | 「郵件」 |
 | `field-in-tabs` | 一邊看上面的內容，一邊在最下面寫字 | 「訊息」的輸入欄（`conversation-rest`） | 浮在底部的東西離邊多遠 | 「照片」共享相簿的「留言」（有分頁的 app） |
 | `field-in-tabs` | 從分頁往下一層，在最下面做那一頁自己的事 | 「照片」打開一張照片（[圖](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios)）、「檔案」選取時（`files-selected`） | 底部有自己的東西的那一頁，收起下面的分頁列 | 「健康」的「步行」：那一頁最下面沒有自己的東西，分頁列留著（`segments-health-steps`） |
 
