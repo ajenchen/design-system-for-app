@@ -30,6 +30,14 @@
     "wrong": 0,
     "sign": "17681420b8"
   },
+  "Badge": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "f2d07b85",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "feeee14011"
+  },
   "Button": {
     "reader": "P",
     "date": "2027-01-01",
@@ -123,6 +131,14 @@
     "iOS": "27.3",
     "wrong": 0,
     "sign": "6a1d6c179e"
+  },
+  "Icon": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "f2d07b85",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "9f583e9230"
   },
   "IOSLayout": {
     "reader": "L",
@@ -249,6 +265,14 @@
     "iOS": "27.3",
     "wrong": 0,
     "sign": "5f519e7dd6"
+  },
+  "SegmentedControl": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "f2d07b85",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "72c14a9d87"
   },
   "SelectionList": {
     "reader": "N",
