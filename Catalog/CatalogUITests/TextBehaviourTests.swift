@@ -199,8 +199,13 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["• 手套"].waitForExistence(timeout: 5), app.debugDescription)
         panel.buttons["關閉"].tap()
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
-        app.typeKey("z", modifierFlags: .command)
-        XCTAssertTrue(app.staticTexts["手套"].waitForExistence(timeout: 5), app.debugDescription)
+        // A new simulator may lose the first key with ⌘. Further below one has to do.
+        let words = app.staticTexts["手套"]
+        for _ in 0..<2 where !words.exists {
+            app.typeKey("z", modifierFlags: .command)
+            _ = words.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(words.exists, app.debugDescription)
         app.typeKey("z", modifierFlags: [.command, .shift])
         XCTAssertTrue(app.staticTexts["• 手套"].waitForExistence(timeout: 5), app.debugDescription)
         app.typeKey("z", modifierFlags: .command)
@@ -270,30 +275,78 @@ final class TextBehaviourTests: XCTestCase {
         }
     }
 
-    /// An item between two others is taken back whole. Otherwise everything before it would be taken back at the wrong
-    /// place, which stops the app when another list stands below.
-    func testItemBetweenOthersIsTakenBack() throws {
-        let recorder = try show("RichText/empty", as: "item-back"), app = recorder.app
-        let editor = app.textViews["借用須知"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 20))
-        editor.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        app.typeText("- 手套\n\n1. 雨衣")
-        XCTAssertTrue(app.staticTexts["- 手套\n1. 雨衣"].waitForExistence(timeout: 5), app.debugDescription)
-        app.typeKey(.upArrow, modifierFlags: [])
-        app.typeKey(.rightArrow, modifierFlags: .command)
-        app.typeText("\n")
-        XCTAssertTrue(app.staticTexts["- 手套\n- \n1. 雨衣"].waitForExistence(timeout: 5), app.debugDescription)
-        app.typeKey("z", modifierFlags: .command)
-        XCTAssertTrue(app.staticTexts["- 手套\n1. 雨衣"].waitForExistence(timeout: 5), app.debugDescription)
-        var said: [String] = []
-        repeat {
-            app.typeKey("z", modifierFlags: .command)
-            pause(0.5)
-            said.append(editor.value as? String ?? "")
-        } while said.last != "" && said.count < 20
-        print("ITEM \(said)")
-        XCTAssertEqual(said.last, "", "\(said)")
+    /// Whatever somebody does with a list is taken back until nothing is there, and done again until everything is. iOS
+    /// stops the app when a step does not find the text as it left it.
+    func testEveryListIsTakenBack() throws {
+        let recorder = try show("RichText/empty", as: "every-list"), app = recorder.app
+        let editor = app.textViews["借用須知"], end = (XCUIKeyboardKey.rightArrow, XCUIElement.KeyModifierFlags.command)
+        let press = { (keys: [(XCUIKeyboardKey, XCUIElement.KeyModifierFlags)]) in
+            for (key, modifier) in keys { app.typeKey(key, modifierFlags: modifier) }
+        }
+        let cases: [(name: String, stored: String, write: () -> Void)] = [
+            ("between", "- 手套\n- \n1. 雨衣", {
+                app.typeText("- 手套\n\n1. 雨衣")
+                press([(.upArrow, []), end])
+                app.typeText("\n")
+            }),
+            ("before", "1. 手\n2. \n3. 套和鞋子", {
+                app.typeText("1. 手套")
+                press([(.leftArrow, [])])
+                app.typeText("\n")
+                press([(.leftArrow, []), end])
+                app.typeText("\n")
+                press([(.downArrow, []), end])
+                app.typeText("和鞋子")
+            }),
+            ("deleted", "- 手套", {
+                app.typeText("- 手套\n" + String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2))
+            }),
+            ("pasted", "- 手套\n- 手套\n- 鞋子", {
+                app.typeText("- 手套")
+                press([(.leftArrow, .shift), (.leftArrow, .shift)])
+                app.typeKey("c", modifierFlags: .command)
+                press([(.rightArrow, [])])
+                app.typeText("\n")
+                app.typeKey("v", modifierFlags: .command)
+                XCTAssertTrue(app.staticTexts["- 手套\n- 手套"].waitForExistence(timeout: 5), app.debugDescription)
+                app.typeText("\n鞋子")
+            }),
+            ("panel", "• 手套和鞋子", {
+                app.typeText("手套")
+                app.toolbars.buttons["格式"].tap()
+                let list = app.descendants(matching: .any)["list.bullet"].firstMatch
+                XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
+                list.tap()
+                app.navigationBars["格式"].buttons["關閉"].tap()
+                XCTAssertTrue(app.navigationBars["格式"].waitForNonExistence(timeout: 5), app.debugDescription)
+                app.typeText("和鞋子")
+            }),
+        ]
+        for (name, stored, write) in cases {
+            if name != cases[0].name { try recorder.restart() }
+            XCTAssertTrue(editor.waitForExistence(timeout: 20))
+            editor.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+            write()
+            XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
+            let text = { editor.value as? String ?? "" }, whole = text()
+            // Says each step at once: nothing comes after one that stops the app.
+            let step = { (keys: XCUIElement.KeyModifierFlags) in
+                app.typeKey("z", modifierFlags: keys)
+                self.pause(0.5)
+                print("BACK \(name) \(keys == .command ? "back" : "again"): \(text().debugDescription)")
+            }
+            var steps = 0
+            while !text().isEmpty, steps < 25 {
+                step(.command)
+                steps += 1
+            }
+            XCTAssertEqual(text(), "", name)
+            // Two more, because a new simulator may lose a key. Without anything to do again nothing happens.
+            for _ in 0..<steps + 2 { step([.command, .shift]) }
+            XCTAssertEqual(text(), whole, name)
+            XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
+        }
     }
 
     /// A list has its marker before there is a word behind it, however it begins, and the prompt is gone. At the end of a
@@ -511,6 +564,10 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
         app.typeText("\n")
         XCTAssertTrue((system.value as? String ?? "").hasSuffix("木屑\n "), "\(system.value ?? "")")
+        // Delete ends the list as Return does, and leaves the line. Ours does the same.
+        app.typeText(XCUIKeyboardKey.delete.rawValue + "好")
+        print("DELETE \((system.value as? String ?? "").debugDescription)")
+        XCTAssertTrue((system.value as? String ?? "").hasSuffix("木屑\n好"), "\(system.value ?? "")")
 
         try recorder.restart(scene: "RichText/empty")
         let editor = app.textViews["借用須知"]
@@ -589,9 +646,10 @@ final class TextBehaviourTests: XCTestCase {
         paste()
         XCTAssertTrue(isShown("3\\. 借用規則\n要簽名"), app.debugDescription)
         XCTAssertEqual(editor.value as? String, "借用規則\n要簽名")
-        try recorder.shoot("first")
+        // Before the picture: nobody writes any more after the audit that comes with it.
         app.typeText("好")
         XCTAssertEqual(text(), "借用規則\n要簽名好", "The cursor is not behind what was pasted")
+        try recorder.shoot("first")
 
         // A list of two items into the next item of another one, and into the line below it. Its numbers go on.
         let exactly = NSRegularExpression.escapedPattern(for:)

@@ -138,112 +138,47 @@ final class TextView: UITextView {
 
     // MARK: Undo
 
-    /// iOS takes back what it has done in the text itself. What we write into it is taken back, and done again, in turn
-    /// with that.
-    func write(_ value: Any?, for key: NSAttributedString.Key, in words: NSRange) {
-        let before = textStorage.attributedSubstring(from: words)
-        put(value, for: key, in: words)
-        if words.length > 0 { offerToTakeBack(key, to: before, in: words) }
-    }
-
-    private func put(_ value: Any?, for key: NSAttributedString.Key, in words: NSRange) {
-        if let value {
-            textStorage.addAttribute(key, value: value, range: words)
-        } else {
-            textStorage.removeAttribute(key, range: words)
-        }
-    }
-
-    private func offerToTakeBack(_ key: NSAttributedString.Key, to before: NSAttributedString, in words: NSRange) {
-        // An undo manager does not keep its target alive, but it keeps what the closure has.
-        undoManager?.registerUndo(withTarget: before) { [weak self, before] _ in
-            self?.takeBack(key, to: before, in: words)
-        }
-    }
-
-    private func takeBack(_ key: NSAttributedString.Key, to before: NSAttributedString, in words: NSRange) {
-        // The app may have given another text since.
-        guard NSMaxRange(words) <= textStorage.length else { return }
-        let now = textStorage.attributedSubstring(from: words)
-        guard now.string == before.string else { return }
-        offerToTakeBack(key, to: now, in: words)
-        before.enumerateAttribute(key, in: NSRange(location: 0, length: before.length)) { value, part, _ in
-            put(value, for: key, in: NSRange(location: words.location + part.location, length: part.length))
-        }
-        // What is typed next looks like these words. The cursor stays on their last line.
-        let isWholeLine = before.string.last?.isNewline == true
-        selectedRange = NSRange(location: NSMaxRange(words) - (isWholeLine ? 1 : 0), length: 0)
-        typingAttributes = textStorage.attributes(at: NSMaxRange(words) - 1, effectiveRange: nil)
-        typingAttributes[.link] = nil
-        delegate?.textViewDidChange?(self)
-    }
-
-    /// iOS puts a space into the item that Return begins, and leaves it there when the Return is taken back. What it takes
-    /// back next would be somewhere else, and can stop the app. So the space goes and comes in the same step. In front of
-    /// words it goes at once: their marker needs none, and the app would get it as one of them.
-    /// - Parameter typed: The text with the Return, and without that space.
-    func takeAlong(spaceBeside typed: String) {
-        let place = zip(typed.utf16, text.utf16).prefix { $0 == $1 }.count
-        guard text.utf16.count == typed.utf16.count + 1, isSpace(at: place) else { return }
-        let space = NSRange(location: place, length: 1)
-        if let next = (text as NSString).substring(from: place + 1).first, !next.isNewline {
-            textStorage.deleteCharacters(in: space)
-        } else {
-            offerToTurn(textStorage.attributedSubstring(from: space), at: place, isThere: true)
-        }
-    }
-
-    private func isSpace(at place: Int) -> Bool {
-        place < textStorage.length && (text as NSString).substring(with: NSRange(location: place, length: 1)) == " "
-    }
-
-    private func offerToTurn(_ space: NSAttributedString, at place: Int, isThere: Bool) {
-        undoManager?.registerUndo(withTarget: space) { [weak self, space] _ in
-            guard let self, isThere ? isSpace(at: place) : place <= textStorage.length else { return }
-            let cursor = selectedRange
-            if isThere {
-                textStorage.deleteCharacters(in: NSRange(location: place, length: 1))
-            } else {
-                textStorage.insert(space, at: place)
-                selectedRange = cursor
-                delegate?.textViewDidChange?(self)
-            }
-            offerToTurn(space, at: place, isThere: !isThere)
-        }
-    }
-
-    /// A line, where the cursor is in the text then, and how what is typed there looks.
-    struct Line {
-        let words: NSAttributedString
-        let cursor: Int
-        let look: [NSAttributedString.Key: Any]
-    }
-
-    /// Words of ours in the place of a line are one step: taken back, the line is as it was written.
-    func replace(_ old: Line, with new: Line, at place: Int) {
-        // The app may have given another text since.
-        guard place <= textStorage.length else { return }
-        let rest = (text as NSString).substring(from: place)
-        // An item without words that iOS takes back in front of these leaves its space. It goes too: what iOS takes back
-        // next would be somewhere else, and that stops the app.
-        guard let space = ["", " "].firstIndex(where: { rest.hasPrefix($0 + old.words.string) }) else { return }
-        let words = NSRange(location: place, length: space + old.words.length)
-        // The keyboard has to know what is in front of the cursor.
-        inputDelegate?.textWillChange(self)
-        textStorage.replaceCharacters(in: words, with: new.words)
-        inputDelegate?.textDidChange(self)
-        selectedRange = NSRange(location: new.cursor, length: 0)
-        typingAttributes = new.look
-        // What iOS has just typed is a step of its own, also when it comes in the same event. Another group has to be open
-        // then: iOS makes one for each event only, closes it at the end, and stops the app when there is none.
+    /// iOS takes back what it has done in the text itself, and stops the app when the text is not as it was after that. So
+    /// what we do takes the whole text along, and what iOS does not take back exactly we do ourselves.
+    ///
+    /// It is a step of its own, also when iOS has just typed in the same event. Another group has to be open then: iOS
+    /// makes one for each event only, closes it at the end, and stops the app when there is none.
+    func change(_ edit: () -> Void) {
         if let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
             undoManager.endUndoGrouping()
             undoManager.beginUndoGrouping()
         }
-        undoManager?.registerUndo(withTarget: old.words) { [weak self, old] _ in
+        let words = NSAttributedString(attributedString: textStorage), look = typingAttributes
+        let cursor = NSMaxRange(selectedRange)
+        // An undo manager does not keep its target alive, but it keeps what the closure has.
+        undoManager?.registerUndo(withTarget: words) { [weak self, words] _ in
             guard let self else { return }
-            replace(new, with: old, at: place)
+            let all = NSRange(location: 0, length: textStorage.length)
+            change { self.put(words, in: all, cursor: cursor, look: look) }
             delegate?.textViewDidChange?(self)
+        }
+        // Only now: when the text changes and no step is open, iOS forgets all of them.
+        edit()
+    }
+
+    /// - Parameter look: How what is typed next looks. It does not belong to a link.
+    func put(_ words: NSAttributedString, in place: NSRange, cursor: Int, look: [NSAttributedString.Key: Any]) {
+        // The keyboard has to know what is in front of the cursor.
+        inputDelegate?.textWillChange(self)
+        textStorage.replaceCharacters(in: place, with: words)
+        inputDelegate?.textDidChange(self)
+        selectedRange = NSRange(location: cursor, length: 0)
+        typingAttributes = look.filter { $0.key != .link }
+    }
+
+    func write(_ value: Any?, for key: NSAttributedString.Key, in words: NSRange) {
+        guard words.length > 0 else { return }
+        change {
+            if let value {
+                textStorage.addAttribute(key, value: value, range: words)
+            } else {
+                textStorage.removeAttribute(key, range: words)
+            }
         }
     }
 
@@ -252,7 +187,7 @@ final class TextView: UITextView {
     // iOS tells its delegate about typed text only, and not when Delete takes the last marker away.
 
     override func deleteBackward() {
-        super.deleteBackward()
+        if (delegate as? RichTextModel)?.endsList() != true { super.deleteBackward() }
         delegate?.textViewDidChange?(self)
     }
 
@@ -293,8 +228,6 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
     /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
-    /// The text with the Return that somebody is typing.
-    @ObservationIgnored private var returned: String?
 
     /// A list throws the view of a row away and makes a new one, which shows nothing yet.
     func use(_ view: TextView) {
@@ -321,8 +254,8 @@ final class RichTextModel: NSObject {
 
     // MARK: Lists
 
-    /// At the end of a text iOS draws a marker only when something stands behind it. Return puts a space there, which goes
-    /// with the first word. So does a list that begins in another way.
+    /// At the end of a text iOS draws a marker only when something stands behind it. Its own Return puts a space there, so
+    /// this does too. It stays behind the words, and is not one of them.
     private func itemWithoutWords(_ look: [NSAttributedString.Key: Any]) -> NSAttributedString {
         NSAttributedString(string: " ", attributes: look)
     }
@@ -383,14 +316,10 @@ final class RichTextModel: NSObject {
     }
 
     private func replace(
-        _ line: NSRange, with new: NSAttributedString, cursor: Int, look: [NSAttributedString.Key: Any]
+        _ words: NSRange, with new: NSAttributedString, cursor: Int, look: [NSAttributedString.Key: Any]
     ) {
         guard let view else { return }
-        let words = view.textStorage.attributedSubstring(from: line)
-        view.replace(
-            .init(words: words, cursor: view.selectedRange.location, look: view.typingAttributes),
-            with: .init(words: new, cursor: cursor, look: look), at: line.location
-        )
+        view.change { view.put(new, in: words, cursor: cursor, look: look) }
     }
 
     private func list(before lines: NSRange) -> NSTextList? {
@@ -452,12 +381,17 @@ final class RichTextModel: NSObject {
         // A link whose words are gone comes to where the cursor is.
         var words = place(of: link) ?? NSRange(location: view.selectedRange.location, length: 0)
         let name = link.name.isEmpty ? link.address : link.name
-        if name != text(in: words), let place = view.textRange(words) {
-            view.replace(place, withText: name)
-            words.length = (name as NSString).length
+        view.change {
+            if name != text(in: words) {
+                let look = words.length > 0
+                    ? view.textStorage.attributes(at: words.location, effectiveRange: nil) : view.typingAttributes
+                let new = NSAttributedString(string: name, attributes: look)
+                view.put(new, in: words, cursor: words.location + new.length, look: look)
+                words.length = new.length
+            }
+            view.textStorage.addAttribute(.link, value: url, range: words)
+            view.selectedRange = NSRange(location: NSMaxRange(words), length: 0)
         }
-        view.write(url, for: .link, in: words)
-        view.selectedRange = NSRange(location: NSMaxRange(words), length: 0)
         textViewDidChange(view)
     }
 
@@ -468,15 +402,6 @@ final class RichTextModel: NSObject {
 
     private func text(in words: NSRange) -> String {
         view.map { ($0.text as NSString).substring(with: words) } ?? ""
-    }
-}
-
-private extension UITextView {
-    func textRange(_ range: NSRange) -> UITextRange? {
-        guard let start = position(from: beginningOfDocument, offset: range.location),
-              let end = position(from: start, offset: range.length)
-        else { return nil }
-        return textRange(from: start, to: end)
     }
 }
 
@@ -554,8 +479,8 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
 
     private func strike(_ isOn: Bool, in view: TextView) {
         let line = isOn ? NSUnderlineStyle.single.rawValue : 0
-        view.typingAttributes[.strikethroughStyle] = line
         view.write(line, for: .strikethroughStyle, in: view.selectedRange)
+        view.typingAttributes[.strikethroughStyle] = line
         textViewDidChange(view)
     }
 
@@ -570,7 +495,7 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         look[.paragraphStyle] = style
         if marker != nil, lines.length == 0 {
             replace(lines, with: itemWithoutWords(look), cursor: lines.location, look: look)
-        } else if marker == nil, text(in: lines) == " " {
+        } else if marker == nil, lines.length > 0, text(in: lines).allSatisfy({ $0 == " " }) {
             replace(lines, with: NSAttributedString(), cursor: lines.location, look: look)
         } else {
             view.write(style, for: .paragraphStyle, in: lines)
@@ -578,17 +503,33 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         }
         textViewDidChange(view)
     }
+
+    /// Return and Delete end the list in an item without words.
+    func endsList() -> Bool {
+        guard let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil,
+              text(in: (view.text as NSString).paragraphRange(for: view.selectedRange)).allSatisfy(\.isWhitespace)
+        else { return false }
+        setList(nil, in: view)
+        return true
+    }
 }
 
 extension RichTextModel: UITextViewDelegate {
-    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        returned = text == "\n" ? (textView.text as NSString).replacingCharacters(in: range, with: text) : nil
-        return true
+    /// Return begins the next item of a list, and ends the list in one without words. So does iOS, but it puts spaces into
+    /// the items, and takes them away, and its steps do not know that.
+    func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
+        guard typed == "\n", let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil
+        else { return true }
+        guard !endsList() else { return false }
+        let look = view.typingAttributes.filter { $0.key != .link }
+        let new = NSMutableAttributedString(string: typed, attributes: look)
+        if NSMaxRange(words) == view.textStorage.length { new.append(itemWithoutWords(look)) }
+        replace(words, with: new, cursor: words.location + 1, look: look)
+        textViewDidChange(view)
+        return false
     }
 
     func textViewDidChange(_ view: UITextView) {
-        if let returned { self.view?.takeAlong(spaceBeside: returned) }
-        returned = nil
         var stored = view.attributedText.stored
         // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
         let undo = view.undoManager, isStep = undo?.isUndoing == true || undo?.isRedoing == true
