@@ -17,8 +17,7 @@
       "waitFor": "改日期",
       "fullScreen": true,
       "devices": [
-        "ipad",
-        "duo"
+        "ipad"
       ]
     },
     {
