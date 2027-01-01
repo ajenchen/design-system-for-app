@@ -8,7 +8,11 @@
         "example": "system-screens", "screen": "signin-settings",
         "from": "Cell(Apple帳號…)", "to": "Cell(最佳化搜尋和Siri)"
       },
-      "ours": { "example": "filterbar-editor", "from": "Button(地點)", "to": "Cell(三腳架…)" }
+      "ours": { "example": "filterbar-editor", "from": "Button(地點)", "to": "Cell(三腳架…)" },
+      "except": {
+        "ipad": "清單在第一欄，裡面沒有卡片，iOS 自己決定第一列在哪裡；旁邊那一欄有同名的一列",
+        "duo": "清單在第一欄，裡面沒有卡片，iOS 自己決定第一列在哪裡；旁邊那一欄有同名的一列"
+      }
     },
     {
       "id": "filterbar-to-list-inline",
