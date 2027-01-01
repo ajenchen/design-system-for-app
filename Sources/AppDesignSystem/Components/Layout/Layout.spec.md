@@ -70,6 +70,7 @@
 
 - 元件在 iOS 的東西外面、後面或上面加的，例如加大按得到的範圍、向 iOS 問位置：它自己和旁邊的東西都留在原來的地方，十二種字級都一樣。本來就要改樣子的，只比不該變的（測試：testNothingMovesForWhatIsBehind、testNothingMovesForWhatIsAround、testNothingMovesForATouch）。
 - iOS 自己會做的，不加。加的每一樣都放在 `layout-layers-behind`、`layout-layers-around`、`layout-layers-touch`，上面是 iOS 自己的，下面是加上去之後（測試：testNothingMovesForWhatIsBehind）。
+- 只用來量位置、看不見的，都加 `.accessibilityHidden(true)`，不然旁白會停在空的框上。[accessibilityHidden(_:)](https://developer.apple.com/documentation/swiftui/view/accessibilityhidden(_:))：「Specifies whether to hide this view from system accessibility features.」
 
 ## 一列的排法
 

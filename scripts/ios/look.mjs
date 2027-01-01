@@ -81,8 +81,10 @@ function topsOf({ things, ours, cells, edges }, cards) {
     // A keyboard moves a list too, and iOS still calls it the start.
     if (!first || rows[0].y < first.y) return []
     // A large title reaches below the edge of its bar.
-    const title = Math.max(0, ...things.filter((one) => one.type === 'NavigationBar' && one.height > 10 && gapX(one, list) < 0 && one.y < y)
-      .map(({ bottom }) => bottom))
+    const bars = things.filter((one) => one.type === 'NavigationBar' && one.height > 10 && gapX(one, list) < 0 && one.y < y)
+    // A sidebar that lies over the list of the page has a bar of its own.
+    const own = bars.filter((one) => Math.abs(one.x - list.x) < 1 && Math.abs(one.width - list.width) < 1)
+    const title = Math.max(0, ...(own.length > 0 ? own : bars).map(({ bottom }) => bottom))
     const edge = { type: '標題列的下緣', bottom: Math.max(y, title), x: list.x, y, width: list.width, height: 0 }
     const fixed = [...things.filter(({ type }) => leaves.has(type)), ...ours.filter(({ type }) => ownShapes.has(type))]
     return [{ first, edge, control: lowest(fixed.filter((one) => isAbove(one, list, first.y) && one.bottom > title && one.bottom < first.y + 1)) }]
@@ -141,11 +143,22 @@ function selftest() {
   assert.deepEqual(hits(139), ['SegmentedControl 8'])
   assert.deepEqual(hits(137), [])
   assert.deepEqual(onEdge(page(148), 10, 'loans-detail-duo-folded'), [])
+  provesOwnBar()
   provesAlike()
   provesCards()
   provesSpoken()
   provesRows()
   console.log('自我檢查：每一種都找到弄壞的那一個，對的沒有說它錯')
+}
+
+/** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */
+function provesOwnBar() {
+  const list = { type: 'List', x: 0, y: 0, width: 280, height: 1180, right: 280, bottom: 1180 }
+  const bar = (width, bottom) => ({ type: 'NavigationBar', x: 0, y: 32, width, right: width, bottom, height: bottom - 32 })
+  const row = { type: 'Cell', list, x: 16, y: 86, width: 248, right: 264, height: 52, bottom: 138 }
+  const page = (...bars) => ({ things: [list, ...bars], ours: [], cells: [row], edges: [{ of: list, isAtStart: true, y: 86 }] })
+  const title = (...bars) => topsOf(page(...bars), [{ list }]).map(({ edge }) => edge.bottom)
+  assert.deepEqual([title(bar(340, 140), bar(280, 86)), title(bar(340, 140))], [[86], [140]])
 }
 
 if (process.argv.includes('--selftest')) selftest()

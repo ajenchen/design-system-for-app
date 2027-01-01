@@ -192,6 +192,9 @@ function partsIn(all, cell, largeLine) {
   if (words.length === 0) return {}
   const column = words.find(({ is }) => is === 'name')?.box.x ?? Math.min(...words.map(({ box }) => box.x))
   const name = words.filter(({ box }) => box.x <= column + 2).toSorted((a, b) => a.box.y - b.box.y)[0]
+  // Words in the middle of the cell with nothing before them, such as 「無法載入更多」: no row, and no measure for the others.
+  const [before, behind] = [name.box.x - cell.x, cell.right - name.box.right]
+  if (!name.is && before > 60 && Math.abs(before - behind) < 1.5 && !images.some(({ box }) => box.right <= name.box.x)) return {}
   // A picture with its name below it is no row.
   if (!largeLine && images.some(({ box }) => box.bottom <= name.box.y + 1 && box.x < name.box.right)) return {}
   const picture = images.filter(({ box }) => box.right <= column + 1 || (box.x <= column + 1 && box.bottom <= name.box.y + 1))
@@ -429,6 +432,12 @@ const right = {
   }] },
 }
 
+/** A page that did not come says so in the middle, higher than the pictures above it. */
+const notLoaded = screen([
+  cell(156.3, 75, [image('', 36, 171.3, 45, 45), text('三腳架', 97, 183.7, 50.7, 20.3), text('可借用', 311, 185.7, 52, 18)]),
+  cell(231.3, 81.7, [text('無法載入更多', 150.3, 246.3, 101.3, 20.3), node('Button', 167.3, 265.7, 67.7, 44.3, { label: '再試一次' })]),
+], { rows: [{ frame: [36, 171.3, 330, 45], placement: 'centered', parts: [{ kind: 'name', frame: [97, 183.7, 50.7, 20.3] }] }] })
+
 const found = (one) => groupsIn(one).flatMap((rows) => faultsIn(rows)).map(({ row, fault }) => ({ y: Math.round(row.box.y * 10) / 10, fault }))
 const all = (one) => [one, ...(one.children ?? []).flatMap(all)]
 const move = (one, by) => all(one).forEach((each) => { each.frame = [each.frame[0], each.frame[1] + by, ...each.frame.slice(2)] })
@@ -496,4 +505,5 @@ export function selftest() {
   breakPlaces(problems)
   breakGroups(problems)
   assert.deepEqual(problems, [])
+  assert.deepEqual(found(notLoaded), [])
 }
