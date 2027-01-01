@@ -70,7 +70,7 @@ Section("借用紀錄") {
 | `kept` | 沒有網路，還是看上次存的，也知道那是什麼時候的 | News 沒有網路的時候（`offline-news-start-below-1`）：內容留著，標題下面灰色的那一行換成 Offline；什麼時候的，看[「郵件」的收件匣](https://support.apple.com/zh-tw/guide/ipad/ipad99a3ef9e/ipados)，那一行小字說多久以前更新的 | 說什麼時候更新的 | [「尋找」的裝置](https://support.apple.com/zh-tw/guide/iphone/iph09b087eda/ios)（離線時留著上次已知的位置，找不到時也會說） |
 | `no-permission` | 這一頁不能看，知道要問誰，也能直接問 | [螢幕使用時間的「請求取用權」](https://support.apple.com/zh-tw/127512)、[問過以後的 App Store](https://support.apple.com/zh-tw/125399) | 沒有權限的整頁 | — |
 | `section` | 一頁裡有一區沒有東西、還沒好 | 「健康」（`health-root`、`health-profile`） | 一區沒有東西；一區還沒好 | — |
-| `section` | 一頁裡有一區沒載到，再試一次 | 「地圖」裡一個地點的照片，沒有網路的時候（`offline-maps-place-1-below-1`）：其他的都在，只有照片是灰的，沒有字；[「設定」的「軟體更新」](https://support.apple.com/zh-tw/108905)：說沒辦法檢查更新和原因，那個畫面沒有看過。排法看[電池健康度](https://support.apple.com/zh-tw/101575)，那裡沒有東西沒載到 | 一區沒載到 | News 清單的最後（`offline-news-start-end`；後面的沒來，是 `LoadMoreRow` 的事） |
+| `section` | 一頁裡有一區沒載到，再試一次 | 「地圖」裡一個地點的照片，連不上的時候（`unreachable-maps-place-1-below-1`）：其他的都在，只有照片是灰的，沒有字；[「設定」的「軟體更新」](https://support.apple.com/zh-tw/108905)：說沒辦法檢查更新和原因，那個畫面沒有看過。排法看[電池健康度](https://support.apple.com/zh-tw/101575)，那裡沒有東西沒載到 | 一區沒載到 | News 清單的最後（`offline-news-start-end`；後面的沒來，是 `LoadMoreRow` 的事） |
 | `section` | 一頁裡有一區沒有權限看 | [「尋找」裡看不到位置的朋友](https://support.apple.com/zh-tw/guide/iphone/ipha5f04100d/ios)：人在列表裡，位置看不到，下一步是「要求追蹤位置」；那個畫面沒有看過 | 一區沒有權限 | Safari 的「隱私權報告」（一份報告，不是壞掉）、Safari 的「下載項目」（一個檔案）、「訊息」的「尚未送達」（自己寫的沒送出去）、「設定」的「行事曆」（`values-settings-app-2`：看得到但不能改的開關是灰的，原因和連結在下面；這裡是看不到） |
 
 ## 不是 iOS 給的
