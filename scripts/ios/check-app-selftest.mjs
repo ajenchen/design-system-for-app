@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { named } from '../../packaging/cli/product.mjs'
 import { bare, faultsInCalls } from './library-calls.mjs'
-import { lookNotTaught } from './swift-rules.mjs'
+import { codeForProducts, faultsInSwift, linesNotForProducts, lookNotTaught, withoutTaught } from './swift-rules.mjs'
 
 const here = resolve(fileURLToPath(new URL('../..', import.meta.url)))
 const check = fileURLToPath(new URL('check-app.mjs', import.meta.url))
@@ -80,6 +80,19 @@ const right = {
   '名稱像元件，裡面用了它': of(view, more('struct WorkshopTag: View { var body: some View { Tag("可報名", hue: .green) } }')),
   'Apple 的頁面說的': of(view, after('            // https://developer.apple.com/documentation/swiftui/view/liststyle(_:)\n            .listStyle(.sidebar)')),
   '網頁也讀同一個檔案': of(view, more('// workshops.json, which the web app reads too.')),
+  '照規格寫，條件是 app 自己的': of(view, more(`struct Loans: View {
+    @State private var isBeside = false
+    var body: some View {
+        List { LoanRow().swipeActions { LoanRow().tint(.red) } }
+            .navigationBarTitleDisplayMode(isBeside && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
+            .toolbar {
+                if isBeside, UIDevice.current.userInterfaceIdiom == .phone {
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                }
+            }
+    }
+}
+struct LoanRow: View { var body: some View { SignInWithAppleButton(.signIn, onRequest: ask, onCompletion: finish).clipShape(.capsule) } }`)),
   '狀態的顏色': of(view, more('struct Rest: View { var body: some View { ProgressView(value: 0.4).tint(ColorToken.warning.color) } }')),
 }
 const swift = (code) => of(view, more(code))
@@ -113,6 +126,8 @@ const broken = {
   '自己的顏色': [swift('let a = Color(red: 1, green: 0, blue: 0)'), /顏色用/],
   '自己的字級': [swift('let a = Font.system(size: 13)'), /文字樣式/],
   '自己的圓角': [swift('let a = Text("a").background(.blue, in: .rect(cornerRadius: 8))'), /卡片、圓角/],
+  '規格給別的東西的寫法': [swift('let a = Text("a").clipShape(.capsule)'), /卡片、圓角/],
+  '元件裡面的寫法': [swift('let a = Button("借用") {}.controlSize(.small)'), /控制項的樣子/],
   '改 iOS 的外觀': [swift('func a() { UINavigationBar.appearance().tintColor = .red }'), /控制項的樣子/],
   '沒有人寫過的元件': [swift('struct Empty: View { var body: some View { EmptySelection("未選取") } }'), /沒有「EmptySelection」/],
   '測試裡沒有人寫過的': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'func open(_ app: XCUIApplication) { app.buttons.firstMatch.tapp() }\n'), /沒有「\.tapp」/],
@@ -124,7 +139,7 @@ const broken = {
   '註解拿網頁當理由': [swift('// Same as the web: the card of the DataTable.\nlet a = 1'), /不是 iOS app 長這樣的理由/],
   '註解拿網頁的 token 當理由': [swift('let a = 1 // --layout-space-loose'), /不是 iOS app 長這樣的理由/],
   '元件沒有的參數': [swift('let a = Tag("額滿", color: .orange)'), /Tag\(…\) 沒有「color:」/],
-  '沒有人要求的': [yellow, /底色、邊距和距離由 iOS 決定/],
+  '沒有人要求的': [yellow, /在那一行上面加 `\/\/ https:\/\/developer\.apple\.com[^]*底色、邊距和距離由 iOS 決定/],
   '要求少了原話': [{ ...yellow, [custom]: () => asked({ words: '' }) }, /少了 words/],
   '要求的日子不對': [{ ...yellow, [custom]: () => asked({ date: '1月4日' }) }, /date 是/],
   '要求的已經拿掉': [of(custom, () => asked()), /沒有這一行/],
@@ -402,6 +417,14 @@ for (const [text, says] of Object.entries(calls)) {
 for (const [text, wanted] of Object.entries(nobodys)) {
   const found = unknownNames([{ file: 'broken.swift', text: `import SwiftUI\n${text}` }], library, JSON.parse(names)).map(({ fault }) => /「(.+?)」/.exec(fault)[1])
   if (found.join() !== wanted.join()) problems.push(`名稱「${text}」：${found.join('；') || '沒有找到'}`)
+}
+// What a specification gives to products is right in a product.
+const specifications = globSync('**/*.spec.md', { cwd: library }).map((file) => ({ file, text: readFileSync(join(library, file), 'utf8') }))
+const allSpecifications = specifications.map(({ text }) => text)
+for (const { file, text } of specifications) {
+  const sources = codeForProducts(text).filter((code) => code.includes('(')).map((code) => ({ file, text: code }))
+  const found = [...faultsInSwift(withoutTaught(sources, allSpecifications), () => false), ...linesNotForProducts(withoutTaught(sources, allSpecifications, { onlyThere: true }))]
+  problems.push(...found.map(({ fault }) => `${file}｜產品照著寫會被擋：${fault}。元件裡面的寫法，放在「不是 iOS 給的」`))
 }
 if (process.argv.includes('--invent') && !await isLookOfToday()) problems.push('iOS 多了或少了改外觀的寫法：node scripts/ios/apple-names.mjs，再看規格要不要教')
 

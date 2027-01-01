@@ -1,7 +1,7 @@
 // What iOS or a component of the library decides, and nobody chooses in Swift without a reason above the line: for the library
 // (basis.mjs) and for a product (`app-design-system check`). What everybody sees on a picture has no rule here: that is what the
 // reader is for (reading.mjs).
-import { bare } from './library-calls.mjs'
+import { bare, closing } from './library-calls.mjs'
 
 const lineAt = (text, at) => text.slice(0, at).split('\n').length - 1
 
@@ -86,12 +86,66 @@ export const linesNotForProducts = (sources) => sources.flatMap(({ file, text })
 })
 
 const saysNot = /不(?:寫|用|要|准|加)[^。；|\n]*/g
-/** What a specification tells people to write: every name in its code, but for a sentence or a line that says not to. */
-export const taughtBy = (specifications) => new Set(specifications.flatMap((text) => {
-  const examples = [...text.matchAll(/^```swift\n([\s\S]*?)^```/gm)].map(([, code]) => code.split('\n').filter((line) => line.search(saysNot) < 0).join('\n').replace(/\/\/.*/g, ''))
-  const said = [...text.replace(saysNot, '').matchAll(/`([^`\n]+)`/g)].map(([, code]) => code)
-  return [...examples, ...said].flatMap((code) => [...code.matchAll(/\b[A-Za-z]\w+/g)].map(([name]) => name))
-}))
+/** The code of a specification, but for a sentence or a line that says not to. */
+const codeIn = (text) => [
+  ...[...text.matchAll(/^```swift\n([\s\S]*?)^```/gm)].map(([, code]) => code.split('\n').filter((line) => line.search(saysNot) < 0).join('\n').replace(/\/\/.*/g, '')),
+  ...[...text.replace(saysNot, '').matchAll(/`([^`\n]+)`/g)].map(([, code]) => code),
+]
+/** What a specification tells people to write: every name in its code. */
+export const taughtBy = (specifications) => new Set(specifications.flatMap(codeIn).flatMap((code) => [...code.matchAll(/\b[A-Za-z]\w+/g)].map(([name]) => name)))
+
+/** What a modifier changes: the first name of everything that stands before it. */
+function ownerOf(code, at) {
+  for (let from = at; ;) {
+    const before = code.slice(0, from).trimEnd()
+    from = before.length
+    if (/[)\]}]$/.test(before)) {
+      let depth = 0
+      do depth += { ')': 1, ']': 1, '}': 1, '(': -1, '[': -1, '{': -1 }[code[--from]] ?? 0
+      while (depth > 0 && from > 0)
+    } else {
+      const word = /\.?\w+$|\w+:$/.exec(before)?.[0]
+      if (!word) return
+      if (/^\w+$/.test(word)) return word
+      from -= word.length
+    }
+  }
+}
+
+/** Every call, and every condition with the first call behind it. Of `a && b` only `b`: what comes before belongs to the app. */
+function callsIn(text) {
+  const code = bare(text)
+  const oneLine = (part) => part.replace(/(^|\s)\/\/.*/g, '').replace(/\s+/g, ' ').trim()
+  const last = (part) => part.replace(/^[^,]*&&\s*/, '')
+  const calls = [...code.matchAll(/\.?\b[A-Za-z]\w*\(/g)].flatMap(({ index: at, 0: name }) => {
+    const end = closing(code, at + name.length - 1)
+    return end < 0 ? [] : [{ at, end: end + 1, says: oneLine(`${name}${last(text.slice(at + name.length, end))})`) }]
+  })
+  const conditions = [...code.matchAll(/\bif ([^{\n]+)\{\s*(?=\w+\()/g)].flatMap(({ index: at, 0: found, 1: condition }) => {
+    const first = calls.find((call) => call.at === at + found.length)
+    return first ? [{ at, end: at + 3 + condition.length, says: oneLine(`if ${last(condition.replace(/^.*,/, ''))} ${first.says}`) }] : []
+  })
+  return [...calls, ...conditions].map((call) => ({ ...call, get owner() { return ownerOf(code, call.at) } }))
+}
+
+/** What a component does inside, and nobody writes who uses it. */
+const inside = /^## (?:不是 iOS 給的|從 iOS 拿的)$[^]*?(?=^## |(?![^]))/gm
+/** The code that a specification gives to those who use the component. */
+export const codeForProducts = (specification) => codeIn(specification.replace(inside, ''))
+
+/**
+ * The same sources without the calls that a specification writes the same way: it has the reason, so no product has to give one.
+ * `onlyThere`: the call has to change the same thing as in the specification. A half round button of Apple makes no label half round.
+ */
+export function withoutTaught(sources, specifications, { onlyThere = false } = {}) {
+  const nameOf = (call) => (onlyThere && call.says.startsWith('.') ? `${call.owner}${call.says}` : call.says)
+  const taught = new Set(specifications.flatMap(codeForProducts).flatMap(callsIn).filter((call) => !onlyThere || !call.says.startsWith('.') || call.owner).map(nameOf))
+  return sources.map((source) => ({
+    ...source,
+    text: callsIn(source.text).filter((call) => taught.has(nameOf(call)))
+      .reduce((text, { at, end }) => text.slice(0, at) + text.slice(at, end).replace(/[^\n]/g, ' ') + text.slice(end), source.text),
+  }))
+}
 
 /**
  * Whatever of iOS changes how something looks, and stands in no specification. The rules above know what somebody did wrong
@@ -106,7 +160,7 @@ export const lookNotTaught = (sources, { look, taught, hasReason }) => {
     return [...code.matchAll(/\.([a-z]\w*)\s*(?=[({])|(?<![\w.])([A-Z]\w*)\s*(?=[({<])|:[^{\n]*\b([A-Z]\w*)\b(?=[^{\n]*\{)/g)]
       .map((found) => ({ name: found[1] ?? found[2] ?? found[3], isModifier: Boolean(found[1]), index: lineAt(code, found.index) }))
       .filter(({ name, index }) => asks.has(name) && !hasReason(lines, index))
-      .map(({ name, isModifier, index }) => ({ file, index, fault: `\`${isModifier ? '.' : ''}${name}\` 會改外觀，沒有一份規格教過：用元件，或在上一行寫 Apple 哪一頁這樣做` }))
+      .map(({ name, isModifier, index }) => ({ file, index, fault: `\`${isModifier ? '.' : ''}${name}\` 會改外觀，沒有一份規格教過` }))
   })
 }
 

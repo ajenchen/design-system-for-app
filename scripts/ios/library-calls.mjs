@@ -57,7 +57,7 @@ export function bare(code) {
 }
 
 /** Where the bracket that opens here is closed. */
-function closing(text, open) {
+export function closing(text, open) {
   const expected = []
   for (let at = open; at < text.length; at += 1) {
     if (pairs[text[at]]) expected.push(pairs[text[at]])

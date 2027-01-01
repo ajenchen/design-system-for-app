@@ -25,7 +25,7 @@ import { faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, definitions, root, specs } from './project.mjs'
 import { notRead, reading } from './reading.mjs'
 import { missingStates } from './states.mjs'
-import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy } from './swift-rules.mjs'
+import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, withoutTaught } from './swift-rules.mjs'
 import { webReasonIn } from './web-names.mjs'
 
 const answer = reading(process.argv.slice(2))
@@ -57,17 +57,19 @@ const repairsIOS = (lines, index) => isLibrary && [...(lines[index - 1]?.matchAl
 const mayColour = (lines, index) => hasPageOfApple(lines, index) || repairsIOS(lines, index) || /\.tint\((?:ColorToken|Hue)\b/.test(lines[index])
 
 const looksOfApple = JSON.parse(readFileSync(new URL('./look.json', import.meta.url), 'utf8'))
-const taught = taughtBy([
+const specifications = [
   ...readdirSync(library, { recursive: true }).filter((file) => file.endsWith('.spec.md')).map((file) => join(library, file)),
   // In the package it stands beside `Sources`.
   ...['../../ios-workflow.md', '../../packaging/ios-workflow.md'].map((file) => join(library, file)).filter((file) => existsSync(file)),
-].map((file) => readFileSync(file, 'utf8')))
+].map((file) => readFileSync(file, 'utf8'))
 
+/** `canHaveReason`: a page of Apple above the line is enough. */
 function faultsOf(sources) {
   return [
     // ios:basis looks at the products of the library.
-    ...(isLibrary ? [] : faultsInSwift(sources, mayColour)),
-    ...linesNotForProducts(sources), ...lookNotTaught(sources, { look: looksOfApple, taught, hasReason: hasPageOfApple }), ...madeAgain(sources, libraryViews),
+    ...(isLibrary ? [] : faultsInSwift(withoutTaught(sources, specifications), mayColour)).map((fault) => ({ ...fault, canHaveReason: true })),
+    ...lookNotTaught(sources, { look: looksOfApple, taught: taughtBy(specifications), hasReason: hasPageOfApple }).map((fault) => ({ ...fault, canHaveReason: true })),
+    ...linesNotForProducts(withoutTaught(sources, specifications, { onlyThere: true })), ...madeAgain(sources, libraryViews),
   ]
 }
 
@@ -161,7 +163,9 @@ const readsApple = !isLibrary || process.argv.includes('--apple')
 const names = readsApple ? await namesOfApple() : undefined
 const calls = [...faultsInCalls(everything, library), ...(names ? unknownNames(everything, library, [...names, ...namesOfAssets(definitions)]) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
 if (isLibrary && readsApple && !names) calls.push('讀不到 Apple 的目錄，沒有比對')
-print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', left.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`))
+const linesOf = (faults) => faults.map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)
+print('程式，少了依據。照元件的規格寫就不用依據；Apple 也這樣做的，在那一行上面加 `// https://developer.apple.com/…`，寫說明它的那一頁；使用者親口要求的寫進 custom.json', linesOf(left.filter(({ canHaveReason }) => canHaveReason)))
+print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', linesOf(left.filter(({ canHaveReason }) => !canHaveReason)))
 print('拿網頁當理由', reasons)
 print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', [...notFound, ...calls])
 if (!names && !isLibrary) console.log('連不到 Apple 的目錄，所以沒有比對 iOS 的名稱。寫錯的，到 Mac 建置時才知道。')

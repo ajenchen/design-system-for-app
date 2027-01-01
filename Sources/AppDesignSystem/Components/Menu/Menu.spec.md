@@ -70,6 +70,7 @@ List { … }
 // 從一列：記住是哪一筆，確認框加在那一列上，不加在整份清單。
 ItemRow(item.name)
     .contextMenu { Button("刪除", systemImage: "trash", role: .destructive) { deleting = item } }
+    .swipeActions { Button("刪除", systemImage: "trash") { deleting = item }.tint(.red) }   // 沒有 role，那一列才會留著等人回答
     .confirmationDialog("要刪除\(item.name)嗎？", isPresented: isDeleting(item), titleVisibility: .visible) { … }
 ```
 
