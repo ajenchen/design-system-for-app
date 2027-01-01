@@ -288,21 +288,21 @@ final class TextBehaviourTests: XCTestCase {
         let kept = app.staticTexts.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
         let text = { editor.value as? String ?? "" }
         let state = { [text(), kept.exists ? kept.label : ""] }
-        // What was there before two lines became one. Each of them has to come back.
+        // What is there on the way, and has to come back.
         var seen: [[String]] = []
-        let note = {
+        let note = { (stored: String) in
             self.pause(0.5)
             seen.append(state())
+            XCTAssertEqual(seen.last?.last, stored)
         }
-        // Return behind the space for the marker leaves it there. Then no words any more, and Delete once more.
-        let empty = { (item: String) in
-            app.typeText(item)
-            press([(.rightArrow, [])])
-            app.typeText("\n鞋子")
+        let delete = { app.typeText(XCUIKeyboardKey.delete.rawValue) }
+        // Then no words any more, and Delete once more.
+        let empty = { (lines: String, states: [String]) in
+            app.typeText(lines)
             press([(.upArrow, []), (.leftArrow, .command), (.rightArrow, [])])
-            for _ in 0..<2 {
-                note()
-                app.typeText(XCUIKeyboardKey.delete.rawValue)
+            for stored in states {
+                note(stored)
+                delete()
             }
         }
         let cases: [(name: String, stored: String, write: () -> Void)] = [
@@ -317,16 +317,27 @@ final class TextBehaviourTests: XCTestCase {
                 app.typeText("\n")
                 press([(.leftArrow, []), end])
                 app.typeText("\n")
-                // Not to the end of the line: the space for the marker stands behind the words.
-                press([(.downArrow, []), (.rightArrow, [])])
+                press([(.downArrow, []), end])
                 app.typeText("和鞋子")
             }),
             ("deleted", "- 手套和鞋子", {
                 app.typeText("- 手套\n" + XCUIKeyboardKey.delete.rawValue + "和鞋子")
             }),
             // The first one of the text ends its list. Any other goes back to the line before.
-            ("first", "\n- 鞋子", { empty("- 手") }),
-            ("below", "雨衣\n- 鞋子", { empty("雨衣\n- 手") }),
+            ("first", "\n- 鞋子", { empty("- 手\n鞋子", ["- 手\n- 鞋子", "- \n- 鞋子"]) }),
+            ("below", "雨衣\n- 鞋子", { empty("雨衣\n- 手\n鞋子", ["雨衣\n- 手\n- 鞋子", "雨衣\n- \n- 鞋子"]) }),
+            // The last item keeps its marker without words, also when everything is selected.
+            ("emptied", "- 帽子", {
+                app.typeText("- 手套\n鞋")
+                press([(.leftArrow, []), (.rightArrow, []), (.rightArrow, [])])
+                delete()
+                note("- 手套\n- ")
+                app.typeText("雨衣")
+                app.typeKey("a", modifierFlags: .command)
+                delete()
+                note("- ")
+                app.typeText("帽子")
+            }),
             // Words come to the line before too, and what is there has another list or none. By Delete, by a paste and by
             // Cut.
             ("joined", "雨衣手套手套", {
@@ -334,38 +345,63 @@ final class TextBehaviourTests: XCTestCase {
                 press([(.leftArrow, [.command, .shift])])
                 app.typeKey("c", modifierFlags: .command)
                 press([(.leftArrow, [])])
-                note()
+                note("雨衣\n- 手套")
                 app.typeText(XCUIKeyboardKey.delete.rawValue + "\n- ")
                 press([(.leftArrow, .shift)])
-                note()
+                note("雨衣\n- 手套")
                 app.typeKey("v", modifierFlags: .command)
                 XCTAssertTrue(app.staticTexts["雨衣手套手套"].waitForExistence(timeout: 5), app.debugDescription)
                 app.typeText("\n- ")
                 press([(.leftArrow, .shift)])
-                note()
+                note("雨衣手套\n- 手套")
                 app.typeKey("x", modifierFlags: .command)
             }),
-            // By a word that is typed instead, and by the other Delete.
+            // By a word that is typed instead, and from the line above.
             ("over", "雨衣和的鞋套", {
                 app.typeText("雨衣\n- 手套")
                 press([(.leftArrow, .command), (.rightArrow, [])])
-                app.typeText(XCUIKeyboardKey.delete.rawValue)
+                delete()
                 press([(.leftArrow, .shift)])
-                note()
+                note("雨衣\n- 套")
                 app.typeText("和\n- ")
                 press([(.leftArrow, [])])
                 app.typeText("的")
-                note()
-                press([(.forwardDelete, [])])
+                note("雨衣和的\n- 套")
+                press([(.rightArrow, .shift)])
+                delete()
                 app.typeText("鞋")
             }),
             ("beneath", "- 手套雨衣", {
                 app.typeText("- 手套\n\n")
-                note()
+                note("- 手套\n")
                 app.typeText(XCUIKeyboardKey.delete.rawValue + "\n\n雨衣")
                 press([(.leftArrow, .command)])
-                note()
-                app.typeText(XCUIKeyboardKey.delete.rawValue)
+                note("- 手套\n雨衣")
+                delete()
+            }),
+            // A part of two lines comes back at another place. The list of the first one has ended before.
+            ("moved", "雨套衣\n- 手", {
+                app.typeText("- 雨衣\n手套")
+                press([(.upArrow, []), (.leftArrow, .command)])
+                delete()
+                note("雨衣\n- 手套")
+                press([(.downArrow, []), (.rightArrow, [])])
+                press(Array(repeating: (.leftArrow, .shift), count: 3))
+                app.typeKey("x", modifierFlags: .command)
+                note("雨套")
+                press([end])
+                app.typeKey("v", modifierFlags: .command)
+            }),
+            // Nobody sees a marker in the line below a list. Two lists that come together count as one.
+            ("together", "1. 手套\n2. 鞋子", {
+                app.typeText("1. 手套\n\n")
+                press([(.upArrow, []), (.downArrow, [])])
+                app.typeText("雨衣")
+                note("1. 手套\n雨衣")
+                app.typeText("\n1. 鞋子")
+                press([(.upArrow, []), (.leftArrow, .command), (.downArrow, .shift)])
+                note("1. 手套\n雨衣\n1. 鞋子")
+                delete()
             }),
             ("pasted", "- 手套\n- 手套\n- 鞋子", {
                 app.typeText("- 手套")
