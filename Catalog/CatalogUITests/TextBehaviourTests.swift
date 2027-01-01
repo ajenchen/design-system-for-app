@@ -283,6 +283,9 @@ final class TextBehaviourTests: XCTestCase {
         let press = { (keys: [(XCUIKeyboardKey, XCUIElement.KeyModifierFlags)]) in
             for (key, modifier) in keys { app.typeKey(key, modifierFlags: modifier) }
         }
+        // What the app has. The page shows it below the text.
+        let others = ["", "RichText", "借用須知", "會出現在預約的頁面。", "存起來的文字"] as NSArray
+        let kept = app.staticTexts.matching(NSPredicate(format: "NOT (label IN %@)", others)).firstMatch
         let cases: [(name: String, stored: String, write: () -> Void)] = [
             ("between", "- 手套\n- \n1. 雨衣", {
                 app.typeText("- 手套\n\n1. 雨衣")
@@ -331,21 +334,29 @@ final class TextBehaviourTests: XCTestCase {
             write()
             XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
             let text = { editor.value as? String ?? "" }, whole = text()
+            let state = { [text(), kept.exists ? kept.label : ""] }, last = state()
             // Says each step at once: nothing comes after one that stops the app.
-            let step = { (keys: XCUIElement.KeyModifierFlags) in
+            let step = { (keys: XCUIElement.KeyModifierFlags) -> [String] in
                 app.typeKey("z", modifierFlags: keys)
                 self.pause(0.5)
-                print("BACK \(name) \(keys == .command ? "back" : "again"): \(text().debugDescription)")
+                let now = state()
+                print("BACK \(name) \(keys == .command ? "back" : "again"): \(now)")
+                return now
             }
             var steps = 0
             while !text().isEmpty, steps < 25 {
-                step(.command)
+                _ = step(.command)
                 steps += 1
             }
             XCTAssertEqual(text(), "", name)
             // Two more, because a new simulator may lose a key. Without anything to do again nothing happens.
-            for _ in 0..<steps + 2 { step([.command, .shift]) }
+            var said: [[String]] = []
+            for _ in 0..<steps + 2 {
+                let now = step([.command, .shift])
+                if said.last != last { said.append(now) }
+            }
             XCTAssertEqual(text(), whole, name)
+            XCTAssertEqual(Set(said).count, said.count, "A step of \(name) changes nothing: \(said)")
             XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
         }
     }
