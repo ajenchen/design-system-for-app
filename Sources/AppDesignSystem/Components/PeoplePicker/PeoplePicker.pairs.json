@@ -97,6 +97,9 @@
       ],
       "不能選的人，在「limit」": [
         "Text(David Taylor)"
+      ],
+      "選了幾位，我們不寫，見 SelectionList 規格的「標題」": [
+        "Text(已選取1位聯絡人)"
       ]
     },
     "peoplepicker-limit/standard": {

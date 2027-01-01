@@ -83,11 +83,13 @@ function selftest() {
     ['', '離邊 16', `Apple 規範：${link}；實測：${id}`],
     ['', 'iPad 上照放', `Apple 規範：${link}；畫面：\`system-screens-calendar\``],
     ['', 'iOS 26.0 到 27.0 放在下面', `Apple 規範：${link}；實測：${id}`],
+    ['', 'iPhone Duo 上一樣', `Apple 規範：${link}；測試：testNameStandsOnce`],
     ['', '藍色', '使用者：主色'],
     ['unchecked', '放在下面', `Apple 規範：${link}`],
     ['unchecked', '放在下面', `從 iOS 推導：${link}`],
     ['unchecked', '離邊 16', `Apple 規範：${link}；畫面：\`system-screens-calendar\``],
     ['elsewhere', 'iPad 上照放', `Apple 規範：${link}；畫面：\`system-screens-history\``],
+    ['elsewhere', 'iPhone Duo 上一樣', `Apple 規範：${link}；測試：testWrittenNameStandsOnce`],
     ['problems', '離邊 24', `Apple 規範：${link}；實測：${id}`],
     ['problems', '放在下面', `Apple 規範：${link}；畫面：\`calendar-nothing\``],
   ]

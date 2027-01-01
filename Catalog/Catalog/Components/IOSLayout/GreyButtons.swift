@@ -12,7 +12,8 @@ struct GreyButtonsPage: View {
                 .safeAreaBar(edge: .top) { ScrollView(.horizontal) { buttons } }
                 .navigationTitle("灰底的按鈕")
         } detail: {
-            Text("未選取器材")
+            // On iPad the ground of this page shows through the column, so it is the one beside the filters of ours.
+            List { Text("未選取器材") }
         }
     }
 

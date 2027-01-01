@@ -16,7 +16,6 @@ enum ItemRowExamples: ExampleSet {
         case "unavailable-ios": UnavailableByIOS()
         case "arrows-in-columns": ArrowsInColumns()
         case "message": MessageBesideIOS()
-        case "value-ios": List { LabeledContent("還露營燈", value: SampleData.time(17, 30)) }
         default: MissingExample(id: id)
         }
     }

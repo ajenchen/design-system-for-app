@@ -21,7 +21,14 @@ const measures = new Map(readMeasures().map((measure) => [measure.id, measure]))
 export const hasMeasure = (name) => measures.has(name)
 
 const all = (text, pattern) => [...text.matchAll(pattern)].map(([, found]) => found)
-/** On which devices a test runs: its file says it where it says how to record it. Without devices that is an iPhone. */
+/** On which devices a test runs: it gives them to what skips it on the others, or its file says it. */
+const devicesOfTest = (code, name) => {
+  const text = code.split(/^(?=.*\bfunc )/m).find((one) => one.includes(`func ${name}(`))
+  const [given] = all(text, /\b(?:devices|on): \[([^\]]*)\]/g)
+  return given === undefined ? devicesIn(code)
+    : new Set([...(/\biphone: false\b/.test(text) ? [] : ['iphone']), ...all(given, /"([^"]+)"/g)])
+}
+/** On which devices a file is run: it says it where it says how to record it. Without devices that is an iPhone. */
 const devicesIn = (code) => {
   const lines = all(code, /Record now: \S+(?: on)?(.*)/g)
   return new Set(lines.length === 0 ? ['iphone'] : lines.flatMap((line) => line.split(/\s+/).filter((one) => one in devices || one === 'duo-half')
@@ -81,7 +88,7 @@ export function devicesOfProof({ kind, what }) {
   }
   if (kind === '測試') {
     const [test, file] = what.split('.').reverse()
-    return tests.filter((one) => (!file || one.name === file) && one.code.includes(`func ${test}(`)).flatMap(({ code }) => [...devicesIn(code)])
+    return tests.filter((one) => (!file || one.name === file) && one.code.includes(`func ${test}(`)).flatMap(({ code }) => [...devicesOfTest(code, test)])
   }
   return devicesOfPage({ example: what })
 }

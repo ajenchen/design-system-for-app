@@ -2,12 +2,13 @@
   "measures": [
     {
       "id": "item-row-value-below",
-      "pair": "名稱和值，輔助使用字級",
+      "pair": "名字的左邊，到下面的時間的左邊",
       "what": "inset-left",
       "ios": {
-        "example": "itemrow-value-ios",
-        "from": "還露營燈",
-        "to": "下午5:30"
+        "example": "system-screens",
+        "screen": "people-messages",
+        "from": "Cell(+1 (888)…) > +1 (888)…",
+        "to": "Cell(+1 (888)…) >  2001/1/1"
       },
       "ours": {
         "example": "itemrow-trailing",
