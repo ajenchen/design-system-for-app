@@ -35,7 +35,7 @@ struct RowStyle: ShapeStyle {
 }
 
 extension EnvironmentValues {
-    /// Whether the row can be chosen, in a list with the circles of iOS. A `Button` that is disabled pales by itself.
+    /// Whether the row can be chosen, in a list to choose from. A `Button` that is disabled pales by itself.
     /// The note and the value have to ask: the `.secondary` of a view does not follow the style around it.
     @Entry var rowIsAvailable = true
 }

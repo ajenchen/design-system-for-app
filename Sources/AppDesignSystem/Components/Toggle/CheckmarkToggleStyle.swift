@@ -17,10 +17,9 @@ public extension ToggleStyle where Self == CheckmarkToggleStyle {
 private struct CheckmarkToggle: View {
     let configuration: ToggleStyleConfiguration
 
-    @Environment(\.isEnabled) private var isEnabled
-
+    /// When the toggle is disabled, the button in the row hears it from iOS and pales as every other.
     var body: some View {
-        SelectionRow(isChosen: configuration.isOn, isEnabled: isEnabled) {
+        SelectionRow(isChosen: configuration.isOn, isEnabled: true) {
             configuration.isOn.toggle()
         } content: {
             configuration.label

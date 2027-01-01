@@ -37,40 +37,29 @@ struct SelectionRow<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        switch mark {
-        case .checkmark:
-            button {
-                content.rowPart(.content)
-                SelectionCheckmark().opacity(isChosen ? 1 : 0).rowPart(.checkmark)
+        // A disabled button would pale all of it. In the contact picker only the words do, not circle and picture.
+        button
+            .allowsHitTesting(isEnabled)
+            .accessibilityHidden(!isEnabled)
+            .overlay {
+                // VoiceOver finds a disabled button in the same place, and says that it is one.
+                if !isEnabled { Color.clear.accessibilityRepresentation { button.disabled(true) } }
             }
-            .disabled(!isEnabled)
-        case .circle:
-            // A disabled button would pale all of it. In the contact picker only the words do, not circle and picture.
-            button { circleAndContent }
-                .allowsHitTesting(isEnabled)
-                .accessibilityHidden(!isEnabled)
-                .overlay {
-                    // VoiceOver finds a disabled button in the same place, and says that it is one.
-                    if !isEnabled {
-                        Color.clear.accessibilityRepresentation { button { circleAndContent }.disabled(true) }
-                    }
-                }
-        }
     }
 
-    @ViewBuilder private var circleAndContent: some View {
-        SelectionCircle(isFilled: isChosen).rowPart(.picture)
-        content
-            .foregroundStyle(isEnabled ? .primary : .tertiary)
-            .environment(\.rowIsAvailable, isEnabled)
-            .rowPart(.content)
-    }
-
-    private func button(@ViewBuilder of parts: () -> some View) -> some View {
+    private var button: some View {
         Button {
             if isEnabled { choose() }
         } label: {
-            RowStack(content: parts).contentShape(.rect)
+            RowStack {
+                if mark == .circle { SelectionCircle(isFilled: isChosen).rowPart(.picture) }
+                content
+                    .foregroundStyle(isEnabled ? .primary : .tertiary)
+                    .environment(\.rowIsAvailable, isEnabled)
+                    .rowPart(.content)
+                if mark == .checkmark { SelectionCheckmark().opacity(isChosen ? 1 : 0).rowPart(.checkmark) }
+            }
+            .contentShape(.rect)
         }
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isChosen ? .isSelected : [])

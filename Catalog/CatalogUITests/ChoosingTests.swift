@@ -125,6 +125,19 @@ final class ChoosingTests: XCTestCase {
         for word in ["投影機", "活動中心", "借出中"] { XCTAssertLessThan(contrast(word, "投影機"), 2, word) }
     }
 
+    /// Whether people choose one or several, only the words of who cannot be chosen pale, as in the contact picker.
+    func testWhoCannotBeChosenKeepsTheirPhoto() throws {
+        for example in ["one", "several"] {
+            let app = try start(example, of: "PeoplePicker")
+            let row = cell("江季恩", in: app), name = row.staticTexts["江季恩"].firstMatch
+            XCTAssertTrue(name.waitForExistence(timeout: 10), app.debugDescription)
+            let picture = try Picture(app.screenshot().image, width: app.frame.width)
+            XCTAssertLessThan(picture.contrast(in: name.frame), 2, example)
+            let front = row.frame.divided(atDistance: name.frame.minX - row.frame.minX, from: .minXEdge).slice
+            XCTAssertGreaterThan(picture.contrast(in: front), 10, "The photo is pale: \(example)")
+        }
+    }
+
     /// Three ways to keep iOS from choosing a row, before and after a tap on each.
     func testRowsThatIOSDoesNotChoose() throws {
         let isWanted = try ScreenRecorder.isWanted("selectionlist-unavailable-ios", in: "SelectionList")
