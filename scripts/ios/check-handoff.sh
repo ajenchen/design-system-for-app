@@ -1,7 +1,8 @@
 #!/bin/bash
 # Proves on a Mac of GitHub that the file of `npm run ios:handoff` is all that a Mac needs: without any network, and without
-# Node, npm and Homebrew, its one command builds the app, records it and packs the file for the way back. Then the app is
-# built the way it goes to the store. With the packed Storybook it also proves that a Mac without Node shows that.
+# Node, npm and Homebrew, its one command builds the app, records it and packs the file for the way back. With the packed
+# Storybook it also proves that a Mac without Node shows that, and builds the app the way it goes to the store. Neither
+# depends on what was recorded, so of several Macs only one gets the Storybook.
 #
 #   bash scripts/ios/check-handoff.sh <product-for-mac.tgz> <folder for the file that goes back> [<packed Storybook.tgz>]
 #
@@ -74,23 +75,23 @@ failed=
 bare bash "$folder/record.sh" || failed=1
 cp "$folder-from-mac.tgz" "$back"
 
-echo "== The app for the store has nothing of the recorder"
-cd "$folder"/apps/*
-project=$(echo *.xcodeproj)
-scheme=$(basename "$project" .xcodeproj)
-bare xcodebuild build -project "$project" -scheme "$scheme" -configuration Release -destination generic/platform=iOS \
-  -derivedDataPath build/release CODE_SIGNING_ALLOWED=NO > build/release.log 2>&1 ||
-  { grep -E "error:" build/release.log | sort -u; tail -20 build/release.log; exit 1; }
-traces='SPEC_RECORDER_|SpecStore|SpecNode|RecordingRemote'
-grep -rqE "$traces" "build/ios/Build/Products/Debug-iphonesimulator/$scheme.app" ||
-  { echo "The debug build has no recorder either, so this check proves nothing." >&2; exit 1; }
-if grep -rlE "$traces" "build/release/Build/Products/Release-iphoneos/$scheme.app"; then
-  echo "The release build has parts of the recorder." >&2
-  exit 1
-fi
-cd "$work"
-
 if [ -n "$storybook" ]; then
+  echo "== The app for the store has nothing of the recorder"
+  cd "$folder"/apps/*
+  project=$(echo *.xcodeproj)
+  scheme=$(basename "$project" .xcodeproj)
+  bare xcodebuild build -project "$project" -scheme "$scheme" -configuration Release -destination generic/platform=iOS \
+    -derivedDataPath build/release CODE_SIGNING_ALLOWED=NO > build/release.log 2>&1 ||
+    { grep -E "error:" build/release.log | sort -u; tail -20 build/release.log; exit 1; }
+  traces='SPEC_RECORDER_|SpecStore|SpecNode|RecordingRemote'
+  grep -rqE "$traces" "build/ios/Build/Products/Debug-iphonesimulator/$scheme.app" ||
+    { echo "The debug build has no recorder either, so this check proves nothing." >&2; exit 1; }
+  if grep -rlE "$traces" "build/release/Build/Products/Release-iphoneos/$scheme.app"; then
+    echo "The release build has parts of the recorder." >&2
+    exit 1
+  fi
+  cd "$work"
+
   echo "== The packed Storybook opens without Node"
   bare tar -xzf "$storybook"
   bare bash package/open.command > opened.txt 2>&1 &

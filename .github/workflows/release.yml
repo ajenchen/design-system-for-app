@@ -1,9 +1,10 @@
 name: npm package
 
 # Packs @qijenchen/app-design-system and the package with its pictures once, checks exactly these files in open and closed
-# networks, on a Mac and on Windows, and publishes them. A push and a pull request are the rehearsal: everything except the
-# last three jobs. A merge has been rehearsed already, so on main a push only asks npm about the permission. To publish, start
-# it by hand on main with "publish" ticked. How to release and what only the owner can do: docs/ios-release.md.
+# networks, on Macs and on Windows, and publishes them. A push and a pull request are the rehearsal: everything except what
+# still waits and the last three jobs. A merge has been rehearsed already, so on main a push only asks npm about the
+# permission. To publish, start it by hand on main with "publish" ticked. How to release and what only the owner can do:
+# docs/ios-release.md.
 
 on:
   push:
@@ -75,6 +76,7 @@ jobs:
       sums: ${{ steps.pack.outputs.sums }}
       version: ${{ steps.pack.outputs.version }}
       rounds: ${{ steps.pack.outputs.rounds }}
+      devices: ${{ steps.product.outputs.devices }}
     steps:
       - name: Only main is published
         if: ${{ inputs.publish && github.ref != 'refs/heads/main' }}
@@ -94,7 +96,8 @@ jobs:
 
       - run: node scripts/ios/npm-release.mjs --selftest
 
-      - name: The recorded screens of the components
+      - &recorded
+        name: The recorded screens of the components
         run: |
           npx --no-install playwright install --with-deps chromium
           npm run ios:recordings || [ "$PUBLISH" != true ]
@@ -106,30 +109,6 @@ jobs:
       - name: The pictures show this very commit
         if: ${{ inputs.publish }}
         run: node scripts/ios/plan-recordings.mjs check
-
-      # ios:clean names the checks when they are more than in it. The first release has none before it.
-      - name: The code of the last release
-        if: ${{ inputs.publish }}
-        run: |
-          tags=$(git ls-remote --tags --refs --sort=-v:refname origin 'v*')
-          tag=$(head -n 1 <<< "$tags" | cut -f 2)
-          [ -z "$tag" ] || git fetch --quiet --depth 1 origin "$tag:$tag"
-
-      # In “iOS library” these only list what is open, also what nobody has read who did not make it.
-      - name: Nothing waits for a repair, a picture or an answer
-        if: ${{ inputs.publish }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          failed=
-          # Which check is still good for something, and what none of them sees.
-          node scripts/ios/account.mjs --measure
-          node scripts/ios/check-app-selftest.mjs --invent || failed+=" what nobody sees"
-          for check in states measured pairs clean; do
-            npm run "ios:$check" -- --release || failed+=" ios:$check"
-          done
-          npm run ios:basis -- --quotes || failed+=" ios:basis"
-          [ -z "$failed" ] || { echo "::error::Not ready for a release:$failed"; exit 1; }
 
       - id: pack
         env:
@@ -163,19 +142,26 @@ jobs:
       - run: for file in pictures package; do npx --no-install npm publish "build/npm/$file.tgz" --dry-run --access public; done
 
       # npm does not have this version yet, so the product takes it from the files.
-      - name: A new product, and the file that it sends to a Mac
+      - name: A new product, and the files that it sends to the Macs, one for each device
+        id: product
         run: |
+          devices=$(node -e "import('./apps/template/src/ios/graph.ts').then(({ devices }) => console.log(JSON.stringify(Object.keys(devices))))")
+          echo "devices=$devices" >> "$GITHUB_OUTPUT"
           npm exec --yes --package="$PWD/build/npm/package.tgz" -- app-design-system-init build/npm/community-classes
           cd build/npm/community-classes
           npm pkg set "dependencies.@qijenchen/app-design-system=file:../package.tgz"
           npm pkg set "devDependencies.@qijenchen/app-design-system-pictures=file:../pictures.tgz"
           npm install --ignore-scripts --no-audit --no-fund
-          npm run ios:handoff
+          for device in $(jq -r '.[]' <<< "$devices"); do
+            npm run ios:handoff -- --all --device "$device"
+            mkdir -p "../for-mac/$device"
+            mv build/community-classes-for-mac.tgz "../for-mac/$device"
+          done
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: for-mac
-          path: build/npm/community-classes/build/community-classes-for-mac.tgz
+          path: build/npm/for-mac
           compression-level: 0
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -196,6 +182,51 @@ jobs:
             build/npm/community-classes
             !build/npm/community-classes/node_modules/**
           include-hidden-files: true
+
+  # In a job of its own, because nothing that is packed comes from it: it asks while the Macs record. Publishing waits for both.
+  ready:
+    name: Nothing waits for a repair, a picture or an answer
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: scripts/.node-version
+
+      - run: npm ci --ignore-scripts
+
+      - *recorded
+
+      # ios:clean names the checks when they are more than in it. The first release has none before it.
+      - name: The code of the last release
+        run: |
+          tags=$(git ls-remote --tags --refs --sort=-v:refname origin 'v*')
+          tag=$(head -n 1 <<< "$tags" | cut -f 2)
+          [ -z "$tag" ] || git fetch --quiet --depth 1 origin "$tag:$tag"
+
+      # In “iOS library” these only list what is open, also what nobody has read who did not make it.
+      - name: Ask every check for what is left
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          failed=
+          # Which check is still good for something, and what none of them sees.
+          node scripts/ios/account.mjs --measure
+          node scripts/ios/check-app-selftest.mjs --invent || failed+=" what nobody sees"
+          for check in states measured pairs clean; do
+            npm run "ios:$check" -- --release || failed+=" ios:$check"
+          done
+          npm run ios:basis -- --quotes || failed+=" ios:basis"
+          [ -z "$failed" ] || { echo "::error::Not ready for a release:$failed"; exit 1; }
 
   # The design system's own check: a registry of its own hands out this file, in an open network and in one that reaches
   # nothing but an http mirror. In both it makes a product, installs and builds it, and updates one of the version before.
@@ -270,14 +301,21 @@ jobs:
 
       - run: node scripts/ios/check-closed.mjs build/npm/{package,pictures}.tgz
 
-  # The file that comes out of the closed network is all that this Mac gets, and it has no network either.
+  # The file that comes out of the closed network is all that a Mac gets, and it has no network either. Each records one
+  # device, all at the same time. When one fails, "Re-run failed jobs" repeats only that one and what waits for it.
   mac:
-    name: Builds and records on a Mac with Xcode alone, without network
+    name: Builds and records on a Mac with Xcode alone, without network (${{ matrix.device }})
     needs: pack
     runs-on: xcode-27
     timeout-minutes: 60
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(needs.pack.outputs.devices) }}
+    env:
+      DEVICE: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -285,18 +323,29 @@ jobs:
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: '{for-mac,storybook-package}'
-          merge-multiple: true
+          name: for-mac
           path: build/brought
 
-      - run: bash scripts/ios/check-handoff.sh build/brought/community-classes-for-mac.tgz build/back build/brought/app-design-system-storybook-*.tgz
+      # The app for the store and the packed Storybook are the same on every Mac. The first one looks at them: it records the
+      # iPhone, and that is done long before the others.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: ${{ strategy.job-index == 0 }}
+        with:
+          name: storybook-package
+          path: build/brought
+
+      - run: bash scripts/ios/check-handoff.sh "build/brought/$DEVICE/community-classes-for-mac.tgz" build/back ${STORYBOOK:+build/brought/app-design-system-storybook-*.tgz}
+        env:
+          STORYBOOK: ${{ strategy.job-index == 0 && 'too' || '' }}
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: '!cancelled()'
         with:
-          name: from-mac
+          name: from-mac-${{ matrix.device }}
           path: build/back
           if-no-files-found: warn
+          # A Mac that runs again brings its file again.
+          overwrite: true
 
   windows:
     name: The packed Storybook opens on Windows without Node and without network
@@ -350,7 +399,7 @@ jobs:
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: '{package,product,from-mac}'
+          pattern: '{package,product,from-mac-*}'
           path: build/npm
 
       - run: cd build/npm/package && echo "$SUMS" | sha256sum --check
@@ -364,15 +413,22 @@ jobs:
           npm ci --ignore-scripts
           npx --no-install playwright install --with-deps chromium
 
-      - name: Take in what the Mac recorded, build and look at it, without any network
+      - name: Take in what every Mac recorded, build and look at it, without any network
         working-directory: build/npm/product
+        env:
+          DEVICES: ${{ join(fromJSON(needs.pack.outputs.devices), ' ') }}
         run: |
           cat > closed.sh << 'END'
           set -euo pipefail
           if curl -s -o /dev/null --max-time 10 https://registry.npmjs.org/; then echo "There is a network."; exit 1; fi
-          npm run ios:import -- ../from-mac/community-classes-from-mac.tgz
-          npm run ios:record -- --changed --list | tee changed.txt
-          grep "No flow has changed" changed.txt
+          all_there() { npm run ios:record -- --changed --list | tee changed.txt; grep "No flow has changed" changed.txt; }
+          # The list says which files have to be here, not the folder. Before each of them something has to be missing:
+          # without that, nobody would see that a Mac brought nothing.
+          for device in $DEVICES; do
+            if all_there; then echo "Nothing is missing without the $device, so this proves nothing."; exit 1; fi
+            npm run ios:import -- "../from-mac-$device/community-classes-from-mac.tgz"
+          done
+          all_there
           npm run ios:check
           # This product is still the example of the package. That is the only thing a release may find.
           npm run ios:check -- --release > release.txt && exit 1
@@ -392,7 +448,7 @@ jobs:
 
   publish:
     name: Publish exactly these files
-    needs: [token, pack, verify, existing, mac, windows, storybook]
+    needs: [token, pack, ready, verify, existing, mac, windows, storybook]
     if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15

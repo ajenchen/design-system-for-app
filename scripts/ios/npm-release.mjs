@@ -4,7 +4,8 @@
 //   previous               downloads the version before this one and prints the option for scripts/verify-registry-install.mjs
 //   read-back <file …>     waits until npm hands out this version and checks that it is these files, with their proof of origin
 //   token                  says whether npm accepts NODE_AUTH_TOKEN, without handing anything in. Only the first version needs it
-//   --selftest             what it says about each token, and that no job of release.yml has one or publishes outside of main
+//   --selftest             what it says about each token, that no job of release.yml has one or publishes outside of main, and
+//                          that publishing waits for every job that checks something
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -90,14 +91,24 @@ async function readBack(file) {
   throw new Error(`npm does not have ${name} ${version} yet. If it waits for approval, approve it and run this job again.`)
 }
 
+const jobsOf = (workflow) => workflow.slice(workflow.indexOf('\njobs:')).split(/^(?= {2}[\w-]+:$)/m).slice(1).map((text) => ({ name: /[\w-]+/.exec(text)[0], text }))
 /** A job whose text can publish, or read a secret, and that does not say itself that it is only for main. */
-const openJobs = (workflow) => workflow.slice(workflow.indexOf('\njobs:')).split(/^(?= {2}[\w-]+:$)/m).slice(1)
-  .filter((job) => /secrets\.|id-token: write|contents: write/.test(job) && !/^ {4}if: \$\{\{ (?:inputs\.publish && )?github\.ref == 'refs\/heads\/main' \}\}$/m.test(job) && !/^ {4}needs: .*\b(?:publish|read-back)\b/m.test(job))
-  .map((job) => /[\w-]+/.exec(job)[0])
+const openJobs = (workflow) => jobsOf(workflow)
+  .filter(({ text }) => /secrets\.|id-token: write|contents: write/.test(text) && !/^ {4}if: \$\{\{ (?:inputs\.publish && )?github\.ref == 'refs\/heads\/main' \}\}$/m.test(text) && !/^ {4}needs: .*\b(?:publish|read-back)\b/m.test(text))
+  .map(({ name }) => name)
+/** A job for which publishing does not wait: it could fail, and the version would go out. */
+function unheardJobs(workflow) {
+  const jobs = jobsOf(workflow)
+  const at = jobs.findIndex(({ name }) => name === 'publish')
+  const waitsFor = /^ {4}needs: \[(.*)\]$/m.exec(jobs[at].text)[1].split(', ')
+  return jobs.slice(0, at).map(({ name }) => name).filter((name) => !waitsFor.includes(name))
+}
 
 function selftest() {
   const workflow = readFileSync('.github/workflows/release.yml', 'utf8')
   assert.deepEqual(openJobs(workflow), [])
+  assert.deepEqual(unheardJobs(workflow), [])
+  for (const job of ['ready', 'mac']) assert.deepEqual(unheardJobs(workflow.replace(`, ${job},`, ',')), [job])
   assert.match(workflow, /if: \$\{\{ inputs\.publish && github\.ref != 'refs\/heads\/main' \}\}\n +run: [^]*?exit 1/, 'Whoever starts it with publish on another branch is not told')
   const broken = [
     [/^ {4}if: .*inputs\.publish && github\.ref == .*\n/m, 'publish'],
@@ -114,7 +125,7 @@ function selftest() {
   assert.ok(says({ hasToken: false }).isWrong && says({ account: { status: 401 } }).isWrong)
   assert.match(says().says, /accepts it as owner.* a yes, b no \(404\)/)
   assert.ok(!says().isOpen && says({ answers: { a: 403 } }).isOpen)
-  console.log(`自我檢查：只有 main 發布得出去，弄壞的 ${broken.length} 種都找到；權杖的 5 種情形都說得對`)
+  console.log(`自我檢查：只有 main 發布得出去，而且等每一項檢查；弄壞的 ${broken.length} 種都找到；權杖的 5 種情形都說得對`)
 }
 
 const [action, ...files] = process.argv.slice(2)
