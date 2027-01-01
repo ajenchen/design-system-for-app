@@ -10,9 +10,9 @@
 //   node scripts/ios/plan-recordings.mjs --selftest      changes a few files in memory, and fails when the wrong ones are
 //
 // A recording is out of date when the Swift code that it shows has changed: its own, that of a component or of a shared file
-// that is used there, or something that everything uses, such as the recorder. A comment changes nothing. So is the page of a
-// test that failed: its picture can show what is not so, and the test runs only together with its page. The most urgent
-// ones come first, and what is finished stays when a run is cancelled, so a newer commit can always take over.
+// that is used there, or something that everything uses, such as the recorder. A comment changes nothing. A test runs only
+// together with its page, so that one is out of date too when the test has changed, and until it passes when it failed. The most
+// urgent ones come first, and what is finished stays when a run is cancelled, so a newer commit can always take over.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -73,8 +73,46 @@ function stepsInto(taken, text) {
   return steps.length > 0 ? [before, ...steps, after] : []
 }
 
-/** Whether a recording shows something else than the code now: other code, or a state is missing. One too many is no fault. */
-const isOld = (before, now) => before?.all !== now.all || Object.entries(now.states).some(([state, steps]) => before.states?.[state] !== steps)
+/**
+ * The tests of a file, each with the recordings it waits for and the code that it is made of here. What other files use too, such
+ * as Finding.swift, does not count: everything would be recorded again, and what it repairs runs anyway, because it had failed.
+ */
+function testsIn(file, text, names) {
+  const textsIn = (part) => [...part.matchAll(/"((?:\\\((?:[^()]|\(.*?\))*\)|[^"\\\n]|\\.)*)"/g)].map(([, one]) => one)
+  const parts = blocksIn(file, text.replace(/^ {4}|\b(?:static|override) /gm, '')).filter(({ name }) => name)
+  const isTest = ({ kind, name }) => kind === 'func' && name.startsWith('test')
+  return parts.filter(isTest).map((test) => {
+    const used = new Set(parts.filter((one) => one === test || one.name === 'setUp'))
+    for (const { text } of used) {
+      for (const one of parts) if (!isTest(one) && RegExp(`(?<!\\.)\\b${one.name}${one.kind === 'func' ? '(\\(| \\{)' : '\\b'}`).test(text)) used.add(one)
+    }
+    const code = [...used].map(({ text }) => text).join('\n')
+    const said = new Set(textsIn(code).map((one) => one.toLowerCase().replace('/', '-')))
+    const recordings = [...code.matchAll(/((?:^ *let \w+ = ".*"\n)?)^.*\bskipUnlessWanted\((.+?), in: (.*)$/gm)].flatMap(([, above, name, where]) => {
+      // `"undo-\(example)"` is made of what the test says somewhere, and so is a name that a helper is given as a whole.
+      const forms = textsIn(above + name).map((one) => one.split(/\\\((?:[^()]|\(.*?\))*\)/).join('(.+?)'))
+      const form = RegExp(`^(?:${forms.join('|') || '(.+)'})$`)
+      const found = Object.entries(devices).filter(([device]) => (device === 'iphone' ? !where.includes('iphone: false') : said.has(device)))
+        .flatMap(([, { suffix }]) => names.filter((one) => one.endsWith(suffix)
+          && form.exec(one.slice(0, one.length - suffix.length))?.slice(1).every((word) => !word || said.has(word))))
+      // Nothing else would say so: five of ItemHeader were not run for days.
+      if (found.length === 0) throw Error(`${test.name} in ${basename(file)} waits for what is no recording`)
+      return found
+    })
+    return { test: `${basename(file, '.swift')} ${test.name}`, code: hash([code]), recordings }
+  })
+}
+
+/**
+ * Whether a recording shows something else than the code now: other code, or a state or a test of its page is another or is
+ * missing. One too many is no fault. The earliest do not say what their tests were.
+ */
+const isOld = (before, now) => before?.all !== now.all || [[before.states, now.states], [before.tests ?? now.tests, now.tests]]
+  .some(([then, today]) => Object.entries(today).some(([name, code]) => then?.[name] !== code))
+
+/** What the next runs have to know when this one does not get to a recording: that a test of its page failed, and what they were. */
+const remembered = (before, now, failed) => Object.fromEntries(Object.entries(before).map(([name, print]) =>
+  [name, { ...print, ...(failed.includes(name) && { all: 'failed' }), tests: print.tests ?? now[name]?.tests }]))
 
 let states
 function sources(changes = new Map()) {
@@ -180,12 +218,8 @@ function sources(changes = new Map()) {
       result[name] = { ...withStates(name, print, 13), device }
     }
   }
-  // A test that asks for a recording nobody makes is never run, and nothing says so: five of ItemHeader were not for days.
-  for (const text of tests.map(code)) {
-    for (const [, name] of text.matchAll(/\b(?:isWanted|skipUnlessWanted)\("([^"\\]+)"/g)) {
-      if (!Object.values(devices).some(({ suffix }) => result[name + suffix])) throw Error(`A test waits for ${name}, which is no recording`)
-    }
-  }
+  const ofAll = tests.flatMap((file) => testsIn(file, code(file), Object.keys(result)))
+  for (const name of Object.keys(result)) result[name].tests = Object.fromEntries(ofAll.filter(({ recordings }) => recordings.includes(name)).map(({ test, code }) => [test, code]))
   return result
 }
 
@@ -195,11 +229,12 @@ const earlier = () => {
 }
 
 /**
- * How long each of these recordings of one device took, as the log of its Mac says, with the tests that open the same page,
+ * How long each of these recordings of one device took, as the log of its Mac says, with the tests that wait for the same page,
  * and the pages of the tests that failed. `layout-columns-measured` belongs to `layout-columns`. Without those tests two Macs
  * with as much to do on paper took 46 and 22 minutes.
  */
-function resultsIn(log, names, suffix) {
+function resultsIn(log, prints, suffix) {
+  const names = Object.keys(prints)
   const results = { seconds: {}, failed: [] }
   const pageOf = (recorder) => {
     const own = recorder.slice(0, recorder.length - suffix.length)
@@ -208,16 +243,18 @@ function resultsIn(log, names, suffix) {
   const add = (name, more) => { if (name) results.seconds[name] = (results.seconds[name] ?? 0) + more }
   let opened = []
   let counted = 0
-  for (const [, recorder, name, took, test, result, whole] of log.matchAll(/^(?:opening (\S+)|recorded (\S+) in ([\d.]+) s|Test Case '-\[\w+\.(\w+) .* (passed|failed) \(([\d.]+) seconds\))/gm)) {
+  for (const [, recorder, name, took, test, result, whole] of log.matchAll(/^(?:opening (\S+)|recorded (\S+) in ([\d.]+) s|Test Case '-\[\w+\.(.+)\]' (passed|failed) \(([\d.]+) seconds\))/gm)) {
     if (recorder) opened.push(pageOf(recorder))
     if (name) {
       add(pageOf(name), Number(took))
       counted += Number(took)
     }
     if (!whole) continue
-    add(opened[0], Number(whole) - counted)
+    const waiting = names.filter((one) => prints[one].tests[test])
+    const page = waiting.find((one) => opened.includes(one)) ?? waiting[0] ?? opened[0]
+    add(page, Number(whole) - counted)
     // An example stands alone: one that fails has no recording, and the others of the same test are right.
-    if (result === 'failed' && test !== 'ExampleTests') results.failed.push(...opened.filter(Boolean))
+    if (result === 'failed' && page && !test.startsWith('ExampleTests')) results.failed.push(page)
     opened = []
     counted = 0
   }
@@ -233,7 +270,7 @@ function resultsOfRun(newest, now) {
     const folder = join(logsFolder, log.name)
     download(log, folder)
     if (!existsSync(join(folder, 'test.log'))) continue
-    const { seconds, failed } = resultsIn(read(join(folder, 'test.log')), Object.keys(now).filter((name) => now[name].device === device), devices[device].suffix)
+    const { seconds, failed } = resultsIn(read(join(folder, 'test.log')), Object.fromEntries(Object.entries(now).filter(([, print]) => print.device === device)), devices[device].suffix)
     Object.assign(all.seconds, seconds)
     all.failed.push(...failed)
   }
@@ -271,16 +308,17 @@ function plan() {
   rmSync(previousFolder, { recursive: true, force: true })
   const newest = newestRecordings()
   if (newest) download(newest, previousFolder)
-  const before = earlier()
   const now = sources()
   const last = newest ? resultsOfRun(newest, now) : { seconds: {}, failed: [] }
+  const before = remembered(earlier(), now, last.failed)
+  if (newest) writeFileSync(join(previousFolder, 'sources.json'), JSON.stringify(before, null, 1))
   for (const name of Object.keys(now)) now[name].seconds = last.seconds[name] ?? before[name]?.seconds ?? now[name].seconds
   // First what has no picture, flows before examples because a wrong step only shows while it runs, then what changed
   // itself, then what uses something that changed.
   const flows = new Set(products.map(({ name }) => name))
   const isFlow = (name) => Object.values(devices).some(({ suffix }) => name.endsWith(suffix) && flows.has(name.slice(0, name.length - suffix.length)))
   const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
-  const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]) || last.failed.includes(name))
+  const outdated = Object.keys(now).filter((name) => isOld(before[name], now[name]))
     .sort((a, b) => urgency(a) - urgency(b))
   const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
   // GitHub runs five Macs at a time, and each needs eleven minutes before it records. So as many parts as are done first:
@@ -334,7 +372,7 @@ function outdatedBy(changes, before = sources()) {
 
 /** Every declaration of a file, changed; one more text in a list of texts. */
 const oneMoreText = (text) => text.replace('"strings" : {', '$& "多一句" : {},')
-const changed = (text) => /^\s*\{/.test(text) ? oneMoreText(text) : text.replace(/^\S.*$/gm, '$& /* changed */')
+const changed = (text) => /^\s*\{/.test(text) ? oneMoreText(text) : text.replace(/^(?: {4})?\S.*$/gm, '$& /* changed */')
 
 function cost(paths) {
   const before = sources()
@@ -361,11 +399,24 @@ function selftest() {
   // Whoever takes the last declaration of a file away leaves one line less behind the one before it.
   assert.deepEqual(change(layout, (text) => `${text}\n\n`), [])
 
-  const print = (...taken) => ({ all: 'a', states: Object.fromEntries(taken.map((state) => [state, state])) })
+  const print = (...taken) => ({ all: 'a', states: Object.fromEntries(taken.map((state) => [state, state])), tests: {} })
   assert.deepEqual([isOld(print('end', 'typing'), print('end')), isOld(print('end'), print('end', 'typing')), isOld(undefined, print())], [false, true, true])
 
   const byTurning = change(statesFile, (text) => text.replace('turn(.landscapeLeft)', 'turn(.landscapeRight)'))
   assert.ok(byTurning.length > 0 && byTurning.length < all.length / 4 && byTurning.every((name) => planStates()[name].includes('landscape')), byTurning.join())
+
+  // A test that has changed, a helper of its file, one of all files, and a page that nobody records.
+  const undo = 'Catalog/CatalogUITests/UndoTests.swift'
+  const byTest = change(undo, (text) => text.replace('func testWhileSearching() throws {', '$&\n        let changed = true'))
+  assert.ok(byTest.length > 0 && byTest.every((name) => name.startsWith('undo-searching')), byTest.join())
+  const byHelper = change(undo, (text) => text.replace('skipUnlessWanted("undo-', '_ = true; try $&'))
+  assert.ok(byHelper.length > byTest.length && byHelper.every((name) => name.startsWith('undo-')), byHelper.join())
+  assert.deepEqual(change('Catalog/CatalogUITests/Finding.swift', changed), [])
+  assert.throws(() => change(undo, (text) => text.replaceAll('"searching"', '"nowhere"')), /testWhileSearching in UndoTests.swift waits for/)
+  // One that failed stays so until it is recorded again. What does not say what its tests were is not old.
+  const { tests, ...earliest } = before['undo-searching']
+  const isOldAfter = (...failed) => isOld(remembered(remembered({ page: earliest }, { page: { tests } }, failed), {}, []).page, before['undo-searching'])
+  assert.deepEqual([isOldAfter(), isOldAfter('page')], [false, true])
 
   // The code of one example, the line of one, and a text of a component.
   const [{ file, struct, first, second }] = files('Catalog/Catalog/Components').filter((path) => path.endsWith('Examples.swift')).flatMap((path) => {
@@ -391,13 +442,16 @@ recorded tag-long-duo in 4.0 s, audits 2.0 s
 Test Case '-[CatalogUITests.ExampleTests testExamples]' failed (13.5 seconds).
 opening tag-hues-measured-duo
 Test Case '-[CatalogUITests.TagTests testHues]' failed (20.0 seconds).
+opening list-of-ios-duo
+Test Case '-[CatalogUITests.TagTests testAsInTheList]' failed (5.0 seconds).
 Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
-  assert.deepEqual(resultsIn(log, ['tag-hues-duo', 'tag-long-duo', 'tag-duo'], '-duo'), { seconds: { 'tag-hues-duo': 29.5, 'tag-long-duo': 4 }, failed: ['tag-hues-duo'] })
+  const prints = { 'tag-hues-duo': { tests: {} }, 'tag-long-duo': { tests: { 'TagTests testAsInTheList': 'a' } }, 'tag-duo': { tests: {} } }
+  assert.deepEqual(resultsIn(log, prints, '-duo'), { seconds: { 'tag-hues-duo': 29.5, 'tag-long-duo': 9 }, failed: ['tag-hues-duo', 'tag-long-duo'] })
   assert.deepEqual(share(['a', 'bbbb', 'c', 'dd', 'e'], 2, ({ length }) => length).map(({ names }) => names.join('')), ['acdde', 'bbbb'])
   assert.deepEqual(countsFor([6000, 1200, 900], 5), [3, 1, 1], 'The longest is shared')
   assert(minutesFor([6000, 1200, 900], [4, 1, 1]) > minutesFor([6000, 1200, 900], [3, 1, 1]), 'A sixth part has to wait for a Mac')
   assert.equal(minutesFor([6000], [1]), Infinity, 'Nobody waits for a part that is too long')
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的，沒過的測試下一輪跟它的那一頁再跑')
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過或沒過，它的那一頁就再錄，直到過了')
 }
 
 function check() {
