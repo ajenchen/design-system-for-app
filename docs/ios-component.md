@@ -140,7 +140,7 @@
 | `npm run ios:look` | 每一列有沒有照「一列的排法」，卡片和橫條的距離對不對，哪裡換了樣子。看得出來的由讀者看：`npm run ios:clean -- --ask` |
 | `npm run ios:compare -- <改之前> <改之後>` | 兩次錄影差在哪裡 |
 | `npm run storybook` | 看元件和流程。開著時改了定義檔，執行 `npm run ios:stories`；`npm run ios:check-storybook` 用瀏覽器檢查 |
-| `npm run ios:typecheck`、`npm run ios:record` | 在 Mac 上編譯和錄影（Xcode 27）。`-- --only <名稱>` 只用 iPhone 錄這些，`-- --device ipad` 換裝置 |
+| `npm run ios:typecheck`、`npm run ios:record` | 在 Mac 上編譯、錄影。`-- --only <名稱>` 只用 iPhone 錄這些，`-- --device ipad` 換裝置 |
 | `npm run ios:recordings`、`npm run ios:convert` | 沒有 Mac 時拿 CI 最新的錄影（先 `gh auth login`），再轉成 Storybook 的格式 |
 | `npm run ios:pack` | 打包 npm 套件。版號和發版見 `docs/ios-release.md` |
 
