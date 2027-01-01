@@ -29,8 +29,9 @@ final class BelowCardsTests: XCTestCase {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
             let field = app.searchFields.firstMatch
             let isBelow = field.exists && field.frame.midY > app.frame.midY
-            // The glass of the field begins 20 above it, and the bar at the bottom of the screen has 34.
-            let free = isBelow ? field.frame.minY - 20 : app.frame.maxY - 34
+            // The glass of the field begins 20 above it, and the bar at the bottom of the screen has 34, on an iPad 20.
+            let bar: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 20 : 34
+            let free = isBelow ? field.frame.minY - 20 : app.frame.maxY - bar
             let row = app.cells.containing(.staticText, identifier: "最後一列").firstMatch
             let last = row.exists ? row.frame.maxY : .infinity
             print("BELOW \(name) last \(last) free \(free) | \(before) | \(next.value as? String ?? "?")")
