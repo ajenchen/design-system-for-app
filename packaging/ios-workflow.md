@@ -46,12 +46,12 @@
 
 ## 5. 用元件庫的元件做
 
-讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字）每一份都讀，再讀要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
+讀 `llms.txt`：最前面那一組（顏色、字級、版面、用字）都讀，再讀要用的元件的 `*.spec.md`。層級寫「原生」的，照規格用系統元件。
 
 - 較新的 iOS 才有的 API 用 `if #available` 包起來，沒有時的樣子要一樣好用。
 - 畫面寫在 `apps/<app>/<App>/`，Xcode 會自己加入。第一個畫面外面要留著 `RecordingStage`，錄影才能重來。
 
-「決定」是「自己做」的才自己做。動工前先把「照誰做」的畫面拍齊、量完：每一種東西、裝置、字級和深色。每個數字寫從哪張圖量的；缺圖的先不做。這些，和使用者明確要求的其他不同，寫在 `apps/<app>/custom.json`。`code` 是那一整行程式，`words` 一字不改；好幾行就寫好幾項；那一行改掉了，這一項也拿掉：
+「決定」是「自己做」的才自己做。動工前先把「照誰做」的畫面拍齊、量完：每一種東西、裝置、字級和深色，沒有 Mac 就用手機截圖。每個數字寫從哪張圖量的；沒有圖也能做，照指南和規格推，寫「還沒量」。這些，和使用者明確要求的其他不同，寫在 `apps/<app>/custom.json`。`code` 是那一整行程式，`words` 一字不改；好幾行就寫好幾項；那一行改掉了，這一項也拿掉：
 
 ```json
 [
@@ -95,7 +95,7 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
-| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有人寫過的名稱（要連得到 Apple）和元件庫沒有的參數；別的 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
+| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有的名稱（要連得到 Apple）和元件庫沒有的參數；別的 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
 | `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
 | `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
 | `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案 |
@@ -108,9 +108,9 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 | `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。只要 Xcode 27 和它的 iOS 模擬器，不需要 Node.js、npm、git 或網路。怎麼裝在套件的 `README.md` |
 | Xcode 的 Product → Archive | 上傳 |
 
-在 Mac 上改了程式（建置時的錯、簽署的團隊），要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在那台 Mac 上的，不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert` 轉成 Storybook 的格式。
+在 Mac 上改了程式，要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在 Mac 上的不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert`。
 
-升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。範本來的檔案會跟著升級，產品改過的只列出來。只升了一個套件，`ios:check` 會說要跑哪一行；網頁先升級設計系統、顏色真的變了，它會列出來。
+升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。範本的檔案會跟著升級，產品改過的只列出來。只升了一個套件，`ios:check` 會說要跑哪一行；網頁先升級設計系統、顏色真的變了，它會列出來。
 
 ## plan.md
 
