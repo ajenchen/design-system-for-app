@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import UIKit
 
@@ -38,6 +39,8 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
         /// The answers at one size without a rest between them.
         private var answers = 0
         private var answeredAt = CGSize.zero
+        private var told: [String] = []
+        private var isTold = false
         private var rest: Task<Void, Never>?
 
         init() {
@@ -73,17 +76,23 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
             watchList()
             guard let value = read?(self), value != last else { return }
             guard !isEndless() else {
-                assertionFailure("This goes on for ever: \(last.map { "\($0)" } ?? "nothing"), then \(value)")
+                if !isTold {
+                    isTold = true
+                    let all: String = "feedback loop detected: \(Value.self) in \(bounds.size): " + told.joined(separator: " | ") + " | then \(value)"
+                    Logger(subsystem: "trial", category: "layout").fault("\(all, privacy: .public)")
+                }
                 return
             }
             last = value
+            let now = Int(CACurrentMediaTime() * 1000) % 100_000
+            told.append("\(now) \(traitCollection.preferredContentSizeCategory.rawValue.dropFirst(23)) \(value)")
             report?(value)
         }
 
         /// What is told here can move the view that is asked about, and so change the answer, and back again. The app
         /// would lay out its page until iOS ends it. So after some answers the next one waits until there was a rest.
         private func isEndless() -> Bool {
-            if answeredAt != bounds.size { answers = 0 }
+            if answeredAt != bounds.size { answers = 0; told = [] }
             answeredAt = bounds.size
             answers += 1
             rest?.cancel()
@@ -92,6 +101,8 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
                 guard !Task.isCancelled, let self else { return }
                 let hasOneMore = answers > mostAnswers
                 answers = 0
+                told = []
+                isTold = false
                 if hasOneMore { setNeedsLayout() }
             }
             return answers > mostAnswers
