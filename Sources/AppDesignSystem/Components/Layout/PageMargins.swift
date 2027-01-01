@@ -36,16 +36,18 @@ struct CardMargins: ViewModifier {
     @State private var safeArea = EdgeInsets()
 
     func body(content: Content) -> some View {
+        let added = EdgeInsets(top: 0, leading: missing(\.leading), bottom: 0, trailing: missing(\.trailing))
+        let before = rows
         content
-            .safeAreaPadding(.leading, missing(\.leading))
-            .safeAreaPadding(.trailing, missing(\.trailing))
+            .safeAreaPadding(.leading, added.leading)
+            .safeAreaPadding(.trailing, added.trailing)
             .contentMargins(.leading, ofCards(\.leading), for: .scrollContent)
             .contentMargins(.trailing, ofCards(\.trailing), for: .scrollContent)
             // In front of the list, so it is asked after the list has put its rows, before anybody sees them.
             .overlay {
                 SystemReader(
-                    after: safeArea.leading + safeArea.trailing, list: nearestList(to:), read: rowsOfList,
-                    changed: { rows = $0 }
+                    after: safeArea.leading + safeArea.trailing, list: nearestList(to:),
+                    read: { rowsOfList(around: $0, before: before, added: added) }, changed: { rows = $0 }
                 )
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -81,24 +83,30 @@ struct CardMargins: ViewModifier {
     }
 }
 
-/// What kind of list this is, and what iOS leaves on each side of a row, beside the safe area.
+/// What kind of list this is, and what iOS leaves on each side of a row, beside the safe area, as long as nothing is
+/// added there.
 private struct ListRows: Equatable {
     let style: UIListEnvironment
     let margins: EdgeInsets
 }
 
-@MainActor private func rowsOfList(around view: UIView) -> ListRows? {
+/// What iOS leaves can change with what is added. Asked again and again, on an open iPhone Duo it went from one number
+/// to another and back, and the app laid out its page until iOS ended it. So a side where something is added keeps what
+/// iOS left there `before`.
+@MainActor private func rowsOfList(around view: UIView, before: ListRows?, added: EdgeInsets) -> ListRows? {
     guard let list = nearestList(to: view) else { return nil }
     // A list can have nothing but the title of a group: an `ItemHeader` is one.
     let titles = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
-    guard let row = list.visibleCells.first ?? titles.lazy.compactMap({ $0 as? UICollectionViewCell }).first else {
-        return nil
+    let rows = list.visibleCells.isEmpty ? titles.compactMap { $0 as? UICollectionViewCell } : list.visibleCells
+    guard let style = rows.first?.traitCollection.listEnvironment else { return nil }
+    // As most of them have it. A row can have insets of its own, and they come in no order.
+    func margin(_ side: KeyPath<NSDirectionalEdgeInsets, CGFloat>) -> CGFloat {
+        rows.map { $0.contentView.directionalLayoutMargins[keyPath: side] }.sorted()[(rows.count - 1) / 2]
     }
-    let sides = row.contentView.directionalLayoutMargins
-    return ListRows(
-        style: row.traitCollection.listEnvironment,
-        margins: EdgeInsets(top: 0, leading: sides.leading, bottom: 0, trailing: sides.trailing)
-    )
+    var margins = EdgeInsets(top: 0, leading: margin(\.leading), bottom: 0, trailing: margin(\.trailing))
+    if let before, added.leading > 0 { margins.leading = before.margins.leading }
+    if let before, added.trailing > 0 { margins.trailing = before.margins.trailing }
+    return ListRows(style: style, margins: margins)
 }
 
 private extension UIListEnvironment {
