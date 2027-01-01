@@ -12,6 +12,7 @@ enum SelectionListExamples: ExampleSet {
         case "longest": SelectLongest()
         case "levels": SelectFolder()
         case "near-end": SelectRoom()
+        case "pushed": ReportToSave()
         case "far-ios": ChosenFarBelow(isNative: true)
         case "far": ChosenFarBelow(isNative: false)
         case "loading": SelectFromServer { try await Task.sleep(for: .seconds(3600)) }
@@ -125,16 +126,12 @@ private struct SelectLongest: View {
     }
 }
 
-private struct SelectFolder: View {
-    private struct Folder: Identifiable {
-        let id: String
-        let name: String
-        var folders: [Folder]?
-    }
+private struct Folder: Identifiable {
+    let id: String
+    let name: String
+    var folders: [Folder]?
 
-    @State private var selection: Folder.ID? = "spring"
-
-    private let folders = [
+    static let all = [
         Folder(id: "events", name: "活動紀錄", folders: [
             Folder(id: "2027", name: "2027年", folders: [
                 Folder(id: "spring", name: "春季工作坊"), Folder(id: "stars", name: "星空觀察"),
@@ -145,11 +142,61 @@ private struct SelectFolder: View {
         Folder(id: "forms", name: "表單"),
     ]
 
+    static func name(of id: ID?, in folders: [Folder] = all) -> String? {
+        for folder in folders {
+            if let name = folder.id == id ? folder.name : name(of: id, in: folder.folders ?? []) { return name }
+        }
+        return nil
+    }
+}
+
+private struct SelectFolder: View {
+    @State private var selection: Folder.ID? = "spring"
+
     var body: some View {
         SelectionList(
-            from: .tree(folders, children: \.folders, title: \.name), selection: $selection, prompt: "搜尋資料夾"
+            from: .tree(Folder.all, children: \.folders, title: \.name), selection: $selection, prompt: "搜尋資料夾"
         ) { folder in
             Label(folder.name, systemImage: "folder")
+        }
+    }
+}
+
+/// The list is a page of its own: whoever chooses is back at once. The field opens its keyboard only the first time,
+/// because the keyboard would cover what was just chosen.
+private struct ReportToSave: View {
+    @State private var name = ""
+    @State private var folder: Folder.ID?
+    @State private var hasBegun = false
+    @FocusState private var isWriting: Bool
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("名稱", text: $name).focused($isWriting)
+                NavigationLink {
+                    SelectionList(
+                        from: .load {
+                            try await Task.sleep(for: .seconds(1))
+                            return .tree(Folder.all, children: \.folders, title: \.name)
+                        },
+                        selection: $folder, none: "無", prompt: "搜尋資料夾"
+                    ) { folder in
+                        Label(folder.name, systemImage: "folder")
+                    }
+                    .dismissesAfterChoice()
+                    .navigationTitle("資料夾")
+                } label: {
+                    LabeledContent("資料夾", value: Folder.name(of: folder) ?? "未設定")
+                }
+            }
+            .navigationTitle("新增紀錄")
+            .navigationBarTitleDisplayMode(.inline)
+            .task {
+                guard !hasBegun else { return }
+                hasBegun = true
+                isWriting = true
+            }
         }
     }
 }

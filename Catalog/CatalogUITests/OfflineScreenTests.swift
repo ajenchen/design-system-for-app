@@ -285,6 +285,15 @@ final class OfflineScreenTests: XCTestCase {
         try network("on")
         XCTAssertTrue(line.waitForNonExistence(timeout: 60), "It is back")
 
+        // So does a page with nothing on it.
+        try recorder.restart(scene: "ContentState/offline")
+        let nothing = app.staticTexts["沒有網際網路連線"].firstMatch
+        XCTAssertTrue(nothing.waitForExistence(timeout: 10))
+        try network(Loss.offline.rawValue)
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
+        try network("on")
+        XCTAssertTrue(nothing.waitForNonExistence(timeout: 60), "The page is back")
+
         // So does a photo that failed without a network.
         try recorder.restart(scene: "Photo/late")
         let photo = app.descendants(matching: .any)

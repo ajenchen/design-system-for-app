@@ -89,6 +89,24 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(becomesTrue { !found.isSelected })
     }
 
+    /// A list on a page of its own goes back when somebody chooses, and no keyboard covers what was just chosen.
+    func testChoosingGoesBack() throws {
+        let app = try start("pushed", of: "SelectionList")
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 20), "People came to write")
+        let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "資料夾")).firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
+        link.tap()
+        let folder = row("表單", in: app)
+        XCTAssertTrue(folder.waitForExistence(timeout: 10), app.debugDescription)
+        folder.tap()
+        let chosen = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH '資料夾' AND label CONTAINS '表單'")
+        ).firstMatch
+        XCTAssertTrue(chosen.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(keyboard.waitForExistence(timeout: 3), "It covers what was just chosen")
+    }
+
     /// Only an arrow closes a level. The row that was chosen does not go away under the finger, and what was found in a
     /// search stands in its level afterwards.
     func testAChoiceClosesNoLevel() throws {

@@ -49,6 +49,7 @@ final class EquipmentLoanTests: XCTestCase {
             $0.startWriting()
             field.typeText("燈")
         }
+        XCTAssertEqual(app.buttons["借用"].exists, isBesideItem, "As in Contacts, a search changes nothing beside the list")
         try recorder.step(from: "search", to: "no-results", on: field) {
             $0.write(XCUIKeyboardKey.delete.rawValue + "帳篷")
         }

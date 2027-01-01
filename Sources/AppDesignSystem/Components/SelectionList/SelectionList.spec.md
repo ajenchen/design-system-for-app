@@ -31,7 +31,7 @@ SelectionList(from: .search { text in
 ```
 
 - 放在推進去的下一頁或面板裡。面板的取消和完成由外層放，先改一份草稿，按完成才寫回去：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「The Cancel (or Close) button dismisses a sheet without saving any changes」。
-- 單選推進下一頁時加 `.dismissesAfterChoice()`，選了就回上一頁，跟系統的 [`.navigationLink`](https://developer.apple.com/documentation/swiftui/pickerstyle/navigationlink) 一樣。
+- 單選推進下一頁時加 `.dismissesAfterChoice()`，選了就回上一頁，跟系統的 [`.navigationLink`](https://developer.apple.com/documentation/swiftui/pickerstyle/navigationlink) 一樣；測試：testChoosingGoesBack。
 - 單選而且可以不選時給 `none: "無"`：排在最前面的一個選項，選了就是 `nil`。
 - `isEnabled` 決定哪些不能選；有上限用 `limit`。
 - 還沒打字時，伺服器會先收到空的文字，回「建議」的那些，選好的排在最前面。少了它們，字一清掉，選好的就看不到也拿不掉；打開之前選的是哪些項目，清單自己不知道，要由外面給（測試：testWhatWasFoundCanStillBeTakenOut）。清單沒列完就在 `footer` 說。

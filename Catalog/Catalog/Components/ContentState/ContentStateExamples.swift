@@ -8,7 +8,9 @@ enum ContentStateExamples: ExampleSet {
         switch id {
         case "first-use": FirstUse()
         case "filtered": NothingLeft()
-        case "failed": LoadingFailed()
+        case "failed": NotLoaded(.failed("無法載入器材", description: "伺服器沒有回應，過幾分鐘再試一次。"))
+        case "offline": NotLoaded(.offline)
+        case "not-found": NotThere()
         case "no-permission": NotAllowed()
         case "no-permission-ios": NativeNotAllowed()
         case "section": SectionStates()
@@ -43,8 +45,12 @@ private struct NothingLeft: View {
     }
 }
 
-private struct LoadingFailed: View {
-    @State private var state = ContentState.failed("無法載入器材", description: "伺服器沒有回應，過幾分鐘再試一次。")
+private struct NotLoaded: View {
+    @State private var state: ContentState
+
+    init(_ state: ContentState) {
+        _state = State(initialValue: state)
+    }
 
     var body: some View {
         List(state == .ready ? SampleData.equipment : []) { EquipmentRow(item: $0) }
@@ -56,6 +62,16 @@ private struct LoadingFailed: View {
         state = .loading("正在載入器材")
         try? await Task.sleep(for: .seconds(2))
         state = .ready
+    }
+}
+
+/// A link that somebody sent, to something that is gone.
+private struct NotThere: View {
+    var body: some View {
+        List {}
+            .contentState(.notFound("找不到這件器材", description: "連結可能無效，或這件器材已不再外借。")) {
+                Button("回到器材清單") {}
+            }
     }
 }
 

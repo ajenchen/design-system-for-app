@@ -66,7 +66,8 @@ Section("借用紀錄") {
 |---|---|---|---|---|
 | `first-use` | 還沒有東西，知道這裡會放什麼、從哪裡開始 | iOS 的 [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/contentunavailableview)，「檔案」的空檔案夾（`files-empty`），「聯絡人」（`contacts-none-page`）和「捷徑」（`shortcuts-empty-page`）還沒有東西時 | `ContentUnavailableView`；整頁用兩種裡的哪一種 | — |
 | `filtered` | 過濾到什麼都沒有，知道原因，回到全部 | 「照片」過濾後（`photos-filtered-list`，回到全部在 `photos-filtered` 的選單裡） | 「移除過濾條件」 | 「郵件」 |
-| `failed` | 這一頁沒載到，或沒有網路，再試一次 | 「捷徑」沒有網路時的「捷徑資料庫」（`offline-shortcuts-gallery`）、News 沒有網路的頁（`offline-news-tab-2-after`）、「地圖」沒有網路時搜尋（`offline-maps-search`）；[App Store 連不上時](https://support.apple.com/zh-tw/108093)，那個畫面沒有看過 | 失敗和離線的「再試一次」；每種原因的圖示和字；網路回來就自己載入 | [「訊息」的「尚未送達」](https://support.apple.com/zh-tw/118433)（再送一次自己寫的） |
+| `failed`、`offline` | 這一頁沒載到，或沒有網路，再試一次 | 「捷徑」沒有網路時的「捷徑資料庫」（`offline-shortcuts-gallery`）、News 沒有網路的頁（`offline-news-tab-2-after`）、「地圖」沒有網路時搜尋（`offline-maps-search`）；[App Store 連不上時](https://support.apple.com/zh-tw/108093)，那個畫面沒有看過 | 失敗和離線的「再試一次」；每種原因的圖示和字；網路回來就自己載入 | [「訊息」的「尚未送達」](https://support.apple.com/zh-tw/118433)（再送一次自己寫的） |
+| `not-found` | 打開別人傳來的連結，東西已經不在了，知道可能是什麼原因 | 「捷徑」打開已經不在的連結（`gone-link`）：「找不到捷徑」「捷徑連結可能無效或已遭刪除。」 | 標題說找不到，下面一句說兩個可能的原因。那裡沒有圖示，這裡有，因為每一種整頁的說明都由 `ContentState` 畫；那裡是從下面上來的一頁，拉下去就關掉；這裡是一整頁，所以有一顆按鈕回清單 | 「備忘錄」的[停止共享](https://support.apple.com/zh-tw/guide/iphone/iphe4d04f674/ios)：從別人的裝置上消失，什麼都沒說 |
 | `kept` | 沒有網路，還是看上次存的，也知道那是什麼時候的 | News 沒有網路的時候（`offline-news-start-below-1`）：內容留著，標題下面灰色的那一行換成 Offline；什麼時候的，看[「郵件」的收件匣](https://support.apple.com/zh-tw/guide/ipad/ipad99a3ef9e/ipados)，那一行小字說多久以前更新的 | 說什麼時候更新的 | [「尋找」的裝置](https://support.apple.com/zh-tw/guide/iphone/iph09b087eda/ios)（離線時留著上次已知的位置，找不到時也會說） |
 | `no-permission` | 這一頁不能看，知道要問誰，也能直接問 | [螢幕使用時間的「請求取用權」](https://support.apple.com/zh-tw/127512)、[問過以後的 App Store](https://support.apple.com/zh-tw/125399) | 沒有權限的整頁 | — |
 | `section` | 一頁裡有一區沒有東西、還沒好 | 「健康」（`health-root`、`health-profile`） | 一區沒有東西；一區還沒好 | — |

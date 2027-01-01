@@ -45,6 +45,13 @@
       "proof": true
     },
     {
+      "id": "pushed",
+      "title": "推進下一頁，選了就回來",
+      "detail": "點「資料夾」，等清單從伺服器來，選一個就回到表單。鍵盤只在第一次打開時出來。",
+      "fullScreen": true,
+      "proof": true
+    },
+    {
       "id": "loading",
       "title": "正在載入",
       "detail": "選項要從伺服器拿的時候。",
