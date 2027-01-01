@@ -50,7 +50,7 @@
       "detail": "系統的 `CNContactPickerViewController`，可以選好幾位。沒有電子郵件的不能選。",
       "waitFor": "John Appleseed",
       "fullScreen": true,
-      "proof": true
+      "only": "test"
     }
   ]
 }
