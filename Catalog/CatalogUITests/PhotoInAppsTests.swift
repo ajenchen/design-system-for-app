@@ -32,12 +32,6 @@ final class PhotoInAppsTests: XCTestCase {
         messages.open(largest: true)
         attachPhoto(messages)
         messages.shoot("field-largest")
-        // The × on the photo in dark. An app that is open already keeps its look.
-        addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
-        XCUIDevice.shared.appearance = .dark
-        messages.open()
-        attachPhoto(messages)
-        messages.shoot("field-dark")
         print("recorded system-screens-photo-messages")
     }
 

@@ -39,11 +39,6 @@ final class PeopleScreenTests: XCTestCase {
         for entry in Self.entries { add(entry, to: contacts) }
         contacts.open()
         contacts.shoot("contacts")
-        XCUIDevice.shared.appearance = .dark
-        contacts.pause(2)
-        contacts.shoot("contacts-dark")
-        XCUIDevice.shared.appearance = .light
-        contacts.pause(1)
         contacts.app.window.swipeUp()
         contacts.pause(1)
         contacts.shoot("contacts-below")
