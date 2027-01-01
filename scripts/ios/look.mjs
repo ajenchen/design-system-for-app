@@ -182,7 +182,8 @@ function lookAt(folder, example, state, { room, isShown }) {
     if (!recording.screen || !isNeeded || !existsSync(file)) return []
     const picture = new Picture(file, page.screen.width)
     const at = (x, y) => picture.point(x, y)
-    return [...letsThrough(page, at), ...withoutGround(page, at)].map((one) => named(example, { state, ...one }))
+    // On a page that only proves something the filter can be below the column beside it.
+    return [...letsThrough(page, at), ...(isShown ? withoutGround(page, at) : [])].map((one) => named(example, { state, ...one }))
   }
   // It has the places of the light one. Only the colours are others.
   if (state === 'dark') return grounds()
