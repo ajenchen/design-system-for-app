@@ -319,7 +319,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "comments", to: "menu", on: button("張哲宇的留言選項"))
         try recorder.step(from: "menu", to: "editing", on: button("編輯"))
         try recorder.step(from: "editing", to: "edited", on: button("傳送編輯項目")) {
-            self.field.write("下午會好。", at: self.end)
+            self.openField.write("下午會好。", at: self.end)
             $0.tap()
         }
 
@@ -479,13 +479,17 @@ final class WorkHandleTests: XCTestCase {
     }
 
     /// The first place to write something. A field for several lines is a text view.
-    private var field: XCUIElement {
+    private var field: XCUIElement { fields.firstMatch }
+
+    /// The first one that is not turned off. While somebody changes a comment, the field below the comments is.
+    private var openField: XCUIElement { fields.allElementsBoundByIndex.first { $0.isEnabled } ?? field }
+
+    private var fields: XCUIElementQuery {
         app.descendants(matching: .any)
             .matching(NSPredicate(
                 format: "elementType == %d OR elementType == %d",
                 XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue
             ))
-            .firstMatch
     }
 
     /// A place to write, by its name.

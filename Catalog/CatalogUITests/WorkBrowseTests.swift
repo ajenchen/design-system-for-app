@@ -147,7 +147,10 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.step(from: "parents", to: "parents-found", on: app.searchOnTop) {
             $0.startWriting()
             self.app.searchFields.onTop.typeText("登入")
-            XCTAssertTrue(self.row("登入後偶爾會跳回首頁", onTop: true).waitForExistence(timeout: 20))
+            // Beside the sheet the list has this item too. Only what was found has nothing between the title and the number.
+            let found = NSPredicate(format: "label MATCHES %@", ".*登入後偶爾會跳回首頁.{1,3}MEM-125")
+            let row = self.app.descendants(matching: .any).matching(found).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 20), "The search finds nothing")
         }
 
         try recorder.restart()
@@ -168,6 +171,10 @@ final class WorkBrowseTests: XCTestCase {
             self.app.searchFields.firstMatch.typeText("寄")
             self.waitForOlderItems()
         }
+        // The key of the keyboard that searches puts it away. Above the keyboard of an open iPhone Duo the field lies on
+        // the button, because iOS does not count it in when it places what is in the middle of the list.
+        if app.keyboards.firstMatch.exists { app.searchFields.firstMatch.typeText("\n") }
+        _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 10)
         button("移除過濾條件").tap()
         XCTAssertTrue(row("驗證碼第二次寄送沒有收到").waitForExistence(timeout: 10))
 

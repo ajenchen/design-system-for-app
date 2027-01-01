@@ -1,5 +1,4 @@
 import AppDesignSystem
-import SpecRecorder
 import SwiftUI
 
 /// What has to be done, by whom and until when. It changes often and a little at a time, so people change everything
@@ -7,6 +6,8 @@ import SwiftUI
 struct WorkContent: View {
     let item: WorkItem
     let focus: FocusState<WorkText?>.Binding
+    /// Opens the form for a new sub-item.
+    @Binding var addsPart: Bool
 
     @Environment(WorkStore.self) private var store
     /// What is written on this page counts as one change from here on.
@@ -14,11 +15,11 @@ struct WorkContent: View {
     /// While somebody writes it, the title can be empty. The item keeps the one from before until there is a new one.
     @State private var title: String?
     @State private var titleBefore = ""
-    @State private var addsPart = false
 
-    init(item: WorkItem, focus: FocusState<WorkText?>.Binding) {
+    init(item: WorkItem, focus: FocusState<WorkText?>.Binding, addsPart: Binding<Bool>) {
         self.item = item
         self.focus = focus
+        _addsPart = addsPart
         _start = State(initialValue: item)
     }
 
@@ -50,13 +51,6 @@ struct WorkContent: View {
                     store.update(item.id) { change(&$0.pictures) }
                 }
             }
-        }
-        // On the list: a section gives what is written on it to each of its rows, and each would open the sheet.
-        .sheet(isPresented: $addsPart) {
-            WorkForm(project: item.project, parent: item) { child in
-                withAnimation { store.add(child) }
-            }
-            .specSurface()
         }
         .onChange(of: focus.wrappedValue) { title = nil }
     }

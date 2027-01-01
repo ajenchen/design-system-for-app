@@ -1,4 +1,5 @@
 import AppDesignSystem
+import SpecRecorder
 import SwiftUI
 
 /// Everything about one item: what has to be done, what people say about it, and what changed.
@@ -25,13 +26,14 @@ struct WorkDetail: View {
     @State private var parent: WorkItem.ID?
     @FocusState private var focus: WorkText?
     @State private var deletes: Set<WorkItem.ID> = []
+    @State private var addsPart = false
 
     var body: some View {
         @Bindable var store = store
         if let item = store.item(id), problem == nil {
             Group {
                 switch part {
-                case .content: WorkContent(item: item, focus: $focus)
+                case .content: WorkContent(item: item, focus: $focus, addsPart: $addsPart)
                 case .comments: WorkComments(item: item)
                 case .history: WorkHistory(item: item)
                 }
@@ -40,6 +42,13 @@ struct WorkDetail: View {
                 Picker("內容", selection: $part) {
                     ForEach(Part.allCases) { Text($0.rawValue).tag($0) }
                 }
+            }
+            // Behind the bar: in front of it the sheet takes the margins of this page along, 「左右邊距」 in Layout.spec.md.
+            .sheet(isPresented: $addsPart) {
+                WorkForm(project: item.project, parent: item) { child in
+                    withAnimation { store.add(child) }
+                }
+                .specSurface()
             }
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
