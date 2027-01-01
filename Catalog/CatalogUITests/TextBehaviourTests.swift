@@ -131,6 +131,28 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("underlined")
     }
 
+    func testTrialKeyboardOfTheDuo() throws {
+        try skipUnlessWanted("richtext-writing", in: "RichText", devices: ["duo", "duo-folded", "ipad"], iphone: false)
+        let recorder = try ScreenRecorder("richtext-writing-trial", scene: "RichText/writing"), app = recorder.app
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        pause(2)
+        try recorder.shoot("open")
+        print("TRIAL open \(app.debugDescription)")
+        let words = app.textViews.firstMatch
+        words.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.05)).doubleTap()
+        pause(1)
+        try recorder.shoot("chosen")
+        let more = app.buttons.matching(NSPredicate(format: "label == '更多'"))
+        for index in 0..<min(more.count, 3) where more.element(boundBy: index).isHittable {
+            more.element(boundBy: index).tap()
+            pause(1)
+            try recorder.shoot("more-\(index)")
+            print("TRIAL more \(index) \(app.debugDescription)")
+            app.typeKey(.escape, modifierFlags: [])
+            pause(1)
+        }
+    }
+
     /// The panel of iOS, behind 「更多」 of the formats, has the lists.
     func testPanelOfIOSStartsAList() throws {
         let recorder = try show("RichText/empty", as: "panel"), app = recorder.app
