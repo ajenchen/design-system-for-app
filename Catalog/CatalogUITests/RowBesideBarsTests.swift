@@ -20,6 +20,27 @@ final class RowBesideBarsTests: XCTestCase {
         }
     }
 
+    /// With the largest text most of the filters are beside the screen. The last one comes out from under the clock too.
+    func testLastFilterCanBeReached() throws {
+        try skipUnlessWanted("filterbar-editor", in: "FilterBar", devices: ["duo-folded"], iphone: false)
+        let recorder = try ScreenRecorder("filterbar-editor-last", scene: "FilterBar/editor"), app = recorder.app
+        try recorder.restart(.largest)
+        let first = app.switches["可借用"].firstMatch, last = app.descendants(matching: .any)["一週以上"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 20), app.debugDescription)
+        let side = app.cells.firstMatch.frame.maxX
+        XCTAssertGreaterThan(last.frame.maxX, side, "All of them fit, so this proves nothing")
+        // The finger is on the filters: the row begins behind the title, and there nothing scrolls sideways.
+        let finger = app.window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: side - 40, dy: first.frame.midY))
+        for _ in 0..<5 where last.frame.maxX > side {
+            finger.press(forDuration: 0.05, thenDragTo: finger.withOffset(CGVector(dx: 80 - side, dy: 0)))
+            pause(1)
+        }
+        XCTAssertLessThanOrEqual(last.frame.maxX, side + 1, "The last one stays below the clock")
+        try recorder.shoot("last")
+        try recorder.finish()
+    }
+
     func testPicturesEndBeforeTheClock() throws {
         // Its text is as far from the edge of the box on the right as on the left.
         try check("Layout", "margins", on: ["duo", "duo-folded"], row: "三腳架") { app in
