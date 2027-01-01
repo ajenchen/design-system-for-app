@@ -10,7 +10,7 @@ struct FilterCard<Item>: View {
     let isFull: Bool
     let add: () -> Void
 
-    @Environment(\.calendar) private var calendar
+    @Environment(\.pageCalendar) private var calendar
 
     var body: some View {
         if isFirst {

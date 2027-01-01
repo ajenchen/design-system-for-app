@@ -22,7 +22,7 @@ public enum DateFilter: Hashable, Codable, Sendable {
 
     /// - Parameters:
     ///   - today: Only for previews and tests.
-    ///   - calendar: The one of the page, when it has another than the phone.
+    ///   - calendar: The one of the page with its time zone, when it has others than the phone.
     public func contains(_ date: Date, today: Date = .now, calendar: Calendar = .current) -> Bool {
         let day = calendar.startOfDay(for: date)
         let (first, last) = limits(today: today, calendar: calendar)

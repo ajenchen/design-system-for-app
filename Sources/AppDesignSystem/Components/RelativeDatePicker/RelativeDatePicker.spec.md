@@ -22,7 +22,7 @@ loans.filter { due?.contains($0.dueDate) ?? true }
 | 相對範圍 | 滾輪：未來或過去、多少、天／週／個月／年 | `.next(1, .week)`、`.last(2, .month)`。包含今天，每天跟著今天走 |
 
 - 在「於日期」「早於日期」「晚於日期」「指定範圍」之間換，選好的日期留著（測試：testDateStaysWhenTheComparisonChanges）。再選一次同一種，什麼都不變（測試：testRelativeRange）。
-- 按鈕上寫 `due.title()`，例如「過去2個月」。查詢資料庫用 `due.limits()`，拿到第一天和最後一天。app 自己設了 `\.calendar`，三個都傳同一個：`due.contains(date, calendar: calendar)`。
+- 按鈕上寫 `due.title()`，例如「過去2個月」。查詢資料庫用 `due.limits()`，拿到第一天和最後一天。app 自己設了 `\.calendar` 或 `\.timeZone`，三個都傳同一個日曆，時區也要一樣：`due.contains(date, calendar: calendar)`。
 
 ## 在 iOS 哪裡做同一件事
 

@@ -8,6 +8,8 @@ public struct ChangeRow: View {
     private let author: PersonItem
     private let date: Date
 
+    @Environment(\.pageCalendar) private var calendar
+
     /// - Parameter summary: What happened, in one sentence: 「新增了這件器材」.
     public init(_ summary: String, by author: PersonItem, at date: Date) {
         self.init(sentences: [summary], author: author, date: date)
@@ -26,7 +28,7 @@ public struct ChangeRow: View {
 
     public var body: some View {
         // The section already says which day it was.
-        let time = date.formatted(date: .omitted, time: .shortened)
+        let time = date.timeText(calendar: calendar)
         RowStack(.fromTop) {
             Avatar(author.avatar, size: .activity).rowPart(.picture)
             Text(text)

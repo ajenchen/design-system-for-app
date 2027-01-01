@@ -92,21 +92,26 @@ public struct NumberFieldRow: View {
     /// At the largest text iOS puts the name above the field, `textfield-ios`, but not in the label of a `Stepper`: there
     /// the first digit of the number was gone. So this does it everywhere: `testWholeNumberIsSeenAtTheLargestText`.
     private var row: some View {
-        LabeledContent(title) { field.focused($isFocused) }.labeledContentStyle(NumberFieldStyle(isStacked: isStacked))
+        LabeledContent(title) {
+            // Above the field the name is no longer in the `LabeledContent` that gives it to the field.
+            field.focused($isFocused).accessibilityLabel(Text(title), isEnabled: isStacked)
+        }
+        .labeledContentStyle(NumberFieldStyle(isStacked: isStacked))
     }
 
     @ViewBuilder
     private var field: some View {
         let prompt = prompt.map { Text($0) }
+        let canBeNegative = (limits?.lowerBound ?? 0) < 0
         switch value {
         case .whole(let value):
             let format = NumberWithUnit(number: IntegerFormatStyle<Int>(), unit: unit)
             TextField(title, value: value, format: format, prompt: prompt)
-                .numberKeys(.numberPad, from: limits?.lowerBound)
+                .numberKeys(.numberPad, canBeNegative: canBeNegative)
         case .fraction(let value):
             let format = NumberWithUnit(number: Decimal.FormatStyle(), unit: unit)
             TextField(title, value: value, format: format, prompt: prompt)
-                .numberKeys(.decimalPad, from: limits?.lowerBound)
+                .numberKeys(.decimalPad, canBeNegative: canBeNegative)
         }
     }
 
@@ -158,8 +163,8 @@ private struct NumberFieldStyle: LabeledContentStyle {
 
 extension View {
     /// The number keys of iOS have no minus. Those for numbers and punctuation have one.
-    func numberKeys(_ keys: UIKeyboardType, from lowest: Decimal?) -> some View {
-        keyboardType((lowest ?? 0) < 0 ? .numbersAndPunctuation : keys)
+    func numberKeys(_ keys: UIKeyboardType, canBeNegative: Bool) -> some View {
+        keyboardType(canBeNegative ? .numbersAndPunctuation : keys)
     }
 }
 

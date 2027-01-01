@@ -57,7 +57,8 @@ public struct Photo: View {
     ) {
         self.description = description
         self.url = url
-        self.aspectRatio = aspectRatio
+        // A picture of 0 by 0 has none.
+        self.aspectRatio = aspectRatio.map { $0.isFinite && $0 > 0 ? $0 : 1 }
         self.contentMode = contentMode
         self.isRounded = isRounded
         self.name = name
@@ -240,13 +241,18 @@ struct ImageLoadedAgain<Content: View>: View {
     @ViewBuilder let content: (AsyncImagePhase, @escaping () -> Void) -> Content
 
     @State private var attempt = 0
+    /// Also while it still loaded: iOS stops that, and says afterwards that it failed.
+    @State private var wasAway = false
 
     var body: some View {
-        let load = { attempt += 1 }
+        let load = {
+            wasAway = false
+            attempt += 1
+        }
         AsyncImage(url: url) { phase in
             if let error = phase.error {
                 content(phase, load)
-                    .modifier(LoadingAgain(load: load))
+                    .onAppear { if wasAway || attempt == 0 && error.isCancelled { load() } }
                     .onNetworkReturn(isOffline: error.isOffline) { load() }
             } else {
                 content(phase, load)
@@ -254,21 +260,13 @@ struct ImageLoadedAgain<Content: View>: View {
         }
         // A new identity is the only way to make it load again.
         .id(attempt)
+        .onDisappear { wasAway = true }
     }
 }
 
-/// Loads a photo that failed again when it comes back on the screen: after another page and after scrolling.
-/// With it the failed photo goes, and what this knows.
-private struct LoadingAgain: ViewModifier {
-    let load: () -> Void
-
-    @State private var wasAway = false
-
-    func body(content: Content) -> some View {
-        content
-            .onDisappear { wasAway = true }
-            .onAppear { if wasAway { load() } }
-    }
+private extension Error {
+    /// iOS can stop a photo in a list before anybody sees it: https://developer.apple.com/forums/thread/682498
+    var isCancelled: Bool { (self as? URLError)?.code == .cancelled }
 }
 
 /// Tells a view around the photo that VoiceOver knows by another name, such as `AttachmentThumbnail`.

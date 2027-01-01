@@ -25,7 +25,7 @@ let found = equipment.filter { filter.matches($0, fields) }
 - 已經在一個面板裡時，用 `NavigationLink { FilterPage($filter, fields: fields).navigationTitle("更多過濾條件") }` 當它的下一頁：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「Display only one sheet at a time from the main interface」。外面的 `NavigationStack` 不帶 `path`，或帶 `NavigationPath`。
 - 數字可以是負數時，寫範圍：`.number("最低溫", id: "low", in: -20...40, unit: "度")`，鍵盤才有負號，跟 `NumberFieldRow` 一樣。
 - 選項在伺服器時，用 `.choice("活動", id: "event", search: { text in try await api.events(text) }) { $0.events }`。還沒打字時會先用空的文字問建議。選到的名稱跟條件一起存（`titles`），不用再問一次。
-- 清單自己用 `filter.matches` 過濾。資料在伺服器時，把 `filter` 送過去：`FilterQuery` 可以編碼，也可以存起來。欄位的 `id` 會存進去，不要改。
+- 清單自己用 `filter.matches` 過濾。app 自己設了 `\.calendar` 或 `\.timeZone`，也傳同一個日曆，時區也要一樣：`filter.matches($0, fields, calendar: calendar)`。資料在伺服器時，把 `filter` 送過去：`FilterQuery` 可以編碼，也可以存起來。欄位的 `id` 會存進去，不要改。
 
 ## 規則
 

@@ -50,7 +50,7 @@ struct FilterConditionPage<Item>: View {
         if case .number(let unit, let limits, _) = field.kind {
             let format = NumberWithUnit(number: FloatingPointFormatStyle<Double>(), unit: unit)
             TextField(word("數字", in: "FilterEditor"), value: number, format: format)
-                .numberKeys(.decimalPad, from: limits.map { Decimal($0.lowerBound) })
+                .numberKeys(.decimalPad, canBeNegative: (limits?.lowerBound ?? 0) < 0)
                 .accessibilityLabel(field.title)
         } else {
             TextField(word("文字", in: "FilterEditor"), text: text)
