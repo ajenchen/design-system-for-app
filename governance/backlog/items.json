@@ -7,7 +7,7 @@
       "title": "把最新的程式完整錄一次，錄完讓每一項檢查都過",
       "status": "open",
       "evidence": ["GitHub Actions 的「iOS library」，分支 claude/epic-newton-9huci1。同時只有 5 台 Mac，先排先做；12-31 那次 5 台一起錄，一共 78 分鐘"],
-      "notes": "先做完 TASK-9、TASK-10 要改的程式，再錄這一次：錄的時候不推任何改 Swift 或錄影程式的提交，新的推送會取消排隊中的那一輪。只有這個原因才手動取消推送自己帶起來的「iOS library」，錄完的部分會留著。錄完依序跑 ios:look、ios:states、ios:measured、ios:pairs、ios:compare、ios:basis、ios:check-storybook -- --complete、ios:clean。紅的先看圖，再決定改規格還是改程式；舊圖上的紅不算（ItemRow 的未讀點和兩行高度、Avatar 的公司圖示、最大字級的標籤）。Attachment、ItemRow、ItemHeader、List、TextField、RichText、Tag、Layout 由沒參與做的人看過新圖。之後把 pairs、measured、states 設成必過，ios.yml 的「What nobody has seen yet」改成也看「卡片左右」。"
+      "notes": "先把修正的測試在 Mac 上跑過，再凍結程式，錄最後一次：分成 10 份，5 台跑兩輪。錄的時候不推任何改 Swift 或錄影程式的提交。停下來也不會白錄：已經錄好的會留著。錄的同時，由沒參與做的人照 node scripts/ios/reading.mjs --ask 看，PR 也先開。錄完依序跑 ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:check-storybook -- --complete、ios:clean -- --release。紅的先看圖，再決定改規格還是改程式。"
     },
     {
       "id": "TASK-2",
@@ -49,7 +49,7 @@
       "title": "封閉網路的實測再跑一次",
       "status": "open",
       "evidence": ["「npm package」52998349584（8fd0e84）：封閉和有網路的安裝都過了；Windows 的分頁小圖示、加到已經有網頁的產品，兩處修好了還沒重跑"],
-      "notes": "在要發佈的那個提交上，手動跑一次「npm package」（不填 publish 就是演練）。Windows、加到已經有網頁的產品、Storybook 三個工作修好了，還沒有綠過；Windows 上 Search 的「還沒打字」和「放在哪裡」曾是同一張圖，用新圖再看。"
+      "notes": "演練：「npm package」53064091553。封閉網路、有網路、加到已經有網頁的產品、Windows、只有 Xcode 的 Mac、Storybook 都要綠。合併以後直接用 publish=true 跑：它會先做完同樣的檢查，全過才送出，不用再演練一次。"
     },
     {
       "id": "TASK-8",
