@@ -187,11 +187,14 @@ final class TextView: UITextView {
 
     /// Words of ours in the place of a line are one step: taken back, the line is as it was written.
     func replace(_ old: Line, with new: Line, at place: Int) {
-        let words = NSRange(location: place, length: old.words.length)
         // The app may have given another text since.
-        guard NSMaxRange(words) <= textStorage.length,
-              textStorage.attributedSubstring(from: words).string == old.words.string
-        else { return }
+        guard place <= textStorage.length else { return }
+        let rest = (text as NSString).substring(from: place)
+        // An item without words that iOS takes back in front of these leaves its space. It goes too: what iOS takes back
+        // next would be somewhere else, and that stops the app.
+        let space = rest.hasPrefix(" " + old.words.string) ? 1 : 0
+        guard space == 1 || rest.hasPrefix(old.words.string) else { return }
+        let words = NSRange(location: place, length: space + old.words.length)
         // The keyboard has to know what is in front of the cursor.
         inputDelegate?.textWillChange(self)
         textStorage.replaceCharacters(in: words, with: new.words)
