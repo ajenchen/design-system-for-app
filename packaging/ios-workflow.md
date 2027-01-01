@@ -41,7 +41,7 @@
 
 主色、分類和狀態的顏色、用字（每一種人的說法）、資料、權限、驗證規則，網頁和 app 讀同一個檔案。網頁已經有這樣的檔案就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾裡的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
-- 分類和狀態寫 `Hue` 的名稱（`ColorToken+Generated.swift`），例如 `"green"`；兩邊是同一組。
+- 分類和狀態寫設計系統的名稱，例如 `"deep-orange"`，用 `Hue(rawValue:)` 讀。
 - 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。不用寫進 `custom.json`。
 
 ## 5. 用元件庫的元件做
@@ -110,7 +110,7 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 
 在 Mac 上改了程式（建置時的錯、簽署的團隊、版本），要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在那台 Mac 上的，不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert` 轉成 Storybook 的格式。
 
-升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。overlay.md 的「iOS app 的規則」、強調色和 app 的 `.storybook` 來自元件庫，會跟著升級；產品自己改過的不會被動到，升級時會列出來比對。
+升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。範本來的檔案會跟著升級，產品改過的只列出來。只升了一個套件，`ios:check` 會說要跑哪一行；網頁先升級設計系統、顏色真的變了，它會列出來。
 
 ## plan.md
 

@@ -74,19 +74,19 @@ function addTool(file) {
   }
 }
 for (const { file } of Object.values(commands)) if (file.startsWith('../tools/')) addTool(basename(file))
+// The colours have been compared with the design system that is installed here, so a new product gets that one.
+const colors = 'tools/web-colors.json'
+put(colors, readFileSync(join(stage, colors), 'utf8').replace(/(?<="version": ")[^"]+/, JSON.parse(read('package.json')).dependencies['@qijenchen/design-system']))
 
 const manifest = JSON.parse(read('packaging/package.json'))
 put('README.md', `# ${manifest.name}\n\n給 iPhone、iPad、iPhone Duo 用的 SwiftUI 元件。\n\n${read('docs/ios-use.md')}`)
 const own = JSON.parse(read('package.json'))
-// An app that only uses the components installs nothing else. A product made with `init` has all of these.
-const used = {
-  ...Object.fromEntries(['@qijenchen/design-system', '@qijenchen/storybook-config'].map((name) => [name, own.dependencies[name]])),
-  playwright: '*',
-  react: '*',
-  storybook: '*',
-}
-manifest.peerDependencies = used
-manifest.peerDependenciesMeta = Object.fromEntries(Object.keys(used).map((name) => [name, { optional: true }]))
+// An app that only uses the components installs nothing else. A product made with `init` has all of these, and raises the
+// design system when it wants: with a version here, `npm ci` stops as soon as it has another one. `add` says when it is too old.
+const fromWeb = ['@qijenchen/design-system', '@qijenchen/storybook-config']
+const used = [...fromWeb, 'playwright', 'react', 'storybook']
+manifest.peerDependencies = Object.fromEntries(used.map((name) => [name, '*']))
+manifest.peerDependenciesMeta = Object.fromEntries(used.map((name) => [name, { optional: true }]))
 put('package.json', JSON.stringify(manifest, null, 2) + '\n')
 
 // The security pins of a new product are those of this repository: repair them in package.json and products get them too.
@@ -118,7 +118,7 @@ const locks = ['package-lock.json', ...readdirSync(join(product, 'governance')).
   .flatMap((file) => Object.values({ ...JSON.parse(readFileSync(join(product, file), 'utf8')).packages, ...(file === 'package-lock.json' ? pins.lock : {}) }))
 const fileOf = (name, version) => `${registry}/${name}/-/${name.split('/').at(-1)}-${version}.tgz`
 put('npm-files.txt', [...new Set([
-  fileOf(manifest.name, manifest.version), fileOf(picturesOf(manifest.name), manifest.version), ...Object.entries(used).filter(([, version]) => version !== '*').map(([name, version]) => fileOf(name, version)),
+  fileOf(manifest.name, manifest.version), fileOf(picturesOf(manifest.name), manifest.version), ...fromWeb.map((name) => fileOf(name, own.dependencies[name])),
   ...locks.flatMap((entry) => (entry?.resolved?.startsWith(`${registry}/`) ? [entry.resolved] : [])),
 ])].sort().join('\n') + '\n')
 rmSync(product, { recursive: true, force: true })

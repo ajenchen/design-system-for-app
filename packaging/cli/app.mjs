@@ -2,7 +2,7 @@
 // is written while something is in the way.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { named, newer, own, ownScripts, packageRoot, read, stop, usePackage } from './product.mjs'
+import { designSystem, named, newer, own, ownScripts, packageRoot, read, stop, usePackage } from './product.mjs'
 
 export const template = join(packageRoot, 'template')
 export const settings = 'app-design-system.json'
@@ -84,7 +84,7 @@ export function planApp(folder, name, given = {}) {
   const contents = (path) => (existsSync(inFolder(path)) ? readFileSync(inFolder(path), 'utf8') : undefined)
   const problems = []
   const manifest = contents('package.json') && read(inFolder('package.json'))
-  const wanted = own.peerDependencies['@qijenchen/design-system']
+  const wanted = designSystem()
   const current = manifest?.dependencies?.['@qijenchen/design-system']
   if (!current || !existsSync(inFolder('governance/lock.json'))) {
     return { problems: ['This is not the main folder of a product of the design system. A new product: npx @qijenchen/app-design-system init my-app'] }
@@ -110,7 +110,7 @@ export function planApp(folder, name, given = {}) {
   if (!stories.includes('{flow}')) problems.push(`Each flow has a page of its own, so --stories needs {flow}: ${stories}/{flow}`)
   const pages = given['--components'] ?? `Apps/${name}/元件/{group}/{component}`
   if (!pages.includes('{component}')) problems.push(`Each component has a page of its own, so --components needs {component}: ${pages}/{component}`)
-  const chosen = { [`${app}/package.json`]: { name: packageName }, [settings]: { storyTitle: stories, componentTitle: pages } }
+  const chosen = { [`${app}/package.json`]: { name: packageName }, [settings]: { version: own.version, storyTitle: stories, componentTitle: pages } }
   for (const { path } of files) {
     if (existsSync(inFolder(path))) problems.push(`${path} is there already, and the app needs a file with this name.`)
   }

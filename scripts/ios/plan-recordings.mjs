@@ -177,6 +177,18 @@ const earlier = () => {
   return existsSync(file) ? JSON.parse(read(file)) : {}
 }
 
+/**
+ * iOS draws most of what a recording shows, so next to those of a newer one the others are of another time. That alone makes
+ * nothing out of date: they come along when more than half is recorded again anyway, and until then somebody is told.
+ */
+function ofOlderIOS(all, before, outdated) {
+  const isOlder = (one, other) => one.localeCompare(other, 'en', { numeric: true }) < 0
+  const known = all.filter((name) => before[name]?.ios)
+  const newest = known.map((name) => before[name].ios).reduce((one, other) => (one && isOlder(other, one) ? one : other), undefined)
+  const older = known.filter((name) => isOlder(before[name].ios, newest) && !outdated.includes(name))
+  return { newest, older, comeAlong: outdated.length > all.length / 2 }
+}
+
 function plan() {
   mkdirSync(build, { recursive: true })
   rmSync(previousFolder, { recursive: true, force: true })
@@ -191,9 +203,12 @@ function plan() {
   const urgency = (name) => (!before[name] ? (isFlow(name) ? 0 : 1) : before[name].own !== now[name].own ? 2 : 3)
   const outdated = Object.keys(now).filter((name) => before[name]?.all !== now[name].all)
     .sort((a, b) => urgency(a) - urgency(b))
+  const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
+  const { newest: iOS, older, comeAlong } = ofOlderIOS(Object.keys(now), before, outdated)
+  if (comeAlong) outdated.push(...older)
+  else if (older.length > 0) console.log(`::notice title=Recordings of an older iOS::${older.length} of ${Object.keys(now).length} are not of iOS ${iOS} yet, ${Math.round(secondsOf(older) / 60)} minutes. They come along with the next change that needs more than half of all`)
   // Starting a simulator takes five to ten minutes, and GitHub runs five Macs at a time. So a part has to be worth it, and
   // there are no more than two rounds of five.
-  const secondsOf = (names) => names.reduce((sum, name) => sum + now[name].seconds, 0)
   const groups = Object.keys(devices).map((device) => ({ device, count: 1, names: outdated.filter((name) => now[name].device === device) }))
     .filter(({ names }) => names.length > 0)
   const most = Math.min(10, secondsOf(outdated) / 300)
@@ -226,13 +241,15 @@ function merge() {
   rmSync(target, { recursive: true, force: true })
   mkdirSync(target, { recursive: true })
   const kept = {}
+  const version = join(partsFolder, 'ios-version')
+  const ios = existsSync(version) ? read(version).trim() : undefined
   for (const [name, print] of Object.entries(now)) {
     const fresh = join(partsFolder, name)
     const old = join(previousFolder, name)
     // Without this file the recorder did not get to the end.
     if (existsSync(join(fresh, 'recording.json'))) {
       cpSync(fresh, join(target, name), { recursive: true })
-      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT }
+      kept[name] = { ...print, commit: process.env.RECORDED_COMMIT, ios }
     } else if (existsSync(old) && before[name]) {
       cpSync(old, join(target, name), { recursive: true })
       kept[name] = before[name]
@@ -292,7 +309,11 @@ function selftest() {
   assert.ok(byText.length > 0 && byText.length < all.length, byText.join())
   const byEnglish = change(relative(root, texts), (text) => text.replace(/("en" : \{[^}]*"value" : ")/, '$1Another '))
   assert.equal(byEnglish.length, 0, `English words change no picture made in ${language}: ${byEnglish.join()}`)
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的')
+  const taken = { a: { ios: '27.9' }, b: { ios: '27.10' }, c: { ios: '27.9' }, d: {} }
+  const older = (...outdated) => ofOlderIOS(['a', 'b', 'c', 'd', 'new'], taken, outdated)
+  assert.deepEqual(older('a'), { newest: '27.10', older: ['c'], comeAlong: false })
+  assert.equal(older('a', 'b', 'new').comeAlong, true)
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，舊版 iOS 錄的跟著下一次大的錄影')
 }
 
 function check() {

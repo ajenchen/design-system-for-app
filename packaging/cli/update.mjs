@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Run in the folder of a product: npm exec --package=@qijenchen/app-design-system@<version> -- app-design-system-update
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { rules, sectionIn, sectionOf, settings, template } from './app.mjs'
 import { lock, named, own, read, run, stop, usePackage } from './product.mjs'
 
 const folder = process.cwd()
 if (!existsSync(settings)) stop(`Run this in the folder with ${settings}.`)
-const { app } = read(settings)
+const { app, version } = read(settings)
 const module = readdirSync(app).find((name) => name.endsWith('.xcodeproj'))?.replace('.xcodeproj', '')
 if (!module) stop(`There is no Xcode project in ${app}.`)
 // Nothing that an update writes has the name of the app in it, only its folder and its module.
@@ -20,7 +21,16 @@ const isOurs = /^apps\/starter\/(?:\.storybook\/|Starter\/Assets\.xcassets\/Acce
 const files = readdirSync(template, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name).slice(template.length + 1))
   .filter((file) => isOurs.test(file) || !(file.startsWith('apps/') || ['README.md', settings, rules].includes(file)))
-const installed = join('node_modules', own.name, 'template')
+/** The template that the files of this product are from. Who has installed the new version before has the old one no more. */
+function templateBefore() {
+  const inProduct = join('node_modules', own.name)
+  if (!version || read(join(inProduct, 'package.json')).version === version) return join(inProduct, 'template')
+  const old = mkdtempSync(join(tmpdir(), 'template-'))
+  run(folder, ['npm', 'pack', `${own.name}@${version}`, '--pack-destination', old], 'ignore')
+  run(old, ['tar', '-xzf', readdirSync(old)[0]])
+  return join(old, 'package/template')
+}
+const installed = templateBefore()
 const contents = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined)
 
 const changed = []
@@ -55,6 +65,7 @@ if (section && section !== next && section === before) {
 
 const { manifest, raised } = usePackage(read('package.json'), existsSync('package-lock.json') ? read('package-lock.json').packages : undefined)
 writeFileSync('package.json', JSON.stringify(manifest, null, 2) + '\n')
+writeFileSync(settings, JSON.stringify({ ...read(settings), version: own.version }, null, 2) + '\n')
 run(folder, lock)
 const list = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((line) => `  ${line}`).join('\n')}`)
 list('Brought to the new version:', changed)

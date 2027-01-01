@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { moduleOf, planApp, readOptions, template, writeApp } from './app.mjs'
-import { lock, named, own, packageRoot, read, run, stop } from './product.mjs'
+import { designSystem, lock, named, packageRoot, read, run, stop } from './product.mjs'
 import { registryHere, writeRegistry } from './registry.mjs'
 
 const [target, ...rest] = process.argv.slice(2)
@@ -16,9 +16,8 @@ const name = basename(folder)
 const module = moduleOf(name)
 
 const { config, question } = registryHere({ isClosed: given['--closed-network'], isSetUp: given['--setup'] })
-const designSystem = own.peerDependencies['@qijenchen/design-system']
 // It prints next steps for a web product. The steps for an app are at the end of this file.
-run(process.cwd(), ['npm', 'exec', '--yes', `--package=@qijenchen/design-system@${designSystem}`, '--', 'qijenchen-ds-init', target], 'ignore')
+run(process.cwd(), ['npm', 'exec', '--yes', `--package=@qijenchen/design-system@${designSystem()}`, '--', 'qijenchen-ds-init', target], 'ignore')
 
 const plan = planApp(folder, name, given)
 if (plan.problems.length) stop(plan.problems.join('\n'))

@@ -87,6 +87,25 @@ const planWith = (from, to) => of(plan, () => {
   assert.ok(goodPlan.includes(from), from)
   return goodPlan.replace(from, to)
 })
+const words = `${app}/Starter/words.json`
+const settings = 'app-design-system.json'
+const web = 'node_modules/@qijenchen/design-system'
+/** The design system in another version, and with this file changed. */
+const webIn = (version, file, change) => ({ ...of(`${web}/package.json`, (text) => JSON.stringify({ ...JSON.parse(text), version })), ...(file && of(`${web}/src/tokens/${file}`, change)) })
+const bluer = (text) => text.replace('oklch(0.54 0.22 258)', 'oklch(0.50 0.22 258)')
+const withTeal = (text) => text.replace("'magenta',\n] as const", "'magenta',\n  'teal',\n] as const").replace(/^  magenta: (.*)$/gm, '$&\n  teal: $1')
+const shared = (text) => ({ ...planWith('| 用字 | `package.json` |', `| 用字 | \`${words}\` |`), [words]: () => text })
+Object.assign(right, {
+  '設計系統升級了，顏色沒變': webIn('9.9.9', 'color/primitives.css', (text) => text.replace('--color-blue-6:  oklch(0.54 0.22 258)', '--blue: oklch(0.54  0.22 258);\n  --color-blue-6: var(--blue)')),
+  '網頁也讀那份用字': { ...shared('{ "status": "deep-orange" }'), 'apps/web/src/words.ts': () => "import words from '../../starter/Starter/words.json'" },
+})
+/** What nobody in the product can repair is said, and stops nobody. */
+const said = {
+  '網頁改了一個顏色': [webIn('9.9.9', 'color/primitives.css', bluer), /下一版元件庫會帶上，這裡不用改：1\n  --color-blue-6（淺色）｜oklch\(0\.54 0\.22 258\) → oklch\(0\.50 0\.22 258\)。iOS 用它的：AccentColor、info、infoText、/],
+  '網頁比較舊，顏色不一樣': [webIn('0.0.1', 'color/primitives.css', bluer), /跑 npm run sync-all -- --apply --to \d/],
+  '網頁多了一個分類色': [webIn('9.9.9', 'categorical-color.ts', withTeal), /分類色 teal｜網頁多了/],
+  '網頁的顏色換了地方': [webIn('9.9.9', 'categorical-color.ts', () => '\n'), /沒有比對網頁的顏色/],
+}
 /** What it may not do, and what the check says then. The rules of `faultsInSwift` have theirs in basis.mjs; here two show that a product gets them. */
 const broken = {
   '自己的距離': [swift('let a = VStack(spacing: 12) {}'), /距離由 iOS/],
@@ -137,6 +156,11 @@ const broken = {
   '畫面拿網頁當理由': [planWith('每一項的名稱和值：`LabeledContent`', '每一項的名稱和值，跟網頁一樣：`LabeledContent`'), /不是 iOS app 長這樣的理由/],
   '畫面拿網頁的元件': [planWith('每一項的名稱和值：`LabeledContent`', '每一項的名稱和值：`DescriptionList`'), /DescriptionList/],
   '沒寫共用的': [planWith('| 驗證規則 | `package.json` |\n', ''), /沒寫「驗證規則」/],
+  '共用的檔案網頁沒有讀': [shared('{}'), /網頁沒有讀 apps\/starter\/Starter\/words\.json/],
+  '沒有的分類色': [of(words, () => '{ "hue": "pink" }'), /`Hue` 沒有這些分類色[^]*words\.json｜pink/],
+  '網頁剛多的分類色': [{ ...webIn('9.9.9', 'categorical-color.ts', withTeal), [words]: () => '{ "status": ["teal"] }' }, /`Hue` 沒有這些分類色[^]*words\.json｜teal/],
+  '只升了元件庫': [of(settings, (text) => JSON.stringify({ ...JSON.parse(text), version: '0.0.1' })), /版本不一樣：1\n  元件庫是 [\d.]+，範本來的檔案是 0\.0\.1 的。跑 npm exec --package=.* -- app-design-system-update$/m],
+  '只升了圖片': [{ [`${web.replace('design-system', 'app-design-system-pictures')}/package.json`]: () => '{ "version": "9.9.9" }', [`${web.replace('design-system', 'app-design-system-pictures')}/components.json`]: () => '{}' }, /圖片套件是 9\.9\.9。跑 npm exec --package=@qijenchen\/app-design-system@9\.9\.9 /],
   '共用的檔案沒有': [planWith('| 用字 | `package.json` |', '| 用字 | `packages/words.json` |'), /沒有這個檔案/],
 }
 
@@ -183,13 +207,18 @@ function makeProduct(folder, changes, place = app) {
   }
   write(`${place}/Starter.xcodeproj/project.pbxproj`, inPlace('relativePath = "../../node_modules/@qijenchen/app-design-system";\n'))
   mkdirSync(join(folder, 'node_modules/@qijenchen'), { recursive: true })
-  symlinkSync(here, join(folder, 'node_modules/@qijenchen/app-design-system'))
-  symlinkSync(join(here, 'node_modules/@qijenchen/design-system'), join(folder, 'node_modules/@qijenchen/design-system'))
+  const ours = join(folder, 'node_modules/@qijenchen/app-design-system')
+  mkdirSync(ours)
+  for (const part of ['Sources', 'packaging/template', 'packaging/ios-workflow.md', 'packaging/package.json']) symlinkSync(join(here, part), join(ours, part.replace('packaging/', '')))
+  // A design system that is another one is a copy, because everybody here uses the real one.
+  if (Object.keys(changes).some((path) => path.startsWith(`${web}/`))) for (const part of ['package.json', 'src/tokens']) cpSync(join(here, web, part), join(folder, web, part), { recursive: true })
+  else symlinkSync(join(here, web), join(folder, web))
+  write(settings, JSON.stringify({ ...JSON.parse(readFileSync(join(folder, settings), 'utf8')), version: JSON.parse(readFileSync(join(ours, 'package.json'), 'utf8')).version }))
   writeFileSync(join(folder, 'package.json'), '{}')
   mkdirSync(join(folder, 'build'))
   writeFileSync(join(folder, 'build/apple-names.json'), names)
   for (const [path, change] of Object.entries(changes)) {
-    const before = [view, project].includes(path) || path.endsWith('registration.flow.json') ? readFileSync(join(folder, inPlace(path)), 'utf8') : ''
+    const before = [view, project, settings].includes(path) || path.endsWith('registration.flow.json') || path.startsWith(`${web}/`) ? readFileSync(join(folder, inPlace(path)), 'utf8') : ''
     const text = change(before)
     assert.notEqual(text, before, `沒有改到 ${path}：${change}`)
     write(inPlace(path), text)
@@ -240,7 +269,7 @@ for (const name of look) {
 }
 /** What is still to be written is said early, and is no fault before a release. */
 const stillToWrite = [/半摺/, /打開直拿/, /摺著橫拿/, /plan\.md 說要用，程式裡沒有 workshop-registration\/registered：ToolbarItem/]
-const cases = [...Object.entries(right).map(([name, changes]) => ({ name, changes })), ...Object.entries(broken).map(([name, [changes, says]]) => ({ name, changes, says }))]
+const cases = [...Object.entries(right).map(([name, changes]) => ({ name, changes })), ...Object.entries(said).map(([name, [changes, says]]) => ({ name, changes, says, isSaid: true })), ...Object.entries(broken).map(([name, [changes, says]]) => ({ name, changes, says }))]
 cases.push(
   { name: '在網頁旁邊', changes: { [plan]: () => goodPlan }, place: beside },
   { name: '在網頁旁邊，自己的距離', changes: broken.自己的距離[0], says: /apps\/shop\/app\/Starter\/WorkshopRegistration\/WorkshopsView\.swift:\d+｜.*距離由 iOS/, place: beside },
@@ -251,7 +280,7 @@ let next = 0
 await Promise.all(Array.from({ length: cpus().length }, async () => {
   while (next < cases.length) {
     const index = next++
-    const { name, changes, says, isInvented, place } = cases[index]
+    const { name, changes, says, isInvented, isSaid, place } = cases[index]
     const { stdout, code } = await run(changes, index, place)
     if (isInvented) {
       if (code === 0) unseen.push(name)
@@ -259,8 +288,8 @@ await Promise.all(Array.from({ length: cpus().length }, async () => {
     }
     if (name === '有計畫') for (const one of stillToWrite) if (!one.test(stdout)) problems.push(`「${name}」沒有說還缺什麼：${one}\n${stdout}`)
     if (name.startsWith('範例') && !/你的功能還沒開始/.test(stdout)) problems.push(`範例說自己沒有問題：\n${stdout}`)
-    if (!says && code !== 0) problems.push(`對的「${name}」被擋下：\n${stdout}`)
-    if (says && (code !== 1 || !says.test(stdout))) problems.push(`「${name}」沒有抓到（${code}）：\n${stdout}`)
+    if (!says && (code !== 0 || /網頁改了|設計系統比較舊|沒有比對網頁/.test(stdout))) problems.push(`對的「${name}」被擋下，或說了不用說的：\n${stdout}`)
+    if (says && (code !== (isSaid ? 0 : 1) || !says.test(stdout))) problems.push(`「${name}」沒有抓到（${code}）：\n${stdout}`)
     // Only what was broken, so that one rule does not hide behind another.
     const count = stdout.split('\n').filter((line) => line.startsWith('  ')).length
     if (says && count > 2) problems.push(`「${name}」一處報了 ${count} 行：\n${stdout}`)
@@ -284,7 +313,8 @@ for (const entry of readdirSync(join(deep, beside), { recursive: true, withFileT
 
 const kit = join(work, 'kit')
 cpSync(join(here, 'packaging'), kit, { recursive: true })
-writeFileSync(join(kit, 'package.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(kit, 'package.json'), 'utf8')), peerDependencies: { '@qijenchen/design-system': '1.0.0' } }))
+mkdirSync(join(kit, 'tools'))
+writeFileSync(join(kit, 'tools/web-colors.json'), '{ "version": "1.0.0" }')
 writeFileSync(join(kit, 'security-pins.json'), '{ "overrides": { "leaf": "2.0.0" }, "lock": {} }')
 const { planApp } = await import(pathToFileURL(join(kit, 'cli/app.mjs')))
 const shop = join(work, 'web')

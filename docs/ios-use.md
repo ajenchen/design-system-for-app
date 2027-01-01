@@ -151,7 +151,9 @@ npm run ios:build-storybook -- --package
 
 ## 升級
 
-- 只用元件：`npm install --save-exact @qijenchen/app-design-system@<版號>`，再重新建置。
-- 用 `init` 或 `add` 開的產品：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`。它也會更新範本來的檔案；產品改過的不會動，會列出來。
+- 只用元件：`npm install --save-exact @qijenchen/app-design-system@<版號>`，再建置。
+- 用 `init` 或 `add` 開的產品：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`。範本的檔案也更新，改過的只列出來。
 
-`npm run setup:all` 突然因為弱點（`GOV-DEPENDENCY-BOOTSTRAP-001`）失敗，通常是相依的工具剛有新的公告，不是產品改壞了。先用上一行升級到元件庫的最新版；它還沒有新版時，把 `package.json` 的 `overrides` 裡那個套件改成公告寫的修好版本，執行 `npm install --package-lock-only`，再 `npm run setup:all`。
+只升了一個套件，或網頁升級設計系統後顏色變了，`npm run ios:check` 會說。
+
+`npm run setup:all` 因為弱點（`GOV-DEPENDENCY-BOOTSTRAP-001`）失敗，是相依的工具有新的公告。先升級到元件庫的最新版；還沒有新版時，把 `package.json` 的 `overrides` 裡那個改成修好的版本，執行 `npm install --package-lock-only`，再 `npm run setup:all`。

@@ -1,9 +1,9 @@
 // The plan of an iOS app, plan.md in its folder: which functions it has, where iOS does the same as each of its screens,
 // and what it shares with the web. ios-workflow.md says how to write it.
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, globSync, readFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { poses } from './definitions.mjs'
-import { root } from './project.mjs'
+import { app, root } from './project.mjs'
 import { webReasonIn } from './web-names.mjs'
 
 const functions = { title: '功能', columns: ['功能', '給誰、為了什麼', '多常用', '資料、權限、用字', '網頁在哪裡', '別家怎麼走', '在 iOS'] }
@@ -98,12 +98,21 @@ function faultsOfScreens({ rows }, functionRows, products, libraryViews) {
   return faults
 }
 
+let besides
+/** Whether any code beside the app names this file. Xcode takes only what is in the folder of the app, so the web has to come to it. */
+function isReadOutside(name) {
+  besides ??= globSync('**/*.{ts,tsx,js,jsx,mjs,cjs}', { cwd: root, exclude: (path) => /(?:^|\/)(?:node_modules|build|dist|storybook-static|\..*)$/.test(path) || path === app })
+    .map((file) => readFileSync(join(root, file), 'utf8'))
+  return besides.some((text) => text.includes(name))
+}
+
 function faultsOfShared({ rows }) {
   const missing = wanted.filter((name) => !rows.some((row) => row.什麼 === name)).map((name) => `跟網頁共用｜沒寫「${name}」`)
   return [...missing, ...rows.flatMap((row) => {
     const paths = [...row.正本在哪裡.matchAll(/`([^`]+)`/g)].map(([, path]) => path)
     if (paths.length === 0) return /^沒有：.+/.test(row.正本在哪裡) ? [] : [`跟網頁共用「${row.什麼}」｜寫正本是哪個檔案，或「沒有：為什麼」`]
-    return paths.filter((path) => !existsSync(join(root, path))).map((path) => `跟網頁共用「${row.什麼}」｜沒有這個檔案：${path}`)
+    return paths.flatMap((path) => (!existsSync(join(root, path)) ? [`跟網頁共用「${row.什麼}」｜沒有這個檔案：${path}`]
+      : path.startsWith(`${app}/`) && !isReadOutside(basename(path)) ? [`跟網頁共用「${row.什麼}」｜網頁沒有讀 ${path}，所以有兩份：讓網頁 import 它，或寫「沒有：為什麼」`] : []))
   })]
 }
 

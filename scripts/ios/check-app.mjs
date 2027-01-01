@@ -17,6 +17,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { namesOfApple, namesOfAssets, unknownNames } from './apple-names.mjs'
+import { changedOnTheWeb, notOfOneVersion, unknownHues } from './copies.mjs'
 import { faultsOfFlow, notHeld, products, recordings } from './definitions.mjs'
 import { outdated } from './flow-sources.mjs'
 import { faultsInCalls } from './library-calls.mjs'
@@ -168,6 +169,8 @@ print('Xcode 專案', onPhone)
 const flows = [...products.flatMap(faultsOfFlow), ...(products.some(({ flow }) => flow.settingsOf) ? [] : ['沒有一條流程也錄深色和最大的字：settingsOf'])]
 print('flow.json', flows)
 print('custom.json', wrong)
+const copies = isLibrary ? [] : [notOfOneVersion(), unknownHues()]
+for (const { title, lines } of copies) print(title, lines)
 print('plan.md', plan.faults)
 const { notRecorded, missing, faults } = isLibrary ? { notRecorded: [], missing: [], faults: [] } : look()
 print('錄到的畫面', faults)
@@ -176,7 +179,7 @@ const unseen = plan.isSample ? [] : notHeld(products)
 /** What the plan takes for a screen and no line of the app uses. */
 const notUsed = isLibrary ? [] : Object.entries(takenByScreens(join(app, 'plan.md'))).flatMap(([screen, taken]) => [...taken.matchAll(/`([A-Z]\w+)/g)]
   .filter(([, name]) => !sources.some(({ text }) => new RegExp(`\\b${name}\\b`).test(text))).map(([, name]) => `${screen}：${name}`))
-let isRight = left.length + reasons.length + onPhone.length + flows.length + notFound.length + calls.length + wrong.length + plan.faults.length + faults.length === 0
+let isRight = left.length + reasons.length + onPhone.length + flows.length + copies.flatMap(({ lines }) => lines).length + notFound.length + calls.length + wrong.length + plan.faults.length + faults.length === 0
 
 if (process.argv.includes('--release')) {
   print('還沒錄，或錄了以後程式改過。在 Mac 上 npm run ios:record -- --changed', notRecorded)
@@ -191,6 +194,11 @@ if (process.argv.includes('--release')) {
   const notDone = [...unseen, ...notUsed.map((one) => `plan.md 說要用，程式裡沒有 ${one}`)]
   if (!plan.isSample && notDone.length > 0) console.log(`送到 Mac 以前還要有：${notDone.join('；')}`)
   if (notRecorded.length > 0) console.log(`還沒錄，或錄了以後程式改過的：${notRecorded.join('、')}。寫完再到 Mac 上錄。`)
+}
+// Said, and nothing that stops: the web may go first, and only the library can follow.
+if (!isLibrary) {
+  const { title, lines } = changedOnTheWeb()
+  print(title, lines)
 }
 console.log(`\n${sources.length} 個 Swift 檔，${plan.says}，使用者要求的 ${used} 處。${isRight ? (plan.isSample ? '範例沒有問題，你的功能還沒開始' : '沒有問題') : `有問題。怎麼做：${workflow}`}`)
 if (!isRight) process.exitCode = 1

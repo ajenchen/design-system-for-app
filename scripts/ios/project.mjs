@@ -1,6 +1,7 @@
 // Where the tools in this folder find things. They run in this repository and, from the npm package, in every product, so
 // nothing may depend on where the tools themselves are. `app-design-system.json` in the current folder says it:
 //
+//   version     the version of the package that the files of the template are from. Only `update` changes it.
 //   app         the folder with the Xcode project. The project gives the name of the scheme and of the source folder.
 //   stories     the folder for the generated stories
 //   storyTitle  the title of the stories of a flow, with {product} and {flow}. Without it Storybook makes them of the folders.

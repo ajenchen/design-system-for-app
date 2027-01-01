@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 export const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 export const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 export const own = read(join(packageRoot, 'package.json'))
+/** The version of the web design system that this package was made with: the one that its colours are from. */
+export const designSystem = () => read(join(packageRoot, 'tools/web-colors.json')).version
 
 export function stop(message) {
   console.error(message)

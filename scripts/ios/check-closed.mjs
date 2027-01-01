@@ -22,8 +22,9 @@ import {
 } from '../lib/registry-install-verification.mjs'
 
 const [candidate, pictures] = process.argv.slice(2).map((one) => resolve(one))
-const { name, version, peerDependencies } = readPackageJsonFromTarball(readFileSync(candidate))
+const { name, version } = readPackageJsonFromTarball(readFileSync(candidate))
 const pictured = readPackageJsonFromTarball(readFileSync(pictures))
+const designSystem = JSON.parse(readFileSync('package.json', 'utf8')).dependencies['@qijenchen/design-system']
 assert.equal(pictured.version, version, 'The two packages always have the same version')
 const next = simulatedNextVersion(version)
 const work = mkdtempSync(join(tmpdir(), 'closed-'))
@@ -169,7 +170,7 @@ try {
   assert.deepEqual(outside(['npm', 'ls', '--all', '--parseable'], { cwd: bare }).trim().split('\n').slice(1), [join(bare, 'node_modules', name)])
 
   console.log('== A product of the design system with a web app and rules of its own')
-  run('qijenchen-ds-init', `@qijenchen/design-system@${peerDependencies['@qijenchen/design-system']}`, repo)
+  run('qijenchen-ds-init', `@qijenchen/design-system@${designSystem}`, repo)
   // The same file as in the new product. For a product with web apps docs/01-first-time-setup.md says how to write it.
   mkdirSync(join(repo, 'governance'), { recursive: true })
   writeFileSync(join(repo, 'governance/npm-registry.json'), readFileSync(join(work, 'garden-club/governance/npm-registry.json')))
@@ -253,9 +254,12 @@ try {
   commit('A screen of the product')
   assert.ok(npm('run', 'ios:record', '--', '--changed', '--list').includes(flows.join('\n')))
   const added = files()
-  run('app-design-system-update', `${name}@${next}`)
+  // Who has raised only the package hears what to run, and that brings the rest all the same.
+  npm('install', '--save-exact', '--ignore-scripts', `${name}@${next}`)
+  const [, program] = /版本不一樣.*\n.*跑 (npm exec .*)/.exec(inside(['npm', 'run', 'ios:check'], { fails: true }))
+  withoutLock(['sh', '-c', program.replace('npm exec', 'npm exec --yes')])
   commit('The next version')
-  assert.deepEqual(changedSince(added), ['governance/overlay.md', 'package-lock.json', 'package.json'])
+  assert.deepEqual(changedSince(added), ['app-design-system.json', 'governance/overlay.md', 'package-lock.json', 'package.json'])
   assert.ok(inRepo('governance/overlay.md').startsWith(ownRules) && inRepo('governance/overlay.md').includes('新版的一句。'), '規則那一節沒有跟著升級')
   const { dependencies, devDependencies } = JSON.parse(inRepo('package.json'))
   assert.deepEqual([dependencies[name], devDependencies[pictured.name]], [next, next])
