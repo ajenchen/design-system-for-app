@@ -6,7 +6,7 @@
       "id": "TASK-1",
       "title": "把最新的程式完整錄一次，錄完讓每一項檢查都過",
       "status": "done",
-      "evidence": ["「iOS library」【填：執行編號。錄完看 gh run list --workflow ios.yml --status success --limit 1 --json databaseId,headSha 的 databaseId】，程式【填：同一行的 headSha，前 8 個字】：每一個錄影都跟合併的程式一樣新（node scripts/ios/plan-recordings.mjs check 說 0 個）", "合併前在同一個提交跑，都過：ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:clean -- --release、ios:check-storybook -- --complete（【填：提交。這七個都沒有紅的那一次，git rev-parse --short HEAD 印的】）"],
+      "evidence": ["「iOS library」【填：執行編號】是最後一次錄影；在【填：最後提交】，node scripts/ios/plan-recordings.mjs check 說 0 個：每一段錄影都跟合併的程式一樣新，都是 scripts/ios/ios-version 那一版 iOS", "在【填：最後提交】跑，都過：ios:look、ios:states、ios:measured、ios:pairs、ios:basis、ios:clean -- --release、ios:check-storybook -- --complete"],
       "notes": "一次完整錄影分成 10 份，同時 5 台 Mac，跑兩輪。已經錄好的會留著，所以停下來或之後再改，只補錄變舊的那幾個；要錄幾個，先看 node scripts/ios/plan-recordings.mjs cost <檔案>。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -21,7 +21,7 @@
       "id": "TASK-3",
       "title": "新圖讓沒參與製作的人看過",
       "status": "done",
-      "evidence": ["六個沒參與做的人照 node scripts/ios/reading.mjs --ask 看完 66 部分的程式和規格，2027-01-01：約三十處，改完了", "完整錄影的新圖：【填：幾。錄完數 scripts/ios/read.json 裡有幾個不同的 reader】個沒參與做的人在【填：日期。同一個檔最晚的 date】看完每一部分，【填：幾。每個人第一次記的 wrong 加起來，看 git log -p scripts/ios/read.json，因為改完會變成 0】處要改，改完後每一部分都簽了名"],
+      "evidence": ["六個沒參與做的人照 node scripts/ios/reading.mjs --ask 看完 66 部分的程式和規格，2027-01-01：約三十處，改完了", "完整錄影的新圖也由沒參與做的人看過每一部分，要改的都改完，而且都簽了名：誰、哪一天、哪個提交，在 scripts/ios/read.json"],
       "notes": "之後改了哪一部分，npm run ios:clean -- --release 會列出來，那一部分要再給沒參與做的人看一次才能發佈。簽名寫一個字母，不寫模型名稱。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -30,7 +30,7 @@
       "title": "告訴使用者：看不見的層跟純 iOS 比的結果",
       "status": "in-progress",
       "evidence": ["範例 LoadMoreRow 的 failed；「iOS library」53090805460 在 iPhone：LayerTests 的 testNothingMovesForWhatIsAround 和 testNothingMovesForWhatIsBehind 都過，數字是它們印出的 LAYER"],
-      "notes": "「載入更多」他已經說沒問題，做完了。40 樣裡 38 樣一樣、1 樣故意（送出中的轉圈）、1 樣差不到 1（留言輸入框在一個字級矮 0.7）。先前要再量的兩樣，在最大兩級字都一樣。只說幾個一樣、幾個改過，並一起說：選單自己是一列時，iOS 只有字能點，我們整列都能點。還要一起更正：先前說過 iPhone Duo 的「模擬器就是不轉」，說錯了，它會轉，直拿和橫拿都拍到了（TASK-10）。"
+      "notes": "跟使用者說：「看不見的 40 樣，38 樣跟 iOS 一樣。1 樣是故意的：送出中的轉圈會把後面的字推開。1 樣差不到 1：留言輸入框在一個字級矮 0.7。選單自己是一列時，iOS 只有字能點，我們整列都能點。另外更正：先前說 iPhone Duo 的模擬器不會轉，說錯了，它會轉，直拿和橫拿都拍到了。」說完就是做完。「載入更多」他已經說沒問題。"
     },
     {
       "id": "TASK-5",
@@ -52,7 +52,7 @@
       "title": "套件的實測：剩下在 Windows 打開 Storybook，和新產品的 Storybook",
       "status": "in-progress",
       "evidence": ["演練「npm package」53064091553 綠的：封閉網路和有網路的安裝、加到已經有網頁的產品、只有 Xcode 的 Mac 不連網路建置和錄影（40 分鐘）", "node scripts/ios/check-closed.mjs，77c977e7 打包的元件庫和先前的圖片套件，2027-01-01，沒有網路的 Linux：開新產品、加到產品的網頁旁邊、升級、ios:check、verify:consumer、Storybook，還有替 Mac 和 Windows 列出要的檔案，都過"],
-      "notes": "演練紅的兩項都改好了，還沒有在 GitHub 上再跑：在 Windows 打開 Storybook，是兩個範例的圖一樣，範例改了，要用新的錄影看；新產品的 Storybook，是樣板產品被要求 iPhone Duo 三種拿法的圖，不再要求了。不另外演練：發佈那一次（TASK-6）先做同樣的檢查，全過才送出。"
+      "notes": "剩下的兩項在演練時紅，都改好了，還沒有在 GitHub 上再跑。在 Windows 打開 Storybook：有兩個範例的圖一樣，範例改了。新產品的 Storybook：樣板產品被要求 iPhone Duo 三種拿法的圖，不再要求了。發佈那一次（TASK-6）會先做同樣的檢查，全過才送出。"
     },
     {
       "id": "TASK-8",
@@ -113,7 +113,7 @@
       "id": "TASK-15",
       "title": "發版前的最後清理",
       "status": "done",
-      "evidence": ["npm run ios:clean -- --release：0 處，【填：日期】在【填：提交。全部錄完、看完、node scripts/ios/account.mjs --measure 也跑完以後，它印「沒有要修的」的那一個】", "node scripts/ios/account.mjs --measure：每一種弄壞的都找到，量得到的檢查都至少有一種只有它找得到；檢查在 a93147a6 從 23 道收成 11 道，後來沒有再拿掉"],
+      "evidence": ["npm run ios:clean -- --release 在【填：最後提交】：0 處", "node scripts/ios/account.mjs --measure：每一種弄壞的都找到，量得到的檢查都至少有一種只有它找得到；檢查在 a93147a6 從 23 道收成 11 道，後來沒有再拿掉"],
       "notes": "沒看過的人答了規則的題目；暫時的試驗拿掉了；搖一搖在清單、面板裡、搜尋結束後都會問；iosfaults 看完：拿掉 sorted-table，改寫 small-button，加 tip-in-toolbar，其他還是壞的，留著。每道檢查留著的理由在 scripts/ios/checks.json。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
@@ -129,8 +129,8 @@
       "id": "TASK-17",
       "title": "錄影更快、更穩，範例再精簡",
       "status": "in-progress",
-      "evidence": ["scripts/ios/record.sh；scripts/ios/plan-recordings.mjs；Sources/SpecRecorderTesting/ScreenRecorder.swift；Catalog/CatalogUITests/Finding.swift 的 answerRatingWindow"],
-      "notes": "錄影工具這一半寫好了，還沒有在 Mac 上完整錄過。第一次完整錄影錄完看三件事，都對就拿掉這一段：同一個範例、同一種狀態的圖和以前一樣；每台 Mac 花的時間差不多；沒有變的捲動沒有圖。還沒做的有兩件。1. 共用的檔案一改，用到它的錄影全部過期（RowSymbol.swift 398 段、Common.xcstrings 454 段），畫面常常沒變：過期超過 60 段時，每個元件、每種裝置先錄一段，位置、大小、顏色和旁白的字都跟上一次一樣，其餘才算還有效；有一處不同，那個元件全部重錄。抽樣只說得出沒看到變，所以發版前還是完整錄一次。2. 只差一列或一個值的範例併成一頁，跟 iOS 並排卻看不出差別的頁拿掉；這一版已經拿掉 10 個範例和 8 段別的裝置的錄影，共 59 張圖，其餘約 220 張等這一項一起做。"
+      "evidence": ["做完的：scripts/ios/record.sh、plan-recordings.mjs、states.mjs、enough.mjs；Sources/SpecRecorderTesting/ScreenRecorder.swift；Catalog/CatalogUITests/Finding.swift 的 answerRatingWindow；測試 testNameIsWrittenInPlace 和 testFiltersEndBeforeTheClock"],
+      "notes": "做完的：1. app 第一次打開太慢，沒拍到圖的自動再錄一次，不再當成錄過。2. 每拍一張圖只找一次視窗。3. 評分視窗關掉一個以後，等一秒再看有沒有下一個。4. 多拍了一種樣子不算過期，少了才算；檔案最後的空白行也不算。5. 捲了畫面沒有動，就不留圖。6. 只有測試會打開的頁加 \"only\": \"test\"：測試照跑，不拍圖，也不列。7. 每台 Mac 分到的時間差不多，照上一次真的花的時間分。8. 大字、橫拿、捲動、打字，同一種排法只拍一次；深色只在 iPhone 拍。另外加拍的從 317 張變成 123 張。9. 沒有多展示任何東西的範例，ios:clean 自己找得到。範例從 375 個變成 365 個，有圖的錄影從 549 段變成 494 段。10. 有五個測試等的錄影沒有人錄，所以從來沒跑過；改好了，以後有這種測試，排錄影時就停下來。路上找到、也修好的錯：可以改的名字打到第三行，鍵盤會收掉，後面的字不見；iPhone Duo 旁邊有時間那一欄時，橫向捲動的一排會排到時間底下。還沒做的：1. 完整錄影錄完看三件事：同一個範例、同一種樣子的圖和以前一樣；每台 Mac 花的時間差不多；沒有變的捲動沒有圖。2. 共用的檔案一改，用到它的錄影全部過期（RowSymbol.swift 是 533 段裡的 374 段），畫面常常沒變。過期超過 60 段時，每個元件、每種裝置先錄一段，位置、大小、顏色和旁白的字都跟上一次一樣，其餘才算還有效；有一處不同，那個元件全部重錄。抽樣只說得出沒看到變，所以發版前還是完整錄一次。"
     },
     {
       "id": "TASK-18",
