@@ -174,10 +174,10 @@ private struct Places: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The least that gives two in a row on every iPhone, with the space of iOS between them, as the albums in Photos:
-    /// `photos-collections-albums`.
+    /// `photos-collections-albums`. At the largest sizes one, as there: `photos-collections-largest-scrolled`. That is
+    /// the room on the narrowest iPhone, 320 without the margins, so wider screens still have several.
     private var columns: [GridItem] {
-        if dynamicTypeSize.isAccessibilitySize { return [GridItem()] }
-        return [GridItem(.adaptive(minimum: 130))]
+        [GridItem(.adaptive(minimum: dynamicTypeSize.isAccessibilitySize ? 288 : 130))]
     }
 
     var body: some View {

@@ -13,12 +13,10 @@ extension ScreenRecorder {
                 thenHoldForDuration: 0.2
             )
         case .end:
-            var last = settledPicture()
             for _ in 0..<8 {
-                let before = last
+                let before = settledPicture()
                 app.swipeUp(velocity: .fast)
-                last = settledPicture()
-                if last == before { break }
+                if settledPicture() == before { break }
             }
         case .typing:
             let kinds: [XCUIElement.ElementType] = [.textField, .textView, .secureTextField, .searchField]

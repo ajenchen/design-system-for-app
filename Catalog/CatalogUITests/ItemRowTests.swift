@@ -142,6 +142,14 @@ final class ItemRowTests: XCTestCase {
         XCTAssertTrue(bar.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
         try recorder.shoot("chosen")
         try checkWords(rows, in: recorder)
+        // In a table a tag and a symbol stand in a cell without a row of ours. In dark mode a tint lets the blue through.
+        for look in [ScreenRecorder.Look.standard, .dark] {
+            try recorder.restart(look, scene: "Table/selection")
+            XCTAssertTrue(title("投影機", in: app).waitForExistence(timeout: 20), app.debugDescription)
+            try recorder.shoot("table-\(look)")
+            // The red of the design system on its tint stands out 3.7 in a dark card, and 4.5 with Increase Contrast.
+            try checkWords([("投影機", ["逾期"]), ("補光燈", ["逾期"])], in: recorder, atLeast: 3)
+        }
     }
 
     private func row(_ name: String, in app: XCUIApplication) -> XCUIElement {
@@ -152,7 +160,9 @@ final class ItemRowTests: XCTestCase {
         row(name, in: app).staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
     }
 
-    private func checkWords(_ rows: [(name: String, words: [String])], in recorder: ScreenRecorder) throws {
+    private func checkWords(
+        _ rows: [(name: String, words: [String])], in recorder: ScreenRecorder, atLeast enough: CGFloat = 2
+    ) throws {
         let app = recorder.app
         let picture = try Picture(recorder)
         for (name, words) in rows {
@@ -166,11 +176,15 @@ final class ItemRowTests: XCTestCase {
             for frame in small { XCTAssertGreaterThan(picture.contrast(in: frame), 3, "The picture of \(name)") }
             for word in words {
                 let named = NSPredicate(format: "label CONTAINS %@", word)
-                let text = row(name, in: app).staticTexts.matching(named).firstMatch
-                XCTAssertTrue(text.exists, "\(word): \(app.debugDescription)")
+                // A tag is a text as well, with its words as another one in it.
+                let texts = row(name, in: app).staticTexts.matching(named).allElementsBoundByIndex.map(\.frame)
+                guard let text = texts.min(by: { $0.width < $1.width }) else {
+                    XCTFail("\(word): \(app.debugDescription)")
+                    continue
+                }
                 // Only what the line begins with counts: the symbol of a status, or the first letter.
-                let letters = CGRect(origin: text.frame.origin, size: CGSize(width: 13, height: text.frame.height))
-                XCTAssertGreaterThan(picture.contrast(in: letters), 2, "\(word) of \(name)")
+                let letters = CGRect(origin: text.origin, size: CGSize(width: 13, height: text.height))
+                XCTAssertGreaterThan(picture.contrast(in: letters), enough, "\(word) of \(name)")
             }
         }
     }

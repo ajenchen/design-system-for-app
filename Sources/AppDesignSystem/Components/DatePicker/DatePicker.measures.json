@@ -1,6 +1,14 @@
 {
   "measures": [
     {
+      "id": "several-dates-arrow",
+      "pair": "月曆裡換月份的箭頭的顏色",
+      "what": "colour",
+      "at": ["standard", "dark"],
+      "ios": { "example": "datepicker-calendar", "from": "Button(下個月)" },
+      "ours": { "example": "datepicker-several", "from": "Button(下個月)" }
+    },
+    {
       "id": "optional-date-height",
       "pair": "名稱下面那一行日期的高",
       "what": "height",

@@ -98,9 +98,7 @@ final class TextView: UITextView {
     /// The page follows the text that has grown, or that the keyboard would cover, as with the note of Contacts. A
     /// `List` does not do what `scrollRectToVisible` asks for. Returns what `UntilStill` asks for.
     private func showCursor() -> [CGRect]? {
-        var page = superview
-        while let view = page, !(view is UIScrollView) { page = view.superview }
-        guard isFirstResponder, let page = page as? UIScrollView, let cursor = selectedTextRange?.end,
+        guard isFirstResponder, let page = around(UIScrollView.self), let cursor = selectedTextRange?.end,
               !page.isTracking, !page.isDecelerating
         else { return nil }
         guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
@@ -351,11 +349,11 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         if let start = view.selectedTextRange?.start { bubble?.sourceRect = view.caretRect(for: start) }
         goesOn = view.isFirstResponder
         isPanelOpen = false
-        let page = sequence(first: view as UIResponder, next: \.next).first { $0 is UIViewController }
+        let page = view.controllerAround
         view.replaceKeyboard(with: panel)
         panel.loadViewIfNeeded()
         keepPageBright(below: bubble?.adaptiveSheetPresentationController ?? panel.sheetPresentationController)
-        (page as? UIViewController)?.present(panel, animated: true) { [weak self, weak panel] in
+        page?.present(panel, animated: true) { [weak self, weak panel] in
             // Only now the panel has said how high it is.
             self?.keepPageBright(below: panel?.activePresentationController as? UISheetPresentationController)
             self?.goOnWriting()

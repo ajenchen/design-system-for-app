@@ -56,21 +56,33 @@ struct Picture {
     /// How much the words in the frame stand out: of what covers most of it, and the pixel that differs most from it.
     /// https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
     func contrast(in frame: CGRect) -> CGFloat {
-        let columns = max(0, Int(frame.minX * scale))..<min(width, Int(frame.maxX * scale))
-        let rows = max(0, Int(frame.minY * scale))..<min(height, Int(frame.maxY * scale))
-        let colors = Dictionary(rows.flatMap { y in columns.map { (Array(color($0, y)), 1) } }, uniquingKeysWith: +)
-        guard let ground = colors.max(by: { $0.value < $1.value })?.key else { return 1 }
-        return colors.keys.map { contrast($0, ground) }.max() ?? 1
+        let colors = colors(in: frame)
+        guard let ground = ground(of: colors).map(luminance) else { return 1 }
+        return colors.keys.map(luminance).map { (max($0, ground) + 0.05) / (min($0, ground) + 0.05) }.max() ?? 1
     }
 
-    private func contrast(_ one: [UInt8], _ other: [UInt8]) -> CGFloat {
-        let luminances = [one, other].map { color in
-            zip(color, [0.2126, 0.7152, 0.0722]).reduce(CGFloat(0)) { sum, part in
-                let value = CGFloat(part.0) / 255
-                return sum + (value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)) * part.1
-            }
+    /// Whether most of the frame is darker than a grey in the middle.
+    func isDark(in frame: CGRect) -> Bool {
+        guard let ground = ground(of: colors(in: frame)) else { return false }
+        return luminance(ground) < 0.18
+    }
+
+    /// How many pixels have each colour.
+    private func colors(in frame: CGRect) -> [[UInt8]: Int] {
+        let columns = max(0, Int(frame.minX * scale))..<min(width, Int(frame.maxX * scale))
+        let rows = max(0, Int(frame.minY * scale))..<min(height, Int(frame.maxY * scale))
+        return Dictionary(rows.flatMap { y in columns.map { (Array(color($0, y)), 1) } }, uniquingKeysWith: +)
+    }
+
+    private func ground(of colors: [[UInt8]: Int]) -> [UInt8]? {
+        colors.max { $0.value < $1.value }?.key
+    }
+
+    private func luminance(_ color: [UInt8]) -> CGFloat {
+        zip(color, [0.2126, 0.7152, 0.0722]).reduce(CGFloat(0)) { sum, part in
+            let value = CGFloat(part.0) / 255
+            return sum + (value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)) * part.1
         }
-        return (max(luminances[0], luminances[1]) + 0.05) / (min(luminances[0], luminances[1]) + 0.05)
     }
 
     private func color(_ x: Int, _ y: Int) -> ArraySlice<UInt8> {

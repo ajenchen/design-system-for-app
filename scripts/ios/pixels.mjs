@@ -76,7 +76,7 @@ function hueOf([red, green, blue]) {
   return sixth * 60
 }
 /** The blue of the accent colour and of iOS, in light and in dark. */
-function isTint(colour) {
+export function isTint(colour) {
   const hue = hueOf(colour)
   return hue !== undefined && hue > 195 && hue < 240
 }
@@ -106,6 +106,12 @@ export class Picture {
     const { colours } = this
     const start = (y * this.width + x) * 3
     return [colours[start], colours[start + 1], colours[start + 2]]
+  }
+
+  /** The colour of one point, or nothing beside the screen. */
+  point(x, y) {
+    const [left, top] = [Math.round(x * this.scale), Math.round(y * this.scale)]
+    return left >= 0 && top >= 0 && left < this.width && top < this.height ? this.at(left, top) : undefined
   }
 
   paint(x, y, colour) {

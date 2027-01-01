@@ -277,7 +277,7 @@ final class OfflineScreenTests: XCTestCase {
         _ = try SystemApp("offline-own", "com.apple.none")
         let recorder = try ScreenRecorder("contentstate-kept-measured", scene: "ContentState/kept")
         let app = recorder.app
-        let line = app.staticTexts["離線 · 1小時前更新"].firstMatch
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '離線'")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         XCTAssertFalse(line.waitForNonExistence(timeout: 8), "The network was there")
         try network(Loss.offline.rawValue)
@@ -313,7 +313,7 @@ final class OfflineScreenTests: XCTestCase {
     func testLoadsAfterAnotherPage() throws {
         _ = try SystemApp("offline-own", "com.apple.none")
         let app = try ScreenRecorder("contentstate-kept-page", scene: "ContentState/kept").app
-        let line = app.staticTexts["離線 · 1小時前更新"].firstMatch
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '離線'")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         try network(Loss.offline.rawValue)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))

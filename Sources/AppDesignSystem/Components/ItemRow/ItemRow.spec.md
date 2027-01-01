@@ -11,7 +11,7 @@
 
 ```swift
 ItemRow("三腳架", tag: Tag("可借用", hue: .green)) { Avatar(…) }
-ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12", isUnread: message.isUnread) { Avatar(…) } details: { Text(…) }
+ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: message.date.formatted(.dateTime.hour().minute()), isUnread: message.isUnread) { Avatar(…) } details: { Text(…) }
 ```
 
 | 要放的東西 | 寫在哪裡 |
@@ -22,8 +22,8 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12
 | 誰負責 | `people: [Avatar(…, size: .inline, label: "負責人林以澄")]`，一個人一張；這一列沒有人時給 `[]`。最大的五種字級放不下頭像，元件自己把名字寫成最後一行，旁白還是讀「負責人林以澄」 |
 | 對整列做的一個動作 | `trailing`：一顆按鈕 |
 | 一段話、進度 | `details`，字自動用說明的樣子 |
-| 幾件小事，例如日期和人數 | `details` 裡的一段 `Text("2027/3/13 下午2:00 · 還有4個名額")`，由 iOS 換行 |
-| 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中")`、`Text("\(Text("2027/3/5").foregroundStyle(ColorToken.errorText)) · 林以澄")` |
+| 幾件小事，例如日期和人數 | `details` 裡的一段 `Text("\(workshop.start.dayText(.numeric, withTime: true)) · 還有4個名額")`，由 iOS 換行 |
+| 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中")`、`Text("\(Text(loan.dueDate.dayText(.numeric)).foregroundStyle(ColorToken.errorText)) · 林以澄")` |
 | 開關 | 列放進開關裡：`Toggle(isOn: …) { ItemRow(…) }` |
 | 收到的東西，例如訊息和通知 | `isUnread: true`，看過了是 `false`。只在 `List` 裡用，樣子是 `.plain`、`.insetGrouped` 或 `.sidebar`：點畫在清單留的邊距裡，清單以外沒有那個地方，就不畫（實測：item-row-unread-room、item-row-unread-column） |
 | 同一組裡的按鈕，例如「新增子任務」 | [`.labelStyle`](https://developer.apple.com/documentation/swiftui/labelstyle)`(.besideUnread)`：上面的列空了點的位置，按鈕的符號和字才跟它們對齊 |
@@ -69,7 +69,7 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12
 | 未讀的點 | 主色的圓點，直徑 11，在圖前面空出來的 26 的正中間，離列的邊 7.3：正中間不是整個像素時靠外面那一個；看過的列也空 26，圖才對得齊。做法是在 iOS 給一列的邊距（一般的清單 16、卡片 20、寬螢幕的欄 8）上補到 26 | 沒有 | 郵件和訊息都有，但沒有公開 | 從 iOS 推導：「訊息」每一列的圖前面都空這麼多，點在正中間；`List` 自己空的比較少，在寬螢幕的欄裡，點會壓到選取的圓圈；實測：item-row-unread、item-row-unread-edge、item-row-unread-room、item-row-unread-column；位置：跟「訊息」一樣，圖的前面、空白的正中間（`messages-unread`） |
 | 標籤的位置 | 一列的最後，站在哪一行見 Layout 規格的「一列的排法」。名字會因為它剩不到一半寬時，它到名字下面 | 有：App Store Connect 把狀態放在名字下面 | 見 Tag 規格的「不是 iOS 給的」。放不下時，跟 `LabeledContent` 的值一樣到下面 | 使用者：標籤的樣子和位置；測試：testWideTagStandsBelowTheName |
 | 重要性 | 名字前面一到三個驚嘆號，用主色，中間一個空格，由 `Text` 排 | 沒有 | 跟名字在同一段字裡，換行時才對齊 | 從 iOS 推導：「提醒事項」把重要性寫在名字前面，用[列表的顏色](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)；實測：item-row-importance；位置：跟「提醒事項」一樣，名字前面（[使用手冊的圖](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)） |
-| 藍底的列 | 每一列藍底上的字、驚嘆號、小圖示和未讀的點都是白的，選好幾列或一打開就選好的也一樣 | 有：名字和說明 iOS 自己變白，但是只有剛點過的那一列聽得到自己是藍底 | 其他列的驚嘆號和點會是藍底藍字，看不見 | 從 iOS 推導：[`backgroundProminence`](https://developer.apple.com/documentation/swiftui/environmentvalues/backgroundprominence)「The property can be read and used for custom styled elements」；`List` 的列是 `UICollectionViewCell`，底色從那裡讀，Apple 沒有寫明，哪天不是了，只有 iOS 說的那一列是白的；測試：testAllWordsOfChosenRowsCanBeRead、testAllWordsOfAnOpenRowCanBeRead；位置：不放東西 |
+| 藍底的列 | 每一列藍底上的字、驚嘆號、小圖示和未讀的點都是白的，選好幾列或一打開就選好的也一樣。表格的一格裡直接放 `Tag` 或 `Avatar`，沒有 `ItemRow`，也看得清楚 | 有：名字和說明 iOS 自己變白，但是只有剛點過的那一列聽得到自己是藍底 | 其他列的驚嘆號和點會是藍底藍字，看不見 | 從 iOS 推導：[`backgroundProminence`](https://developer.apple.com/documentation/swiftui/environmentvalues/backgroundprominence)「The property can be read and used for custom styled elements」；`List` 的列是 `UICollectionViewCell`，底色從那裡讀，Apple 沒有寫明，哪天不是了，只有 iOS 說的那一列是白的；測試：testAllWordsOfChosenRowsCanBeRead、testAllWordsOfAnOpenRowCanBeRead；位置：不放東西 |
 | 誰負責 | 列的最後放小頭像，跟 `Avatar` 的 `.inline` 一樣大；好幾個人就疊在一起，見 Avatar 規格的「好幾個人」；最大的五種字級不畫，元件自己把名字寫成最後一行 | 沒有 | 不用點進去，就知道是誰的事 | 從 iOS 推導：Mac 的「提醒事項」把[指派對象的圖片或姓名縮寫](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)放在列的最後，那裡只能指派給一個人，好幾個人照「訊息」的[投票](https://apps.apple.com/tw/app/id1146560473)；最大字級照「訊息」，列裡的頭像不畫，名字旁邊的東西到下面（`people-messages-largest`）；實測：avatar-inline-text；測試：testFaceStandsOnTheFirstLine、testNameOfAPersonIsWritten；位置：跟 Mac 的「提醒事項」一樣，名字那一行的最後面（[使用手冊的圖](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)） |
 | 最大的五種字級 | 名字、時間、說明、按鈕上下排；頭像不畫；其他的圖、勾號、開關和箭頭留在字的旁邊 | 沒有 | 並排時字只剩一兩個字寬 | 從 iOS 推導：「訊息」把時間放到名字下面、頭像不畫，「設定」的圖留在字的旁邊；畫面：`people-messages-largest`；畫面：`settings-root-largest`；實測：item-row-value-below；測試：testLargestText |
 

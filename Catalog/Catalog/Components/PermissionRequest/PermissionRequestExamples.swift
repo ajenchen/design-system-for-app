@@ -33,7 +33,8 @@ private struct ExplainNotifications: View {
         }
         .sheet(isPresented: $isShown) {
             WelcomePage(
-                "快到期時通知你", message: "到期前一天早上9:00通知一次，還來得及安排或延長。", picture: SampleNotification()
+                "快到期時通知你", message: "到期前一天\(SampleData.time(9))通知一次，還來得及安排或延長。",
+                picture: SampleNotification()
             ) {
                 // The real app calls UNUserNotificationCenter.requestAuthorization here and closes the sheet.
                 Button("繼續") { isShown = false }
@@ -71,6 +72,8 @@ private struct NearestPlace: View {
         List {
             Section {
                 LocationButton(.currentLocation) {}
+                    // Without it the button has the blue of iOS. 使用者：主色
+                    .tint(.accentColor)
                     .labelStyle(.titleAndIcon)
                     .symbolVariant(.fill)
             } footer: {
@@ -117,7 +120,7 @@ private struct NotificationsRefused: View {
                 Group {
                     Toggle(isOn: .constant(true)) {
                         Text("歸還前提醒")
-                        Text("到期前一天早上9:00")
+                        Text("到期前一天\(SampleData.time(9))")
                     }
                     Toggle("候補輪到我", isOn: .constant(true))
                 }

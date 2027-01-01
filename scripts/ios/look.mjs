@@ -12,8 +12,11 @@
 //             every list with a bar
 //   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
 //   出了那一列 something in a row reaches over the edge of that row, so it is cut or lies on the next one
+//   時間底下  a row that scrolls sideways on an iPhone Duo goes on below the clock and the buttons at the side, which cover it
 //   標題兩次  a bar shows its small title and keeps the room of the large one, which iOS then draws over the first row
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
+//   透出藍底  a tag or picture on a row that iOS fills with the accent colour lets that colour through, so nobody can read it:
+//             only in dark mode, where our grounds are not opaque
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //
 // 換了樣子 and 不在一條線 are the rules of alike.mjs. All of them are too small for the eye, or show only beside another picture. What one picture
@@ -25,12 +28,12 @@ import { cpus } from 'node:os'
 import { join, resolve } from 'node:path'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { controls, gapX, middle, ownShapes, read, selftest as provesAlike, unlike } from './alike.mjs'
-import { round } from './boxes.mjs'
+import { holds, round } from './boxes.mjs'
 import { selftest as provesCards, wrongGaps, wrongSides } from './cards.mjs'
 import { components, recordings } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
-import { Picture, apart } from './pixels.mjs'
+import { Picture, apart, isTint } from './pixels.mjs'
 import { readJson, root, specs } from './project.mjs'
 import { faultsOfRows, selftest as provesRows } from './row-places.mjs'
 import { saidTwice, selftest as provesSpoken } from './spoken.mjs'
@@ -116,6 +119,20 @@ function outOfRow({ things }) {
   return [...out.values()]
 }
 
+/** Beside the cards of an iPhone Duo iOS keeps this much for the clock and the buttons, folded and open on its side. */
+const [sideOfDuo, screensWithSide] = [84, ['466x678', '951x669']]
+function underClock({ things, screen }) {
+  if (!screensWithSide.includes(`${screen.width}x${screen.height}`)) return []
+  const side = screen.right - sideOfDuo
+  // A page that scrolls up and down is as high as the screen, and its words end before the side by themselves. A question of
+  // iOS lies over the clock: equipment-loan-borrow-duo-folded.
+  const isRow = (one) => one.type === 'ScrollView' && !one.overlay && one.height < screen.height / 2 && one.right > side + 1
+  return things.filter(isRow).flatMap((row) => {
+    const part = things.find((one) => leaves.has(one.type) && one.scrollers?.includes(row) && one.x < screen.right && one.right > side + 1)
+    return part ? [{ kind: '時間底下', a: part, b: { type: '時間那一欄', label: '' }, by: part.right - side }] : []
+  })
+}
+
 /** iOS names only one of the two titles, so the other one shows only as room in which nothing stands. */
 const titledTwice = ({ things }) => things.filter((one) => one.type === 'NavigationBar' && one.height > 90).flatMap((bar) => {
   const parts = things.filter((one) => one.bar === bar && one !== bar && one.height > 0)
@@ -123,6 +140,18 @@ const titledTwice = ({ things }) => things.filter((one) => one.type === 'Navigat
   const by = bar.bottom - Math.max(...parts.map(({ bottom }) => bottom))
   return title && by > 30 ? [{ kind: '標題兩次', a: title, b: { type: '第一列', label: '' }, by }] : []
 })
+
+/** Which grounds of ours on a chosen row have the colour beside them mixed into their own. */
+function letsThrough({ things, ours }, at) {
+  const rows = things.filter((one) => one.type === 'Cell' && one.isSelected)
+  return ours.flatMap((one) => {
+    const ground = one.facts?.tokens?.find(({ property, color }) => property === 'background' && color?.[3] < 1)?.color
+    if (!ground || !rows.some((row) => holds(row, one) && one.bottom <= row.bottom)) return []
+    const [inside, beside] = [at(one.x + 2, middle(one)), at(one.x - 3, middle(one))]
+    const mixed = beside?.map((part, index) => ground[index] * 255 * ground[3] + part * (1 - ground[3]))
+    return inside && isTint(beside) && apart(inside, mixed) < 8 ? [{ kind: '透出藍底', a: one, b: { type: '那一列', label: '' }, by: 0 }] : []
+  })
+}
 
 /** iOS says of the scroll bar how many pages a list has, and how far it is scrolled. */
 function stopsEarly(system) {
@@ -137,6 +166,15 @@ function lookAt(folder, example, state, { room, isShown }) {
   const recording = readJson(join(folder, example, `${state}.json`))
   const { system } = recording
   if (!system) return []
+  const file = join(folder, example, `${state}.png`)
+  const through = () => {
+    const page = read(recording)
+    if (!recording.screen || !page.things.some((one) => one.type === 'Cell' && one.isSelected) || !existsSync(file)) return []
+    const picture = new Picture(file, page.screen.width)
+    return letsThrough(page, (x, y) => picture.point(x, y)).map((one) => named(example, { state, ...one }))
+  }
+  // It has the places of the light one. Only the colours are others.
+  if (state === 'dark') return through()
   const found = saidTwice(system).map(({ type, label, part }) => ({ kind: '讀兩次', example, state, a: name({ type, label }), b: `「${part}」`, by: 0, types: label }))
     .concat(faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
   const stop = state === 'end' && stopsEarly(system)
@@ -144,7 +182,7 @@ function lookAt(folder, example, state, { room, isShown }) {
   if (!recording.screen) return found
   const page = read(recording)
   // Also on a page that only proves something: the longest dates were cut on one of them, and nobody looked there.
-  found.push(...[...outOfRow(page), ...titledTwice(page)].map((one) => named(example, { state, ...one })))
+  found.push(...[...outOfRow(page), ...titledTwice(page), ...(example.startsWith('ioslayout-') ? [] : underClock(page))].map((one) => named(example, { state, ...one })))
   if (!isShown || !existsSync(join(folder, example, `${state}.png`))) return found
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
@@ -194,6 +232,8 @@ function selftest() {
   provesGround()
   provesOutOfRow()
   provesTitledTwice()
+  provesLetsThrough()
+  provesUnderClock()
   provesAlike()
   provesCards()
   provesSpoken()
@@ -238,6 +278,23 @@ function provesTitledTwice() {
   assert.deepEqual([bar(106, small), bar(54, small), bar(106, [16, 136, 97, 41]), bar(108, small, search)], [1, 0, 0, 0])
 }
 
+/** The second of two chosen rows in a table, as it was in dark mode, and the first one. */
+function provesLetsThrough() {
+  const [blue, red] = [[25, 130, 255], [0.76, -0.03, 0.11, 0.235]]
+  const row = { type: 'Cell', isSelected: true, x: 20, y: 230, width: 780, height: 52, right: 800, bottom: 282 }
+  const tag = { type: 'Tag', x: 616, y: 244, width: 42, height: 24, right: 658, bottom: 268, facts: { tokens: [{ property: 'background', color: red }] } }
+  const hits = (inside, cell = row) => letsThrough({ things: [cell], ours: [tag] }, (x) => (x < tag.x ? blue : inside)).length
+  assert.deepEqual([hits([65, 99, 202]), hits([67, 21, 30]), hits([65, 99, 202], { ...row, isSelected: undefined })], [1, 0, 0])
+}
+
+/** The filters of a folded iPhone Duo as they were, and as they end beside the clock. Upright an open one has no such side. */
+function provesUnderClock() {
+  const row = (width, [w, h] = [466, 678]) => underClock(read({ screen: [0, 0, w, h], system: { type: 'Application', frame: [0, 0, w, h], children: [
+    { type: 'ScrollView', frame: [0, 0, width, 159], children: [{ type: 'Button', label: '地點', frame: [296, 82, 194, 77] }] },
+  ] } })).map(({ a, by }) => `${a.label} ${by}`)
+  assert.deepEqual([row(466), row(382), row(669, [669, 951])], [['地點 108'], [], []])
+}
+
 /** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */
 function provesOwnBar() {
   const list = { type: 'List', x: 0, y: 0, width: 280, height: 1180, right: 280, bottom: 1180 }
@@ -270,7 +327,7 @@ else if (isMainThread) {
   const shows = [...recordings.filter((one) => !one.isOfIOS && existsSync(join(folder, one.name))), ...onTheWay(readdirSync(folder))]
     .filter(({ name }) => wanted.length === 0 || wanted.some((one) => name === one || name.startsWith(`${one}-`)))
   const pagesOf = (example) => readdirSync(join(folder, example)).filter((file) => /^(?!recording).*\.json$/.test(file)).map((file) => file.replace('.json', ''))
-  const work = shows.flatMap((one) => pagesOf(one.name).filter((state) => state !== 'dark').map((state) => [one.name, state, isOurs(one)]))
+  const work = shows.flatMap((one) => pagesOf(one.name).map((state) => [one.name, state, isOurs(one)]))
   const found = []
   let next = 0
   // Each one keeps whole pictures in memory.

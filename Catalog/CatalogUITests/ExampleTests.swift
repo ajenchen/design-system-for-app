@@ -18,8 +18,6 @@ final class ExampleTests: XCTestCase {
             let thenTap: String?
             /// Where it is recorded besides the iPhone: `ipad`, `duo`.
             let devices: [String]?
-            /// `test`: other tests open the page and measure it, and nobody looks at it, so it has no picture.
-            let only: String?
         }
 
         let component: String
@@ -56,7 +54,6 @@ final class ExampleTests: XCTestCase {
 
     private func record(_ component: String, _ example: Component.Example) throws {
         let recorder = try ScreenRecorder(name(component, example), scene: "\(component)/\(example.id)")
-        guard example.only != "test" else { return try recorder.finish() }
         for (index, look) in ScreenRecorder.Look.allCases.enumerated() {
             // With the largest text iOS leaves the place of the last action empty: iosfaults-swipe-largest.
             let isEmpty = example.swipe != nil && look == .largest

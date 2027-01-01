@@ -181,6 +181,23 @@
         "example": "photo-grid",
         "from": "Button(攝影棚)"
       }
+    },
+    {
+      "id": "photo-grid-width-largest",
+      "pair": "最大字級時格子裡，一張圖片的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "photos-collections",
+        "from": "Button(Favorites)"
+      },
+      "ours": {
+        "example": "photo-grid",
+        "from": "Button(攝影棚)"
+      },
+      "at": [
+        "largest"
+      ]
     }
   ]
 }

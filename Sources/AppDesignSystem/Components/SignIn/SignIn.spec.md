@@ -22,10 +22,15 @@
 
 ```swift
 WelcomePage("登入後才能借器材", message: "…") {
-    SignInWithAppleButton(.signIn, onRequest: ask, onCompletion: finish)
-        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-        .clipShape(.capsule)
-    NavigationLink(value: Step.email) { Label("使用電子郵件登入", systemImage: "envelope") }
+    Button {} label: { email }   // 看不見，只給高度：放其他方式裡字最長的那一種
+        .hidden()
+        .overlay {
+            SignInWithAppleButton(.signIn, onRequest: ask, onCompletion: finish)
+                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                .clipShape(.capsule)
+                .id(colorScheme)
+        }
+    NavigationLink(value: Step.email) { email }   // Label("使用電子郵件登入", systemImage: "envelope")
 }
 .task {   // 有通行密鑰或已經有的 Apple 帳號，就不用選
     try? await authorizationController.performRequests(requests, options: .preferImmediatelyAvailableCredentials)
@@ -77,8 +82,8 @@ TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentT
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| Apple 按鈕的高度 | 跟下面的大按鈕一樣，隨字級放大 | 沒有：給多高就多高 | Apple 的不能比其他的小 | Apple 規範：[Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)「Make a Sign in with Apple button no smaller than other sign-in buttons」；實測：signin-apple-height |
-| Apple 按鈕的圓角 | 跟下面的大按鈕一樣，兩端是半圓（`.clipShape(.capsule)`） | 有：小圓角 | 圓角要跟 app 的其他按鈕一樣，SwiftUI 的這顆不能設 | Apple 規範：[Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)「Adjust the corner radius to match the appearance of other buttons in your app」；實測：signin-apple-corner、signin-apple-corner-largest |
+| Apple 按鈕的高度 | 跟其他方式裡字最長的那一顆一樣，字很大、折成幾行時也是 | 沒有：給多高就多高 | Apple 的不能比其他的小 | Apple 規範：[Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)「Make a Sign in with Apple button no smaller than other sign-in buttons」；實測：signin-apple-height；測試：testAppleButtonIsAsLargeAtTheLargestText |
+| Apple 按鈕的圓角 | 跟下面的大按鈕一樣，兩端是半圓（`.clipShape(.capsule)`） | 有：小圓角 | 圓角要跟 app 的其他按鈕一樣，SwiftUI 的這顆不能設 | Apple 規範：[Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)「Adjust the corner radius to match the appearance of other buttons in your app」；實測：signin-apple-corner |
 | 換成深色模式時 | 重新做一顆 Apple 按鈕（`.id(colorScheme)`） | 有：`SignInWithAppleButton`，但是停在原來的顏色 | 深色的面板上是一顆黑色的按鈕，看不見 | iOS 壞掉：iosfaults-apple-button |
 
 ## 參考

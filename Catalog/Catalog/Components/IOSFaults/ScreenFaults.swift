@@ -80,16 +80,14 @@ struct AccessoryOfTabs: View {
     }
 }
 
-/// `testAppleButtonInDark` opens it in light and turns the phone dark. The recorder decides about the look of a window,
-/// so the walk first taps the button that leaves this to the phone, as in every app.
+/// The button is made in light, and then its page turns dark. `testAppleButtonInDark` measures whether people see it.
 struct AppleButtonInDark: View {
     @Environment(\.isOurs) private var isOurs
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack {
+        Group {
             if isOurs { appleButton.id(colorScheme) } else { appleButton }
-            Button("深淺色照手機的") { followPhone() }
         }
         .padding()
     }
@@ -98,12 +96,5 @@ struct AppleButtonInDark: View {
         SignInWithAppleButton(.signIn) { _ in } onCompletion: { _ in }
             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
             .frame(height: 50)
-    }
-
-    private func followPhone() {
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            scene.traitOverrides.remove(UITraitUserInterfaceStyle.self)
-            for window in scene.windows { window.overrideUserInterfaceStyle = .unspecified }
-        }
     }
 }

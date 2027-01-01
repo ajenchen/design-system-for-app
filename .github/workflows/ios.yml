@@ -86,8 +86,6 @@ jobs:
           key: ios-build-${{ github.sha }}
           restore-keys: ios-build-
 
-      - run: scripts/ios/use-ios.sh xcode
-
       - run: npm run ios:record -- --step build
 
       # An artifact loses which files can be run, a tar file does not.
@@ -124,12 +122,16 @@ jobs:
 
       - run: mkdir -p build/ios/Build && tar -xzf build/products.tar.gz -C build/ios/Build
 
-      - run: scripts/ios/use-ios.sh
-
       - run: npm run ios:record -- --step test --device "$DEVICE" --only "$ONLY"
         env:
           DEVICE: ${{ matrix.device }}
           ONLY: ${{ matrix.only }}
+
+      # Which iOS drew it. GitHub puts a newer one on its Macs without asking, and the next plan says what is of an older one.
+      - if: always()
+        run: |
+          mkdir -p build/recordings
+          xcrun simctl list runtimes --json | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | last | .version' > build/recordings/ios-version
 
       # Also what was recorded before a test failed or the run was cancelled.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

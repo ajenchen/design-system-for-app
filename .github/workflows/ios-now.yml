@@ -72,8 +72,6 @@ jobs:
           key: ios-build-${{ github.sha }}
           restore-keys: ios-build-
 
-      - run: scripts/ios/use-ios.sh
-
       - run: npm run ios:record -- --step build
 
       - name: A network that a walk can cut

@@ -77,6 +77,8 @@ struct SystemApp {
         _ = XCUIApplication(bundleIdentifier: "com.apple.springboard").wait(for: .runningForeground, timeout: 10)
     }
 
+    /// Always in light: the simulators do not turn dark for `XCUIDevice.shared.appearance`, and a picture that is called
+    /// dark would show the light page.
     /// - Parameter leavesWelcome: iOS shows the page with 「繼續」 until somebody taps that button.
     func open(largest: Bool = false, leavesWelcome: Bool = true) {
         app.terminate()
