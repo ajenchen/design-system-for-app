@@ -8,10 +8,17 @@ extension XCUIApplication {
         return field.waitForExistence(timeout: 5) ? field : buttons["搜尋"].firstMatch
     }
 
-    /// The same on a page that lies on others. Afterwards `searchFields.onTop` is the field in which people write.
+    /// The same on the page or the sheet that was opened last. What a sheet covers cannot be tapped. Beside a list the
+    /// page stands on its right, and there an iPhone Duo can have a button for the page and a field for the list.
+    /// Afterwards `typeText` of the app writes into it.
     var searchOnTop: XCUIElement {
-        let field = searchFields.onTop
-        return field.exists && field.isHittable ? field : buttons.matching(identifier: "搜尋").onTop
+        let ways = descendants(matching: .any).matching(NSPredicate(
+            format: "elementType == %d OR (elementType == %d AND label == %@)",
+            XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.button.rawValue, "搜尋"
+        ))
+        _ = ways.firstMatch.waitForExistence(timeout: 10)
+        let all = ways.allElementsBoundByIndex
+        return all.filter { $0.isHittable }.max { $0.frame.midX < $1.frame.midX } ?? all.last ?? ways.firstMatch
     }
 
     /// The way back from the page on top. A folded iPhone Duo has it in the column of buttons at the side.

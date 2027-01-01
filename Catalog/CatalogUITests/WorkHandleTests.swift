@@ -159,7 +159,9 @@ final class WorkHandleTests: XCTestCase {
         last(row: "負責人").tap()
         try recorder.step(from: "people", to: "nobody", on: app.searchOnTop) {
             $0.startWriting()
-            self.app.searchFields.onTop.typeText("外部廠商")
+            self.app.typeText("外部廠商")
+            let person = self.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '余品妍'"))
+            XCTAssertTrue(person.firstMatch.waitForNonExistence(timeout: 10), "It is the search of the list beside it")
         }
 
         try recorder.restart()

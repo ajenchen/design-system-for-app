@@ -146,7 +146,7 @@ final class WorkBrowseTests: XCTestCase {
         }
         try recorder.step(from: "parents", to: "parents-found", on: app.searchOnTop) {
             $0.startWriting()
-            self.app.searchFields.onTop.typeText("登入")
+            self.app.typeText("登入")
             // Beside the sheet the list has this item too. Only what was found has nothing between the title and the number.
             let found = NSPredicate(format: "label MATCHES %@", ".*登入後偶爾會跳回首頁.{1,3}MEM-125")
             let row = self.app.descendants(matching: .any).matching(found).firstMatch
