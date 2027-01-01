@@ -38,6 +38,7 @@ final class ColorTests: XCTestCase {
         try skipUnlessWanted("filterbar-editor", in: "FilterBar", devices: ["duo"], iphone: false)
         try shootDark(ScreenRecorder("ioslayout-grey-buttons-column-dark", scene: "IOSLayout/grey-buttons-column"))
         try shootDark(ScreenRecorder("filterbar-editor-dark", scene: "FilterBar/editor"))
+        try shootDark(ScreenRecorder("filterbar-trial-dark", scene: "FilterBar/trial"))
     }
 
     private func shootDark(_ recorder: ScreenRecorder) throws {
