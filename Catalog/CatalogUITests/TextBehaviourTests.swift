@@ -661,6 +661,25 @@ final class TextBehaviourTests: XCTestCase {
         )
     }
 
+    /// Trial: where the page is while it opens with the keyboard. Nothing is judged.
+    func testTrialOfPage() throws {
+        let recorder = try show("RichText/writing", as: "trial"), app = recorder.app
+        let editor = app.textViews["借用須知"], bar = app.toolbars.buttons["格式"]
+        for number in 1...6 {
+            if number > 1 { try recorder.restart() }
+            XCTAssertTrue(editor.waitForExistence(timeout: 20))
+            let start = Date()
+            var said: [String] = []
+            while Date() < start + 5 {
+                let place = "\(editor.frame.minY) bar \(bar.exists ? "\(bar.frame.minY)" : "-")"
+                if said.last?.hasSuffix(place) != true {
+                    said.append("\((Date().timeIntervalSince(start) * 10).rounded() / 10)s \(place)")
+                }
+            }
+            print("PLACE \(number): \(said)")
+        }
+    }
+
     /// A marker in front of copied words is pasted with them. At the start of a line it begins a list, as a typed one
     /// does, and no line comes in front of it. In the middle of a line it stays as it is written. An item of a list has
     /// its own.
