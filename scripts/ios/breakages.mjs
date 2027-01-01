@@ -69,6 +69,7 @@ export const breakages = [
   ['private', '私人的詞彙', examples, inList('Text("quietly private words")')],
   ['tools', 'Mac 少了東西時不再說', 'scripts/ios/on-mac.sh', put('is missing, or not chosen', 'is not right')],
   ['tools', '改了程式，不再重錄', 'scripts/ios/plan-recordings.mjs', put(".digest('hex').slice(0, 16)", ".digest('hex').slice(0, 0)")],
+  ['clean', '規格不再提的範例還留著', 'Sources/AppDesignSystem/Components/Settings/Settings.spec.md', put('| 1. 帳號 |', '| 1. 個人 |')],
   ['clean', '一張圖沒有說從哪裡來', 'Catalog/Catalog/Components/Photo/bench.jpg', () => '\0\x01'],
   ['tools', '認不得用了哪些元件', 'scripts/ios/used-components.mjs', put('ofText: (text) => named(', 'ofText: () => named([]) ?? (')],
 ]
