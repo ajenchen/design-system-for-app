@@ -34,8 +34,6 @@ private struct SeasonPhotos: View {
                     }
                 }
             }
-            // On an iPhone Duo the photos go on below the buttons at the side, as in Photos.
-            .ignoresSafeArea(.container, edges: .horizontal)
             .navigationTitle("春季班的照片")
         }
         .quickLookPreview($shown, in: Painting.allCases.map { $0.file() })

@@ -5,16 +5,13 @@
 ## 怎麼用
 
 ```swift
-ScrollView {
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 5 / 3)], spacing: 5 / 3) {
-        ForEach(photos) { photo in
-            Button { shown = photo.file } label: {
-                Photo(photo.description, url: photo.file, aspectRatio: 1, isRounded: false).photoInButton()
-            }
+LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 5 / 3)], spacing: 5 / 3) {
+    ForEach(photos) { photo in
+        Button { shown = photo.file } label: {
+            Photo(photo.description, url: photo.file, aspectRatio: 1, isRounded: false).photoInButton()
         }
     }
 }
-.ignoresSafeArea(.container, edges: .horizontal)
 .quickLookPreview($shown, in: photos.map(\.file))
 ```
 
@@ -35,7 +32,7 @@ ScrollView {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 格子 | iPhone 一排三張，每張寬132.9，相隔1.67 | 有：`LazyVGrid` 要自己說多寬，預設相隔 8 | 使用者認得這是照片 | 從 iOS 推導：「照片」的圖庫，一排三張、直角、靠到螢幕邊，上下左右都相隔5個像素，就是1.67（`photos-library`）；最小寬120，375到440寬的 iPhone 都剛好是三張，左邊寫的是402寬的，打開的 iPhone Duo 是七張；iPad 上「照片」是五張，比 Duo 窄卻更少，不是照寬度算的，所以我們照同一個寬度排六張；實測：gallery-photo-width、gallery-photo-gap；位置：跟「照片」的圖庫一樣，從左上開始，左右都靠到螢幕邊，打開的 iPhone Duo 上從旁邊的按鈕下面過去（`photos-library`） |
+| 格子 | iPhone 一排三張，每張寬132.9，相隔1.67 | 有：`LazyVGrid` 要自己說多寬，預設相隔 8 | 使用者認得這是照片 | 從 iOS 推導：「照片」的圖庫，一排三張、直角、靠到螢幕邊，上下左右都相隔5個像素，就是1.67（`photos-library`）；最小寬120，375到440寬的 iPhone 都剛好是三張，左邊寫的是402寬的，打開的 iPhone Duo 是七張；iPad 上「照片」是五張，比 Duo 窄卻更少，不是照寬度算的，所以我們照同一個寬度排六張；實測：gallery-photo-width、gallery-photo-gap；位置：跟「照片」的圖庫一樣，從左上開始，左右都靠到螢幕邊（`photos-library`）。打開的 iPhone Duo 上停在旁邊的按鈕前面，跟「照片」不一樣：它的照片從按鈕下面過去，而 [Apple 的規範](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)說鋪滿只適合不會捲的畫面，會捲的「scrollable content stays inset」 |
 
 ## 無障礙
 

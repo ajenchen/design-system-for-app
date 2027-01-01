@@ -182,8 +182,8 @@ private struct Places: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    /// As the albums in Photos: two in a row on every iPhone, four on an iPad and an open iPhone Duo, with a little more space
-    /// between them there: `photos-collections-albums`. At the largest sizes one on an iPhone:
+    /// As the albums in Photos: two in a row on every iPhone, four on an upright iPad and an open iPhone Duo, with a little
+    /// more space between them there: `photos-collections-albums`. At the largest sizes one on an iPhone:
     /// `photos-collections-largest-scrolled`. That is the room on the narrowest, 320 without the margins.
     private var least: CGFloat {
         if dynamicTypeSize.isAccessibilitySize { return 288 }
