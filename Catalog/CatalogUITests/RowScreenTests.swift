@@ -86,7 +86,7 @@ final class RowScreenTests: XCTestCase {
             }
             files.shoot(look)
         }
-        files.open(largest: false)
+        files.open()
         if files.tap("Downloads", "下載項目", isNeeded: false) { files.shoot("downloads") }
         print("recorded system-screens-files-columns")
     }
