@@ -104,6 +104,7 @@
       "下面是 iOS 的清單，不是這個元件": [
         "底(狀態)",
         "底(露營燈)",
+        "Avatar(lightbulb)",
         "Text(其他器材)"
       ]
     },
@@ -112,7 +113,7 @@
         "底(狀態)"
       ],
       "另一個符號，圖一樣大": [
-        "Avatar(fan) 的符號"
+        "Avatar(leaf) 的符號"
       ]
     },
     "itemheader-write/standard": {
