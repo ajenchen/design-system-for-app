@@ -54,7 +54,7 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 圓裡的字 | 「聯絡人」：粗體，字角比一般的圓一點，那種字沒有公開，一般的比圓體接近；實測：avatar-letter、avatar-letters、avatar-short-name | 45 的圓裡，一個字用 24 的字（高 20.7），兩個字母用 21 的字（高 15.3），比 35 寬時縮小（「小禾」寬 32.7） |
 | 符號 | 「聯絡人」的公司；實測：avatar-company-symbol | 實心：寫外框的名字，自己換；沒有實心的照原樣。45 裡最長的一邊是 27.7，其他大小照比例 |
 | 沒有分類的符號、載入中的整列 | 系統的顏色：[`tertiarySystemFill`](https://developer.apple.com/documentation/uikit/uicolor/tertiarysystemfill) 的底、`label` 的符號；[`.placeholder`](https://developer.apple.com/documentation/swiftui/redactionreasons/placeholder) | 灰色，深淺照系統 |
-| 字級改變時，列裡的 | 從 iOS 推導：`List` 裡 `Label` 的符號跟著字放大，但比字放大得少：字從 17 到 28、53，它從 22 到 28、42，實測：avatar-inline-symbol；「聯絡人」在最大的一級不放頭像，其他級沒有圖；畫面：`contacts-list-largest` | `@ScaledMetric`，照系統放大，最多放大到跟那個符號一樣的倍數。東西的照片留著，還沒來時也留著，字才不會跳，跟「設定」裡列的照片一樣；測試：testLargestText。列裡的人在五級輔助使用字級都不畫：「聯絡人」另外四級沒有看過，跟字的排法一起換 |
+| 字級改變時，列裡的 | 從 iOS 推導：`List` 裡 `Label` 的符號跟著字放大，但比字放大得少：字從 17 到 28、53，它從 22 到 28、42，實測：avatar-inline-symbol；「聯絡人」在最大的一級不放頭像，其他級沒有圖；畫面：`contacts-list-largest` | `@ScaledMetric`，照系統放大，最多放大到跟那個符號一樣的倍數。東西的照片留著，還沒來時也留著，字才不會跳，跟「設定」裡列的照片一樣；測試：testLargestText。列裡的人在五級輔助使用字級都不畫：「聯絡人」另外四級沒有看過，跟字的排法一起換。只有 `PeoplePicker` 的列留著，而且每一級都是 45：iOS 選聯絡人的畫面在最大的一級也是（`peoplepicker-ios-chosen`） |
 | 頭像到旁邊的字 | `Label` 放在 `List` 裡；實測：avatar-inline-text | 16，字離列的左邊 60 |
 | 網路來的圖 | [`AsyncImage`](https://developer.apple.com/documentation/swiftui/asyncimage) | 出現時沒有動畫，照系統 |
 

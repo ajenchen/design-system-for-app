@@ -148,7 +148,9 @@ function rowIn(cell, { own = [], rows = [], id = '' }) {
     const words = all.filter(({ kind, frame }) => ['name', 'content'].includes(kind) && size(toBox(frame)) > 0)
     return words.length === 0 || words.some(isShown)
   }
-  const decided = rows.filter((one) => !one.outer && isHere(one) && isOfPage(one)).toSorted((a, b) => b.parts.length - a.parts.length)[0]
+  const whole = rows.filter((one) => !one.outer && isHere(one) && isOfPage(one)).toSorted((a, b) => b.parts.length - a.parts.length)[0]
+  // A person to choose looks only at their own text, and the circle before them stands as they do.
+  const decided = rows.find((one) => whole?.id && one.outer === whole.id && one.reason === 'row') ?? whole
   const isOne = (a, b) => holds(a, b, 2) && holds(b, a, 2)
   const contents = rows.filter(isHere).map((row) => {
     const parts = row.parts.map(({ kind, frame }) => ({ is: kind, box: toBox(frame) })).filter(({ box }) => size(box) > 0)
@@ -400,6 +402,20 @@ const right = {
     cell(100, 92.3, [image('', 36, 115, 45, 45), text('驗證碼沒有收到', 97, 115, 118, 20.3), text('MEM-128', 97, 139.3, 66.3, 18), text('後天', 97, 161.3, 30, 18), arrow(125.2)]),
     cell(192.3, 52.3, [image('exclamationmark.triangle', 38, 208.4, 20, 20.3), text('無法載入', 76, 208.3, 68, 20.3), node('Button', 298, 208.3, 68, 20.3, { label: '再試一次' })]),
   ], { rows: [{ frame: [36, 208.3, 330, 20.3], placement: 'centered', reason: 'row', parts: [{ kind: 'content', frame: [76, 208.3, 68, 20.3] }] }] }),
+  // Only who has more words than fit beside the picture stands from the top.
+  'people to choose': screen([
+    cell(100, 77, [image('', 56, 116, 45, 45), text('林以澄', 117, 118.2, 50.7, 20.3), text('星空觀察社', 117, 138.5, 84.3, 20.3)], [
+      node('Other', 17.3, 127.7, 21.7, 21.7, { children: [image('circle', 17.3, 127.7, 21.7, 21.7)] }),
+    ]),
+    cell(177, 113.3, [image('', 56, 193, 45, 45), text('瑪克西米利安娜．費瑟斯通豪', 117, 193, 261.7, 40.7), text('週六上午的親子木工班', 117, 233.7, 253, 40.7)], [
+      node('Other', 17.3, 204.7, 21.7, 21.7, { children: [image('circle', 17.3, 204.7, 21.7, 21.7)] }),
+    ]),
+  ], { rows: [
+    { id: 'a', frame: [16, 116, 370, 45], placement: 'centered', parts: [{ kind: 'content', frame: [56, 116, 330, 45] }] },
+    { id: 'b', outer: 'a', frame: [56, 116, 330, 45], placement: 'centered', reason: 'row', parts: [{ kind: 'name', frame: [117, 118.2, 50.7, 20.3] }] },
+    { id: 'c', frame: [16, 193, 370, 81.3], placement: 'centered', parts: [{ kind: 'content', frame: [56, 193, 330, 81.3] }] },
+    { id: 'd', outer: 'c', frame: [56, 193, 330, 81.3], placement: 'fromTop', reason: 'row', parts: [{ kind: 'name', frame: [117, 193, 261.7, 40.7] }] },
+  ] }),
   // A number, and below it a line of two texts.
   'three lines': screen([
     cell(100, 98.7, [image('', 36, 115, 45, 45), text('驗證碼沒有收到', 97, 115, 118, 20.3), text('MEM-128', 97, 139.3, 66.3, 18), text('2人', 97, 159.7, 25, 18), text('後天', 130, 159.7, 30, 18)]),

@@ -18,6 +18,7 @@ public struct ItemRow<Leading: View, Details: View, Trailing: View>: View {
     private let trailing: Trailing
     /// Whether this kind of row can have something beside its name and text below it.
     private let isFromTop: Bool
+    private var isWrapped = false
     @Environment(\.rowIsAvailable) private var rowIsAvailable
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -86,7 +87,7 @@ public struct ItemRow<Leading: View, Details: View, Trailing: View>: View {
     }
 
     public var body: some View {
-        RowStack(isFromTop ? .fromTop : .asInList, isUnread: isUnread) {
+        RowStack(isFromTop ? .fromTop : isWrapped ? .alone : .asInList, isUnread: isUnread) {
             // Each view by itself: views that share one part would stand in the middle of it.
             ForEach(subviews: leading.environment(\.photoIsInRow, true)) { $0.rowPart(.picture) }
             titleText.rowPart(.name)
@@ -186,6 +187,16 @@ public struct ItemRow<Leading: View, Details: View, Trailing: View>: View {
             .map { "\($0.0): { … }" }
         guard Leading.self != EmptyView.self else { return "ItemRow(\((arguments + named).joined(separator: ", ")))" }
         return (["ItemRow(\(arguments.joined(separator: ", "))) { … }"] + named).joined(separator: " ")
+    }
+}
+
+extension ItemRow {
+    /// For a row whose words can be read nowhere else. They go on in the next line, in a centred list too, and a row
+    /// with more of them than fit beside its picture begins at the top. One with few words stands as without this.
+    func wrapped() -> Self {
+        var row = self
+        row.isWrapped = true
+        return row
     }
 }
 

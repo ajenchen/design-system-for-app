@@ -34,13 +34,15 @@ extension PersonItem {
     public var avatar: Avatar.Content { image == nil ? .url(imageURL, name: name) : .image(image, name: name) }
 }
 
-/// The row of a person in a list. The second line is as large as the name and stands right below it, as in Contacts:
-/// `peoplepicker-ios-chosen`, `people-contacts`.
+/// The row of a person to choose. The second line is as large as the name and stands right below it, as in Contacts:
+/// `peoplepicker-ios-chosen`, `people-contacts`. A tap chooses, so no page behind it has the whole name, and none is
+/// cut: `people-contacts-long`.
 struct PersonRow: View {
     let person: PersonItem
 
     var body: some View {
-        ItemRow(person.name) { Avatar(person.avatar) } details: { secondLine }
+        ItemRow(person.name) { Avatar(person.avatar).kept() } details: { secondLine }
+            .wrapped()
     }
 
     @ViewBuilder private var secondLine: some View {

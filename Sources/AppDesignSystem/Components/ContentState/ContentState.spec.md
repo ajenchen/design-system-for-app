@@ -52,11 +52,12 @@ Section("借用紀錄") {
 - 一區的下一步是一顆 `Button` 或 `Link`，不加樣式，清單把它排成自己的一列，跟[電池健康度](https://support.apple.com/zh-tw/101575)的下一步一樣。
 - 給得出下一步就給按鈕，[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「guide people on actions they can take, and give them a button or link to do so if possible」。
 - 按鈕不加樣式，樣子由 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 決定。
+- 兩顆以上時，每一顆自己佔44高，按得到的範圍才不會疊在一起；只有一顆時位置不變。[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)：「a button needs a hit region of at least 44x44 pt」；測試：testActionsDoNotOverlap。
 - 標題說哪一件事，不寫「載入失敗」「錯誤」，也不寫錯誤代碼；說明寫原因或怎麼解決，不怪使用者。[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「avoid blame, and be clear about what someone can do to fix it」；[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)：「Avoid writing a title that doesn’t convey useful information」。
 
 ## iOS 給的
 
-整頁是 iOS 的 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 和 `ProgressView`，樣子不設定，只有按鈕按得到的範圍是我們加大的，字和字之間的距離不變；實測：contentstate-page-words、contentstate-page-action、contentstate-page-action-width、contentstate-page-action-colour、contentstate-page-top。轉圈馬上出現，不先等，[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)：「Show something as soon as possible」。一區裡的見下表。
+整頁是 iOS 的 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 和 `ProgressView`，樣子不設定，只有按鈕按得到的範圍是我們加大的，只有一顆時，字和字之間的距離不變；實測：contentstate-page-words、contentstate-page-action、contentstate-page-action-width、contentstate-page-action-colour、contentstate-page-top。轉圈馬上出現，不先等，[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)：「Show something as soon as possible」。一區裡的見下表。
 
 ## 在 iOS 哪裡做同一件事
 

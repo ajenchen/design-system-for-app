@@ -27,7 +27,7 @@
     {
       "id": "longest",
       "title": "名字很長",
-      "detail": "每一列一樣高，名字和第二行放不下的截掉。",
+      "detail": "名字和第二行放不下就折行，只有那一列變高。",
       "fullScreen": true,
       "proof": true
     },

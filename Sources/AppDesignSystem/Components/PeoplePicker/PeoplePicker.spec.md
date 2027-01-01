@@ -48,6 +48,8 @@ Form {
 | 項目 | 規則 | 依據 |
 |---|---|---|
 | 清單的樣子 | 全部照 iOS 選聯絡人的畫面：白底，沒有卡片；第二行跟名字一樣大，灰色；照片上下各16 | `peoplepicker-ios-chosen`；實測：peoplepicker-row-height、peoplepicker-name-to-note、peoplepicker-picture-to-name、peoplepicker-row-to-picture |
+| 名字很長 | 一律折行，不截，因為按下去就是選，別處看不到全文。字短的人不變，字放不下的那一列自己變高，字從照片的頂端往下排（Layout「一列的排法」） | 從 iOS 推導：「聯絡人」的清單把長的名字折成兩行，只有那一列變高（`people-contacts-long`）；選聯絡人的畫面在最大的字級也折行（`peoplepicker-ios-chosen`）。測試：testLongNamesAreNotCut |
+| 最大的五種字級 | 照片留著，在圓圈和名字中間，跟平常一樣大，45。別的清單裡，人的照片在這五級不畫，見 Avatar | iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；測試：testLongNamesAreNotCut |
 | 選好幾位 | 跟 `SelectionList` 的圓圈一樣；標題不變 | iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；實測：peoplepicker-chosen-ground、peoplepicker-circle-width、peoplepicker-row-to-circle |
 | 只選一位 | 人不多、不用搜尋時，不用這個元件，用系統的選單 `Picker`。人多時用這個元件，列尾打勾。可以沒有人時，第一個是「無」 | 提醒事項的[「指派」](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)「重新指派提醒事項給其他人，或選擇「無」」，從選單選；[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「adding an image — such as a checkmark」 |
 | 常找的人 | 最前面一區寫「建議」，其他人在下面；一個人只出現一次。每一區的標題下面一條線，從名字開始，最後一個人的下面沒有 | 標題和線：`peoplepicker-ios-chosen`；實測：peoplepicker-title-to-picture；「設定」的搜尋一打開先列「建議」：`recent-search-settings` |

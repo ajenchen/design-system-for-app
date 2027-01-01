@@ -52,6 +52,7 @@ public struct Avatar: View {
     private let shape: Shape
     private let size: Size
     private let label: String?
+    private var isKept = false
 
     @ScaledMetric private var scaledDiameter: CGFloat
     @Environment(\.redactionReasons) private var redactionReasons
@@ -93,9 +94,18 @@ public struct Avatar: View {
         // At the largest text sizes Messages and Contacts leave it out of their rows, and the text has the whole width.
         if size == .inline, shape == .thing, case .symbol(let name, _) = content {
             kind(name)
-        } else if !([.row, .activity].contains(size) && isInRow && dynamicTypeSize.isAccessibilitySize && !isPhoto) {
+        } else if isKept || isPhoto
+            || !([.row, .activity].contains(size) && isInRow && dynamicTypeSize.isAccessibilitySize) {
             circleOrSquare
         }
+    }
+
+    /// For the people to choose from: iOS keeps their pictures at the largest text sizes, as large as at all others,
+    /// `peoplepicker-ios-chosen`.
+    func kept() -> Self {
+        var avatar = self
+        avatar.isKept = true
+        return avatar
     }
 
     /// The symbol of a `Label` in a list, in the colour of its category: `avatar-inline-symbol`.
@@ -124,7 +134,7 @@ public struct Avatar: View {
         // The head stands above the words at the largest text sizes, and is large enough.
         let diameter = switch size {
         case .header, .bar: size.diameter
-        default: min(scaledDiameter, size.largestDiameter)
+        default: isKept ? size.diameter : min(scaledDiameter, size.largestDiameter)
         }
         let radius = shape == .person ? diameter / 2 : diameter * size.corner
         // The content is an overlay, so that a list does not take the initial for the text its separator starts at.

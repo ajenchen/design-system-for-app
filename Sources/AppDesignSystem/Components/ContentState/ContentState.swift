@@ -164,7 +164,7 @@ private struct ContentStateScreen<Actions: View>: View {
         } description: {
             if let description = state.description { Text(description) }
         } actions: {
-            Group {
+            ActionsToTouch {
                 if state.canRetry {
                     if let retry {
                         RetryButton(failure: state.title, isOffline: state.kind == .offline, retry: retry)
@@ -173,7 +173,22 @@ private struct ContentStateScreen<Actions: View>: View {
                     actions
                 }
             }
-            .touchTarget()
+        }
+    }
+}
+
+/// What can be touched of one action lies over its words and takes no room, so it stands where iOS puts it. Two would
+/// lie over each other there: each takes its own 44 points then. `testActionsDoNotOverlap`.
+private struct ActionsToTouch<Actions: View>: View {
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        Group(subviews: actions.touchTarget()) { actions in
+            if actions.count > 1 {
+                ForEach(actions) { $0.frame(minHeight: .touchTarget) }
+            } else {
+                actions.first
+            }
         }
     }
 }

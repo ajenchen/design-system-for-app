@@ -45,6 +45,19 @@ final class FeedbackTests: XCTestCase {
         }
     }
 
+    /// A tap at the lower end of the first of two actions does not do the second.
+    func testActionsDoNotOverlap() throws {
+        try open("permissionrequest-refused-screen", of: "PermissionRequest", "refused-screen")
+        for look in [ScreenRecorder.Look.standard, .largest] {
+            if look == .largest { try recorder.restart(.largest) }
+            let buttons = ["前往「設定」", "改從照片挑選"].map { app.buttons[$0].firstMatch }
+            XCTAssertTrue(buttons[1].waitForExistence(timeout: 10), app.debugDescription)
+            let frames = buttons.map(\.frame)
+            for frame in frames { XCTAssertGreaterThanOrEqual(frame.height, 43.9, "\(look)") }
+            XCTAssertGreaterThanOrEqual(frames[1].minY, frames[0].maxY, "\(look)")
+        }
+    }
+
     /// How far below the title everything is, from top to bottom.
     private func columnOfTargets(isLeft: Bool) -> [(name: String, middle: CGFloat)] {
         let names = ["沒有器材", "借出", "整頁的下面", "頁面的下面", "清單的下面"]
