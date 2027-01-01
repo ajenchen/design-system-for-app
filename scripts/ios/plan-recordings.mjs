@@ -76,8 +76,10 @@ function stepsInto(taken, text) {
 /**
  * The tests of a file, each with the recordings it waits for and the code that it is made of here. What other files use too, such
  * as Finding.swift, does not count: everything would be recorded again, and what it repairs runs anyway, because it had failed.
+ * A test runs when the first page that it opens is recorded, so that one is out of date too when another of them has changed.
  */
-function testsIn(file, text, names) {
+function testsIn(file, text, pages) {
+  const names = Object.keys(pages)
   const textsIn = (part) => [...part.matchAll(quoted)].map(([, one]) => one)
   return testsOf(file, text).map(({ name: test, code }) => {
     const said = new Set(textsIn(code).map((one) => one.toLowerCase().replace('/', '-')))
@@ -85,14 +87,17 @@ function testsIn(file, text, names) {
       // `"undo-\(example)"` is made of what the test says somewhere, and so is a name that a helper is given as a whole.
       const forms = textsIn(above + name).map((one) => filled(one, '(.+?)'))
       const form = RegExp(`^(?:${forms.join('|') || '(.+)'})$`)
+      const order = [...said]
       const found = Object.entries(devices).filter(([device]) => (device === 'iphone' ? !where.includes('iphone: false') : said.has(device)))
-        .flatMap(([, { suffix }]) => names.filter((one) => one.endsWith(suffix)
-          && form.exec(one.slice(0, one.length - suffix.length))?.slice(1).every((word) => !word || said.has(word))))
+        .flatMap(([, { suffix }]) => names.flatMap((one) => {
+          const words = one.endsWith(suffix) && form.exec(one.slice(0, one.length - suffix.length))?.slice(1).filter(Boolean)
+          return words && words.every((word) => said.has(word)) ? [{ one, at: Math.max(...words.map((word) => order.indexOf(word))) }] : []
+        }).sort((a, b) => a.at - b.at).map(({ one }, index, all) => ({ name: one, others: index > 0 ? [] : all.slice(1).map(({ one: name }) => pages[name].all) })))
       // Nothing else would say so: five of ItemHeader were not run for days.
       if (found.length === 0) throw Error(`${test} in ${basename(file)} waits for what is no recording`)
       return found
     })
-    return { test: `${basename(file, '.swift')} ${test}`, code: hash([code]), recordings }
+    return { test: `${basename(file, '.swift')} ${test}`, recordings: new Map(recordings.map(({ name, others }) => [name, hash([code, ...others])])) }
   })
 }
 
@@ -211,8 +216,8 @@ function sources(changes = new Map()) {
       result[name] = { ...withStates(name, print, 13), device }
     }
   }
-  const ofAll = tests.flatMap((file) => testsIn(file, code(file), Object.keys(result)))
-  for (const name of Object.keys(result)) result[name].tests = Object.fromEntries(ofAll.filter(({ recordings }) => recordings.includes(name)).map(({ test, code }) => [test, code]))
+  const ofAll = tests.flatMap((file) => testsIn(file, code(file), result))
+  for (const name of Object.keys(result)) result[name].tests = Object.fromEntries(ofAll.filter(({ recordings }) => recordings.has(name)).map(({ test, recordings }) => [test, recordings.get(name)]))
   return result
 }
 
@@ -405,6 +410,9 @@ function selftest() {
   const byHelper = change(undo, (text) => text.replace('skipUnlessWanted("undo-', '_ = true; try $&'))
   assert.ok(byHelper.length > byTest.length && byHelper.every((name) => name.startsWith('undo-')), byHelper.join())
   assert.deepEqual(change('Catalog/CatalogUITests/Finding.swift', changed), [])
+  // A test that compares a page with the one of iOS opens that one first.
+  const byOther = change('Catalog/Catalog/Components/Layout/LayoutExamples.swift', (text) => text.replace('case "rows-swipe": ', '$&Group {} '))
+  assert.deepEqual(byOther.sort(), ['layout-rows-swipe', 'layout-rows-swipe-ios'])
   assert.throws(() => change(undo, (text) => text.replaceAll('"searching"', '"nowhere"')), /testWhileSearching in UndoTests.swift waits for/)
   // One that failed stays so until it is recorded again. What does not say what its tests were is not old.
   const { tests, ...earliest } = before['undo-searching']
@@ -444,7 +452,7 @@ Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
   assert.deepEqual(countsFor([6000, 1200, 900], 5), [3, 1, 1], 'The longest is shared')
   assert(minutesFor([6000, 1200, 900], [4, 1, 1]) > minutesFor([6000, 1200, 900], [3, 1, 1]), 'A sixth part has to wait for a Mac')
   assert.equal(minutesFor([6000], [1]), Infinity, 'Nobody waits for a part that is too long')
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過或沒過，它的那一頁就再錄，直到過了')
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過、沒過或比的另一頁改了，它的那一頁就再錄，直到過了')
 }
 
 function check() {
