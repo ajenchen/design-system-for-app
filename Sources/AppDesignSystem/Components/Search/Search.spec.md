@@ -63,8 +63,8 @@ List(found) { … }
 
 ## 無障礙
 
-- 找到幾件用 `AccessibilityNotification.Announcement("找到3件").post()` 告訴旁白，VoiceOver：「Inform VoiceOver when visible content or layout changes occur」。
+- 打字以後找到幾件，旁白說一次「找到3件」（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)），怎麼寫見 Layout 規格的「畫面自己變了」。
 
 ## 參考
 
-- Apple：[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)、[Searching](https://developer.apple.com/design/human-interface-guidelines/searching)、[Adding a search interface to your app](https://developer.apple.com/documentation/swiftui/adding-a-search-interface-to-your-app)、[Suggesting search terms](https://developer.apple.com/documentation/swiftui/suggesting-search-terms)、[search](https://developer.apple.com/documentation/swiftui/contentunavailableview/search)、[localizedStandardContains](https://developer.apple.com/documentation/swift/stringprotocol/localizedstandardcontains(_:))、[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)
+- Apple：[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)、[Searching](https://developer.apple.com/design/human-interface-guidelines/searching)、[Adding a search interface to your app](https://developer.apple.com/documentation/swiftui/adding-a-search-interface-to-your-app)、[Suggesting search terms](https://developer.apple.com/documentation/swiftui/suggesting-search-terms)、[search](https://developer.apple.com/documentation/swiftui/contentunavailableview/search)、[localizedStandardContains](https://developer.apple.com/documentation/swift/stringprotocol/localizedstandardcontains(_:))

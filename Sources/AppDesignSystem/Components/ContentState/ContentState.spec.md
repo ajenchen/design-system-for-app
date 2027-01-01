@@ -88,4 +88,7 @@ Section("借用紀錄") {
 | 說什麼時候更新的 | `.navigationSubtitle("離線 · \(saved.formatted(.relative(presentation: .named)))更新")` | 有：「郵件」的收件匣 | 知道看的是舊的 | 從 iOS 推導：[「郵件」](https://support.apple.com/zh-tw/guide/ipad/ipad99a3ef9e/ipados)的圖，「主要」後面隔一個點，寫多久以前更新，不寫幾點；沒有網路的字照[「尋找」](https://support.apple.com/zh-tw/104978)的「離線」：這一行不折行，寫得更長的話，最大字級就看不到時間；沒有網路就寫在標題下面灰色的那一行，跟 News 一樣（`offline-news-start-below-1`）；模擬器量不到：模擬器裡沒有「郵件」；位置：跟「郵件」一樣，在標題下面（[收件匣的圖](https://support.apple.com/zh-tw/guide/ipad/ipad99a3ef9e/ipados)），由 `navigationSubtitle` 排 |
 | 「移除過濾條件」 | 過濾後沒有東西時，在頁面中間，跟 `ContentUnavailableView` 的圖示和字一起 | 有：「照片」放在過濾選單的最後，頁面上只寫沒有項目 | 不用再打開選單找 | Apple 規範：[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「Provide clear next steps on any blank screens」；測試：testTargetOfTextButton；位置：跟「照片」不一樣，Apple 說空的畫面上要看得到下一步 |
 | 按下「再試一次」 | 轉圈，字換成「重試中⋯」，做完才停；旁白也說，又失敗就再說一次哪裡失敗 | 有：`UIButton` 自己會，SwiftUI 的按鈕沒有 | 知道按到了，還在等 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Configure a button to display an activity indicator when you need to provide feedback about an action that doesn’t instantly complete」；測試：testTryingAgain |
-| 旁白 | 狀態改變時讀出標題，標題沒變就讀出新的說明；畫面剛打開時照一般順序讀 | 沒有 | 看不到畫面換了 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話 |
+
+## 無障礙
+
+- 狀態改變時，旁白說的是標題，標題沒變就說新的說明；畫面剛打開時照一般順序讀（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)）。見 Layout 規格的「畫面自己變了」。
