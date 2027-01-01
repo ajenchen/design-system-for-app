@@ -201,7 +201,7 @@ public extension FilterQuery {
     /// exist any more, are left out.
     /// - Parameters:
     ///   - today: Only for previews and tests.
-    ///   - calendar: The one of the page, when it has another than the phone.
+    ///   - calendar: The one of the page with its time zone, when it has others than the phone.
     func matches<Item>(
         _ item: Item, _ fields: [FilterField<Item>], today: Date = .now, calendar: Calendar = .current
     ) -> Bool {

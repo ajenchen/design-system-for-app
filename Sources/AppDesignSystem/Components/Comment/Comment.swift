@@ -15,7 +15,7 @@ public struct Comment<Actions: View, Attachments: View>: View {
     /// From the comment to the line below it, as in Messages: `comment-state-gap`.
     private let toState: CGFloat = 6
 
-    @Environment(\.calendar) private var calendar
+    @Environment(\.pageCalendar) private var calendar
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsEarlier = false

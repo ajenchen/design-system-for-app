@@ -12,7 +12,7 @@ public struct ChangeHistory<Item: Identifiable, Row: View>: View {
     private let date: (Item) -> Date
     private let row: (Item) -> Row
 
-    @Environment(\.calendar) private var calendar
+    @Environment(\.pageCalendar) private var calendar
     @Environment(\.today) private var today
 
     public init(_ items: [Item], date: @escaping (Item) -> Date, @ViewBuilder row: @escaping (Item) -> Row) {

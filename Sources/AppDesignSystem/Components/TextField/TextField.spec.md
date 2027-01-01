@@ -28,7 +28,7 @@ LabeledContent("新密碼") {
 
 | 要決定的事 | 規則 |
 |---|---|
-| 名稱放哪裡 | 用 `TextFieldRow`：系統的 `LabeledContent`，名稱在前、輸入框在後。自己寫 `LabeledContent` 放輸入框，這一組列又是 `.rows(.fromTop)` 時，加 `.labeledContentStyle(.automatic)`，不然旁白點不進去。Text fields：「it can also be useful to include a separate label describing the field to remind people of its purpose」。填了也看得出是什麼的（姓名、公司）才只用提示字，跟「聯絡人」一樣（`contacts-edit`） |
+| 名稱放哪裡 | 用 `TextFieldRow`：系統的 `LabeledContent`，名稱在前、輸入框在後。自己寫 `LabeledContent` 放輸入框，這一組列又是 `.rows(.fromTop)` 時，加 `.labeledContentStyle(.automatic)`，不然旁白把名稱和輸入框讀成一個，寫到一半換字級，鍵盤也會收起來。Text fields：「it can also be useful to include a separate label describing the field to remind people of its purpose」。填了也看得出是什麼的（姓名、公司）才只用提示字，跟「聯絡人」一樣（`contacts-edit`） |
 | 同一組的輸入框從哪裡開始 | 緊接在自己的名稱後面，隔多遠由 `LabeledContent` 排；名稱不一樣長就不會對齊。「設定」的「替代文字」是對齊的（`text-settings-replacement-new`）；`LabeledContent` 做不到，要自己量名稱的寬度，字級變大又會放不下，所以照 iOS 的控制項。實測：field-gap |
 | 提示字 | 只寫幾個字，給例子，見 Writing 規格的「每個地方怎麼寫」。名稱已經說清楚了，才寫「必填」「選填」，跟 Apple 的 [TextField](https://developer.apple.com/documentation/swiftui/textfield) 一樣：「provides a prompt to indicate that the field is required」；「設定」的「替代文字」也把可以不填寫在那裡（`text-settings-replacement-new`） |
 | 說明 | 寫在 `Section` 的 footer。填之前就要知道的規則（密碼長度）一開始就顯示。Entering data：「Be clear about the data you need」 |

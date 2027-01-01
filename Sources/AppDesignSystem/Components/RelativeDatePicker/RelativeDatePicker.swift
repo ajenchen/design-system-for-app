@@ -12,7 +12,7 @@ public struct RelativeDatePicker: View {
     @Binding private var selection: DateFilter?
     /// `nil` where people cannot look for what has no date.
     private let isNotSet: Binding<Bool>?
-    @Environment(\.calendar) private var calendar
+    @Environment(\.pageCalendar) private var calendar
     @Environment(\.today) private var today
 
     /// - Parameter selection: `nil` when the date does not matter.

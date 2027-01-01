@@ -72,7 +72,8 @@ final class TextBehaviourTests: XCTestCase {
         for (name, words) in [("聯絡人", "許家禾"), ("名額", "12"), ("氣溫", "-5")] {
             let field = app.textFields[name]
             XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
-            field.write(words)
+            // With the name above it, the middle of a field is between the two.
+            field.write(words, at: CGVector(dx: 0.5, dy: 0.75))
             app.buttons["換字級"].tap()
             pause(1)
             XCTAssertEqual(field.value(forKey: "hasKeyboardFocus") as? Bool, true, "\(name) has lost the keyboard")
