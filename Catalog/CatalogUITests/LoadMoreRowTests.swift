@@ -18,7 +18,7 @@ final class LoadMoreRowTests: XCTestCase {
         let words = app.staticTexts["無法載入更多"].firstMatch
         XCTAssertLessThan(words.frame.maxY, retry.frame.midY, "First what is wrong, then what can be done")
         for middle in [words.frame.midX, retry.frame.midX] {
-            XCTAssertEqual(middle, app.window.frame.midX, accuracy: 0.5, "In the middle")
+            XCTAssertEqual(middle, app.frame.midX, accuracy: 0.5, "In the middle")
         }
         for _ in 0..<20 {
             wait(0.1)
@@ -34,7 +34,7 @@ final class LoadMoreRowTests: XCTestCase {
         wait(3)
         XCTAssertTrue(list(20).exists, "Nothing is loaded before people reach the last row")
         for shown in [40, 60, 80] {
-            for _ in 0..<12 where !list(shown).exists { app.window.swipeUp() }
+            for _ in 0..<12 where !list(shown).exists { app.swipeUp() }
             XCTAssertTrue(list(shown).waitForExistence(timeout: 5), "The next page after the last row was reached")
             wait(3)
             XCTAssertTrue(list(shown).exists, "One page, not two")
@@ -47,9 +47,9 @@ final class LoadMoreRowTests: XCTestCase {
         let app = try ScreenRecorder("loadmorerow-slow-measured", scene: "LoadMoreRow/slow").app
         func list(_ shown: Int) -> XCUIElement { app.collectionViews["shown-\(shown)"] }
         XCTAssertTrue(list(20).waitForExistence(timeout: 10))
-        for _ in 0..<2 { app.window.swipeUp(velocity: .fast) }
-        for _ in 0..<2 { app.window.swipeDown(velocity: .fast) }
-        for _ in 0..<2 { app.window.swipeUp(velocity: .fast) }
+        for _ in 0..<2 { app.swipeUp(velocity: .fast) }
+        for _ in 0..<2 { app.swipeDown(velocity: .fast) }
+        for _ in 0..<2 { app.swipeUp(velocity: .fast) }
         XCTAssertTrue(list(40).waitForExistence(timeout: 20), "The page comes")
         // As long as a second one would need.
         wait(10)

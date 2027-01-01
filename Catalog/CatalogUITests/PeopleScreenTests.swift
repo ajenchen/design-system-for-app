@@ -44,11 +44,11 @@ final class PeopleScreenTests: XCTestCase {
         contacts.shoot("contacts-dark")
         XCUIDevice.shared.appearance = .light
         contacts.pause(1)
-        contacts.app.window.swipeUp()
+        contacts.app.swipeUp()
         contacts.pause(1)
         contacts.shoot("contacts-below")
         contacts.open(largest: true)
-        contacts.app.window.swipeUp()
+        contacts.app.swipeUp()
         contacts.pause(1)
         contacts.shoot("contacts-below-largest")
 

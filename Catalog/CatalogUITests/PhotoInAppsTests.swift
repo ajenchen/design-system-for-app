@@ -50,7 +50,7 @@ final class PhotoInAppsTests: XCTestCase {
             photos.tap("CollectionsTab", "選集", "Collections")
             photos.pause(3)
             photos.shoot(look)
-            photos.app.window.swipeUp(velocity: .slow)
+            photos.app.swipeUp(velocity: .slow)
             photos.pause(1)
             photos.shoot("\(look)-scrolled")
         }

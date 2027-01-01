@@ -31,8 +31,8 @@ if (unknown.length) throw Error(unknown.join('\n'))
 rmSync(target, { recursive: true, force: true })
 
 for (const file of files('Package.swift', 'LICENSE', 'Sources')) {
-  // The measures of the specifications need the recordings of this repository.
-  if (!file.endsWith('.measures.json')) cpSync(join(root, file), join(stage, file))
+  // What is compared with the recordings of iOS in this repository is of no use without them.
+  if (!/\.(?:measures|pairs)\.json$/.test(file)) cpSync(join(root, file), join(stage, file))
 }
 for (const file of files('packaging')) cpSync(join(root, file), join(stage, relative('packaging', file)))
 

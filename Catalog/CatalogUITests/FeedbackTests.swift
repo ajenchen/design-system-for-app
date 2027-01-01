@@ -39,7 +39,7 @@ final class FeedbackTests: XCTestCase {
                 XCTAssertEqual(one.middle, other.middle, accuracy: 0.7, "\(one.name), \(look)")
             }
             for button in app.buttons.matching(identifier: "借出").allElementsBoundByIndex.map(\.frame)
-            where button.midX > app.window.frame.midX {
+            where button.midX > app.frame.midX {
                 XCTAssertGreaterThanOrEqual(button.height, 43.9, "\(look)")
             }
         }
@@ -64,7 +64,7 @@ final class FeedbackTests: XCTestCase {
         let named = NSPredicate(format: "label IN %@", names)
         let all = [app.staticTexts, app.buttons].flatMap { $0.matching(named).allElementsBoundByIndex }
             .map { (name: $0.label, frame: $0.frame) }
-            .filter { ($0.frame.midX < app.window.frame.midX) == isLeft }
+            .filter { ($0.frame.midX < app.frame.midX) == isLeft }
             .sorted { $0.frame.midY < $1.frame.midY }
         guard let title = all.first else { return [] }
         return all.map { ($0.name, $0.frame.midY - title.frame.midY) }
@@ -85,7 +85,7 @@ final class FeedbackTests: XCTestCase {
         try open("contentstate-section", of: "ContentState", "section")
         let retry = app.buttons["再試一次"].firstMatch
         XCTAssertTrue(retry.waitForExistence(timeout: 10))
-        XCTAssertGreaterThan(retry.frame.width, app.window.frame.width * 0.8, "The whole row")
+        XCTAssertGreaterThan(retry.frame.width, app.frame.width * 0.8, "The whole row")
         retry.tap()
         XCTAssertTrue(app.buttons["重試中⋯"].firstMatch.waitForExistence(timeout: 2), "It is working")
         XCTAssertTrue(retry.waitForExistence(timeout: 10), "It can be tried once more")
@@ -104,7 +104,7 @@ final class FeedbackTests: XCTestCase {
         try open("progress-long-job", of: "Progress", "long-job")
         let stop = app.buttons["取消上傳"].firstMatch
         XCTAssertTrue(stop.waitForExistence(timeout: 10), "An element of its own")
-        XCTAssertGreaterThan(stop.frame.width, app.window.frame.width * 0.8, "The whole row")
+        XCTAssertGreaterThan(stop.frame.width, app.frame.width * 0.8, "The whole row")
     }
 
     /// VoiceOver reads title, state and message in one go. The next step is a row, and all of it can be tapped.
@@ -117,7 +117,7 @@ final class FeedbackTests: XCTestCase {
         let notice = app.descendants(matching: .any).matching(said).firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 10), "One element")
         let step = app.buttons["看借用中的器材"].firstMatch
-        XCTAssertGreaterThan(step.frame.width, app.window.frame.width * 0.8, "The whole row")
+        XCTAssertGreaterThan(step.frame.width, app.frame.width * 0.8, "The whole row")
         app.buttons["再試一次"].firstMatch.tap()
         XCTAssertTrue(app.buttons["重試中⋯"].firstMatch.waitForExistence(timeout: 2), "It is working")
     }

@@ -121,7 +121,7 @@ final class ItemHeaderTests: XCTestCase {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
         let bar = app.navigationBars.firstMatch
         let middle = bar.frame.insetBy(dx: bar.frame.width / 4, dy: 8)
-        let pieces = try Picture(app.screenshot().image, width: app.window.frame.width).pieces(in: middle)
+        let pieces = try Picture(app.screenshot().image, width: app.frame.width).pieces(in: middle)
         let texts = bar.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }
         print("NAME \(moment): drawn \(pieces), in the tree \(texts)")
         return !pieces.isEmpty
