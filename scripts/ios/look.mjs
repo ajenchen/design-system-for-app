@@ -12,6 +12,7 @@
 //             every list with a bar
 //   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
 //   出了那一列 something in a row reaches over the edge of that row, so it is cut or lies on the next one
+//   時間底下  a row that scrolls sideways on an iPhone Duo goes on below the clock and the buttons at the side, which cover it
 //   標題兩次  a bar shows its small title and keeps the room of the large one, which iOS then draws over the first row
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
 //   透出藍底  a tag or picture on a row that iOS fills with the accent colour lets that colour through, so nobody can read it:
@@ -119,6 +120,20 @@ function outOfRow({ things }) {
   return [...out.values()]
 }
 
+/** Beside the cards of an iPhone Duo iOS keeps this much for the clock and the buttons, folded and open on its side. */
+const [sideOfDuo, screensWithSide] = [84, ['466x678', '951x669']]
+function underClock({ things, screen }) {
+  if (!screensWithSide.includes(`${screen.width}x${screen.height}`)) return []
+  const side = screen.right - sideOfDuo
+  // A page that scrolls up and down is as high as the screen, and its words end before the side by themselves. A question of
+  // iOS lies over the clock: equipment-loan-borrow-duo-folded.
+  const isRow = (one) => one.type === 'ScrollView' && !one.overlay && one.height < screen.height / 2 && one.right > side + 1
+  return things.filter(isRow).flatMap((row) => {
+    const part = things.find((one) => leaves.has(one.type) && one.scrollers?.includes(row) && one.x < screen.right && one.right > side + 1)
+    return part ? [{ kind: '時間底下', a: part, b: { type: '時間那一欄', label: '' }, by: part.right - side }] : []
+  })
+}
+
 /** iOS names only one of the two titles, so the other one shows only as room in which nothing stands. */
 const titledTwice = ({ things }) => things.filter((one) => one.type === 'NavigationBar' && one.height > 90).flatMap((bar) => {
   const parts = things.filter((one) => one.bar === bar && one !== bar && one.height > 0)
@@ -177,7 +192,7 @@ function lookAt(folder, example, state, { room, isShown }) {
   if (!recording.screen) return found
   const page = read(recording)
   // Also on a page that only proves something: the longest dates were cut on one of them, and nobody looked there.
-  found.push(...[...outOfRow(page), ...titledTwice(page)].map((one) => named(example, { state, ...one })))
+  found.push(...[...outOfRow(page), ...titledTwice(page), ...(example.startsWith('ioslayout-') ? [] : underClock(page))].map((one) => named(example, { state, ...one })))
   if (!isShown || !existsSync(join(folder, example, `${state}.png`))) return found
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
@@ -229,6 +244,7 @@ function selftest() {
   provesTitledTwice()
   provesLetsThrough()
   provesWithoutGround()
+  provesUnderClock()
   provesAlike()
   provesCards()
   provesSpoken()
@@ -289,6 +305,14 @@ function provesWithoutGround() {
   const hits = (inside, beside) => withoutGround({ things: [filter], ours: [bar] }, (x) => (x > filter.x ? inside : beside)).length
   const [white, column] = [[255, 255, 255], [56, 59, 63]]
   assert.deepEqual([hits(white, white), hits([60, 61, 65], column), hits([235, 235, 236], white), hits([28, 30, 32], column)], [1, 1, 0, 0])
+}
+
+/** The filters of a folded iPhone Duo as they were, and as they end beside the clock. Upright an open one has no such side. */
+function provesUnderClock() {
+  const row = (width, [w, h] = [466, 678]) => underClock(read({ screen: [0, 0, w, h], system: { type: 'Application', frame: [0, 0, w, h], children: [
+    { type: 'ScrollView', frame: [0, 0, width, 159], children: [{ type: 'Button', label: '地點', frame: [296, 82, 194, 77] }] },
+  ] } })).map(({ a, by }) => `${a.label} ${by}`)
+  assert.deepEqual([row(466), row(382), row(669, [669, 951])], [['地點 108'], [], []])
 }
 
 /** On an upright iPad the sidebar lies over the list of the page, whose bar with a large title is higher. */
