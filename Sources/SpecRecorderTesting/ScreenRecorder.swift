@@ -103,7 +103,10 @@ public final class ScreenRecorder {
     public func restart(_ look: Look = .standard, scene: String? = nil) throws {
         let scene = scene ?? self.scene
         try driver.show(scene, look: look)
-        guard !app.otherElements["missing-example"].exists else { throw Problem(description: "\(scene ?? name) does not exist") }
+        // Its symbol and its text have the name, not the view around them.
+        guard !app.descendants(matching: .any).matching(identifier: "missing-example").firstMatch.exists else {
+            throw Problem(description: "\(scene ?? name) does not exist")
+        }
     }
 
     /// Does something to a control the way a person would, and remembers where that control was: the flow draws its line from there.
