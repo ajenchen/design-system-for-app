@@ -5,7 +5,7 @@ import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, re
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deserialize, serialize } from 'node:v8'
-import { root } from './project.mjs'
+import { build } from './project.mjs'
 
 const hash = (...parts) => parts.reduce((all, one) => all.update(one), createHash('sha1')).digest('base64')
 
@@ -36,7 +36,7 @@ function endOf(picture) {
  */
 export function keeper(url) {
   const [code, answers] = [hash(...codeBehind(url).values()), new Map()]
-  const home = join(root, 'build/kept', basename(fileURLToPath(url), '.mjs'))
+  const home = join(build, 'kept', basename(fileURLToPath(url), '.mjs'))
   let changed
   const save = () => {
     if (!changed || process.env.CI) return

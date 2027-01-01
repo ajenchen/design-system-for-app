@@ -41,7 +41,7 @@ network_back() {
   [ -z "${follower:-}" ] || kill "$follower" 2> /dev/null || true
   follower=
 }
-trap 'cd "$work"; network_back; cp ./*/build/*.log "$back" 2> /dev/null || true' EXIT
+trap 'cd "$work"; network_back; cp ./*/apps/*/build/*.log "$back" 2> /dev/null || true' EXIT
 outside=(https://registry.npmjs.org/ https://developer.apple.com/ https://github.com/ https://1.1.1.1/)
 reached() { for address in "${outside[@]}"; do ! curl -sS -o /dev/null --connect-timeout 5 --max-time 20 "$address" 2> /dev/null || echo "$address"; done; }
 
@@ -75,9 +75,8 @@ bare bash "$folder/record.sh" || failed=1
 cp "$folder-from-mac.tgz" "$back"
 
 echo "== The app for the store has nothing of the recorder"
-cd "$folder"
-app=$(jq -r .app app-design-system.json)
-project=$(echo "$app"/*.xcodeproj)
+cd "$folder"/apps/*
+project=$(echo *.xcodeproj)
 scheme=$(basename "$project" .xcodeproj)
 bare xcodebuild build -project "$project" -scheme "$scheme" -configuration Release -destination generic/platform=iOS \
   -derivedDataPath build/release CODE_SIGNING_ALLOWED=NO > build/release.log 2>&1 ||
@@ -89,7 +88,7 @@ if grep -rlE "$traces" "build/release/Build/Products/Release-iphoneos/$scheme.ap
   echo "The release build has parts of the recorder." >&2
   exit 1
 fi
-cd ..
+cd "$work"
 
 if [ -n "$storybook" ]; then
   echo "== The packed Storybook opens without Node"

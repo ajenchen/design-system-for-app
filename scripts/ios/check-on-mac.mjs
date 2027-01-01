@@ -16,7 +16,8 @@ const models = Object.fromEntries([...readFileSync(join(here, 'record.sh'), 'utf
 for (const device of Object.keys(devices)) assert.ok(models[device], `record.sh has no simulator for ${device}`)
 
 const work = mkdtempSync(join(tmpdir(), 'on-mac-'))
-const app = join(work, 'garden-club')
+const product = join(work, 'garden-club')
+const app = join(product, 'apps/garden-club')
 const [tools, programs, build] = [join(work, 'tools'), join(work, 'programs'), join(app, 'build')]
 const write = (path, text) => writeFileSync(path, text, { mode: 0o755 })
 const program = (name, text) => write(join(programs, name), `#!/bin/bash\n${text}\n`)
@@ -27,7 +28,7 @@ cpSync(join(here, 'on-mac.sh'), join(tools, 'on-mac.sh'))
 const recorder = `#!/bin/bash
 ${Object.entries(models).map(([device, model]) => `  ${device}) model="${model}" ;;`).map((line) => `: '\n${line}\n'`).join('\n')}
 if [ "$2" = build ]; then
-  [ ! -f broken-swift ] || { echo "$PWD/apps/garden-club/A.swift:3:5: error: cannot find 'Tga' in scope"; exit 1; }
+  [ ! -f broken-swift ] || { echo "$PWD/A.swift:3:5: error: cannot find 'Tga' in scope"; exit 1; }
   echo "all of what Xcode said" > build/build.log
   exit
 fi
@@ -56,7 +57,7 @@ function record({ system = 'Darwin', xcode = 'Xcode 27.0\nBuild version 27A1', r
     *) echo "$*" >> ${join(work, 'made')} ;;
   esac`)
   // Nothing of what this computer has besides: a Mac without Node has these.
-  const { status, stdout, stderr } = spawnSync('/bin/bash', [join(tools, 'on-mac.sh'), ...args], { cwd: app, encoding: 'utf8', env: { HOME: work, PATH: `${programs}:/usr/bin:/bin` } })
+  const { status, stdout, stderr } = spawnSync('/bin/bash', [join(tools, 'on-mac.sh'), ...args], { cwd: args.length > 0 ? product : app, encoding: 'utf8', env: { HOME: work, PATH: `${programs}:/usr/bin:/bin` } })
   return { status, says: stdout + stderr, made: existsSync(join(work, 'made')) ? readFileSync(join(work, 'made'), 'utf8').trim().split('\n') : [] }
 }
 
@@ -87,7 +88,7 @@ try {
   assert.deepEqual(record({ simulators: Object.values(models) }).made, [])
 
   const back = join(work, 'garden-club-from-mac.tgz')
-  const inside = (path) => spawnSync('tar', ['-xzOf', back, path], { encoding: 'utf8' }).stdout
+  const inside = (path, of = 'apps/garden-club') => spawnSync('tar', ['-xzOf', back, `${of}/build/${path}`], { encoding: 'utf8' }).stdout
   const packed = (more) => {
     rmSync(back, { force: true })
     return record(more, '--pack')
@@ -108,6 +109,16 @@ try {
   assert.equal(again('slow').status, 0)
   assert.equal(again('hangs').status, 1)
   assert.equal(readFileSync(join(build, 'tried'), 'utf8'), 'hangs\nhangs\n')
+
+  // Another app in the same product: both are recorded, each in its own folder, and one that fails does not stop the other.
+  const second = 'apps/shop/app'
+  mkdirSync(join(product, second, 'build'), { recursive: true })
+  writeFileSync(join(product, second, 'build/to-record.json'), JSON.stringify([{ name: 'loan', device: 'iphone', all: 'b1' }]))
+  const both = packed({ list: [flows[0], { name: 'broken', device: 'iphone', all: 'a3' }] })
+  assert.equal(both.status, 1)
+  assert.match(both.says, /^== apps\/garden-club$[^]*^Not everything worked\.$[^]*^== apps\/shop\/app$[^]*^Everything is recorded\.$/m)
+  assert.deepEqual([undefined, second].map((of) => JSON.parse(inside('recordings/sources.json', of))), [{ loan: { all: 'a1' } }, { loan: { all: 'b1' } }])
+  rmSync(join(product, second), { recursive: true })
 
   // Swift that does not compile: nothing is recorded, and the file says where the mistake is, as the repository names it.
   writeFileSync(join(app, 'broken-swift'), '')

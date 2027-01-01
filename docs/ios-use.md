@@ -41,12 +41,12 @@ app 自己有同名的型別時（例如 `Tag`、`Photo`、`Comment`），元件
 
 ## 加到已經有網頁的產品
 
-在設計系統的產品 repo 根目錄執行 `npx @qijenchen/app-design-system add garden-club`。要跟網頁在同一個產品，加上 `--in apps/<產品>/app`。它先列出會寫哪些檔案，看過以後加上 `--yes` 才寫。
+在設計系統的產品 repo 根目錄執行 `npx @qijenchen/app-design-system add garden-club`。要跟網頁在同一個產品，加上 `--in apps/<產品>/app`。它先列出會寫哪些檔案，看過以後加上 `--yes` 才寫。再做一個 app，就再執行一次。
 
-- 新增 `apps/garden-club/`（Xcode 專案、第一個畫面和流程、它自己的 Storybook 設定）和 `app-design-system.json`。
+- 新增 `apps/garden-club/`：Xcode 專案、第一個畫面和流程、它自己的 Storybook 和 `app-design-system.json`。
 - 修改 `package.json`、`.gitignore`，並在 `governance/overlay.md` 最後加一節，前後有記號。網頁的程式、網頁的 Storybook 和你自己的規則一個字都不改。
 - 有還沒 commit 的修改、名稱已經有人用、設計系統太舊時，它不寫，會說怎麼解決。
-- repo 自己有檢查把 `apps/` 裡都當成網頁的，要略過 `app-design-system.json` 的 `app` 寫的資料夾。
+- repo 自己有檢查把 `apps/` 裡都當成網頁的，要略過有 `app-design-system.json` 的資料夾。
 
 從網頁做成 app 的順序寫在套件的 `ios-workflow.md`：列功能、讓使用者確認一次，替每個畫面找 iOS 做同一件事的地方、量好，最後才做。
 
@@ -137,7 +137,7 @@ npx @qijenchen/app-design-system init garden-club --closed-network
 npm run ios:build-storybook -- --package
 ```
 
-`build/storybook-package/` 裡會有一個 `.tgz`。帶進去，用 `tar -xzf <檔案>` 解開，再執行一行。它會打開瀏覽器，不用裝任何東西，也不用網路：
+app 資料夾的 `build/storybook-package/` 裡會有一個 `.tgz`。帶進去，用 `tar -xzf <檔案>` 解開，再執行一行。它會打開瀏覽器，不用裝任何東西，也不用網路：
 
 | 電腦 | 執行 |
 |---|---|

@@ -117,7 +117,7 @@ const planWith = (from, to) => of(plan, () => {
   return goodPlan.replace(from, to)
 })
 const words = `${app}/Starter/words.json`
-const settings = 'app-design-system.json'
+const settings = `${app}/app-design-system.json`
 const web = 'node_modules/@qijenchen/design-system'
 /** The design system in another version, and with this file changed. */
 const webIn = (version, file, change) => ({ ...of(`${web}/package.json`, (text) => JSON.stringify({ ...JSON.parse(text), version })), ...(file && of(`${web}/src/tokens/${file}`, change)) })
@@ -242,7 +242,18 @@ const invented = ['EmptySelection', 'cardStyle', 'ParcelCard', 'remindAll', 'Pri
 const names = JSON.stringify([...new Set(['Sources', 'Catalog', 'packaging/template'].flatMap((one) => readdirSync(join(here, one), { recursive: true }).filter((file) => file.endsWith('.swift')).map((file) => join(here, one, file)))
   .concat(fileURLToPath(import.meta.url)).flatMap((file) => readFileSync(file, 'utf8').match(/\w+/g)))].filter((name) => !invented.includes(name)))
 
-/** The template with its app in `place`, as `init` and `add` write it. The project is what `pack.mjs` puts in. */
+const ours = 'node_modules/@qijenchen/app-design-system'
+/** The library in a product. */
+function install(folder) {
+  mkdirSync(join(folder, ours), { recursive: true })
+  for (const part of ['Sources', 'packaging/template', 'packaging/ios-workflow.md', 'packaging/package.json']) symlinkSync(join(here, part), join(folder, ours, part.replace('packaging/', '')))
+  mkdirSync(join(folder, 'build'), { recursive: true })
+  writeFileSync(join(folder, 'build/apple-names.json'), names)
+}
+/** What `pack.mjs` puts in the template. */
+const projectOfTemplate = 'relativePath = "../../node_modules/@qijenchen/app-design-system";\n'
+
+/** The template with its app in `place`, as `init` and `add` write it. */
 function makeProduct(folder, changes, place = app) {
   const inPlace = (text) => named(text, { name: 'starter', module: 'Starter', app: place })
   const write = (path, text) => {
@@ -254,18 +265,14 @@ function makeProduct(folder, changes, place = app) {
     const from = join(entry.parentPath, entry.name)
     write(inPlace(relative(template, from)), inPlace(readFileSync(from, 'utf8')))
   }
-  write(`${place}/Starter.xcodeproj/project.pbxproj`, inPlace('relativePath = "../../node_modules/@qijenchen/app-design-system";\n'))
-  mkdirSync(join(folder, 'node_modules/@qijenchen'), { recursive: true })
-  const ours = join(folder, 'node_modules/@qijenchen/app-design-system')
-  mkdirSync(ours)
-  for (const part of ['Sources', 'packaging/template', 'packaging/ios-workflow.md', 'packaging/package.json']) symlinkSync(join(here, part), join(ours, part.replace('packaging/', '')))
+  write(`${place}/Starter.xcodeproj/project.pbxproj`, inPlace(projectOfTemplate))
+  install(folder)
   // A design system that is another one is a copy, because everybody here uses the real one.
   if (Object.keys(changes).some((path) => path.startsWith(`${web}/`))) for (const part of ['package.json', 'src/tokens']) cpSync(join(here, web, part), join(folder, web, part), { recursive: true })
   else symlinkSync(join(here, web), join(folder, web))
-  write(settings, JSON.stringify({ ...JSON.parse(readFileSync(join(folder, settings), 'utf8')), version: JSON.parse(readFileSync(join(ours, 'package.json'), 'utf8')).version }))
+  write(inPlace(settings), JSON.stringify({ ...JSON.parse(readFileSync(join(folder, inPlace(settings)), 'utf8')), version: JSON.parse(readFileSync(join(folder, ours, 'package.json'), 'utf8')).version }))
   writeFileSync(join(folder, 'package.json'), '{}')
-  mkdirSync(join(folder, 'build'))
-  writeFileSync(join(folder, 'build/apple-names.json'), names)
+  write('governance/lock.json', '{}')
   for (const [path, change] of Object.entries(changes)) {
     const before = [view, project, settings].includes(path) || path.endsWith('registration.flow.json') || path.startsWith(`${web}/`) ? readFileSync(join(folder, inPlace(path)), 'utf8') : ''
     const text = change(before)
@@ -273,10 +280,10 @@ function makeProduct(folder, changes, place = app) {
     write(inPlace(path), text)
   }
 }
-async function run(changes, index, place) {
+async function run(changes, index, place = app) {
   const folder = join(work, String(index))
   makeProduct(folder, changes, place)
-  return promisify(execFile)(process.execPath, [check], { cwd: folder }).then(({ stdout }) => ({ stdout, code: 0 }), ({ stdout, stderr, code }) => ({ stdout: stdout + stderr, code }))
+  return promisify(execFile)(process.execPath, [check], { cwd: join(folder, place) }).then(({ stdout }) => ({ stdout, code: 0 }), ({ stdout, stderr, code }) => ({ stdout: stdout + stderr, code }))
 }
 
 // ── What nobody has done yet ─────────────────────────────────────────────────────────────
@@ -362,19 +369,23 @@ for (const entry of readdirSync(join(deep, beside), { recursive: true, withFileT
 
 const kit = join(work, 'kit')
 cpSync(join(here, 'packaging'), kit, { recursive: true })
-mkdirSync(join(kit, 'tools'))
-writeFileSync(join(kit, 'tools/web-colors.json'), '{ "version": "1.0.0" }')
+symlinkSync(join(here, 'scripts/ios'), join(kit, 'tools'))
 writeFileSync(join(kit, 'security-pins.json'), '{ "overrides": { "leaf": "2.0.0" }, "lock": {} }')
-const { planApp } = await import(pathToFileURL(join(kit, 'cli/app.mjs')))
+mkdirSync(join(kit, 'template', app, 'Starter.xcodeproj'))
+writeFileSync(join(kit, 'template', project), projectOfTemplate)
+const { planApp, writeApp } = await import(pathToFileURL(join(kit, 'cli/app.mjs')))
 const shop = join(work, 'web')
+const webProduct = { 'package.json': JSON.stringify({ dependencies: { '@qijenchen/design-system': JSON.parse(readFileSync(join(here, web, 'package.json'), 'utf8')).version } }), 'governance/lock.json': '{}', 'apps/shop/package.json': '{}' }
+function put(folder, files) {
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true })
+    writeFileSync(join(folder, path), text)
+  }
+}
 /** What is in the way in a product with these files, and what the plan pins. */
 function planned(files, packages = {}) {
   rmSync(shop, { recursive: true, force: true })
-  const all = { 'package.json': '{ "dependencies": { "@qijenchen/design-system": "1.0.0" } }', 'governance/lock.json': '{}', 'apps/shop/package.json': '{}', 'package-lock.json': JSON.stringify({ packages }), ...files }
-  for (const [path, text] of Object.entries(all)) {
-    mkdirSync(dirname(join(shop, path)), { recursive: true })
-    writeFileSync(join(shop, path), text)
-  }
+  put(shop, { ...webProduct, 'package-lock.json': JSON.stringify({ packages }), ...files })
   return planApp(shop, 'shop-app', { '--in': beside })
 }
 const inTheWay = { 'plan.md': [], 'README.md': [`${beside}/README.md is there already`], 'ShopApp/ShopAppApp.swift': [`${beside}/ShopApp/ShopAppApp.swift is there already`] }
@@ -390,6 +401,71 @@ for (const [name, packages, wanted] of pinned) {
   const { raised, changes: written } = planned({}, packages)
   if (raised.length !== wanted || /"leaf"/.test(written.find(({ path }) => path === 'package.json').text) !== wanted > 0) problems.push(`產品的 leaf ${name}時，add 寫了 ${raised.join('、') || '沒有'}`)
 }
+// ── Two apps in one repository ────────────────────────────────────────────────────────────────────────────────────────────
+
+// Both still have the flow of the template, so everything that is kept by the name of a flow would be there twice.
+const pair = join(work, 'pair')
+const [loansApp, clubsApp] = [beside, 'apps/clubs']
+put(pair, webProduct)
+install(pair)
+symlinkSync(join(here, web), join(pair, web))
+const addTo = (name, given = {}) => {
+  const plan = planApp(pair, name, given)
+  if (plan.problems.length === 0) writeApp(pair, plan)
+  return plan.problems
+}
+const command = (args, folder = '.') => promisify(execFile)(process.execPath, [join(kit, 'cli/app-design-system.mjs'), ...args], { cwd: join(pair, folder) })
+  .then(({ stdout, stderr }) => ({ says: stdout + stderr, code: 0 }), ({ stdout, stderr, code }) => ({ says: stdout + stderr, code }))
+async function twoApps() {
+  const wrong = (what, { says, code }, isRight) => isRight || problems.push(`兩個 app，${what}（${code}）：\n${says}`)
+  for (const [name, given] of [['loans', { '--in': loansApp }], ['clubs']]) {
+    const said = addTo(name, given)
+    if (said.length > 0) return problems.push(`兩個 app，加 ${name} 時 add 說：${said.join('；')}`)
+  }
+  const again = addTo('loans', { '--in': 'apps/shop/second' })
+  if (!again.some((one) => one.includes(`also the name of ${loansApp}`))) problems.push(`兩個 app 同名，add 說：${again.join('；') || '沒有問題'}`)
+
+  const sections = readFileSync(join(pair, 'governance/overlay.md'), 'utf8').match(/: end -->/g).length
+  if (sections !== 1) problems.push(`兩個 app，規則寫了 ${sections} 次`)
+
+  const fine = await command(['check'])
+  wrong('都對', fine, fine.code === 0 && fine.says.match(/範例沒有問題/g)?.length === 2)
+  const screen = join(pair, clubsApp, 'Clubs/WorkshopRegistration/WorkshopsView.swift')
+  const text = readFileSync(screen, 'utf8')
+  writeFileSync(screen, yellow[view](text))
+  const faulty = await command(['check'])
+  wrong('第二個有錯', faulty, faulty.code === 1 && faulty.says.includes(`${clubsApp}/Clubs/`) && !faulty.says.includes(`${loansApp}/Loans/`))
+  for (const [args, folder] of [[['check', '--app', loansApp]], [['check'], 'apps/shop']]) {
+    const alone = await command(args, folder)
+    wrong(`只檢查沒有錯的：${args.join(' ')}`, alone, alone.code === 0 && alone.says.match(/範例沒有問題/g)?.length === 1 && !alone.says.includes('=='))
+  }
+  writeFileSync(screen, text)
+
+  const which = await command(['record', '--only', 'workshop-registration', '--list'])
+  wrong('說一條流程，沒說哪一個 app', which, which.code === 1 && [loansApp, clubsApp].every((one) => which.says.includes(`--app ${one}`)))
+
+  const titles = (folder) => /title: '([^']+)'/.exec(readFileSync(join(pair, folder, '.storybook/flows/workshop-registration/index.story.tsx'), 'utf8'))?.[1]
+  const stories = await command(['stories'])
+  wrong('Storybook 的頁名', stories, stories.code === 0 && titles(loansApp).startsWith('Apps/loans/') && titles(clubsApp).startsWith('Apps/clubs/'))
+
+  // One of them is recorded: the other one has the same flows, and is not.
+  const wanted = JSON.parse(await listed('build/to-record.json'))
+  put(pair, { [`${loansApp}/build/recordings/sources.json`]: JSON.stringify(Object.fromEntries(wanted.map(({ name, all: print }) => [name, { all: print }]))) })
+  const left = await command(['record', '--changed', '--list'])
+  wrong('一個錄過了', left, left.code === 0 && left.says.match(/^workshop-registration$/gm)?.length === 1 && left.says.match(/No flow has changed/g)?.length === 1)
+}
+/** A file of the first app in what goes to the Mac. Both are in there, and the library once. */
+async function listed(path) {
+  const { says, code } = await command(['handoff'])
+  const file = join(pair, 'build/pair-for-mac.tgz')
+  const inFile = code === 0 ? (await promisify(execFile)('tar', ['-tzf', file], { maxBuffer: 1e9 })).stdout.split('\n') : []
+  const missing = [loansApp, clubsApp].flatMap((one) => ['app-design-system.json', path]
+    .map((name) => `pair/${one}/${name}`)).concat('pair/record.sh', `pair/${ours}/package.json`).filter((one) => !inFile.includes(one))
+  if (missing.length > 0) problems.push(`兩個 app，帶去 Mac 的檔案少了 ${missing.join('、')}：\n${says}`)
+  return missing.length > 0 ? '[]' : (await promisify(execFile)('tar', ['-xzOf', file, `pair/${loansApp}/${path}`])).stdout
+}
+await twoApps()
+
 // What the README of the app says about its folders is so in the template.
 const starter = join(here, 'packaging/template', app)
 for (const [, path] of readFileSync(join(starter, 'README.md'), 'utf8').matchAll(/^\|.*?\|(.*)\|$/gm).flatMap(([, cell]) => [...cell.matchAll(/`([^`]+)`/g)])) {
@@ -426,7 +502,7 @@ const changes = {
 const several = join(work, 'several')
 makeProduct(several, Object.fromEntries(Object.entries(twoFlows).map(([path, text]) => [path, () => text])))
 const { outdated, sourcesOfFlows } = await (async () => {
-  process.chdir(several)
+  process.chdir(join(several, app))
   return import('./flow-sources.mjs')
 })()
 const before = Object.fromEntries(sourcesOfFlows().map(({ name, all: print }) => [name, { all: print }]))

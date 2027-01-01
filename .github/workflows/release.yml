@@ -387,7 +387,7 @@ jobs:
         if: '!cancelled()'
         with:
           name: starter-storybook
-          path: build/npm/product/build/storybook
+          path: build/npm/product/apps/community-classes/build/storybook
           if-no-files-found: warn
 
   publish:

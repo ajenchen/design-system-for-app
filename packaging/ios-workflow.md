@@ -104,13 +104,15 @@
 
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
-| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有的名稱和元件庫沒有的參數；別的錯，到 Mac 建置時才知道 |
+| `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。名稱和元件庫的參數寫錯找得到；別的錯，到 Mac 建置時才知道 |
 | `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
 | `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。開著時改了 flow.json，執行 `npm run ios:stories` |
-| `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`；`-- --package` 裝成一個檔案 |
+| `npm run ios:build-storybook` | 做出網站用的 Storybook；`-- --package` 裝成一個檔案 |
 | `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 跟錄影一樣；`-- --library` 也看元件庫 |
-| `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 換裝置，`all` 是每一種 |
+| `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 或 `all` |
 | `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影 |
+
+好幾個 app 時每個都做，`-- --app apps/<app>` 只做一個。
 
 | 在 Mac | 用途 |
 |---|---|

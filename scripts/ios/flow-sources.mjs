@@ -7,11 +7,11 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { products, recordings } from './definitions.mjs'
-import { app, definitions, root, scheme, settings } from './project.mjs'
+import { app, build, definitions, root, scheme, settings } from './project.mjs'
 import { plan as planStates } from './states.mjs'
 import { blocksIn, withoutComments, wordsIn, wordsOf } from './swift-names.mjs'
 
-export const recordingsFolder = join(root, 'build/recordings')
+export const recordingsFolder = join(build, 'recordings')
 const written = join(recordingsFolder, 'sources.json')
 
 const isIn = (folder, file) => !relative(folder, file).startsWith('..')

@@ -27,7 +27,7 @@ export function run(folder, [command, ...rest], stdout = 'inherit') {
 /** A text of the template for the app `garden-club`, in Swift `GardenClub`, in its folder. The template is two folders deep. */
 export const named = (text, { name, module, app }) => text
   .replace(/(?:\.\.\/)+(?=node_modules\/)/g, (up) => `${up}${'../'.repeat(app.split('/').length - 2)}`)
-  .replaceAll('apps/starter', app).replaceAll('Starter', module).replaceAll('starter', name)
+  .replace(/apps\/starter|[Ss]tarter/g, (one) => ({ Starter: module, starter: name })[one] ?? app)
 
 /** The commands themselves stay in the package, so an update brings the new ones. */
 export const ownScripts = {

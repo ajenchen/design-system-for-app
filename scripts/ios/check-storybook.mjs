@@ -27,10 +27,10 @@ import { gunzipSync } from 'node:zlib'
 import { aboutStoryId, devices, isSet } from '../../apps/template/src/ios/graph.ts'
 import { launch } from './browser.mjs'
 import { components, needsAll, recordings, reportMissing } from './definitions.mjs'
-import { library, root, site } from './project.mjs'
+import { build, library, site } from './project.mjs'
 import { serve } from './serve.mjs'
 
-const pictures = join(root, 'build/storybook-check')
+const pictures = join(build, 'storybook-check')
 rmSync(pictures, { recursive: true, force: true })
 mkdirSync(pictures, { recursive: true })
 const readJson = (path) => JSON.parse(readFileSync(join(site, path), 'utf8'))

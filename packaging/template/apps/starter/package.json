@@ -4,6 +4,6 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "npm --prefix ../.. run ios:check"
+    "build": "app-design-system check"
   }
 }

@@ -36,7 +36,7 @@ import { components, recordings } from './definitions.mjs'
 import { keeper } from './kept.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
 import { Picture, apart, isTint } from './pixels.mjs'
-import { readJson, root, specs } from './project.mjs'
+import { build, readJson, specs } from './project.mjs'
 import { faultsOfRows, selftest as provesRows } from './row-places.mjs'
 import { nameless, saidTwice, selftest as provesSpoken } from './spoken.mjs'
 
@@ -340,7 +340,7 @@ const onTheWay = (names) => names.filter((name) => !known.has(name) && !name.inc
 if (process.argv.includes('--selftest')) selftest()
 else if (isMainThread) {
   const options = process.argv.slice(2)
-  const folder = resolve(options.find((one) => one.startsWith('--recordings='))?.slice('--recordings='.length) ?? join(root, 'build/recordings'))
+  const folder = resolve(options.find((one) => one.startsWith('--recordings='))?.slice('--recordings='.length) ?? join(build, 'recordings'))
   const wanted = options.filter((one) => !one.startsWith('--'))
   const room = roomOfIOS(folder)
   if (room === undefined) {

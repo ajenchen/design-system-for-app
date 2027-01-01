@@ -1,7 +1,5 @@
 {
-  "app": "apps/starter",
-  "storybook": "apps/starter/.storybook",
-  "stories": "apps/starter/.storybook/flows",
+  "app": ".",
   "storyTitle": "Apps/starter/{product}/{flow}",
   "componentTitle": "Apps/starter/元件/{group}/{component}"
 }

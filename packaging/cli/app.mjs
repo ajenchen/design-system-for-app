@@ -1,11 +1,11 @@
 // The iOS app that `init` and `add` put into a repository of the design system. Everything is worked out first, and nothing
 // is written while something is in the way.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
+import { appsIn, settings } from './apps.mjs'
 import { designSystem, named, newer, own, ownScripts, packageRoot, read, stop, usePackage } from './product.mjs'
 
 export const template = join(packageRoot, 'template')
-export const settings = 'app-design-system.json'
 
 // A module with the name of one of Apple's hides that one, and the app does not compile.
 const taken = [
@@ -31,9 +31,8 @@ const marks = [
   `<!-- ${own.name}: end -->`,
 ]
 
-/** The section for the app as this version of the package, or the one in `from`, writes it. */
-export const sectionOf = (names, from = template) =>
-  `${marks[0]}\n\n${named(readFileSync(join(from, rules), 'utf8'), names).trim()}\n\n${marks[1]}`
+/** The section for the apps as this version of the package, or the one in `from`, writes it. */
+export const sectionOf = (from = template) => `${marks[0]}\n\n${readFileSync(join(from, rules), 'utf8').trim()}\n\n${marks[1]}`
 
 /** What stands between the marks, with them. */
 export function sectionIn(text) {
@@ -67,10 +66,10 @@ export function readOptions(args, known) {
 // ── What changes ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // npm leaves files with this name out of a package, so its lines are here.
-const ignored = (app) => ['xcuserdata/', '/build/', `${app}/.storybook/ui-flow/`, `${app}/.storybook/flows/`]
+const ignored = (app) => ['xcuserdata/', '/build/', `${app}/build/`, `${app}/.storybook/ui-flow/`, `${app}/.storybook/flows/`]
 
-/** What makes `npm run build`, and with it verify:consumer, check the app. */
-const checked = 'npm --prefix ../.. run ios:check'
+/** What makes `npm run build`, and with it verify:consumer, check the apps of a product. */
+const checked = 'app-design-system check'
 
 /**
  * What the app `name` in the repository `folder` needs: `files` that are new, `changes` of files that are there, each with
@@ -98,6 +97,8 @@ export function planApp(folder, name, given = {}) {
   const isBeside = app.split('/').length === 3
   if (!/^apps(\/[a-z0-9][a-z0-9._-]*){1,2}$/.test(app)) problems.push(`--in is apps/<product>/<folder> or apps/<folder>, in small letters, not ${app}.`)
   else if (isBeside && !contents(manifestOfProduct)) problems.push(`${manifestOfProduct} is not there. An app beside a web app uses the package.json of their product.`)
+  const same = appsIn(folder).find((other) => existsSync(join(other, `${module}.xcodeproj`)))
+  if (same && relative(folder, same) !== app) problems.push(`${name} is also the name of ${relative(folder, same)}, and one phone takes only one app of a name. Choose another one.`)
   if (isBeside && given['--package-name']) problems.push(`--package-name is for an app with a package.json of its own. ${app} uses ${manifestOfProduct}.`)
 
   const files = readdirSync(template, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
@@ -110,7 +111,7 @@ export function planApp(folder, name, given = {}) {
   if (!stories.includes('{flow}')) problems.push(`Each flow has a page of its own, so --stories needs {flow}: ${stories}/{flow}`)
   const pages = given['--components'] ?? `Apps/${name}/元件/{group}/{component}`
   if (!pages.includes('{component}')) problems.push(`Each component has a page of its own, so --components needs {component}: ${pages}/{component}`)
-  const chosen = { [`${app}/package.json`]: { name: packageName }, [settings]: { version: own.version, storyTitle: stories, componentTitle: pages } }
+  const chosen = { [`${app}/package.json`]: { name: packageName }, [`${app}/${settings}`]: { version: own.version, storyTitle: stories, componentTitle: pages } }
   for (const { path } of files) {
     if (existsSync(inFolder(path))) problems.push(`${path} is there already, and the app needs a file with this name.`)
   }
@@ -129,16 +130,16 @@ export function planApp(folder, name, given = {}) {
     const product = read(inFolder(manifestOfProduct))
     const build = product.scripts?.build
     const scripts = { ...product.scripts, build: build ? `${build} && ${checked}` : checked }
-    change(manifestOfProduct, JSON.stringify({ ...product, scripts }, null, 2) + '\n', ['build checks the app too, so verify:consumer does'])
+    if (!build?.includes(checked)) change(manifestOfProduct, JSON.stringify({ ...product, scripts }, null, 2) + '\n', ['build checks the app too, so verify:consumer does'])
   }
 
   const text = contents(rules)
-  if (text?.includes(marks[0])) problems.push(`${rules} has the rules of an iOS app already.`)
-  change(rules, `${(text ?? '# 這個產品的規則').trimEnd()}\n\n${sectionOf(names)}\n`, [`one section at the end, between two marks: ${text ? 'nothing of yours changes' : 'the file is new'}`])
+  // One section is for all apps.
+  if (!text?.includes(marks[0])) change(rules, `${(text ?? '# 這個產品的規則').trimEnd()}\n\n${sectionOf()}\n`, [`one section at the end, between two marks: ${text ? 'nothing of yours changes' : 'the file is new'}`])
 
   const ignore = contents('.gitignore') ?? ''
   const lines = ignored(app).filter((line) => !ignore.split('\n').includes(line))
-  if (lines.length) change('.gitignore', `${ignore.trimEnd()}\n\n# Xcode, and what is made for Storybook: the recorded screens and the stories that show them\n${lines.join('\n')}\n`, [lines.join(' ')])
+  if (lines.length) change('.gitignore', `${ignore.trimEnd()}\n\n# ${app}: what Xcode builds, the recorded screens and the stories that show them\n${lines.join('\n')}\n`, [lines.join(' ')])
   const owners = ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS'].find((path) => existsSync(inFolder(path)))
   return { names, app, module, files, changes, problems, raised: next.raised, chosen, packageName: isBeside ? undefined : packageName, stories, pages, owners }
 }

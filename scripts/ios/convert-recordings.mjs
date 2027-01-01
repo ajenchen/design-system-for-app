@@ -15,9 +15,9 @@ import { isFromTest, walkOf } from '../../apps/template/src/ios/graph.ts'
 import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { needsAll, recordings, reportMissing } from './definitions.mjs'
 import { shrink } from './pictures.mjs'
-import { root, specs as specsOfLibrary, storybook } from './project.mjs'
+import { build, specs as specsOfLibrary, storybook } from './project.mjs'
 
-const source = resolve(process.argv.slice(2).find((one) => !one.startsWith('--')) ?? join(root, 'build/recordings'))
+const source = resolve(process.argv.slice(2).find((one) => !one.startsWith('--')) ?? join(build, 'recordings'))
 const target = join(storybook, 'ui-flow')
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -499,7 +499,7 @@ async function convertFlow({ name, story, graph, component }, encode) {
 }
 
 // What plan-recordings.mjs left for a later run has the pictures of an earlier definition, so a new screen can be missing.
-const plan = join(root, 'build/plan.json')
+const plan = join(build, 'plan.json')
 const sources = join(source, 'sources.json')
 const [now, then] = [plan, sources].every(existsSync) ? [plan, sources].map(readJson) : [{}, {}]
 const isOutdated = ({ name }) => now[name] && now[name].all !== then[name]?.all

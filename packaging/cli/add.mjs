@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Puts an iOS app into a product of the design system that exists, such as one with web apps. It says what it will write,
-// and writes it only with --yes. The web apps and the rules of the product stay as they are.
+// Puts an iOS app into a product of the design system that exists, such as one with web apps or with an iOS app already. It
+// says what it will write, and writes it only with --yes. The other apps and the rules of the product stay as they are.
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { options, planApp, readOptions, settings, writeApp } from './app.mjs'
+import { options, planApp, readOptions, writeApp } from './app.mjs'
+import { settings } from './apps.mjs'
 import { lock, run, stop } from './product.mjs'
 
 const [name, ...rest] = process.argv.slice(2)
@@ -30,7 +31,7 @@ console.log(`Names that this repository can choose:${plan.packageName ? `\n  --p
   --components '${plan.pages}'
 `)
 if (plan.owners) console.log(`${plan.owners} says who looks at which folder. Add a line for the app, with the right owner: /${plan.app}/ @…\n`)
-console.log(`${plan.app} is an iOS app. A check of your own that takes everything in apps/ for a web app has to leave it out, and can read which one it is: "app" in ${settings}.\n`)
+console.log(`${plan.app} is an iOS app. A check of your own that takes everything in apps/ for a web app has to leave it out: the folders with ${settings}.\n`)
 if (!given['--yes']) {
   console.log(`Nothing is written yet. To do it, run the same command with --yes.`)
   process.exit()

@@ -1,10 +1,11 @@
 #!/bin/bash
-# The half of a recording that only a Mac can do: builds the app once, records the flows that build/to-record.json names and
-# writes down which code each of them shows. It needs macOS and Xcode 27 with the simulators of iOS 27, and nothing else: no
+# The half of a recording that only a Mac can do: builds the app in this folder once, records the flows that
+# build/to-record.json names and writes down which code each of them shows. It needs macOS and Xcode 27 with the simulators of iOS 27, and nothing else: no
 # Node, no Homebrew, no network. record.mjs writes the list and starts it, or packs all of it for another Mac:
 #
 #   on-mac.sh          here, for npm run ios:record
-#   on-mac.sh --pack   in the file of npm run ios:handoff: also packs what came out, and what Xcode said, for the way back
+#   on-mac.sh --pack   in the file of npm run ios:handoff: does it for each app, and packs what came out, and what Xcode said,
+#                      for the way back
 #
 # check-on-mac.mjs checks what it says about a Mac that misses something, and what goes back.
 set -euo pipefail
@@ -98,17 +99,24 @@ if [ "${1:-}" != --pack ]; then
   exit
 fi
 
-rm -rf build/logs
-mkdir -p build/logs
 status=0
-{ record && echo "Everything is recorded." || { echo "Not everything worked."; false; }; } 2>&1 | tee build/said.txt || status=1
-# Without the folder of this Mac, so that a line about an error leads to the file in the repository.
-sed "s|$PWD/||g" build/said.txt > build/logs/said.txt
-cp build/*.log build/logs/ 2> /dev/null || true
+lists=$(find apps -maxdepth 4 -path "*/$list" | sort)
 back=$(dirname "$PWD")/$(basename "$PWD")-from-mac.tgz
-mkdir -p build/recordings
+made=()
+for one in $lists; do
+  app=${one%"/$list"}
+  [ "$lists" = "$one" ] || printf '\n== %s\n' "$app"
+  rm -rf "$app/build/logs"
+  mkdir -p "$app/build/logs" "$app/build/recordings"
+  { (cd "$app" && bash "$tools/on-mac.sh") && echo "Everything is recorded." || { echo "Not everything worked."; false; }; } 2>&1 |
+    tee "$app/build/said.txt" || status=1
+  # Without the folder of this Mac, so that a line about an error leads to the file in the repository.
+  sed "s|$PWD/||g" "$app/build/said.txt" > "$app/build/logs/said.txt"
+  cp "$app"/build/*.log "$app/build/logs/" 2> /dev/null || true
+  made+=("$app/build/logs" "$app/build/recordings")
+done
 # Without the variable macOS adds a file for every file.
-COPYFILE_DISABLE=1 tar -czf "$back" -C build logs recordings
+COPYFILE_DISABLE=1 tar -czf "$back" "${made[@]}"
 echo
 echo "Take this file back: $back"
 echo "In the repository there: npm run ios:import -- $(basename "$back")"

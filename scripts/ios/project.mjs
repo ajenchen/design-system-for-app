@@ -1,25 +1,25 @@
 // Where the tools in this folder find things. They run in this repository and, from the npm package, in every product, so
-// nothing may depend on where the tools themselves are. `app-design-system.json` in the current folder says it:
+// nothing may depend on where the tools themselves are. `app-design-system.json` in the current folder says it. In a product
+// that is the folder of an app: each app has its settings, its Storybook and what is built and recorded for itself, so several
+// in one repository share nothing that has the name of a flow.
 //
 //   version     the version of the package that the files of the template are from. Only `update` changes it.
 //   app         the folder with the Xcode project. The project gives the name of the scheme and of the source folder.
-//   stories     the folder for the generated stories
 //   storyTitle  the title of the stories of a flow, with {product} and {flow}. Without it Storybook makes them of the folders.
 //   componentTitle  the title of the pages about the components, with {group} and {component}
 //   language    language and region of the app in the recordings, such as en-US (without it zh-Hant-TW)
-//   storybook   the folder with the settings of the Storybook for the app, in a product. One for all apps of it would serve
-//               the recorded screens where the design system puts the flows of the web apps, and refuses anything else.
+//   stories     the folder for the generated stories, only in the library itself
 //   specs       the folder with the specs of the components, only in the library itself
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 const file = 'app-design-system.json'
-export const root = process.cwd()
+const here = process.cwd()
 
 function read() {
   try {
-    return JSON.parse(readFileSync(join(root, file), 'utf8'))
+    return JSON.parse(readFileSync(join(here, file), 'utf8'))
   } catch (error) {
     throw new Error(`Run this in the folder with ${file}. ${error.message}`)
   }
@@ -29,18 +29,25 @@ export const settings = read()
 if (settings.language && !/^[a-z]{2,3}(-[A-Z][a-z]{3})?-[A-Z]{2}$/.test(settings.language)) {
   throw new Error(`language in ${file} is a language and a region, such as en-US or zh-Hant-TW, not ${settings.language}.`)
 }
-const xcode = readdirSync(join(root, settings.app)).find((name) => name.endsWith('.xcodeproj'))
-if (!xcode) throw new Error(`There is no Xcode project in ${settings.app}.`)
+const xcode = readdirSync(join(here, settings.app)).find((name) => name.endsWith('.xcodeproj'))
+if (!xcode) throw new Error(`There is no Xcode project in ${join(here, settings.app)}.`)
 
-export const app = settings.app
+/** The main folder of the repository, with the packages. In the library itself it is this one. */
+let main = here
+while (!existsSync(join(main, 'governance/lock.json')) && main !== dirname(main)) main = dirname(main)
+export const root = main
+/** From there. */
+export const app = relative(root, resolve(here, settings.app))
 export const scheme = xcode.replace('.xcodeproj', '')
 export const definitions = resolve(root, app, scheme)
-export const stories = resolve(root, settings.stories)
-export const storybook = resolve(root, settings.storybook ?? '.storybook')
-export const site = resolve(root, settings.storybook ? 'build/storybook' : 'storybook-static')
+/** What is built and recorded, and never in git. */
+export const build = join(here, 'build')
+export const specs = settings.specs && resolve(here, settings.specs)
+export const storybook = join(here, '.storybook')
+export const stories = resolve(here, settings.stories ?? '.storybook/flows')
+export const site = specs ? join(here, 'storybook-static') : join(build, 'storybook')
 /** Another ending than the web apps have, whose Storybook would take these stories too. */
-export const ending = settings.storybook ? '.story.tsx' : '.stories.tsx'
-export const specs = settings.specs && resolve(root, settings.specs)
+export const ending = specs ? '.stories.tsx' : '.story.tsx'
 // The library itself is public, so what is pushed is compared first. Not from '…', so that no product gets this file.
 if (specs) await import('./hook.mjs')
 export const storyTitle = settings.storyTitle

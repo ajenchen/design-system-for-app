@@ -11,7 +11,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 
 import { basename, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { pack } from './npm-pack.mjs'
-import { app, root, site } from './project.mjs'
+import { app, build, root, site } from './project.mjs'
 
 const given = (name) => process.argv.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3)
 function stop(message) {
@@ -40,7 +40,7 @@ export function readOptions() {
 
 export function packStorybook({ registry, name, version }) {
   if (!existsSync(join(site, 'index.json'))) stop(`There is no Storybook in ${relative(root, site)} yet.`)
-  const target = join(root, 'build/storybook-package')
+  const target = join(build, 'storybook-package')
   const stage = join(target, 'package')
   rmSync(target, { recursive: true, force: true })
   mkdirSync(stage, { recursive: true })

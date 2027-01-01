@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the iOS app of a product: what it may not do in Swift, whether it calls the library in a way that compiles,
 // whether plan.md says for every screen where iOS does the same, and whether everything that is not of iOS or of the
-// library was asked for (custom.json). It needs neither a Mac nor a network. With a recording in build/recordings it looks
+// library was asked for (custom.json). It needs neither a Mac nor a network. With a recording it looks
 // at the recorded screens too.
 //
 //   app-design-system check               while somebody writes: what is not recorded yet is only listed
@@ -22,7 +22,7 @@ import { faultsOfFlow, notHeld, products, recordings } from './definitions.mjs'
 import { outdated } from './flow-sources.mjs'
 import { faultsInCalls } from './library-calls.mjs'
 import { drawnByApp, faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
-import { app, definitions, root, specs } from './project.mjs'
+import { app, build, definitions, root, specs } from './project.mjs'
 import { notRead, reading } from './reading.mjs'
 import { missingStates } from './states.mjs'
 import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, withoutTaught } from './swift-rules.mjs'
@@ -117,12 +117,12 @@ function withoutCustom(faults, sources) {
 // ── The recorded screens ──────────────────────────────────────────────────────────────────────────────────────────────
 
 function look() {
-  const folder = join(root, 'build/recordings')
+  const folder = join(build, 'recordings')
   const notRecorded = outdated().map(({ name }) => name)
   // What has changed since may be right by now.
   const current = recordings.filter(({ name }) => !notRecorded.includes(name))
   const tool = (address, ...more) => {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(address), ...more], { cwd: root, encoding: 'utf8', maxBuffer: 1e9 })
+    const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(address), ...more], { encoding: 'utf8', maxBuffer: 1e9 })
     if (status !== 0) throw Error(stderr)
     return stdout
   }

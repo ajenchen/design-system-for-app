@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Takes in the file that a Mac made with what npm run ios:handoff had packed, and converts the recordings for Storybook.
+// Takes in the file that a Mac made with what npm run ios:handoff had packed, and converts the recordings for Storybook. Each
+// app takes what is its own.
 // When something did not work there, it says what: nobody here can ask Xcode.
 //
 //   npm run ios:import -- <product>-from-mac.tgz
@@ -8,7 +9,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { outdated, recordedSources, recordingsFolder, writtenSources } from './flow-sources.mjs'
-import { root } from './project.mjs'
+import { app, build, root } from './project.mjs'
 
 const stop = (message) => {
   console.error(message)
@@ -21,14 +22,20 @@ function tar(...args) {
 }
 
 const [given] = process.argv.slice(2)
-if (!given || !existsSync(given)) stop('Usage: npm run ios:import -- <the file that the Mac made>')
-const file = resolve(given)
-const wrong = tar('-tzf', file).split('\n').filter(Boolean).find((path) => !/^(?:recordings|logs)(?:\/|$)/.test(path) || path.split('/').includes('..'))
-if (wrong) stop(`This file is not from a Mac that recorded: it has ${wrong}`)
-const incoming = join(root, 'build/from-mac')
+const file = given && resolve(root, given)
+if (!file || !existsSync(file)) stop('Usage: npm run ios:import -- <the file that the Mac made>')
+const paths = tar('-tzf', file).split('\n').filter(Boolean)
+const ownerOf = (path) => (path.split('/').includes('..') ? undefined : /^(apps\/.+?)\/build\/(?:recordings|logs)(?:\/|$)/.exec(path)?.[1])
+const wrong = paths.find((path) => !existsSync(join(root, ownerOf(path) ?? '-', 'app-design-system.json')))
+if (wrong) stop(`This file is not from a Mac that recorded an app of this repository: it has ${wrong}`)
+if (!paths.some((path) => ownerOf(path) === app)) {
+  console.log('The file has nothing of this app.')
+  process.exit()
+}
+const incoming = join(build, 'from-mac')
 rmSync(incoming, { recursive: true, force: true })
 mkdirSync(incoming, { recursive: true })
-tar('-xzf', file, '-C', incoming)
+tar('-xzf', file, '-C', incoming, '--strip-components', String(app.split('/').length + 1), `${app}/build`)
 
 const from = join(incoming, 'recordings')
 const names = (existsSync(from) ? readdirSync(from) : []).filter((name) => existsSync(join(from, name, 'recording.json')))
@@ -48,5 +55,5 @@ writeFileSync(writtenSources, JSON.stringify(sources, null, 1))
 rmSync(from, { recursive: true, force: true })
 const older = outdated().map(({ name }) => name).filter((name) => names.includes(name))
 console.log(`${names.length} recordings${older.length > 0 ? `. The code here is not the one they show: ${older.join(', ')}` : ''}`)
-const { status } = spawnSync(process.execPath, [fileURLToPath(new URL('./convert-recordings.mjs', import.meta.url))], { cwd: root, stdio: 'inherit' })
+const { status } = spawnSync(process.execPath, [fileURLToPath(new URL('./convert-recordings.mjs', import.meta.url))], { stdio: 'inherit' })
 process.exitCode = failed ? 1 : status

@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { devices, devicesOf, exampleName, productName } from '../../apps/template/src/ios/graph.ts'
 import { flat, isMirrored } from './boxes.mjs'
 import { codeOf, components, products, recordings } from './definitions.mjs'
-import { besideComponents, definitions, readJson, root, scheme, specs } from './project.mjs'
+import { besideComponents, build, definitions, readJson, scheme, specs } from './project.mjs'
 
 /** Before a release every state has a picture. Until then what has none is listed. */
 const isRelease = process.argv.includes('--release')
@@ -368,7 +368,7 @@ function selftest() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const options = process.argv.slice(2)
   const wanted = options.filter((one) => !one.startsWith('--'))
-  const folder = resolve(options.find((one) => one.startsWith('--recordings='))?.slice('--recordings='.length) ?? join(root, 'build/recordings'))
+  const folder = resolve(options.find((one) => one.startsWith('--recordings='))?.slice('--recordings='.length) ?? join(build, 'recordings'))
   if (options.includes('--selftest')) selftest()
   else if (options.includes('--plan')) console.log(JSON.stringify(plan(), null, 1))
   else {
