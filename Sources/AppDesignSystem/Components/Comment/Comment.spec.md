@@ -64,7 +64,7 @@ List {
 | `thread` | 寫留言時叫某一個人來看 | [「訊息」裡提到一個人](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios) | 提到的人 | 備忘錄的「@」 |
 | `states` | 我的話沒送到，再送一次 | [「訊息」的「尚未送達」](https://support.apple.com/zh-tw/118433)（`conversation-sent`） | 紅色驚嘆號和問的方式；狀態寫在留言的下面；沒送達時的「⋯」 | Pages、「照片」、App Store Connect |
 | `editing`、`versions` | 改掉自己寫錯的話，也看得到原來寫什麼 | [「訊息」的「編輯」](https://support.apple.com/zh-tw/guide/iphone/iphe67195653/ios) | 編輯；之前的版本；正在編輯的留言；編輯時，其他的留言和輸入列；沒有字時的勾勾 | Pages |
-| `composer`、`sending`、`empty`、`typing`、`long` | 寫一則新的留言 | 「訊息」的輸入欄（`conversation-rest`、`conversation-lines-3`） | 剛送的那一則一直看得到；打字時，輸入列的位置；沒在打字時，輸入列的位置；輸入列的高和圓角；輸入列長到多高；最新的一則到輸入列；正在寫的那一行一直看得到；輸入列的字；旁邊的圓鈕；傳送鈕；圓鈕和傳送鈕裡的符號；輸入列；輸入列裡的照片 | 「照片」共享相簿的「留言」、Pages 的「註解」（寫好按「完成」，沒有傳送鈕） |
+| `composer`、`sending`、`empty`、`typing`、`long` | 寫一則新的留言 | 「訊息」的輸入欄（`conversation-rest`、`conversation-lines-3`） | 剛送的那一則一直看得到；打字時，輸入列的位置；沒在打字時，輸入列的位置；輸入列的高和圓角；輸入列長到多高；最新的一則到輸入列；正在寫的那一行一直看得到；輸入列的字；旁邊的圓鈕；傳送鈕；傳送鈕按得到的範圍；圓鈕和傳送鈕裡的符號；輸入列；輸入列裡的照片 | 「照片」共享相簿的「留言」、Pages 的「註解」（寫好按「完成」，沒有傳送鈕） |
 | `composer` | 傳送前，拿掉加錯的照片 | 「訊息」的輸入欄（`conversation-photo`） | 輸入列裡照片上的叉叉 | [Pages 的「註解」](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)和「照片」共享相簿的「留言」（沒有寫可以加照片） |
 
 ## 從 iOS 拿的
@@ -132,6 +132,7 @@ iOS 裡對一件東西說話的地方有兩個：[Pages 的「註解」](https:/
 | 最大的五種字級 | 頭像和一串的線都不畫 | 沒有 | 字才有整個寬度 | 從 iOS 推導：「訊息」的對話列表也不畫頭像，每一列從同一個地方開始（`people-messages-largest`）；測試：testLargestText、testLargestTextHasTheWholeWidth；位置：跟「訊息」的對話列表一樣，時間在名字下面，每一行從同一個地方開始（`people-messages-largest`） |
 | 沒有送達 | 旁白主動說一次 | 沒有 | 畫面變了，看不到的人也要知道 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話 |
 | 輸入列 | 寫字的地方、附件和傳送鈕放在同一塊玻璃裡 | 有：「訊息」，但是沒有給別的 app 用 | 樣子和位置都照「訊息」，見上一節。底部工具列代替不了：`TextField` 放在兩顆按鈕中間會不見 | 從 iOS 推導：「訊息」的輸入列，玻璃是 `glassEffect(_:in:)`；實測：composer-height、composer-corner、composer-send-side |
+| 傳送鈕按得到的範圍 | 至少 44×44，樣子不變 | 有：只有看得到的那麼大，38×28。點在旁邊，碰到的是輸入欄，什麼都沒送出 | 手指按得到 | Apple 規範：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「a button needs a hit region of at least 44x44 pt」；測試：testFirstTouchSends |
 | 輸入列裡的照片 | 高155，寬照自己的比例，直的也是，一排才整齊；離輸入列的邊6.67，圓角12。放不下就往旁邊捲；跟文字之間一條線，粗0.33，字離照片19.3。照片和字一起往上捲，正在寫的那一行一直看得到 | 有：「訊息」自己排的，沒有給 app 用的零件；線粗1，字離照片19.6 | 跟「訊息」一樣；線是系統的 `Divider`，粗細由它決定 | 從 iOS 推導：「訊息」輸入欄裡的照片（`conversation-photo`）；實測：attachment-photo-height、attachment-photo-edge；測試：testLineBelowPhotosIsNotCoveredWhenThePhoneTurns |
 | 剛送的那一則一直看得到 | 送出時頁面捲到那一則（`.onChange` 裡 `scrollTo(id, anchor: .bottom)`），之後由元件留在輸入列上面：送到了、沒送到、再試一次都一樣。有人自己捲走，就留在那個人要看的地方 | 有：「訊息」，沒有給 app 用的。「傳送中」不見時那一列變矮，iPhone Duo 就把頁面的標題放回清單上面，把剛送的那一則推到輸入列後面 | 送出的人要看得到送了什麼、送到了沒有 | 從 iOS 推導：「訊息」剛送的那一則停在輸入列上面（`conversation-sent`）；測試：testSentCommentStaysAboveTheField；位置：跟「訊息」一樣，最新的一則在輸入列上面（`conversation-sent`） |
 | 正在寫的那一行一直看得到 | 用 TextEditor 規格的 `.staysInSight()`：編輯留言時，輸入欄長高、鍵盤打開或轉動手機，清單自己捲到看得到整個輸入欄；放不下就看得到正在寫的那一行 | 沒有：`List` 不會跟著捲，輸入欄會被鍵盤蓋住 | 寫下去的字和勾勾不能在鍵盤後面。做法靠什麼，見 TextEditor 規格的「跟著正在寫的那一行」 | 從 iOS 推導：「訊息」正在寫的那一行一直看得到（`conversation-lines-16`）；測試：testChangedCommentIsNotCoveredWhenThePhoneTurns、testLineBelowPhotosIsNotCoveredWhenThePhoneTurns；位置：不放東西 |

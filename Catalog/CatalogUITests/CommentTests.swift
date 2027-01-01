@@ -81,7 +81,7 @@ final class CommentTests: XCTestCase {
 
         func send(_ words: String) {
             composer.write(words)
-            // The button comes with the first letter. No finger is there as soon as a test, whose tap did nothing then.
+            // The button comes with the first letter.
             RunLoop.current.run(until: .now + 1)
             let button = app.buttons["傳送"].firstMatch, place = button.frame
             button.tap()
@@ -111,6 +111,36 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(mark.waitForNonExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(sending.waitForNonExistence(timeout: 10))
         isSeen("投影機也麻煩你們。", "delivered when it was sent again")
+    }
+
+    /// The first touch sends, wherever in 44 by 44 points the finger comes down. Beside the capsule that people see, the
+    /// field took it once, and nothing was sent.
+    func testFirstTouchSends() throws {
+        continueAfterFailure = false
+        let name = "comment-sending"
+        let isWanted = try ScreenRecorder.isWanted(name, in: "Comment", devices: ["duo", "duo-folded"])
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let app = try ScreenRecorder("\(name)-touched", scene: "Comment/sending").app
+        let composer = field(app)
+        XCTAssertTrue(composer.waitForExistence(timeout: 10), app.debugDescription)
+        // From the middle of the button. The capsule is 38 by 28.
+        let touches: [(words: String, x: CGFloat, y: CGFloat)] = [
+            ("我帶延長線。", 0, 0), ("還有補光燈。", -16, -12), ("梯子也帶。", 0, -21),
+            ("麥克風呢？", 0, 21), ("我七點到。", -21, 0), ("待會見。", 21, 0),
+        ]
+        var missed: [String] = []
+        for (words, x, y) in touches {
+            composer.write(words)
+            RunLoop.current.run(until: .now + 1)
+            let button = app.buttons["傳送"].firstMatch.frame
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX + x, dy: button.midY + y)).tap()
+            let isSent = app.staticTexts[words].firstMatch.waitForExistence(timeout: 5)
+            print("FIRST TOUCH \(x), \(y) from the middle of \(button): \(isSent ? "sent" : "nothing was sent")")
+            guard !isSent else { continue }
+            missed.append("\(x), \(y)")
+            app.buttons["傳送"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        XCTAssertEqual(missed, [], "Nothing was sent")
     }
 
     /// What is written on the page comes into it: a changed comment, and a reply below the others.

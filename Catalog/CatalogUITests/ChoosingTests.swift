@@ -310,6 +310,8 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(rule.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(all.exists)
         XCTAssertTrue(app.buttons["加入規則"].firstMatch.exists)
+        let edit = app.buttons["編輯"].firstMatch.frame
+        XCTAssertTrue(edit.width > 43.9 && edit.height > 43.9, "「編輯」 is too small for a finger: \(edit)")
         let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "符合")).firstMatch
         XCTAssertFalse(match.exists, "One field")
         add.tap()

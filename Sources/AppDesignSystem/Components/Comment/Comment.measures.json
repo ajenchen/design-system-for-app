@@ -104,7 +104,7 @@
       "pair": "傳送鈕的寬",
       "what": "width",
       "ios": { "example": "system-screens", "screen": "conversation-lines-1", "from": "Button(傳送)" },
-      "ours": { "example": "comment-typing", "from": "Button(傳送)" },
+      "ours": { "example": "comment-typing", "from": "tint: Button(傳送)" },
       "at": ["standard", "largest"]
     },
     {
@@ -112,7 +112,7 @@
       "pair": "傳送鈕的高",
       "what": "height",
       "ios": { "example": "system-screens", "screen": "conversation-lines-1", "from": "Button(傳送)" },
-      "ours": { "example": "comment-typing", "from": "Button(傳送)" },
+      "ours": { "example": "comment-typing", "from": "tint: Button(傳送)" },
       "at": ["standard", "largest"]
     },
     {
@@ -130,7 +130,7 @@
         "example": "system-screens", "screen": "conversation-lines-4",
         "from": "around: TextField(訊息)", "to": "Button(傳送)"
       },
-      "ours": { "example": "comment-composer", "from": "CommentComposer(留言)", "to": "Button(傳送)" }
+      "ours": { "example": "comment-composer", "from": "CommentComposer(留言)", "to": "tint: Button(傳送)" }
     },
     {
       "id": "composer-send-bottom",
@@ -140,7 +140,7 @@
         "example": "system-screens", "screen": "conversation-lines-4",
         "from": "around: TextField(訊息)", "to": "Button(傳送)"
       },
-      "ours": { "example": "comment-composer", "from": "CommentComposer(留言)", "to": "Button(傳送)" }
+      "ours": { "example": "comment-composer", "from": "CommentComposer(留言)", "to": "tint: Button(傳送)" }
     },
     {
       "id": "attachment-photo-height",

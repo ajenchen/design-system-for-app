@@ -127,9 +127,8 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
             // `composer-send-symbol`
             Image(systemName: "arrow.up").font(.body.weight(.heavy)).frame(width: sendSymbol, height: sendSymbol)
         }
-        .buttonStyle(.borderedProminent)
-        // 28 high, as in Messages: `composer-send-height`.
-        .controlSize(.small)
+        // "A button needs a hit region of at least 44x44 pt" (Buttons), and Messages draws it 38 by 28.
+        .buttonStyle(SendButtonStyle())
         // As large as the button of Messages with every size of text.
         .dynamicTypeSize(.large)
         .accessibilityLabel(isReply ? word("傳送回覆", in: "Comment") : word("傳送", in: "Comment"))
@@ -138,6 +137,23 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
         .opacity(canSend ? 1 : 0)
         .disabled(!canSend)
         .animation(.default, value: canSend)
+    }
+}
+
+/// The prominent button of iOS in the middle of its touch target. Where a finger came down beside the capsule, the field
+/// behind it took the touch, and nothing was sent.
+private struct SendButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let small = Button(role: configuration.role) {} label: { configuration.label }
+            .buttonStyle(.borderedProminent)
+            // 28 high, as in Messages: `composer-send-height`.
+            .controlSize(.small)
+        TouchTargetButton(configuration: configuration) {
+            small
+        } look: {
+            // Only to look at, as in `RowButtonStyle`.
+            small.allowsHitTesting(false).accessibilityRepresentation { configuration.label }
+        }
     }
 }
 

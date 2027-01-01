@@ -25,6 +25,10 @@ const cut = (place, by) => {
 /** How much two places are the same, 0 to 1. */
 const alike = (a, b) => common(a, b) / (size(a) + size(b) - common(a, b) || 1)
 
+/** A button that is drawn smaller than a finger needs, in the middle of its place for the finger: `.touchTarget()`. */
+const isInTarget = (ink, { type, place, whole = place }) => type === 'Button' && Math.max(whole.width, whole.height) < 45 && holds(whole, ink, 0)
+  && Math.min(ink.width, ink.height) >= 20 && middle(whole).every((one, axis) => Math.abs(one - middle(ink)[axis]) < 1)
+
 /** Between two pixels of a ground there is no larger step, also where a shadow makes it slowly darker. */
 const step = 1
 /** On glass, where what lies below shines through. */
@@ -437,7 +441,7 @@ export function partsIn(picture, region, screen) {
     const isBelow = (one) => one.isInCell ?? isInRow(one.place)
     // What does not fit is scrolled sideways, and cut at the edge.
     const inside = named.filter((one) => common(one.place, place) > size(one.place) / 2 && alike(one.place, place) < 0.95 && !isBelow(one))
-      .map((one) => ({ ...one, place: cut(one.place, place) }))
+      .map((one) => ({ ...one, place: cut(one.place, place), whole: one.place }))
     const seen = look(picture, place, inside, { step: stepOnGlass, least: faintestOnGlass, isRound: true })
     parts.push({ kind: '底', ink: place, place, is: { ...is, place }, colour: seen.page, isFrame: true }, ...seen.parts)
   }
@@ -521,7 +525,7 @@ function look(picture, region, named, { step, least, isRound = false, without = 
       continue
     }
     const known = kind === '線' ? undefined : named.filter(({ type, place }) => type !== 'Text' && alike(place, ink) > 0.6)
-      .sort((a, b) => alike(b.place, ink) - alike(a.place, ink))[0] ?? (kind === '底' ? bodies.find(({ place }) => alike(place, ink) > 0.8) : undefined)
+      .sort((a, b) => alike(b.place, ink) - alike(a.place, ink))[0] ?? (kind === '底' ? named.find((one) => isInTarget(ink, one)) ?? bodies.find(({ place }) => alike(place, ink) > 0.8) : undefined)
     if (kind === '圖' || isPicture(known)) pictures.push(ink)
     add({ ...one, kind: isPicture(known) ? '圖' : kind, ink, is: known })
   }

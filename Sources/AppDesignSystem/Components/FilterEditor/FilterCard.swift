@@ -18,7 +18,7 @@ struct FilterCard<Item>: View {
                 HStack {
                     Text(word("過濾條件", in: "FilterEditor"))
                     Spacer()
-                    EditButton()
+                    EditButton().touchTarget()
                 }
             } footer: {
                 howRulesMatch
