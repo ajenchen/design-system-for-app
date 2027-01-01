@@ -275,21 +275,29 @@ export class Picture {
     return count
   }
 
+  /** In the corners of the shape is no page: what is just above and below them has another colour. */
+  isSquare({ left, top, right, bottom }) {
+    const corners = [[left + 2, top, -1], [right - 3, top, -1], [left + 2, bottom - 1, 1], [right - 3, bottom - 1, 1]]
+      .filter(([, y, out]) => y + 3 * out >= 0 && y + 3 * out < this.height)
+    return corners.length > 1 && corners.every(([x, y, out]) => apart(this.at(x, y - 2 * out), this.at(x, y + 3 * out)) > 20)
+  }
+
   /**
    * The radius of the corners of a shape that fills the place: from the room that is missing in its corners. That is
    * 1 − π/4 of the square of the radius.
    */
   corner(place) {
     const box = this.pixels(place)
+    if (this.isSquare(box)) return 0
     const shape = this.ground(place)
     const outside = this.at(box.left, box.top)
     // Glass has nearly the colour of the page. There its rim ends the corner.
     const whole = apart(shape, outside)
     const isGlass = whole <= least
     /** How much of a pixel belongs to the page. Glass below a shape shines through it, a step or two of a colour. */
-    const share = (x, y) => {
+    const share = (x, y, page = outside) => {
       if (!isGlass && apart(this.at(x, y), shape) <= 2) return 0
-      const far = apart(this.at(x, y), outside)
+      const far = apart(this.at(x, y), page)
       return far <= least ? 1 : isGlass ? 0 : Math.max(0, 1 - far / whole)
     }
     const middle = { x: Math.round((box.left + box.right) / 2), y: Math.round((box.top + box.bottom) / 2) }
@@ -297,10 +305,12 @@ export class Picture {
     const line = isGlass ? [0, 1, 2, 3].findLast((step) => step === 0 || this.isLine(middle.x, box.top - step, outside)) : 0
     Object.assign(box, { left: box.left - line, top: box.top - line, right: box.right + line, bottom: box.bottom + line })
     // The frame of an element can be larger than what it draws, and what comes next can reach into it. The rim of glass is its edge.
-    const free = (isFree) => line > 0 ? 0 : Math.max(0, Array.from({ length: 10 * this.scale }, (_, step) => step).findIndex((step) => !isFree(step)))
-    const [above, below] = [free((step) => share(middle.x, box.top + step) === 1), free((step) => share(middle.x, box.bottom - 1 - step) === 1)]
-    const [before, after] = [free((step) => share(box.left + step, middle.y) === 1), free((step) => share(box.right - 1 - step, middle.y) === 1)]
+    const free = (isFree, size) => line > 0 ? 0 : Math.max(0, Array.from({ length: Math.floor(size / 2) }, (_, step) => step).findIndex((step) => !isFree(step)))
+    const [height, width] = [box.bottom - box.top, box.right - box.left]
+    const [above, below] = [free((step) => share(middle.x, box.top + step) === 1, height), free((step) => share(middle.x, box.bottom - 1 - step) === 1, height)]
+    const [before, after] = [free((step) => share(box.left + step, middle.y) === 1, width), free((step) => share(box.right - 1 - step, middle.y) === 1, width)]
     Object.assign(box, { left: box.left + before, top: box.top + above, right: box.right - after, bottom: box.bottom - below })
+    if (this.isSquare(box)) return 0
     // The edge of a shape can lie within a pixel, which then has only a part of its colour.
     if (share(middle.x, box.top) > 0) box.top += 1
     if (share(middle.x, box.bottom - 1) > 0) box.bottom -= 1
@@ -312,8 +322,10 @@ export class Picture {
     const missing = corners.map(([x, y, dx, dy]) => {
       let sum = 0
       for (let row = 0; row < half; row += 1) {
+        // A card can end below glass, and then the page has two colours around it.
+        const page = isGlass && x - 2 * dx >= 0 && x - 2 * dx < this.width ? this.at(x - 2 * dx, y + dy * row) : outside
         for (let column = 0; column < half; column += 1) {
-          const part = share(x + dx * column, y + dy * row)
+          const part = share(x + dx * column, y + dy * row, page)
           if (part === 0) break
           sum += part
         }

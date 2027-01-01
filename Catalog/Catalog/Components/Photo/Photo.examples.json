@@ -41,6 +41,13 @@
       "detail": "靠圖片認的東西，名稱寫在圖片上，跟「照片」的「相簿」一樣。寬的畫面多排幾格，字很大時一欄。",
       "fullScreen": true,
       "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "late",
+      "title": "後來才連上網路",
+      "detail": "沒有網路時打開，連上以後去別的頁再回來、或捲走再捲回來，照片會再載入一次。旁邊是只有 iOS 的 AsyncImage。",
+      "proof": true,
+      "fullScreen": true
     }
   ]
 }

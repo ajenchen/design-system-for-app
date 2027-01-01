@@ -15,6 +15,7 @@
 ```swift
 GroupBox("做一個書架") {
     Text("3月13日週六下午1:30，木工坊。")
+        .frame(maxWidth: .infinity, alignment: .leading)
 }
 ```
 
@@ -24,6 +25,7 @@ GroupBox("做一個書架") {
   - 框比畫面小很多。快跟畫面一樣大時，框就分不出什麼了。
   - 框裡不再放框，用留白和對齊分開。
   - 標題短短一句，說框裡是什麼，不加句號。
+  - 內容跟標題從同一邊開始。內容比框窄時，`GroupBox` 把它放在中間，所以寫 `.frame(maxWidth: .infinity, alignment: .leading)`；`LabeledContent` 本來就跟框一樣寬，不用寫。Apple 的 [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)：「Align elements to make them easier to scan」。
   - 不換底色。iOS 的框用次要的背景色，所以放在一般的白底頁面，不放在清單的灰底上。
 
 ## 不是 iOS 給的

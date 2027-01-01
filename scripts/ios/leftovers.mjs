@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { basename, dirname, extname, join, posix } from 'node:path'
-import { exampleName, faultSet } from '../../apps/template/src/ios/graph.ts'
+import { faultSet } from '../../apps/template/src/ios/graph.ts'
 import { allowedByUser, jobHeading } from '../../apps/template/src/ios/not-native.ts'
 import { ownScripts } from '../../packaging/cli/product.mjs'
 import { withoutSource } from './origins.mjs'
@@ -77,19 +77,15 @@ function twice(all) {
 const casesIn = (text) => [...text.split(/^ {8}default:/m)[0].matchAll(/^ {8}case ((?:"[\w-]+"(?:, )?)+):/gm)]
   .map(({ index, 1: ids }) => ({ index, ids: ids.match(/[\w-]+/g) }))
 
-/** The examples that are in Swift alone, and that no test opens. */
+/** The examples that are in Swift alone. The catalog finds an example by its entry, so nobody can open these, and no test either. */
 function unlisted(all) {
-  const sets = all.filter(({ file }) => file.endsWith('.examples.json')).map(({ file, text }) => ({ file, ...JSON.parse(text) }))
-  const readers = all.filter(({ file }) => !/\.examples\.json$|Examples\.swift$|stories\.tsx$|recordings\.json$|(?:leftovers|breakages)\.mjs$|checks\.json$/.test(file) && (/^(?:Sources|scripts|governance|docs)\//.test(file) || file.includes('UITests/')))
-  const isRead = (component, id) => readers.some(({ file, text }) => text.includes(exampleName(component, id)) || text.includes(`${component}/${id}`)
-    || (file.endsWith(`/${component}.spec.md`) && text.includes(`\`${id}\``))
-    || (file.includes('UITests/') && text.includes(`"${id}"`) && new RegExp(`"${component}[/"]`).test(text)))
+  const sets = all.filter(({ file }) => file.endsWith('.examples.json')).map(({ text }) => JSON.parse(text))
   return all.filter(({ file }) => /Components\/.*Examples\.swift$/.test(file)).flatMap(({ file, text }) => {
     const component = basename(file, 'Examples.swift')
     const set = sets.find((one) => one.component === component)
     return casesIn(text).flatMap(({ index, ids }) => ids.map((id) => ({ id, index })))
-      .filter(({ id }) => !set?.examples.some((one) => one.id === id) && !isRead(component, id) && component !== faultSet)
-      .map(({ id, index }) => `${file}:${lineOf(text, index)}｜${id}：不在 ${component}.examples.json，也沒有測試打開它`)
+      .filter(({ id }) => !set?.examples.some((one) => one.id === id) && component !== faultSet)
+      .map(({ id, index }) => `${file}:${lineOf(text, index)}｜${id}：不在 ${component}.examples.json，所以打不開`)
   })
 }
 

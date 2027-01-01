@@ -2,7 +2,7 @@ import AppDesignSystem
 import SwiftUI
 import Synchronization
 
-/// The page of `testFailedPhotoLoadsAgainWhenItComesBack`, no example: photos on a server that the phone reaches only
+/// The page of `testFailedPhotoLoadsAgainWhenItComesBack`: photos on a server that the phone reaches only
 /// later, `AsyncImage` alone beside them, a photo that never answers, and one whose file is gone.
 struct LatePhotos: View {
     /// Every opened page has its own server, and is offline at first.
