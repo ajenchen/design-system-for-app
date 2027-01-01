@@ -98,9 +98,7 @@ final class TextView: UITextView {
     /// The page follows the text that has grown, or that the keyboard would cover, as with the note of Contacts. A
     /// `List` does not do what `scrollRectToVisible` asks for. Returns what `UntilStill` asks for.
     private func showCursor() -> [CGRect]? {
-        var page = superview
-        while let view = page, !(view is UIScrollView) { page = view.superview }
-        guard isFirstResponder, let page = page as? UIScrollView, let cursor = selectedTextRange?.end,
+        guard isFirstResponder, let page = around(UIScrollView.self), let cursor = selectedTextRange?.end,
               !page.isTracking, !page.isDecelerating
         else { return nil }
         guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
