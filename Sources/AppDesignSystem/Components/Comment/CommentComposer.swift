@@ -17,6 +17,8 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
     @State private var place = FloatingPlace()
     @ScaledMetric(relativeTo: .body) private var lineHeight = CommentField.lineHeight
 
+    /// To the sides and to the keyboard, while somebody types.
+    private let whileTyping: CGFloat = 16
     /// The button to send is 38 wide and 28 high: its symbol, and what iOS adds around it, 10 at the sides and 5 above
     /// and below.
     private let sendWidth: CGFloat = 38
@@ -111,18 +113,14 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
             }
         }
         // Only the distances move. A text field that is measured while it is animated keeps a wrong height.
-        .animation(.default) { $0.padding(.horizontal, sides).padding(.bottom, sides - place.homeIndicator) }
+        .animation(.default) { $0.padding(.horizontal, sides).padding(.bottom, below) }
         // Behind the padding, so that what is measured always ends where the safe area begins.
         .onFloatingPlaceChange { place = $0 }
         .onChange(of: isReply) { if isReply { isFocused = true } }
     }
 
-    /// To the sides, and to the keyboard or the lower edge of the screen.
-    private var sides: CGFloat {
-        // Messages on iPad has one distance for all: `conversation-rest`.
-        if UIDevice.current.userInterfaceIdiom == .pad { return 22 }
-        return place.isAboveKeyboard ? 16 : edge
-    }
+    private var sides: CGFloat { place.isAboveKeyboard ? whileTyping : edge }
+    private var below: CGFloat { place.isAboveKeyboard ? whileTyping : place.below(edge: edge) }
 
     private func sendButton(canSend: Bool) -> some View {
         Button(action: send) {
@@ -145,9 +143,6 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
 /// The prominent button of iOS in the middle of its touch target. Where a finger came down beside the capsule, the field
 /// behind it took the touch, and nothing was sent.
 private struct SendButtonStyle: PrimitiveButtonStyle {
-    /// Above the field the bar ends, and no finger reaches the button there. So its target begins where the field does.
-    private let lower = CGFloat.touchTarget / 2 - CommentField.radius
-
     func makeBody(configuration: Configuration) -> some View {
         let small = Button(role: configuration.role) {} label: { configuration.label }
             .buttonStyle(.borderedProminent)
@@ -158,11 +153,7 @@ private struct SendButtonStyle: PrimitiveButtonStyle {
         } look: {
             // Only to look at, as in `RowButtonStyle`.
             small.allowsHitTesting(false).accessibilityRepresentation { configuration.label }
-                // What people see stays where Messages has it: `composer-send-bottom`.
-                .offset(y: -lower)
         }
-        // "A button needs a hit region of at least 44x44 pt" (Buttons).
-        .offset(y: lower)
     }
 }
 

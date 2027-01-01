@@ -41,12 +41,12 @@ List(found) { … }
 | 項目 | 規則 | 依據 |
 |---|---|---|
 | 每一個 | 只寫字，不放圖示 | App Store Connect 的「Territories」（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）；[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Consider using text when a short label communicates more clearly than an icon.」 |
-| 關著 | 灰底黑字，iOS 的 `.bordered`，見下面「關著的底」和「關著的字」 | 同一張圖；測試：testFilterMenuSaysWhatIsChosen |
+| 關著 | 灰底是 iOS 的 `.bordered`，字是黑的，見下面「關著的字」 | 同一張圖；測試：testFilterMenuSaysWhatIsChosen |
 | 開著 | 填滿主色，字是白的，iOS 的 `.borderedProminent` | App Store Connect 的圖上沒有開著的，所以照「提醒事項」的[標籤](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)：也是清單上面的一排，點一下就過濾，能選好幾個，沒選的一樣是灰底黑字；圓角是現在的 iOS 的：實測：filterbar-corner |
 | 點了開選單的 | 字的後面有小一點的向下箭頭，跟字寫在同一個 `Text` 裡。選了以後，欄位名換成選到的值 | App Store Connect 的「Territories」（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)），由 `Text` 排；測試：testFilterMenuSaysWhatIsChosen |
 | 打開全部條件的按鈕 | 第一顆，圓的，只有三條線，跟旁邊的一樣高（測試：testFiltersAreAsHighAsEachOther） | App Store Connect 的第一顆（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）；[Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)「use an interface icon that communicates its purpose」 |
 | 開著好幾個 | 每一個都要符合 | 「照片」：[You can apply multiple filters at the same time](https://support.apple.com/guide/iphone/sort-and-filter-the-photo-library-iph2e66e2f2c/ios) |
-| 放不下 | 往旁邊捲 | [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views)「displaying partial content at the edge of a view indicates that there’s more content in that direction」；測試：testFiltersStayWhileTheListScrolls |
+| 放不下 | 往旁邊捲。iPhone Duo 摺起來時，停在時間和按鈕那一欄前面，不排到它底下（測試：testFiltersEndBeforeTheClock） | [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views)「displaying partial content at the edge of a view indicates that there’s more content in that direction」；測試：testFiltersStayWhileTheListScrolls |
 
 ## 在 iOS 哪裡做同一件事
 
@@ -61,7 +61,6 @@ List(found) { … }
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 整排 | 固定在標題下面，內容從底下捲過。每一個34高，之間8，由 `HStack` 排 | 沒有：App Store Connect 有這一排，沒有公開 | 一直看得到現在過濾了什麼，點一下就能改 | 從 iOS 推導：App Store Connect 的那一排（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)），圖上量到高34、相隔8、離螢幕邊15到16；[`safeAreaBar`](https://developer.apple.com/documentation/swiftui/view/safeareabar(edge:alignment:spacing:content:)) 是系統放這種橫列的地方；測試：testFiltersStayWhileTheListScrolls；模擬器量不到：沒有 App Store Connect，量自 Apple 的圖，誤差1；位置：跟 App Store Connect 一樣，在標題下面、清單上面自己一排（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)） |
-| 關著的底 | `.bordered` 加上 iOS 的灰 `.tint(.gray)` | 有：`.bordered` 自己的灰，在 iPhone Duo 打開時的第一欄是白的，跟那一欄一樣 | 沒有底就看不出能點 | 從 iOS 推導：App Store Connect 的那一排（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）關著的有灰底；實測：filterbar-off-ground；位置：不放東西 |
 | 關著的字 | 黑的 | 有：`.bordered` 的字是主色 | 一排裡只有開著的是主色，一眼看得出現在用哪幾個 | 從 iOS 推導：App Store Connect 的那一排（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）是灰底黑字，「提醒事項」沒選的[標籤](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)也是；測試：testFilterMenuSaysWhatIsChosen；模擬器量不到：沒有 App Store Connect，顏色在 Apple 的圖上比；位置：不放東西 |
 | 到清單的距離 | 見 Layout 規格的「卡片上面留多少」 | 有：大標題時是 0，那一排會貼住卡片 | 見 SegmentedControl 規格的「不是 iOS 給的」 | 使用者：固定的一排離卡片的距離；實測：filterbar-to-list、filterbar-to-list-inline、filterbar-to-edge、filterbar-scrolled-to-edge |
 

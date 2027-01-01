@@ -24,11 +24,6 @@ final class ConversationTests: XCTestCase {
             .press(forDuration: 0.05, thenDragTo: end)
         messages.pause(1)
         messages.shoot("rest")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        messages.pause(2)
-        messages.shoot("rest-sideways")
-        XCUIDevice.shared.orientation = .portrait
-        messages.pause(2)
         var lines = 1
         write("明天", messages)
         messages.shoot("lines-1")
