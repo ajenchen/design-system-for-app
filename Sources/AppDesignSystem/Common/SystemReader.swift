@@ -80,6 +80,8 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
                     isTold = true
                     let all: String = "feedback loop detected: \(Value.self) in \(bounds.size): " + told.joined(separator: " | ") + " | then \(value)"
                     Logger(subsystem: "trial", category: "layout").fault("\(all, privacy: .public)")
+                    Thread.sleep(forTimeInterval: 1)
+                    assertionFailure(all)
                 }
                 return
             }
