@@ -47,7 +47,7 @@ struct CardMargins: ViewModifier {
             .overlay {
                 SystemReader(
                     after: safeArea.leading + safeArea.trailing, list: nearestList(to:),
-                    read: { rowsOfList(around: $0, before: before, added: EdgeInsets()) }, changed: { rows = $0 }
+                    read: { rowsOfList(around: $0, before: before, added: added) }, changed: { rows = $0 }
                 )
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -101,7 +101,7 @@ private struct ListRows: Equatable {
     guard let style = rows.first?.traitCollection.listEnvironment else { return nil }
     // As most of them have it. A row can have insets of its own, and they come in no order.
     func margin(_ side: KeyPath<NSDirectionalEdgeInsets, CGFloat>) -> CGFloat {
-        rows[0].contentView.directionalLayoutMargins[keyPath: side]
+        rows.map { $0.contentView.directionalLayoutMargins[keyPath: side] }.sorted()[(rows.count - 1) / 2]
     }
     var margins = EdgeInsets(top: 0, leading: margin(\.leading), bottom: 0, trailing: margin(\.trailing))
     if let before, added.leading > 0 { margins.leading = before.margins.leading }

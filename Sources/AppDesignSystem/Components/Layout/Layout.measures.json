@@ -57,7 +57,7 @@
       "ours": {
         "example": "layout-rows-library",
         "from": "Cell(東館櫃台)",
-        "to": "Cell(東館櫃台) > Avatar(videoprojector)"
+        "to": "Avatar(videoprojector)"
       }
     },
     {

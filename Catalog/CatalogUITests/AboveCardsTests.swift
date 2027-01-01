@@ -40,7 +40,7 @@ final class AboveCardsTests: XCTestCase {
             if name.hasSuffix("plain-first") {
                 // Slowly, so that a large title is seen on its way to a small one.
                 for step in 1...4 {
-                    let start = app.place(0.5, 0.5)
+                    let start = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
                     let end = start.withOffset(CGVector(dx: 0, dy: -30))
                     start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.4)
                     tell("\(name) dragged \(step)", app)

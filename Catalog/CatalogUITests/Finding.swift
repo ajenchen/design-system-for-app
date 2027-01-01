@@ -3,6 +3,10 @@ import XCTest
 
 @MainActor
 extension XCUIApplication {
+    /// Where a finger goes and how wide the screen is. Never from the app itself: its frame stays upright on an open iPhone
+    /// Duo, so a finger that counts from it goes elsewhere, and a test passes that has touched nothing.
+    var window: XCUIElement { windows.firstMatch }
+
     /// What opens the search: the field itself, or on a folded iPhone Duo a button in its place.
     var search: XCUIElement {
         let field = searchFields.firstMatch
@@ -30,16 +34,11 @@ extension XCUIApplication {
             .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
     }
 
-    /// A place on the screen, in parts of its width and height. Asked of the window: the app itself stays upright on an
-    /// open iPhone Duo while the page lies, and a finger that counts from there comes down somewhere else.
-    func place(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
-        windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
-    }
-
     /// Pulls a sheet down by its title bar, and waits until it is gone or back in its place.
     func pullDown(_ bar: XCUIElement) {
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.05, thenDragTo: place(0.5, 0.95), withVelocity: .fast, thenHoldForDuration: 0)
+        let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
         _ = bar.waitForNonExistence(timeout: 3)
     }
 
@@ -47,8 +46,9 @@ extension XCUIApplication {
     /// device.
     func closeQuestion() {
         let discard = buttons["捨棄所作更動"].firstMatch
-        for beside in [place(0.75, 0.1), place(0.2, 0.1), place(0.5, 0.6)] where discard.exists {
-            beside.tap()
+        for place in [CGVector(dx: 0.75, dy: 0.1), CGVector(dx: 0.2, dy: 0.1), CGVector(dx: 0.5, dy: 0.6)]
+        where discard.exists {
+            window.coordinate(withNormalizedOffset: place).tap()
             _ = discard.waitForNonExistence(timeout: 2)
         }
     }
@@ -70,7 +70,7 @@ extension XCUIApplication {
     func putUpright() {
         XCUIDevice.shared.orientation = .portrait
         func isLying() -> Bool {
-            let screen = windows.firstMatch.frame
+            let screen = window.frame
             return screen.width > screen.height
         }
         for _ in 0..<50 where isLying() {

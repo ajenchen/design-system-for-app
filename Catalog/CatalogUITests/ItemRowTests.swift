@@ -59,7 +59,7 @@ final class ItemRowTests: XCTestCase {
         }
         let short = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "圖書室的冷氣在滴水")).firstMatch
         XCTAssertEqual(tags[0].frame.midY, short.frame.midY, accuracy: 2, "Beside the name: \(app.debugDescription)")
-        if app.frame.width < 500 {
+        if app.window.frame.width < 500 {
             XCTAssertGreaterThanOrEqual(tags[1].frame.minY, name.frame.maxY, "Below the name: \(app.debugDescription)")
             XCTAssertEqual(tags[1].frame.minX, name.frame.minX, accuracy: 0.5, "Below the name")
         } else {

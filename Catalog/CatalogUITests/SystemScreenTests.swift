@@ -53,7 +53,7 @@ final class SystemScreenTests: XCTestCase {
         contacts.tap("繼續編輯", isNeeded: false)
         contacts.tap("完成", "儲存")
         contacts.shoot("card")
-        contacts.app.swipeUp()
+        contacts.app.window.swipeUp()
         contacts.shoot("card-below")
         contacts.tap("編輯", isNeeded: false)
         if contacts.tapBelow("刪除聯絡人") { contacts.shoot("delete", isQuestion: true) }
