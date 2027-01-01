@@ -72,15 +72,15 @@ final class ItemHeaderTests: XCTestCase {
 
     /// On an open iPhone Duo iOS takes the bar away and brings it back while people scroll. The page stays under the finger
     /// meanwhile: every step is as long as the first one, away and back. A row tells it, because a list takes the name away
-    /// once nobody sees it.
+    /// once nobody sees it. iOS decides with which step back the bar comes; then it has the name.
     func testPageStaysUnderTheFinger() throws {
         try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
         for (example, text) in [("thing", "取件地點"), ("write", "集合地點")] {
             let app = try ScreenRecorder("itemheader-\(example)-finger", scene: "ItemHeader/\(example)").app
-            let row = app.staticTexts[text].firstMatch, name = app.navigationBars.staticTexts.firstMatch
+            let row = app.staticTexts[text].firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
             let top = row.frame.minY
-            var place = top, steps: [CGFloat] = []
+            var place = top, steps: [CGFloat] = [], hadName = false
             func move(by distance: CGFloat) {
                 pull(app, by: distance)
                 pause(0.5)
@@ -88,13 +88,14 @@ final class ItemHeaderTests: XCTestCase {
                 // With the finger, whichever way that goes.
                 steps.append(distance < 0 ? place - new : new - place)
                 place = new
-                print("FINGER \(example) \(distance): \(new), the bar has a name: \(name.exists)")
+                let hasName = !namesInBar(of: app).isEmpty
+                if distance > 0, hasName { hadName = true }
+                print("FINGER \(example) \(distance): \(new), the bar has a name: \(hasName)")
             }
             for _ in 0..<6 { move(by: -30) }
-            move(by: 30)
-            XCTAssertTrue(name.exists, "\(example): the bar has no name after \(steps)")
-            for _ in 0..<15 where abs(place - top) > 1 { move(by: 30) }
-            XCTAssertFalse(name.exists, "\(example): the name stands there twice after \(steps)")
+            for _ in 0..<16 where abs(place - top) > 1 { move(by: 30) }
+            XCTAssertTrue(hadName, "\(example): the bar had no name on the way back, \(steps)")
+            XCTAssertEqual(namesInBar(of: app), [], "\(example): the name stands there twice after \(steps)")
             // A list moves once the finger has moved a little, so a step is shorter than that of the finger.
             XCTAssertTrue((10...31).contains(steps[0]), "\(example): the first step is \(steps[0]) long")
             // The last one ends at the top.
@@ -218,13 +219,20 @@ final class ItemHeaderTests: XCTestCase {
     private func pull(_ app: XCUIApplication, by distance: CGFloat) {
         let finger = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let end = finger.withOffset(CGVector(dx: 0, dy: distance))
-        finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        // It rests at the end, so the list does not go on by itself.
+        finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
     }
 
     private func nameInBar(of app: XCUIApplication, _ moment: String) -> Bool {
         pause(2)
-        let names = app.navigationBars.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }
+        let names = namesInBar(of: app)
         print("NAME \(moment): \(names)")
         return !names.isEmpty
+    }
+
+    /// The names that people see in the bar. While its place is empty iOS says the title there all the same, as in Settings,
+    /// General (`settings-general`). Nothing stands there then that is as high as a line.
+    private func namesInBar(of app: XCUIApplication) -> [CGRect] {
+        app.navigationBars.staticTexts.allElementsBoundByIndex.map(\.frame).filter { $0.height > 15 }
     }
 }

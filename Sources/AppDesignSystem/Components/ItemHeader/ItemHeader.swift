@@ -140,7 +140,7 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
         // its place is empty, as in Settings, General. Without a title an open iPhone Duo would take the whole bar away.
         .toolbar {
             if isNameVisible {
-                ToolbarItem(placement: .principal) { Color.clear.accessibilityHidden(true) }
+                ToolbarItem(placement: .principal) { Color.clear }
             }
         }
     }
