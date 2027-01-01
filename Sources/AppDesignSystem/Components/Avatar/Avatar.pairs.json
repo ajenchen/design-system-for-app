@@ -322,20 +322,6 @@
         "Text(Anna Haro)"
       ]
     },
-    "avatar-people-list/standard": {
-      "卡片和列之間的線，iOS 的清單畫的": [
-        "底(林以澄)",
-        "線 1",
-        "線 2",
-        "線 3",
-        "線 4",
-        "線 5",
-        "線 6",
-        "線 7",
-        "線 8",
-        "線 9"
-      ]
-    },
     "avatar-names/standard": {
       "列裡的字，在 ItemRow 比過": [
         "Text(陳小明)",
@@ -408,7 +394,6 @@
   },
   "without": {
     "shapes": "跟 ItemRow 的「lines」一樣：多一組人的照片，和一件照片還沒來的物品",
-    "people-list": "跟 ItemRow 的「lines」一樣：放人的照片",
     "people": "整個畫面是 iOS 的：`LabeledContent`、`NavigationLink`"
   }
 }

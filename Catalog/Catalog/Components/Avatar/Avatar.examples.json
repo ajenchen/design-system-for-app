@@ -28,12 +28,6 @@
       "id": "people",
       "title": "有哪些人",
       "detail": "列上寫幾位，點開是名單。值只寫字，不放頭像。"
-    },
-    {
-      "id": "people-list",
-      "title": "名單",
-      "detail": "上一個範例點開的下一頁，一人一列。",
-      "proof": true
     }
   ]
 }

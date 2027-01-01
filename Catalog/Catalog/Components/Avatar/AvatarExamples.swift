@@ -10,7 +10,6 @@ enum AvatarExamples: ExampleSet {
         case "sizes-ios": SymbolsInRows()
         case "names": AvatarNames()
         case "people": PeopleOfWorkshop()
-        case "people-list": WorkshopPeople()
         default: MissingExample(id: id)
         }
     }
