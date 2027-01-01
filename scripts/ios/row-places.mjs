@@ -130,6 +130,9 @@ function rowIn(cell, { own = [], rows = [], id = '' }) {
       drawnIn(child, box, drawn)
     }
   }
+  // A row leads to one place. Two arrows are what the row shows: icon-mirrored.
+  const ends = drawn.filter(({ kind }) => kind === 'arrow')
+  if (ends.length > 1) for (const one of ends) one.kind = 'picture'
   const isHere = ({ frame }) => size(toBox(frame)) > 0 && holds(box, toBox(frame))
   // Not a picture of the page behind this one: the cell has something at the same place.
   const inCell = flat(cell).map(({ frame }) => toBox(frame))
@@ -450,6 +453,9 @@ const notLoaded = screen([
   cell(231.3, 81.7, [text('無法載入更多', 150.3, 246.3, 101.3, 20.3), node('Button', 167.3, 265.7, 67.7, 44.3, { label: '再試一次' })]),
 ], { rows: [{ frame: [36, 171.3, 330, 45], placement: 'centered', parts: [{ kind: 'name', frame: [97, 183.7, 50.7, 20.3] }] }] })
 
+/** A row of the largest text that shows two arrows below its name, as icon-mirrored. */
+const showsArrows = { ...screen([cell(261.3, 147.7, [text('下一個', 36, 276.3, 150.3, 63.3), image('chevron.forward', 46, 344.3, 25.3, 45), image('chevron.forward', 86, 344.3, 25.3, 45)])]), id: 'largest' }
+
 const found = (one) => groupsIn(one).flatMap((rows) => faultsIn(rows)).map(({ row, fault }) => ({ y: Math.round(row.box.y * 10) / 10, fault }))
 const all = (one) => [one, ...(one.children ?? []).flatMap(all)]
 const move = (one, by) => all(one).forEach((each) => { each.frame = [each.frame[0], each.frame[1] + by, ...each.frame.slice(2)] })
@@ -517,5 +523,7 @@ export function selftest() {
   breakPlaces(problems)
   breakGroups(problems)
   assert.deepEqual(problems, [])
-  assert.deepEqual(found(notLoaded), [])
+  assert.deepEqual([found(notLoaded), found(showsArrows)], [[], []])
+  const names = [['icon-mirrored', 'largest'], ['layout-rows-top-rtl', 'dark'], ['layout-margins', 'mirrored']]
+  assert.deepEqual(names.map((one) => isMirrored(...one)), [false, true, true])
 }
