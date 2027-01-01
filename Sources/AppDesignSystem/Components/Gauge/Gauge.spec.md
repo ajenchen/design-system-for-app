@@ -27,7 +27,7 @@ Gauge(value: 184, in: 0...240) {
 
 ## 規則
 
-- 寫出名稱、目前的數字和兩端（[Gauges](https://developer.apple.com/design/human-interface-guidelines/gauges)），旁白讀的也是它們（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)）。
+- 寫出名稱、目前的數字和兩端（[Gauges](https://developer.apple.com/design/human-interface-guidelines/gauges)）。旁白自己讀名稱、目前的數字和到了百分之幾，不讀兩端（`gauge-goal`；[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)）。
 - 兩端[寫短的](https://developer.apple.com/design/human-interface-guidelines/gauges)：`.number.notation(.compactName)` 把 20,000 寫成「2萬」。長的數字在字最大時會斷成兩行。
 - 不寫樣式，用 iOS 自己選的長條。`accessory` 開頭的小圓形和小長條是[給鎖定畫面的](https://developer.apple.com/design/human-interface-guidelines/gauges)。
 - 平常不指定顏色。快到上限用 `ColorToken.warning`，超過用 `ColorToken.error`，而且[寫出來，不只換顏色](https://developer.apple.com/design/human-interface-guidelines/color)。
