@@ -4,16 +4,16 @@
 set -euo pipefail
 runs() {
   gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios-compile.yml/runs?branch=$GITHUB_REF_NAME&per_page=50" \
-    --jq '.workflow_runs[]|select(.conclusion!="cancelled")|[.head_sha,.status,(.conclusion//"-")]|@tsv'
+    --jq '.workflow_runs[]|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")|[.head_sha,.status,(.conclusion//"-")]|@tsv'
 }
-# A check that is running answers within one or two minutes. One that still waits for a Mac is not worth waiting for: its
-# commit has its own run of this workflow.
+# A check that is running answers within one or two minutes. One that waits for a Mac, was cancelled or was skipped says
+# nothing about its commit, and the build of the recording finds out as soon.
 for _ in $(seq 1 8); do
   runs | grep -q in_progress || break
   sleep 15
 done
 read -r _ _ conclusion < <(runs) || true
-# No compile run after it means that later commits did not change the app.
+# No answer after it speaks against a later commit.
 if [ "${conclusion:--}" = success ]; then
   git rev-parse HEAD
   exit
