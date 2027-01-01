@@ -128,8 +128,9 @@ private struct WindowOfSystem: View {
         .task {
             try? await Task.sleep(for: .seconds(1))
             requestReview()
-            // Another process draws it, and nothing tells when it is there.
-            try? await Task.sleep(for: .seconds(4))
+            // Another process draws it, and nothing tells when it is there. On a busy Mac four seconds were too short: the
+            // picture was empty, and the window then stood over the next screen.
+            try? await Task.sleep(for: .seconds(15))
             isOpen = true
         }
     }
