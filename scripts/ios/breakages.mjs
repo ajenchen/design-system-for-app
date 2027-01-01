@@ -62,7 +62,7 @@ export const breakages = [
   ['clean', '沒有人用的 Swift', `${tag}.swift`, add('func widestTag() -> CGFloat { 320 }')],
   ['clean', '試驗留了下來', examples, inList(`Text("可借") // ${'TO'}DO: smaller`)],
   ['clean', '沒有人叫的工具', `scripts/ios/${'try'}-again.mjs`, () => 'console.log(1)\n'],
-  ['tools', '有人改了產生的顏色', 'Sources/AppDesignSystem/Colors/ColorToken+Generated.swift', put(/0x[0-9A-Fa-f]{6}|\d+\.\d+/, '0.123')],
+  ['tools', '有人改了產生的顏色', 'Sources/AppDesignSystem/Colors/ColorToken+Generated.swift', put(/P3\(\d+\.\d+/, 'P3(0.123')],
   ['clean', '規格的圖沒有了', `${tag}.spec.md`, put('# Tag\n', '# Tag\n\n![標籤](tag.svg)\n')],
   ['clean', '兩個 Swift 型別同名', `${tag}.swift`, add('struct RowLayout {}')],
   ['clean', '沒有合完', `${tag}.spec.md`, add('<<<<<<< HEAD')],
