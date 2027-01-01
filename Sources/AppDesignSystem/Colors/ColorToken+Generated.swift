@@ -226,9 +226,9 @@ public extension ColorToken {
 }
 
 /// The 12 categorical hues of the DS, in its own assignment order. A hue sorts things; it does not mean success or
-/// failure.
+/// failure. Its raw value is the DS's own name, so that a file which the web page and the app share fits both.
 public enum Hue: String, CaseIterable, Sendable {
-    case blue, green, deepOrange, yellow, red, orange, amber, lime, turquoise, indigo, purple, magenta
+    case blue, green, deepOrange = "deep-orange", yellow, red, orange, amber, lime, turquoise, indigo, purple, magenta
 
     public var subtleBackground: ColorToken {
         switch self {

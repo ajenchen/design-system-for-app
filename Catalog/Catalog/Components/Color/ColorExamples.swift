@@ -201,7 +201,7 @@ private struct HuesAndContrast: View {
         List {
             Section("前面是平常，後面是增強對比") {
                 ForEach(Array(zip(Hue.allCases, SampleData.topics)), id: \.0) { hue, topic in
-                    LabeledContent(hue.rawValue) {
+                    LabeledContent(String(describing: hue)) {
                         ViewThatFits(in: .horizontal) {
                             HStack { samples(hue, topic) }
                             VStack(alignment: .leading) { samples(hue, topic) }

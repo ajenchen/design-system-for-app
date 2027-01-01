@@ -27,7 +27,7 @@
 | 主要動作、選到的東西、文字按鈕 | 主色，來自 app 圖檔目錄裡的 `AccentColor`，系統自己套用；要自己指定時寫 `Color.accentColor` |
 | 單獨一個狀態符號、進度條 | `ColorToken.error`、`.warning`、`.success`、`.info` |
 | 有顏色的字，`LabeledContent` 的值不上色 | `ColorToken.errorText`、`.warningText`、`.successText`、`.infoText` |
-| 分類（標籤、頭像） | `Hue`，淡底配深字 |
+| 分類（標籤、頭像） | `Hue`，淡底配深字。和網頁共用的檔案寫設計系統的名字，用 `Hue(rawValue:)` 讀 |
 
 ## 規則
 

@@ -88,7 +88,7 @@ public struct Tag: View {
     private var usage: String {
         var arguments = ["\"\(title)\""]
         if let systemImage { arguments.append("systemImage: \"\(systemImage)\"") }
-        if let hue { arguments.append("hue: .\(hue.rawValue)") }
+        if let hue { arguments.append("hue: .\(hue)") }
         if let label { arguments.append("label: \"\(label)\"") }
         return "Tag(\(arguments.joined(separator: ", ")))"
     }
