@@ -85,11 +85,12 @@ final class IOSFaultTests: XCTestCase {
             let app = recorder.app
             XCTAssertTrue(app.staticTexts["借出前先檢查一次"].firstMatch.waitForExistence(timeout: 10))
             try recorder.shoot("start")
-            // iOS does it most of the time, not every time.
+            // iOS does it most of the time, not every time, and on a slow Mac not after every kind of movement.
             var last: CGFloat = 0, free: CGFloat = 0
-            for _ in 0..<5 where last <= free + 1 {
+            let movements: [XCUIGestureVelocity] = [.fast, .default, .slow, 3_000]
+            for velocity in movements + movements where last <= free + 1 {
                 app.window.swipeDown()
-                app.flickUp()
+                app.flickUp(velocity)
                 pause(1)
                 // The glass of the search field begins 20 above it.
                 free = app.searchFields.firstMatch.frame.minY - 20

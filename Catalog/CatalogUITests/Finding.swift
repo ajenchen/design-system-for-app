@@ -67,10 +67,10 @@ extension XCUIApplication {
     }
 
     /// A quick finger, after which a list goes on to its end.
-    func flickUp() {
+    func flickUp(_ velocity: XCUIGestureVelocity = .fast) {
         let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
         let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3))
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: velocity, thenHoldForDuration: 0)
     }
 
     /// Waits for the keyboard and scrolls up to three times: a finger that comes while the keyboard still moves is lost
