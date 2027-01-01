@@ -39,10 +39,8 @@ SelectionList(from: .search { text in
 
 | 情況 | 做法 | 依據 |
 |---|---|---|
-| 選好幾個 | 每列前面有圓圈，點整列就選。選到的圓圈填滿主色，裡面是白色的勾，列不變灰 | 「行事曆」：`text-lists-calendars`；實測：selectionlist-row-to-name、selectionlist-chosen-ground、selectionlist-circle-width、selectionlist-row-to-circle |
-| 只選一個 | 列尾打勾，顏色是 app 的主色 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「adding an image — such as a checkmark — indicating that the item is selected」；實測：checkmark-width、checkmark-width-accessibility2、checkmark-width-accessibility3、checkmark-width-accessibility5、checkmark-to-edge、checkmark-to-edge-accessibility5 |
 | 不能選 | 這一列的字都變淡，圓圈留著，所以每一列還是對齊，點了不會打勾；為什麼，寫在那一列的值或第二行。選了以後才變成不能選的，字不變淡，還拿得掉 | 圓圈和名字照 iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；第二行跟著變淡，照 iOS 停用的按鈕：`selectionlist-unavailable-ios`；[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「Show people when a command can’t be carried out and help them understand why」；測試：testWhatCannotBeChosenKeepsItsMark、testAllWordsOfWhatCannotBeChosenArePale、testWhatIsChosenCanAlwaysBeTakenOut |
-| 標題 | 一直是在選的東西的名字：「地點」。小標題，跟返回鈕在同一條線上（中間差0），`SelectionList` 自己設好。選了幾個不寫。搜尋的時候標題列也留著，看得到最多幾個 | 「行事曆」：`text-lists-calendars`；系統的 `Picker` 推進去的一頁也是小標題，實測：selectionlist-title-middle；[`avoidHidingContent`](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)；測試：testNothingMoreCanBeChosenAtTheLimit |
+| 標題 | 一直是在選的東西的名字：「地點」。小標題，`SelectionList` 自己設好。選了幾個不寫。搜尋的時候標題列也留著，看得到最多幾個 | 「行事曆」：`text-lists-calendars`；系統的 `Picker` 推進去的一頁也是小標題，實測：selectionlist-title-middle；[`avoidHidingContent`](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)；測試：testNothingMoreCanBeChosenAtTheLimit |
 | 一打開 | 從第一個開始列，離標題列35；選好的那個在很後面也不會自己捲過去 | 系統的 `Picker` 推進去的一頁也一樣，40個選項選好第35個，打開還是第1個在最上面。實測：selectionlist-opens-at-first |
 | 分區 | 猜得到的先列，寫「建議」；其他的在下面。標題和列的距離由 `Section` 排 | 「設定」：加入語言的第一區是系統的語言（`long-lists-languages`），搜尋一打開先列「建議」（`recent-search-settings`） |
 | 打字問伺服器 | 每打一個字就問，前一次的取消 | [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「If possible, start search immediately when a person types」 |

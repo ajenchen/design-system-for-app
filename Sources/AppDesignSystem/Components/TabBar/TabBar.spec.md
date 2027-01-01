@@ -62,7 +62,6 @@ TabView {
 
 - 分頁列的字不會跟著內文一起放大，不用另外處理，Typography：「when people increase text size to read the content in a tabbed window, they don’t expect the tab titles to increase in size」。
 - 附屬列的字加 `.dynamicTypeSize(...DynamicTypeSize.xLarge)` 和 `.accessibilityShowsLargeContentViewer()`，長按就看得到大字，[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())：「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」。
-- 附屬列裡的小按鈕見 Layout 規格的「無障礙」。
 
 ## 參考
 

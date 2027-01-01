@@ -46,7 +46,6 @@ Form {
 
 | 項目 | 規則 | 依據 |
 |---|---|---|
-| 清單的樣子 | 全部照 iOS 選聯絡人的畫面：白底，沒有卡片；第二行跟名字一樣大，灰色；照片上下各16 | `peoplepicker-ios-chosen`；實測：peoplepicker-row-height、peoplepicker-name-to-note、peoplepicker-picture-to-name、peoplepicker-row-to-picture |
 | 名字很長 | 一律折行，不截，因為按下去就是選，別處看不到全文。字短的人不變，字放不下的那一列自己變高，字從照片的頂端往下排（Layout「一列的排法」） | 從 iOS 推導：「聯絡人」的清單把長的名字折成兩行，只有那一列變高（`people-contacts-long`）；選聯絡人的畫面在最大的字級也折行（`peoplepicker-ios-chosen`）。測試：testLongNamesAreNotCut |
 | 最大的五種字級 | 照片留著，在圓圈和名字中間，跟平常一樣大，45。別的清單裡，人的照片在這五級不畫，見 Avatar | iOS 選聯絡人的畫面：`peoplepicker-ios-chosen`；測試：testLongNamesAreNotCut |
 | 只選一位 | 人不多、不用搜尋時，不用這個元件，用系統的選單 `Picker`。人多時用這個元件，列尾打勾。可以沒有人時，第一個是「無」 | 提醒事項的[「指派」](https://support.apple.com/zh-tw/guide/reminders/remnf1ce7672/mac)「重新指派提醒事項給其他人，或選擇「無」」，從選單選；[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「adding an image — such as a checkmark」 |
@@ -67,5 +66,5 @@ Form {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 選 app 自己的人 | `SelectionList` 的列，前面放頭像 | 沒有：系統的畫面只列通訊錄 | 成員不在通訊錄裡 | 從 iOS 推導：iOS 選聯絡人的畫面（`peoplepicker-ios-chosen`）；測試：testNothingMoreCanBeChosenAtTheLimit；實測：peoplepicker-row-height、peoplepicker-row-to-picture、peoplepicker-picture-to-name、peoplepicker-name-to-note、peoplepicker-chosen-ground、peoplepicker-circle-width、peoplepicker-row-to-circle；位置：跟「聯絡人」不一樣，旁邊沒有字母索引，因為索引是用來跳到那個字母的一區：[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「People can jump to a specific section in the list by choosing the index letter that maps to it」。我們的第一區是「建議」，其他人照產品給的順序，不分字母，找人用搜尋。照片也不能單獨點，因為成員沒有「聯絡人」的卡片可以打開 |
+| 選 app 自己的人 | `SelectionList` 的列，前面放頭像，樣子照 iOS 選聯絡人的畫面：白底，沒有卡片；第二行跟名字一樣大，灰色；照片上下各16 | 沒有：系統的畫面只列通訊錄 | 成員不在通訊錄裡 | 從 iOS 推導：iOS 選聯絡人的畫面（`peoplepicker-ios-chosen`）；測試：testNothingMoreCanBeChosenAtTheLimit；實測：peoplepicker-row-height、peoplepicker-row-to-picture、peoplepicker-picture-to-name、peoplepicker-name-to-note、peoplepicker-chosen-ground、peoplepicker-circle-width、peoplepicker-row-to-circle；位置：跟「聯絡人」不一樣，旁邊沒有字母索引，因為索引是用來跳到那個字母的一區：[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「People can jump to a specific section in the list by choosing the index letter that maps to it」。我們的第一區是「建議」，其他人照產品給的順序，不分字母，找人用搜尋。照片也不能單獨點，因為成員沒有「聯絡人」的卡片可以打開 |
 | 標題的線 | 在標題下面，從名字開始，離螢幕117 | 有：選聯絡人的畫面從標題開始，離螢幕16 | `List` 照第一列畫這條線。把第一列的線移到標題，這一區每個人之間的線就不能留：它們只能跟著同一列一起移或一起拿掉 | 從 iOS 推導：[`listRowSeparatorLeading`](https://developer.apple.com/documentation/swiftui/horizontalalignment/listrowseparatorleading)「Use this guide to align the leading end of the bottom List row separator」，沒有另外給標題下面那一條；位置：跟選聯絡人的畫面不一樣，它從標題開始（`peoplepicker-ios-chosen`），我們的由 `List` 排 |

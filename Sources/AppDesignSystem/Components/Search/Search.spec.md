@@ -7,9 +7,8 @@
 | 情況 | 寫法 | 依據 |
 |---|---|---|
 | 找這份清單 | `.searchable` 加在清單上。iPhone 在底部，iPad 在右上角，由系統決定 | Search fields：「Place search at the bottom if there’s room」；Search fields：「Put a search field at the trailing side of the toolbar for many common uses」 |
-| 底部還有別的按鈕 | iPhone 先寫 `DefaultToolbarItem(kind: .search, placement: .bottomBar)`，再寫那顆按鈕，iPad 不寫，寫法在「怎麼用」。不寫的話，iPhone 的搜尋會離開底部，app 剛打開時看不到，要往下拉才出現（`search-beside-ios`） | [DefaultToolbarItem](https://developer.apple.com/documentation/swiftui/defaulttoolbaritem)：「Place this item in your toolbar to control where the system-provided item, like search, will be positioned」；例子是 `search-beside` |
-| 多欄 | 加在清單那一欄 | Adding a search interface to your app：「To add a search field to a specific column in iOS and iPadOS, add the searchable modifier to a view in that column」 |
-| 三欄，清單在中間 | 加在中間那一欄。iPhone 再寫 `DefaultToolbarItem(kind: .search, placement: .bottomBar)`，iPad 不寫 | 跟「聯絡人」一樣：iPhone 在底部，iPad 在清單上面（`contacts-list`、`wide-contacts-root`）。iPhone 不寫的話，iOS 把欄位也放到清單上面，app 剛打開時看不到。打開的 iPhone Duo 跟 iPad 差不多寬，還是算 iPhone（`UIDevice.current.userInterfaceIdiom == .phone`）：iOS 自己看的也是哪一種裝置，不是有多寬。「設定」的搜尋在打開的 iPhone Duo 上也在清單的底部，在 iPad 上才在清單上面（`signin-settings`，兩種裝置各一張）；我們只有兩欄、什麼都不寫時也一樣（`equipment-loan-borrow` 的清單）。離邊多遠由 `.searchable` 排。例子是 `list-reports` |
+| 底部還有別的按鈕，或三欄、清單在中間 | iPhone 先寫 `DefaultToolbarItem(kind: .search, placement: .bottomBar)`，再寫別的按鈕，iPad 不寫，寫法在「怎麼用」。iPhone 不寫的話，搜尋會離開底部，app 剛打開時看不到，要往下拉才出現（`search-beside-ios`）。打開的 iPhone Duo 跟 iPad 差不多寬，還是算 iPhone：iOS 自己看的也是哪一種裝置，不是有多寬 | [DefaultToolbarItem](https://developer.apple.com/documentation/swiftui/defaulttoolbaritem)：「Place this item in your toolbar to control where the system-provided item, like search, will be positioned」；跟「聯絡人」一樣：iPhone 在底部，iPad 在清單上面（`contacts-list`、`wide-contacts-root`）；「設定」在打開的 iPhone Duo 上在清單的底部，在 iPad 上才在清單上面（`signin-settings`）；例子是 `search-beside`、`list-reports` |
+| 多欄 | 加在清單那一欄，三欄時就是中間那一欄 | Adding a search interface to your app：「To add a search field to a specific column in iOS and iPadOS, add the searchable modifier to a view in that column」 |
 | 找整個 app | 見 `TabBar.spec.md` 的「怎麼用」 | — |
 | 面板裡的選擇清單 | 見 `SelectionList.spec.md` | — |
 

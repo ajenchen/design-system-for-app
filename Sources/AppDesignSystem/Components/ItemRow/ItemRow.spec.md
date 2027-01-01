@@ -1,6 +1,6 @@
 # ItemRow
 
-給人快速掃過的一列：開頭是用來辨認的圖，中間是名字和說明，列尾是一個重點。層級：**原生加固定組法**。左右邊距、分隔線、按下和選取的樣子都是系統 `List` 的。每一樣東西站在多高只有一條規則，不在這裡重寫：Layout「一列的排法」（使用者：一列的排法）。
+給人快速掃過的一列：開頭是用來辨認的圖，中間是名字和說明，列尾是一個重點。層級：**原生加固定組法**。左右邊距、分隔線、按下和選取的樣子都是系統 `List` 的。每一樣東西站在多高、字在哪裡折行和截斷，只有一條規則，不在這裡重寫：Layout「一列的排法」（使用者：一列的排法）。
 
 ## 何時不用
 
@@ -19,9 +19,9 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: messa
 | 開頭的圖 | 這一件自己的，例如人、照片、一件器材：`Avatar(…)`。只說它是哪一種，好幾列都會一樣：小圖示，`Avatar(.symbol(…, hue: …), shape: .thing, size: .inline)`，就是 iOS 的 [`Label`](https://developer.apple.com/documentation/swiftui/label) 放在清單裡的符號，不佔名字的地方（實測：avatar-inline-symbol、avatar-inline-text） |
 | 時間、金額、數量這類要上下比較的短字 | `value`：灰色的 `subheadline`，跟「訊息」的時間一樣（`messages-list`）。哪一種灰見 Color 規格的「系統的顏色」 |
 | 狀態 | `tag` |
-| 誰負責 | `people: [Avatar(…, size: .inline, label: "負責人林以澄")]`，一個人一張；這一列沒有人時給 `[]`。最大的五種字級放不下頭像，元件自己把名字寫成最後一行，旁白還是讀「負責人林以澄」 |
-| 對整列做的一個動作 | `trailing`：一顆按鈕 |
-| 一段話、進度 | `details`，字自動用說明的樣子 |
+| 誰負責 | `people: [Avatar(…, size: .inline, label: "負責人林以澄")]`，一個人一張，`label` 給旁白讀；這一列沒有人時給 `[]` |
+| 對整列做的一個動作 | `trailing`：一顆 `Button`，不寫樣式，跟 TestFlight 的「更新」一樣（[圖](https://apps.apple.com/tw/app/id899247664)），也不會整列都變成按鈕 |
+| 一段話、進度 | `details`，字自動用說明的樣子。一段話，點進去看得到全文時可以限制成兩行，跟「郵件」一樣（[Mail](https://support.apple.com/guide/iphone/check-your-email-iph461684497/ios)：預設顯示兩行） |
 | 幾件小事，例如日期和人數 | `details` 裡的一段 `Text("\(workshop.start.dayText(.numeric, withTime: true)) · 還有4個名額")`，由 iOS 換行 |
 | 小事前面的符號、不一樣的顏色 | 寫在同一段字裡，跟 iOS 把[符號放進字裡](https://developer.apple.com/documentation/swiftui/text)一樣：`Text("\(Image(systemName: "clock.fill")) 借出中")`、`Text("\(Text(loan.dueDate.dayText(.numeric)).foregroundStyle(ColorToken.errorText)) · 林以澄")` |
 | 開關 | 列放進開關裡：`Toggle(isOn: …) { ItemRow(…) }` |
@@ -32,8 +32,6 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: messa
 | 目前開著（寬螢幕的第一欄） | 見 List 規格的「怎麼用」 |
 | 不能用 | 外面的連結、按鈕、開關或選項加 [`.disabled(true)`](https://developer.apple.com/documentation/swiftui/view/disabled(_:))，名字和說明就跟 iOS 自己的列一樣淡（實測：item-row-unavailable-button-name、item-row-unavailable-button-note、item-row-unavailable-link-name、item-row-unavailable-link-note、item-row-unavailable-switch-name、item-row-unavailable-switch-note、item-row-unavailable-choice-name、item-row-unavailable-choice-note） |
 | 載入中 | 用長度差不多的假資料畫出幾列，加 `.redacted(reason: .placeholder)` 和 `.accessibilityHidden(true)`（[Loading](https://developer.apple.com/design/human-interface-guidelines/loading)「consider showing placeholder text, graphics, or animations as content loads」） |
-
-`leading`、`trailing` 跟 iOS 的 [`UICellAccessory.Placement`](https://developer.apple.com/documentation/uikit/uicellaccessory-swift.struct/placement) 同名。列尾直接放 `Button`，樣子自動跟 [TestFlight](https://apps.apple.com/tw/app/id899247664) 清單裡的「更新」、「打開」一樣，也不會整列都變成按鈕。字在哪裡折行、在哪裡截，見 Layout「一列的排法」。`details` 裡的一段話，點進去看得到全文時可以限制成兩行，跟郵件一樣（[Mail](https://support.apple.com/guide/iphone/check-your-email-iph461684497/ios)：預設顯示兩行）。
 
 狀態、優先順序和負責的人都要看得到時，狀態用圖示加字，優先順序用圖示，都放在第二行，人只放頭像，不寫「2人負責」（使用者：一列的排法，2027-01-01：「狀態只用 icon+label而已,且 assignee 可能有多個，x人負責和頭像應該是取一放即可」、「我覺得優先度好像可以找一個適合的圖示直接放進第二行，然後不需要有幾個子任務以及幾個人負責的文字」）。範例是 `list-reports`。
 

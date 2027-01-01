@@ -40,7 +40,6 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 有人的列 | 「聯絡人」的清單，一行字和兩行字都一樣大；實測：avatar-row-size | 45 |
 | 只說它是哪一種 | `List` 裡的 `Label`（使用者：一列的排法）；實測：avatar-inline-symbol、avatar-inline-left | 只有符號，沒有底色，不讓列變高，跟著字放大：寬21.7，離列的左邊21.3 |
 | 列尾的人 | `List` 裡 `Label` 放符號的那一格：字離列的左邊 60，前面是列的邊 20，後面是圖到字的 16；實測：avatar-inline-text | 24，跟那一格一樣寬，字才會也離列的左邊60 |
-| 好幾個人 | 「訊息」的投票，在 [App Store 的圖](https://apps.apple.com/tw/app/id1146560473)上量：頭像48點陣，下一個往右31，中間空4，第四個只露出9；模擬器量不到：模擬器不能傳 iMessage；測試：testFaceStandsOnTheFirstLine | 照比例：24 的頭像，下一個往右15.5，中間空2，第四個露出4.5。空的地方是挖掉的，看得到列的底色 |
 | 修改紀錄的旁邊 | iPhone 上 [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios)的圖：螢幕寬628點陣是402，頭像56.3點陣；模擬器量不到：模擬器裡沒有 Pages | 36 |
 | 詳情頁開頭 | App Store 裡一個 app 的頁面，在[使用手冊的圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)上量，誤差1；模擬器量不到：模擬器沒有 App Store | 118，圓角 32，不跟著字級放大 |
 | 形狀 | 「聯絡人」：人是圓形，公司是圓角方形，東西跟著公司；實測：avatar-company-corner | 45 的圓角是 9，詳情頁開頭以外的大小照比例 |
@@ -58,6 +57,6 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 整個元件 | 圓形或圓角方形裡放照片、縮寫或符號，五種大小 | 沒有。只有 Apple 自己的 app 有 | 幫人認出是誰、是哪一件 | 從 iOS 推導：「聯絡人」的清單，形狀、大小、顏色、字都照它；實測：avatar-row-size、avatar-top、avatar-letter |
-| 好幾個人 | 臉24，下一個往右15.5，中間空2，最後一個離列的右邊20，前一個35.5，底是清單的白色 | 沒有：「訊息」的投票有，臉20.4，下一個往右13.4，中間空1.7，離那一項的右邊12.3，前一個25.7，選了的那一項是橘色的底 | 臉跟列裡放符號的那一格一樣寬，站在列尾其他東西站的地方 | 從 iOS 推導：「訊息」的投票，照比例放進 iOS 的列；模擬器量不到：模擬器不能傳 iMessage；測試：testFaceStandsOnTheFirstLine；位置：跟「訊息」一樣，在那一項的最後面（[圖](https://apps.apple.com/tw/app/id1146560473)） |
+| 好幾個人 | 臉24，下一個往右15.5，中間空2，最後一個離列的右邊20，前一個35.5。空的地方是挖掉的，看得到清單的白色 | 沒有：「訊息」的投票有，臉20.4，下一個往右13.4，中間空1.7，離那一項的右邊12.3，前一個25.7，選了的那一項是橘色的底 | 臉跟列裡放符號的那一格一樣寬，站在列尾其他東西站的地方 | 從 iOS 推導：「訊息」的投票，照比例放進 iOS 的列；模擬器量不到：模擬器不能傳 iMessage；測試：testFaceStandsOnTheFirstLine；位置：跟「訊息」一樣，在那一項的最後面（[圖](https://apps.apple.com/tw/app/id1146560473)） |
 | 公司的符號 | `building.2.fill`，45 裡高28.4、寬23.4，比正中間低2.5，離下緣6，左邊留11.5、右邊留10.1 | 沒有：「聯絡人」的那一個有10扇窗，公開的 SF Symbols 裡找不到，高28.7、寬24.3，左右各留10.3 | 看得出是公司，不是人 | 從 iOS 推導：「聯絡人」的公司，換成 SF Symbols 裡同樣是兩棟大樓的那一個；實測：avatar-company-symbol、avatar-company-low；位置：跟「聯絡人」一樣，離上緣10.7、離下緣6（`people-contacts`） |
 | 東西的顏色 | 分類色的淡底，深色的實心符號 | 沒有。「聯絡人」只有人和公司，公司是藍底白色的實心符號 | 同一類東西到處都同一個顏色 | 使用者：分類色 |

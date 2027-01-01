@@ -1,6 +1,6 @@
 # Layout
 
-邊距、間距、圓角，以及畫面變寬時怎麼變。層級：**原生加固定組法**。邊距和欄位都交給系統的容器；清單外面的內容用 `.pageMargins()` 跟清單對齊；元件裡面的距離向 iOS 問，不自己寫數字。
+邊距、間距、圓角，以及畫面變寬時怎麼變。層級：**原生加固定組法**：都用系統給的，數字向 iOS 問，不自己寫。
 
 ## 左右邊距
 
@@ -34,8 +34,7 @@
 | 小標題 | iPhone 35；iPhone Duo 摺起來時標題列高58，卡片直接接在下面，0 | `List`（`ioslayout-groups-inline`） |
 | 大標題 | 0，它跟著清單一起捲 | `List` |
 | 固定的一排：`.segmentedBar`、`.filterBar` | 35，大標題、小標題都一樣（使用者：固定的一排離卡片的距離） | 我們（`BarMetrics`）：那一排下面 10 才到標題列的下緣，清單再留 25。10 跟 iOS 的搜尋欄一樣，往下捲時那一排不貼著邊（實測：segmentedcontrol-to-list、segmentedcontrol-to-list-inline、filterbar-to-list、filterbar-to-list-inline、segmentedcontrol-to-edge、filterbar-to-edge） |
-| 固定的一排，第一組有組標題；ItemHeader 也是組標題 | 10，組標題從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title；測試：testAboveCards、testSegmentsAboveATitle） |
-| 固定的一排，清單沒有卡片：寬螢幕的第一欄 | 10，第一列從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫。「設定」的第一欄裡，一組到下一組、搜尋欄到第一列也都是 10（`signin-settings`），「聯絡人」的搜尋欄到第一列也是（`wide-contacts-root`；實測：filterbar-to-list；測試：testFiltersBelowALargeTitle） |
+| 固定的一排，下面不是卡片：組標題、ItemHeader、寬螢幕第一欄的列 | 10，從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title、filterbar-to-list；測試：testAboveCards、testSegmentsAboveATitle、testFiltersBelowALargeTitle）。「設定」和「聯絡人」的搜尋欄到第一列也是 10（`signin-settings`、`wide-contacts-root`） |
 | 組標題、說明 | iOS 自己排，貼著自己的卡片 | `Section` 的 `header`、`footer` |
 
 - 大標題下面固定的一排也留 35，是使用者 2026-12-31 看圖決定的。問：「大標題的頁面，固定的那一排（分段按鈕、過濾條件）離第一張卡片多遠？A 是 0：iOS 自己的搜尋範圍就貼在一起。B 是 35：跟小標題的頁面一樣，這是我推導的」，建議 B。答：「1，照你建議」（使用者：固定的一排離卡片的距離）。
@@ -86,7 +85,7 @@
 | 一組列 | 做清單的人，看這一組會放哪種東西，不看現在有幾個字：`List { … }.rows(.fromTop)`，也可以寫在 `Section`。不寫就是置中。一列不能自己選 |
 | 寫了補充又寫了說明的 `ItemRow` | 自己就靠上 |
 | 單獨一列：沒載到的一區、文字旁的按鈕 | 元件量自己這一次的字。好幾個排在一起的（留言、附件）就是一組 |
-| 選人的清單 `PeoplePicker` | 每一列量自己的字，一律折行：字短的在中間，放不下的那一列靠上。從 iOS 推導：「聯絡人」也只有名字長的那一列變高（`people-contacts-long`） |
+| 選人的清單 `PeoplePicker` | 每一列量自己的字，見 PeoplePicker 規格的「名字很長」 |
 | 最大的五種字級 | 每一組都靠上 |
 
 選了站法就要有的答案，和唯一的例外（使用者：一列的排法）：

@@ -1,6 +1,6 @@
 # FilterEditor
 
-在一個面板裡把好幾個條件組合起來。照 iPhone 的 Numbers 的「過濾」做（Apple 規範：[過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)，有圖）：iOS 自己的 app 裡，只有它在 iPhone 上讓人這樣組合條件，也有圖。層級：**原生加固定組法**：系統的 `Form`、`Toggle`、`Picker`、`Menu`、`EditButton`，加上這裡的 ItemRow、RelativeDatePicker、SelectionList 和 PeoplePicker。產品只說有哪些欄位，畫面、比對和文字都由元件處理。
+在一個面板裡把好幾個條件組合起來。照 iPhone 的 Numbers 的「過濾」做（Apple 規範：[過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)，有圖）：iOS 自己的 app 裡，只有它在 iPhone 上讓人這樣組合條件。層級：**原生加固定組法**：系統的 `Form`、`Toggle`、`Picker`、`Menu`、`EditButton`，加上這裡的 ItemRow、RelativeDatePicker、SelectionList 和 PeoplePicker。產品只說有哪些欄位，畫面、比對和文字都由元件處理。
 
 ## 怎麼用
 
@@ -30,8 +30,7 @@ let found = equipment.filter { filter.matches($0, fields) }
 
 | 項目 | 規則 | 依據 |
 |---|---|---|
-| 一個欄位 | 一張卡片：粗體的欄位名稱，下面一列一條規則，最後是「加入規則」。標題「過濾條件」旁邊是「編輯」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖；測試：testConditionsArePutTogether |
-| 一條規則 | 一列寫完：「大於或等於7天」，點開才改 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：「小於 50」 |
+| 一個欄位 | 一張卡片：粗體的欄位名稱，下面一列一條規則，寫完整：「大於或等於7天」，點開才改，最後是「加入規則」。標題「過濾條件」旁邊是「編輯」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：「小於 50」；測試：testConditionsArePutTogether |
 | 從清單選的值 | 寫「快速過濾」，選到的值列在下面：「顯示：「可借用」、「借出中」」，或「隱藏：⋯」。每兩個之間都是「、」，最後一個前面也是 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：「快速過濾」 |
 | 同一個欄位好幾條 | 符合其中一條就算。數字的範圍不能用兩條規則組：「大於或等於3天」或「小於或等於10天」，每一件都符合。要讓人選範圍，把它做成從清單選的欄位（`.choice`），選項寫「3到10天」；日期有「指定範圍」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「你可以為直欄使用多個規則，例如顯示直欄 C 中有「是」或「或許」的橫列」；測試：testOneOfSeveralRulesIsEnough |
 | 加入 | 「加入過濾條件」在最後一張卡片，打開選單選欄位，馬上到新規則那一頁 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「點一下「加入過濾條件⋯」，然後點一下過濾所依據的直欄」，接著選規則、輸入值；選單照 [Pull-down buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons)「An Add button could present a menu that lets people specify the item they want to add」；測試：testConditionsArePutTogether |

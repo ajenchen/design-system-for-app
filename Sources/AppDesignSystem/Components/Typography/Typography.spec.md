@@ -4,7 +4,7 @@
 
 ## 用什麼
 
-用 iOS 的文字樣式，不自己定字級（Typography：「Consider using the built-in text styles」）。標題列、清單的列、分組的標題和說明已經有了；自己排的內容用：
+用 iOS 的文字樣式，不自己定字級、行高、字距（Typography：「Consider using the built-in text styles」「Using text styles with the system fonts also ensures support for Dynamic Type and larger accessibility type sizes」）。標題列、清單的列、分組的標題和說明已經有了；自己排的內容用：
 
 | 用在 | 樣式 | 依據 |
 |---|---|---|
@@ -14,7 +14,6 @@
 
 ## 規則
 
-- 不寫固定的字級、行高、字距。Typography：「Using text styles with the system fonts also ensures support for Dynamic Type and larger accessibility type sizes」。
 - 要再分一層才加粗。Typography：「the bold trait adds weight to text, letting you create another level of hierarchy」。不用細體：「avoid Ultralight, Thin, and Light font weights」。
 - 一頁有兩種語言時，每一段都說是哪一種。排版用 [`typesettingLanguage`](https://developer.apple.com/documentation/swiftui/view/typesettinglanguage(_:isenabled:))：「line height, line breaking and spacing will respect the script used for that language」；旁白用 [`accessibilitySpeechLanguage`](https://developer.apple.com/documentation/foundation/nsattributedstring/key/accessibilityspeechlanguage)：「the rules for the specified language govern how to pronounce that string」。
 - 上下對齊的數字加 [`.monospacedDigit()`](https://developer.apple.com/documentation/swiftui/view/monospaceddigit())，每個數字一樣寬。
