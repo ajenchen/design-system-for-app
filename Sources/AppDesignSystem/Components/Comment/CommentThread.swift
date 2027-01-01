@@ -152,7 +152,9 @@ private struct ThreadLineView: UIViewRepresentable {
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            let row = around(UICollectionViewCell.self).map { convert($0.bounds, from: $0) } ?? bounds
+            var view = superview
+            while let current = view, !(current is UICollectionViewCell) { view = current.superview }
+            let row = view.map { convert($0.bounds, from: $0) } ?? bounds
             draw(above, from: row.minY, to: stop.minY - gap, if: line.goesUp)
             draw(below, from: stop.maxY + gap, to: row.maxY, if: line.goesDown)
         }

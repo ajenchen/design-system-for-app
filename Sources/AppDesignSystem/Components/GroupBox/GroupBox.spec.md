@@ -14,7 +14,7 @@
 
 ```swift
 GroupBox("做一個書架") {
-    Text("\(workshop.start, format: .dateTime.year().month().day().weekday().hour().minute())，木工坊。")
+    Text("3月13日週六下午1:30，木工坊。")
         .frame(maxWidth: .infinity, alignment: .leading)
 }
 ```

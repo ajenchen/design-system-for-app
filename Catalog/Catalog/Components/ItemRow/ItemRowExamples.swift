@@ -16,7 +16,7 @@ enum ItemRowExamples: ExampleSet {
         case "unavailable-ios": UnavailableByIOS()
         case "arrows-in-columns": ArrowsInColumns()
         case "message": MessageBesideIOS()
-        case "value-ios": List { LabeledContent("還露營燈", value: SampleData.time(17, 30)) }
+        case "value-ios": List { LabeledContent("還露營燈", value: "17:30") }
         default: MissingExample(id: id)
         }
     }
@@ -57,12 +57,12 @@ private struct ItemRowDetails: View {
     private let messages = [
         Message(
             id: 0, person: SampleData.people[1], subject: "望遠鏡可以多借兩天嗎？",
-            text: "星期六的雲很多，我們想改到星期一晚上再看一次月亮，還的時候會一起把腳架擦乾淨。",
-            time: SampleData.time(9, 12), isUnread: true
+            text: "星期六的雲很多，我們想改到星期一晚上再看一次月亮，還的時候會一起把腳架擦乾淨。", time: "9:12",
+            isUnread: true
         ),
         Message(
             id: 1, person: SampleData.people[2], subject: "工具組少一把小鏟子",
-            text: "早上在菜園收工時發現的，應該掉在南瓜那一區。", time: SampleData.day(-1)
+            text: "早上在菜園收工時發現的，應該掉在南瓜那一區。", time: "昨天"
         ),
     ]
 
@@ -125,9 +125,7 @@ private struct ItemRowBeside: View {
     var body: some View {
         List {
             Section("通知") {
-                ItemRow(
-                    "星期五晚上的星空講座改到屋頂菜園，請從東側的樓梯上去，電梯九點就停了", value: SampleData.time(9, 30)
-                ) {
+                ItemRow("星期五晚上的星空講座改到屋頂菜園，請從東側的樓梯上去，電梯九點就停了", value: "9:30") {
                     Avatar(.symbol("bell"), shape: .thing, size: .inline)
                 }
                 ItemRow("林以澄把三腳架、望遠鏡和兩盞露營燈都放回攝影棚的櫃子裡了，下一組可以直接去拿") {
@@ -137,9 +135,7 @@ private struct ItemRowBeside: View {
                 }
                 NavigationLink {
                 } label: {
-                    ItemRow(
-                        "借用投影機之前，先看活動中心的座位表和電源的位置，再決定要不要延長線", value: SampleData.time(9, 12)
-                    )
+                    ItemRow("借用投影機之前，先看活動中心的座位表和電源的位置，再決定要不要延長線", value: "9:12")
                 }
             }
             Section("工作坊") {
@@ -206,7 +202,7 @@ private struct ItemRowTrailing: View {
     var body: some View {
         List {
             Section {
-                ItemRow("還露營燈", subtitle: "東館櫃台", value: SampleData.time(17, 30))
+                ItemRow("還露營燈", subtitle: "東館櫃台", value: "17:30")
                 NavigationLink {
                 } label: {
                     ItemRow("投影機", subtitle: "活動中心", tag: Tag("借出中", hue: .blue))
@@ -215,7 +211,7 @@ private struct ItemRowTrailing: View {
                 } label: {
                     LabeledContent("借用紀錄", value: "3筆")
                 }
-                Toggle(isOn: $reminds) { ItemRow("歸還提醒", subtitle: "前一天\(SampleData.time(9))") }
+                Toggle(isOn: $reminds) { ItemRow("歸還提醒", subtitle: "前一天早上九點") }
             }
             Section {
                 ItemRow("補光燈", subtitle: isBorrowed ? "\(SampleData.day(7))歸還" : "攝影棚") {
@@ -240,9 +236,7 @@ private struct ItemRowStates: View {
             Section("訊息") {
                 NavigationLink {
                 } label: {
-                    ItemRow(
-                        "林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: SampleData.time(9, 12), isUnread: true
-                    ) {
+                    ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12", isUnread: true) {
                         Avatar(.image(SampleData.face("林以澄"), name: "林以澄"))
                     }
                 }
@@ -267,7 +261,7 @@ private struct ItemRowStates: View {
                 }
             }
             Section {
-                Toggle(isOn: .constant(false)) { ItemRow("歸還提醒", subtitle: "前一天\(SampleData.time(9))") }
+                Toggle(isOn: .constant(false)) { ItemRow("歸還提醒", subtitle: "前一天早上九點") }
                 Toggle(isOn: .constant(false)) { ItemRow("候補通知", subtitle: "輪到你的時候") }
             } header: {
                 Text("提醒")
@@ -297,7 +291,7 @@ private struct UnavailableRows<Row: View>: View {
             Group {
                 Section("按鈕") { Button {} label: { row("三腳架", "借出中") }.foregroundStyle(.primary) }
                 Section("連結") { NavigationLink {} label: { row("投影機", "維修中") } }
-                Section("開關") { Toggle(isOn: .constant(true)) { row("歸還提醒", "前一天\(SampleData.time(9))") } }
+                Section("開關") { Toggle(isOn: .constant(true)) { row("歸還提醒", "前一天早上九點") } }
                 Section("選項") {
                     Picker("取件地點", selection: .constant("")) { row("圖書室", "今天休館").tag("圖書室") }
                         .pickerStyle(.inline)

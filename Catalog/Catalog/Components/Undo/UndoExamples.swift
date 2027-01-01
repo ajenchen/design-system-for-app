@@ -194,7 +194,7 @@ private struct BehindSheet: View {
         }
         .sheet(isPresented: $showsRules) {
             NavigationStack {
-                List { Text("一次最多借7天，逾期每天扣\(SampleData.price(50))。") }
+                List { Text("一次最多借7天，逾期每天扣50元。") }
                     .navigationTitle("借用規則")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {

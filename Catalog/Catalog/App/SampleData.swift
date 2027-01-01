@@ -167,19 +167,6 @@ extension SampleData {
         (moment(start)..<moment(end)).formatted(.interval.hour().minute())
     }
 
-    /// How long ago something was, such as 1小時前. `.relative(presentation: .named)` writes the same, but counts from
-    /// now and not from the day of the examples.
-    static func ago(hours: Int) -> String {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.dateTimeStyle = .named
-        return formatter.localizedString(fromTimeInterval: TimeInterval(-60 * 60 * hours))
-    }
-
-    /// An amount of money, such as $1,400.
-    static func price(_ amount: Double) -> String {
-        amount.formatted(.currency(code: "TWD").precision(.fractionLength(0)))
-    }
-
     private static func moment(_ hour: Int, _ minute: Int = 0) -> Date {
         Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: today) ?? today
     }

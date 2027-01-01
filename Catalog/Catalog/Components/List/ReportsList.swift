@@ -87,9 +87,7 @@ struct ReportsList: View {
         // As in Contacts on iPad: wide-contacts-root.
         .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         .searchable(text: $query, prompt: "搜尋通報")
-        // On iPad the field above the list stays, so whoever searches now has chosen only what they still see.
         .toolbar(removing: isEditing ? .search : nil)
-        .onChange(of: query) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
         .onChange(of: editMode) { if !isEditing { chosen = [] } }
         .undoButton($undos) {
             EditListButton()

@@ -30,12 +30,16 @@ public struct ChangeRow: View {
         RowStack(.fromTop) {
             Avatar(author.avatar, size: .activity).rowPart(.picture)
             Text(text)
-                .spec("Text", label: String(text.characters), tokens: [.font(.subheadline), .foreground(.secondary)])
+                .spec(
+                    "Text",
+                    label: String(text.characters),
+                    tokens: [.font(.subheadline), .foreground(".secondary", .secondary)]
+                )
                 .rowPart(.name)
             Text(time)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .spec("Text", label: time, tokens: [.font(.caption), .foreground(.secondary)])
+                .spec("Text", label: time, tokens: [.font(.caption), .foreground(".secondary", .secondary)])
                 .rowPart(.note)
         }
         .accessibilityElement(children: .combine)

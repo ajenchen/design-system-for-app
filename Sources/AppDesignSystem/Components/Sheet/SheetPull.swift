@@ -42,7 +42,7 @@ struct SheetPull: UIViewRepresentable {
         /// A later page takes this one out of the window. The sheet is still the same, so it goes on listening.
         func listen() {
             guard window != nil else { return }
-            var top = controllerAround
+            var top = page
             while let parent = top?.parent { top = parent }
             // Without a sheet around it there is nothing to pull down.
             guard let top, top.presentingViewController != nil else { return }
@@ -57,10 +57,16 @@ struct SheetPull: UIViewRepresentable {
             let question = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
             question.addAction(UIAlertAction(title: word("捨棄所作更動", in: "Sheet"), style: .destructive) { _ in discard() })
             question.addAction(UIAlertAction(title: word("取消", in: "Sheet"), style: .cancel))
-            let bar: UIView = controllerAround?.navigationController?.navigationBar ?? top.view
+            let bar: UIView = page?.navigationController?.navigationBar ?? top.view
             question.popoverPresentationController?.sourceView = bar
             question.popoverPresentationController?.sourceRect = bar.bounds
             top.present(question, animated: true)
+        }
+
+        private var page: UIViewController? {
+            var responder = next
+            while let current = responder, !(current is UIViewController) { responder = current.next }
+            return responder as? UIViewController
         }
     }
 

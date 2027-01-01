@@ -7,25 +7,7 @@ enum ItemHeaderExamples: ExampleSet {
         switch id {
         case "thing": ThingHeader()
         case "long": LongHeader()
-        case "write": WrittenHeader().onAppear { ItemHeaderTrial.keepsBar = false }
-        case "trial-nobar":
-            let _ = (ItemHeaderTrial.keepsBar = true)
-            WrittenHeader()
-        case "trial-title": TrialPlace(way: "title")
-        case "trial-envs": TrialPlace(way: "envs")
-        case "trial-envsection": TrialPlace(way: "envsection")
-        case "trial-inset": TrialPlace(way: "inset")
-        case "trial-insetsection": TrialPlace(way: "insetsection")
-        case "trial-envlist": TrialPlace(way: "envlist")
-        case "trial-bottom0": TrialPlace(way: "bottom0")
-        case "trial-name": TrialPlace(way: "name")
-        case "trial-name-fixed": TrialPlace(way: "name-fixed")
-        case "trial-name-head": TrialPlace(way: "name-head")
-        case "trial-name-fixed-head": TrialPlace(way: "name-fixed-head")
-        case "trial-name-long": TrialPlace(way: "name-long")
-        case "trial-name-fixed-head-long": TrialPlace(way: "name-fixed-head-long")
-        case "trial-rows": TrialRows()
-        case "trial-footer": TrialPlace(way: "footer")
+        case "write": WrittenHeader()
         default: MissingExample(id: id)
         }
     }

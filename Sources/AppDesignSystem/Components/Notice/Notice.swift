@@ -74,7 +74,7 @@ public struct Notice<Actions: View>: View {
             label: title,
             tokens: [
                 .font(.headline),
-                .foreground(.label),
+                .foreground("Color(.label)", Color(.label)),
                 .spacing("RowMetrics.titleToNote", RowMetrics.titleToNote),
             ],
             usage: usage

@@ -21,7 +21,7 @@ struct RowsOfIOS: View {
             Label("三腳架", systemImage: "videoprojector")
             Toggle(isOn: $isOn) {
                 Text("到期提醒")
-                Text("前一天\(SampleData.time(9))")
+                Text("前一天早上九點")
             }
             Toggle(longText, isOn: $isOn)
             LabeledContent("狀態", value: "借出中")
@@ -29,7 +29,7 @@ struct RowsOfIOS: View {
                 Text("週六")
             } label: {
                 Text("取件日")
-                Text("\(SampleData.time(10))以後")
+                Text("早上十點以後")
             }
         }
     }
@@ -58,7 +58,7 @@ struct RowsOfLibrary: View {
         List {
             ItemRow("投影機", subtitle: "東館櫃台") { symbol }
             ItemRow("三腳架") { symbol }
-            Toggle(isOn: $isOn) { ItemRow("到期提醒", subtitle: "前一天\(SampleData.time(9))") }
+            Toggle(isOn: $isOn) { ItemRow("到期提醒", subtitle: "前一天早上九點") }
             Toggle(isOn: $isOn) { ItemRow(longText) }
         }
     }

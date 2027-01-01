@@ -12,8 +12,6 @@ public struct Comment<Actions: View, Attachments: View>: View {
 
     /// Between two bubbles of one message, of which one may be a photo: `comment-photo-gap`.
     private let betweenBubbles: CGFloat = 4
-    /// From the comment to the line below it, as in Messages: `comment-state-gap`.
-    private let toState: CGFloat = 6
 
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -86,7 +84,11 @@ public struct Comment<Actions: View, Attachments: View>: View {
                     ForEach(Array(earlier.enumerated()), id: \.offset) { Text($0.element).pale(true) }
                 }
                 Text(text)
-                    .spec("Text", label: String(text.characters), tokens: [.font(.body), .foreground(.label)])
+                    .spec(
+                        "Text",
+                        label: String(text.characters),
+                        tokens: [.font(.body), .foreground("Color(.label)", Color(.label))]
+                    )
             }
         }
     }
@@ -120,26 +122,22 @@ public struct Comment<Actions: View, Attachments: View>: View {
     @ViewBuilder
     private var state: some View {
         switch status {
-        case .sending: stateText(word("傳送中", in: "Comment"))
-        case .edited where earlier.isEmpty: stateText(word("已編輯", in: "Comment"))
+        case .sending: CommentState(word("傳送中", in: "Comment"))
+        case .edited where earlier.isEmpty: CommentState(word("已編輯", in: "Comment"))
         case .edited: showOrHideEarlier
         case .editing where !earlier.isEmpty:
-            edits.foregroundStyle(.tint).padding(.top, toState).pale(true)
+            edits.foregroundStyle(.tint).padding(.top, CommentState.gap).pale(true)
         // The mark beside it says the same to VoiceOver.
-        case .failed: stateText(notDelivered, hasFailed: true).accessibilityHidden(true)
+        case .failed: CommentState(notDelivered, hasFailed: true).accessibilityHidden(true)
         default: EmptyView()
         }
-    }
-
-    private func stateText(_ words: String, hasFailed: Bool = false) -> some View {
-        StateText(words: words, style: .caption2, hasFailed: hasFailed).padding(.top, toState)
     }
 
     /// Blue, below the comment, as in Messages: https://support.apple.com/zh-tw/105083
     private var showOrHideEarlier: some View {
         Button { withAnimation { showsEarlier.toggle() } } label: { edits }
             .touchTarget()
-            .padding(.top, toState)
+            .padding(.top, CommentState.gap)
     }
 
     private var edits: some View {
@@ -196,6 +194,32 @@ public struct Comment<Actions: View, Attachments: View>: View {
     /// As a text it is as high as a line of words, so at the largest sizes it does not touch the line above it.
     private var ellipsis: some View {
         Text(Image(systemName: "ellipsis"))
+    }
+}
+
+private struct CommentState: View {
+    private let words: String
+    private let hasFailed: Bool
+    /// To the comment, as in Messages: `comment-state-gap`.
+    static let gap: CGFloat = 6
+
+    init(_ words: String, hasFailed: Bool = false) {
+        self.words = words
+        self.hasFailed = hasFailed
+    }
+
+    var body: some View {
+        Text(words)
+            .font(.caption2)
+            .foregroundStyle(hasFailed ? RowStyle(ColorToken.errorText.color) : .value)
+            .spec("Text", label: words, tokens: [.font(.caption2), colour])
+            .padding(.top, Self.gap)
+    }
+
+    private var colour: SpecToken {
+        hasFailed
+            ? .foreground(NamedColor(.errorText))
+            : .foreground("Color(.secondaryLabel)", Color(.secondaryLabel))
     }
 }
 

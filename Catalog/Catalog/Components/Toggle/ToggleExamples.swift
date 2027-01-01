@@ -28,7 +28,7 @@ private struct ToggleSettings: View {
             Section {
                 Toggle("歸還前提醒", isOn: $due)
             } footer: {
-                Text("到期前一天\(SampleData.time(9))通知一次。")
+                Text("到期前一天早上9:00通知一次。")
             }
             Section {
                 Toggle("寄送月報", isOn: $mail)

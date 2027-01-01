@@ -6,8 +6,9 @@ import SwiftUI
 /// failure, and is gone after the last page. Rules: LoadMoreRow.spec.md.
 public struct LoadMoreRow: View {
     private struct Trigger: Equatable {
-        let visible: Int?
-        let pages: Int
+        var visible: Int?
+        var hasMore: Bool
+        var pages: Int
     }
 
     private let hasMore: Bool
@@ -31,7 +32,7 @@ public struct LoadMoreRow: View {
             content
                 .spec(
                     "LoadMoreRow",
-                    tokens: loader.hasFailed ? [.font(.headline), .foreground(.label)] : [],
+                    tokens: loader.hasFailed ? [.font(.headline), .foreground("Color(.label)", Color(.label))] : [],
                     usage: "LoadMoreRow(hasMore: …) { try await … }"
                 )
                 .onAppear { [page = loader.pages] in visible = page }
@@ -39,10 +40,10 @@ public struct LoadMoreRow: View {
                 // VoiceOver leaves the row that was there and goes on with the new rows in its place. What is above belongs to
                 // one page: outside, iOS would not say that the next row is there, and a short page would be the last.
                 .id(loader.pages)
-                .task(id: Trigger(visible: visible, pages: loader.pages)) {
+                .task(id: Trigger(visible: visible, hasMore: hasMore, pages: loader.pages)) {
                     // The rows that just came in first have to push this one away, or it would load page after page.
                     let move = Duration.seconds(CATransaction.animationDuration())
-                    guard visible == loader.pages, (try? await Task.sleep(for: move)) != nil else { return }
+                    guard visible == loader.pages, hasMore, (try? await Task.sleep(for: move)) != nil else { return }
                     loader.start(load)
                 }
         }

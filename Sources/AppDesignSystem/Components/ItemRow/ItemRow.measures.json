@@ -7,12 +7,12 @@
       "ios": {
         "example": "itemrow-value-ios",
         "from": "還露營燈",
-        "to": "下午5:30"
+        "to": "17:30"
       },
       "ours": {
         "example": "itemrow-trailing",
         "from": "還露營燈",
-        "to": "下午5:30"
+        "to": "17:30"
       },
       "at": [
         "largest"
@@ -294,11 +294,11 @@
       "what": "colour",
       "ios": {
         "example": "itemrow-unavailable-ios",
-        "from": "前一天上午9:00"
+        "from": "前一天早上九點"
       },
       "ours": {
         "example": "itemrow-unavailable",
-        "from": "前一天上午9:00"
+        "from": "前一天早上九點"
       },
       "at": [
         "standard",

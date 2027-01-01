@@ -68,7 +68,9 @@ final class RowAccessoryView: UIView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         guard window != nil else { return }
-        cell = around(UICollectionViewCell.self)
+        var view = superview
+        while let current = view, !(current is UICollectionViewCell) { view = current.superview }
+        cell = view as? UICollectionViewCell
         if let cell {
             let others = Self.all.object(forKey: cell) ?? .weakObjects()
             others.add(self)

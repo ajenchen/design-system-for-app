@@ -110,7 +110,9 @@ private struct ListTop: Equatable {
 /// Whether part of the title bar goes away while people scroll: a large title, or the whole bar on a folded iPhone Duo,
 /// where the clock stands beside the page.
 @MainActor private func titleGoesAway(above view: UIView) -> Bool? {
-    guard let window = view.window, let screen = view.controllerAround else { return nil }
+    var responder = view.next
+    while let current = responder, !(current is UIViewController) { responder = current.next }
+    guard let window = view.window, let screen = responder as? UIViewController else { return nil }
     guard let pages = screen.navigationController else { return false }
     let sides = window.safeAreaInsets
     if window.bounds.width < 500, max(sides.left, sides.right) > 60 { return true }

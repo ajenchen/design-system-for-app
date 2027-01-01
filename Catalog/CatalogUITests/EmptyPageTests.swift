@@ -18,7 +18,7 @@ final class EmptyPageTests: XCTestCase {
             guard contacts.tap("刪除聯絡人") else { break }
             contacts.tap("刪除聯絡人", "刪除", isNeeded: false)
         }
-        shootAlsoLargest(of: contacts) {}
+        shootAllLooks(of: contacts) {}
         print("recorded system-screens-contacts-none")
     }
 
@@ -27,7 +27,7 @@ final class EmptyPageTests: XCTestCase {
         let shortcuts = try SystemApp.start("shortcuts-empty", "shortcuts", self)
         shortcuts.toFirstPage()
         shortcuts.tap("自動化", "Automation")
-        shootAlsoLargest(of: shortcuts) {
+        shootAllLooks(of: shortcuts) {
             shortcuts.toFirstPage()
             shortcuts.tap("自動化", "Automation")
         }
@@ -35,8 +35,13 @@ final class EmptyPageTests: XCTestCase {
     }
 
     /// - Parameter reach: The way to the page, after the app was opened again.
-    private func shootAlsoLargest(of system: SystemApp, _ reach: () -> Void) {
+    private func shootAllLooks(of system: SystemApp, _ reach: () -> Void) {
         system.shoot("page")
+        addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
+        XCUIDevice.shared.appearance = .dark
+        system.pause(1)
+        system.shoot("page-dark")
+        XCUIDevice.shared.appearance = .light
         system.open(largest: true)
         reach()
         system.shoot("page-largest")

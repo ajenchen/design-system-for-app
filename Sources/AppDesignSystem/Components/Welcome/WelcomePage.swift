@@ -126,7 +126,7 @@ public struct WelcomePage<Points: View, Action: View>: View {
         VStack(spacing: 0) {
             points
                 .frame(maxWidth: .infinity)
-                // As in Reminders: `permission-notifications`.
+                // As in Reminders: `reminders-details-date-1`.
                 .frame(height: sheet.height * WelcomeMetrics.pictureHeight)
                 .clipped()
                 .accessibilityHidden(true)

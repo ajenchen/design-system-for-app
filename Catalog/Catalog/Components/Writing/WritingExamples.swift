@@ -102,9 +102,13 @@ private struct DatesAndNumbers: View {
             }
             Section("數字") {
                 line("千以上的數字", 1280.formatted(), ".formatted()")
-                line("錢", SampleData.price(1_280), ".currency(code: \"TWD\").precision(.fractionLength(0))")
+                line("錢", 1280.formatted(price), ".currency(code: \"TWD\").precision(.fractionLength(0))")
             }
         }
+    }
+
+    private var price: IntegerFormatStyle<Int>.Currency {
+        .currency(code: "TWD").precision(.fractionLength(0))
     }
 
     private func line(_ use: String, _ text: String, _ code: String) -> some View {

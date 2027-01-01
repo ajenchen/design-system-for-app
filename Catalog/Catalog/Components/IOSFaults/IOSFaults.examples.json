@@ -166,22 +166,6 @@
       "swipe": "三腳架"
     },
     {
-      "id": "writing-in-title",
-      "title": "寫到第三行，鍵盤自己收掉",
-      "detail": "點名字，一直寫。名字要第三行時鍵盤收掉，後面的字都沒寫進去。同一個欄位站在一列裡就寫得完。",
-      "native": "`Section {} header: { TextField(…, axis: .vertical) }`",
-      "instead": "可以寫的名字站在一列裡，樣子不變。",
-      "usedBy": [
-        "ItemHeader"
-      ],
-      "seen": "27.3"
-    },
-    {
-      "id": "writing-in-title-ours",
-      "title": "寫多長，鍵盤都在",
-      "detail": "`ItemHeader(…, text: $name)` 自己會做。"
-    },
-    {
       "id": "swipe-question",
       "title": "刪除前沒有問",
       "detail": "往左滑，按「刪除」。那一列馬上被收走，掛在那一列的確認框沒有出現。",
@@ -331,7 +315,7 @@
     {
       "id": "list-beside-picture",
       "title": "旁邊有圖的清單太靠近圖",
-      "detail": "清單在一頁的右半邊、左邊是圖時，卡片離圖太近：打開的 iPhone Duo 是 0，卡片貼著圖；iPad 在 iOS 27.1 是 8，27.3 是 0。自己佔整頁時兩種都是 20。",
+      "detail": "清單在一頁的右半邊、左邊是圖時，卡片離圖太近：iPad 和打開的 iPhone Duo 都是 0，卡片貼著圖。自己佔整頁時兩種都是 20。",
       "native": "`HStack` 裡的 `List { … }`，`ArrangementView` 裡的也一樣",
       "instead": "補回清單自己佔整頁時的距離。",
       "usedBy": [

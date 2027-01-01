@@ -17,7 +17,7 @@ public struct RichText: View {
             .spec(
                 "RichText",
                 label: String(text.characters.prefix(12)),
-                tokens: [.font(.body), .foreground(.label)],
+                tokens: [.font(.body), .foreground("Color(.label)", Color(.label))],
                 usage: "RichText(text)"
             )
     }

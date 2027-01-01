@@ -77,8 +77,6 @@ struct SystemApp {
         _ = XCUIApplication(bundleIdentifier: "com.apple.springboard").wait(for: .runningForeground, timeout: 10)
     }
 
-    /// Always in light: the simulators do not turn dark for `XCUIDevice.shared.appearance`, and a picture that is called
-    /// dark would show the light page.
     /// - Parameter leavesWelcome: iOS shows the page with 「繼續」 until somebody taps that button.
     func open(largest: Bool = false, leavesWelcome: Bool = true) {
         app.terminate()
@@ -140,7 +138,7 @@ struct SystemApp {
         do {
             let screen: [String: Any] = [
                 "id": "\(name)-\(page)",
-                "screen": Self.list(app.window.frame),
+                "screen": Self.list(app.windows.firstMatch.frame),
                 "system": try describe(element.snapshot()),
             ]
             let file = folder.appending(path: "\(name)-\(page)")
@@ -166,13 +164,13 @@ struct SystemApp {
         let top = places()
         for number in 2...8 {
             let before = places()
-            app.window.swipeUp(velocity: .slow)
+            app.swipeUp(velocity: .slow)
             pause(1)
             guard places() != before else { break }
             shoot("\(page)-\(number)")
         }
         // In short steps beside the rows, because a long one closes a sheet.
-        let edge = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: 0.4))
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: 0.4))
         for _ in 0..<20 where places() != top {
             edge.press(
                 forDuration: 0.05, thenDragTo: edge.withOffset(CGVector(dx: 0, dy: 200)),
@@ -231,8 +229,8 @@ struct SystemApp {
 
     /// On a wide screen one column after the other: the middle of the screen belongs to only one of them.
     private func scrollDown(_ time: Int) {
-        let window = app.window
-        guard window.frame.width > 700 else { return window.swipeUp(velocity: .slow) }
+        let window = app.windows.firstMatch
+        guard window.frame.width > 700 else { return app.swipeUp(velocity: .slow) }
         let side = time.isMultiple(of: 2) ? 0.65 : 0.15
         window.coordinate(withNormalizedOffset: CGVector(dx: side, dy: 0.75)).press(
             forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: side, dy: 0.35)),
@@ -261,7 +259,7 @@ struct SystemApp {
                 }
                 return
             }
-            app.window.swipeUp(velocity: .slow)
+            app.swipeUp(velocity: .slow)
             pause(0.7)
         }
         print("SYSTEM \(name): there is no switch \(name)")
@@ -306,15 +304,15 @@ struct SystemApp {
 
     /// Pulls a sheet down by its title.
     func pullDown() {
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(
-            forDuration: 0.1, thenDragTo: app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(
+            forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
         )
         pause(2)
     }
 
     /// Leaves a menu or a page of a form, whichever it is.
     func leavePage() {
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
         pause(1)
         let button = app.navigationBars.buttons["BackButton"].firstMatch
         guard button.exists, button.isHittable else { return }
@@ -333,8 +331,8 @@ struct SystemApp {
             bar[one].firstMatch.tap()
             return pause(1.5)
         }
-        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
-            .press(forDuration: 0.05, thenDragTo: app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
         pause(1.5)
     }
 
@@ -418,7 +416,7 @@ struct SystemApp {
     /// The picture of a turned device is stored on its side. `XCUIScreen.main` is the display of an iPhone Duo that is on.
     /// Before Xcode 27.3 it was always the outer one.
     private func picture() -> Data {
-        let (width, height) = (app.window.frame.width, app.window.frame.height)
+        let (width, height) = (app.windows.firstMatch.frame.width, app.windows.firstMatch.frame.height)
         let main = XCUIScreen.main.screenshot()
         guard device == "duo" || width > height else { return main.pngRepresentation }
         let isOther = device == "duo" && abs(main.image.size.width - width) > 1

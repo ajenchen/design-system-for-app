@@ -51,7 +51,7 @@ struct PersonRow: View {
                 .font(.body)
                 // Takes back what a row keeps free above a smaller line: `peoplepicker-name-to-note`.
                 .padding(.top, -RowMetrics.titleToNote)
-                .spec("Text", label: subtitle, tokens: [.font(.body), .foreground(.secondary)])
+                .spec("Text", label: subtitle, tokens: [.font(.body), .foreground(".secondary", .secondary)])
         }
     }
 }

@@ -256,9 +256,9 @@ public struct ContentStateRow<Actions: View>: View {
     private var tokens: [SpecToken] {
         switch state.kind {
         case .loading: []
-        case .empty: [.font(.body), .foreground(.secondaryLabel)]
+        case .empty: [.font(.body), .foreground("Color(.secondaryLabel)", Color(.secondaryLabel))]
         default:
-            [.font(.body), .foreground(.label)]
+            [.font(.body), .foreground("Color(.label)", Color(.label))]
                 + (systemImage == nil ? [] : [.spacing("ContentStateRow.gap", RowMetrics.pictureToText)])
         }
     }

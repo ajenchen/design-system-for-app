@@ -80,7 +80,9 @@ private final class SectionTitleView: UIView {
     }
 
     private func look() {
-        guard let list = around(UICollectionView.self) else { return }
+        var view = superview
+        while let current = view, !(current is UICollectionView) { view = current.superview }
+        guard let list = view as? UICollectionView else { return }
         let kinds = [UICollectionView.elementKindSectionHeader, UICollectionView.elementKindSectionFooter]
         let titles = kinds.flatMap { list.visibleSupplementaryViews(ofKind: $0) }
         if titles.contains(where: { isDescendant(of: $0) }) { found?() }

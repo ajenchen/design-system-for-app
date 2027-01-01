@@ -15,9 +15,9 @@ struct RowMessage: Identifiable {
     static let all = [
         RowMessage(
             id: "星空觀察社", text: "星期六的雲很多，我們想改到星期一晚上再看一次月亮，還望遠鏡的時候會一起把腳架擦乾淨。",
-            time: SampleData.time(9, 12), isUnread: true
+            time: "9:12", isUnread: true
         ),
-        RowMessage(id: "週末木工班", text: "充電電鑽還了", time: SampleData.day(-1), symbol: "hammer", hue: .amber),
+        RowMessage(id: "週末木工班", text: "充電電鑽還了", time: "昨天", symbol: "hammer", hue: .amber),
         RowMessage(
             id: "屋頂菜園", text: "番茄苗放在屋頂的棚子裡，記得先澆水，星期三下午再一起把架子搭起來。",
             time: SampleData.day(-6), symbol: "leaf", hue: .green
@@ -168,9 +168,7 @@ struct LargestRows: View {
         List {
             NavigationLink {
             } label: {
-                ItemRow("屋頂菜園", subtitle: "澆水", value: SampleData.time(9, 12)) {
-                    Avatar(.symbol("leaf"), shape: .thing)
-                }
+                ItemRow("屋頂菜園", subtitle: "澆水", value: "9:12") { Avatar(.symbol("leaf"), shape: .thing) }
             }
             ItemRow("望遠鏡") { Avatar(.symbol("bell"), shape: .thing, size: .inline) }
             ItemRow("三腳架") { Photo(nil, url: Painting.garden.file(), aspectRatio: 1).frame(width: 64) }
@@ -257,7 +255,7 @@ struct LateRows: View {
                 } label: {
                     ItemRow(
                         "第\(number)件", subtitle: number == 3 ? note : "活動中心",
-                        value: number >= 20 ? SampleData.time(9, 12) : nil
+                        value: number >= 20 ? "9:12" : nil
                     ) {
                         Avatar(.symbol("shippingbox"), shape: .thing)
                     }

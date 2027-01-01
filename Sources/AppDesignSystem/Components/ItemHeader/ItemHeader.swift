@@ -1,4 +1,3 @@
-import Foundation
 import SpecRecorder
 import SwiftUI
 
@@ -118,7 +117,7 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
                 "ItemHeader", label: name, tokens: [.spacing("ItemHeader.gap", RowMetrics.pictureToText)], usage: usage
             )
             // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it.
-            .modifier(TrialBar(isNameVisible: isNameVisible))
+            .toolbar(removing: isNameVisible ? .title : nil)
             // It begins where the cards below begin: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
             // And it belongs to no card, so the next one is as far away as from another card: `cards-apart`.
             // The list sees what is said to it only when nothing follows.
@@ -159,12 +158,7 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
             .font(Self.nameFont)
             // Not as grey as the title of a section.
             .foregroundStyle(Color.primary)
-            .onScrollVisibilityChange(threshold: 0.1) {
-                ItemHeaderTrial.say("visible \($0)")
-                if !ItemHeaderTrial.keepsBar { isNameVisible = $0 }
-            }
-            .onAppear { ItemHeaderTrial.say("appears") }
-            .onDisappear { ItemHeaderTrial.say("disappears") }
+            .onScrollVisibilityChange(threshold: 0.1) { isNameVisible = $0 }
             .spec(
                 "Text", label: name,
                 tokens: [.font(.title2, weight: .semibold), .foreground(".primary", .primary)]
@@ -181,29 +175,5 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
                     )
             }
         }
-    }
-}
-
-/// Only for the trial: what the list does with the name while somebody writes.
-@MainActor public enum ItemHeaderTrial {
-    public static var keepsBar = false
-
-    public static func say(_ what: String) {
-        let line = Data("\(Date().timeIntervalSince1970) \(what)\n".utf8), path = "/tmp/itemheader-trial.log"
-        if let file = FileHandle(forWritingAtPath: path) {
-            file.seekToEndOfFile()
-            file.write(line)
-            try? file.close()
-        } else {
-            FileManager.default.createFile(atPath: path, contents: line)
-        }
-    }
-}
-
-private struct TrialBar: ViewModifier {
-    let isNameVisible: Bool
-
-    func body(content: Content) -> some View {
-        if ItemHeaderTrial.keepsBar { content } else { content.toolbar(removing: isNameVisible ? .title : nil) }
     }
 }
