@@ -69,4 +69,3 @@ private struct PopoverTip: View {
         }
     }
 }
-
