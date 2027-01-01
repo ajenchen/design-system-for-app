@@ -30,17 +30,19 @@ function blocksOf(code) {
 /** The texts of the code stay, its comments are gone. */
 const said = (text) => text.replace(/(^|\s)\/\/.*/g, (found) => ' '.repeat(found.length))
 const decides = (what) => `${what}由 iOS 決定，要寫依據`
+/** What a part that the app draws itself has to decide: the user agreed to it as a whole. Everything else holds there too. */
+const ownDrawing = { isDrawing: true }
 /** Each is a pattern and what is wrong. A line has one fault of each. */
 const chosen = [
   // One edge of a bar in a chart is no row: that is how the parts of a bar stand apart.
-  [/\b(?:HStack|HStackLayout|GridRow)\(\s*alignment:|\.alignmentGuide\((?!\s*\.listRowSeparator)|\.baselineOffset\(|\.offset\((?![^()\n]*\b[xy](?:Start|End):)/g, '自己對齊：由 iOS 或 `ItemRow` 排'],
+  [/\b(?:HStack|HStackLayout|GridRow)\(\s*alignment:|\.alignmentGuide\((?!\s*\.listRowSeparator)|\.baselineOffset\(|\.offset\((?![^()\n]*\b[xy](?:Start|End):)/g, '自己對齊：由 iOS 或 `ItemRow` 排', ownDrawing],
   [/\.listStyle\(/g, '清單的樣子由 iOS 決定，不寫 listStyle'],
   [/\.(?:listRow(?:Background|Insets|Separator\(\.hidden)|listSectionSpacing\((?!\.photos\))|scrollContentBackground|toolbarBackground\w*|presentation(?:Background|CornerRadius)|defaultMinListRowHeight)\b/g, decides('底色、邊距和距離')],
-  [/\.(?:controlSize|buttonBorderShape(?=\((?!\.circle))|tint|tabViewStyle|navigationSplitView(?:Style|ColumnWidth))\b(?=\()|\.buttonStyle\((?!\.(?:glass|border)\w*\))/g, decides('控制項的樣子')],
-  [/^\s*\.background\((?!.*, in: )(?:Color|\.)[^\n]*\)$/gm, decides('底色')],
-  [/\.frame\((?:min|ideal|max)?[hH]eight: (?!\.?[a-z])/g, decides('高度')],
+  [/\.(?:controlSize|buttonBorderShape(?=\((?!\.circle))|tint|tabViewStyle|navigationSplitView(?:Style|ColumnWidth))\b(?=\()|\.buttonStyle\((?!\.(?:glass|border)\w*\))/g, decides('控制項的樣子'), ownDrawing],
+  [/^\s*\.background\((?!.*, in: )(?:Color|\.)[^\n]*\)$/gm, decides('底色'), ownDrawing],
+  [/\.frame\((?:min|ideal|max)?[hH]eight: (?!\.?[a-z])/g, decides('高度'), ownDrawing],
   // Apple's own apps follow the size of the words, light and dark, and the width of every window.
-  [/(?<!" "\)\.font\()\.system\(size: [\d.]+\b|(?<!\bvalue\w*\)?)\.lineLimit\(1\)(?!\s*\.(?:minimumScaleFactor|accessibilityShowsLargeContentViewer))|\bGridItem\(\.fixed\b|\.frame\(width: \d{3}/g, '大小寫死了：人把字調大、手機轉向或打開時不會跟著變'],
+  [/(?<!" "\)\.font\()\.system\(size: [\d.]+\b|(?<!\bvalue\w*\)?)\.lineLimit\(1\)(?!\s*\.(?:minimumScaleFactor|accessibilityShowsLargeContentViewer))|\bGridItem\(\.fixed\b|\bisAccessibilitySize\b.*\[GridItem\(\)\]|\.frame\(width: \d{3}/g, '大小寫死了：人把字調大、手機轉向或打開時不會跟著變'],
   [/(?<!\? |: |\w)(?:\b(?:UI)?Color)?\.black\b(?!\.opacity)|\.(?:background|fill|tint|listRowBackground)\((?:Color)?\.white\)/g, '顏色寫死了：深色時看不見。用 iOS 的系統色'],
   [/"(?:chevron|arrow)(?:\.compact)?\.(?:left|right)"/g, '從右到左的語言不會翻過來：用 backward、forward'],
   [/\buserInterfaceIdiom\b|\bUIScreen\.main\b|\bUIDevice\.current\.orientation\b|\b[iI]nterfaceOrientation\b|\bonHingeChange\b/g, '照裝置、方向或摺的角度決定。照這一塊有多寬：horizontalSizeClass、ViewThatFits'],
@@ -58,7 +60,7 @@ export const faultsInSwift = (sources, hasReason) => sources.flatMap(({ file, te
   const above = (index) => lines.slice(0, index).findLastIndex((line) => !/^\s*(?:\.|\/\/|$)/.test(line))
   const member = (index) => lines.slice(0, index).findLastIndex((line) => /^\s*(?:@\w+ )*(?:private |public |static )*(?:var|func|let) .*\{\s*$/.test(line))
   const isReasoned = (index) => [index, above(index), member(index)].some((at) => at >= 0 && hasReason(lines, at)) || drawings.some(({ from, to }) => from <= index && index <= to)
-  return chosen.flatMap(([rule, fault]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault })))
+  return chosen.flatMap(([rule, fault, more]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault, ...more })))
     .filter(({ index }) => !isReasoned(index) && isShown(lines.slice(index, index + 2).join('\n')))
 })
 
@@ -68,10 +70,10 @@ export const faultsInSwift = (sources, hasReason) => sources.flatMap(({ file, te
 export const distance = /spacing: -?[\d.]*[1-9]|\.padding\([^()]*(?<!\w)[1-9]/
 
 const notForProducts = [
-  [distance, '距離由 iOS 或元件留，不寫數字'],
+  [distance, '距離由 iOS 或元件留，不寫數字', ownDrawing],
   [/\b(?:Color|UIColor)\((?:red|hue|white|displayP3Red|\.sRGB\w*|\.displayP3|hex|")|#colorLiteral/, '顏色用 `ColorToken`、`Hue` 或 iOS 的系統色'],
-  [/\bsystem(?:Font\(ofSize)?(?:\(size)?:|\bcustom\("|\bUIFont\(/, '字用 iOS 的文字樣式，不寫大小和字型'],
-  [/\.shadow\(|\.cornerRadius\(|\.clipShape\(|\.glassEffect\(|\.background\(.*, in: /, '卡片、圓角、陰影和玻璃由 iOS 或元件決定'],
+  [/\bsystem(?:Font\(ofSize)?(?:\(size)?:|\bcustom\("|\bUIFont\(/, '字用 iOS 的文字樣式，不寫大小和字型', ownDrawing],
+  [/\.shadow\(|\.cornerRadius\(|\.clipShape\(|\.glassEffect\(|\.background\(.*, in: /, '卡片、圓角、陰影和玻璃由 iOS 或元件決定', ownDrawing],
   [/\bstruct \w+[^{]*:[^{]*\b\w+Style\b|\.appearance\(\)/, '控制項的樣子由 iOS 決定，不自己做一種'],
   [/\bNavigationSplitViewVisibility\.automatic\b|\bcolumnVisibility: \.constant\(\.automatic\)/, '`.automatic` 少排一欄，打開的 iPhone Duo 看不到清單：寫 `.doubleColumn`'],
   [/\bicon: \{\s*Avatar\([^{}]*size: \.bar/, '標題列上人的照片直接放 `Avatar(…, size: .bar)`：包進 `Label`，iOS 只拿走裡面的圖，變成方的'],
@@ -82,7 +84,7 @@ export const linesNotForProducts = (sources) => sources.flatMap(({ file, text })
   return text.split('\n').flatMap((line, index) => notForProducts
     // What stands in a string only counts where the rule asks for it.
     .filter(([rule]) => rule.test(code[index]) || (/"/.test(rule.source) && !/^\s*\/\//.test(line) && rule.test(line)))
-    .map(([, fault]) => ({ file, index, fault })))
+    .map(([, fault, more]) => ({ file, index, fault, ...more })))
 })
 
 const saysNot = /不(?:寫|用|要|准|加)[^。；|\n]*/g
@@ -129,8 +131,9 @@ function callsIn(text) {
   return [...calls, ...conditions].map((call) => ({ ...call, get owner() { return ownerOf(code, call.at) } }))
 }
 
-/** What a component does inside, and nobody writes who uses it. */
-const inside = /^## (?:不是 iOS 給的|從 iOS 拿的)$[^]*?(?=^## |(?![^]))/gm
+/** The parts of a specification for those who change the component: what it does inside, and why. Who makes a product does not need them. */
+export const reasons = ['從 iOS 拿的', '不是 iOS 給的', '參考']
+const inside = new RegExp(`^## (?:${reasons.join('|')})$[^]*?(?=^## |(?![^]))`, 'gm')
 /** The code that a specification gives to those who use the component. */
 export const codeForProducts = (specification) => codeIn(specification.replace(inside, ''))
 
@@ -165,7 +168,7 @@ export const lookNotTaught = (sources, { look, taught, hasReason }) => {
       .map((one) => ({ name: one[0], isModifier: false, index: lineAt(code, index + found.length - 1 - list.length + one.index) })))
     return [...new Map([...used, ...is].map((one) => [`${one.index} ${one.name}`, one])).values()]
       .filter(({ name, index }) => asks.has(name) && !hasReason(lines, index))
-      .map(({ name, isModifier, index }) => ({ file, index, fault: `\`${isModifier ? '.' : ''}${name}\` 會改外觀，沒有一份規格教過` }))
+      .map(({ name, isModifier, index }) => ({ file, index, fault: `\`${isModifier ? '.' : ''}${name}\` 會改外觀，沒有一份規格教過`, ...ownDrawing }))
   })
 }
 

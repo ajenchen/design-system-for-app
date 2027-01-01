@@ -9,9 +9,7 @@ enum SegmentedControlExamples: ExampleSet {
         case "views-large": SwitchingViews(title: .large)
         case "scrolled": ScrolledSegments()
         case "in-bar": SegmentsAsTitle()
-        case "states": OneState()
         case "form": SegmentsInForm()
-        case "many": ManyChoices()
         // iOS's own search field in the same place, scrolled by the same amount.
         case "search-ios": ScrolledSearch()
         default: MissingExample(id: id)
@@ -120,29 +118,6 @@ private struct SegmentsAsTitle: View {
     }
 }
 
-private struct OneState: View {
-    @State private var status = LoanStatus.available
-
-    private var items: [Equipment] { SampleData.equipment.filter { $0.status == status } }
-
-    var body: some View {
-        NavigationStack {
-            List(items) { item in
-                ItemRow(item.name, subtitle: item.place.name) {
-                    Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
-                }
-            }
-            .id(status)
-            .segmentedBar {
-                Picker("狀態", selection: $status) {
-                    ForEach(LoanStatus.allCases) { Text($0.rawValue).tag($0) }
-                }
-            }
-            .navigationTitle("器材")
-        }
-    }
-}
-
 private struct SegmentsInForm: View {
     private enum Pickup: String, CaseIterable, Identifiable {
         case counter = "自己來拿"
@@ -174,23 +149,3 @@ private struct SegmentsInForm: View {
     }
 }
 
-private struct ManyChoices: View {
-    @State private var place: Place.ID?
-
-    private var items: [Equipment] { SampleData.equipment.filter { place == nil || $0.place.id == place } }
-
-    var body: some View {
-        List {
-            Section {
-                Picker("地點", selection: $place) {
-                    Text("全部地點").tag(Place.ID?.none)
-                    ForEach(SampleData.places) { Text($0.name).tag(Optional($0.id)) }
-                }
-            }
-            Section {
-                ForEach(items) { EquipmentRow(item: $0) }
-                if items.isEmpty { ContentStateRow(.empty("這裡沒有器材")) }
-            }
-        }
-    }
-}
