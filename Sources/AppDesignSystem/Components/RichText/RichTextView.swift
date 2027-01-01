@@ -200,6 +200,7 @@ final class TextView: UITextView {
             } else {
                 textStorage.insert(space, at: place)
                 selectedRange = cursor
+                delegate?.textViewDidChange?(self)
             }
             offerToTurn(space, at: place, isThere: !isThere)
         }

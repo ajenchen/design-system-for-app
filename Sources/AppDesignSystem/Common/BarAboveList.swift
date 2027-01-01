@@ -121,7 +121,9 @@ private struct ListTop: Equatable {
     case .always: return true
     case .never: return false
     // As on the page before it, and large on the first one.
-    default: return pages.viewControllers.first?.navigationItem.largeTitleDisplayMode != .never
+    default:
+        let before = pages.viewControllers.prefix { $0 !== screen }.map(\.navigationItem.largeTitleDisplayMode)
+        return before.last { $0 != .automatic } != .never
     }
 }
 
