@@ -17,6 +17,7 @@ extension ScreenRecorder {
         for time in 1...times {
             if time > 1 { try restart() }
             XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
+            try? FileManager.default.removeItem(atPath: "/tmp/itemheader-trial.log")
             field.tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
             app.typeText(manyWords)
@@ -24,6 +25,8 @@ extension ScreenRecorder {
             let value = field.value as? String ?? ""
             let (isComplete, hasKeyboard) = (value.contains(manyWords), app.keyboards.firstMatch.exists)
             print("WRITTEN \(time): keyboard \(hasKeyboard), complete \(isComplete): \(value)")
+            let log = (try? String(contentsOfFile: "/tmp/itemheader-trial.log", encoding: .utf8)) ?? "no log"
+            print("TRIAL log \(time): \(log.split(separator: "\n").joined(separator: " | "))")
             if !isComplete || !hasKeyboard { lost.append(time) }
         }
         return lost

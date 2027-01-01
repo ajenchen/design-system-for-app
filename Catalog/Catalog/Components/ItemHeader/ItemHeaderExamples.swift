@@ -7,7 +7,10 @@ enum ItemHeaderExamples: ExampleSet {
         switch id {
         case "thing": ThingHeader()
         case "long": LongHeader()
-        case "write": WrittenHeader()
+        case "write": WrittenHeader().onAppear { ItemHeaderTrial.keepsBar = false }
+        case "trial-nobar":
+            let _ = (ItemHeaderTrial.keepsBar = true)
+            WrittenHeader()
         case "trial-title": TrialPlace(way: "title")
         case "trial-envs": TrialPlace(way: "envs")
         case "trial-envsection": TrialPlace(way: "envsection")

@@ -46,7 +46,7 @@ List(found) { … }
 | 點了開選單的 | 字的後面有小一點的向下箭頭，跟字寫在同一個 `Text` 裡。選了以後，欄位名換成選到的值 | App Store Connect 的「Territories」（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)），由 `Text` 排；測試：testFilterMenuSaysWhatIsChosen |
 | 打開全部條件的按鈕 | 第一顆，圓的，只有三條線，跟旁邊的一樣高（測試：testFiltersAreAsHighAsEachOther） | App Store Connect 的第一顆（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）；[Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)「use an interface icon that communicates its purpose」 |
 | 開著好幾個 | 每一個都要符合 | 「照片」：[You can apply multiple filters at the same time](https://support.apple.com/guide/iphone/sort-and-filter-the-photo-library-iph2e66e2f2c/ios) |
-| 放不下 | 往旁邊捲。iPhone Duo 摺起來時，停在時間和按鈕那一欄前面，不排到它底下（測試：testFiltersEndBeforeTheClock） | [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views)「displaying partial content at the edge of a view indicates that there’s more content in that direction」；測試：testFiltersStayWhileTheListScrolls |
+| 放不下 | 往旁邊捲 | [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views)「displaying partial content at the edge of a view indicates that there’s more content in that direction」；測試：testFiltersStayWhileTheListScrolls |
 
 ## 在 iOS 哪裡做同一件事
 

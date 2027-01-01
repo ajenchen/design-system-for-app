@@ -9,10 +9,9 @@ extension View {
     }
 
     /// The same edges for a horizontal `ScrollView`: its content starts there and still scrolls to the edge of the
-    /// screen. On an iPhone Duo it ends before the column with the clock and the buttons.
-    @ViewBuilder public func pageMargins(for placement: ContentMarginPlacement) -> some View {
-        let row = modifier(PageMargins(placement: placement))
-        if #available(iOS 27.1, *) { row.modifier(EndsAtBars()) } else { row }
+    /// screen.
+    public func pageMargins(for placement: ContentMarginPlacement) -> some View {
+        modifier(PageMargins(placement: placement))
     }
 }
 
@@ -148,21 +147,6 @@ private struct PageMargins: ViewModifier {
             }
         }
         .onPageMarginsChange { margins = $0 }
-    }
-}
-
-/// By itself iOS scrolls a row below its clock and its buttons at the side, and they cover the words. Apple wants
-/// 「scrollable content stays inset」: https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo
-@available(iOS 27.1, *)
-private struct EndsAtBars: ViewModifier {
-    @Environment(\.toolbarVerticalEdge) private var bars
-    @Environment(\.pixelLength) private var pixel
-
-    func body(content: Content) -> some View {
-        // A scroll view goes below them only where it touches them: `testFiltersEndBeforeTheClock`.
-        content
-            .padding(.leading, bars == .leading ? pixel : 0)
-            .padding(.trailing, bars == .trailing ? pixel : 0)
     }
 }
 

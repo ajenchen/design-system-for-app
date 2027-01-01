@@ -1,3 +1,4 @@
+import Foundation
 import SpecRecorder
 import SwiftUI
 
@@ -98,50 +99,31 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
     }
 
     public var body: some View {
-        // It begins where the cards below begin: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
-        // And it belongs to no card, so the next one is as far away as from another card: `cards-apart`.
-        // The list sees what is said to it only when nothing follows.
-        if text == nil {
-            // The title of a section, because a row is cut at the round corners of its card, even without one.
-            Section {} header: { content.listRowInsets([.horizontal, .bottom], 0) }
-        } else {
-            // While somebody writes in the title of a section, iOS puts the keyboard away in the third line:
-            // `iosfaults-writing-in-title`. So this is a row, and as wide as the list, where no corner cuts it.
-            Section {
-                // Without a card and a line: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
-                // And it stands where the title of a section stands: `testNameIsWrittenInPlace`.
-                content
-                    .pageMargins()
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .environment(\.defaultMinListRowHeight, 0)
-            } header: {
-                // An empty title, because iOS leaves something above one: `testNameIsWrittenInPlace`.
-                Color.clear.frame(height: 0).accessibilityHidden(true).listRowInsets([.horizontal, .bottom], 0)
-                    .environment(\.defaultMinListHeaderHeight, 0)
-            }
-            .listSectionMargins(.horizontal, 0)
-        }
-    }
-
-    private var content: some View {
-        arrangement {
-            picture.rowSymbols(before: .title2, font: Self.nameFont)
-            VStack(alignment: .leading, spacing: 0) {
-                texts
-                if Actions.self != EmptyView.self {
-                    // Down to the lower edge of the picture.
-                    Spacer()
-                    actions
+        // The title of a section without rows, because a row is cut at the round corners of its card, even without one.
+        Section {} header: {
+            arrangement {
+                picture.rowSymbols(before: .title2, font: Self.nameFont)
+                VStack(alignment: .leading, spacing: 0) {
+                    texts
+                    if Actions.self != EmptyView.self {
+                        // Down to the lower edge of the picture.
+                        Spacer()
+                        actions
+                    }
                 }
             }
+            // The words get the height of the picture, and a long name makes both of them higher.
+            .fixedSize(horizontal: false, vertical: true)
+            .spec(
+                "ItemHeader", label: name, tokens: [.spacing("ItemHeader.gap", RowMetrics.pictureToText)], usage: usage
+            )
+            // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it.
+            .modifier(TrialBar(isNameVisible: isNameVisible))
+            // It begins where the cards below begin: https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios
+            // And it belongs to no card, so the next one is as far away as from another card: `cards-apart`.
+            // The list sees what is said to it only when nothing follows.
+            .listRowInsets([.horizontal, .bottom], 0)
         }
-        // The words get the height of the picture, and a long name makes both of them higher.
-        .fixedSize(horizontal: false, vertical: true)
-        .spec("ItemHeader", label: name, tokens: [.spacing("ItemHeader.gap", RowMetrics.pictureToText)], usage: usage)
-        // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it.
-        .toolbar(removing: isNameVisible ? .title : nil)
     }
 
     private static var nameFont: Font { .title2.weight(.semibold) }
@@ -177,7 +159,12 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
             .font(Self.nameFont)
             // Not as grey as the title of a section.
             .foregroundStyle(Color.primary)
-            .onScrollVisibilityChange(threshold: 0.1) { isNameVisible = $0 }
+            .onScrollVisibilityChange(threshold: 0.1) {
+                ItemHeaderTrial.say("visible \($0)")
+                if !ItemHeaderTrial.keepsBar { isNameVisible = $0 }
+            }
+            .onAppear { ItemHeaderTrial.say("appears") }
+            .onDisappear { ItemHeaderTrial.say("disappears") }
             .spec(
                 "Text", label: name,
                 tokens: [.font(.title2, weight: .semibold), .foreground(".primary", .primary)]
@@ -194,5 +181,29 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
                     )
             }
         }
+    }
+}
+
+/// Only for the trial: what the list does with the name while somebody writes.
+@MainActor public enum ItemHeaderTrial {
+    public static var keepsBar = false
+
+    public static func say(_ what: String) {
+        let line = Data("\(Date().timeIntervalSince1970) \(what)\n".utf8), path = "/tmp/itemheader-trial.log"
+        if let file = FileHandle(forWritingAtPath: path) {
+            file.seekToEndOfFile()
+            file.write(line)
+            try? file.close()
+        } else {
+            FileManager.default.createFile(atPath: path, contents: line)
+        }
+    }
+}
+
+private struct TrialBar: ViewModifier {
+    let isNameVisible: Bool
+
+    func body(content: Content) -> some View {
+        if ItemHeaderTrial.keepsBar { content } else { content.toolbar(removing: isNameVisible ? .title : nil) }
     }
 }
