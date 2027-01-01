@@ -243,8 +243,15 @@ function wordsOf({ name, below }) {
   return { y, height: bottom - y, middle: (y + bottom) / 2 }
 }
 
+/** One line of `body` in the five largest sizes. */
+const largestLines = [33.7, 39.7, 48, 56.3, 63.3]
+/** A row of iOS that has one of them on a page of the usual size: its one line is high, and iOS draws everything in the middle. */
+const isOneLargeLine = ({ placement, largeLine, name, below }) => !placement && !largeLine && below.length === 0
+  && largestLines.some((one) => Math.abs(name.box.height - one) < 0.6)
+
 /** Why this row, and with it its group, has to stand from the top, or nothing. */
 function reasonOf(row) {
+  if (isOneLargeLine(row)) return
   const { height } = wordsOf(row)
   if (row.largeLine) return '最大的字'
   if (height > Math.max((row.picture?.box.height ?? 0) + seen, line.height * 2.5)) return '字比圖高'
@@ -394,6 +401,11 @@ const right = {
     { frame: [36, 115, 308, 200], placement: 'stacked', reason: 'size', parts: [] },
     { frame: [36, 435, 330, 126], placement: 'stacked', reason: 'size', parts: [] },
   ] }),
+  // Every row in a size of its own: iosfaults-date-too-wide-ours-ipad.
+  'large text on a page of the usual size': screen([
+    cell(245, 77.7, [text('輔助一', 36, 267, 80, 33.7), node('DatePicker', 123.7, 260, 242.3, 47.7)]),
+    cell(322.7, 100.3, [text('輔助四', 36, 344.7, 133.3, 56.3), node('DatePicker', 200, 337.7, 166, 70.3)]),
+  ]),
   // A reply begins further in than the comment above it.
   'a reply': screen([
     cell(100, 107.3, [image('', 97, 113, 24, 24), text('周以恩', 137, 115, 51, 20.3), text('昨天 上午9:20', 280, 117, 86, 18), text('在攝影棚的櫃子裡，最下面一層。', 137, 139.3, 229, 38)]),

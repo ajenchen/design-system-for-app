@@ -149,6 +149,8 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
             Group {
                 if let text {
                     focus(NameField(title, text: text))
+                        // After an iPhone Duo was folded, the list would keep the height of a name in two lines.
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(title).accessibilityAddTraits(.isHeader)
                 }

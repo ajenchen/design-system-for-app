@@ -82,8 +82,9 @@ function topsOf({ things, ours, cells, edges }, cards) {
     const first = rows.find((cell) => cell.y > y - 1)
     // A keyboard moves a list too, and iOS still calls it the start.
     if (!first || rows[0].y < first.y) return []
-    // A large title reaches below the edge of its bar.
-    const bars = things.filter((one) => one.type === 'NavigationBar' && one.height > 10 && gapX(one, list) < 0 && one.y < y)
+    // A large title reaches below the edge of its bar. Now and then iOS still names that room after the title has gone.
+    const reaches = (bar) => bar.bottom <= y + 1 || things.some((one) => one.bar === bar && one.bottom > y + 1)
+    const bars = things.filter((one) => one.type === 'NavigationBar' && one.height > 10 && gapX(one, list) < 0 && one.y < y && reaches(one))
     // A sidebar that lies over the list of the page has a bar of its own.
     const own = bars.filter((one) => Math.abs(one.x - list.x) < 1 && Math.abs(one.width - list.width) < 1)
     const title = Math.max(0, ...(own.length > 0 ? own : bars).map(({ bottom }) => bottom))
@@ -185,9 +186,10 @@ function provesOwnBar() {
   const list = { type: 'List', x: 0, y: 0, width: 280, height: 1180, right: 280, bottom: 1180 }
   const bar = (width, bottom) => ({ type: 'NavigationBar', x: 0, y: 32, width, right: width, bottom, height: bottom - 32 })
   const row = { type: 'Cell', list, x: 16, y: 86, width: 248, right: 264, height: 52, bottom: 138 }
-  const page = (...bars) => ({ things: [list, ...bars], ours: [], cells: [row], edges: [{ of: list, isAtStart: true, y: 86 }] })
-  const title = (...bars) => topsOf(page(...bars), [{ list }]).map(({ edge }) => edge.bottom)
-  assert.deepEqual([title(bar(340, 140), bar(280, 86)), title(bar(340, 140))], [[86], [140]])
+  const titleOf = (one) => ({ type: 'Text', label: '會員 app', bar: one, x: 16, y: 90, width: 120, right: 136, height: 41, bottom: 131 })
+  const page = (bars, titles) => ({ things: [list, ...bars, ...titles], ours: [], cells: [row], edges: [{ of: list, isAtStart: true, y: 86 }] })
+  const title = (bars, titles = bars.map(titleOf)) => topsOf(page(bars, titles), [{ list }]).map(({ edge }) => edge.bottom)
+  assert.deepEqual([title([bar(340, 140), bar(280, 86)]), title([bar(340, 140)]), title([bar(340, 140)], [])], [[86], [140], [86]])
 }
 
 if (process.argv.includes('--selftest')) selftest()

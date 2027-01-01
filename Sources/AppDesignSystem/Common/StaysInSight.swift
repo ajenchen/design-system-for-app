@@ -27,6 +27,28 @@ private struct HeightFollowsWidth: ViewModifier {
     }
 }
 
+/// iOS says that the phone has turned or the keyboard has come, and the list knows a little later how much of it is
+/// covered, and how high its rows are. So this looks again until nothing has moved for half a second.
+@MainActor
+final class UntilStill {
+    private var looking: Task<Void, Never>?
+
+    /// - Parameter show: Scrolls. Returns what has to be seen and what is seen, neither while they move, and `nil` when
+    ///   nobody writes here, or somebody scrolls and so goes somewhere else.
+    func look(_ show: @escaping @MainActor () -> [CGRect]?) {
+        looking?.cancel()
+        looking = Task {
+            var before: [CGRect] = [], still = 0
+            while still < 5, !Task.isCancelled {
+                guard let now = show() else { return }
+                still = now == before && !now.isEmpty ? still + 1 : 0
+                before = now
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+    }
+}
+
 /// What scrolls does not follow a field in it that grows while somebody writes, nor when somebody turns the phone.
 /// Behind the field, this shows all of it and what is below it in the row of a list. Without room for that it shows the
 /// line that is being written.
@@ -55,25 +77,10 @@ struct StaysInSight: UIViewRepresentable {
             showSoon()
         }
 
-        private var looking: Task<Void, Never>?
+        private let sight = UntilStill()
 
-        /// iOS says that the phone has turned or the keyboard has come, and the list knows a little later how much of it is
-        /// covered, and how high its rows are. So this looks again until nothing has moved for half a second.
-        @objc private func showSoon() {
-            looking?.cancel()
-            looking = Task { [weak self] in
-                var before: [CGRect] = [], still = 0
-                while still < 5, !Task.isCancelled {
-                    // Somebody who scrolls goes somewhere else.
-                    guard let now = self?.show() else { return }
-                    still = now == before && !now.isEmpty ? still + 1 : 0
-                    before = now
-                    try? await Task.sleep(for: .milliseconds(100))
-                }
-            }
-        }
+        @objc private func showSoon() { sight.look { [weak self] in self?.show() } }
 
-        /// Returns what has to be seen and what is seen, neither while they move, and `nil` when nobody writes here.
         private func show() -> [CGRect]? {
             var view = superview, row: UIView?
             while let current = view, !(current is UIScrollView) {

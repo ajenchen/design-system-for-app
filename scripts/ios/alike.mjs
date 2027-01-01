@@ -76,12 +76,14 @@ const isOnScreen = (one, screen) => one.width > 1 && one.height > 1 && gapX(one,
 /** What somebody sees or presses, in the order in which it is read out. Scroll bars and the words that a keyboard offers come and go. */
 const shown = ({ things, screen }) => things.filter((one) => isOnScreen(one, screen) && !/捲軸/.test(one.label) && !['Window', 'Application'].includes(one.type)
   && !([one, one.list].some((list) => list?.type === 'List' && list.height < 60)))
+/** The only thing in a button with a name: iOS reads the button, and now and then it makes one of both. */
+const isSymbolOf = (one, all) => one.type === 'Image' && one.up?.type === 'Button' && one.up.label && !all.some((other) => other !== one && other.up === one.up)
 const nameOf = (one) => String(one.label || one.identifier || '')
 const kind = '換了樣子'
 
 /** The first thing that a dark page says otherwise or has elsewhere. What follows is only moved by it. */
 function inTheDark(light, dark) {
-  const [a, b] = [shown(light), shown(dark)]
+  const [a, b] = [shown(light), shown(dark)].map((all) => all.filter((one) => !isSymbolOf(one, all)))
   // What a button with a name holds is not read out, and iOS gives the symbol in it a name only now and then.
   const isInButton = ({ up }) => up && ((up.type === 'Button' && up.label) || isInButton(up))
   const says = (one) => one && [one.type, isInButton(one) ? '' : nameOf(one), one.value ?? ''].join(' ')
@@ -165,6 +167,7 @@ export function selftest() {
   const kinds = (given) => unlike(given).map((one) => one.kind)
   const [rows, save] = [list([52, 52, 52], 303), node('Button', '儲存', [346, 66, 36, 36])]
   const light = { state: 'standard', ...page(bar(20, save), rows) }
+  const sends = (...symbol) => page(bar(20), node('Button', '傳送', [330, 812, 38, 28], ...symbol))
   const wrong = {
     '深色少了一顆': [{ pages: [light, { state: 'dark', ...page(bar(20), rows) }] }, kind],
     '深色站在別的地方': [{ pages: [light, { state: 'dark', ...page(bar(24, save), rows) }] }, kind],
@@ -174,6 +177,7 @@ export function selftest() {
   }
   const right = {
     '照片跟小方塊裡的符號': { pages: [{ state: 'standard', ...page(bar(20), pictures([42, 45, ''], [45, 28, 'fan'], [45, 28, 'leaf'])) }] },
+    '按鈕和它的符號併成一個': { pages: [{ state: 'standard', ...sends(node('Image', '向上', [330, 812, 38, 28])) }, { state: 'dark', ...sends() }] },
     '深色一樣': { pages: [light, { ...light, state: 'dark' }] },
     '按鈕裡的符號沒有名字': { pages: [{ state: 'standard', ...page(bar(20), named('更多')) }, { state: 'dark', ...page(bar(20), named('')) }] },
     '捲過，標題變小': { pages: [light, { state: 'scrolled', ...page(bar(20, save), list([52, 52, 52], 303, '30%')) }] },

@@ -32,6 +32,10 @@ struct RichTextView: UIViewRepresentable {
         view.delegate = model
         view.pasteDelegate = model
         model.use(view)
+        NotificationCenter.default.addObserver(
+            view, selector: #selector(TextView.showSoon), name: UIResponder.keyboardDidChangeFrameNotification,
+            object: nil
+        )
         return view
     }
 
@@ -67,7 +71,7 @@ final class TextView: UITextView {
         super.layoutSubviews()
         if prompt.superview == nil { addSubview(prompt) }
         prompt.frame = CGRect(x: 0, y: 0, width: bounds.width, height: prompt.sizeThatFits(bounds.size).height)
-        if bounds.height != height, isFirstResponder { Task { showCursor() } }
+        if bounds.height != height { showSoon() }
         height = bounds.height
     }
 
@@ -87,13 +91,19 @@ final class TextView: UITextView {
     // MARK: The line that somebody writes
 
     private var height: CGFloat = 0
+    private let sight = UntilStill()
 
-    /// The page follows the text that has grown, as with the note of Contacts. A `List` does not do what
-    /// `scrollRectToVisible` asks for.
-    private func showCursor() {
+    @objc func showSoon() { sight.look { [weak self] in self?.showCursor() } }
+
+    /// The page follows the text that has grown, or that the keyboard would cover, as with the note of Contacts. A
+    /// `List` does not do what `scrollRectToVisible` asks for. Returns what `UntilStill` asks for.
+    private func showCursor() -> [CGRect]? {
         var page = superview
         while let view = page, !(view is UIScrollView) { page = view.superview }
-        guard let page = page as? UIScrollView, let cursor = selectedTextRange?.end else { return }
+        guard isFirstResponder, let page = page as? UIScrollView, let cursor = selectedTextRange?.end,
+              !page.isTracking, !page.isDecelerating
+        else { return nil }
+        guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
         // As far above the keyboard as there. The cursor ends a little below the words.
         let line = convert(caretRect(for: cursor), to: page).insetBy(dx: 0, dy: -3)
         let seen = page.bounds.inset(by: page.adjustedContentInset)
@@ -102,6 +112,7 @@ final class TextView: UITextView {
         } else if line.minY < seen.minY {
             page.contentOffset.y -= seen.minY - line.minY
         }
+        return [line, seen]
     }
 
     // MARK: The panel of the formats
