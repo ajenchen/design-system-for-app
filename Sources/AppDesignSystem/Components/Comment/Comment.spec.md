@@ -48,7 +48,7 @@ List {
 |---|---|
 | 每一則都可以回覆、拷貝；自己的還可以編輯、刪除。不能做的不放 | 回覆：[Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「點一下註解底部的「回覆」，輸入你的回覆，然後點一下「完成」。」，沒有分是誰的註解；[「訊息」](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios)「按住要回覆的訊息泡泡，然後點一下「回覆」」；拷貝：「訊息」長按一則的選單（`conversation-menu`）；編輯、刪除：[Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「點一下「編輯回覆」」「刪除回覆」；不放：[Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)「Hide unavailable menu items, don’t dim them.」 |
 | 選單有兩個入口：「⋯」和長按整則 | 「⋯」：[Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「編輯你的回覆：點一下你想編輯的回覆旁邊的」「動作」按鈕；長按：[「照片」](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)「請按住留言，然後點一下「編輯」或「刪除」」 |
-| 刪除：整則不見，不留一句話。有回覆的，回覆也一起刪除；回覆可以單獨刪除。刪了回不來，所以先問；那一頁有 `.undoButton`、連回覆都收得回來，才不問，見 Alert 規格的「選哪一種」 | [Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「若有人回覆註解，此動作會刪除整個對話。」；[「照片」](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)「刪除的所有項目都會從你和所有成員裝置上的共享相簿中自動移除。」 |
+| 刪除：整則不見，不留一句話。有回覆的，回覆也一起刪除；回覆可以單獨刪除。刪了回不來，所以先問；那一頁有 `.undoButton`、連回覆都收得回來，才不問，見 Alert 規格的「選哪一種」 | [Pages](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)「若有人回覆註解，此動作會刪除整個對話。」；[「照片」](https://support.apple.com/zh-tw/guide/iphone/iph10caf6f49/ios)「刪除的所有項目都會從你和所有成員裝置上的共享相簿中自動移除。」；測試：testDeletingAsks |
 | 按傳送以後，留言馬上出現在串裡，輸入列清空 | 「訊息」（`conversation-sent`） |
 | 沒送到的留在原位，字不會不見 | [「訊息」沒有送達](https://support.apple.com/zh-tw/118433)「紅色驚嘆號，並出現「尚未送達」提示」 |
 | 沒寫字也沒附件時，沒有傳送鈕；Return 是換行 | 「訊息」（`conversation-rest`、`conversation-lines-3`） |

@@ -244,6 +244,29 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(app.buttons["拷貝"].exists, "and has what the menu of a comment has")
     }
 
+    /// 「刪除」 asks at the comment, in its menu and at the mark of what was not delivered.
+    func testDeletingAsks() throws {
+        for (example, menu, words) in [
+            ("menu", "許家禾的留言選項", "投影機的線我放回活動中心了。"), ("states", "尚未送達", "那我負責開門。"),
+        ] {
+            let app = try open(example)
+            let comment = app.staticTexts[words].firstMatch, delete = app.buttons["刪除留言"].firstMatch
+            let ask = {
+                app.buttons[menu].firstMatch.tap()
+                app.buttons["刪除"].firstMatch.tap()
+                XCTAssertTrue(delete.waitForExistence(timeout: 5), "\(example): it asks")
+            }
+            XCTAssertTrue(comment.waitForExistence(timeout: 10))
+            ask()
+            app.closeQuestion(about: "刪除留言")
+            XCTAssertFalse(delete.exists, "\(example): the question is gone")
+            XCTAssertTrue(comment.exists, "\(example): without an answer it stays")
+            ask()
+            delete.tap()
+            XCTAssertTrue(comment.waitForNonExistence(timeout: 5), "\(example): it is gone")
+        }
+    }
+
     /// A photo has room for two fingers, one opens it and one takes it away, and the × leaves the next photo alone.
     func testPhotoHasRoomForTwoButtons() throws {
         let app = try open("photos", of: "Attachment")

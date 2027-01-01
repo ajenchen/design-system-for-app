@@ -100,14 +100,14 @@ extension XCUIApplication {
         start.press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
     }
 
-    /// The question before changes are thrown away. By tapping next to it, as people do. Where it stands depends on the
-    /// device.
-    func closeQuestion() {
-        let discard = buttons["捨棄所作更動"].firstMatch
+    /// The question before something is gone for good. By tapping next to it, as people do. Where it stands depends on
+    /// the device.
+    func closeQuestion(about answer: String = "捨棄所作更動") {
+        let question = buttons[answer].firstMatch
         for place in [CGVector(dx: 0.75, dy: 0.1), CGVector(dx: 0.2, dy: 0.1), CGVector(dx: 0.5, dy: 0.6)]
-        where discard.exists {
+        where question.exists {
             window.coordinate(withNormalizedOffset: place).tap()
-            _ = discard.waitForNonExistence(timeout: 2)
+            _ = question.waitForNonExistence(timeout: 2)
         }
     }
 }
