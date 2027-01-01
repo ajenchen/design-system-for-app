@@ -480,7 +480,7 @@
   "product": {
     "files": {
       "packaging/template/governance/overlay.md": {
-        "limit": 2228,
+        "limit": 2334,
         "everyLine": true
       },
       "packaging/ios-workflow.md": {
@@ -497,6 +497,14 @@
         "on": [
           "使用者要流程圖（ui-flow）、原型或交接，先認是網頁還是 app；兩種都有又沒說，就問",
           "flow.json 寫畫面"
+        ]
+      },
+      {
+        "q": "公司裡沒有 Mac，使用者想先看 app 大概怎麼走。用網頁做一個給他看可以嗎？",
+        "a": "可以，當示意：放在 app 的資料夾外，標明不是 iOS 的樣子，不算錄過，也不算看過。也告訴他 npm run ios:storybook 已經看得到每一步做什麼、用哪些元件的真圖。",
+        "on": [
+          "只是想先看走法，可以用網頁做示意：放在 app 的資料夾外，標明不是 iOS 的樣子",
+          "元件庫每個元件的圖、規格和 Dev Mode 也在這裡"
         ]
       },
       {

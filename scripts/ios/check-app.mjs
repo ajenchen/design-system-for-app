@@ -174,7 +174,7 @@ const linesOf = (faults) => faults.map(({ file, index, fault }) => `${file}:${in
 print('程式，少了依據。照元件的規格寫就不用依據；Apple 也這樣做的，在那一行上面加 `// https://developer.apple.com/…`，寫說明它的那一頁；使用者親口要求的寫進 custom.json；整塊都是自己做的，檔名寫進計畫的「自己做的話」', linesOf(left.filter(({ canHaveReason }) => canHaveReason)))
 print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', linesOf(left.filter(({ canHaveReason }) => !canHaveReason)))
 print('拿網頁當理由', reasons)
-print('用網頁做的畫面。app 的流程圖由錄到的畫面產生，照 ios-workflow.md 的第 6 步', webPages)
+print('用網頁做的畫面，移到 app 的資料夾外。app 的流程圖由錄到的畫面產生，照 ios-workflow.md 的第 6 步', webPages)
 print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', [...notFound, ...calls])
 if (!names && !isLibrary) console.log('連不到 Apple 的目錄，所以沒有比對 iOS 的名稱。寫錯的，到 Mac 建置時才知道。')
 print('Xcode 專案', onPhone)
