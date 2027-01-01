@@ -57,14 +57,14 @@
       "id": "filtereditor-chevron-right",
       "pair": "箭頭到卡片的右邊",
       "what": "inset-right",
-      "ios": { "example": "system-screens", "screen": "settings-root", "from": "Cell(一般)", "to": "Cell(一般) > Image(chevron.forward)" },
+      "ios": { "example": "system-screens", "screen": "settings-general", "from": "Cell(關於本機)", "to": "Cell(關於本機) > Image(chevron.forward)" },
       "ours": { "example": "filtereditor-conditions", "from": "Cell(大於或等於7天)", "to": "Cell(大於或等於7天) > Image(chevron.forward)" }
     },
     {
       "id": "filtereditor-chevron-height",
       "pair": "箭頭的高",
       "what": "height",
-      "ios": { "example": "system-screens", "screen": "settings-root", "from": "Cell(一般) > Image(chevron.forward)" },
+      "ios": { "example": "system-screens", "screen": "settings-general", "from": "Cell(關於本機) > Image(chevron.forward)" },
       "ours": { "example": "filtereditor-conditions", "from": "Cell(大於或等於7天) > Image(chevron.forward)" }
     },
     {

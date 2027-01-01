@@ -12,6 +12,9 @@
       "ours": {
         "example": "gallery-grid",
         "from": "Photo(湖邊的帳篷，天剛亮)"
+      },
+      "except": {
+        "ipad": "「照片」在 iPad 上一排5張，寬162.8；比它寬的 iPhone Duo 卻是7張，所以不是照寬度算的"
       }
     },
     {

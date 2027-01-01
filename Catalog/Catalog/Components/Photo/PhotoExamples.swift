@@ -180,18 +180,21 @@ private struct Places: View {
         ("地下室的儲藏間和腳踏車停放區", nil),
     ]
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    /// The least that gives two in a row on every iPhone, with the space of iOS between them, as the albums in Photos:
-    /// `photos-collections-albums`. At the largest sizes one, as there: `photos-collections-largest-scrolled`. That is
-    /// the room on the narrowest iPhone, 320 without the margins, so wider screens still have several.
-    private var columns: [GridItem] {
-        [GridItem(.adaptive(minimum: dynamicTypeSize.isAccessibilitySize ? 288 : 130))]
+    /// As the albums in Photos: two in a row on every iPhone, four on an iPad and an open iPhone Duo, with a little more space
+    /// between them there: `photos-collections-albums`. At the largest sizes one on an iPhone:
+    /// `photos-collections-largest-scrolled`. That is the room on the narrowest, 320 without the margins.
+    private var least: CGFloat {
+        if dynamicTypeSize.isAccessibilitySize { return 288 }
+        return horizontalSizeClass == .regular ? 165 : 130
     }
+    private var gap: CGFloat { horizontalSizeClass == .regular ? 10 : 8 }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: columns) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: gap)], spacing: gap) {
                     ForEach(places, id: \.name) { place in
                         NavigationLink(value: place.name) {
                             Photo(nil, url: place.painting?.file(), aspectRatio: 1, name: place.name).photoInButton()

@@ -150,6 +150,10 @@
         "example": "photo-grid",
         "from": "Button(攝影棚)",
         "to": "white: Text(攝影棚)"
+      },
+      "except": {
+        "duo": "那本相簿的照片左下角是白的水，分不出哪裡開始是字",
+        "ipad": "只拍到還沒有照片的「週末市集」，寬量在 photo-grid-width-ipad"
       }
     },
     {
@@ -166,6 +170,9 @@
         "example": "photo-grid",
         "from": "Button(攝影棚)",
         "to": "white: Text(攝影棚)"
+      },
+      "except": {
+        "ipad": "只拍到還沒有照片的「週末市集」，寬量在 photo-grid-width-ipad"
       }
     },
     {
@@ -180,6 +187,27 @@
       "ours": {
         "example": "photo-grid",
         "from": "Button(攝影棚)"
+      },
+      "except": {
+        "ipad": "只拍到還沒有照片的「週末市集」，量在 photo-grid-width-ipad"
+      }
+    },
+    {
+      "id": "photo-grid-width-ipad",
+      "pair": "iPad 的格子裡，一張圖片的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "photos-collections-albums",
+        "from": "Button(週末市集)"
+      },
+      "ours": {
+        "example": "photo-grid",
+        "from": "Button(攝影棚)"
+      },
+      "except": {
+        "iphone": "量在 photo-grid-width",
+        "duo": "量在 photo-grid-width"
       }
     },
     {
@@ -197,7 +225,10 @@
       },
       "at": [
         "largest"
-      ]
+      ],
+      "except": {
+        "ipad": "「照片」在 iPad 上字很大時還是一排4張，打開的 iPhone Duo 是2張；我們的名稱比較長，都用2張"
+      }
     }
   ]
 }
