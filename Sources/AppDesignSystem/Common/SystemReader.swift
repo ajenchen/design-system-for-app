@@ -6,6 +6,9 @@ import UIKit
 struct SystemReader<Value: Equatable>: UIViewRepresentable {
     /// It asks again when this changes, for something that depends on more than the place of the view.
     var after: CGFloat = 0
+    /// It asks again when what is in this list gets another size. SwiftUI tells that too, but at times one frame later,
+    /// when people have already seen it.
+    var list: (@MainActor (UIView) -> UIScrollView?)?
     /// `nil` when it is not known yet.
     let read: @MainActor (UIView) -> Value?
     let changed: @MainActor (Value) -> Void
@@ -16,6 +19,7 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
         view.read = read
         view.report = changed
         view.after = after
+        view.findList = list
     }
 
     final class ReaderView: UIView {
@@ -24,6 +28,9 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
         var after: CGFloat = 0 {
             didSet { if after != oldValue { setNeedsLayout() } }
         }
+        var findList: (@MainActor (UIView) -> UIScrollView?)?
+        private weak var list: UIScrollView?
+        private var size: NSKeyValueObservation?
         private var last: Value?
 
         init() {
@@ -55,9 +62,20 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
         /// Here the screens around it have their size, and SwiftUI is not in the middle of an update.
         override func layoutSubviews() {
             super.layoutSubviews()
-            guard window != nil, let value = read?(self), value != last else { return }
+            guard window != nil else { return }
+            watchList()
+            guard let value = read?(self), value != last else { return }
             last = value
             report?(value)
+        }
+
+        private func watchList() {
+            guard let found = findList?(self), found !== list else { return }
+            list = found
+            // The list is in the middle of its own layout. This view has its turn after it, before the next frame.
+            size = found.observe(\.contentSize) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.setNeedsLayout() }
+            }
         }
     }
 }

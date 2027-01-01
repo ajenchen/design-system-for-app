@@ -25,12 +25,15 @@ final class BarAboveListTests: XCTestCase {
     }
 
     func testFiltersBelowASmallTitle() throws {
-        try check("on", of: "FilterBar", on: []) { $0.buttons["地點"].firstMatch }
+        try check("on", of: "FilterBar", on: [], control: firstFilter(in:))
     }
 
     func testFiltersBelowALargeTitle() throws {
-        try check("editor", of: "FilterBar", on: ["ipad", "duo"]) { $0.buttons["地點"].firstMatch }
+        try check("editor", of: "FilterBar", on: ["ipad", "duo"], control: firstFilter(in:))
     }
+
+    /// The others scroll: with the largest text they reach below the next column, and a card there is not theirs.
+    private func firstFilter(in app: XCUIApplication) -> XCUIElement { app.switches["可借用"].firstMatch }
 
     func testSegmentsAboveATitle() throws {
         try check("columns", of: "Layout", on: ["ipad", "duo"], toTitle) { $0.segmentedControls.firstMatch }

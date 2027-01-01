@@ -41,9 +41,11 @@ private struct BarAboveList<Bar: View>: ViewModifier {
             .safeAreaPadding(.bottom, missing)
             // In front of the list, so it is asked after the list has put its rows, before anybody sees them.
             .overlay {
-                SystemReader(after: length.content, read: topOfList(around:), changed: { top = $0 })
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                SystemReader(
+                    after: length.content, list: nearestList(to:), read: topOfList(around:), changed: { top = $0 }
+                )
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             .background {
                 SystemReader(read: titleGoesAway(above:), changed: { titleGoesAway = $0 })

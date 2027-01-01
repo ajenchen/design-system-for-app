@@ -61,17 +61,21 @@ final class LayerTests: XCTestCase {
         guard let column = find(column, in: page) else { return [] }
         let corner = column.frame.origin
         var found: [Thing] = []
-        func look(_ one: any XCUIElementSnapshot) {
+        func look(_ one: any XCUIElementSnapshot, in button: (any XCUIElementSnapshot)?) {
             let kinds: [XCUIElement.ElementType] = [.staticText, .button, .textField, .textView, .switch, .popUpButton]
             let words = [one.label, one.value as? String ?? ""].first { !$0.isEmpty }
             if kinds.contains(one.elementType), let words, !found.contains(where: { $0.name == words }) {
+                // The words of a button that are as large as the button are its name, and no text that somebody sees.
+                let isName = button?.frame == one.frame
                 found.append(Thing(
-                    kind: one.elementType, name: words, frame: one.frame.offsetBy(dx: -corner.x, dy: -corner.y)
+                    kind: isName ? .button : one.elementType, name: words,
+                    frame: one.frame.offsetBy(dx: -corner.x, dy: -corner.y)
                 ))
             }
-            one.children.forEach(look)
+            let isButton = one.elementType == .button || one.elementType == .popUpButton
+            one.children.forEach { look($0, in: isButton ? one : button) }
         }
-        look(column)
+        look(column, in: nil)
         return found.sorted { ($0.frame.midY, $0.frame.midX) < ($1.frame.midY, $1.frame.midX) }
     }
 
