@@ -134,22 +134,14 @@ final class CommentTests: XCTestCase {
 
     /// What is written on the page comes into it: a changed comment, and a reply below the others.
     func testAnswerAndChangeStayOnThePage() throws {
-        let app = try open("answering")
-        let menu = app.buttons["許家禾的留言選項"].firstMatch
-        XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
-        menu.tap()
-        app.buttons["編輯"].firstMatch.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
-        let changed = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "value == '帶延長線，兩條。還有燈。'")).firstMatch
-        app.typeText("還有燈。")
-        // A simulator whose keyboard opens for the first time can drop what is typed into it. That the first words
-        // arrive is checked in `testChangingACommentOpensTheKeyboard`.
-        if !changed.waitForExistence(timeout: 5) {
+        // A simulator whose keyboard opens for the first time drops what is typed into it, until the app starts again. That
+        // the first words arrive is checked in `testChangingACommentOpensTheKeyboard`.
+        var app = try openChanging()
+        if !isChanged(app) {
             print("KEYS LOST \(app.keyboards.firstMatch.exists)")
-            app.typeText("還有燈。")
+            app = try openChanging()
         }
-        XCTAssertTrue(changed.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(isChanged(app), app.debugDescription)
         app.buttons["傳送編輯項目"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["帶延長線，兩條。還有燈。"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["林以澄的留言選項"].firstMatch.tap()
@@ -160,6 +152,23 @@ final class CommentTests: XCTestCase {
         let reply = app.staticTexts["好"].firstMatch, next = app.staticTexts["鑰匙在東館櫃台，找值班的人拿。"].firstMatch
         XCTAssertTrue(reply.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertLessThan(reply.frame.maxY, next.frame.minY, "Below the comment that was answered")
+    }
+
+    /// Somebody changes a comment and has written more words.
+    private func openChanging() throws -> XCUIApplication {
+        let app = try open("answering")
+        let menu = app.buttons["許家禾的留言選項"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+        menu.tap()
+        app.buttons["編輯"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        app.typeText("還有燈。")
+        return app
+    }
+
+    private func isChanged(_ app: XCUIApplication) -> Bool {
+        app.descendants(matching: .any).matching(NSPredicate(format: "value == '帶延長線，兩條。還有燈。'")).firstMatch
+            .waitForExistence(timeout: 5)
     }
 
     /// The page writes down what VoiceOver reaches on it.
