@@ -32,6 +32,7 @@ final class RowScreenTests: XCTestCase {
 
     func testTags() throws {
         let reminders = try SystemApp.start("tags", "reminders", self)
+        reminders.toFirstPage()
         reminders.tap("新增列表", "加入列表")
         reminders.write("標籤", in: "列表名稱")
         reminders.tap("完成")
