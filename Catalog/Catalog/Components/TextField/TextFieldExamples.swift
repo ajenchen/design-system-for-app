@@ -13,6 +13,9 @@ enum TextFieldExamples: ExampleSet {
         case "longest": FieldLongest()
         case "from-top": FieldsFromTop()
         case "ios": TextOfSystem()
+        case "trial-a": TrialNames(way: .ours)
+        case "trial-b": TrialNames(way: .wide)
+        case "trial-c": TrialNames(way: .layout)
         default: MissingExample(id: id)
         }
     }
