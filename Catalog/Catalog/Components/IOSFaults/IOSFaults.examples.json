@@ -315,7 +315,7 @@
     {
       "id": "list-beside-picture",
       "title": "旁邊有圖的清單太靠近圖",
-      "detail": "清單在一頁的右半邊、左邊是圖時，卡片離圖太近：打開的 iPhone Duo 是 0，卡片貼著圖；iPad 在 iOS 27.1 是 8，27.3 是 0。自己佔整頁時兩種都是 20。",
+      "detail": "清單在一頁的右半邊、左邊是圖時，卡片離圖太近：iPad 和打開的 iPhone Duo 都是 0，卡片貼著圖。自己佔整頁時兩種都是 20。",
       "native": "`HStack` 裡的 `List { … }`，`ArrangementView` 裡的也一樣",
       "instead": "補回清單自己佔整頁時的距離。",
       "usedBy": [

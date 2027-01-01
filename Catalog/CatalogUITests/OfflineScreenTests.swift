@@ -60,7 +60,7 @@ final class OfflineScreenTests: XCTestCase {
             news.shoot("start-loaded")
             try network(loss.rawValue)
             shoot("start-below", of: news, times: 3)
-            for _ in 0..<25 { news.app.window.swipeUp(velocity: .fast) }
+            for _ in 0..<25 { news.app.swipeUp(velocity: .fast) }
             news.pause(15)
             news.shoot("start-end")
             for tab in 1...4 where news.tapTab(tab) {
@@ -359,7 +359,7 @@ final class OfflineScreenTests: XCTestCase {
 
     private func shoot(_ page: String, of system: SystemApp, times: Int) {
         for number in 1...times {
-            system.app.window.swipeUp()
+            system.app.swipeUp()
             system.pause(8)
             system.shoot("\(page)-\(number)")
         }

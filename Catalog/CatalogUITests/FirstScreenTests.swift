@@ -22,7 +22,7 @@ final class FirstScreenTests: XCTestCase {
                 system.shoot(page)
                 system.open(largest: true, leavesWelcome: false)
                 system.shoot("\(page)-largest")
-                for _ in 0..<8 where !system.app.buttons["繼續"].isHittable { system.app.window.swipeUp() }
+                for _ in 0..<8 where !system.app.buttons["繼續"].isHittable { system.app.swipeUp() }
                 system.pause(1)
                 system.shoot("\(page)-largest-end")
                 guard ["reminders", "calendar", "news"].contains(page) else { return system.app.terminate() }

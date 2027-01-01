@@ -135,7 +135,7 @@ final class ChoosingTests: XCTestCase {
     func testAllWordsOfWhatCannotBeChosenArePale() throws {
         let app = try start("unavailable", of: "SelectionList")
         XCTAssertTrue(cell("投影機", in: app).waitForExistence(timeout: 10), app.debugDescription)
-        let picture = try Picture(app.screenshot().image, width: app.window.frame.width)
+        let picture = try Picture(app.screenshot().image, width: app.frame.width)
         let contrast = { (word: String, name: String) in
             let text = self.cell(name, in: app).staticTexts[word].firstMatch
             XCTAssertTrue(text.exists, "\(word) of \(name)")
@@ -152,7 +152,7 @@ final class ChoosingTests: XCTestCase {
             let app = try start(example, of: "PeoplePicker")
             let row = cell("江季恩", in: app), name = row.staticTexts["江季恩"].firstMatch
             XCTAssertTrue(name.waitForExistence(timeout: 10), app.debugDescription)
-            let picture = try Picture(app.screenshot().image, width: app.window.frame.width)
+            let picture = try Picture(app.screenshot().image, width: app.frame.width)
             XCTAssertLessThan(picture.contrast(in: name.frame), 2, example)
             let front = row.frame.divided(atDistance: name.frame.minX - row.frame.minX, from: .minXEdge).slice
             XCTAssertGreaterThan(picture.contrast(in: front), 10, "The photo is pale: \(example)")
@@ -264,9 +264,9 @@ final class ChoosingTests: XCTestCase {
         let menu = app.buttons["借用人"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
         let place = menu.frame
-        app.window.swipeDown()
-        app.window.swipeUp()
-        app.window.swipeUp()
+        app.swipeDown()
+        app.swipeUp()
+        app.swipeUp()
         XCTAssertEqual(menu.frame, place)
         // A row behind the filters does not get the touch.
         menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
