@@ -140,6 +140,8 @@ private struct WorkshopHeader: View {
                     .pageMargins()
             }
         }
+        // The photo begins at the top of the screen, and the buttons float on it.
+        .ignoresSafeArea(edges: .top)
         .toolbar {
             ToolbarItem {
                 ShareLink(item: URL(string: "https://example.com/workshops/\(painting.id)")!)

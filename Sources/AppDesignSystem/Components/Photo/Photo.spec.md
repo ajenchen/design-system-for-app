@@ -15,7 +15,10 @@ Photo(nil, url: workshop.photoURL, aspectRatio: 16 / 9)              // 旁邊�
 Photo("露營說明會的海報", url: posterURL, aspectRatio: nil, contentMode: .fit)  // 看整張，一點都不能少
 ItemRow(workshop.name) { Photo(nil, url: url, aspectRatio: 1).frame(width: 64) }  // 標題旁邊，圓角小一點
 NavigationLink(value: place) { Photo(nil, url: url, aspectRatio: 1, name: place.name).photoInButton() }  // 格子
-Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtensionEffect()  // 鋪滿頁首
+ScrollView {                                                         // 鋪滿頁首，到螢幕的最上面，按鈕浮在照片上
+    Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtensionEffect()
+}
+.ignoresSafeArea(edges: .top)
 ```
 
 ## 狀態
@@ -34,6 +37,7 @@ Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtens
 ## 規則
 
 - 在 `ItemRow` 裡，圖片到標題跟「聯絡人」一樣遠；實測：photo-row-name、photo-row-lines。
+- 鋪滿頁首的照片從螢幕的最上面開始，返回和別的按鈕浮在上面，跟 Apple Invites 的活動一樣（[第三張圖](https://apps.apple.com/app/id6472498645)）：整頁的 `ScrollView` 加 [`.ignoresSafeArea(edges: .top)`](https://developer.apple.com/documentation/swiftui/view/ignoressafearea(_:edges:))。依據是 [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「For full-screen background content, be sure to extend it underneath sidebars, toolbars, and tab bars to fit the entire screen or window.」。
 - 在清單裡自己一組時加 [`.listRowInsets(EdgeInsets())`](https://developer.apple.com/documentation/swiftui/view/listrowinsets(_:))：iOS 會把它裁成那一組的圓角（`sharelink-toolbar`）。
 - 要打開東西時，整張放進 `Button` 或 `NavigationLink`，[不加手勢](https://developer.apple.com/design/human-interface-guidelines/image-views)。裡面的圖片加 `.photoInButton()`，沒載到時才不會出現按鈕裡的按鈕。
 - 靠圖片認的東西，用[一般的格子](https://developer.apple.com/design/human-interface-guidelines/collections)：`LazyVGrid` 裡放正方形的 `Photo`，給 `name:`，名稱就寫在圖片上，跟「照片」的「相簿」一樣。每一張中間的距離不寫，iOS 自己留的就跟「相簿」一樣；實測：photo-grid-width、photo-name-left。一排幾格只給最小的寬，`GridItem(.adaptive(minimum: dynamicTypeSize.isAccessibilitySize ? 288 : 130))`：iPhone 上一排兩格，字很大時一排一格，跟「照片」一樣；更寬的畫面放得下幾格就幾格；實測：photo-grid-width-largest。
@@ -46,7 +50,7 @@ Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtens
 | `states`、`ratios` | 看一張照片，還沒來時知道會有 | 「地圖」裡地點的照片（`loading-maps-place-4`、`maps-place`） | 外框；空的位置；圓角 | — |
 | `states` | 自己一張的照片沒載到，再試一次 | 沒有找到 | 沒載到，自己一張 | 「地圖」（沒來的照片一直是空的位置，不說，`unreachable-maps-place-3-below-1`）、News（標題旁邊的圖一直是一塊灰，不說）、「郵件」（整封信的上面一句話和「[載入內容](https://support.apple.com/zh-tw/102289)」）、「照片」（還在 iCloud 的照片下載不了時，那個畫面沒有人看過） |
 | `whole` | 看整張，一點都不能少 | 「照片」裡[打開的一張照片](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios) | `.fit`；圓角 | — |
-| `edges` | 一打開就看見這是什麼活動 | [Apple Invites 的活動](https://apps.apple.com/app/id6472498645) | 圓角 | 「地圖」（照片在名稱和按鈕下面，不碰到螢幕邊） |
+| `edges` | 一打開就看見這是什麼活動 | [Apple Invites 的活動](https://apps.apple.com/app/id6472498645) | 從螢幕的最上面開始；圓角 | 「地圖」（照片在名稱和按鈕下面，不碰到螢幕邊） |
 | `grid` | 靠照片找一個地方、一本相簿 | [「照片」的「相簿」](https://support.apple.com/zh-tw/guide/iphone/iphc0fc668ab/ios)（`photos-collections-albums`） | 名稱在圖片上 | 「檔案」的檔案夾（打開檔案夾，不是照片） |
 | `row` | 從標題旁邊的小圖認出是哪一件 | [「音樂」的播放列表](https://support.apple.com/zh-tw/guide/iphone/iph850be8527/ios) | 標題旁邊的圓角 | [Podcast 的「繼續播放」](https://apps.apple.com/tw/app/id525463029)（不是一列一列的，圖大一點）、提醒事項（照片在標題下面）、分享畫面（要送出去的東西） |
 
