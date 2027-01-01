@@ -89,20 +89,21 @@ private struct NativeNotAllowed: View {
     }
 }
 
+/// First what `NativeSectionStates` has, so that both are seen and measured at the largest size too.
 private struct SectionStates: View {
     var body: some View {
         List {
-            Section("借用紀錄") {
-                ContentStateRow(.empty("沒有借用紀錄"))
-            }
-            Section("今天的工作坊") {
-                ContentStateRow(.loading("正在載入工作坊"))
-            }
             Section("維修進度") {
                 ContentStateRow(.failed("無法載入維修進度"), retry: { try? await Task.sleep(for: .seconds(3)) })
             }
             Section("借用人的聯絡方式") {
                 ContentStateRow(.noPermission("只有櫃台人員看得到", description: "需要聯絡借用人時，請洽東館櫃台。"))
+            }
+            Section("借用紀錄") {
+                ContentStateRow(.empty("沒有借用紀錄"))
+            }
+            Section("今天的工作坊") {
+                ContentStateRow(.loading("正在載入工作坊"))
             }
         }
     }

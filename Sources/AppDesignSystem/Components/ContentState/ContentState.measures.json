@@ -90,12 +90,12 @@
       "ios": {
         "example": "contentstate-section-ios",
         "from": "Cell(無法載入維修進度)",
-        "to": "無法載入維修進度"
+        "to": "ink: Cell(無法載入維修進度)"
       },
       "ours": {
         "example": "contentstate-section",
         "from": "Cell(無法載入維修進度)",
-        "to": "無法載入維修進度"
+        "to": "ink: Cell(無法載入維修進度)"
       },
       "at": [
         "standard",
