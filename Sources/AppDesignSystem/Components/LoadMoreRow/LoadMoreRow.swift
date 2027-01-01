@@ -30,8 +30,6 @@ public struct LoadMoreRow: View {
     public var body: some View {
         if hasMore {
             content
-                // VoiceOver leaves the row that was there and goes on with the new rows in its place.
-                .id(loader.pages)
                 .spec(
                     "LoadMoreRow",
                     tokens: loader.hasFailed ? [.font(.headline), .foreground("Color(.label)", Color(.label))] : [],
@@ -39,6 +37,9 @@ public struct LoadMoreRow: View {
                 )
                 .onAppear { [page = loader.pages] in visible = page }
                 .onDisappear { [page = loader.pages] in if visible == page { visible = nil } }
+                // VoiceOver leaves the row that was there and goes on with the new rows in its place. What is above belongs to
+                // one page: outside, iOS would not say that the next row is there, and a short page would be the last.
+                .id(loader.pages)
                 .task(id: Trigger(visible: visible, hasMore: hasMore, pages: loader.pages)) {
                     // The rows that just came in first have to push this one away, or it would load page after page.
                     let move = Duration.seconds(CATransaction.animationDuration())

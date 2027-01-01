@@ -17,7 +17,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.shoot("list")
         try recorder.step(from: "list", to: "form", on: button("新增工作")) { $0.startWriting() }
         // Beside the list an item is open, and its title has the same name.
-        try recorder.step(from: "form", to: "titled", on: last(texts("標題"))) {
+        try recorder.step(from: "form", to: "titled", on: textOnTop("標題")) {
             $0.write("點數頁轉成橫的會空白\n")
         }
         var place: CGFloat = 0
@@ -46,18 +46,17 @@ final class WorkHandleTests: XCTestCase {
         try shootSettings(from: "form") { self.button("新增工作").tap() }
 
         try recorder.restart()
-        button("新增工作").tap()
-        last(texts("標題")).write("點數頁轉成橫的會空白\n")
-        let points = last(texts("故事點數"))
-        reveal(points)
-        points.write("100")
+        openForm()
+        textOnTop("標題").write("點數頁轉成橫的會空白\n")
+        reveal(last(texts("故事點數")))
+        textOnTop("故事點數").write("100")
         button("新增").tap()
         XCTAssertFalse(button("新增").waitForNonExistence(timeout: 5), "It takes more points than there can be")
 
         // The list changes the module of every kind, groups by it and filters for it.
         try recorder.restart()
-        button("新增工作").tap()
-        last(texts("標題")).write("登入不用再記密碼\n")
+        openForm()
+        textOnTop("標題").write("登入不用再記密碼\n")
         last(row: "類型").tap()
         // In the list behind, a row begins with the same word.
         XCTAssertTrue(app.navigationBars["類型"].waitForExistence(timeout: 10))
@@ -84,7 +83,7 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "done", to: "part-form", on: button("新增子任務"))
         try recorder.step(from: "part-form", to: "part-added", on: button("新增")) {
             // The page behind the form has a field with the same name.
-            self.write("請客服寫一則公告\n", at: self.last(self.texts("標題")))
+            self.write("請客服寫一則公告\n", at: self.textOnTop("標題"))
             $0.tap()
         }
 
@@ -522,6 +521,14 @@ final class WorkHandleTests: XCTestCase {
     /// A place to write, by its name.
     private func text(_ name: String) -> XCUIElement { texts(name).firstMatch }
 
+    /// The same on the sheet or page that was opened last. On iPad the page behind a sheet comes and goes in the order of
+    /// things while somebody writes, so this holds on to the field itself and not to its number.
+    private func textOnTop(_ name: String) -> XCUIElement {
+        let named = texts(name)
+        _ = named.firstMatch.waitForExistence(timeout: 10)
+        return named.allElementsBoundByAccessibilityElement.last { $0.isHittable } ?? last(named)
+    }
+
     private func texts(_ name: String) -> XCUIElementQuery {
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
         return app.descendants(matching: .any)
@@ -553,7 +560,12 @@ final class WorkHandleTests: XCTestCase {
 
     private func last(_ query: XCUIElementQuery) -> XCUIElement {
         _ = query.firstMatch.waitForExistence(timeout: 10)
-        return query.element(boundBy: max(query.count - 1, 0))
+        let all = query.allElementsBoundByIndex
+        guard let last = all.last else { return query.element(boundBy: 0) }
+        // What lies behind a sheet can come last too. A row below the screen cannot be tapped either, but is the right one.
+        let middle = CGPoint(x: last.frame.midX, y: last.frame.midY)
+        guard all.count > 1, !last.isHittable, app.windows.firstMatch.frame.contains(middle) else { return last }
+        return all.last { $0.isHittable } ?? last
     }
 
     /// Where several can be chosen, a row is no button: iOS marks its cell.
@@ -566,6 +578,13 @@ final class WorkHandleTests: XCTestCase {
     }
 
     // MARK: Doing things
+
+    /// The title of the item beside the list stays in reach until the form lies on it.
+    private func openForm() {
+        button("新增工作").tap()
+        XCTAssertTrue(app.navigationBars["新增工作"].waitForExistence(timeout: 10))
+        RunLoop.current.run(until: .now + 1)
+    }
 
     private func finish() {
         reveal(button("標示為已完成"))
