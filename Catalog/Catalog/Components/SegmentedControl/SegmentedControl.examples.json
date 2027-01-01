@@ -19,7 +19,8 @@
       "devices": [
         "ipad",
         "duo",
-        "duo-folded"]
+        "duo-folded"
+      ]
     },
     {
       "id": "scrolled",
