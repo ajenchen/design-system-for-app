@@ -47,12 +47,13 @@ public struct WorkingButtonLabel: View {
                 Text(title)
             }
         } else if isWorking {
-            // A `Label`, so that it can show only the symbol.
+            // A `Label`, so that it can show only the symbol. VoiceOver says the title then too.
             Label {
                 Text(title)
             } icon: {
                 progress.accessibilityHidden(true)
             }
+            .accessibilityLabel(title)
         } else if let systemImage {
             Label(title, systemImage: systemImage)
         } else {
