@@ -234,10 +234,10 @@
   "Photo": {
     "reader": "O",
     "date": "2027-01-01",
-    "commit": "afe52162",
+    "commit": "dac43286",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "c6d2973356"
+    "sign": "72e8843775"
   },
   "PhotosPicker": {
     "reader": "P",

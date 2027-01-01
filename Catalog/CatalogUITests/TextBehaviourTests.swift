@@ -243,6 +243,12 @@ final class TextBehaviourTests: XCTestCase {
             isStored(marker + " 手套")
             XCTAssertEqual(text(), "手套", "The list is not there again")
 
+            // A Return in front of the list leaves a space of iOS when it is taken back.
+            if marker != "-" {
+                app.typeKey(.leftArrow, modifierFlags: .command)
+                app.typeText("\n")
+                XCTAssertTrue(text().hasSuffix("\n手套"), text())
+            }
             press(.command, marker)
             press(.command, "")
             press([.command, .shift], "手套")

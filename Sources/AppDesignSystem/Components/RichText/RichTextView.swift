@@ -192,8 +192,7 @@ final class TextView: UITextView {
         let rest = (text as NSString).substring(from: place)
         // An item without words that iOS takes back in front of these leaves its space. It goes too: what iOS takes back
         // next would be somewhere else, and that stops the app.
-        let space = rest.hasPrefix(" " + old.words.string) ? 1 : 0
-        guard space == 1 || rest.hasPrefix(old.words.string) else { return }
+        guard let space = ["", " "].firstIndex(where: { rest.hasPrefix($0 + old.words.string) }) else { return }
         let words = NSRange(location: place, length: space + old.words.length)
         // The keyboard has to know what is in front of the cursor.
         inputDelegate?.textWillChange(self)
