@@ -12,6 +12,9 @@ enum TextFieldExamples: ExampleSet {
         case "password": FieldPassword()
         case "longest": FieldLongest()
         case "from-top": FieldsFromTop()
+        case "trial-rows": TrialRows()
+        case "trial-menus": TrialMenus()
+        case "trial-zhuyin": TrialZhuyin()
         case "ios": TextOfSystem()
         default: MissingExample(id: id)
         }
