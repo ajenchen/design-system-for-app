@@ -18,14 +18,6 @@ final class CommentTests: XCTestCase {
         return try ScreenRecorder("\(name)-\(kind)", scene: "\(component)/\(example)")
     }
 
-    private func becomesTrue(_ condition: () -> Bool) -> Bool {
-        for _ in 0..<20 {
-            if condition() { return true }
-            pause(0.25)
-        }
-        return condition()
-    }
-
     private func field(_ app: XCUIApplication) -> XCUIElement {
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
         return app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", types)).firstMatch
@@ -36,16 +28,16 @@ final class CommentTests: XCTestCase {
         // What is behind the thread is still in the tree of a test, but no finger reaches it.
         let other = app.staticTexts["鑰匙在東館櫃台，找值班的人拿。"].firstMatch
         XCTAssertTrue(other.waitForExistence(timeout: 10))
-        XCTAssertTrue(becomesTrue { other.isHittable }, "Before that it is reached")
+        XCTAssertTrue(becomesTrue(every: 0.25) { other.isHittable }, "Before that it is reached")
         app.buttons["林以澄的留言選項"].firstMatch.tap()
         app.buttons["回覆"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), "「回覆」 opens the keyboard")
-        XCTAssertTrue(becomesTrue { !other.isHittable }, "Only the thread is left")
+        XCTAssertTrue(becomesTrue(every: 0.25) { !other.isHittable }, "Only the thread is left")
         // Beside the comments, between the last one and the field.
         let thread = app.staticTexts["帶延長線，兩條。"].firstMatch.frame, field = field(app).frame
         app.window.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: app.window.frame.midX, dy: (thread.maxY + field.minY) / 2 + 20)).tap()
-        XCTAssertTrue(becomesTrue { other.isHittable }, "A tap goes back")
+        XCTAssertTrue(becomesTrue(every: 0.25) { other.isHittable }, "A tap goes back")
     }
 
     /// With the largest text the thread has no room as a whole, and the newest reply is what stands above the field.

@@ -67,6 +67,15 @@ extension XCTestCase {
         RunLoop.current.run(until: .now + seconds)
     }
 
+    /// Looks up to 20 times whether something has become true.
+    func becomesTrue(every seconds: TimeInterval = 0.1, _ condition: () -> Bool) -> Bool {
+        for _ in 0..<20 {
+            if condition() { return true }
+            pause(seconds)
+        }
+        return condition()
+    }
+
     /// Turns the phone on its side until the test ends. It does not lie there for the recordings after it, even when the
     /// test stops at a failure: that one skips every `defer`.
     func layOnItsSide(_ app: XCUIApplication) {

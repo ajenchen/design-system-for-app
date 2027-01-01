@@ -428,12 +428,4 @@ final class ChoosingTests: XCTestCase {
     private func row(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.cells.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
-
-    private func becomesTrue(_ condition: () -> Bool) -> Bool {
-        for _ in 0..<20 {
-            if condition() { return true }
-            pause(0.1)
-        }
-        return condition()
-    }
 }
