@@ -54,6 +54,8 @@ private struct FilterGround: ViewModifier {
     let isOn: Bool
 
     func body(content: Content) -> some View {
+        // “An overlay fill color for medium-size shapes.”
+        // https://developer.apple.com/documentation/uikit/uicolor/secondarysystemfill
         content.buttonStyle(.borderedProminent).tint(isOn ? nil : Color(.secondarySystemFill))
     }
 }
