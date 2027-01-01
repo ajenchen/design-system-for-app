@@ -8,7 +8,7 @@
       "title": "分頁與徽章",
       "detail": "名稱盡量只有一個詞，配填滿的符號。徽章只給重要的事，處理完就消失。",
       "fullScreen": true,
-      "devices": ["ipad", "duo", "duo-folded"]
+      "devices": ["ipad", "duo-folded"]
     },
     {
       "id": "search",

@@ -6,8 +6,7 @@ enum SheetExamples: ExampleSet {
     @ViewBuilder
     static func example(_ id: String) -> some View {
         switch id {
-        case "form": Behind { BookingForm(purpose: "") }
-        case "unsaved": Behind { BookingForm(purpose: "拍攝社區小旅行") }
+        case "form": Behind { BookingForm() }
         case "next-page": Behind { SharedBookingForm() }
         case "pulled-ios": Behind { AskingForm() }
         default: MissingExample(id: id)
@@ -35,11 +34,7 @@ private struct BookingForm: View {
     @Environment(\.dismiss) private var dismiss
     @State private var start = SampleData.today
     @State private var days = 3
-    @State private var purpose: String
-
-    init(purpose: String) {
-        _purpose = State(initialValue: purpose)
-    }
+    @State private var purpose = ""
 
     var body: some View {
         NavigationStack {
