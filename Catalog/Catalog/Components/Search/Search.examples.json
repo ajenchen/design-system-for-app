@@ -45,9 +45,8 @@
     {
       "id": "beside",
       "title": "旁邊還有按鈕",
-      "detail": "iPhone 的搜尋留在底部，按鈕在它後面，跟「訊息」一樣；iPad 的搜尋在清單上面。",
-      "fullScreen": true,
-      "devices": ["ipad"]
+      "detail": "iPhone 的搜尋留在底部，按鈕在它後面，跟「訊息」一樣。",
+      "fullScreen": true
     },
     {
       "id": "beside-ios",

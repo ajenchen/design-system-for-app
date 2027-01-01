@@ -16,14 +16,6 @@
       "tap": "分享⋯",
       "waitFor": "拷貝",
       "fullScreen": true
-    },
-    {
-      "id": "menu",
-      "title": "一列的選單",
-      "detail": "分享清單裡的一件東西：長按那一列。",
-      "press": "三腳架",
-      "waitFor": "借用",
-      "proof": true
     }
   ]
 }

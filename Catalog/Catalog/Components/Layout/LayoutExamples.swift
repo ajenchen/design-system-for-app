@@ -8,7 +8,7 @@ enum LayoutExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "margins": Margins()
-        case "columns": Columns()
+        case "columns": TrialArrangement(kind: 1)
         case "gaps": Gaps()
         case "arrangement": LessonArrangement()
         case "arrangement-ios": ArrangementOfIOS()
@@ -26,8 +26,8 @@ enum LayoutExamples: ExampleSet {
         case "rows-ios": RowsOfIOS()
         case "rows-library": RowsOfLibrary()
         case "bottom-ios": BottomBarOfIOS()
-        case "bottom-library": FieldAtBottom()
-        case "field-in-tabs": FieldInTabs()
+        case "bottom-library": TrialArrangement(kind: 2)
+        case "field-in-tabs": TrialArrangement(kind: 3)
         case "margins-ios": MarginsOfIOS()
         case "rows-sidebar-ios": SidebarOfIOS()
         case "rows-sidebar": SidebarOfLibrary()
@@ -229,6 +229,23 @@ private struct ArrangementOfIOS: View {
     }
 }
 
+/// Where a phone is held sideways iOS has room for one of the two parts only, and shows the one with the higher priority.
+/// That one then has both, so that the steps stay where they were and the picture is still seen.
+@available(iOS 27.1, *)
+private struct StepsOrBoth<Picture: View, Steps: View>: View {
+    let picture: Picture
+    let steps: Steps
+
+    @Environment(\.splitArrangementAxis) private var axis
+
+    var body: some View {
+        HStack(spacing: 0) {
+            if axis == nil { picture }
+            steps
+        }
+    }
+}
+
 /// A picture and the text that goes with it. Neither scrolls away when the other one is used.
 private struct LessonArrangement: View {
     /// What iOS 26.0 to 27.0 shows.
@@ -239,7 +256,7 @@ private struct LessonArrangement: View {
 
     var body: some View {
         if #available(iOS 27.1, *), !isOlder {
-            ArrangementView { picture } secondary: { text }
+            ArrangementView { picture } secondary: { StepsOrBoth(picture: picture, steps: text).layoutPriority(1) }
                 .arrangementViewStyle(.split)
         } else {
             GeometryReader { proxy in
@@ -273,5 +290,38 @@ private struct LessonArrangement: View {
         // iOS puts the cards too near to the picture: iosfaults-list-beside-picture.
         .columnMargins()
         .spec("Secondary", label: "步驟", usage: "secondary: { … }")
+    }
+}
+
+/// A trial: what iOS says to the two parts.
+private struct TrialArrangement: View {
+    let kind: Int
+    @State private var size = CGSize.zero
+
+    var body: some View {
+        content.onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+    }
+
+    @ViewBuilder private var content: some View {
+        if #available(iOS 27.1, *) {
+            switch kind {
+            case 1: ArrangementView { Said(name: "圖") } secondary: { Said(name: "步驟").layoutPriority(1) }
+            case 2: ArrangementView { Said(name: "圖") } secondary: { Said(name: "步驟") }.arrangementViewStyle(.split)
+            default:
+                ArrangementView { Said(name: "圖") } secondary: { Said(name: "步驟").layoutPriority(1) }
+                    .arrangementViewStyle(.split)
+            }
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct Said: View {
+    let name: String
+    @Environment(\.splitArrangementAxis) private var axis
+    @Environment(\.verticalSizeClass) private var height
+
+    var body: some View {
+        List { Text("\(name) \(axis.map { "\($0)" } ?? "沒有") \(height.map { "\($0)" } ?? "沒有")") }
     }
 }

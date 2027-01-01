@@ -6,7 +6,7 @@
     {
       "id": "margins",
       "title": "左右邊距",
-      "detail": "自己排的一頁：字和框用 `.pageMargins()`，跟清單的左右對在同一條線上；橫的一排從同一條線開始，捲動時滑到螢幕邊，iPhone Duo 停在時間那一欄前面。藍線是那兩條線。",
+      "detail": "自己排的一頁：字和框用 `.pageMargins()`，跟清單的左右對在同一條線上；橫的一排從同一條線開始，捲動時滑到螢幕邊。藍線是那兩條線。",
       "devices": [
         "ipad",
         "duo",
@@ -48,7 +48,8 @@
       "detail": "直的上下排、橫的左右排；iPhone Duo 半摺時，兩塊各在摺線的一邊。",
       "devices": [
         "ipad",
-        "duo"
+        "duo",
+        "duo-folded"
       ]
     },
     {
@@ -57,7 +58,8 @@
       "detail": "iOS 27.1自己怎麼分兩塊。",
       "devices": [
         "ipad",
-        "duo"
+        "duo",
+        "duo-folded"
       ],
       "proof": true
     },

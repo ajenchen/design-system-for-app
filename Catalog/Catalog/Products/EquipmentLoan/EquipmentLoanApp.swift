@@ -60,6 +60,7 @@ struct EquipmentLoanApp: View {
             FilterMenu("取件地點", value: place?.name) {
                 Picker("取件地點", selection: $place.animation()) {
                     Text("任何").tag(Place?.none)
+                    Divider()
                     ForEach(SampleData.places) { Text($0.name).tag(Optional($0)) }
                 }
             }
