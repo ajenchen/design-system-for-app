@@ -18,6 +18,11 @@
       "same": {
         "Text(材料清單.xlsx)": "Text(照片)",
         "Text(昨天 - 48 kB)": "Text(上午9:32 - 0個項目) 2"
+      },
+      "because": {
+        "檔案列的排法": [
+          "卡片"
+        ]
       }
     },
     {
@@ -46,7 +51,11 @@
       "because": {
         "檔案列的排法": [
           "iOS 的 Button(檢視下載項目) 的符號 2",
-          "卡片"
+          "卡片",
+          "ProgressView(木工入門.pdf、1.2 MB/2.7 MB) 的符號｜寬",
+          "Button(取消上傳木工入門.pdf) 的符號，到畫面的右邊",
+          "線 1，到畫面的左邊",
+          "線 2，到畫面的左邊"
         ],
         "使用者：主色": [
           "ProgressView(木工入門.pdf、1.2 MB/2.7 MB) 的符號｜顏色",
@@ -71,7 +80,7 @@
       },
       "same": {
         "Text(老師的提醒.m4a)": "Text(10Gb.dat)",
-        "Text(沒有網際網路連線)": "Text(776.7 MB/10.74 GB)",
+        "Text(沒有網際網路連線) 1": "Text(776.7 MB/10.74 GB)",
         "ProgressView(老師的提醒.m4a、沒有網際網路連線) 的符號": "符號",
         "Button(老師的提醒.m4a，再試一次) 的符號": "Button(繼續下載) 的符號",
         "Image 3": "Image 2"
@@ -79,7 +88,11 @@
       "because": {
         "檔案列的排法": [
           "iOS 的 Button(檢視下載項目) 的符號 2",
-          "卡片"
+          "卡片",
+          "ProgressView(老師的提醒.m4a、沒有網際網路連線) 的符號｜寬",
+          "Button(老師的提醒.m4a，再試一次) 的符號，到畫面的右邊",
+          "線 2，到畫面的左邊",
+          "線 3，到畫面的左邊"
         ],
         "停下來的進度條的顏色": [
           "ProgressView(老師的提醒.m4a、沒有網際網路連線) 的符號｜顏色"
@@ -88,7 +101,7 @@
           "Button(老師的提醒.m4a，再試一次) 的符號｜顏色"
         ],
         "使用者：狀態色": [
-          "Text(沒有網際網路連線)｜顏色"
+          "Text(沒有網際網路連線) 1｜顏色"
         ]
       }
     },
@@ -174,7 +187,6 @@
           "AttachmentThumbnail(量尺和鉛筆)",
           "AttachmentThumbnail(上漆) 1",
           "Button(移除剛鋸好的木板) 的符號",
-          "Button(移除量尺和鉛筆) 的符號",
           "Button(移除上漆) 的符號"
         ],
         "很寬的照片": [
@@ -196,6 +208,9 @@
       ],
       "檔案夾可以展開，檔案沒有這個箭頭": [
         "Button(往前) 的符號 2"
+      ],
+      "檔案夾的形狀跟紙不一樣；模擬器的「檔案」裡只有檔案夾": [
+        "Image 2"
       ]
     },
     "attachment-files/standard": {
@@ -205,14 +220,38 @@
       ],
       "自己附上的那一組，每一列跟上面的一樣；縮圖見規格的「縮圖」": [
         "底(書架草圖.png)"
+      ],
+      "檔案的圖示，紙的大小和離檔名多遠，在「上傳中」跟 Safari 的「下載項目」比過": [
+        "Image 1",
+        "Image 2",
+        "Image 3",
+        "Image 4",
+        "Image 5"
       ]
     },
     "attachment-uploading/standard": {
       "清單的組標題": [
-        "Text(檔案)"
+        "Text(檔案)",
+        "Text(照片)"
       ],
       "檔案的圖示，每一種檔案不一樣；在「上傳中」比過": [
         "Image 4"
+      ],
+      "照片的大小和叉叉，在「表單裡的照片」比過；蓋在上面的進度是系統的一圈（`progress-round-ios`）": [
+        "AttachmentThumbnail(木工坊的桌子)",
+        "AttachmentThumbnail(剛鋸好的木板)",
+        "AttachmentThumbnail(量尺和鉛筆)",
+        "AttachmentThumbnail(上漆)",
+        "AttachmentThumbnail(完成的書架)",
+        "Button(移除木工坊的桌子) 的符號",
+        "Button(取消上傳剛鋸好的木板) 的符號",
+        "Button(取消上傳量尺和鉛筆) 的符號",
+        "Button(移除上漆) 的符號",
+        "Button(移除完成的書架) 的符號"
+      ],
+      "照片下面的原因：photo-reason-height 和 photo-reason-middle 跟「檔案」量過": [
+        "Text(超過50 MB，請換小一點的照片)",
+        "Text(沒有網際網路連線) 2"
       ]
     },
     "attachment-photos/standard": {

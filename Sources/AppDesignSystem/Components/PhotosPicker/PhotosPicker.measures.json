@@ -28,8 +28,8 @@
         "to": "around: TextField(訊息)"
       },
       "ours": {
-        "example": "comment-composer",
-        "from": "Button(加入照片)",
+        "example": "comment-empty",
+        "from": "around: Button(加入照片)",
         "to": "CommentComposer(留言)"
       }
     },

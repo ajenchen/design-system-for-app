@@ -245,7 +245,7 @@
         "example": "system-screens", "screen": "people-messages",
         "from": "Cell(+1 (888) 555-1212,  2001/1/1) >  2001/1/1"
       },
-      "ours": { "example": "comment-thread", "from": "Text(昨天 下午1:00)" }
+      "ours": { "example": "comment-thread", "from": "Cell(在攝影棚的櫃子裡…) > 昨天…" }
     },
     {
       "id": "comment-time-colour",
@@ -255,7 +255,7 @@
         "example": "system-screens", "screen": "people-messages",
         "from": "Cell(+1 (888) 555-1212,  2001/1/1) >  2001/1/1"
       },
-      "ours": { "example": "comment-thread", "from": "Text(昨天 下午1:00)" }
+      "ours": { "example": "comment-thread", "from": "Cell(在攝影棚的櫃子裡…) > 昨天…" }
     }
   ]
 }
