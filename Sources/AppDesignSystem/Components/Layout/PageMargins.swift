@@ -80,7 +80,7 @@ struct CardMargins: ViewModifier {
     /// page does.
     private func forgotten(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat? {
         guard let page, safeArea[keyPath: side] > 0 || page.beside[keyPath: side] > 1 else { return nil }
-        return page.margins[keyPath: side]
+        return page.margin(side)
     }
 }
 
@@ -118,6 +118,11 @@ private struct PageAround: Equatable {
     let margins: EdgeInsets
     /// How much of the page lies beside the list, without the safe area.
     let beside: EdgeInsets
+
+    /// Beside its clock an iPhone Duo has none, so beside anything else it is the one of the other side.
+    func margin(_ side: KeyPath<EdgeInsets, CGFloat>) -> CGFloat {
+        beside[keyPath: side] > 1 ? max(margins.leading, margins.trailing) : margins[keyPath: side]
+    }
 }
 
 @MainActor private func pageAround(_ view: UIView) -> PageAround? {
@@ -147,8 +152,20 @@ private struct PageMargins: ViewModifier {
                 content.padding(.leading, margins?.leading).padding(.trailing, margins?.trailing)
             }
         }
-        .onPageMarginsChange { margins = $0 }
+        .background {
+            SystemReader(read: { marginsOfContent(around: $0, scrolls: placement != nil) }, changed: { margins = $0 })
+                .accessibilityHidden(true)
+        }
     }
+}
+
+/// By itself content can be narrower than its place, so what stands beside it is asked of the scroll view that it is in.
+@MainActor private func marginsOfContent(around view: UIView, scrolls: Bool) -> EdgeInsets? {
+    var place = view.superview
+    while let current = place, !(current is UIScrollView) { place = current.superview }
+    guard let area = place ?? (scrolls ? view : nil) else { return marginsOfScreen(around: view) }
+    guard let page = pageAround(area) else { return nil }
+    return EdgeInsets(top: 0, leading: page.margin(\.leading), bottom: 0, trailing: page.margin(\.trailing))
 }
 
 /// By itself iOS scrolls a row below its clock and its buttons at the side, and they cover the words. Apple wants
@@ -163,12 +180,6 @@ private struct EndsAtBars: ViewModifier {
         content
             .padding(.leading, bars == .leading ? pixel : 0)
             .padding(.trailing, bars == .trailing ? pixel : 0)
-    }
-}
-
-private extension View {
-    func onPageMarginsChange(_ action: @escaping @MainActor (EdgeInsets) -> Void) -> some View {
-        background { SystemReader(read: marginsOfScreen(around:), changed: action).accessibilityHidden(true) }
     }
 }
 

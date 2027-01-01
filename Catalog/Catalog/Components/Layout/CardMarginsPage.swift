@@ -2,7 +2,7 @@ import AppDesignSystem
 import SwiftUI
 
 /// One list, beside a sidebar where there is room for one: without a bar, as iOS draws it, with every kind of bar, and
-/// with something beside it on the same page.
+/// with something beside it on the same page. The same for a page that is no list.
 /// Then the same list in a sheet, opened from a page without a bar and from one with it. `CardMarginsTests` compares
 /// where its rows stand; the button goes to the next kind. Rules: 「左右邊距」 in Layout.spec.md.
 struct CardMarginsPage: View {
@@ -10,6 +10,7 @@ struct CardMarginsPage: View {
     private enum Kind: String, CaseIterable {
         case cards, cardsWithSegments, cardsWithFilters, cardsWithField, cardsWithNeighbour
         case plain, plainWithSegments, plainWithFilters, plainWithField, plainWithNeighbour
+        case scrolled, scrolledWithNeighbour
         case sheet, sheetWithSegments, sheetInsideWithSegments
 
         var isSheet: Bool { rawValue.hasPrefix("sheet") }
@@ -69,6 +70,8 @@ struct CardMarginsPage: View {
         case .plainWithFilters: plain.filterBar { Toggle("可借用", isOn: $isAvailable) }
         case .plainWithField: list.columnMargins().listStyle(.plain).safeAreaBar(edge: .bottom) { field }
         case .plainWithNeighbour: withNeighbour(list.columnMargins().listStyle(.plain))
+        case .scrolled: scrolled
+        case .scrolledWithNeighbour: withNeighbour(scrolled)
         case .sheet: behind.sheet(isPresented: .constant(true)) { sheet }
         case .sheetWithSegments: behind.segmentedBar { segments }.sheet(isPresented: .constant(true)) { sheet }
         case .sheetInsideWithSegments:
@@ -78,11 +81,22 @@ struct CardMarginsPage: View {
         }
     }
 
-    /// What stands beside it is 120 wide, which the test knows too.
     private func withNeighbour(_ list: some View) -> some View {
         HStack(spacing: 0) {
-            Color.clear.frame(width: 120)
+            Color.clear.frame(width: 120).accessibilityElement().accessibilityLabel("旁邊")
             list
+        }
+    }
+
+    private var scrolled: some View {
+        ScrollView {
+            VStack {
+                ForEach(["投影機", "延長線"], id: \.self) { name in
+                    Color.clear.frame(height: 44).overlay { Text(name) }.accessibilityElement(children: .ignore)
+                        .accessibilityLabel(name).accessibilityAddTraits(.isStaticText)
+                }
+            }
+            .pageMargins()
         }
     }
 

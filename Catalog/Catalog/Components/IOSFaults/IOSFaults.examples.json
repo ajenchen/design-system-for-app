@@ -12,7 +12,7 @@
       "usedBy": [
         "DatePicker"
       ],
-      "seen": "27.2",
+      "seen": "27.3",
       "look": "largest",
       "devices": [
         "ipad"
@@ -217,7 +217,7 @@
       "usedBy": [
         "Tip"
       ],
-      "seen": "27.2",
+      "seen": "27.3",
       "devices": [
         "ipad",
         "duo"
@@ -238,7 +238,7 @@
       "usedBy": [
         "Search"
       ],
-      "seen": "27.2",
+      "seen": "27.3",
       "fullScreen": true,
       "devices": [
         "ipad",
@@ -294,13 +294,13 @@
     {
       "id": "list-beside-sidebar",
       "title": "有橫條的清單太靠邊",
-      "detail": "清單下面有按鈕時，哪一邊有別的東西佔位置，卡片離那一邊就太近：iPad 的側欄旁邊只剩 8，打開的 iPhone Duo 是 0。橫放的 iPhone 兩邊都只剩 8，沒有按鈕時是 16。",
+      "detail": "清單下面有按鈕時，哪一邊有別的東西佔位置，卡片離那一邊就太近：iPad 和打開的 iPhone Duo，卡片貼著側欄，距離是 0。橫放的 iPhone 兩邊只剩 8（27.2 量的），沒有按鈕時是 16。",
       "native": "`NavigationSplitView` 右欄的 `List { … }.safeAreaBar(edge: .bottom) { … }`",
       "instead": "補回沒有按鈕時的距離。",
       "usedBy": [
         "Layout"
       ],
-      "seen": "27.2",
+      "seen": "27.3",
       "fullScreen": true,
       "iphone": false,
       "devices": [

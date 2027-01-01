@@ -3,13 +3,16 @@ import XCTest
 
 /// A list with a bar has its rows where iOS puts those of the same list without one, on every device, upright and turned.
 /// iOS moves them to the edge on each side where something takes room: `iosfaults-list-beside-sidebar`. With something
-/// beside it on the same page the list begins later, and its rows as far behind its beginning as before.
+/// beside it on the same page the list begins later, and its rows as far behind its beginning as before. The same holds
+/// for a page that is no list.
 @MainActor
 final class CardMarginsTests: XCTestCase {
     func testABarDoesNotMoveTheCards() throws {
         continueAfterFailure = true
         try skipUnlessWanted("layout-card-margins", in: "Layout", devices: ["ipad", "duo", "duo-folded"])
         let recorder = try ScreenRecorder("layout-card-margins-walk", scene: "Layout/card-margins"), app = recorder.app
+        // `page-margin-left`
+        let margin: CGFloat = ProcessInfo.processInfo.environment["RECORDING_DEVICE"] ?? "iphone" == "iphone" ? 16 : 20
         defer { XCUIDevice.shared.orientation = .portrait }
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             let name = orientation == .portrait ? "upright" : "turned"
@@ -28,11 +31,13 @@ final class CardMarginsTests: XCTestCase {
                 if kind.hasPrefix("plain") {
                     XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, app.window.frame.width, "\(name), \(kind): no line")
                 }
-                let beside: CGFloat = kind.hasSuffix("WithNeighbour") ? 120 : 0
                 for thing in ["投影機", "延長線"] {
                     let ours = try XCTUnwrap(rows[thing], "\(name), \(kind), \(thing)")
                     let ios = try XCTUnwrap(alone[thing], "\(name), \(kind), \(thing): without a bar")
-                    XCTAssertEqual(ours.minX, ios.minX + beside, accuracy: 0.5, "\(name), \(kind), \(thing): left")
+                    // Beside another thing the margin of a page, also where a page has none because its clock stands there.
+                    let isBeside = kind.hasSuffix("WithNeighbour")
+                    let left = isBeside ? app.otherElements["旁邊"].firstMatch.frame.maxX + margin : ios.minX
+                    XCTAssertEqual(ours.minX, left, accuracy: 0.5, "\(name), \(kind), \(thing): left")
                     XCTAssertEqual(ours.maxX, ios.maxX, accuracy: 0.5, "\(name), \(kind), \(thing): right")
                     // A bar moves the rows of its own page down, and nothing in a sheet that is opened from there.
                     guard kind.hasPrefix("sheet") else { continue }
@@ -53,7 +58,7 @@ final class CardMarginsTests: XCTestCase {
         var found: [String: CGRect] = [:], lines: [CGRect] = []
         func look(at one: any XCUIElementSnapshot, in cell: CGRect?) {
             let row = one.elementType == .cell ? one.frame : cell
-            if one.elementType == .staticText, let row { found[one.label] = row }
+            if one.elementType == .staticText { found[one.label] = row ?? one.frame }
             if one.elementType == .other, one.frame.height <= 1, one.frame.width > 100 { lines.append(one.frame) }
             one.children.forEach { look(at: $0, in: row) }
         }
