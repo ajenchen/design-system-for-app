@@ -24,6 +24,7 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertTrue(list.waitForExistence(timeout: 10))
         let atRest = nameInBar(of: app, "at rest")
         list.swipeUp(velocity: .fast)
+        pull(app, by: 60)
         let below = nameInBar(of: app, "scrolled")
         for _ in 0..<4 { list.swipeDown(velocity: .fast) }
         let again = nameInBar(of: app, "back at the top")
@@ -41,6 +42,8 @@ final class ItemHeaderTests: XCTestCase {
         let name = list.staticTexts["三腳架"].firstMatch.frame
         let line = list.staticTexts["一次最多借7天"].firstMatch.frame
         let card = list.cells.containing(.staticText, identifier: "取件地點").firstMatch.frame
+        let bar = recorder.app.navigationBars.firstMatch.frame
+        XCTAssertEqual(name.minY - bar.maxY, 10, accuracy: 1, "Below the bar, which is there without a name too")
         XCTAssertEqual(name.minX - card.minX, 118 + 16, accuracy: 1, "From the edge of the cards: picture and gap")
         XCTAssertEqual(line.minY - name.maxY, 4, accuracy: 1, "The line below the name")
         XCTAssertEqual(button.frame.maxY - name.minY, 118, accuracy: 1, "From the top of the picture to its lower edge")
@@ -67,20 +70,19 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertGreaterThan(button.frame.maxY - name.minY, 118, "It has moved below the lower edge of the picture")
     }
 
-    /// On an open iPhone Duo the bar comes and goes with the name. The page stays under the finger meanwhile: every step is
-    /// as long as the first one, away and back. A row tells it, because a list takes the name away once nobody sees it.
+    /// On an open iPhone Duo iOS takes the bar away and brings it back while people scroll. The page stays under the finger
+    /// meanwhile: every step is as long as the first one, away and back. A row tells it, because a list takes the name away
+    /// once nobody sees it.
     func testPageStaysUnderTheFinger() throws {
         try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
         for (example, text) in [("thing", "取件地點"), ("write", "集合地點")] {
             let app = try ScreenRecorder("itemheader-\(example)-finger", scene: "ItemHeader/\(example)").app
             let row = app.staticTexts[text].firstMatch, name = app.navigationBars.staticTexts.firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
-            let finger = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             let top = row.frame.minY
             var place = top, steps: [CGFloat] = []
             func move(by distance: CGFloat) {
-                let end = finger.withOffset(CGVector(dx: 0, dy: distance))
-                finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+                pull(app, by: distance)
                 pause(0.5)
                 let new = row.frame.minY
                 // With the finger, whichever way that goes.
@@ -88,8 +90,8 @@ final class ItemHeaderTests: XCTestCase {
                 place = new
                 print("FINGER \(example) \(distance): \(new), the bar has a name: \(name.exists)")
             }
-            for _ in 0..<10 where !name.exists { move(by: -30) }
-            move(by: -30)
+            for _ in 0..<6 { move(by: -30) }
+            move(by: 30)
             XCTAssertTrue(name.exists, "\(example): the bar has no name after \(steps)")
             for _ in 0..<15 where abs(place - top) > 1 { move(by: 30) }
             XCTAssertFalse(name.exists, "\(example): the name stands there twice after \(steps)")
@@ -211,7 +213,14 @@ final class ItemHeaderTests: XCTestCase {
         try recorder.finish()
     }
 
-    /// An open iPhone Duo has no bar at all while it has nothing to show.
+    /// Scrolls slowly. Below zero the page goes up, and there an open iPhone Duo takes the bar away, on every page of iOS:
+    /// 「filtersSmall」 in `ioslayout-below-cards-walk`. A little way back brings it again.
+    private func pull(_ app: XCUIApplication, by distance: CGFloat) {
+        let finger = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = finger.withOffset(CGVector(dx: 0, dy: distance))
+        finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
     private func nameInBar(of app: XCUIApplication, _ moment: String) -> Bool {
         pause(2)
         let names = app.navigationBars.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }

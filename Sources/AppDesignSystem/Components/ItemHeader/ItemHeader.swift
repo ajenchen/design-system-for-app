@@ -136,8 +136,13 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
         // The words get the height of the picture, and a long name makes both of them higher.
         .fixedSize(horizontal: false, vertical: true)
         .spec("ItemHeader", label: name, tokens: [.spacing("ItemHeader.gap", RowMetrics.pictureToText)], usage: usage)
-        // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it.
-        .toolbar(removing: isNameVisible ? .title : nil)
+        // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it. Until then
+        // its place is empty, as in Settings, General. Without a title an open iPhone Duo would take the whole bar away.
+        .toolbar {
+            if isNameVisible {
+                ToolbarItem(placement: .principal) { Color.clear.accessibilityHidden(true) }
+            }
+        }
     }
 
     private static var nameFont: Font { .title2.weight(.semibold) }
@@ -164,8 +169,6 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
             Group {
                 if let text {
                     focus(NameField(title, text: text))
-                        // After an iPhone Duo was folded, the list would keep the height of a name in two lines.
-                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(title).accessibilityAddTraits(.isHeader)
                 }

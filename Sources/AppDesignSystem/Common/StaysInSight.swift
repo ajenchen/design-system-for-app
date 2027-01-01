@@ -24,6 +24,8 @@ private struct HeightFollowsWidth: ViewModifier {
         content
             .lineLimit(1...(10_000 + Int(width)))
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            // Or the row of a list keeps the height it had, and the field fills it.
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
