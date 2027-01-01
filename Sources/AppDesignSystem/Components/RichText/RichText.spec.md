@@ -37,7 +37,7 @@ Section {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 用 UIKit 的文字畫面 | `UITextView`，清單由 [NSTextList](https://developer.apple.com/documentation/uikit/nstextlist) 排，縮排和編號都是 iOS 的；編號後面有一個點，跟 iOS 的格式面板選出來的一樣（`richtext-empty-panel`） | 有：`Text` 和 `TextEditor`，但是同一份清單在它們裡面沒有項目符號，也沒有縮排 | 清單要看得出是清單，換行後對齊上一行的字 | 從 iOS 推導：`NSTextList` 自己畫的清單，三種放在一起看 `richtext-lists-swiftui`；實測：list-left |
+| 用 UIKit 的文字畫面 | `UITextView`，清單由 [NSTextList](https://developer.apple.com/documentation/uikit/nstextlist) 排，縮排和編號都是 iOS 的；編號後面有一個點，跟 iOS 的格式面板選出來的一樣（測試：testPanelOfIOSStartsAList） | 有：`Text` 和 `TextEditor`，但是同一份清單在它們裡面沒有項目符號，也沒有縮排 | 清單要看得出是清單，換行後對齊上一行的字 | 從 iOS 推導：`NSTextList` 自己畫的清單，三種放在一起看 `richtext-lists-swiftui`；實測：list-left |
 | 字從哪裡開始 | 貼著 `UITextView` 的左邊和上面，內距只有那一列的：跟名稱差 0，第一行在文字畫面的上面下來 2.67，離卡片左邊 21、右邊 28、上面 18、下面 19，清單的符號 32 | 有：`UITextView` 自己在左右留 5、上下留 8，所以是左邊 26、右邊 40、上面 26、下面 27，清單的符號 37（`richtext-lists-ios`）；`TextField` 不留 | 列已經有內距，字要跟名稱和別的列對齊 | 從 iOS 推導：「聯絡人」的附註也沒有留（`contacts-edit-note`）；實測：text-left、text-top |
 | 留下來的格式 | 粗體、斜體、底線、刪除線、連結和清單，用 iOS 自己的選單和格式面板。字體、大小、顏色、對齊、縮排和螢光標記不留，貼上的也不留 | 有：貼上的全部留著，面板裡也全都有。「備忘錄」的標題樣式和引用區塊，iOS 沒有給 app：標題的[樣式](https://developer.apple.com/documentation/uikit/uitextformattingviewcontroller/formattingstyle)要自己定，引用區塊面板裡沒有 | 寫死的大小、縮排、顏色和對齊，跟不了每個人的字級、深色模式和文字方向；螢光標記在 `AttributedString` 裡沒有[屬性](https://developer.apple.com/documentation/foundation/attributescopes/uikitattributes)可以存 | 從 iOS 推導：`Font.body` 跟著字級變大，`Color.primary` 跟著深色模式變色；測試：testSelectedTextHasTheFormatsOfIOS；位置：不放東西 |
 | 中文的強調 | 用粗體，斜體留給英文，例如外文書名 | 有：`.italic()`，但是中文跟沒有設定時一樣 | 設成斜體看不出來 | iOS 壞掉：iosfaults-chinese-italic |
