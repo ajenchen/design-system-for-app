@@ -97,7 +97,7 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(keyboard.waitForExistence(timeout: 20), "People came to write")
         app.textFields.firstMatch.typeText("工具盤點\n")
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 10), "The return key closes it")
-        let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "資料夾")).firstMatch
+        let link = app.button(beginningWith: "資料夾")
         XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
         link.tap()
         let folder = row("表單", in: app)
@@ -222,7 +222,7 @@ final class ChoosingTests: XCTestCase {
         app.buttons["完成"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["一起籌備的人"].waitForNonExistence(timeout: 5))
         XCTAssertTrue(helper("唐語宸", in: app).exists, app.debugDescription)
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "種類")).firstMatch.tap()
+        app.button(beginningWith: "種類").tap()
         let menuItem = app.buttons["實作"].firstMatch
         XCTAssertTrue(menuItem.waitForExistence(timeout: 5), "Other rows still open their menu")
     }
@@ -301,7 +301,7 @@ final class ChoosingTests: XCTestCase {
         let repair = app.staticTexts["維修中"].firstMatch
         XCTAssertTrue(repair.waitForExistence(timeout: 5), "The page of the new rule opens at once")
         repair.tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "規則")).firstMatch.tap()
+        app.button(beginningWith: "規則").tap()
         app.buttons["隱藏"].firstMatch.tap()
         app.navigationBars["狀態"].buttons.firstMatch.tap()
         let rule = app.row("隱藏：「維修中」")
@@ -310,7 +310,7 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(app.buttons["加入規則"].firstMatch.exists)
         let edit = app.buttons["編輯"].firstMatch.frame
         XCTAssertTrue(edit.width > 43.9 && edit.height > 43.9, "「編輯」 is too small for a finger: \(edit)")
-        let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "符合")).firstMatch
+        let match = app.button(beginningWith: "符合")
         XCTAssertFalse(match.exists, "One field")
         add.tap()
         app.buttons["有說明書"].firstMatch.tap()

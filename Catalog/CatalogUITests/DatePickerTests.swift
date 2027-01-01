@@ -71,7 +71,7 @@ final class DatePickerTests: XCTestCase {
         try skipUnlessWanted("relativedatepicker-before", in: "RelativeDatePicker")
         let app = try ScreenRecorder("relativedatepicker-before-test", scene: "RelativeDatePicker/before").app
         choose("3月20日", for: 0, in: app)
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "歸還日")).firstMatch.tap()
+        app.button(beginningWith: "歸還日").tap()
         let after = app.buttons["晚於日期"].firstMatch
         XCTAssertTrue(after.waitForExistence(timeout: 5), app.debugDescription)
         after.tap()
@@ -120,7 +120,7 @@ final class DatePickerTests: XCTestCase {
     /// Opens the calendar of a row and finds a day in it.
     private func day(_ day: String, for row: Int, in app: XCUIApplication) -> XCUIElement {
         app.datePickers.element(boundBy: row).buttons.firstMatch.tap()
-        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", day)).firstMatch
+        let button = app.button(beginningWith: day)
         XCTAssertTrue(button.waitForExistence(timeout: 5), "The calendar has \(day)")
         return button
     }

@@ -125,7 +125,7 @@ final class EquipmentLoanTests: XCTestCase {
     func testBookingForLater() throws {
         let app = try openForm("equipment-loan-booked")
         app.datePickers.firstMatch.buttons.firstMatch.tap()
-        let day = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "3月15日")).firstMatch
+        let day = app.button(beginningWith: "3月15日")
         XCTAssertTrue(day.waitForExistence(timeout: 5), "The calendar")
         day.tap()
         // The calendar stays open after a choice. A tap beside it closes it.

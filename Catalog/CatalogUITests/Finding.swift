@@ -34,6 +34,11 @@ extension XCUIApplication {
             .matching(NSPredicate(format: "label == %@ AND elementType IN %@", label, types)).firstMatch
     }
 
+    /// A button that says more after its name, such as what was chosen.
+    func button(beginningWith words: String) -> XCUIElement {
+        buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+    }
+
     /// Pulls a sheet down by its title bar, and waits until it is gone or back in its place.
     func pullDown(_ bar: XCUIElement) {
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))

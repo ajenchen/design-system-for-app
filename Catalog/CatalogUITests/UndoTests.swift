@@ -61,7 +61,7 @@ final class UndoTests: XCTestCase {
     func testBesideOtherButtons() throws {
         try open("detail", devices: ["duo-folded"])
         let undo = app.buttons["還原歸還"].firstMatch
-        let share = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '分享'")).firstMatch
+        let share = app.button(beginningWith: "分享")
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
         let (before, place) = (share.frame, undo.frame)
         let isApart = place.maxX + 8 < before.minX || place.maxY + 8 < before.minY

@@ -32,9 +32,7 @@ final class AttachmentTests: XCTestCase {
     func testFileIsTakenAwayWithTheWordOfCalendar() throws {
         try skipUnlessWanted("attachment-files", in: "Attachment")
         let app = try ScreenRecorder("attachment-away-test", scene: "Attachment/files").app
-        func file(_ name: String) -> XCUIElement {
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        }
+        func file(_ name: String) -> XCUIElement { app.button(beginningWith: name) }
         func takeAway(_ name: String, _ open: () -> Void) {
             open()
             let button = app.buttons["移除"].firstMatch
