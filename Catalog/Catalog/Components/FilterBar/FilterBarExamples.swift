@@ -11,6 +11,7 @@ enum FilterBarExamples: ExampleSet {
         case "editor": EquipmentWithEditor()
         case "longest": PastLoans(people: longest, person: longest[0], distance: 0)
         case "several": SeveralPlaces()
+        case "trial": ThreeWays()
         default: MissingExample(id: id)
         }
     }
