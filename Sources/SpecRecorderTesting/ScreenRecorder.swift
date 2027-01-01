@@ -506,7 +506,8 @@ final class AppDriver {
     /// after each tap, on all pages that come later. Only a new start ends that. It often begins with the audit of a page
     /// with an open keyboard, or with one that does not end.
     var isBusyForGood = false
-    /// When the last page was asked for. More than a minute ago, XCTest may have waited since then.
+    /// When the last page was asked for. After two minutes XCTest has waited since then: a slow Mac alone took 68 seconds
+    /// from one page to the next.
     private var asked = Date()
     /// Somebody folded or turned the device in this run.
     var isTurned = false
@@ -551,7 +552,7 @@ final class AppDriver {
         ]
         line["scene"] = scene
         try JSONSerialization.data(withJSONObject: line).write(to: command, options: .atomic)
-        if isBusyForGood || asked.timeIntervalSinceNow < -60 {
+        if isBusyForGood || asked.timeIntervalSinceNow < -120 {
             app.terminate()
             isBusyForGood = false
         }

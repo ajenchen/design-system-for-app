@@ -114,7 +114,7 @@ const remembered = (before, now, failed) => Object.fromEntries(Object.entries(be
   [name, { ...print, ...(failed.includes(name) && { all: 'failed' }), tests: print.tests ?? now[name]?.tests }]))
 
 let states
-function sources(changes = new Map(), once = []) {
+function sources(changes = new Map()) {
   const code = reader(changes)
   const library = files('Sources/AppDesignSystem')
   const app = files('Catalog/Catalog/App').filter((file) => !['ExampleSets.swift', 'Products.swift'].includes(basename(file)))
@@ -150,7 +150,6 @@ function sources(changes = new Map(), once = []) {
     // Photos in the library are seen only where somebody chooses one, and the list of states is the same from wherever it comes.
     // hinge.m only turns and folds the phone, and a recording fails when the phone does not stand as it should.
     code(join(root, 'scripts/ios/record.sh')).replace(/^.*(?:\/add-photos\.sh|\bnode\(\)).*\n/gm, ''),
-    ...once,
     // iOS draws most of what a recording shows, so with another one all of them are recorded again, at once.
     code(join(root, iOSFile)),
   ]
@@ -237,12 +236,12 @@ function isHalfLoaded(folder) {
 const earlier = (folder = previousFolder) => {
   const file = join(folder, 'sources.json')
   const all = existsSync(file) ? JSON.parse(read(file)) : {}
-  // ONCE: these recordings still count hinge.m, and a recorder that did not start the app anew after a long wait. This goes away
-  // with hinge-before.m as soon as one run has written them anew.
+  // ONCE: these recordings count a recorder that started the app anew after one minute. This goes away as soon as one run has
+  // written them anew.
   const recorder = 'Sources/SpecRecorderTesting/ScreenRecorder.swift'
-  const before = [[' || asked.timeIntervalSinceNow < -60', ''], ['        asked = Date()\n', ''], ['    private var asked = Date()\n', '']]
-    .reduce((text, [now, then]) => text.replace(now, then), read(join(root, recorder)))
-  const [then, now] = [sources(new Map([[recorder, before]]), [read(join(root, 'scripts/ios/hinge-before.m'))]), sources()]
+  const before = read(join(root, recorder)).replace(/(When the last page was asked for\.) After .*\n.*\n/, '$1 More than a minute ago, XCTest may have waited since then.\n')
+    .replace('asked.timeIntervalSinceNow < -120', 'asked.timeIntervalSinceNow < -60')
+  const [then, now] = [sources(new Map([[recorder, before]])), sources()]
   for (const [name, print] of Object.entries(all)) {
     if (print.all === then[name]?.all) print.all = now[name].all
     for (const test of Object.keys(print.tests ?? {})) if (print.tests[test] === then[name]?.tests[test]) print.tests[test] = now[name].tests[test]
