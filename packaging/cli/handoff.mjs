@@ -7,16 +7,19 @@ import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, statSync, writeFileSy
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chosen, sayWhich, settings, whichOf } from './apps.mjs'
-import { recordOnGitHub, tidy } from './github.mjs'
+import { close, goesOn, recordOnGitHub } from './github.mjs'
 import { own, read, stop } from './product.mjs'
 
-const { apps, rest } = chosen(process.argv.slice(2))
+let { apps, rest } = chosen(process.argv.slice(2))
 const isSent = rest.includes('--send') && rest.splice(rest.indexOf('--send'), 1)
 const [, answer] = rest.includes('--publish') ? rest.splice(rest.indexOf('--publish'), 2) : []
 const places = isSent ? apps.map((app) => read(join(app, settings))) : []
 const [{ recordOn: repo, recordingMayCost: mayCost } = {}] = places
 if (places.some((one) => one.recordOn !== repo || one.recordingMayCost !== mayCost)) stop(`These apps do not say the same about where to record (recordOn, recordingMayCost). ${whichOf(apps)}`)
 if (apps.length > 1 && rest.some((one) => one.startsWith('--only'))) stop(whichOf(apps))
+// What was asked with the same words and is not finished goes on with what is left.
+const asked = JSON.stringify([apps, rest])
+if (repo && goesOn(asked)) rest = ['--changed', ...rest.filter((one) => one !== '--all')]
 const withoutMac = `
 
 Without a Mac, one of GitHub can do it, when everybody may see the app. That costs nothing. Once: install gh (https://cli.github.com)
@@ -35,7 +38,7 @@ for (const app of apps) {
   if (status !== 0) process.exit(status ?? 1)
 }
 if (!existsSync(inside)) {
-  if (repo) tidy()
+  if (repo) close()
   process.exit()
 }
 
@@ -47,7 +50,7 @@ cd "$(dirname "$0")" && exec bash ${library}/tools/on-mac.sh --pack
 `)
 chmodSync(join(inside, 'record.sh'), 0o755)
 if (repo) {
-  await recordOnGitHub({ stage, folder, apps, repo, mayCost, answer })
+  await recordOnGitHub({ stage, folder, apps, repo, mayCost, answer, asked })
   process.exit()
 }
 const file = resolve('build', `${folder}-for-mac.tgz`)

@@ -34,6 +34,7 @@ if [ "$2" = build ]; then
 fi
 for name in \${6//,/ }; do
   [ $name != broken ] || { echo "The UI tests failed."; exit 1; }
+  [[ $name != endless* ]] || sleep 60
   echo "$name" >> build/tried
   if [ $name = hangs ] || { [ $name = slow ] && [ "$(grep -c slow build/tried)" = 1 ]; }; then echo "error: Timed out while launching application via Xcode" > build/test.log; exit 1; fi
   mkdir -p build/recordings/$name && echo '{}' > build/recordings/$name/recording.json
@@ -43,7 +44,7 @@ done`
 
 const runtime = (more) => ({ platform: 'iOS', version: '27.0', isAvailable: true, identifier: 'ios-27', supportedDeviceTypes: Object.values(models).map((name) => ({ name })), ...more })
 const flows = [{ name: 'loan', device: 'iphone', all: 'a1' }, { name: 'loan-duo', device: 'duo', all: 'a2' }]
-function record({ system = 'Darwin', only = '', xcode = 'Xcode 27.0\nBuild version 27A1', runtimes = [runtime()], simulators = [models.iphone], list = flows } = {}, ...args) {
+function record({ system = 'Darwin', only = '', seconds = '', xcode = 'Xcode 27.0\nBuild version 27A1', runtimes = [runtime()], simulators = [models.iphone], list = flows } = {}, ...args) {
   for (const path of ['recordings', 'logs', 'said.txt', 'build.log', 'test.log', 'tried']) rmSync(join(build, path), { recursive: true, force: true })
   rmSync(join(work, 'made'), { force: true })
   write(join(tools, 'record.sh'), recorder)
@@ -57,7 +58,7 @@ function record({ system = 'Darwin', only = '', xcode = 'Xcode 27.0\nBuild versi
     *) echo "$*" >> ${join(work, 'made')} ;;
   esac`)
   // Nothing of what this computer has besides: a Mac without Node has these.
-  const { status, stdout, stderr } = spawnSync('/bin/bash', [join(tools, 'on-mac.sh'), ...args], { cwd: args.length > 0 ? product : app, encoding: 'utf8', env: { HOME: work, RECORD_DEVICE: only, PATH: `${programs}:/usr/bin:/bin` } })
+  const { status, stdout, stderr } = spawnSync('/bin/bash', [join(tools, 'on-mac.sh'), ...args], { cwd: args.length > 0 ? product : app, encoding: 'utf8', env: { HOME: work, RECORD_DEVICE: only, RECORD_SECONDS: seconds, PATH: `${programs}:/usr/bin:/bin` } })
   return { status, says: stdout + stderr, made: existsSync(join(work, 'made')) ? readFileSync(join(work, 'made'), 'utf8').trim().split('\n') : [] }
 }
 
@@ -103,6 +104,13 @@ try {
   assert.equal(some.status, 1)
   assert.match(inside('logs/said.txt'), /iPhone 18 Pro: 1 of 2 in .*[^]*^Not everything worked\.$/m)
   assert.deepEqual(Object.keys(JSON.parse(inside('recordings/sources.json'))), ['loan', 'loan-duo'])
+
+  // The time is up: what is finished goes back, and nothing begins any more.
+  const half = packed({ seconds: '3', list: [flows[0], { name: 'endless', device: 'iphone', all: 'a5' }, { name: 'endless-duo', device: 'duo', all: 'a6' }] })
+  assert.equal(half.status, 1)
+  assert.match(inside('logs/said.txt'), /^The time is up\.$[^]*iPhone 18 Pro: 1 of 2 in [^]*iPhone Duo: 0 of 1 in [^]*^Not everything worked\.$/m)
+  assert.doesNotMatch(half.says, /in \d\d+ seconds/)
+  assert.deepEqual(Object.keys(JSON.parse(inside('recordings/sources.json'))), ['loan'])
 
   // Several Macs get the same file, and each records one device.
   assert.equal(packed({ only: 'duo' }).status, 0)

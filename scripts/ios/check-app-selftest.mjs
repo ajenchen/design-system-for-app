@@ -531,31 +531,34 @@ esac` })
   if (!/^ {4}if: .*private/m.test(workflow) || !workflow.includes(`device: [${Object.keys(devices).join(', ')}]`)) problems.push(`設定檔沒有擋私人的，或少了裝置：\n${workflow}`)
 
   // The same command goes on with it, and takes in what has come.
-  const recorded = async (fails) => {
+  const recorded = async (isThere = () => true) => {
     for (const device of Object.keys(devices)) {
       const mac = join(gitHub, 'mac', device)
       for (const one of [loansApp, clubsApp]) {
         const flows = JSON.parse(readFileSync(join(pair, 'build/for-mac/pair', one, 'build/to-record.json'), 'utf8')).filter((flow) => flow.device === device)
         // Not one of the flows, because nothing here can be converted.
-        put(join(mac, one, 'build'), { 'recordings/other/recording.json': '{}', 'recordings/sources.json': JSON.stringify(Object.fromEntries(flows.map(({ name, all: print }) => [name, { all: print }]))), 'logs/said.txt': fails ? 'error: A.swift\nNot everything worked.\n' : 'Everything is recorded.\n' })
+        put(join(mac, one, 'build'), { 'recordings/other/recording.json': '{}', 'recordings/sources.json': JSON.stringify(Object.fromEntries(flows.filter(isThere).map(({ name, all: print }) => [name, { all: print }]))), 'logs/said.txt': flows.every(isThere) ? 'Everything is recorded.\n' : 'error: A.swift\nNot everything worked.\n' })
       }
       put(says, { [`back/from-mac-${device}/pair-from-mac.tgz`]: '' })
       await promisify(execFile)('tar', ['-czf', join(says, `back/from-mac-${device}/pair-from-mac.tgz`), '-C', mac, ...[loansApp, clubsApp].flatMap((one) => [`${one}/build/recordings`, `${one}/build/logs`])])
     }
   }
+  for (const one of ['sent.json', 'open.json']) rmSync(join(pair, 'build/on-github', one), { force: true })
+  await recorded(({ device }) => device === 'iphone')
+  run('completed', 'failure')
+  await wrong('中斷了，在另一台電腦接上，時間到時只錄到一半', await record('--all'), 1, /sent already[^]*^Recorded 2 of 8\. The same command again records only the 6 that are left/m, 'main')
   await recorded()
   run('completed', 'success')
-  rmSync(join(pair, 'build/on-github/sent.json'))
-  await wrong('中斷了，在另一台電腦接上', await record('--all'), 0, /sent already[^]*Everything is recorded/, 'main')
+  await wrong('同一個指令只送剩下的', await record('--all'), 0, /^To record: workshop-registration-ipad, workshop-registration-duo, workshop-registration-duo-folded$[^]*Everything is recorded/m, 'main')
   await wrong('錄完就沒有要錄的', await record(), 0, /No flow has changed/, 'main')
-  await wrong('同樣的內容不再問', await record('--all'), 0, /^(?![^]*(?:sent already|Publish it))[^]*Everything is recorded/, 'main')
+  await wrong('全部重錄，同樣的內容不再問', await record('--all'), 0, /^(?![^]*(?:sent already|Publish it))[^]*^To record: workshop-registration, [^]*Everything is recorded/m, 'main')
   rmSync(join(says, 'back/from-mac-duo'), { recursive: true })
-  await wrong('一台 Mac 沒有帶東西回來', await record('--all'), 1, /Not everything worked there: https/, 'main')
+  await wrong('一台 Mac 沒有帶東西回來', await record('--all'), 1, /^Recorded 6 of 8/m, 'main')
   rmSync(join(says, 'back'), { recursive: true })
   await wrong('拿不回來的還留著', await record('--all'), 1, /The same command fetches it again/, 'main,record')
-  await recorded(true)
+  await recorded(() => false)
   run('completed', 'failure')
-  await wrong('紅的', await record('--all'), 1, /A\.swift[^]*Not everything worked there: https/, 'main')
+  await wrong('紅的', await record('--all'), 1, /A\.swift[^]*^Recorded 0 of 2/m, 'main')
 
   // Somebody changed a word while the Mac recorded: nobody waits for that branch any more, and only that word is asked about.
   await git('branch', 'record-0', 'main')

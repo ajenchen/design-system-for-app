@@ -5,7 +5,8 @@
 #
 #   on-mac.sh          here, for npm run ios:record
 #   on-mac.sh --pack   in the file of npm run ios:handoff: does it for each app, and packs what came out, and what Xcode said,
-#                      for the way back. RECORD_DEVICE=ipad: only that device, when every Mac of several does one
+#                      for the way back. RECORD_DEVICE=ipad: only that device, when every Mac of several does one.
+#                      RECORD_SECONDS=3000: no longer than that. What is finished by then goes back
 #
 # check-on-mac.mjs checks what it says about a Mac that misses something, and what goes back.
 set -euo pipefail
@@ -51,6 +52,14 @@ record() {
   prepare
   # A Mac that falls asleep stops recording. Its output goes nowhere, because tee below would wait for its end.
   caffeinate -dims -w $$ > /dev/null 2>&1 &
+  # When the time is up, it stops whatever record.sh is doing. What is finished counts, as when a flow fails.
+  while [ -n "${RECORD_UNTIL:-}" ] && kill -0 $$ 2> /dev/null; do
+    sleep 1
+    [ "$(date +%s)" -ge "$RECORD_UNTIL" ] && recorder=$(pgrep -P $$ -f /record.sh) || continue
+    echo "The time is up."
+    # shellcheck disable=SC2046
+    kill "$recorder" $(pgrep -P "$recorder") || true
+  done &
   # Whoever repairs something in Xcode here has to do it in the repository as well. Until then the pictures show other code.
   repaired=
   if [ -f build/sources.sha256 ]; then
@@ -99,6 +108,7 @@ if [ "${1:-}" != --pack ]; then
   exit
 fi
 
+[ -z "${RECORD_SECONDS:-}" ] || export RECORD_UNTIL=$(($(date +%s) + RECORD_SECONDS))
 status=0
 lists=$(find apps -maxdepth 4 -path "*/$list" | sort)
 back=$(dirname "$PWD")/$(basename "$PWD")-from-mac.tgz

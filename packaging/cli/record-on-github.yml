@@ -11,7 +11,6 @@ jobs:
     # A Mac is free in a public repository only.
     if: ${{ !github.event.repository.private }}
     runs-on: xcode-27
-    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -22,9 +21,13 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
+      # After RECORD_SECONDS it packs what is finished. GitHub itself stops a Mac that hangs, and leaves no time for that.
       - run: bash ./*/record.sh
+        timeout-minutes: 60
+        env:
+          RECORD_SECONDS: 3000
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: '!cancelled()'
+        if: always()
         with:
           name: from-mac-${{ matrix.device }}
           path: '*-from-mac.tgz'
