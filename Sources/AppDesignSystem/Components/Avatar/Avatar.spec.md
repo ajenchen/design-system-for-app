@@ -43,7 +43,7 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 修改紀錄的旁邊 | iPhone 上 [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios)的圖：螢幕寬628點陣是402，頭像56.3點陣；模擬器量不到：模擬器裡沒有 Pages | 36 |
 | 詳情頁開頭 | App Store 裡一個 app 的頁面，在[使用手冊的圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)上量，誤差1；模擬器量不到：模擬器沒有 App Store | 118，圓角 32，不跟著字級放大 |
 | 形狀 | 「聯絡人」：人是圓形，公司是圓角方形，東西跟著公司；實測：avatar-company-corner | 45 的圓角是 9，詳情頁開頭以外的大小照比例 |
-| 人和公司的顏色 | 「聯絡人」和「訊息」：每個人都一樣，漸層上的白字，深色模式也一樣；實測：avatar-top、avatar-bottom | 從 `#A9C2E2` 到 `#747FB9`，系統沒有給名字 |
+| 人和公司的顏色 | 「聯絡人」和「訊息」：每個人都一樣，漸層上的白字，深色模式的漸層比較暗；實測：avatar-top、avatar-bottom | 從 `#A9C2E2` 到 `#747FB9`，深色模式從 `#575368` 到 `#302649`，系統沒有給名字 |
 | 沒有照片時 | 縮寫交給系統（[`PersonNameComponents`](https://developer.apple.com/documentation/foundation/personnamecomponentsformatter) 的 `.abbreviated`），順序跟「聯絡人」一樣；超過兩個字時畫人的輪廓 | 「陳小明」是「陳」，Amy Chen 是「AC」，「小禾」整個寫出來 |
 | 東西的照片還沒來、沒載到 | 「地圖」裡還沒來的照片：灰底，正中間是照片的符號（`unreachable-maps-place-3-below-1`）。建築物只給公司，跟「聯絡人」一樣 | 跟沒有分類的符號一樣：`tertiarySystemFill` 的底、`label` 的 `photo` |
 | 圓裡的字 | 「聯絡人」：粗體，字角比一般的圓一點，那種字沒有公開，一般的比圓體接近；實測：avatar-letter、avatar-letters、avatar-short-name | 45 的圓裡，一個字用 24 的字（高 20.7），兩個字母用 21 的字（高 15.3），比 35 寬時縮小（「小禾」寬 32.7） |

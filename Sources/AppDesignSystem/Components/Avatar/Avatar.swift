@@ -179,12 +179,18 @@ public struct Avatar: View {
     private enum Look {
         case plain, contact, category(Hue)
 
-        /// What Contacts and Messages draw behind everybody, from the top to the bottom, in light and in dark mode. iOS
-        /// has no name for it.
+        /// What Contacts and Messages draw behind everybody, from the top to the bottom. iOS has no name for it.
         private static let contactColors = [
-            Color(red: 169 / 255, green: 194 / 255, blue: 226 / 255),
-            Color(red: 116 / 255, green: 127 / 255, blue: 185 / 255),
+            color(light: (169, 194, 226), dark: (87, 83, 104)),
+            color(light: (116, 127, 185), dark: (48, 38, 73)),
         ]
+
+        private static func color(light: (CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat)) -> Color {
+            Color(uiColor: UIColor { traits in
+                let (red, green, blue) = traits.userInterfaceStyle == .dark ? dark : light
+                return UIColor(red: red / 255, green: green / 255, blue: blue / 255, alpha: 1)
+            })
+        }
 
         var background: AnyShapeStyle {
             switch self {
