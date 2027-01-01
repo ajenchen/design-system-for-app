@@ -4,20 +4,12 @@ public extension View {
     /// Shows the clear button of iOS at the end of a text field, while the person types in it and it is not empty.
     /// SwiftUI has no way to ask for it, so UIKit is asked. Rules: TextField.spec.md.
     func clearButton() -> some View {
-        onBeginEditing { $0.clearButtonMode = .whileEditing }
+        modifier(ClearButton())
     }
 }
 
-extension View {
-    /// Does something with the text field in this place when somebody starts to edit it.
-    func onBeginEditing(_ action: @escaping (UITextField) -> Void) -> some View {
-        modifier(OnBeginEditing(action: action))
-    }
-}
-
-private struct OnBeginEditing: ViewModifier {
-    let action: (UITextField) -> Void
-
+/// Asks the text field in this place when somebody starts to edit it.
+private struct ClearButton: ViewModifier {
     @State private var place = UIView()
 
     func body(content: Content) -> some View {
@@ -25,7 +17,7 @@ private struct OnBeginEditing: ViewModifier {
             .background { PlaceInWindow(view: place) }
             .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) {
                 guard let field = $0.object as? UITextField, isHere(field) else { return }
-                action(field)
+                field.clearButtonMode = .whileEditing
             }
     }
 
