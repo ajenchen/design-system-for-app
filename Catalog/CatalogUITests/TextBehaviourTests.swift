@@ -642,6 +642,78 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertTrue(token.waitForNonExistence(timeout: 5), app.debugDescription)
     }
 
+    func testProbeScroll() throws {
+        let recorder = try show("TextField/ios", as: "probe"), app = recorder.app, keyboard = app.keyboards.firstMatch
+        for scene in ["ios", "probe-automatic", "probe-immediately", "probe-interactively", "probe-always", "probe-middle", "probe-long"] {
+            for way in ["as-test", "slow", "fast"] {
+                try recorder.restart(scene: "TextField/" + scene)
+                let field = app.textFields["percent"]
+                XCTAssertTrue(field.waitForExistence(timeout: 20))
+                field.tap()
+                XCTAssertTrue(keyboard.waitForExistence(timeout: 20))
+                pause(1)
+                let start = app.staticTexts["最多30人。"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                let up = start.withOffset(CGVector(dx: 0, dy: -150))
+                switch way {
+                case "as-test": start.press(forDuration: 0.1, thenDragTo: up)
+                case "slow": start.press(forDuration: 0.05, thenDragTo: up, withVelocity: .slow, thenHoldForDuration: 0.3)
+                default: start.press(forDuration: 0.01, thenDragTo: up, withVelocity: .fast, thenHoldForDuration: 0)
+                }
+                let closed = keyboard.waitForNonExistence(timeout: 3)
+                let said = scene == "ios" ? "" : app.staticTexts["phases"].label + " | " + app.staticTexts["facts"].label
+                print("SCROLL \(scene) \(way): closed \(closed) \(said)")
+            }
+        }
+    }
+
+    /// The button above the number pad: of iOS alone, in our row, and in our row inside a stepper.
+    func testProbeBar() throws {
+        let recorder = try show("TextField/ios", as: "probe-bar"), app = recorder.app, keyboard = app.keyboards.firstMatch
+        for (scene, name) in [
+            ("TextField/probe-bar", "percent"), ("TextField/units", "名額"), ("TextField/units", "押金"),
+            ("Stepper/typing", "傳單"), ("TextField/names", "活動名稱")
+        ] {
+            try recorder.restart(scene: scene)
+            let field = app.textFields[name]
+            print("BAR \(scene) \(name) field \(field.waitForExistence(timeout: 20))")
+            guard field.exists else { continue }
+            field.tap()
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 20))
+            pause(1)
+            let done = app.buttons["完成"]
+            print("BAR \(scene) \(name) done \(done.exists) \(done.exists ? "\(done.frame)" : "") keyboard \(keyboard.frame)")
+            try recorder.shoot(scene.replacing("/", with: "-") + "-" + name)
+            guard done.exists, keyboard.exists else { continue }
+            done.tap()
+            print("BAR \(scene) \(name) closed \(keyboard.waitForNonExistence(timeout: 5)) value \(field.value ?? "")")
+        }
+    }
+
+    /// What iOS makes of words without a marker that are pasted into the empty last line.
+    func testProbePlainPaste() throws {
+        let recorder = try show("TextField/ios", as: "probe-paste"), app = recorder.app
+        for (scene, name) in [("TextField/probe-plain", "plain"), ("RichText/empty", "借用須知")] {
+            for before in ["", "看\n", "看\n看\n"] {
+                for copied in ["借用規則", "rules"] {
+                    try recorder.restart(scene: scene)
+                    let view = app.textViews[name]
+                    XCTAssertTrue(view.waitForExistence(timeout: 20))
+                    view.tap()
+                    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+                    app.typeText("看" + copied)
+                    for _ in copied { app.typeKey(.leftArrow, modifierFlags: .shift) }
+                    app.typeKey("c", modifierFlags: .command)
+                    app.typeKey("a", modifierFlags: .command)
+                    app.typeText(XCUIKeyboardKey.delete.rawValue)
+                    if !before.isEmpty { app.typeText(before) }
+                    app.typeKey("v", modifierFlags: .command)
+                    pause(1)
+                    print("PASTE \(name) \(before.debugDescription) \(copied): \((view.value as? String ?? "nil").debugDescription)")
+                }
+            }
+        }
+    }
+
     private func show(_ scene: String, as id: String) throws -> ScreenRecorder {
         let page = scene.lowercased().replacing("/", with: "-")
         try skipUnlessWanted(page, in: String(scene.prefix { $0 != "/" }))

@@ -12,6 +12,9 @@ enum TextFieldExamples: ExampleSet {
         case "password": FieldPassword()
         case "longest": FieldLongest()
         case "ios": TextOfSystem()
+        case "probe-plain": Form { ProbeText().frame(height: 200) }
+        case "probe-automatic", "probe-immediately", "probe-always", "probe-long", "probe-interactively", "probe-middle", "probe-bar":
+            ProbeForm(id: id)
         default: MissingExample(id: id)
         }
     }
@@ -239,4 +242,80 @@ private struct FieldOfSystem: UIViewRepresentable {
     }
 
     func updateUIView(_ field: UITextField, context: Context) {}
+}
+
+private struct ProbeForm: View {
+    let id: String
+    @State private var number = 25
+    @FocusState private var isFocused: Bool
+    @State private var facts = ""
+    @State private var phases: [String] = []
+
+    var body: some View {
+        switch id {
+        case "probe-immediately": form.scrollDismissesKeyboard(.immediately)
+        case "probe-always": form.scrollBounceBehavior(.always)
+        case "probe-interactively": form.scrollDismissesKeyboard(.interactively)
+        case "probe-bar":
+            form.toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成", systemImage: "checkmark", role: .confirm) { isFocused = false }
+                }
+            }
+        default: form
+        }
+    }
+
+    private var form: some View {
+        Form {
+            Section {
+                TextField("折扣", value: $number, format: .number)
+                    .keyboardType(.numberPad)
+                    .accessibilityIdentifier("percent")
+                    .focused($isFocused)
+            } footer: {
+                Text("最多30人。")
+            }
+            Section {
+                Text(phases.joined(separator: " ")).font(.caption).accessibilityIdentifier("phases")
+                Text(facts).font(.caption).accessibilityIdentifier("facts")
+            }
+            if id == "probe-middle" { ForEach(0..<5) { Text("第\($0)列") } }
+            if id == "probe-long" { ForEach(0..<30) { Text("第\($0)列") } }
+        }
+        .onScrollPhaseChange { _, new, context in
+            phases.append("\(new)@\(Int(context.geometry.contentOffset.y))")
+        }
+        .task {
+            while !Task.isCancelled {
+                let now = Self.read()
+                if now != facts { facts = now }
+                try? await Task.sleep(for: .seconds(0.5))
+            }
+        }
+    }
+
+    private static func read() -> String {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        guard let list = windows.compactMap({ find(in: $0) }).first else { return "no list" }
+        return "always \(list.alwaysBounceVertical) bounces \(list.bounces) mode \(list.keyboardDismissMode.rawValue)"
+            + " content \(Int(list.contentSize.height)) inset \(list.adjustedContentInset) bounds \(list.bounds)"
+    }
+
+    private static func find(in view: UIView) -> UICollectionView? {
+        if let list = view as? UICollectionView { return list }
+        return view.subviews.lazy.compactMap { find(in: $0) }.first
+    }
+}
+
+private struct ProbeText: UIViewRepresentable {
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.font = .preferredFont(forTextStyle: .body)
+        view.accessibilityIdentifier = "plain"
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {}
 }
