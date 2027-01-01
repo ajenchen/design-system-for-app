@@ -107,8 +107,17 @@ const askRules = () => Object.entries(groups).flatMap(([name, { files, questions
     '一題一行，用一兩句話寫你會怎麼做，後面寫是照文中的哪幾個字；文中沒有就寫「文中沒有」和你會怎麼做。', ...questions.map(({ q }, index) => `${name} ${index + 1}. ${q}`)]
 }).join('\n')
 
-function ask(wanted) {
+/** The parts that somebody names, with a comma or a space between them. */
+function named(words, all) {
+  const names = words.flatMap((word) => word.split(',')).filter(Boolean)
+  const unknown = names.filter((name) => !all[name])
+  assert(unknown.length === 0, `沒有 ${unknown.join('、')}。可以寫的：${Object.keys(all).join('、')}`)
+  return names
+}
+
+function ask(words) {
   const all = parts()
+  const wanted = named(words, all)
   const asked = open(all).filter(({ name }) => wanted.length === 0 || wanted.includes(name))
   if (asked.length === 0) return '每一個改動都有沒參與做的人看過'
   const what = asked.filter(({ name }) => name !== rules)
@@ -132,8 +141,8 @@ function ask(wanted) {
 
 function write([names, reader, wrong]) {
   const all = parts()
-  const wanted = names === 'all' ? open(all).map(({ name }) => name) : names?.split(',') ?? []
-  assert(wanted.length > 0 && reader && /^\d+$/.test(wrong) && wanted.every((name) => all[name]), `${command} --read <哪幾個，或 all> <誰> <幾處要改>。可以寫的：${Object.keys(all).join('、')}`)
+  const wanted = names === 'all' ? open(all).map(({ name }) => name) : named([names ?? ''], all)
+  assert(wanted.length > 0 && reader && /^\d+$/.test(wrong), `${command} --read <哪幾個，或 all> <誰> <幾處要改>`)
   const changed = git('status', '--porcelain', '--', ...wanted.flatMap((name) => all[name].files)).stdout
   assert(!changed, `先 commit，才說得出看的是哪一個：\n${changed}`)
   const commit = git('rev-parse', '--short', 'HEAD').stdout.trim()
@@ -157,6 +166,8 @@ export function selftest() {
   const text = '- 名單沒有放好就不能推，要先向使用者要來放好。\n- 改了距離就拿改之前和改之後的圖來比一次。\n'
   const wrong = (now, on = ['不能推', '來比一次']) => wrongRules({ library: { files: { 'a.md': { limit: Buffer.byteLength(text), everyLine: true } }, questions: [{ q: '', on }] } }, () => now).length
   assert.deepEqual([wrong(text), wrong(`${text} `), wrong(text, ['不能推']), wrong(text.slice(text.indexOf('\n')))], [0, 1, 1, 1], 'A rule that is too long, without a question, or gone')
+  assert.deepEqual(named(['Avatar,Avatar', 'Avatar'], all).length, 3)
+  assert.throws(() => named(['Avatr'], all), /沒有 Avatr/)
   const names = Object.keys(parts())
   assert(names.length > 1 && !names.includes('Components') && !names.includes('Products'), `A folder of parts is one part: ${names}`)
   return '自我檢查：沒有人看過的、看過以後又改的、看的是別版 iOS 的、還有地方要改的、太長和沒有題目的規則都找到'

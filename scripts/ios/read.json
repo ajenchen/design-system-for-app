@@ -2,10 +2,10 @@
   "Alert": {
     "reader": "M",
     "date": "2027-01-01",
-    "commit": "8b197455",
+    "commit": "ba6abddc",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "a3f4a15c31"
+    "sign": "4883a8e771"
   },
   "App": {
     "reader": "M",
@@ -16,11 +16,12 @@
     "sign": "d18fe97190"
   },
   "Attachment": {
-    "reader": "P",
+    "reader": "M",
     "date": "2027-01-01",
-    "commit": "b6836578",
+    "commit": "ba6abddc",
+    "iOS": "27.3",
     "wrong": 0,
-    "sign": "5d72f786d0"
+    "sign": "db84d9ad7f"
   },
   "Avatar": {
     "reader": "O",
@@ -334,6 +335,14 @@
     "wrong": 0,
     "sign": "2c08cb08a3"
   },
+  "SignIn": {
+    "reader": "M",
+    "date": "2027-01-01",
+    "commit": "ba6abddc",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "131c6b5d71"
+  },
   "Slider": {
     "reader": "L",
     "date": "2027-01-01",
@@ -399,12 +408,12 @@
     "sign": "3cb444121a"
   },
   "Undo": {
-    "reader": "P",
+    "reader": "M",
     "date": "2027-01-01",
-    "commit": "78c01706",
+    "commit": "ba6abddc",
     "iOS": "27.3",
     "wrong": 0,
-    "sign": "f7c31bd498"
+    "sign": "5f368bdd66"
   },
   "Welcome": {
     "reader": "M",
