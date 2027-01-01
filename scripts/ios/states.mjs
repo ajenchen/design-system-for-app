@@ -218,6 +218,13 @@ function examplesFor(unit, { of, all, on, take }) {
   return (withField.length > 0 ? withField : usable).slice(0, 1)
 }
 
+/**
+ * Whether a flow starts on the first page of its product, where the search is, and not on the page of one thing. An app
+ * opens that page without a name. The catalog has several products, so there it has the name of its product, and what
+ * comes after a slash is another page.
+ */
+const isFirstPage = (start, isInCatalog = Boolean(specs)) => (isInCatalog ? !start.includes('/') : start === '')
+
 /** The first flow of each first screen: the flows of a product often begin with the same one. */
 function flowsFor({ flows }, { on, take }) {
   if (take === 'typing') return []
@@ -227,8 +234,7 @@ function flowsFor({ flows }, { on, take }) {
   return flows.filter(({ name, flow }) => {
     const start = starts.get(name)
     if (start === undefined || seen.has(start) || !devicesOf(flow).includes(on)) return false
-    // The search is on the first page of a product, not on the page of one thing.
-    if (take === 'searching' && start.includes('/')) return false
+    if (take === 'searching' && !isFirstPage(start)) return false
     seen.add(start)
     return true
   })
@@ -352,6 +358,9 @@ function selftest() {
   assert.deepEqual(statesOf(bar).map(([id]) => id), ['largest', 'accessibility'])
   assert.ok(statesOf({ ...bar, isProduct: true, code: `${bar.code} .searchable(text: $query)` }).some(([id]) => id === 'searching'))
   assert.deepEqual(statesOf({ name: 'App', isProduct: true, code: 'TextField("", text: $text)' }), [])
+  // An app names the page of one thing without a slash, and nobody can search there.
+  assert.deepEqual(['', 'detail'].map((start) => isFirstPage(start, false)), [true, false])
+  assert.deepEqual(['equipment-loan', 'equipment-loan/detail'].map((start) => isFirstPage(start, true)), [true, false])
   // A mark that an example is only proof changes no recording.
   const marked = (proof) => ({ name: 'Marked', code: says.code, examples: [{ id: 'names', proof }, { id: 'longest' }] })
   assert.deepEqual([true, false].map((proof) => examplesFor(marked(proof), states.accessibility).map(({ id }) => id)), [['names'], ['names']])
