@@ -490,6 +490,10 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("ended")
     }
 
+    func testPastedAgainOne() throws { try testPastedLineKeepsItsNumber() }
+    func testPastedAgainTwo() throws { try testPastedLineKeepsItsNumber() }
+    func testPastedAgainThree() throws { try testPastedLineKeepsItsNumber() }
+
     /// A marker in front of copied words is pasted with them. At the start of a line it begins a list, as a typed one
     /// does, and no line comes in front of it. In the middle of a line it stays as it is written. An item of a list has
     /// its own.
