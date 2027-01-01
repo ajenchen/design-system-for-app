@@ -20,6 +20,8 @@ final class ExampleTests: XCTestCase {
             let devices: [String]?
             /// `false`: other pages show on the iPhone all that this one does.
             let iphone: Bool?
+            /// `test`: other tests open the page and measure it, and nobody looks at it, so it has no picture.
+            let only: String?
         }
 
         let component: String
@@ -56,6 +58,7 @@ final class ExampleTests: XCTestCase {
 
     private func record(_ component: String, _ example: Component.Example) throws {
         let recorder = try ScreenRecorder(name(component, example), scene: "\(component)/\(example.id)")
+        guard example.only != "test" else { return try recorder.finish() }
         let looks = try ScreenRecorder.looks
         for (index, look) in looks.enumerated() {
             // With the largest text iOS leaves the place of the last action empty: iosfaults-swipe-largest.
