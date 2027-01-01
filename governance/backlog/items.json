@@ -152,7 +152,7 @@
       "evidence": [
         "使用者 2027-01-01，看過兩件排在哪一版：「圖一那個我覺得170要收，另一件記為暫緩的待辦即可」"
       ],
-      "notes": "圖一是「別的套件也能帶自己的技能」，使用者要設計系統 0.1.0-beta.170 就收；範圍由設計系統那邊先問使用者。發佈以後：packaging/ios-workflow.md 變成套件帶的技能，拿掉 packaging/template/governance/overlay.md 裡代替它的那一句。之前用步驟文件，一樣做得到。"
+      "notes": "圖一是「別的套件也能帶自己的技能」，使用者要設計系統 0.1.0-beta.170 就收；範圍由設計系統那邊先問使用者。發佈以後：packaging/ios-workflow.md 變成套件帶的技能，拿掉 packaging/template/governance/overlay.md 裡代替它的那一句。設計系統的 ui-flow、prototype、delivery-handoff 自己會先認是網頁還是 app 以後（2027-01-02 已告訴設計系統那邊），overlay.md 問是哪一種的那一段也拿掉，只留一份。之前用步驟文件，一樣做得到。"
     },
     {
       "id": "TASK-20",

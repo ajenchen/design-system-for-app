@@ -124,7 +124,7 @@
 
 | 技能 | 在這裡怎麼做 |
 |---|---|
-| `ui-flow`、`delivery-handoff` | 流程頁由 `<流程>.flow.json` 和 UI 測試錄到的畫面產生，不手畫；缺畫面就補測試，不補圖。它就是交接物 |
+| `ui-flow`、`delivery-handoff` | 照 `packaging/ios-workflow.md` 的第 6 步；缺畫面就補測試，不補圖。它就是交接物 |
 | `prototype` | 每個候選做法是同一個產品的另一個起點（`Catalog/Catalog/App/Products.swift` 裡的 `<產品>/<做法>`）和自己的一份 `.flow.json`，在 Storybook 並排比較 |
 | `visual-audit`、`product-ui-audit` | 上面第 5 步 |
 | `ux-audit` | 用 UI 測試實際操作；錄影時已經跑 Apple 的無障礙稽核，結果在每張圖旁邊的 `.json` |
