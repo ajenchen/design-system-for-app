@@ -140,8 +140,9 @@ public struct Photo: View {
             // Only the height counts. Beside the words iOS leaves more than a small photo has, and there it breaks them.
             ViewThatFits(in: .vertical) {
                 unavailable { Label(failed, systemImage: "exclamationmark.triangle") }
-                // Two photos in a row on iPhone have no room for the symbol, but for the words and the button.
-                unavailable { Text(failed) }
+                // Two photos in a row on iPhone have no room for the symbol, but for the words and the button. iOS makes
+                // the title bold only beside a symbol: `photo-states`.
+                unavailable { Text(failed).bold() }
                 emptyAfterFailure
             }
         }
