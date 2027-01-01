@@ -47,11 +47,17 @@ final class IOSFaultTests: XCTestCase {
             let app = recorder.app
             XCTAssertTrue(app.staticTexts["借出前先檢查一次"].firstMatch.waitForExistence(timeout: 10))
             try recorder.shoot("start")
-            app.flickUp()
+            // iOS does it most of the time, not every time.
+            var last: CGFloat = 0, free: CGFloat = 0
+            for _ in 0..<5 where last <= free + 1 {
+                app.window.swipeDown()
+                app.flickUp()
+                pause(1)
+                // The glass of the search field begins 20 above it.
+                free = app.searchFields.firstMatch.frame.minY - 20
+                last = app.cells.containing(.staticText, identifier: "最後一列").firstMatch.frame.maxY
+            }
             try recorder.shoot("end")
-            // The glass of the search field begins 20 above it.
-            let free = app.searchFields.firstMatch.frame.minY - 20
-            let last = app.cells.containing(.staticText, identifier: "最後一列").firstMatch.frame.maxY
             let isRead = { XCTAssertLessThanOrEqual(last, free + 1, "Nobody can read the last row") }
             if page.isEmpty { XCTExpectFailure("iOS lets the list come back", failingBlock: isRead) } else { isRead() }
             try recorder.finish()
