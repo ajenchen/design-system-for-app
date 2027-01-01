@@ -34,10 +34,6 @@ enum LayoutExamples: ExampleSet {
         case "layers-around": Layers(kind: .around)
         case "layers-touch": Layers(kind: .touch)
         case "card-margins": CardMarginsPage()
-        case "trial-menus": Trial(kind: .menus)
-        case "trial-fields": Trial(kind: .fields(.accessibility1))
-        case "trial-fields-large": Trial(kind: .fields(.large))
-        case "trial-list": Trial(kind: .list)
         default: rows(id)
         }
     }

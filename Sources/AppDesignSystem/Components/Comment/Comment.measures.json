@@ -288,7 +288,7 @@
     },
     {
       "id": "comment-photos-corner",
-      "pair": "並排的照片，每一張的圓角，和「訊息」送出的那一張",
+      "pair": "好幾張照片並排時，每一張的圓角",
       "what": "corner",
       "ios": { "example": "system-screens", "screen": "photo-messages-sent", "from": "Button(你的iMessage, 包含圖片…)" },
       "ours": { "example": "comment-photos", "from": "AttachmentThumbnail(屋頂的門)" }

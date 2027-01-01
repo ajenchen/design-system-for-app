@@ -518,58 +518,13 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
         setList(nil, in: view)
         return true
     }
-
-    /// Without the Return between them two lines are one, in the list of the first. When the second was not in that list,
-    /// iOS gives the Return back and not what the second was. So we take the Return away, and the spaces for the markers
-    /// with it. What is typed or pasted in its place stays with iOS, and the text goes along as it was. Returns whether all
-    /// is done.
-    private func joins(_ words: NSRange, typing typed: String) -> Bool {
-        guard let view, !isStep else { return false }
-        let storage = view.textStorage, all = storage.string as NSString, end = NSMaxRange(words)
-        let first = all.paragraphRange(for: NSRange(location: words.location, length: 0))
-        let last = all.paragraphRange(for: NSRange(location: end, length: 0))
-        // With nothing in front of it the last line stays as it is.
-        guard first.location < last.location, first.location < words.location || !typed.isEmpty else { return false }
-        let look = storage.attributes(at: max(first.location, words.location - 1), effectiveRange: nil)
-        let next = last.length > 0 ? storage.attributes(at: last.location, effectiveRange: nil) : view.typingAttributes
-        guard list(in: look) !== list(in: next) else { return false }
-        guard typed.isEmpty else {
-            view.change {}
-            return false
-        }
-        let front = min(words.location, ends(of: first, in: look).words), behind = ends(of: last, in: next)
-        let kept = NSRange(location: end, length: max(0, behind.words - end))
-        let rest = NSMutableAttributedString(attributedString: storage.attributedSubstring(from: kept))
-        rest.addAttribute(
-            .paragraphStyle, value: look[.paragraphStyle] ?? NSParagraphStyle.line(of: nil),
-            range: NSRange(location: 0, length: rest.length)
-        )
-        if front == first.location, rest.length == 0 { rest.append(itemWithoutWords(look)) }
-        replace(NSRange(location: front, length: behind.line - front), with: rest, cursor: front, look: look)
-        textViewDidChange(view)
-        return true
-    }
-
-    /// Where the words of a line end, and the line. An item has the space of iOS behind its words.
-    private func ends(of line: NSRange, in look: [NSAttributedString.Key: Any]) -> (words: Int, line: Int) {
-        let all = text(in: line), words = all.last?.isNewline == true ? all.dropLast() : all[...]
-        let spaces = list(in: look) == nil ? 0 : words.reversed().prefix { $0 == " " }.count
-        let end = line.location + words.utf16.count
-        return (end - spaces, end)
-    }
-
-    /// Whether something is taken back right now, or done again.
-    private var isStep: Bool {
-        let undo = view?.undoManager
-        return undo?.isUndoing == true || undo?.isRedoing == true
-    }
 }
 
 extension RichTextModel: UITextViewDelegate {
     /// Return begins the next item of a list. iOS does the same, but its steps do not know of the space that it puts there.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
-        guard let view, view.markedTextRange == nil else { return true }
-        guard typed == "\n", list(in: view.typingAttributes) != nil else { return !joins(words, typing: typed) }
+        guard typed == "\n", let view, view.markedTextRange == nil, list(in: view.typingAttributes) != nil
+        else { return true }
         guard !endsList() else { return false }
         let look = view.typingAttributes.filter { $0.key != .link }
         let new = NSMutableAttributedString(string: typed, attributes: look)
@@ -583,6 +538,7 @@ extension RichTextModel: UITextViewDelegate {
     func textViewDidChange(_ view: UITextView) {
         var stored = view.attributedText.stored
         // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
+        let undo = view.undoManager, isStep = undo?.isUndoing == true || undo?.isRedoing == true
         if !isStep, pasted != nil || stored.characters.count > text?.characters.count ?? 0 {
             beginList()
             stored = view.attributedText.stored

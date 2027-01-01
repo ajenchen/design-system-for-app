@@ -413,8 +413,11 @@ public final class ScreenRecorder {
             }
         } catch {
             issues.append(["issue": "The audit did not run: \(error.localizedDescription)", "element": "", "frame": []])
+            // It can leave the app as one with a keyboard does, and then it has also taken the keyboard away.
+            driver.isBusyForGood = true
+            print("audited \(name), \(id), and it did not end: the app starts anew before the next page")
         }
-        if app.keyboards.firstMatch.exists {
+        if !driver.isBusyForGood, app.keyboards.firstMatch.exists {
             driver.isBusyForGood = true
             print("audited \(name), \(id), with a keyboard: the app starts anew before the next page")
         }
@@ -487,8 +490,9 @@ final class AppDriver {
     private let live: URL
     private let command: URL
     private var turn = 0
-    /// After the audit of a page with an open keyboard XCTest once saw no end of the animations any more, on no page that
-    /// came later either, and waited a minute before and after each tap. Only a new start ends that.
+    /// After the audit of a page with an open keyboard, or one that did not end, XCTest sometimes saw no end of the
+    /// animations any more, on no page that came later either, and waited a minute before and after each tap. Only a new
+    /// start ends that.
     var isBusyForGood = false
     /// Somebody folded or turned the device in this run.
     var isTurned = false

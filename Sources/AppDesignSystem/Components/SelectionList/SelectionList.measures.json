@@ -92,7 +92,7 @@
       "id": "selectionlist-level-left",
       "pair": "第一層，列的左邊到第一樣東西",
       "what": "inset-left",
-      "ios": { "example": "system-screens", "screen": "calendar-calendars", "from": "Cell(顯示已完成的提醒事項)", "to": "Text(顯示已完成的提醒事項)" },
+      "ios": { "example": "system-screens", "screen": "calendar-calendars", "from": "Cell(我的iPhone)", "to": "我的iPhone" },
       "ours": { "example": "selectionlist-levels", "from": "Cell(表單)", "to": "Cell(表單) > Image(folder)" }
     }
   ]
