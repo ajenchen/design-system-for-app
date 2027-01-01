@@ -317,14 +317,16 @@ public final class ScreenRecorder {
     /// while and use the last one. `XCUIApplication.screenshot()` is empty on an open iPhone Duo.
     public func settledPicture() -> Data {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.4))
-        var last = picture()
+        let window = screen.size
+        var shot = screenshot(of: window), data = shot.pngRepresentation
         for _ in 0..<12 {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
-            let next = picture()
-            if next == last { break }
-            last = next
+            let before = data
+            shot = screenshot(of: window)
+            data = shot.pngRepresentation
+            if data == before { break }
         }
-        return last
+        return upright(shot, of: window) ?? data
     }
 
     /// The first window, because the frame of the app itself stays upright on an open iPhone Duo.
@@ -332,7 +334,11 @@ public final class ScreenRecorder {
 
     /// Only the window says on which display of an iPhone Duo the app is: since Xcode 27.3 a picture of the one that is off
     /// ends the test. The outer one is 466 by 678, and half of the inner one is another size.
-    private var isOnOuterDisplay: Bool { Self.difference(screen.size, CGSize(width: 466, height: 678)) < 2 }
+    private var isOnOuterDisplay: Bool { Self.isOuterDisplay(screen.size) }
+
+    private static func isOuterDisplay(_ window: CGSize) -> Bool { difference(window, CGSize(width: 466, height: 678)) < 2 }
+
+    private func isOpen(_ window: CGSize) -> Bool { driver.device.hasPrefix("duo") && !Self.isOuterDisplay(window) }
 
     /// Of two displays, whichever way up each of them is.
     private static func difference(_ one: CGSize, _ other: CGSize) -> CGFloat {
@@ -340,20 +346,23 @@ public final class ScreenRecorder {
             + abs(min(one.width, one.height) - min(other.width, other.height))
     }
 
-    /// The picture of an open iPhone Duo is stored on its side, and so is the one of a device that somebody has turned. Of
-    /// a narrow window only that window is kept. `XCUIScreen.main` is the display that is on. Before Xcode 27.3 it was
-    /// always the outer one, so there the other one is as large as the window.
-    private func picture() -> Data {
-        let window = screen.size, (width, height) = (window.width, window.height)
-        let isOpen = driver.device.hasPrefix("duo") && !isOnOuterDisplay, isOnSide = isOpen || width > height
+    /// `XCUIScreen.main` is the display that is on. Before Xcode 27.3 it was always the outer one of an iPhone Duo, so there
+    /// the other one is as large as the window.
+    private func screenshot(of window: CGSize) -> XCUIScreenshot {
         let main = XCUIScreen.main.screenshot()
-        if !isOnSide, main.image.size.width <= width { return main.pngRepresentation }
-        let isOther = isOpen && Self.difference(main.image.size, window) > 2
-        let image = (isOther ? XCUIScreen.screens.last?.screenshot() : nil)?.image ?? main.image
+        let isOther = isOpen(window) && Self.difference(main.image.size, window) > 2
+        return (isOther ? XCUIScreen.screens.last?.screenshot() : nil) ?? main
+    }
+
+    /// The picture of an open iPhone Duo is stored on its side, and so is the one of a device that somebody has turned. Of
+    /// a narrow window only that window is kept. Nil when it is right as it is.
+    private func upright(_ shot: XCUIScreenshot, of window: CGSize) -> Data? {
+        let image = shot.image, isOnSide = isOpen(window) || window.width > window.height
+        guard isOnSide || image.size.width > window.width else { return nil }
         let format = UIGraphicsImageRendererFormat()
         format.scale = image.scale
         format.opaque = true
-        let size = CGSize(width: isOnSide ? image.size.width : width, height: image.size.height)
+        let size = CGSize(width: isOnSide ? image.size.width : window.width, height: image.size.height)
         return UIGraphicsImageRenderer(size: size, format: format).pngData { _ in image.draw(at: .zero) }
     }
 
