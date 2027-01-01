@@ -142,9 +142,7 @@ final class TextBehaviourTests: XCTestCase {
         let more = first("label BEGINSWITH '更多' OR label BEGINSWITH '顯示更多'", in: app)
         let list = first("label CONTAINS '列表' OR label CONTAINS '清單' OR label CONTAINS '項目符號'", in: app)
         let select = { (words: String, x: CGFloat) in
-            XCTAssertTrue(editor.waitForExistence(timeout: 20))
-            editor.tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+            self.begin(editor, in: app)
             app.typeText(words)
             self.place(CGVector(dx: x, dy: 10), in: editor).doubleTap()
             self.openInMenu("格式", of: app)
@@ -154,15 +152,18 @@ final class TextBehaviourTests: XCTestCase {
             more.tap()
             XCTAssertTrue(panel.waitForExistence(timeout: 5), app.debugDescription)
         }
+        let step = { (keys: XCUIElement.KeyModifierFlags, stored: String) in
+            app.typeKey("z", modifierFlags: keys)
+            XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(stored)\n\(app.debugDescription)")
+        }
         // Taken back, and done again.
         let close = { (before: String, after: String) in
             panel.buttons["關閉"].tap()
+            XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
+            self.place(CGVector(dx: 120, dy: 10), in: editor).tap()
             XCTAssertTrue(app.staticTexts[after].waitForExistence(timeout: 5), app.debugDescription)
-            let steps: [(XCUIElement.KeyModifierFlags, String)] = [(.command, before), ([.command, .shift], after)]
-            for (keys, stored) in steps {
-                app.typeKey("z", modifierFlags: keys)
-                XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(after)\n\(app.debugDescription)")
-            }
+            step(.command, before)
+            step([.command, .shift], after)
         }
         select("手套", 10)
         try recorder.shoot("menu")
@@ -176,6 +177,15 @@ final class TextBehaviourTests: XCTestCase {
         app.descendants(matching: .any)["list.number"].firstMatch.tap()
         try recorder.shoot("numbered")
         close("• 手套", "1. 手套")
+        // Two steps further back nothing is left of the list, and in the end nothing at all, not even a marker.
+        for stored in ["• 手套", "手套"] { step(.command, stored) }
+        let text = { (editor.value as? String ?? "").trimmingCharacters(in: .whitespaces) }
+        for _ in 0..<3 where !text().isEmpty {
+            app.typeKey("z", modifierFlags: .command)
+            pause(0.5)
+        }
+        XCTAssertEqual(text(), "")
+        XCTAssertFalse(app.staticTexts["• "].exists, app.debugDescription)
         // It ends a list too. What iOS notes of that may have the space for the marker in it.
         try recorder.restart()
         select("- 手套", 40)
@@ -239,9 +249,7 @@ final class TextBehaviourTests: XCTestCase {
     func testListIsTakenBack() throws {
         let recorder = try show("RichText/empty", as: "taken-back"), app = recorder.app
         let editor = app.textViews["借用須知"], panel = app.navigationBars["格式"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 20))
-        editor.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        begin(editor, in: app)
         app.typeText("手套")
         app.toolbars.buttons["格式"].tap()
         let list = app.descendants(matching: .any)["list.bullet"].firstMatch
@@ -250,13 +258,8 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["• 手套"].waitForExistence(timeout: 5), app.debugDescription)
         panel.buttons["關閉"].tap()
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5), app.debugDescription)
-        // A new simulator may lose the first key with ⌘. Further below one has to do.
-        let words = app.staticTexts["手套"]
-        for _ in 0..<2 where !words.exists {
-            app.typeKey("z", modifierFlags: .command)
-            _ = words.waitForExistence(timeout: 5)
-        }
-        XCTAssertTrue(words.exists, app.debugDescription)
+        app.typeKey("z", modifierFlags: .command)
+        XCTAssertTrue(app.staticTexts["手套"].waitForExistence(timeout: 5), app.debugDescription)
         app.typeKey("z", modifierFlags: [.command, .shift])
         XCTAssertTrue(app.staticTexts["• 手套"].waitForExistence(timeout: 5), app.debugDescription)
         app.typeKey("z", modifierFlags: .command)
@@ -288,9 +291,7 @@ final class TextBehaviourTests: XCTestCase {
         }
         for marker in ["-", "1."] {
             if marker != "-" { try recorder.restart() }
-            XCTAssertTrue(editor.waitForExistence(timeout: 20))
-            editor.tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+            begin(editor, in: app)
             app.typeText(marker + " ")
             XCTAssertEqual(text(), "", "No list begins")
             press(.command, marker)
@@ -367,7 +368,7 @@ final class TextBehaviourTests: XCTestCase {
                 press([(.rightArrow, [])])
                 delete()
                 note("- 帽\n- 子鞋")
-                app.typeKey("a", modifierFlags: .command)
+                self.selectAll(in: app)
                 delete()
                 note("- ")
                 try self.seeMarker("without any words", recorder)
@@ -377,7 +378,7 @@ final class TextBehaviourTests: XCTestCase {
             // What is cut can be pasted, and words typed over an item are no item, also when they are typed again.
             ("cut", "1. 手套\n\n鞋雨衣子\n", {
                 app.typeText("手套\n雨衣\n")
-                app.typeKey("a", modifierFlags: .command)
+                self.selectAll(in: app)
                 app.toolbars.buttons["格式"].tap()
                 let list = app.descendants(matching: .any)["list.number"].firstMatch
                 XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
@@ -405,7 +406,7 @@ final class TextBehaviourTests: XCTestCase {
                 app.typeText("手\n- ")
                 app.typeKey("z", modifierFlags: .command)
                 note("- 手\n- ")
-                app.typeKey("a", modifierFlags: .command)
+                self.selectAll(in: app)
                 app.typeKey("c", modifierFlags: .command)
                 press([(.rightArrow, [])])
                 app.typeText("\n鞋")
@@ -415,9 +416,7 @@ final class TextBehaviourTests: XCTestCase {
         ]
         for (name, stored, write) in cases {
             if name != cases[0].name { try recorder.restart() }
-            XCTAssertTrue(editor.waitForExistence(timeout: 20))
-            editor.tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+            begin(editor, in: app)
             seen = []
             try write()
             XCTAssertTrue(app.staticTexts[stored].waitForExistence(timeout: 5), "\(name)\n\(app.debugDescription)")
@@ -680,16 +679,11 @@ final class TextBehaviourTests: XCTestCase {
             let shown = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", words)).firstMatch
             return shown.waitForExistence(timeout: 5)
         }
-        let write = {
-            XCTAssertTrue(editor.waitForExistence(timeout: 20))
-            editor.tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        }
         let paste = { app.typeKey("v", modifierFlags: .command) }
         // iOS has a space in an item without words, and leaves it behind them.
         let text = { (editor.value as? String ?? "").trimmingCharacters(in: .whitespaces) }
         let copy = { (words: String, count: Int) in
-            write()
+            self.begin(editor, in: app)
             app.typeText(words)
             for _ in 0..<count { app.typeKey(.leftArrow, modifierFlags: .shift) }
             app.typeKey("c", modifierFlags: .command)
@@ -699,7 +693,7 @@ final class TextBehaviourTests: XCTestCase {
         copy("看3. 借用規則\n要簽名", 11)
         paste()
         XCTAssertTrue(isShown("看3\\. 借用規則\n要簽名 ?3\\. 借用規則\n要簽名"), app.debugDescription)
-        app.typeKey("a", modifierFlags: .command)
+        selectAll(in: app)
         app.typeText(XCUIKeyboardKey.delete.rawValue)
         paste()
         XCTAssertTrue(isShown("3\\. 借用規則\n要簽名"), app.debugDescription)
@@ -843,6 +837,24 @@ final class TextBehaviourTests: XCTestCase {
         print("MARKER \(name): \(drawn.map { $0 - line.minX })")
         XCTAssertTrue(drawn.contains { $0 < line.minX + 30 }, "\(name) has no marker: \(drawn)")
         XCTAssertTrue(drawn.allSatisfy { $0 < line.minX + 45 }, "Something else is there, \(name): \(drawn)")
+    }
+
+    /// Begins to write where no words are yet. After a start the app may lose its first key with ⌘, but it has lost none
+    /// that came after an arrow. Here this one goes nowhere.
+    private func begin(_ editor: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(editor.waitForExistence(timeout: 20))
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        app.typeKey(.rightArrow, modifierFlags: [])
+    }
+
+    /// Everything is selected once it has ends to pull. A key that got lost comes again.
+    private func selectAll(in app: XCUIApplication) {
+        let end = app.descendants(matching: .any)["com.apple.text.grabber.trailing"].firstMatch
+        for _ in 0..<2 where !end.exists {
+            app.typeKey("a", modifierFlags: .command)
+            _ = end.waitForExistence(timeout: 2)
+        }
     }
 
     /// The first word of the rules.

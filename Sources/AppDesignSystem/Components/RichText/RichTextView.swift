@@ -36,6 +36,9 @@ struct RichTextView: UIViewRepresentable {
             view, selector: #selector(TextView.showSoon), name: UIResponder.keyboardDidChangeFrameNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            view, selector: #selector(TextView.stepBegins), name: .NSUndoManagerDidOpenUndoGroup, object: nil
+        )
         return view
     }
 
@@ -92,8 +95,19 @@ final class TextView: UITextView {
 
     private var height: CGFloat = 0
     private let sight = UntilStill()
-    /// Where the page was before it followed the cursor to where that is now, and where it went.
-    private var followed: (cursor: NSRange, from: CGFloat, to: CGFloat)?
+    /// Where the page was when somebody began to write, moved the cursor or scrolled, counted from its top.
+    private var home: (cursor: NSRange, place: CGFloat)?
+
+    @discardableResult
+    override func becomeFirstResponder() -> Bool {
+        if !isFirstResponder, let page = around(UIScrollView.self) {
+            home = (selectedRange, page.contentOffset.y + page.adjustedContentInset.top)
+            page.panGestureRecognizer.addTarget(self, action: #selector(somebodyScrolls))
+        }
+        return super.becomeFirstResponder()
+    }
+
+    @objc private func somebodyScrolls() { home = nil }
 
     @objc func showSoon() { sight.look { [weak self] in self?.showCursor() } }
 
@@ -103,18 +117,19 @@ final class TextView: UITextView {
         guard isFirstResponder, let page = around(UIScrollView.self), let cursor = selectedTextRange?.end,
               !page.isTracking, !page.isDecelerating
         else { return nil }
-        guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
+        // When the keyboard comes, iOS sometimes scrolls to the cursor first. It moves the page on from wherever it is, so
+        // a page that this moved meanwhile went up to twice as far.
+        guard window?.rootViewController?.transitionCoordinator == nil, !page.isScrollAnimating else { return [] }
         page.layoutIfNeeded()
         // As far above the keyboard as there. The cursor ends a little below the words.
         let line = convert(caretRect(for: cursor), to: page).insetBy(dx: 0, dy: -3)
         let seen = page.bounds.inset(by: page.adjustedContentInset), place = page.contentOffset.y
         // While the keyboard comes, the text may be a line longer for a moment and the keyboard higher. Counted from where
-        // the page was, it goes no further than it has to in the end.
-        var from = place
-        if let followed, followed.cursor == selectedRange, followed.to == place { from = followed.from }
+        // the page was, it goes no further than it has to in the end, whoever scrolled before.
+        if home?.cursor != selectedRange { home = (selectedRange, place + page.adjustedContentInset.top) }
+        let from = (home?.place ?? 0) - page.adjustedContentInset.top
         let to = max(place + line.maxY - seen.maxY, min(from, place + line.minY - seen.minY))
         if to != place { page.contentOffset.y = to }
-        followed = (selectedRange, from, page.contentOffset.y)
         return [line, seen]
     }
 
@@ -260,6 +275,17 @@ final class TextView: UITextView {
         edit()
     }
 
+    /// Whether iOS is going to paste something that it does not take back exactly.
+    var takesTextAlong = false
+
+    /// iOS begins a step for what it pastes, and notes it there before it asks whether it may. Only now we are in the same
+    /// step and in front of it: when iOS is done, everything is as it was.
+    @objc func stepBegins(_ step: Notification) {
+        guard takesTextAlong, step.object as? UndoManager === undoManager else { return }
+        takesTextAlong = false
+        change(isNext: true) {}
+    }
+
     /// - Parameter look: How what is typed next looks. It does not belong to a link.
     func put(_ words: NSAttributedString, in place: NSRange, cursor: Int, look: [NSAttributedString.Key: Any]) {
         // The keyboard has to know what is in front of the cursor.
@@ -342,7 +368,7 @@ final class RichTextModel: NSObject {
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
     /// Where a line with a marker is pasted, how it looks in its list, and how much of the text is behind what is pasted.
     @ObservationIgnored private var pasted: (place: Int, style: NSParagraphStyle, rest: Int)?
-    /// iOS notes what it pastes before it asks whether it may. So we are in front of it, and never between it or against it.
+    /// What iOS pastes it has noted before it asks whether it may. Nobody says no then, or notes something in between.
     @ObservationIgnored private var isPaste = false
     /// The last pasted line when it is only a marker: how it looks, and how much is behind it.
     @ObservationIgnored private var bare: (look: [NSAttributedString.Key: Any], rest: Int)?
@@ -707,11 +733,11 @@ extension RichTextModel: UITextViewDelegate {
         return true
     }
 
-    /// Before iOS writes over several lines, or several of them.
+    /// Before somebody types over several lines, or several of them.
     private func prepare(_ words: NSRange, for typed: String) {
         guard let view else { return }
         if typed.contains(where: \.isNewline) {
-            if isPaste || typed.count > 1 || hasLines(words) { view.change {} }
+            if typed.count > 1 || hasLines(words) { view.change {} }
         } else if hasLines(words) {
             // The last line comes to the first and looks like it, also when iOS does this again together with a Return.
             let line = (view.text as NSString).paragraphRange(for: words)
@@ -834,14 +860,14 @@ extension RichTextModel: UITextPasteDelegate {
         let isInList = look.list != nil
         let isAtStart = inFront.isEmpty
         let above = list(before: line)
-        let gone = NSRange(location: cursor, length: view.text(in: textRange)?.utf16.count ?? 0)
+        // iOS says only where it pastes, and not that the selected words go.
+        let gone = cursor == view.selectedRange.location ? view.selectedRange : NSRange(location: cursor, length: 0)
         let rest = max(0, view.endOfWords - NSMaxRange(gone))
         let words = NSMutableAttributedString(attributedString: new.shown(at: size, after: above))
         defer {
-            isPaste = words.length + gone.length > 0
-            if isPaste { prepare(gone, for: words.string) }
-            // An item has its own marker: nothing is left of one that is pasted into it.
-            if isPaste, words.length == 0, isInList { bare = (look, rest) }
+            // Nothing is left of a picture, or of a marker that comes into an item. Then iOS does nothing.
+            isPaste = words.length > 0
+            view.takesTextAlong = isPaste && (words.string.contains(where: \.isNewline) || hasLines(gone))
         }
         let hasWholeLines = words.string.contains(where: \.isNewline)
         let last = self.look(ofMarkerBehind: words, in: new, after: above)
