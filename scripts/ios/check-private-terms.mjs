@@ -195,6 +195,9 @@ if (mode === '--file') {
     const names = updates.map(([, , remote]) => remote.replace(/^refs\/(heads|tags)\//, ''))
     await answer(toFork || commits.length === 0 ? {} : { heads, names })
   }
+  // Git sends what the branch has when this is over, not what was compared.
+  const moved = updates.filter(([local, sha]) => git('rev-parse', local).toString().trim() !== sha).map(([local]) => local)
+  if (moved.length > 0) fail(`Nothing was sent: somebody committed to ${moved.join(', ')} during the comparison. Push again.`)
 } else if (mode === undefined) {
   for (const path of lines(git('ls-files', '-z', '--cached', '--others', '--exclude-standard'))) {
     if (!existsSync(path) || !statSync(path).isFile()) continue
