@@ -121,6 +121,9 @@ async function measure(wanted) {
     execFileSync('cp', ['-al', realpathSync(join(root, 'build/recordings')), join(copy, 'build/recordings')])
     mkdirSync(join(root, 'build/kept'), { recursive: true })
     symlinkSync(join(root, 'build/kept'), join(copy, 'build/kept'))
+    // Nobody has read anything in the copy. A part that was read asks to be read again after every change, and then `clean` would
+    // find all that the others find.
+    writeFileSync(join(copy, 'scripts/ios/read.json'), '{}\n')
     const each = async (find) => {
       const [answers, left] = [{}, [...names]]
       await Promise.all(Array.from({ length: Math.ceil(availableParallelism() / 2) }, async () => {
