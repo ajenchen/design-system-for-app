@@ -82,12 +82,14 @@ private struct SearchAtOnce: View {
 private struct SearchOfApp: View {
     @Binding var query: String
 
+    /// The keyboard leaves a space behind a word that it completes.
+    private var words: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var items: [Equipment] { SampleData.equipment.filter { has($0.name) || has($0.place.name) } }
     private var courses: [Course] { Course.all.filter { has($0.name) || has($0.topic) } }
 
     var body: some View {
         List {
-            if query.isEmpty {
+            if words.isEmpty {
                 Section("常找的") {
                     ForEach(["三腳架", "望遠鏡", "木工", "星空"], id: \.self) { word in
                         Button(word, systemImage: "magnifyingglass") { query = word }
@@ -98,11 +100,11 @@ private struct SearchOfApp: View {
                 if !courses.isEmpty { Section("課程") { CourseList(courses: courses) } }
             }
         }
-        .contentState(query.isEmpty || !items.isEmpty || !courses.isEmpty ? .ready : .noSearchResults(query))
+        .contentState(words.isEmpty || !items.isEmpty || !courses.isEmpty ? .ready : .noSearchResults(words))
         .navigationTitle("搜尋")
     }
 
-    private func has(_ text: String) -> Bool { text.localizedStandardContains(query) }
+    private func has(_ text: String) -> Bool { text.localizedStandardContains(words) }
 }
 
 private struct Sidebar: View {

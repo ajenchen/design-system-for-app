@@ -187,18 +187,18 @@ private struct IconButtons: View {
     var body: some View {
         List {
             Section("在內容裡") {
-                ItemRow("屋頂菜園開放日", subtitle: SampleData.day(12), trailing: {
-                    HStack {
-                        ShareLink(item: workshop)
-                        Toggle("喜好項目", systemImage: isSaved ? "star.fill" : "star", isOn: $isSaved)
-                            .toggleStyle(.button)
-                    }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
-                    // The regular one is 34 high, and “a button needs a hit region of at least 44x44 pt” (Buttons).
-                    .controlSize(.large)
-                    .labelStyle(.iconOnly)
-                })
+                ItemRow("屋頂菜園開放日", subtitle: SampleData.day(12))
+                // In a row of their own: a row with text is read as one thing, and has one control at most.
+                HStack {
+                    ShareLink(item: workshop)
+                    Toggle("喜好項目", systemImage: isSaved ? "star.fill" : "star", isOn: $isSaved)
+                        .toggleStyle(.button)
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.circle)
+                // The regular one is 34 high, and “a button needs a hit region of at least 44x44 pt” (Buttons).
+                .controlSize(.large)
+                .labelStyle(.iconOnly)
             }
             Section("在工具列") {
                 Text("放進工具列時只寫名稱和圖示，圓形和玻璃由系統加上。")

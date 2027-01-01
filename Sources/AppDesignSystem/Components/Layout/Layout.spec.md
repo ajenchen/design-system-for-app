@@ -40,7 +40,7 @@
 | 卡片上面是 | 距離 | 誰留的 |
 |---|---|---|
 | 另一張卡片 | 35 | `List`，不寫 `.listSectionSpacing` |
-| 小標題 | 35 | `List` |
+| 小標題 | iPhone 35；iPhone Duo 摺起來時標題列高58，卡片直接接在下面，0 | `List`（`ioslayout-groups-inline`） |
 | 大標題 | 0 | `List` |
 | 固定的一排：`.segmentedBar`、`.filterBar` | 35，大標題、小標題都一樣（使用者：固定的一排離卡片的距離） | 我們（`BarMetrics`）：那一排下面 10 才到標題列的下緣，清單再留 25。10 跟 iOS 的搜尋欄一樣，往下捲時那一排不貼著邊（實測：segmentedcontrol-to-list、segmentedcontrol-to-list-inline、filterbar-to-list、filterbar-to-list-inline、segmentedcontrol-to-edge、filterbar-to-edge） |
 | 固定的一排，第一組有組標題；ItemHeader 也是組標題 | 10，組標題從標題列的下緣開始 | `List`，我們不多留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title；測試：testAboveCards、testSegmentsAboveATitle） |

@@ -131,7 +131,10 @@ private struct SearchTokens: View {
                     Text($0.name)
                 }
                 .searchSuggestions {
-                    let others = SampleData.places.filter { !query.isEmpty && $0.name.localizedStandardContains(query) }
+                    let words = query.searchWords
+                    let others = SampleData.places.filter {
+                        !words.isEmpty && !places.contains($0) && $0.name.localizedStandardContains(words)
+                    }
                     ForEach(others) { Label($0.name, systemImage: "mappin.and.ellipse").searchCompletion($0) }
                 }
         }
@@ -144,10 +147,14 @@ private struct SearchTokens: View {
     }
 }
 
+private extension String {
+    /// The keyboard leaves a space behind a word that it completes.
+    var searchWords: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
 private extension Equipment {
     func matches(_ query: String) -> Bool {
-        // The keyboard leaves a space behind a word that it completes.
-        let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let words = query.searchWords
         return words.isEmpty || name.localizedStandardContains(words)
     }
 }

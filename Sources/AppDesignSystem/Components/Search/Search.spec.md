@@ -42,7 +42,7 @@ List(found) { … }
 
 - 提示寫找什麼：「搜尋器材」，不只寫「搜尋」。Search fields：「Use placeholder text to help people know what they can search for」。
 - 邊打邊找，Search fields：「If possible, start search immediately when a person types」。要連網路找時用 [`.task(id: query)`](https://developer.apple.com/documentation/swiftui/view/task(id:name:priority:file:line:_:))：再打一個字，前一次就自動取消。
-- 比對用 `localizedStandardContains`，大小寫和重音不影響。localizedStandardContains：「The search is locale-aware, case and diacritic insensitive」。
+- 先去掉前後的空白：鍵盤選好一個字，會在後面留一個空白。比對用 `localizedStandardContains`，大小寫和重音不影響。localizedStandardContains：「The search is locale-aware, case and diacritic insensitive」。
 
 ## 可以加的
 

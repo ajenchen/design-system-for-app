@@ -109,7 +109,8 @@ private struct Searching: View {
     @State private var undos: [Undo] = []
 
     private var found: [Equipment] {
-        items.filter { text.isEmpty || $0.name.localizedStandardContains(text) }
+        let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return items.filter { words.isEmpty || $0.name.localizedStandardContains(words) }
     }
 
     var body: some View {
