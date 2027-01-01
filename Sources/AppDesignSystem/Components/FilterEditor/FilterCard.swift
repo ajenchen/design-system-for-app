@@ -20,10 +20,21 @@ struct FilterCard<Item>: View {
                     Spacer()
                     EditButton()
                 }
+            } footer: {
+                howRulesMatch
             }
         } else {
-            Section { rows }
+            Section {
+                rows
+            } footer: {
+                howRulesMatch
+            }
         }
+    }
+
+    /// 「所有過濾條件」 above is about the cards. Inside a card one rule is enough, and two of them do not make a range.
+    @ViewBuilder private var howRulesMatch: some View {
+        if rules.count > 1 { Text(word("符合其中一條規則即可。", in: "FilterEditor")) }
     }
 
     @ViewBuilder private var rows: some View {

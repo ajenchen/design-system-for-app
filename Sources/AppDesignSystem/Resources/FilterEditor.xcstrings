@@ -69,6 +69,17 @@
         }
       }
     },
+    "符合其中一條規則即可。" : {
+      "comment" : "Below the card of a field with several rules. 「所有過濾條件」 is about the fields, not about these.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matching any one of these rules is enough."
+          }
+        }
+      }
+    },
     "文字" : {
       "comment" : "The placeholder of the field for the text to look for.",
       "localizations" : {

@@ -313,6 +313,19 @@ final class ChoosingTests: XCTestCase {
         XCTAssertFalse(place.exists)
     }
 
+    /// Two rules of one field are not both needed, whatever stands beside 「符合」. The card says so while it has two.
+    func testOneOfSeveralRulesIsEnough() throws {
+        let app = try start("values", of: "FilterEditor")
+        let words = app.staticTexts.matching(NSPredicate(format: "label == %@", "符合其中一條規則即可。"))
+        XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(words.count, 1, "Only 「名稱」 has more than one rule")
+        app.cells.containing(NSPredicate(format: "label CONTAINS %@", "包含「架」")).firstMatch.swipeLeft()
+        // A long swipe deletes at once.
+        let delete = app.buttons["刪除"].firstMatch
+        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        XCTAssertTrue(words.firstMatch.waitForNonExistence(timeout: 5), "One rule is left")
+    }
+
     /// With three of three rules nothing can be added. One less, and it can. A line always says how many there can be.
     func testNoMoreRulesThanTheLimit() throws {
         let app = try start("limit", of: "FilterEditor")
