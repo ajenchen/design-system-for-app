@@ -70,8 +70,10 @@ function systemElements(tree, screen, sheets) {
   const elements = []
   const spoken = []
   const add = (name, label, rect, parent, more) => {
-    // Some controls are in the tree twice.
-    const known = elements.find((one) => one.name === name && one.label === label && sameRect(one.rect, rect))
+    // Some controls are in the tree twice. A button that VoiceOver finds over one that it leaves out is larger by the
+    // edge of the row: `SelectionRow`.
+    const isOver = (one) => name === 'Button' && label && one.parent === parent && holds(one.rect, rect, 1)
+    const known = elements.find((one) => one.name === name && one.label === label && (sameRect(one.rect, rect) || isOver(one)))
     if (known) return known
     const element = { kind: 'system', name, label, rect, parent, level: 0, ...more }
     elements.push(element)
@@ -150,7 +152,16 @@ function ownElements(nodes, screen) {
     },
   ]))
   const isVisible = isOn(screen)
-  const elements = [...byId.values()].filter(({ rect }) => isVisible(rect))
+  const elements = []
+  const isIn = (element, outer) => element !== undefined && (element === outer || isIn(byId.get(element.parentId), outer))
+  for (const [id, element] of byId) {
+    if (!isVisible(element.rect)) continue
+    // What `accessibilityRepresentation` builds for VoiceOver reports itself as well, in the same place.
+    const known = elements.find((one) => one.name === element.name && one.label === element.label && one.level === element.level
+      && sameRect(one.rect, element.rect) && !isIn(one, element) && !isIn(element, one))
+    if (known) byId.set(id, known)
+    else elements.push(element)
+  }
   for (const element of elements) element.parent = byId.get(element.parentId)
   return elements
 }

@@ -266,7 +266,8 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(library.waitForExistence(timeout: 5))
         library.tap()
         app.navigationBars["地點"].buttons.firstMatch.tap()
-        XCTAssertTrue(rule("顯示：「攝影棚」、「圖書室」").waitForExistence(timeout: 5), app.debugDescription)
+        // In the order of the list, not of the taps.
+        XCTAssertTrue(rule("顯示：「圖書室」、「攝影棚」").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(place.exists)
     }
 
