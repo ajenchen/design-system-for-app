@@ -1,7 +1,7 @@
 {
   "component": "IOSLayout",
   "group": "iOS 自己怎麼排",
-  "summary": "整個畫面只用 iOS 的東西排，沒有我們的元件、數字和顏色。我們的畫面跟這裡比。只有「第一張卡片上面」多了我們固定的一排，跟 iOS 的同一頁放在一起量。",
+  "summary": "整個畫面只用 iOS 的東西排，沒有我們的元件、數字和顏色。我們的畫面跟這裡比。只有「第一張卡片上面」和「最後一列下面」多了我們固定的一排，跟 iOS 的同一頁放在一起量。",
   "examples": [
     {
       "id": "groups-inline",
@@ -62,6 +62,18 @@
       "id": "above-cards",
       "title": "第一張卡片上面",
       "detail": "固定的一排到第一組留多少，每種第一組和每種頁面一頁。",
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ],
+      "fullScreen": true,
+      "proof": true
+    },
+    {
+      "id": "below-cards",
+      "title": "最後一列下面",
+      "detail": "清單比畫面長一點和長很多，上面固定一排、下面有 iOS 的搜尋欄：滑到底，最後一列要在搜尋欄上面。",
       "devices": [
         "ipad",
         "duo",
