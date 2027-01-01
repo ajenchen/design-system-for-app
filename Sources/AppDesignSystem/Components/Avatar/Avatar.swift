@@ -243,7 +243,7 @@ public struct Avatar: View {
     }
 
     /// Without a picture: a person has initials, or an outline when they would be too long, as in Contacts. A thing
-    /// says that a photo belongs there, as a place in Maps: `loading-maps-place-4`.
+    /// says that a photo belongs there, as a place in Maps: `unreachable-maps-place-3-below-1`.
     @ViewBuilder private func stand(for name: String, _ diameter: CGFloat) -> some View {
         if shape == .thing {
             symbol("photo", diameter)

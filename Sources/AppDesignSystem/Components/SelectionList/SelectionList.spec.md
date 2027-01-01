@@ -54,7 +54,7 @@ SelectionList(from: .search { text in
 |---|---|---|---|---|
 | `several`、`longest`、`unavailable` | 從一份清單裡挑出要的那幾個 | [「行事曆」的行事曆清單](https://support.apple.com/zh-tw/guide/iphone/iph3d1110d4/27/ios/27)（`calendar-calendars`）、[「郵件」編輯信箱](https://support.apple.com/zh-tw/guide/iphone/iph376ef8aa3/27/ios/27) | 選好幾個時的圓圈 | 「檔案」的「選取」（選了要對檔案做一件事） |
 | `one`、`none` | 從一份清單裡選一個，或不選 | iOS 的 [`Picker`](https://developer.apple.com/documentation/swiftui/picker) | 只選一個時的勾號 | — |
-| `loading` | 等清單從伺服器來 | News 第一次打開（`loading-news-start-10`）：一個轉圈和一行字 | `ContentState` 的載入中 | 「地圖」 |
+| `loading` | 等清單從伺服器來 | News 第一次打開（`loading-news-start-3`）：一個轉圈和一行字 | `ContentState` 的載入中 | 「地圖」 |
 | `failed` | 清單沒載到，再試一次 | 「捷徑」沒有網路時的「捷徑資料庫」（`offline-shortcuts-gallery`），有一顆按鈕；News 沒有網路的頁（`offline-news-tab-2-after`），只有字 | `ContentState` 的「再試一次」 | — |
 | `limit` | 知道最多能選幾個 | iOS 選照片的畫面（`peoplepicker-ios-photos`） | 選滿了 | — |
 | `levels` | 從一層包一層的檔案夾裡選一個放進去 | Safari 書籤的[「位置」](https://support.apple.com/zh-tw/guide/iphone/iph42ab2f3a7/ios)：「點選一個檔案夾，然後點一下「儲存」」；那個畫面還沒有看過 | `List` | 「檔案」的「搬移」（`files-move-nested`，要走進檔案夾，再按「搬移」） |

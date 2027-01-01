@@ -6,7 +6,7 @@ import XCTest
 ///     Record now: system-screens-values-calendar,system-screens-values-settings
 ///     Record now: system-screens-values-files
 ///     Record now: system-screens-text-settings
-///     Record now: system-screens-loading-maps,system-screens-loading-news
+///     Record now: system-screens-loading-news
 @MainActor
 final class ValueScreenTests: XCTestCase {
     func testCalendar() throws {
@@ -94,14 +94,7 @@ final class ValueScreenTests: XCTestCase {
         system.shoot("\(page)-left", isQuestion: true)
     }
 
-    /// What Maps and News show while they fetch something: grey blocks, a spinner or nothing.
-    func testLoadingOfMaps() throws {
-        let maps = try SystemApp.start("loading-maps", "Maps", self)
-        maps.write("Apple Park\n", in: "搜尋地圖", "搜尋", "Search Maps", "MapsSearchTextField")
-        maps.shootAtOnce("place")
-        print("recorded system-screens-loading-maps")
-    }
-
+    /// What News shows while it fetches something: a spinner with a word below it.
     func testLoadingOfNews() throws {
         let news = try SystemApp.start("loading-news", "news", self)
         news.app.terminate()

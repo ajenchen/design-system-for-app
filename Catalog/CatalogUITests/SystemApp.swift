@@ -165,7 +165,7 @@ struct SystemApp {
     }
 
     /// What is there only for a moment: pictures one after the other. Reading the elements would take too long.
-    func shootAtOnce(_ page: String, count: Int = 6) {
+    func shootAtOnce(_ page: String, count: Int) {
         for number in 1...count {
             try? picture().write(to: folder.appending(path: "\(name)-\(page)-\(number).png"))
         }

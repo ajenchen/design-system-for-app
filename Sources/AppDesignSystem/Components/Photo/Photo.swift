@@ -191,7 +191,7 @@ public struct Photo: View {
     private static let names: [CGFloat: String] = [16 / 9: "16 / 9", 4 / 3: "4 / 3", 1: "1", 3 / 4: "3 / 4"]
 }
 
-/// What Maps shows in the place of a photo that is not there: `loading-maps-place-4`.
+/// What Maps shows in the place of a photo that is not there: `unreachable-maps-place-3-below-1`.
 private struct NoPictureSymbol: View {
     /// 40 wide in a place of 164 by 164 there.
     private static let share: CGFloat = 40 / 164
@@ -256,7 +256,7 @@ private struct NameOnPhoto: View {
 }
 
 private extension View {
-    /// As pale as the place of a photo in Maps: `loading-maps-place-4`.
+    /// As pale as the place of a photo in Maps: `unreachable-maps-place-3-below-1`.
     func inEmptyPlace() -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.tertiarySystemFill))
     }

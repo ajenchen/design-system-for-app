@@ -27,7 +27,7 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | `names` | 在清單裡認出是哪個人、哪家公司 | 「聯絡人」的清單（`people-contacts`） | 整個元件；有人的列；形狀；人和公司的顏色；沒有照片時；圓裡的字；公司的符號；字級改變時，列裡的 | — |
 | `people` | 看有幾個人參加，要知道是誰就打開名單 | 「聯絡人」的「列表」（`contacts-lists`）：名字、灰色的數字、箭頭，點了打開那一群人。數字後面不寫單位，旁白讀「6位聯絡人」 | `LabeledContent` | 「行事曆」裡一個行程的[「邀請對象」](https://support.apple.com/zh-tw/guide/iphone/iph82c5721ca/27/ios/27)（點了打開名單，那個畫面沒有看過） |
 | `shapes` | 從圖案和顏色認出是哪一種東西 | 「設定」的清單（`settings-root`）和「聯絡人」的公司（`people-contacts`）：圓角方形裡一個符號 | 形狀；符號 | 提醒事項的「我的列表」（圓的。iOS 兩種都有；圓形我們留給人，跟「聯絡人」、「訊息」一樣）、App Store Connect、TestFlight（放的是那個 app 自己的圖） |
-| `shapes` | 看得出這一件有照片，只是還沒來 | 「地圖」裡地點的照片（`loading-maps-place-4`） | 東西的照片還沒來、沒載到 | News（標題旁邊的圖一直是一塊灰，不說）、「聯絡人」（公司沒有照片時是建築物，說的是那是公司） |
+| `shapes` | 看得出這一件有照片，只是還沒來 | 「地圖」裡地點的照片（`unreachable-maps-place-3-below-1`） | 東西的照片還沒來、沒載到 | News（標題旁邊的圖一直是一塊灰，不說）、「聯絡人」（公司沒有照片時是建築物，說的是那是公司） |
 | `sizes` | 打開一件東西的頁面，確定是這一件 | [App Store 裡一個 app 的頁面](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios) | 詳情頁開頭 | 「聯絡人」的卡片（人的照片） |
 | `sizes` | 一件事有好幾個人，一眼看到有誰 | 「訊息」的[投票](https://support.apple.com/zh-tw/guide/iphone/iphde1787df4/ios)：選了那一項的人疊在列的最後 | 好幾個人 | 「聯絡人」的「列表」：寫幾個人，打開才看到是誰；「活動邀約」的主辦人：疊在一起，但不在列裡 |
 | `sizes` | 看這一筆是誰改的 | [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios) | 修改紀錄的旁邊 | — |
@@ -45,7 +45,7 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | 形狀 | 「聯絡人」：人是圓形，公司是圓角方形，東西跟著公司；實測：avatar-company-corner | 45 的圓角是 9，詳情頁開頭以外的大小照比例 |
 | 人和公司的顏色 | 「聯絡人」和「訊息」：每個人都一樣，漸層上的白字，深色模式也一樣；實測：avatar-top、avatar-bottom | 從 `#A9C2E2` 到 `#747FB9`，系統沒有給名字 |
 | 沒有照片時 | 縮寫交給系統（[`PersonNameComponents`](https://developer.apple.com/documentation/foundation/personnamecomponentsformatter) 的 `.abbreviated`），順序跟「聯絡人」一樣；超過兩個字時畫人的輪廓 | 「陳小明」是「陳」，Amy Chen 是「AC」，「小禾」整個寫出來 |
-| 東西的照片還沒來、沒載到 | 「地圖」裡還沒來的照片：灰底，正中間是照片的符號（`loading-maps-place-4`）。建築物只給公司，跟「聯絡人」一樣 | 跟沒有分類的符號一樣：`tertiarySystemFill` 的底、`label` 的 `photo` |
+| 東西的照片還沒來、沒載到 | 「地圖」裡還沒來的照片：灰底，正中間是照片的符號（`unreachable-maps-place-3-below-1`）。建築物只給公司，跟「聯絡人」一樣 | 跟沒有分類的符號一樣：`tertiarySystemFill` 的底、`label` 的 `photo` |
 | 圓裡的字 | 「聯絡人」：粗體，字角比一般的圓一點，那種字沒有公開，一般的比圓體接近；實測：avatar-letter、avatar-letters、avatar-short-name | 45 的圓裡，一個字用 24 的字（高 20.7），兩個字母用 21 的字（高 15.3），比 35 寬時縮小（「小禾」寬 32.7） |
 | 符號 | 「聯絡人」的公司；實測：avatar-company-symbol | 實心：寫外框的名字，自己換；沒有實心的照原樣。45 裡最長的一邊是 27.7，其他大小照比例 |
 | 沒有分類的符號、載入中的整列 | 系統的顏色：[`tertiarySystemFill`](https://developer.apple.com/documentation/uikit/uicolor/tertiarysystemfill) 的底、`label` 的符號；[`.placeholder`](https://developer.apple.com/documentation/swiftui/redactionreasons/placeholder) | 灰色，深淺照系統 |

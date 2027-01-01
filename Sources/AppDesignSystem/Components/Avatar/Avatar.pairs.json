@@ -387,7 +387,7 @@
       ]
     },
     "avatar-shapes/standard": {
-      "照片還沒來時畫的符號，跟「地圖」一樣是一張圖片的符號（`loading-maps-place-4`），放在哪裡跟其他的圖一樣": [
+      "照片還沒來時畫的符號，跟「地圖」一樣是一張圖片的符號（`unreachable-maps-place-3-below-1`），放在哪裡跟其他的圖一樣": [
         "Avatar(星空攝影展) 的符號"
       ]
     }

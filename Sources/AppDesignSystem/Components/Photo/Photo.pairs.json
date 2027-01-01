@@ -9,14 +9,14 @@
         ]
       },
       "ios": {
-        "picture": "system-screens/loading-maps-place-4.png",
-        "from": "system-screens/loading-maps-place-4",
+        "picture": "system-screens/unreachable-maps-place-3-below-1.png",
+        "from": "system-screens/unreachable-maps-place-3-below-1",
         "pixels": 1206,
         "region": [
-          7.4,
-          630,
-          387.2,
-          170
+          0,
+          326,
+          402,
+          182
         ],
         "parts": [
           {
@@ -24,11 +24,10 @@
             "kind": "圖",
             "at": [
               16,
-              5.4,
-              164.2,
-              164.2
-            ],
-            "corner": 27
+              5.7,
+              171,
+              171
+            ]
           }
         ]
       },

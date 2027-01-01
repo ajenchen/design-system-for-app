@@ -25,7 +25,7 @@ ScrollView {                                                         // 鋪滿�
 
 | 狀態 | 樣子 |
 |---|---|
-| 載入中、沒有照片（`nil`） | 淡灰的底，灰色的照片符號由 `overlay` 排在正中間，跟「地圖」一樣（`system-screens-loading-maps`）。兩種看起來一樣，旁白會說是哪一種。人沒有照片不用這個，用 Avatar |
+| 載入中、沒有照片（`nil`） | 淡灰的底，灰色的照片符號由 `overlay` 排在正中間，跟「地圖」一樣（`unreachable-maps-place-3-below-1`）。兩種看起來一樣，旁白會說是哪一種。人沒有照片不用這個，用 Avatar |
 | 圖片來了 | [`AsyncImage`](https://developer.apple.com/documentation/swiftui/asyncimage) 直接換成圖片。外框一樣大，下面的字不會跳 |
 | 沒載到，自己一張 | 空的位置的底，上面是 [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/contentunavailableview)：三角形、「無法載入照片」和「再試一次」。放不下三角形時，例如 iPhone 上兩張一排，就只有字和按鈕 |
 | 沒載到，在 `ItemRow`、按鈕裡，或放不下字 | 就是空的位置，跟「地圖」一樣（`unreachable-maps-place-3-below-1`）。測試：testFailedPhotoStaysEmptyWhereItsWordsDoNotFit |
@@ -47,7 +47,7 @@ ScrollView {                                                         // 鋪滿�
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `states`、`ratios` | 看一張照片，還沒來時知道會有 | 「地圖」裡地點的照片（`loading-maps-place-4`、`maps-place`） | 外框；空的位置；圓角 | — |
+| `states`、`ratios` | 看一張照片，還沒來時知道會有 | 「地圖」裡地點的照片（`unreachable-maps-place-3-below-1`、`maps-place`） | 外框；空的位置；圓角 | — |
 | `states` | 自己一張的照片沒載到，再試一次 | 沒有找到 | 沒載到，自己一張 | 「地圖」（沒來的照片一直是空的位置，不說，`unreachable-maps-place-3-below-1`）、News（標題旁邊的圖一直是一塊灰，不說）、「郵件」（整封信的上面一句話和「[載入內容](https://support.apple.com/zh-tw/102289)」）、「照片」（還在 iCloud 的照片下載不了時，那個畫面沒有人看過） |
 | `whole` | 看整張，一點都不能少 | 「照片」裡[打開的一張照片](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios) | `.fit`；圓角 | — |
 | `edges` | 一打開就看見這是什麼活動 | [Apple Invites 的活動](https://apps.apple.com/app/id6472498645) | 從螢幕的最上面開始；圓角 | 「地圖」（照片在名稱和按鈕下面，不碰到螢幕邊） |
@@ -58,8 +58,8 @@ ScrollView {                                                         // 鋪滿�
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 外框 | 照寫好的比例先佔好位置，多的裁掉 | 有：沒寫 `.frame` 的 `AsyncImage`，圖來了就變成檔案的大小 | 圖片來的時候，下面的字不會跳 | 從 iOS 推導：[AsyncImage](https://developer.apple.com/documentation/swiftui/asyncimage) 的範例也先給外框；「地圖」的照片還沒來時，位置已經一樣大（`system-screens-loading-maps`）；測試：testWordsBelowAPhotoStayInPlace；位置：不放東西 |
-| 空的位置 | `tertiarySystemFill` 的底，正中間是 `photo.fill.on.rectangle.fill`，`systemGray3`，寬是短邊的四分之一 | 有：`AsyncImage` 只有一塊灰 | 看得出這裡是放照片的，不是壞了 | 從 iOS 推導：「地圖」裡還沒來的照片，底164、符號40×32（`loading-maps-place-4`）；模擬器量不到：載入時只錄了圖，沒有位置的資料，數字是從圖量的；位置：跟「地圖」一樣，在正中間（`loading-maps-place-4`） |
+| 外框 | 照寫好的比例先佔好位置，多的裁掉 | 有：沒寫 `.frame` 的 `AsyncImage`，圖來了就變成檔案的大小 | 圖片來的時候，下面的字不會跳 | 從 iOS 推導：[AsyncImage](https://developer.apple.com/documentation/swiftui/asyncimage) 的範例也先給外框；「地圖」的照片還沒來時，位置已經一樣大（`unreachable-maps-place-3-below-1`、`maps-place`）；測試：testWordsBelowAPhotoStayInPlace；位置：不放東西 |
+| 空的位置 | `tertiarySystemFill` 的底，正中間是 `photo.fill.on.rectangle.fill`，`systemGray3`，寬是短邊的四分之一 | 有：`AsyncImage` 只有一塊灰 | 看得出這裡是放照片的，不是壞了 | 從 iOS 推導：「地圖」裡沒來的照片，底171、符號42×34（`unreachable-maps-place-3-below-1`）；模擬器量不到：位置的資料裡沒有那個符號，它的大小是從圖量的；位置：跟「地圖」一樣，在正中間（`unreachable-maps-place-3-below-1`） |
 | 圓角 | 跟清單的一組一樣圓。碰到螢幕邊的（`isRounded: false`）、完整顯示的是直角 | 沒有：`Image` 是直角。Apple 的 app 自己加 | 跟旁邊的清單、別的 app 裡的照片一樣 | 從 iOS 推導：「地圖」裡地點的照片跟清單的一組一樣圓（`maps-place`）；「照片」裡打開的一張照片（[圖](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios)）和 Apple Invites 的活動，照片碰到螢幕邊，沒有圓角（[第三張圖](https://apps.apple.com/app/id6472498645)）；實測：photo-corner |
 | 標題旁邊的圓角 | 放在 `ItemRow` 裡是4，圖多大都一樣 | 沒有：`Image` 是直角。Apple 的 app 自己加 | 小圖用大照片的圓角，四個角會少掉很多 | 從 iOS 推導：「音樂」的播放列表，圖寬66，圓角4到5（[圖](https://support.apple.com/zh-tw/guide/iphone/iph850be8527/ios)，1點只有1.1個像素，看不出是哪一個）；Podcast 的「繼續播放」，圖寬90，圓角4（[第一張圖](https://apps.apple.com/tw/app/id525463029)，1點是2.49個像素），所以是4，不照大小變；模擬器量不到：模擬器裡沒有「音樂」和 Podcast；位置：不放東西 |
 | 名稱在圖片上 | 白字，在左下角，要幾行就幾行；圖片從中間往下變暗，多幾行就往上移幾行，所以第一行後面跟只有一行時一樣暗；外面一圈很淡的陰影 | 沒有給 app 用的。「照片」的「相簿」自己畫 | 格子裡只看圖片就找得到，名稱不佔另一行 | 從 iOS 推導：「照片」的「相簿」，還沒有照片的也一樣（`photos-collections-albums`、`photos-collections-standard`）；[Image views](https://developer.apple.com/design/human-interface-guidelines/image-views)「consider ways to make the text object stand out, like adding a text shadow or background layer」；實測：photo-name-left、photo-name-bottom；模擬器量不到：「照片」的圖和陰影每一點顏色都不一樣，字高、圓角和陰影是看圖對的，那裡的名稱也只有一行；位置：跟「照片」的「相簿」一樣，在圖片的左下角（`photos-collections-albums`） |

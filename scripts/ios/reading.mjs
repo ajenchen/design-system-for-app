@@ -5,7 +5,7 @@
 //
 // The questions have one home, the last step of ios-workflow.md. What is read is a component, a product, or a part of the
 // app. read.json has who read it last, at which commit, and how many places have to change. A reading holds until the code,
-// the words or the specification change; a comment changes nothing.
+// the words, the specification or iOS change, for another iOS draws other pictures; a comment changes nothing.
 //
 // The rules are a part as well. They have the questions of rule-questions.json, real situations with the right answers, also
 // some that no rule names: whoever reads answers from the text alone, and somebody else compares. A wrong answer is a sentence
@@ -26,6 +26,7 @@ import { withoutComments } from './swift-names.mjs'
 
 const file = specs ? join(root, 'scripts/ios/read.json') : join(root, app, 'read.json')
 const workflow = join(root, specs ? 'packaging/ios-workflow.md' : 'node_modules/@qijenchen/app-design-system/ios-workflow.md')
+const iOS = readFileSync(new URL('./ios-version', import.meta.url), 'utf8').trim()
 const command = specs ? 'node scripts/ios/reading.mjs' : 'npm run ios:check --'
 const others = '其他'
 const rules = '規則'
@@ -65,6 +66,7 @@ const open = (all = parts(), read = readings()) => Object.entries(all).flatMap((
   const last = read[name]
   if (!last) return [{ name, why: '還沒有人看過' }]
   if (last.sign !== sign) return [{ name, why: `${last.reader}在 ${last.commit} 看過，後來又改了`, since: last.commit }]
+  if (last.iOS !== iOS) return [{ name, why: `${last.reader}看的是 iOS ${last.iOS} 的圖，現在是 ${iOS}` }]
   return last.wrong > 0 ? [{ name, why: `${last.reader}說有 ${last.wrong} 處要改`, since: last.commit }] : []
 })
 
@@ -135,7 +137,7 @@ function write([names, reader, wrong]) {
   const changed = git('status', '--porcelain', '--', ...wanted.flatMap((name) => all[name].files)).stdout
   assert(!changed, `先 commit，才說得出看的是哪一個：\n${changed}`)
   const commit = git('rev-parse', '--short', 'HEAD').stdout.trim()
-  const now = { ...readings(), ...Object.fromEntries(wanted.map((name) => [name, { reader, date: new Date().toISOString().slice(0, 10), commit, wrong: Number(wrong), sign: all[name].sign }])) }
+  const now = { ...readings(), ...Object.fromEntries(wanted.map((name) => [name, { reader, date: new Date().toISOString().slice(0, 10), commit, iOS, wrong: Number(wrong), sign: all[name].sign }])) }
   writeFileSync(file, `${JSON.stringify(Object.fromEntries(Object.entries(now).filter(([name]) => all[name]).toSorted(([a], [b]) => a.localeCompare(b))), null, 2)}\n`)
   return `${wanted.length} 個記下來了，在 ${relative(root, file)}`
 }
@@ -148,16 +150,16 @@ export function reading([mode, ...rest]) {
 }
 
 export function selftest() {
-  const [all, last] = [{ Avatar: { sign: 'a' } }, { reader: 'B', commit: '1238180', sign: 'a', wrong: 0 }]
+  const [all, last] = [{ Avatar: { sign: 'a' } }, { reader: 'B', commit: '1238180', iOS, sign: 'a', wrong: 0 }]
   const count = (read) => open(all, read).length
-  assert.deepEqual([count({ Avatar: last }), count({}), count({ Avatar: { ...last, sign: 'b' } }), count({ Avatar: { ...last, wrong: 2 } })], [0, 1, 1, 1])
+  assert.deepEqual([count({ Avatar: last }), count({}), count({ Avatar: { ...last, sign: 'b' } }), count({ Avatar: { ...last, wrong: 2 } }), count({ Avatar: { ...last, iOS: '26.0' } })], [0, 1, 1, 1, 1])
   assert.equal(questionsIn(readFileSync(workflow, 'utf8')).length, 6, 'The questions are not where the reader gets them from')
   const text = '- 名單沒有放好就不能推，要先向使用者要來放好。\n- 改了距離就拿改之前和改之後的圖來比一次。\n'
   const wrong = (now, on = ['不能推', '來比一次']) => wrongRules({ library: { files: { 'a.md': { limit: Buffer.byteLength(text), everyLine: true } }, questions: [{ q: '', on }] } }, () => now).length
   assert.deepEqual([wrong(text), wrong(`${text} `), wrong(text, ['不能推']), wrong(text.slice(text.indexOf('\n')))], [0, 1, 1, 1], 'A rule that is too long, without a question, or gone')
   const names = Object.keys(parts())
   assert(names.length > 1 && !names.includes('Components') && !names.includes('Products'), `A folder of parts is one part: ${names}`)
-  return '自我檢查：沒有人看過的、看過以後又改的、還有地方要改的、太長和沒有題目的規則都找到'
+  return '自我檢查：沒有人看過的、看過以後又改的、看的是別版 iOS 的、還有地方要改的、太長和沒有題目的規則都找到'
 }
 
 if (import.meta.filename === process.argv[1]) console.log(reading(process.argv.slice(2)) ?? `${command} --ask | --read。檢查是 npm run ios:clean`)
