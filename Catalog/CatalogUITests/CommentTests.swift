@@ -379,6 +379,8 @@ final class CommentTests: XCTestCase {
         }
         try recorder.shoot("turned")
         try recorder.finish()
+        // Otherwise XCTest waits a minute each time the phone is turned back, because of the picture with a keyboard.
+        try recorder.restart()
         XCTAssertEqual(covered, [])
     }
 

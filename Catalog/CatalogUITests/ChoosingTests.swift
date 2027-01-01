@@ -114,7 +114,10 @@ final class ChoosingTests: XCTestCase {
         let app = try start("pushed", of: "SelectionList")
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.waitForExistence(timeout: 20), "People came to write")
-        app.textFields.firstMatch.typeText("工具盤點\n")
+        let name = app.textFields.firstMatch
+        name.typeText("工具盤點")
+        XCTAssertTrue(becomesTrue { name.value as? String == "工具盤點" }, "What is typed while the keyboard comes may be lost")
+        name.typeText("\n")
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 10), "The return key closes it")
         let link = app.button(beginningWith: "資料夾")
         XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
