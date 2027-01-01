@@ -20,8 +20,17 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "form", to: "titled", on: last(texts("標題"))) {
             $0.write("點數頁轉成橫的會空白\n")
         }
-        try recorder.step(from: "titled", to: "kinds", on: last(row: "類型"))
-        try recorder.step(from: "kinds", to: "bug", on: last(row: "錯誤"))
+        var place: CGFloat = 0
+        try recorder.step(from: "titled", to: "kinds", on: last(row: "類型")) {
+            place = $0.frame.minY
+            $0.tap()
+        }
+        try recorder.step(from: "kinds", to: "bug", on: last(row: "錯誤")) {
+            $0.tap()
+            let keyboard = self.app.keyboards.firstMatch
+            XCTAssertFalse(keyboard.waitForExistence(timeout: 3), "The keyboard covers what was just chosen")
+            XCTAssertEqual(self.last(row: "類型").frame.minY, place, accuracy: 1, "The form stands somewhere else")
+        }
         try recorder.change(from: "bug", to: "bug-below") { self.reveal(self.last(row: "標籤")) }
         try recorder.step(from: "bug-below", to: "labels", on: last(row: "標籤"))
         try recorder.step(from: "labels", to: "labels-chosen", on: mark("客人回報")) {

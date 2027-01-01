@@ -292,6 +292,20 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.step(from: "chosen", to: "confirm", on: button("刪除"))
         try recorder.step(from: "confirm", to: "deleted", on: button("刪除", besides: inBar))
         try recorder.finish()
+        try expectAnotherProjectEndsChoosing()
+    }
+
+    /// Beside the list people can go to another project while they choose. Nobody sees there what they have chosen.
+    private func expectAnotherProjectEndsChoosing() throws {
+        guard isWide else { return }
+        try recorder.restart()
+        button("更多").tap()
+        button("選取").tap()
+        choose(row("深色模式的圖表看不清楚"))
+        showProjects()
+        row("官網改版").tap()
+        XCTAssertTrue(app.navigationBars["官網改版"].waitForExistence(timeout: 10), "It still counts what was chosen before")
+        XCTAssertTrue(button("全選").waitForNonExistence(timeout: 5), "People still choose")
     }
 
     /// Not `swipeLeft()`: a swipe across the whole row already does the first action.

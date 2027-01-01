@@ -40,6 +40,7 @@ private struct WorkFormFields: View {
     @State private var link = ""
     @State private var isLinkWrong = false
     @FocusState private var focus: Field?
+    @State private var hasBegun = false
 
     init(start: WorkItem, isPiece: Bool, save: @escaping (WorkItem) -> Void) {
         self.isPiece = isPiece
@@ -92,7 +93,12 @@ private struct WorkFormFields: View {
                 question: isPiece ? "確定要捨棄新的子任務嗎？" : "確定要捨棄新的工作嗎？"
             )
             .navigationDestination(for: WorkFact.self) { WorkFactPage(fact: $0, item: $draft) }
-            .task { focus = .title }
+            .task {
+                // It runs again after every page on top, and the keyboard would cover what was just chosen there.
+                guard !hasBegun else { return }
+                hasBegun = true
+                focus = .title
+            }
             .onChange(of: focus) { old, _ in
                 if old == .link { isLinkWrong = !link.isEmpty && URL(web: link) == nil }
             }

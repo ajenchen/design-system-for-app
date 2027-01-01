@@ -38,7 +38,7 @@ LabeledContent("新密碼") {
 | 說明 | 寫在 `Section` 的 footer。填之前就要知道的規則（密碼長度）一開始就顯示。Entering data：「Be clear about the data you need」 |
 | 鍵盤 | 一定要設 `.keyboardType`；有自動填入的欄位也設 `.textContentType`。照打的值（網址、信箱、帳號）加 `.textInputAutocapitalization(.never)` 和 `.autocorrectionDisabled()`，Apple 的 [TextField](https://developer.apple.com/documentation/swiftui/textfield) 範例寫帳號時也關掉這兩樣。Text fields：「display the keyboard that’s appropriate for the type of content people are entering」 |
 | 隱藏鍵盤 | 系統自己做：捲動表單，鍵盤就收起來。測試：testScrollingClosesTheNumberPad |
-| 一打開就能打字 | `.task { isFocused = true }`，只用在打開就是為了寫字的畫面 |
+| 一打開就能打字 | `.task { isFocused = true }`，只用在打開就是為了寫字的畫面。上面還會疊別的頁時只做第一次：從那一頁回來 `.task` 會再跑，鍵盤會蓋住剛選好的。測試：testCreate |
 | 數字 | `NumberFieldRow` 的值是 `Int?` 或 `Decimal?`，沒填是 `nil`；千分位和小數點跟著地區。Text fields：「Use a number formatter to help with numeric data」。送出時 app 還是要檢查一次範圍，用 `.fieldError` 說明，列自己的那一句會讓開 |
 
 ## 直接寫在頁面上

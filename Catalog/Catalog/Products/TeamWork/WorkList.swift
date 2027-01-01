@@ -77,11 +77,15 @@ struct WorkList: View {
         // As in Files: 全選 takes the place of the way back.
         .navigationBarBackButtonHidden(isEditing)
         .onChange(of: project) {
-            // Modules and items are those of the project before, and so is what can be taken back.
+            // Modules and items are those of the project before, and so is what was chosen or can be taken back.
             filter = WorkFilter()
             selection = nil
+            deleting = []
+            edit(false)
             store[undosOn: nil] = []
         }
+        // Only what can be seen can be acted on. A chosen item can be finished or deleted beside the list meanwhile.
+        .onChange(of: shown.map(\.id)) { _, ids in chosen.formIntersection(ids) }
         // Beside the list the app opens the first item by itself. Another project begins without one, and a search
         // leaves the one that is open, all as in Contacts: wide-contacts-root, -list-chosen, -search.
         .onChange(of: isBesideItem && !store.items.isEmpty, initial: true) { _, hasBoth in
