@@ -16,14 +16,17 @@ final class ItemHeaderTests: XCTestCase {
     private func checkNameStandsOnce(_ example: String, on devices: [String]) throws {
         continueAfterFailure = true
         try skipUnlessWanted("itemheader-\(example)", in: "ItemHeader", devices: devices)
-        let app = try ScreenRecorder("itemheader-\(example)-name-once", scene: "ItemHeader/\(example)").app
+        let recorder = try ScreenRecorder("itemheader-\(example)-name-once", scene: "ItemHeader/\(example)")
+        // An iPad shows all of the page at once, except with the largest text.
+        try recorder.restart(.largest)
+        let app = recorder.app
         let list = app.collectionViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 10))
-        let atRest = try nameInBar(of: app, "at rest")
+        let atRest = nameInBar(of: app, "at rest")
         list.swipeUp(velocity: .fast)
-        let below = try nameInBar(of: app, "scrolled")
+        let below = nameInBar(of: app, "scrolled")
         for _ in 0..<4 { list.swipeDown(velocity: .fast) }
-        let again = try nameInBar(of: app, "back at the top")
+        let again = nameInBar(of: app, "back at the top")
         XCTAssertEqual([atRest, below, again], [false, true, false], "Is the name in the bar?")
     }
 
@@ -64,21 +67,36 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertGreaterThan(button.frame.maxY - name.minY, 118, "It has moved below the lower edge of the picture")
     }
 
-    /// On a folded iPhone Duo a long name has more lines. Opened again it has as many as at first, with no empty ones.
-    func testNameCountsItsLinesAnew() throws {
-        // The page to write is recorded on the iPhone only, so this goes with the other one.
+    /// On a folded iPhone Duo a long text has more lines. Opened again it has as many as at first, with no empty ones. The
+    /// three are the ways in which a field of several lines stands in a row: a name, a text in a form, a comment.
+    func testFieldsCountTheirLinesAnew() throws {
+        // These pages are not recorded on the open iPhone Duo, so this goes with one that is.
         try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("itemheader-folded", scene: "ItemHeader/write")
+        try checkLines(of: "標題", in: recorder)
+        for (scene, field) in [("TextEditor/in-form", "給櫃台的備註"), ("Comment/editing", "帶延長線，兩條。")] {
+            try recorder.restart(scene: scene)
+            try checkLines(of: field, in: recorder)
+        }
+    }
+
+    /// - Parameter name: The label of the field, or what is written in it.
+    private func checkLines(of name: String, in recorder: ScreenRecorder) throws {
+        let app = recorder.app, words = "和堆肥工作坊，帶一盆自己種的香草回家，下雨就改在木工坊做木箱。"
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
-        let name = recorder.app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", "標題", types)).firstMatch
-        XCTAssertTrue(name.waitForExistence(timeout: 20), recorder.app.debugDescription)
-        name.write("和堆肥工作坊，帶一盆自己種的香草回家", at: CGVector(dx: 0.97, dy: 0.97))
-        let open = name.frame.height
+        let field = app.descendants(matching: .any).matching(
+            NSPredicate(format: "elementType IN %@ AND (label == %@ OR value BEGINSWITH %@)", types, name, name)
+        ).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
+        field.write(words, at: CGVector(dx: 0.97, dy: 0.97))
+        let open = field.frame.height
+        // The display changes before the page on it is done.
         try recorder.turnHinge(to: 0)
-        XCTAssertGreaterThan(name.frame.height, open + 10, "The narrow screen needs more lines: \(recorder.app.debugDescription)")
+        XCTAssertTrue(becomesTrue { field.frame.height > open + 10 }, "\(name): the narrow screen needs more lines")
         try recorder.turnHinge(to: 180)
-        XCTAssertEqual(name.frame.height, open, accuracy: 1, "It has kept the lines of the narrow screen")
+        let isBack = becomesTrue { abs(field.frame.height - open) <= 1 }
+        XCTAssertTrue(isBack, "\(name): \(field.frame.height) high, and \(open) before it was folded")
+        XCTAssertEqual((field.value as? String)?.hasSuffix(words), true, "\(name): what was written is gone")
     }
 
     /// A tap on the name begins to write there, and goes on when the name needs more lines: in `itemheader-write` the
@@ -99,15 +117,19 @@ final class ItemHeaderTests: XCTestCase {
         let symbol = app.images["leaf"].firstMatch.frame, room = symbol.minX - card.minX
         XCTAssertTrue((-1...3).contains(room), "It begins where the card below begins: \(room)")
         XCTAssertEqual(before.minX - symbol.maxX - room, 16, accuracy: 1, "As far from the name as in a row")
-        // Where a name stands that nobody can change: `testStandsAsInTheAppStore`.
-        XCTAssertEqual(before.minY - app.navigationBars.firstMatch.frame.maxY, 10, accuracy: 1, "Below the bar")
-        let line = app.staticTexts["每個月第一個星期六"].firstMatch.frame
-        let first = app.cells.containing(.datePicker, identifier: nil).firstMatch.frame
-        XCTAssertEqual(first.minY - line.maxY, 35, accuracy: 1, "As far from the cards as they from each other")
+        let writing = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "標題")).firstMatch
+        /// Where a name stands that nobody can change: `testStandsAsInTheAppStore`. All of its lines count.
+        func expectPlace(_ moment: String) {
+            let top = writing.frame.minY - app.navigationBars.firstMatch.frame.maxY
+            XCTAssertEqual(top, 10, accuracy: 1, "\(moment): below the bar")
+            let line = app.staticTexts["每個月第一個星期六"].firstMatch.frame
+            let first = app.cells.containing(.datePicker, identifier: nil).firstMatch.frame
+            XCTAssertEqual(first.minY - line.maxY, 35, accuracy: 1, "\(moment): as far as two cards from each other")
+        }
+        expectPlace("One line")
         XCTAssertEqual(before.maxX, card.maxX, accuracy: 1, "As wide as the cards")
         name.tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
-        let writing = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "標題")).firstMatch
         XCTAssertEqual(writing.frame.minX, before.minX, accuracy: 0.5, "Nothing moves")
         XCTAssertEqual(writing.frame.height, before.height, accuracy: 0.5, "Nothing moves")
         let words = "週三傍晚借的投影機少了一條電源線，麻煩先不要借給別人，等找到了再通知大家一起來拿。"
@@ -115,11 +137,13 @@ final class ItemHeaderTests: XCTestCase {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
         XCTAssertTrue(app.keyboards.firstMatch.exists, "The keyboard went away: \(writing.value ?? "")")
         XCTAssertGreaterThan(writing.frame.height, before.height * 3, "The name needs more lines")
+        expectPlace("Several lines, while somebody writes")
         guard done.exists else { return XCTFail("Nobody writes any more: \(app.debugDescription)") }
         done.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(done.exists)
         XCTAssertEqual((writing.value as? String)?.contains(words), true, app.debugDescription)
+        expectPlace("Several lines")
         try recorder.shoot("written")
         // A picture takes the keyboard away, so the one of the writing comes last.
         writing.tap()
@@ -128,14 +152,11 @@ final class ItemHeaderTests: XCTestCase {
         try recorder.finish()
     }
 
-    /// Whether something is drawn where the bar has its title.
-    private func nameInBar(of app: XCUIApplication, _ moment: String) throws -> Bool {
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
-        let bar = app.navigationBars.firstMatch
-        let middle = bar.frame.insetBy(dx: bar.frame.width / 4, dy: 8)
-        let pieces = try Picture(app.screenshot().image, width: app.window.frame.width).pieces(in: middle)
-        let texts = bar.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }
-        print("NAME \(moment): drawn \(pieces), in the tree \(texts)")
-        return !pieces.isEmpty
+    /// An open iPhone Duo has no bar at all while it has nothing to show.
+    private func nameInBar(of app: XCUIApplication, _ moment: String) -> Bool {
+        pause(2)
+        let names = app.navigationBars.staticTexts.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }
+        print("NAME \(moment): \(names)")
+        return !names.isEmpty
     }
 }

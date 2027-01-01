@@ -57,7 +57,7 @@ List {
 | 名字很長 | 折行，圖留在頂端。字和按鈕比圖高時，按鈕跟著往下 | 沒有 | 名字不能截斷 | 從 iOS 推導：[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Avoid truncating text in scrollable regions」；那裡沒有：App Store 的圖上，名字只有一行，只看得出名字和圖從同一個高度開始；測試：testLongNameMovesTheButton；位置：跟「App Store」一樣，名字從圖的頂端開始（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
 | 沒有圖或沒有按鈕 | 沒有圖，名字從最左邊開始；沒有按鈕，下面空著。名字的高度都不變 | 沒有 | 同一個 app 的每一頁，名字都在同一個高度 | 從 iOS 推導：名字留在有圖、有按鈕時的高度；那裡沒有：App Store 的每一頁都有圖和按鈕；模擬器量不到：iOS 沒有這樣的一頁；位置：跟「App Store」一樣，名字從圖的頂端開始（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
 | 最大的五種字級 | 圖在上面，名字、小字、按鈕在圖的下面，圖到名字的距離由 `VStack` 決定 | 沒有 | 圖的旁邊一行只剩四、五個字 | 從 iOS 推導：[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「consider using a stacked layout where text appears above secondary items」；模擬器量不到：Apple 沒有這一頁最大字級的圖；位置：跟「App Store」不一樣，那裡名字在圖的旁邊，最大的字放不下（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)） |
-| 導覽列的名字 | 還看得到這裡的名字時不顯示 | 有：[`toolbar(removing:)`](https://developer.apple.com/documentation/swiftui/view/toolbar(removing:)) | 同一個名字不要出現兩次 | 從 iOS 推導：App Store 和「設定」的「一般」，`toolbar(removing:)`；測試：testNameStandsOnce、testWrittenNameStandsOnce；位置：跟「設定」的「一般」一樣，還看得到開頭時，導覽列的中間空著（`settings-general`） |
+| 導覽列的名字 | 還看得到這裡的名字時不顯示，捲走以後才顯示。打開的 iPhone Duo 也一樣，只是 iOS 把小標題放在內容的左上角 | 有：[`toolbar(removing:)`](https://developer.apple.com/documentation/swiftui/view/toolbar(removing:)) | 同一個名字不要出現兩次 | 從 iOS 推導：App Store 和「設定」的「一般」，`toolbar(removing:)`；測試：testNameStandsOnce、testWrittenNameStandsOnce；位置：跟「設定」的「一般」一樣，還看得到開頭時，導覽列的中間空著（`settings-general`） |
 
 ## 無障礙
 
