@@ -292,13 +292,12 @@ export class Picture {
     const shape = this.ground(place)
     const outside = this.at(box.left, box.top)
     // Glass has nearly the colour of the page. There its rim ends the corner.
-    const whole = apart(shape, outside)
-    const isGlass = whole <= least
+    const isGlass = apart(shape, outside) <= least
     /** How much of a pixel belongs to the page. Glass below a shape shines through it, a step or two of a colour. */
     const share = (x, y, page = outside) => {
       if (!isGlass && apart(this.at(x, y), shape) <= 2) return 0
       const far = apart(this.at(x, y), page)
-      return far <= least ? 1 : isGlass ? 0 : Math.max(0, 1 - far / whole)
+      return far <= least ? 1 : isGlass ? 0 : Math.max(0, 1 - far / apart(shape, page))
     }
     const middle = { x: Math.round((box.left + box.right) / 2), y: Math.round((box.top + box.bottom) / 2) }
     // The thin line around glass is where the colour changes, so it is measured with the line.
@@ -320,10 +319,12 @@ export class Picture {
     const half = Math.floor(Math.min(box.right - box.left, box.bottom - box.top) / 2)
     const corners = [[box.left, box.top, 1, 1], [box.right - 1, box.top, -1, 1], [box.left, box.bottom - 1, 1, -1], [box.right - 1, box.bottom - 1, -1, -1]]
     const missing = corners.map(([x, y, dx, dy]) => {
+      // A photo or the shadow of a menu gives the page another colour at every corner.
+      const own = this.at(x, y)
       let sum = 0
       for (let row = 0; row < half; row += 1) {
         // A card can end below glass, and then the page has two colours around it.
-        const page = isGlass && x - 2 * dx >= 0 && x - 2 * dx < this.width ? this.at(x - 2 * dx, y + dy * row) : outside
+        const page = !isGlass ? own : x - 2 * dx >= 0 && x - 2 * dx < this.width ? this.at(x - 2 * dx, y + dy * row) : outside
         for (let column = 0; column < half; column += 1) {
           const part = share(x + dx * column, y + dy * row, page)
           if (part === 0) break

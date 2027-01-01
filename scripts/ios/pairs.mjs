@@ -850,6 +850,13 @@ function selftest() {
   const rim = (colour, by) => ({ at: [300 - by, 300 - by, 50 + 2 * by, 50 + 2 * by], colour, corner: 25 + by })
   const onCard = drawing([{ at: [16, 200, 320, 115], colour: '#f2f2f7' }, rim('#b8b8bc', 2 / 3), rim('#f9f9fb', 0)]).picture.corner(toRect([300, 300, 50, 50]))
   assert.ok(Math.abs(onCard - 25) < 1.5, `A corner of 25 on two colours is measured as ${onCard}`)
+  // A menu over a blue message, in its own shadow, has another colour at every corner.
+  for (const corner of [31, 20]) {
+    const around = [[100, 90, 150, 150, '#c9c9c9'], [250, 90, 150, 150, '#1d96fa'], [100, 240, 150, 150, '#bababa'], [250, 240, 150, 150, '#bcbcbc']]
+    const overMessage = drawing([...around.map(([x, y, width, height, colour]) => ({ at: [x, y, width, height], colour })), { at: [136, 100, 250, 188], colour: '#e6e6e6', corner }])
+      .picture.corner(toRect([136, 100, 250, 188]))
+    assert.ok(Math.abs(overMessage - corner) < 0.5, `A corner of ${corner} on four colours is measured as ${overMessage}`)
+  }
 
   // A card that begins where the bar ends: along its round corner the page turns into the card in small steps. The line of a bar belongs to the bar.
   const steps = Array.from({ length: 12 }, (_, step) => ({ at: [42 - (12 - step) / 3, 100, 1 / 3, 1 / 3], colour: `#${[254 - step, 254 - step, Math.max(247, 254 - step)].map((one) => one.toString(16)).join('')}` }))
