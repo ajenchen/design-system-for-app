@@ -19,6 +19,42 @@
       "detail": "整張面板就是這一則心得，打開就能接著寫，按「完成」才存起來。",
       "waitFor": "下一個鍵盤",
       "fullScreen": true
+    },
+    {
+      "id": "trial-now",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-later",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-quiet",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-still",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bare",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-alone",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
     }
   ]
 }

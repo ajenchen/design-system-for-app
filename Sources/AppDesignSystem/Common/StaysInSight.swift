@@ -6,7 +6,7 @@ public extension View {
     /// `List`, a `Form` and a `ScrollView` do not follow a field by themselves. Write it on a `TextField` with
     /// `axis: .vertical`. Rules: TextEditor.spec.md.
     func staysInSight() -> some View {
-        heightFollowsWidth().background { StaysInSight().accessibilityHidden(true) }
+        heightFollowsWidth().background { if FoldTrial.way != "bare" { StaysInSight().accessibilityHidden(true) } }
     }
 }
 
@@ -16,6 +16,17 @@ extension View {
     func heightFollowsWidth() -> some View { modifier(HeightFollowsWidth()) }
 }
 
+/// Temporary: which way a field counts its lines anew, and what happened meanwhile.
+@MainActor
+public enum FoldTrial {
+    public static var way = "later"
+    public static var lines: [String] = []
+
+    public static func say(_ line: String) {
+        lines.append("\(Int(ProcessInfo.processInfo.systemUptime * 1000) % 1_000_000) \(line)")
+    }
+}
+
 private struct HeightFollowsWidth: ViewModifier {
     @State private var width: CGFloat = 0
     @State private var counted: CGFloat = 0
@@ -23,15 +34,33 @@ private struct HeightFollowsWidth: ViewModifier {
     func body(content: Content) -> some View {
         // More lines than anybody writes.
         content
-            .lineLimit(1...(10_000 + Int(counted)))
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .lineLimit(1...(10_000 + Int(limit)))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
+                width = $0
+                FoldTrial.say("width \($0)")
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { FoldTrial.say("height \($0)") }
             .task(id: width) {
                 // Counted while the page still goes to the other display, a field that somebody writes in keeps its lines.
                 try? await Task.sleep(for: .seconds(0.5))
-                if !Task.isCancelled { counted = width }
+                if !Task.isCancelled {
+                    counted = width
+                    FoldTrial.say("still at \(width)")
+                }
             }
+            .transaction { if FoldTrial.way == "still" { $0.animation = nil } }
             // Or the row of a list keeps the height it had, and the field fills it.
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private extension HeightFollowsWidth {
+    var limit: CGFloat {
+        switch FoldTrial.way {
+        case "alone": 0
+        case "later": counted
+        default: width
+        }
     }
 }
 
@@ -106,7 +135,9 @@ struct StaysInSight: UIViewRepresentable {
             // Another field on the page may be the one that is written in.
             guard let list, let text = written(in: row ?? list) else { return nil }
             guard !list.isTracking, !list.isDecelerating else { return nil }
-            list.layoutIfNeeded()
+            let words = "text \(text.bounds.size) words \(text.contentSize) container \(text.textContainer.size)"
+            FoldTrial.say("\(words), room \(bounds.size), row \(row?.bounds.size ?? .zero)")
+            if FoldTrial.way != "quiet" { list.layoutIfNeeded() }
             let seen = list.bounds.inset(by: list.adjustedContentInset)
             let field = convert(bounds, to: list)
             var place = field

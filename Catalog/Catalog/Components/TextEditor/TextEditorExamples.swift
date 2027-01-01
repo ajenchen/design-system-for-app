@@ -9,6 +9,7 @@ enum TextEditorExamples: ExampleSet {
         case "in-form": TextInForm()
         case "limit": TextWithLimit()
         case "sheet": TextInSheet()
+        case let way where way.hasPrefix("trial-"): FoldTrialPage(way: way) { TextInForm() }
         default: MissingExample(id: id)
         }
     }

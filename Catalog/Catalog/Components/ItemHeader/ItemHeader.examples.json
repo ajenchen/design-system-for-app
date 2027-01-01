@@ -22,6 +22,36 @@
       "id": "write",
       "title": "直接改名字",
       "detail": "可以改的名字就是一個欄位，點下去原地寫，跟「備忘錄」一樣。這是一件要做的事，圖只說它是哪一種，所以用小圖示，站在名字的第一行。名字長了會換行；寫的時候標題列有一顆 ✓，按了收起鍵盤。"
+    },
+    {
+      "id": "trial-ours",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-page",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-ios",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-removed",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-both",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
     }
   ]
 }

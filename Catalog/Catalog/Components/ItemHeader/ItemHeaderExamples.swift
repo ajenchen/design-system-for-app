@@ -8,6 +8,11 @@ enum ItemHeaderExamples: ExampleSet {
         case "thing": ThingHeader()
         case "long": LongHeader()
         case "write": WrittenHeader()
+        case "trial-ours": WrittenHeader().modifier(ScrollTrial())
+        case "trial-page": NameOfPage(isEmpty: true).modifier(ScrollTrial())
+        case "trial-ios": NameOfPage().modifier(ScrollTrial())
+        case "trial-removed": NameOfPage(isRemoved: true)
+        case "trial-both": NameOfPage(isEmpty: true, isRemoved: true)
         default: MissingExample(id: id)
         }
     }

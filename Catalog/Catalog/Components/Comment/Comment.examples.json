@@ -34,14 +34,20 @@
       "id": "composer",
       "title": "寫留言",
       "detail": "輸入列浮在最下面，字多就長高，照片排在字的上面。",
-      "devices": ["ipad"]
+      "devices": [
+        "ipad"
+      ]
     },
     {
       "id": "sending",
       "title": "剛送出的留言",
       "detail": "剛送的那一則一直在輸入列上面：正在傳送、送到了、沒送到再試一次，都看得到。每兩則有一則第一次送不到。",
       "proof": true,
-      "devices": ["ipad", "duo", "duo-folded"]
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ]
     },
     {
       "id": "empty",
@@ -55,7 +61,10 @@
       "detail": "鍵盤打開時，輸入列往兩邊變寬，停在鍵盤上面。有字才有傳送鈕。iPad 和打開的 iPhone Duo 上不變寬。",
       "tap": "留言",
       "proof": true,
-      "devices": ["ipad", "duo-folded"]
+      "devices": [
+        "ipad",
+        "duo-folded"
+      ]
     },
     {
       "id": "long",
@@ -82,6 +91,42 @@
       "detail": "那一串在頁面前面時，後面的留言有沒有從旁白裡拿掉。最下面寫著聽得到的字。",
       "only": "test",
       "waitFor": "spoken"
+    },
+    {
+      "id": "trial-now",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-later",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-quiet",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-still",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bare",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
+    },
+    {
+      "id": "trial-alone",
+      "title": "試拍",
+      "detail": "試拍，量完就刪。",
+      "only": "test"
     }
   ]
 }

@@ -18,6 +18,7 @@ enum CommentExamples: ExampleSet {
         case "answering": Answering()
         case "editing": Answering(isEditing: true)
         case "spoken": SpokenBehindThread()
+        case let way where way.hasPrefix("trial-"): FoldTrialPage(way: way) { Answering(isEditing: true) }
         default: MissingExample(id: id)
         }
     }
