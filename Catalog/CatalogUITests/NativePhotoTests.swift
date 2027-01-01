@@ -45,9 +45,9 @@ final class NativePhotoTests: XCTestCase {
                 app.navigationBars.buttons.firstMatch.tap()
             }),
             ("scrolling", {
-                for _ in 0..<4 { app.swipeUp() }
+                for _ in 0..<4 { app.window.swipeUp() }
                 let first = app.images[names[0]].firstMatch
-                for _ in 0..<8 where !(first.exists && first.isHittable) { app.swipeDown() }
+                for _ in 0..<8 where !(first.exists && first.isHittable) { app.window.swipeDown() }
             }),
         ]
         for (way, leave) in ways {

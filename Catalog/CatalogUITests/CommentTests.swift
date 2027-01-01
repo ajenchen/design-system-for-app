@@ -44,8 +44,8 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(becomesTrue { !other.isHittable }, "Only the thread is left")
         // Beside the comments, between the last one and the field.
         let thread = app.staticTexts["帶延長線，兩條。"].firstMatch.frame, field = field(app).frame
-        app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: app.frame.midX, dy: (thread.maxY + field.minY) / 2 + 20)).tap()
+        app.window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.window.frame.midX, dy: (thread.maxY + field.minY) / 2 + 20)).tap()
         XCTAssertTrue(becomesTrue { other.isHittable }, "A tap goes back")
     }
 
@@ -196,7 +196,7 @@ final class CommentTests: XCTestCase {
         print("EDITED COMMENT × \(cancel.frame), words \(words), ✓ \(send.frame)")
         // 12 to the glass, and 16 from there to the words.
         XCTAssertEqual(words.minX - cancel.frame.maxX, 28, accuracy: 1, "× before the words, as in Messages")
-        let edge = app.frame.width - send.frame.maxX
+        let edge = app.window.frame.width - send.frame.maxX
         XCTAssertEqual(cancel.frame.midX, edge + 45 / 2, accuracy: 1, "× below the portraits, ✓ at the edge of the row")
         XCTAssertEqual(send.frame.minX - words.maxX, 28, accuracy: 1, "✓ behind them")
         XCTAssertEqual(cancel.frame.midY, words.midY, accuracy: 1, "In the middle of the field")
@@ -386,7 +386,7 @@ final class CommentTests: XCTestCase {
     }
 
     private func drag(_ app: XCUIApplication, from start: CGFloat, to end: CGFloat) {
-        let screen = app.coordinate(withNormalizedOffset: .zero), x = app.windows.firstMatch.frame.midX
+        let screen = app.window.coordinate(withNormalizedOffset: .zero), x = app.window.frame.midX
         screen.withOffset(CGVector(dx: x, dy: start))
             .press(forDuration: 0.05, thenDragTo: screen.withOffset(CGVector(dx: x, dy: end)))
     }
