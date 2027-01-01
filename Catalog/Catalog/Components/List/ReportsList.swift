@@ -66,6 +66,8 @@ struct ReportsList: View {
         // Whoever folds an iPhone Duo stays where they are.
         .onChange(of: open) {
             if open != nil { column = .detail } else if column == .detail { column = .content }
+            // Whatever opened it: beside the list its first row opens by itself.
+            if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
         }
         .onChange(of: group) {
             visibility = .doubleColumn
@@ -86,6 +88,7 @@ struct ReportsList: View {
         .navigationTitle(isEditing && !chosen.isEmpty ? "已選取\(chosen.count)件" : (group ?? .all).name)
         // As in Contacts on iPad: wide-contacts-root.
         .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
+        .saysHowManyFound(shown.map(\.id), isSearching: !query.isEmpty)
         .searchable(text: $query, prompt: "搜尋通報")
         // On iPad the field above the list stays, so whoever searches now has chosen only what they still see.
         .toolbar(removing: isEditing ? .search : nil)
@@ -124,7 +127,6 @@ struct ReportsList: View {
                 emptied += 1
             } else {
                 open = ids.first
-                if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
             }
         }
     }

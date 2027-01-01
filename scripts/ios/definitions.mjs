@@ -43,6 +43,7 @@ export const recordings = [
     isProof: isProof(component, example),
     isOfIOS: component.component === layoutSet || example.id.endsWith('-ios'),
     line: exampleStoryId(component.component, example.id, devicesOf(example)[0]),
+    look: example.look,
     device,
   })))),
   ...products.flatMap(({ file, name, flow }) => devicesOf(flow).map((device) => ({

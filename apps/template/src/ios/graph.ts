@@ -32,6 +32,8 @@ export const faultSet = 'IOSFaults'
 /** `small-button-ours` is the screen of the fault `small-button` with what the library does instead. It is no fault. */
 export const repairOf = (id: string) => `${id}-ours`
 export const isRepair = ({ id }: { id: string }) => id.endsWith(repairOf(''))
+/** What the test of a fault recorded besides the looks of its page. */
+export const walkOf = (name: string) => `${name}-walk`
 /** The set of whole screens that iOS draws alone. The measures of the specifications compare our screens with them. */
 export const layoutSet = 'IOSLayout'
 /** Proof for the components, and nothing that somebody could choose. */
@@ -67,8 +69,8 @@ export type Fault = Example & {
   usedBy: string[]
   /** The version of iOS in which somebody saw it. */
   seen: string
-  /** The look that shows it, when the standard one does not. */
-  look?: 'dark' | 'largest'
+  /** The look that shows it, when the standard one does not. `end` is how far its own test scrolled: `walkOf`. */
+  look?: 'dark' | 'largest' | 'end'
 }
 
 type Step = Flow['nodes'][string]

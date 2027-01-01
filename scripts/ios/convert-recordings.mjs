@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { spacing } from '@qijenchen/storybook-config/dist/addons/ds-devmode/utils/spacing.js'
+import { walkOf } from '../../apps/template/src/ios/graph.ts'
 import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { needsAll, recordings, reportMissing } from './definitions.mjs'
 import { shrink } from './pictures.mjs'
@@ -508,12 +509,16 @@ const origins = specsOfLibrary && await import('./origins.mjs')
 
 const missing = recordings.filter(({ name }) => !existsSync(join(source, name, 'recording.json')))
 const present = recordings.filter((one) => !missing.includes(one))
+/** What only the test of a fault shows: `look` in graph.ts. */
+const walks = present.filter(({ look }) => look === 'end')
+  .map((one) => ({ ...one, name: walkOf(one.name), story: walkOf(one.story), graph: { nodes: { end: {} } } }))
+  .filter(({ name }) => existsSync(join(source, name, 'end.json')))
 rmSync(target, { recursive: true, force: true })
 mkdirSync(target, { recursive: true })
 const converted = {}
 const problems = origins?.withoutSource() ?? []
 await shrink(async (encode) => {
-  await Promise.all(present.map(async (recording) => {
+  await Promise.all([...present, ...walks].map(async (recording) => {
     try {
       converted[recording.story] = await convertFlow(recording, encode)
     } catch (error) {

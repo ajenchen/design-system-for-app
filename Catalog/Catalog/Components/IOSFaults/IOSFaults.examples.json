@@ -95,13 +95,17 @@
       "detail": "沒寫高度的圖都是100高，字放到最大也不變。",
       "native": "`Chart { … }`，不寫高度",
       "instead": "要讀數字的圖自己給高度。",
-      "usedBy": ["Chart"],
-      "seen": "27.2"
+      "usedBy": [
+        "Chart"
+      ],
+      "seen": "27.2",
+      "look": "largest"
     },
     {
       "id": "chart-height-ours",
       "title": "刻度的數字分得開",
-      "detail": "自己給高度，跟Chart的範例一樣高。"
+      "detail": "自己給高度，跟Chart的範例一樣高。",
+      "look": "largest"
     },
     {
       "id": "filled-button",
@@ -163,6 +167,7 @@
         "Menu"
       ],
       "seen": "27.2",
+      "look": "largest",
       "swipe": "三腳架"
     },
     {
@@ -290,12 +295,14 @@
       "usedBy": [
         "SignIn"
       ],
-      "seen": "27.2"
+      "seen": "27.2",
+      "look": "dark"
     },
     {
       "id": "apple-button-ours",
       "title": "換深淺色時重新做一顆",
-      "detail": "`.id(colorScheme)`：手機換成深色後是白的。"
+      "detail": "`.id(colorScheme)`：手機換成深色後是白的。",
+      "look": "dark"
     },
     {
       "id": "list-beside-sidebar",
@@ -359,12 +366,14 @@
         "Layout"
       ],
       "seen": "27.3",
+      "look": "end",
       "fullScreen": true
     },
     {
       "id": "list-comes-back-ours",
       "title": "最後一列停在搜尋欄上面",
       "detail": "同樣往上滑到底再放開。`.segmentedBar` 和 `.filterBar` 自己會做。",
+      "look": "end",
       "fullScreen": true
     }
   ]

@@ -65,6 +65,7 @@ struct EquipmentLoanApp: View {
             }
         }
         .navigationTitle("器材借用")
+        .saysHowManyFound(found.map(\.id), isSearching: !query.isEmpty)
         .searchable(text: $query, prompt: "搜尋器材")
         .searchFocused($isTyping)
         .toolbar {

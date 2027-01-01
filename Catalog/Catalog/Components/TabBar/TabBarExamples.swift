@@ -115,6 +115,7 @@ private struct SearchOfApp: View {
             }
         }
         .contentState(words.isEmpty || !items.isEmpty || !courses.isEmpty ? .ready : .noSearchResults(words))
+        .saysHowManyFound(items.map(\.id) + courses.map(\.id), isSearching: !words.isEmpty)
         .navigationTitle("搜尋")
     }
 

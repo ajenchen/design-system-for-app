@@ -68,7 +68,8 @@ private struct LongHeader: View {
 
 private struct WrittenHeader: View {
     @State private var name = "屋頂菜園換土"
-    @State private var day = SampleData.today
+    /// The first Saturday of April.
+    @State private var day = Calendar.current.date(byAdding: .day, value: 26, to: SampleData.today) ?? SampleData.today
     @FocusState private var isWriting: Bool
 
     var body: some View {

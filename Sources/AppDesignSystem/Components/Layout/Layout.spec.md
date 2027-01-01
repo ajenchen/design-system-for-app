@@ -86,7 +86,7 @@
 | 寫了補充又寫了說明的 `ItemRow` | 自己就靠上 |
 | 單獨一列：沒載到的一區、文字旁的按鈕 | 元件量自己這一次的字。好幾個排在一起的（留言、附件）就是一組 |
 | 選人的清單 `PeoplePicker` | 每一列量自己的字，見 PeoplePicker 規格的「名字很長」 |
-| 最大的五種字級 | 每一組都靠上 |
+| 最大的五種字級 | 每一組都靠上。`Toggle` 的開關照 iOS，在整列中間 |
 
 選了站法就要有的答案，和唯一的例外（使用者：一列的排法）：
 
@@ -133,7 +133,7 @@
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 清單外面的左右邊距 | `.pageMargins()`：跟同一個畫面的 `List` 和大標題一樣，數字向系統問 | 有：但是只有 UIKit 讀得到，[`systemMinimumLayoutMargins`](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)。SwiftUI 的 [`scenePadding`](https://developer.apple.com/documentation/swiftui/view/scenepadding(_:))、`padding`、`safeAreaPadding` 在 iPad 上都是 16，`contentMargins` 是 0（`layout-margins-ios`） | iPad 的清單和大標題是 20，用 16 就差 4 | Apple 規範：[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」。實測：page-margin-left、page-margin-right、sidebar-margin-left、sidebar-margin-right |
-| 橫向捲動的一排，在 iPhone Duo 的哪裡停 | `.pageMargins(for: .scrollContent)`：停在時間和按鈕那一欄前面，跟卡片的邊一樣；那一欄換邊，也跟著換（[`toolbarVerticalEdge`](https://developer.apple.com/documentation/swiftui/environmentvalues/toolbarverticaledge)）。iPhone、iPad 沒有那一欄，照舊滑到螢幕邊；27.1 以前也沒有 | 有：`ScrollView` 一直捲到螢幕邊，字就排到時間底下（`ioslayout-grey-buttons-duo-folded`） | 字被時間蓋住，看不到也點不到 | Apple 規範：[Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Use safe areas to make sure controls don’t cover your content, including controls on the opposite edge」；測試：testFiltersEndBeforeTheClock、testPicturesEndBeforeTheClock、testPicturesScrollToTheEdge |
+| 橫向捲動的一排，在 iPhone Duo 的哪裡停 | `.pageMargins(for: .scrollContent)`：停在時間和按鈕那一欄前面，跟卡片的邊一樣；那一欄換邊，也跟著換（[`toolbarVerticalEdge`](https://developer.apple.com/documentation/swiftui/environmentvalues/toolbarverticaledge)）。iPhone、iPad 沒有那一欄，照舊滑到螢幕邊；27.1 以前也沒有 | 有：`ScrollView` 一直捲到螢幕邊，字就排到時間底下 | 字被時間蓋住，看不到也點不到 | Apple 規範：[Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Use safe areas to make sure controls don’t cover your content, including controls on the opposite edge」；測試：testFiltersEndBeforeTheClock、testPicturesEndBeforeTheClock、testPicturesScrollToTheEdge |
 | 側欄旁邊、橫放 iPhone 的清單，左右的距離 | 跟沒有橫條時一樣，iPad 20，iPhone 16；有沒有卡片都一樣 | 有：`List` 自己留，但是會留錯 | 清單一加 `.safeAreaBar`，那一邊就變成 8，打開的 iPhone Duo 變成 0；沒有卡片的清單，字就跟標題和那一排對不齊 | iOS 壞掉：iosfaults-list-beside-sidebar；測試：testABarDoesNotMoveTheCards |
 | 跟別的東西並排的清單，靠著那個東西的那一邊 | 跟清單自己佔整頁時一樣：iPad 和打開的 iPhone Duo 20，iPhone 16；有沒有卡片都一樣 | 有：`List` 自己留，但是會留錯：iOS 27.1 的模擬器，iPad 橫放只留 8，打開的 iPhone Duo 是 0（`layout-arrangement-ios-duo`）；27.3 的 iPad 也是 0 | 卡片貼著旁邊的圖，左右也不一樣寬。Apple 沒有寫這裡該多遠，是推導的：清單靠著頁面的邊時 iOS 給多少，這裡就給多少 | iOS 壞掉：iosfaults-list-beside-picture；實測：page-margin-left、page-margin-right；測試：testABarDoesNotMoveTheCards |
 | 比螢幕長一點的清單，最後一列下面 | `.segmentedBar` 和 `.filterBar` 多留一點，剛好讓清單停得住。清單夠長、放得下、或標題是小的時候，都不多留 | 有：大標題收起不到一半，放開手就再打開，清單跟著退回去。標題下面固定的那一排，iOS 沒有算進去 | 清單退回去，最後一列就留在搜尋欄後面，沒有辦法看 | iOS 壞掉：iosfaults-list-comes-back；測試：testLastRowCanBeSeen |

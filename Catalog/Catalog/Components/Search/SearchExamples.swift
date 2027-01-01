@@ -26,11 +26,7 @@ private struct Results: View {
         List(items) { EquipmentRow(item: $0) }
             .contentState(items.isEmpty ? .noSearchResults(query) : .ready)
             .navigationTitle("器材")
-            // That nothing was found says `contentState`.
-            .onChange(of: items.map(\.id)) {
-                guard !items.isEmpty, items.count < SampleData.equipment.count else { return }
-                AccessibilityNotification.Announcement("找到\(items.count)件").post()
-            }
+            .saysHowManyFound(items.map(\.id), isSearching: items.count < SampleData.equipment.count)
     }
 }
 

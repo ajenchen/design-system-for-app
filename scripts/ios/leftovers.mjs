@@ -6,7 +6,7 @@
 //   3. trials: words such as 「量完就拿掉」, `Temporary:` or TODO, and code in a comment
 //   4. the same long sentence in two specifications or documents, the same number for the same distance in two Swift files,
 //      and the same words of ours in two `.xcstrings`
-//   5. a pointer to a part of a document, to a file or to an `npm run …` that does not exist. `ios:basis` looks at the ones from
+//   5. a pointer to a part of a document, to a file, to a picture or to an `npm run …` that does not exist. `ios:basis` looks at the ones from
 //      one specification to another; this also reads the documents, the scripts and what the Swift files say about themselves
 //   6. what the user decided, when the document and the tools say it differently, and a picture without its source (origins.mjs)
 //
@@ -14,11 +14,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { basename, dirname, extname, join, posix } from 'node:path'
-import { faultSet } from '../../apps/template/src/ios/graph.ts'
+import { devices, faultSet } from '../../apps/template/src/ios/graph.ts'
 import { allowedByUser, jobHeading } from '../../apps/template/src/ios/not-native.ts'
 import { ownScripts } from '../../packaging/cli/product.mjs'
 import { withoutSource } from './origins.mjs'
 import { filesOfGit, root } from './project.mjs'
+import { hasMeasure, hasScreen } from './proofs.mjs'
 import { withoutComments } from './swift-names.mjs'
 import { reasons } from './swift-rules.mjs'
 
@@ -234,6 +235,17 @@ const link = /\]\((?!https?:|mailto:|#)([^)\s#]*[./][^)\s#]*)(?:#[^)]*)?\)/g
 const command = /\bnpm run (?:-s |--silent )?([a-z][\w-]*(?::[\w-]+)*)(?![\w:])/g
 const pathInText = /(?<![\w@./<*$}-])((?:[\w@.-]+\/)+[\w@.+-]+\.(?:swift|mjs|ts|tsx|md|json|sh|yml|xcstrings))(?![\w*/<-])/g
 
+const picture = /`([a-z]\w*)-([a-z0-9-]+)(?:\/[\w-]+)?`/g
+const suffix = new RegExp(`(?:${Object.values(devices).map((device) => device.suffix).filter(Boolean).join('|')})$`)
+/** An example that somebody took away, and a rule that still rests on its picture. Tests record some under a name of their own. */
+function gone(everything) {
+  const examplesOf = new Map(everything.filter(({ file }) => file.endsWith('.examples.json')).map(({ text }) => JSON.parse(text))
+    .map(({ component, examples }) => [component.toLowerCase(), examples.map(({ id }) => id)]))
+  const tests = everything.filter(({ file }) => file.includes('UITests/')).map(({ text }) => text).join('\n')
+  return ([, component, id]) => examplesOf.has(component) && ![id, id.replace(suffix, '')].some((one) => examplesOf.get(component).includes(one))
+    && !hasScreen(`${component}-${id}`) && !hasMeasure(`${component}-${id}`) && !tests.includes(`"${component}-${id}`)
+}
+
 /** What a document can be asked for: its headings and the first cells of its rows, also only up to 「：」 or 「，」. */
 const partsOf = (text) => new Set(text.split('\n').flatMap((line) => {
   const heading = /^#{1,6} (.+)$/.exec(line)?.[1]?.trim()
@@ -249,6 +261,7 @@ function pointsNowhere(everything) {
   const [all, texts] = [everything.map(({ file }) => file), new Map(everything.map(({ file, text }) => [file, text]))]
   const files = everything.filter(({ file }) => isDocument(file) || isOwnSwift(file) || isScript(file) || /^(?:packaging\/template\/(?:.*\/)?)?README\.md$/.test(file))
   const commands = Object.keys({ ...JSON.parse(texts.get('package.json')).scripts, ...ownScripts })
+  const isGone = gone(everything)
   const found = (name) => all.filter((file) => file === name || file.endsWith(`/${name}`))
   const parts = new Map()
   const partsIn = (file) => parts.get(file) ?? parts.set(file, partsOf(texts.get(file) ?? '')).get(file)
@@ -268,7 +281,8 @@ function pointsNowhere(everything) {
       .filter((one) => !all.includes(posix.normalize(join(dirname(file), one))))
       .map((one) => `${where}｜沒有 ${one} 這個檔案`)
     const toCommands = [...line.matchAll(command)].filter(([, one]) => !commands.includes(one)).map(([, one]) => `${where}｜沒有 npm run ${one}`)
-    return [...new Set([...toParts, ...toFiles, ...toLinks, ...toCommands])]
+    const toPictures = isDocument(file) || isOwnSwift(file) ? [...line.matchAll(picture)].filter(isGone).map(([name]) => `${where}｜沒有 ${name} 這張圖`) : []
+    return [...new Set([...toParts, ...toFiles, ...toLinks, ...toCommands, ...toPictures])]
   }))
 }
 
@@ -364,7 +378,7 @@ export function selftest() {
     '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': [['Sources/AppDesignSystem/Example.xcstrings', JSON.stringify({ strings: { [known]: {} } }), 'Common']],
     '同一段程式寫在兩個地方：做成一個，兩邊都用它': [['Sources/AppDesignSystem/Example.swift', textOf('/Tag.swift'), 'Sources']],
     '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': [[twin, `# Example\n\n${'很長'.repeat(2200)}\n`]],
-    '指到不存在的地方': [`見 Layout 規格的「${'沒有這一段'}」。`, `見 governance/overlay.md「${'沒有這一段'}」。`, `見 docs/${'ios-nothing'}.md。`, `見[說明](${'nothing'}.md)。`, `跑 npm run ${'ios:nothing'}。`].map((text) => [twin, text]),
+    '指到不存在的地方': [`見 Layout 規格的「${'沒有這一段'}」。`, `見 governance/overlay.md「${'沒有這一段'}」。`, `見 docs/${'ios-nothing'}.md。`, `見[說明](${'nothing'}.md)。`, `跑 npm run ${'ios:nothing'}。`, `看得到（\`tag-${'nobody'}\`）。`].map((text) => [twin, text]),
     '使用者決定的，兩個地方寫得不一樣': [['governance/overlay.md', textOf('governance/overlay.md').replace('分類色、', '')]],
   }
   for (const [title, cases] of Object.entries(broken)) {
