@@ -194,7 +194,16 @@ final class TextView: UITextView {
         else { return }
         // The keyboard has to know what is in front of the cursor.
         inputDelegate?.textWillChange(self)
-        textStorage.replaceCharacters(in: words, with: new.words)
+        // Only what is different gives way, such as the marker. iOS loses its place in words that are replaced, and what
+        // somebody writes next would come in front of them.
+        let same = zip(old.words.string.utf16.reversed(), new.words.string.utf16.reversed()).prefix { $0 == $1 }.count
+        let first = new.words.attributedSubstring(from: NSRange(location: 0, length: new.words.length - same))
+        textStorage.beginEditing()
+        textStorage.replaceCharacters(in: NSRange(location: place, length: words.length - same), with: first)
+        new.words.enumerateAttributes(in: NSRange(location: first.length, length: same)) { look, part, _ in
+            textStorage.setAttributes(look, range: NSRange(location: place + part.location, length: part.length))
+        }
+        textStorage.endEditing()
         inputDelegate?.textDidChange(self)
         selectedRange = NSRange(location: new.cursor, length: 0)
         typingAttributes = new.look

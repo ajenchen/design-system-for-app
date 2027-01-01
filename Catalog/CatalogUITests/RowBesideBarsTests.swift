@@ -37,7 +37,7 @@ final class RowBesideBarsTests: XCTestCase {
             pause(1)
         }
         XCTAssertLessThanOrEqual(last.frame.maxX, side + 1, "The last one stays below the clock")
-        try recorder.shoot("last")
+        try recorder.shoot("largest-last")
         try recorder.finish()
     }
 
