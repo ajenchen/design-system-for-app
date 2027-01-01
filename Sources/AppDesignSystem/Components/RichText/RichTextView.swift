@@ -178,6 +178,33 @@ final class TextView: UITextView {
         delegate?.textViewDidChange?(self)
     }
 
+    /// A line, where the cursor is in it, and how what is typed there looks.
+    struct Line {
+        let words: NSAttributedString
+        let cursor: Int
+        let look: [NSAttributedString.Key: Any]
+    }
+
+    /// Words of ours in the place of a line are one step: taken back, the line is as it was written.
+    func replace(_ old: Line, with new: Line, at place: Int) {
+        let words = NSRange(location: place, length: old.words.length)
+        // The app may have given another text since.
+        guard NSMaxRange(words) <= textStorage.length,
+              textStorage.attributedSubstring(from: words).string == old.words.string
+        else { return }
+        // The keyboard has to know what is in front of the cursor.
+        inputDelegate?.textWillChange(self)
+        textStorage.replaceCharacters(in: words, with: new.words)
+        inputDelegate?.textDidChange(self)
+        selectedRange = NSRange(location: place + new.cursor, length: 0)
+        typingAttributes = new.look
+        undoManager?.registerUndo(withTarget: old.words) { [weak self, old] _ in
+            guard let self else { return }
+            replace(new, with: old, at: place)
+            delegate?.textViewDidChange?(self)
+        }
+    }
+
     // MARK: Formats
 
     // iOS tells its delegate about typed text only.
@@ -241,6 +268,27 @@ final class RichTextModel: NSObject {
     }
 
     // MARK: Lists
+
+    /// Somebody has typed a marker: from here on the line belongs to a list, as it does when it is opened again.
+    private func beginList() {
+        guard let view, view.markedTextRange == nil, list(in: view.typingAttributes) == nil else { return }
+        let line = (view.text as NSString).paragraphRange(for: view.selectedRange)
+        // Further behind, the marker is one that somebody has taken back.
+        guard let marker = ListMarker.at(startOf: text(in: line)),
+              view.selectedRange == NSRange(location: line.location + marker.length, length: 0)
+        else { return }
+        let written = view.textStorage.attributedSubstring(from: line)
+        let item = NSMutableAttributedString(attributedString: written)
+        item.deleteCharacters(in: NSRange(location: 0, length: marker.length))
+        let style = NSParagraphStyle.line(of: marker.list(after: list(before: line)))
+        item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
+        var look = view.typingAttributes
+        look[.paragraphStyle] = style
+        view.replace(
+            .init(words: written, cursor: marker.length, look: view.typingAttributes),
+            with: .init(words: item, cursor: 0, look: look), at: line.location
+        )
+    }
 
     private func list(before lines: NSRange) -> NSTextList? {
         guard let view, lines.location > 0 else { return nil }
@@ -414,18 +462,13 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
 
 extension RichTextModel: UITextViewDelegate {
     func textViewDidChange(_ view: UITextView) {
-        // Somebody types a marker: from here on the line belongs to a list, as it does when it is opened again.
-        let line = (view.text as NSString).paragraphRange(for: view.selectedRange)
-        if view.markedTextRange == nil, list(in: view.typingAttributes) == nil,
-           let marker = ListMarker.at(startOf: text(in: line)),
-           let written = view.textRange(NSRange(location: line.location, length: marker.length)) {
-            view.replace(written, withText: "")
-            let rest = NSRange(location: line.location, length: line.length - marker.length)
-            let style = NSParagraphStyle.line(of: marker.list(after: list(before: line)))
-            view.textStorage.addAttribute(.paragraphStyle, value: style, range: rest)
-            view.typingAttributes[.paragraphStyle] = style
+        var stored = view.attributedText.stored
+        // Only what somebody types begins a list. A marker that an undo brings back stays as it was written.
+        let undo = view.undoManager, isStep = undo?.isUndoing == true || undo?.isRedoing == true
+        if !isStep, stored.characters.count > text?.characters.count ?? 0 {
+            beginList()
+            stored = view.attributedText.stored
         }
-        let stored = view.attributedText.stored
         let new = stored == start?.stored ? start?.given ?? stored : stored
         guard new != text else { return }
         text = new

@@ -202,6 +202,61 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("written")
     }
 
+    /// A list that a typed marker has begun is a step of its own. ⌘Z brings the marker as it was written, and it stays
+    /// one, whatever is typed behind it. Step by step the text gets empty, and ⇧⌘Z does everything again.
+    func testTypedListIsTakenBack() throws {
+        let recorder = try show("RichText/empty", as: "typed-back"), app = recorder.app
+        let editor = app.textViews["借用須知"], text = { editor.value as? String ?? "" }
+        // Presses until the text says this, and not for ever.
+        let press = { (keys: XCUIElement.KeyModifierFlags, words: String) in
+            var said: [String] = []
+            repeat {
+                app.typeKey("z", modifierFlags: keys)
+                self.pause(0.5)
+                said.append(text())
+            } while said.last != words && said.count < 8
+            print("TYPED until '\(words)': \(said)")
+            XCTAssertEqual(said.last, words, "\(said)")
+        }
+        let isStored = { (words: String) in
+            XCTAssertTrue(app.staticTexts[words].waitForExistence(timeout: 5), "\(words)\n\(app.debugDescription)")
+        }
+        for (name, marker) in [("dash", "- "), ("number", "1. ")] {
+            if name != "dash" { try recorder.restart(scene: "RichText/empty") }
+            XCTAssertTrue(editor.waitForExistence(timeout: 20))
+            editor.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+            app.typeText(marker)
+            XCTAssertEqual(text(), "", "No list begins")
+            try recorder.shoot("\(name)-begun")
+            press(.command, marker)
+            press([.command, .shift], "")
+            app.typeText("手套")
+            isStored(marker + "手套")
+            XCTAssertEqual(text(), "手套", "The list is not there again")
+
+            press(.command, marker)
+            press(.command, "")
+            press([.command, .shift], "手套")
+            isStored(marker + "手套")
+
+            // What is typed next looks like what is there: first an item of the list, then words behind a marker.
+            press(.command, "")
+            app.typeText("鞋子")
+            isStored(marker + "鞋子")
+            XCTAssertEqual(text(), "鞋子", "The item has left its list")
+            press(.command, marker)
+            app.typeText("手套")
+            XCTAssertEqual(text(), marker + "手套", "The marker is a list again")
+            try recorder.shoot("\(name)-written")
+            app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2))
+            XCTAssertEqual(text(), marker, "The marker is a list again")
+            press(.command, "")
+            app.typeText("鞋子")
+            isStored("鞋子")
+        }
+    }
+
     /// 「加入連結」 is in the menu of the selected text. A sheet asks for the address, and the text has the keyboard
     /// again afterwards. When nobody writes any more, a finger that stays on the same word brings a menu with
     /// 「編輯連結」.
