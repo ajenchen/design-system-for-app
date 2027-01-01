@@ -53,7 +53,10 @@ struct BelowCards {
             case .barFree: [64]
             case .filters: [10, 30, 64, 78]
             case .filtersPlain: [10, 64]
-            case .filtersSmall, .filtersFree, .filtersColumn, .segments: [64]
+            // An iPhone Duo takes the whole bar away while people scroll down, and it is 58 high. Without it a list
+            // that is too long by less fits at once.
+            case .filtersSmall: [30, 54, 64]
+            case .filtersFree, .filtersColumn, .segments: [64]
             }
         }
     }

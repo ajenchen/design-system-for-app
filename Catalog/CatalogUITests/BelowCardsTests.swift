@@ -29,10 +29,13 @@ final class BelowCardsTests: XCTestCase {
             let free = isBelow ? field.frame.minY - 20 : app.window.frame.maxY - bar
             let row = app.cells.containing(.staticText, identifier: "最後一列").firstMatch
             let last = row.exists ? row.frame.maxY : .infinity
-            print("BELOW \(name) last \(last) free \(free) | \(before) | \(next.value as? String ?? "?")")
+            let after = next.value as? String ?? "?"
+            print("BELOW \(name) last \(last) free \(free) | \(before) | \(after)")
             if name.hasSuffix("-64") { try recorder.shoot(name) }
             if name.hasPrefix("filters") || name.hasPrefix("segments") {
                 XCTAssertLessThanOrEqual(last, free + 1, "\(name): nobody can read the last row")
+                pause(0.5)
+                XCTAssertEqual(next.value as? String, after, "\(name): the bar or the list still moves")
             }
             next.tap()
         }

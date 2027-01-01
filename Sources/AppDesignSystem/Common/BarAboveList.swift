@@ -109,8 +109,10 @@ private struct ListTop: Equatable {
     return ListTop(hasCards: hasCards, isCard: hasCards && isCard)
 }
 
-/// Whether part of the title bar goes away while people scroll: a large title, or the whole bar on a folded iPhone Duo,
-/// where the clock stands beside the page.
+/// Whether iOS may bring a list back with its title: a large one opens again together with the list. An iPhone Duo, open
+/// or folded, takes the whole bar away while people scroll down, also with a small title, and brings it back alone. The
+/// list stays at its last row, between 10 and 78 too long: `plain`, `bar`, `filtersSmall` in `testLastRowCanBeSeen`. So a
+/// small title needs nothing from us there either. A folded one still gets it, which only leaves more free below.
 @MainActor private func titleGoesAway(above view: UIView) -> Bool? {
     guard let window = view.window, let screen = view.controllerAround else { return nil }
     guard let pages = screen.navigationController else { return false }
