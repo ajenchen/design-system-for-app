@@ -12,7 +12,8 @@
 //             every list with a bar
 //   一列      a part of a row does not stand where 「一列的排法」 there puts it: row-places.mjs
 //   出了那一列 something in a row reaches over the edge of that row, so it is cut or lies on the next one
-//   擠成一條  words stand in a strip that is narrower than one letter, as in a popover whose list has not said how large it is
+//   擠成一條  words stand in a strip that is narrower than one letter, or a popover is too small for any, because the list in it
+//             has not said how large it is
 //   時間底下  a row that scrolls sideways on an iPhone Duo goes on below the clock and the buttons at the side, which cover it
 //   標題兩次  a bar shows its small title and keeps the room of the large one, which iOS then draws over the first row
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
@@ -123,11 +124,11 @@ function outOfRow({ things }) {
   return [...out.values()]
 }
 
-/** Words that somebody should see and nobody can read. Whoever looks for them by their name still finds them. */
+/** Words that somebody should see and nobody can read. Whoever looks for them by their name still finds them. Popovers begin at 240. */
 function squeezed({ things, screen }) {
-  return things.filter(({ type, label, x, y, width, right, bottom }) => type === 'Text' && [...label].length > 2 && width > 0 && width < 12
-    && right > screen.x && x < screen.right && bottom > screen.y && y < screen.bottom)
-    .map((one) => ({ kind: '擠成一條', a: one, b: { type: '一個字的寬', label: '' }, by: one.width }))
+  const isTooSmall = ({ type, label, width }) => width > 0 && (type === 'Popover' ? width < 150 : type === 'Text' && [...label].length > 2 && width < 12)
+  const isSeen = ({ x, y, right, bottom }) => right > screen.x && x < screen.right && bottom > screen.y && y < screen.bottom
+  return things.filter((one) => isTooSmall(one) && isSeen(one)).map((one) => ({ kind: '擠成一條', a: one, b: { type: '看得到的寬', label: '' }, by: one.width }))
 }
 
 /** Beside the cards of an iPhone Duo iOS keeps this much for the clock and the buttons, folded and open on its side. */
@@ -320,10 +321,11 @@ function provesTitledTwice() {
 
 /** The card of an event as it was on iPad, as it should be, and a short mark or words beside the screen, which are right. */
 function provesSqueezed() {
-  const hits = (label, frame) => squeezed(read({ screen: [0, 0, 820, 1180], system: { type: 'Popover', frame: [300, 400, 68, 68], children: [
+  const hits = (size, label, frame) => squeezed(read({ screen: [0, 0, 820, 1180], system: { type: 'Popover', frame: [300, 400, size, 300], children: [
     { type: 'Text', label, frame },
   ] } })).length
-  assert.deepEqual([hits('每週會議', [332, 410, 4, 48]), hits('每週會議', [332, 410, 120, 22]), hits('14', [332, 410, 4, 22]), hits('每週會議', [900, 410, 4, 48])], [1, 0, 0, 0])
+  assert.deepEqual([hits(68, '每週會議', [332, 410, 4, 48]), hits(68, '', [332, 410, 4, 48]), hits(320, '每週會議', [332, 410, 120, 22])], [2, 1, 0])
+  assert.deepEqual([hits(320, '14', [332, 410, 4, 22]), hits(320, '每週會議', [900, 410, 4, 48])], [0, 0])
 }
 
 /** The second of two chosen rows in a table, as it was in dark mode, and the first one. */
