@@ -51,7 +51,7 @@
 - 較新的 iOS 才有的 API 用 `if #available` 包起來，沒有時的樣子要一樣好用。
 - 畫面寫在 `apps/<app>/<App>/`，Xcode 會自己加入。第一個畫面外面要留著 `RecordingStage`，錄影才能重來。
 
-「決定」是「自己做」的才自己做，用「照誰做」那一格量到的數字。這些，和使用者明確要求的其他不同，寫在 `apps/<app>/custom.json`。`code` 是那一整行程式，`words` 一字不改；好幾行就寫好幾項；那一行改掉了，這一項也拿掉：
+「決定」是「自己做」的才自己做。動工前先把「照誰做」的畫面拍齊、量完：每一種東西、裝置、字級和深色。每個數字寫從哪張圖量的；缺圖的先不做。這些，和使用者明確要求的其他不同，寫在 `apps/<app>/custom.json`。`code` 是那一整行程式，`words` 一字不改；好幾行就寫好幾項；那一行改掉了，這一項也拿掉：
 
 ```json
 [
@@ -85,20 +85,20 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 4. 換一種情況還對嗎：最長的字、最大字級、深色、從右到左、轉向、捲過、iPad、iPhone Duo 的每一種拿法；沒有、一個、很多個；離線、載入中、做錯了、沒有權限？
 5. 按下去以後呢：看得到結果、回得去嗎？寫的字會不會不見、會不會做兩次，游標停在哪裡？
 
-頁面下緣切掉的要捲才看得到，不算不見。
+頁面下緣切掉的不算不見。
 
 他用 `-- --read <哪些> <誰> <幾處要改>` 記下來，改過的再看一次。沒有要改的，`npm run ios:check -- --release` 也沒有問題，才算完成。
 
 ## 在 Linux 做什麼，在 Mac 做什麼
 
-寫程式和檢查都在 Linux，只要連得到公司的 npm 鏡像。只有錄影和上傳需要 Mac。
+寫程式和檢查在 Linux，只要連得到公司的 npm 鏡像；錄影和上傳要 Mac。
 
 | 在 Linux（Mac 也可以） | 用途 |
 |---|---|
 | `npm run ios:check` | 檢查程式、`plan.md`、`custom.json` 和畫面。找得到沒有人寫過的名稱（要連得到 Apple）和元件庫沒有的參數；別的 Swift 的錯，到 Mac 建置時才知道。還沒寫、還沒錄的只列出來 |
 | `npm run ios:check -- --release` | 上傳前用：現在的程式每個流程都錄過，每個改動都有人看過 |
-| `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。還沒錄的流程先列出每個畫面用的元件。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
-| `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案，斷網也能打開 |
+| `npm run ios:storybook` | 看流程圖和 Dev Mode。元件庫每個元件的圖、規格和 Dev Mode 也在這裡。開著時改了 flow.json，執行 `npm run ios:stories` 更新 |
+| `npm run ios:build-storybook` | 做出可以放到網站的 Storybook，在 `build/storybook`。加上 `-- --package` 裝成一個檔案 |
 | `npm run ios:check-storybook` | 用瀏覽器檢查 Dev Mode 顯示的就是錄到的。元件庫的只看一個，`-- --library` 看全部 |
 | `npm run ios:handoff` | 把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac。只錄改過的流程；`-- --all` 錄全部，`-- --only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 換裝置，`all` 是每一種 |
 | `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影。那裡建置失敗，就說出 Xcode 說的錯 |
@@ -108,7 +108,7 @@ app 用哪種語言錄，寫在 `app-design-system.json` 的 `language`，例如
 | `tar -xzf <產品>-for-mac.tgz && bash <產品>/record.sh` | 建置一次，錄下流程，在旁邊放一個要帶回去的檔案。只要 Xcode 27 和它的 iOS 模擬器，不需要 Node.js、npm、git 或網路。怎麼裝在套件的 `README.md` |
 | Xcode 的 Product → Archive | 上傳 |
 
-在 Mac 上改了程式（建置時的錯、簽署的團隊、版本），要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在那台 Mac 上的，不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert` 轉成 Storybook 的格式。
+在 Mac 上改了程式（建置時的錯、簽署的團隊），要改回 Linux 的 repo，再打包一次；`record.sh` 會列出改過的檔案。程式就在那台 Mac 上的，不用打包：`npm run ios:record -- --changed` 錄完，再 `npm run ios:convert` 轉成 Storybook 的格式。
 
 升級：`npm exec --package=@qijenchen/app-design-system@<版號> -- app-design-system-update`，再 `npm run setup:all`，看過畫面後開 PR。範本來的檔案會跟著升級，產品改過的只列出來。只升了一個套件，`ios:check` 會說要跑哪一行；網頁先升級設計系統、顏色真的變了，它會列出來。
 
