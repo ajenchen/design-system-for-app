@@ -52,8 +52,11 @@ final class TextBehaviourTests: XCTestCase {
         let recorder = try show("Stepper/typing", as: "whole-number"), app = recorder.app
         try recorder.restart(.largest)
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
-        let field = app.textFields.firstMatch, buttons = app.steppers.firstMatch.buttons.firstMatch.frame
+        let field = app.textFields.firstMatch, stepper = app.steppers.firstMatch
+        let buttons = stepper.buttons.firstMatch.frame
         XCTAssertEqual([field.label, field.value as? String], ["傳單", "120張"])
+        let names = [stepper.label] + stepper.buttons.allElementsBoundByIndex.map(\.label)
+        XCTAssertEqual(names, ["傳單", "傳單, 減量", "傳單, 增量"], "VoiceOver says the name once")
         let below = CGRect(
             x: field.frame.minX - 4, y: field.frame.minY, width: buttons.minX - field.frame.minX,
             height: app.cells.firstMatch.frame.maxY - field.frame.minY - 1
