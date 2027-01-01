@@ -217,6 +217,9 @@
         "example": "layout-bottom-library",
         "from": "Application",
         "to": "CommentComposer(留言)"
+      },
+      "except": {
+        "ipad": "iOS 的工具列在 iPad 上比「訊息」的輸入列靠邊，我們照「訊息」，量在 Comment 的 composer-rest-side、composer-rest-bottom"
       }
     },
     {
@@ -232,6 +235,9 @@
         "example": "comment-composer",
         "from": "Application",
         "to": "CommentComposer(留言)"
+      },
+      "except": {
+        "ipad": "iOS 的工具列在 iPad 上比「訊息」的輸入列靠邊，我們照「訊息」，量在 Comment 的 composer-rest-side、composer-rest-bottom"
       }
     },
     {
@@ -247,6 +253,9 @@
         "example": "layout-field-in-tabs",
         "from": "Application",
         "to": "CommentComposer(留言)"
+      },
+      "except": {
+        "ipad": "iOS 的工具列在 iPad 上比「訊息」的輸入列靠邊，我們照「訊息」，量在 Comment 的 composer-rest-side、composer-rest-bottom"
       }
     },
     {

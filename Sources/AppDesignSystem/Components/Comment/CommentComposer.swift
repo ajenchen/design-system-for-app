@@ -17,8 +17,6 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
     @State private var place = FloatingPlace()
     @ScaledMetric(relativeTo: .body) private var lineHeight = CommentField.lineHeight
 
-    /// To the sides and to the keyboard, while somebody types.
-    private let whileTyping: CGFloat = 16
     /// The button to send is 38 wide and 28 high: its symbol, and what iOS adds around it, 10 at the sides and 5 above
     /// and below.
     private let sendWidth: CGFloat = 38
@@ -113,14 +111,17 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
             }
         }
         // Only the distances move. A text field that is measured while it is animated keeps a wrong height.
-        .animation(.default) { $0.padding(.horizontal, sides).padding(.bottom, below) }
+        .animation(.default) { $0.padding(.horizontal, sides).padding(.bottom, sides - place.homeIndicator) }
         // Behind the padding, so that what is measured always ends where the safe area begins.
         .onFloatingPlaceChange { place = $0 }
         .onChange(of: isReply) { if isReply { isFocused = true } }
     }
 
-    private var sides: CGFloat { place.isAboveKeyboard ? whileTyping : edge }
-    private var below: CGFloat { place.isAboveKeyboard ? whileTyping : place.below(edge: edge) }
+    /// To the sides, and to the keyboard or the lower edge of the screen. On a phone the field gets wider for somebody
+    /// who types, on iPad it does not: `conversation-lines-1`.
+    private var sides: CGFloat {
+        place.isAboveKeyboard && UIDevice.current.userInterfaceIdiom == .phone ? 16 : edge
+    }
 
     private func sendButton(canSend: Bool) -> some View {
         Button(action: send) {

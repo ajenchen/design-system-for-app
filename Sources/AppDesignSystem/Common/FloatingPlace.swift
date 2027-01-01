@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 
 /// Where the field for a comment floats at the bottom of a screen: as in Messages, as far from the lower edge as from
-/// the sides, and closer to the keyboard while somebody writes. Rules and measures: Layout.spec.md.
+/// the sides, and on a phone closer to the keyboard while somebody writes. Rules and measures: Layout.spec.md.
 struct FloatingPlace: Equatable {
-    /// How much of the lower edge the home indicator takes.
+    /// How much of the lower edge the home indicator takes. Nothing above a keyboard.
     var homeIndicator: CGFloat = 0
     /// Only the keyboard takes more room than the home indicator: a page with such a field hides the tab bar.
     var isAboveKeyboard = false
@@ -19,20 +19,19 @@ struct FloatingPlace: Equatable {
     ///   - window: Of the window alone, which is the home indicator.
     init(taken: CGFloat, window: CGFloat) {
         isAboveKeyboard = taken > window + Self.leastDifference
-        homeIndicator = taken > window / 2 ? window : 0
-    }
-
-    /// The distance to add below, starting from the safe area. It is negative where the home indicator already takes
-    /// more than iOS leaves below its own bars. On iPad iOS goes no deeper than the safe area, 20.
-    func below(edge: CGFloat) -> CGFloat {
-        homeIndicator > 0 ? min(edge, homeIndicator) - homeIndicator : edge
+        homeIndicator = !isAboveKeyboard && taken > window / 2 ? window : 0
     }
 }
 
 extension EnvironmentValues {
-    /// How far something that floats stays from the sides, and from the lower edge of the screen without a keyboard: 28.
-    /// Where iOS puts the clock and its bars into a column at the side, as on iPhone Duo, it keeps 24 itself.
-    var floatingEdge: CGFloat { hasBarsAtSide ? 24 : 28 }
+    /// How far something that floats stays from the sides, and from the lower edge of the screen without a keyboard: as
+    /// in Messages 28, and 22 on iPad. Where iOS puts the clock and its bars into a column at the side, as on iPhone
+    /// Duo, it keeps 24 itself. No bar and no margin of iOS gives these to what is not its own.
+    var floatingEdge: CGFloat {
+        // `conversation-rest` on iPad, upright and sideways.
+        if UIDevice.current.userInterfaceIdiom == .pad { return 22 }
+        return hasBarsAtSide ? 24 : 28
+    }
     /// iPhone Duo. A list starts directly below its title there, on the others 35 further down.
     var hasBarsAtSide: Bool { self[BarsAtSide.self] }
 }

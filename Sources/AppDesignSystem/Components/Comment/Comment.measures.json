@@ -64,6 +64,19 @@
       "ours": { "example": "comment-composer", "from": "Application", "to": "CommentComposer(留言)" }
     },
     {
+      "id": "composer-sideways-bottom",
+      "pair": "橫放、沒在打字時，輸入列到螢幕下緣",
+      "what": "inset-bottom",
+      "ios": {
+        "example": "system-screens", "screen": "conversation-rest-sideways",
+        "from": "Application", "to": "around: TextField(訊息)"
+      },
+      "ours": {
+        "example": "layout-card-margins-walk", "screen": "turned-cardsWithField",
+        "from": "Application", "to": "CommentComposer(留言)"
+      }
+    },
+    {
       "id": "composer-button-size",
       "pair": "輸入列旁邊的圓鈕，寬",
       "what": "width",

@@ -52,9 +52,10 @@
     {
       "id": "typing",
       "title": "正在打字",
-      "detail": "鍵盤打開時，輸入列往兩邊變寬，停在鍵盤上面。有字才有傳送鈕。",
+      "detail": "鍵盤打開時，輸入列往兩邊變寬，停在鍵盤上面。有字才有傳送鈕。iPad 上不變寬。",
       "tap": "留言",
-      "proof": true
+      "proof": true,
+      "devices": ["ipad"]
     },
     {
       "id": "long",
