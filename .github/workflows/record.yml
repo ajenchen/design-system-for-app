@@ -1,0 +1,34 @@
+# What GitHub does with the branch that `npm run ios:record` sends: each of its Macs runs the one command that a Mac of somebody
+# runs too, for one device, and gives back the file that it makes. github.mjs puts this file beside what is recorded, so the
+# repository there needs nothing. Another cloud needs only these two files of its own.
+name: Record the iOS apps
+on: push
+permissions:
+  contents: read
+jobs:
+  record:
+    name: Record ${{ matrix.device }}
+    # A Mac is free in a public repository only.
+    if: ${{ !github.event.repository.private }}
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone] # github.mjs writes those that have something to record
+    env:
+      RECORD_DEVICE: ${{ matrix.device }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      # After RECORD_SECONDS it packs what is finished. GitHub itself stops a Mac that hangs, and leaves no time for that.
+      - run: bash ./*/record.sh
+        timeout-minutes: 60
+        env:
+          RECORD_SECONDS: 3000
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: from-mac-${{ matrix.device }}
+          path: '*-from-mac.tgz'
+          retention-days: 3

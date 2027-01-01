@@ -1,0 +1,7 @@
+{
+  "app": ".",
+  "storyTitle": "Apps/community-classes/{product}/{flow}",
+  "componentTitle": "Apps/community-classes/元件/{group}/{component}",
+  "version": "0.1.0",
+  "recordOn": "ajenchen/design-system-for-app"
+}
