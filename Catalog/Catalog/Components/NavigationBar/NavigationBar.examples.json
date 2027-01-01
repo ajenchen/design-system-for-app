@@ -33,6 +33,28 @@
       "fullScreen": true
     },
     {
+      "id": "writing-actions",
+      "title": "邊寫邊有別的按鈕",
+      "detail": "iPhone Duo 摺起來打字時只放得下三顆按鈕，放不下的收進「更多」，✓ 最後才收。",
+      "fullScreen": true,
+      "proof": true,
+      "waitFor": "完成",
+      "devices": [
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "writing-format",
+      "title": "鍵盤上面還有「格式」",
+      "detail": "鍵盤多一排「格式」，iPhone Duo 摺起來時只放得下兩顆，✓ 也在「更多」裡。",
+      "fullScreen": true,
+      "proof": true,
+      "waitFor": "格式",
+      "devices": [
+        "duo-folded"
+      ]
+    },
+    {
       "id": "edit-as-a-whole",
       "title": "按「編輯」再改",
       "detail": "很少改、要改就整份一起改的東西：頁面只給人看，「編輯」打開跟新增同一張、已經填好的表單。",

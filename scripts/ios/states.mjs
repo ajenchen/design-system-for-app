@@ -195,7 +195,7 @@ function flowsFor({ flows }, { on, take }) {
   return flows.filter(({ name, flow }) => {
     const start = starts.get(name)
     if (start === undefined || seen.has(start) || !devicesOf(flow).includes(on)) return false
-    // The search is on the first page of a product, not on the page of one thing: `team-work/detail`.
+    // The search is on the first page of a product, not on the page of one thing.
     if (take === 'searching' && start.includes('/')) return false
     seen.add(start)
     return true

@@ -7,7 +7,7 @@
 //   app-design-system check               while somebody writes: what is not recorded yet is only listed
 //   app-design-system check --release     before an app is uploaded: every flow is recorded as it is now
 //   app-design-system check --ask         what somebody who did not make the app has to look at, and --read what they found: reading.mjs
-//   node scripts/ios/check-app.mjs        in the library itself: the Swift of the two products of its catalog, and every call in
+//   node scripts/ios/check-app.mjs        in the library itself: the Swift of the product in its catalog, and every call in
 //                                         its examples. With --apple also every name of iOS in them, which needs a network
 //
 // `npm run build` of the app runs it, so everything that builds the repository does: verify:consumer, the hook before a

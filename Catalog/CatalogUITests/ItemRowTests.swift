@@ -76,13 +76,12 @@ final class ItemRowTests: XCTestCase {
         continueAfterFailure = true
         let recorder = try ScreenRecorder("itemrow-open-words", scene: "ItemRow/arrows-in-columns")
         let app = recorder.app
-        // The page of 「團隊工作」 has a red date inside another text. In its `detail` a row is open from the start.
+        // The list of reports has a red date inside another text, and its first row is open from the start.
         let rows = [
             ("ItemRow/arrows-in-columns", "歸還露營燈", true, ["東館櫃台", "9:30", "2027"]),
-            ("team-work", "驗證碼第二次寄送沒有收到", true, ["MEM-128", "進行中"]),
-            ("team-work", "生日禮的通知寄了兩次", true, ["MEM-123", "昨天"]),
-            ("team-work", "驗證碼第二次寄送沒有收到", false, ["MEM-128", "進行中"]),
-            ("team-work/detail", "驗證碼第二次寄送沒有收到", false, ["MEM-128", "進行中"]),
+            ("List/reports", "冷氣在滴水", true, ["圖書室", "處理中"]),
+            ("List/reports", "投影機開不了", true, ["活動中心", "昨天"]),
+            ("List/reports", "冷氣在滴水", false, ["圖書室", "處理中"]),
         ]
         for (index, (scene, name, needsTap, words)) in rows.enumerated() {
             try recorder.restart(scene: scene)
@@ -101,18 +100,16 @@ final class ItemRowTests: XCTestCase {
         )
         try XCTSkipUnless(isWanted, "This run does not record it")
         continueAfterFailure = true
-        let recorder = try ScreenRecorder("itemrow-open-after-menu", scene: "team-work/detail")
+        let recorder = try ScreenRecorder("itemrow-open-after-menu", scene: "List/reports")
         let app = recorder.app
-        let name = "驗證碼第二次寄送沒有收到"
+        let name = "冷氣在滴水"
         XCTAssertTrue(title(name, in: app).waitForExistence(timeout: 20), app.debugDescription)
-        for (index, order) in ["期限", "建立時間"].enumerated() {
-            // The page beside the list has one too.
-            let menus = app.buttons.matching(identifier: "更多").allElementsBoundByIndex
-            try XCTUnwrap(menus.min { $0.frame.minX < $1.frame.minX }, app.debugDescription).tap()
+        for (index, order) in ["期限", "通報時間"].enumerated() {
+            app.buttons["更多"].firstMatch.tap()
             app.buttons.matching(identifier: order).onTop.tap()
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
             try recorder.shoot("after-\(index + 1)")
-            try checkWords([(name, ["MEM-128", "進行中"])], in: recorder)
+            try checkWords([(name, ["圖書室", "處理中"])], in: recorder)
         }
     }
 
@@ -123,14 +120,12 @@ final class ItemRowTests: XCTestCase {
         )
         try XCTSkipUnless(isWanted, "This run does not record it")
         continueAfterFailure = true
-        let recorder = try ScreenRecorder("itemrow-chosen-words", scene: "team-work")
+        let recorder = try ScreenRecorder("itemrow-chosen-words", scene: "List/reports")
         let app = recorder.app
-        app.buttons["更多"].firstMatch.tap()
-        app.buttons["選取"].firstMatch.tap()
+        app.buttons["編輯"].firstMatch.tap()
         // First the ones with marks and with a red date, last one with neither.
         let rows = [
-            ("忘記密碼的信要等十分鐘", ["MEM-124"]), ("生日禮的通知寄了兩次", ["MEM-123", "昨天"]),
-            ("深色模式的圖表看不清楚", ["MEM-127"]),
+            ("冷氣在滴水", ["圖書室"]), ("投影機開不了", ["活動中心", "昨天"]), ("樓梯的燈一直閃", ["東館"]),
         ]
         for (name, _) in rows {
             // The buttons at the bottom of an open iPhone Duo lie on the last rows, and would take the tap.

@@ -130,14 +130,6 @@ enum SampleData {
         "游子晴": 26,
         "瑪克西米利安娜．費瑟斯通豪－康斯坦丁諾普魯": 44,
         "Alexandria Montgomery-Featherstonehaugh": 21,
-        "張哲宇": 11,
-        "余品妍": 36,
-        "魏廷安": 14,
-        "莫庭瑋": 12,
-        "藍怡娜": 30,
-        "施佩君": 48,
-        "白書瑜": 68,
-        "高凱傑": 51,
     ]
 
     /// The picture of the person with this name.

@@ -13,26 +13,18 @@ CC0 只管攝影者的權利，不包括照片裡的人的肖像權。
 | 檔案 | 來源 | 作者 | 日期 | 授權 | 檢查碼 |
 |---|---|---|---|---|---|
 | `face-5.jpg` | [Pexels 61100](https://www.pexels.com/photo/woman-winter-grey-river-61100/) | Kristin Vogt | 2016-03-17 | CC0 1.0 | `4d04c7c2` |
-| `face-11.jpg` | [Pexels 69212](https://www.pexels.com/photo/man-wearing-black-and-red-checkered-long-sleeve-shirt-wearing-black-wayfarer-sunglasses-sitting-on-white-wooden-chair-69212/) | iiii iiii | 2016-04-06 | CC0 1.0 | `7702ca9b` |
-| `face-12.jpg` | [Pexels 91227](https://www.pexels.com/photo/man-young-happy-smiling-91227/) | Stefan Stefancik | 2016-04-30 | CC0 1.0 | `8ae92e6c` |
-| `face-14.jpg` | [Pexels 59576](https://www.pexels.com/photo/sunglasses-people-men-hat-59576/) | Caio | 2016-03-13 | CC0 1.0 | `dec60a8a` |
 | `face-17.jpg` | [Pexels 6110](https://www.pexels.com/photo/old-man-6110/) | Karolina Grabowska | 2015-05-17 | CC0 1.0 | `33fefae3` |
 | `face-21.jpg` | [Pexels 55789](https://www.pexels.com/photo/woman-sunrise-blonde-fall-55789/) | Kristin Vogt | 2016-03-04 | CC0 1.0 | `5eabd6ef` |
 | `face-23.jpg` | [Pexels 14104](https://www.pexels.com/photo/portrait-woman-person-beauty-14104/) | Valeria Boltneva | 2015-10-27 | CC0 1.0 | `2cb64f5c` |
 | `face-25.jpg` | [Pexels 69494](https://www.pexels.com/photo/woman-girl-hairs-portrait-69494/) | istlife | 2016-04-07 | CC0 1.0 | `5f69a1c6` |
 | `face-26.jpg` | [Pexels 53000](https://www.pexels.com/photo/person-woman-girl-young-53000/) | Pixabay | 2016-02-27 | CC0 1.0 | `ca294148` |
-| `face-30.jpg` | [Pexels 59497](https://www.pexels.com/photo/girl-party-portrait-smiling-59497/) | Caio | 2016-03-12 | CC0 1.0 | `0fc9de99` |
 | `face-32.jpg` | [Pexels 61120](https://www.pexels.com/photo/fashion-woman-foggy-river-61120/) | Kristin Vogt | 2016-03-17 | CC0 1.0 | `1a0b69b6` |
-| `face-36.jpg` | [Pexels 59552](https://www.pexels.com/photo/sunny-photography-portrait-bokeh-59552/) | Demeter Attila | 2016-03-12 | CC0 1.0 | `d4403f41` |
 | `face-44.jpg` | [Pexels 41539](https://www.pexels.com/photo/fashion-woman-girl-cute-41539/) | Public Domain Pictures | 2016-02-07 | CC0 1.0 | `ead1c178` |
-| `face-48.jpg` | [Pexels 109851](https://www.pexels.com/photo/cloudy-girl-black-wind-109851/) | Eugene Shelestov | 2016-06-13 | CC0 1.0 | `4ec80cc9` |
 | `face-49.jpg` | [Pexels 58463](https://www.pexels.com/photo/sunglasses-woman-black-portrait-58463/) | Caio | 2016-03-09 | CC0 1.0 | `2b1c0708` |
-| `face-51.jpg` | [Pexels 111738](https://www.pexels.com/photo/black-and-white-suit-cup-table-111738/) | Gladson Xavier | 2016-06-18 | CC0 1.0 | `f1fd4cc4` |
 | `face-52.jpg` | [Pexels 7823](https://www.pexels.com/photo/selfie-portrait-man-sunglasses-7823/) | Tookapic | 2015-08-11 | CC0 1.0 | `288a8907` |
 | `face-54.jpg` | [Pexels 25733](https://www.pexels.com/photo/man-model-black-and-white-boy-25733/) | Rene Terp | 2016-01-02 | CC0 1.0 | `3394bb19` |
 | `face-59.jpg` | [Pexels 59554](https://www.pexels.com/photo/man-male-smart-businessman-59554/) | islam hussien | 2016-03-12 | CC0 1.0 | `e791502a` |
 | `face-60.jpg` | [Pexels 16622](https://www.pexels.com/photo/man-person-portrait-autumn-16622/) | Ikowh Babayev | 2015-11-11 | CC0 1.0 | `25e94f9b` |
-| `face-68.jpg` | [Pexels 14661](https://www.pexels.com/photo/man-person-black-and-white-thinking-14661/) | freestocks.org | 2015-10-31 | CC0 1.0 | `74972599` |
 | `face-69.jpg` | [Pexels 25758](https://www.pexels.com/photo/man-portrait-old-artist-25758/) | Rene Terp | 2016-01-02 | CC0 1.0 | `2bf13e2f` |
 
 ## 我們自己畫的

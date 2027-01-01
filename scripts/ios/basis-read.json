@@ -75,9 +75,6 @@
   "SelectionList": [
     "- `isEnabled` 決定哪些不能選；有上限用 `limit`。"
   ],
-  "TeamWork": [
-    "團隊用來分工，虛構的範例產品：有哪些事、誰在做、做到哪裡。"
-  ],
   "TextField": [
     "什麼時候這樣做，見 `NavigationBar.spec.md` 的「直接改，還是按「編輯」」。做法只有這一種："
   ],

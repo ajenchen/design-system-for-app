@@ -89,7 +89,7 @@ function provesGaps() {
   assert.deepEqual([top(card(178)), top(at(178, 40.3))], [['18 35'], ['18 0']])
   // The same 35 above the title of a group.
   assert.deepEqual([top(at(195, 40.3)), top(at(185, 40.3), control)], [['35 0'], ['35 10']])
-  // The head of an item, as in team-work-fields.
+  // The head of a page whose name people write, as in itemheader-write.
   const head = at(157, 102.7)
   const isHead = [{ type: 'ItemHeader', y: 167.2, bottom: 259.5 }]
   assert.deepEqual(page([card(294.7)], [head], [{ first: head, edge: { bottom: 157 }, control: { bottom: 147 } }], isHead), [])
@@ -168,7 +168,7 @@ function provesSides() {
     const [list, row] = [box(0, 0, screen.width, screen.height), box(sides[0], 200, sides[1] - sides[0], 52)]
     return wrongSides({ example: 'x-duo', screen, lists: [list], cards: [{ ...row, list, rows: [row] }] }).map(({ side, by }) => `${side} ${by}`)
   }
-  // The iPhone Duo folded, folded and turned, open and turned: team-work-fold.
+  // The iPhone Duo folded, folded and turned, open and turned: equipment-loan-fold.
   assert.deepEqual([alone(box(0, 0, 466, 678), 20, 382), alone(box(0, 0, 678, 466), 84, 658), alone(box(0, 0, 669, 951), 20, 649)], [[], [], []])
   assert.deepEqual([alone(box(0, 0, 678, 466), 20, 594), alone(box(0, 0, 678, 466), 84, 594)], [[], ['右 84']])
   assert.deepEqual([alone(box(0, 0, 678, 466), 20, 658), alone(box(0, 0, 669, 951), 20, 585)], [['左 20'], ['右 84']])

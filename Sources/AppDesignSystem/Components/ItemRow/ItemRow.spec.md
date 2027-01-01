@@ -35,6 +35,8 @@ ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", value: "9:12
 
 `leading`、`trailing` 跟 iOS 的 [`UICellAccessory.Placement`](https://developer.apple.com/documentation/uikit/uicellaccessory-swift.struct/placement) 同名。列尾直接放 `Button`，樣子自動跟 [TestFlight](https://apps.apple.com/tw/app/id899247664) 清單裡的「更新」、「打開」一樣，也不會整列都變成按鈕。字在哪裡折行、在哪裡截，見 Layout「一列的排法」。`details` 裡的一段話，點進去看得到全文時可以限制成兩行，跟郵件一樣（[Mail](https://support.apple.com/guide/iphone/check-your-email-iph461684497/ios)：預設顯示兩行）。
 
+狀態、優先順序和負責的人都要看得到時，狀態用圖示加字，優先順序用圖示，都放在第二行，人只放頭像，不寫「2人負責」（使用者：一列的排法，2027-01-01：「狀態只用 icon+label而已,且 assignee 可能有多個，x人負責和頭像應該是取一放即可」、「我覺得優先度好像可以找一個適合的圖示直接放進第二行，然後不需要有幾個子任務以及幾個人負責的文字」）。範例是 `list-reports`。
+
 ## 在 iOS 哪裡做同一件事
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |

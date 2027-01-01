@@ -58,6 +58,23 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertGreaterThan(button.frame.maxY - name.minY, 118, "It has moved below the lower edge of the picture")
     }
 
+    /// On a folded iPhone Duo a long name has more lines. Opened again it has as many as at first, with no empty ones.
+    func testNameCountsItsLinesAnew() throws {
+        let isWanted = try ScreenRecorder.isWanted("itemheader-folded", in: "ItemHeader", devices: ["duo"], iphone: false)
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let recorder = try ScreenRecorder("itemheader-folded", scene: "ItemHeader/write")
+        let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
+        let name = recorder.app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", "標題", types)).firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 20), recorder.app.debugDescription)
+        name.write("和堆肥工作坊，帶一盆自己種的香草回家", at: CGVector(dx: 0.97, dy: 0.97))
+        let open = name.frame.height
+        try recorder.turnHinge(to: 0)
+        XCTAssertGreaterThan(name.frame.height, open + 10, "The narrow screen needs more lines: \(recorder.app.debugDescription)")
+        try recorder.turnHinge(to: 180)
+        XCTAssertEqual(name.frame.height, open, accuracy: 1, "It has kept the lines of the narrow screen")
+    }
+
     /// A tap on the name begins to write there. The button in the bar appears with the cursor and puts it away.
     func testNameIsWrittenInPlace() throws {
         let isWanted = try ScreenRecorder.isWanted("itemheader-written", in: "ItemHeader")

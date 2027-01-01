@@ -300,28 +300,20 @@ final class OfflineScreenTests: XCTestCase {
         print("recorded system-screens-offline-own")
     }
 
-    /// The network comes back while somebody reads an item. The list below it has loaded when they are back.
+    /// The network comes back while somebody reads another page. The list below it has loaded when they are back.
     func testLoadsAfterAnotherPage() throws {
         _ = try SystemApp("offline-own", "com.apple.none")
-        let app = try ScreenRecorder("team-work-offline-measured", scene: "team-work/offline").app
+        let app = try ScreenRecorder("contentstate-kept-page", scene: "ContentState/kept").app
         let line = app.staticTexts["離線 · 1小時前更新"].firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         try network(Loss.offline.rawValue)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
-        func row(_ title: String) -> XCUIElement {
-            app.cells.containing(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
-        }
-        func wait(untilListIsOnTop isOnTop: Bool) {
-            let place = NSPredicate(format: "isHittable == %@", NSNumber(value: isOnTop))
-            let other = XCTNSPredicateExpectation(predicate: place, object: row("忘記密碼的信要等十分鐘"))
-            XCTAssertEqual(XCTWaiter().wait(for: [other], timeout: 10), .completed, "The list is on top: \(isOnTop)")
-        }
-        row("驗證碼第二次寄送沒有收到").tap()
-        wait(untilListIsOnTop: false)
+        app.cells.containing(NSPredicate(format: "label CONTAINS %@", "三腳架")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 10), "The page")
         try network("on")
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
         app.back.tap()
-        wait(untilListIsOnTop: true)
+        XCTAssertTrue(app.buttons["借用"].firstMatch.waitForNonExistence(timeout: 10), "The list is on top")
         XCTAssertTrue(line.waitForNonExistence(timeout: 20), "It has loaded")
     }
 

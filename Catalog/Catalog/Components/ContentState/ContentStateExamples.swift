@@ -136,7 +136,8 @@ private struct KeptContent: View {
 
     var body: some View {
         NavigationStack {
-            List(SampleData.equipment) { EquipmentRow(item: $0) }
+            List(SampleData.equipment) { item in NavigationLink(value: item) { EquipmentRow(item: item) } }
+                .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0) { _, _ in } }
                 .navigationTitle("器材")
                 .navigationSubtitle(isOffline ? "離線 · 1小時前更新" : "")
                 .refreshable { await load() }

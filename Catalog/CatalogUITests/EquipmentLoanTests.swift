@@ -64,6 +64,50 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.finish()
     }
 
+    /// Folded, opened, half folded and turned. Whatever somebody has filled in stays, and so does the page.
+    func testFold() throws {
+        let recorder = try ScreenRecorder.flow("equipment-loan-fold", product: "equipment-loan")
+        let app = recorder.app
+        func row(_ name: String) -> XCUIElement {
+            app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        }
+        let purpose = app.textFields.matching(NSPredicate(format: "label == %@ OR placeholderValue == %@", "用途", "選填")).firstMatch
+        let end = CGVector(dx: 0.97, dy: 0.5)
+        try recorder.turnHinge(to: 0)
+        try recorder.restart()
+        try recorder.shoot("list")
+        try recorder.step(from: "list", to: "detail", on: row("天文望遠鏡"))
+        try recorder.step(from: "detail", to: "form", on: app.buttons["借用"].firstMatch)
+        try recorder.step(from: "form", to: "writing", on: purpose) { $0.write("看月") }
+        purpose.startWriting(at: end)
+        try recorder.change(from: "writing", to: "opened") {
+            try recorder.turnHinge(to: 180)
+            XCTAssertTrue(purpose.waitForExistence(timeout: 10) && purpose.isHittable, "The form is gone: \(app.debugDescription)")
+            XCTAssertEqual(purpose.value as? String, "看月", "What was written is gone")
+        }
+        try recorder.step(from: "opened", to: "written", on: purpose) { $0.write("全食", at: end) }
+        try recorder.step(from: "written", to: "borrowed", on: app.buttons["確認借用"].firstMatch)
+        try recorder.change(from: "borrowed", to: "folded") {
+            try recorder.turnHinge(to: 0)
+            XCTAssertTrue(app.buttons["歸還"].firstMatch.waitForExistence(timeout: 10), "Folding the phone leaves the page")
+        }
+        try recorder.turnHinge(to: 180)
+        try recorder.change(from: "borrowed", to: "half") { try recorder.turnHinge(to: 110) }
+        try recorder.turnHinge(to: 180)
+        try recorder.change(from: "borrowed", to: "upright") { try recorder.turn(isWide: false) }
+        try recorder.turnHinge(to: 0)
+        try recorder.change(from: "folded", to: "sideways") { try recorder.turn(isWide: true) }
+        try recorder.turn(isWide: false)
+        try recorder.finish()
+
+        // Whoever goes to another one on the large display stays at that one.
+        try recorder.turnHinge(to: 180)
+        row("三腳架").tap()
+        try recorder.turnHinge(to: 0)
+        let borrow = app.buttons["借用"].firstMatch
+        XCTAssertTrue(borrow.waitForExistence(timeout: 10) && borrow.isHittable, "Folding the phone leaves the page")
+    }
+
     /// 「歸還」 asks nothing, so one tap brings back all that was written.
     func testTakingBackAReturn() throws {
         let app = try openForm("equipment-loan-returned")

@@ -30,21 +30,7 @@ struct EquipmentDetail: View {
             ItemHeader(item.name, subtitle: "一次最多借\(item.longestLoan)天") {
                 Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing, size: .header)
             } actions: {
-                if item.isBooked {
-                    cancelButton
-                } else {
-                    Group {
-                        if item.status == .onLoan, let isQueued {
-                            QueueButton(isQueued: isQueued)
-                        } else if item.status == .onLoan {
-                            Button("歸還", action: giveBack)
-                        } else {
-                            Button("借用") { showsForm = true }
-                                .disabled(item.status == .repair)
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
+                if item.isBooked { cancelButton } else { mainButton.buttonStyle(.borderedProminent) }
             }
             Section {
                 LabeledContent("狀態", value: item.statusText)
@@ -73,6 +59,17 @@ struct EquipmentDetail: View {
                 update(.onLoan, new)
             }
             .specSurface()
+        }
+    }
+
+    @ViewBuilder private var mainButton: some View {
+        if item.status == .onLoan, let isQueued {
+            QueueButton(isQueued: isQueued)
+        } else if item.status == .onLoan {
+            Button("歸還", action: giveBack)
+        } else {
+            Button("借用") { showsForm = true }
+                .disabled(item.status == .repair)
         }
     }
 

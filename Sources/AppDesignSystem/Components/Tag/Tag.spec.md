@@ -6,7 +6,7 @@
 
 - 可以按的東西 → [`Button`](https://developer.apple.com/design/human-interface-guidelines/buttons)。
 - 數量 → [`.badge`](https://developer.apple.com/documentation/swiftui/view/badge(_:))。
-- 一件東西的主題，可以有好幾個 → `ItemRow` 的 `details`，只寫字。「提醒事項」的 #標籤 也只有字，沒有底（[圖](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)）。`Tag` 一列最多一個，寫的是狀態。狀態和優先順序都要看得到時，標籤給優先順序，狀態照 [App Store Connect](https://apps.apple.com/tw/app/id1234793120)，有顏色的小符號加灰字，寫進 `ItemRow` 的 `details`（`team-work-find`）。
+- 一件東西的主題，可以有好幾個 → `ItemRow` 的 `details`，只寫字。「提醒事項」的 #標籤 也只有字，沒有底（[圖](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)）。`Tag` 一列最多一個，寫的是狀態。狀態和優先順序都要看得到時，兩樣都寫進 `ItemRow` 的 `details`，不放標籤：狀態照 [App Store Connect](https://apps.apple.com/tw/app/id1234793120)，有顏色的小符號加灰字，後面接優先順序的驚嘆號（使用者：一列的排法，原話在 ItemRow 規格；`list-reports`）。
 - 搜尋欄裡可以拿掉的條件 → [`.searchable(text:tokens:)`](https://developer.apple.com/documentation/swiftui/view/searchable(text:tokens:ispresented:placement:prompt:token:))。
 
 ## 怎麼用

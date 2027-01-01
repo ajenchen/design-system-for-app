@@ -9,6 +9,8 @@ enum NavigationBarExamples: ExampleSet {
         case "detail": PushedScreen()
         case "confirm": FormScreen()
         case "edit-in-place": EditedInPlace()
+        case "writing-actions": WritingBesideActions(hasFormat: false)
+        case "writing-format": WritingBesideActions(hasFormat: true)
         case "edit-as-a-whole": EditedAsAWhole()
         case "overflow": ManyActions()
         case "overflow-older": ManyActions(isOlder: true)

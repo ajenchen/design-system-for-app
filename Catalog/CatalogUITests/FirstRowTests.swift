@@ -44,6 +44,28 @@ final class FirstRowTests: XCTestCase {
         XCTAssertFalse(hoursOfFirst(in: app).exists, "What was open is still there")
     }
 
+    /// When choosing is over iOS empties the selection. Nobody has closed the page beside the list: it stays, and its row
+    /// is marked again.
+    func testOpenRowStaysWhenChoosingIsOver() throws {
+        let isWanted = try ScreenRecorder.isWanted("list-reports", in: "List", devices: ["ipad", "duo"], iphone: false)
+        try XCTSkipUnless(isWanted, "This run does not record it")
+        let app = try ScreenRecorder("list-reports-chosen", scene: "List/reports").app
+        func row(_ name: String) -> XCUIElement {
+            app.cells.containing(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        }
+        let page = app.staticTexts["水滴在小說那一排的書架上，先用水桶接著。"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["編輯"].firstMatch.tap()
+        row("大門關不緊").tap()
+        XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["標示為已處理"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["全部通報"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(page.exists, "The page of the open row closes when choosing is over")
+        let isMarked = NSPredicate(format: "isSelected == true")
+        let marked = XCTNSPredicateExpectation(predicate: isMarked, object: row("冷氣在滴水"))
+        XCTAssertEqual(XCTWaiter().wait(for: [marked], timeout: 10), .completed, "The row of the open page is not marked")
+    }
+
     /// When people can fetch the first one. Only its own page says so.
     private func hoursOfFirst(in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "下午1:00")).firstMatch

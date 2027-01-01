@@ -9,7 +9,7 @@
     "states": {"run":"npm run -s ios:states -- --release","files":["states.mjs"],"seconds":1.6,"finds":["一個元件開始看自己多寬"],"code":"0e660003"},
     "measured": {"run":"npm run -s ios:measured -- --release","files":["measured.mjs","measures.mjs"],"seconds":1.3,"finds":["我們的比 iOS 高了 4","規格寫的跟量到的不一樣","規格說的實測沒有"],"code":"0cc17a89"},
     "pairs": {"run":"npm run -s ios:pairs -- --release","files":["pairs.mjs","parts.mjs","pixels.mjs"],"seconds":0.5,"finds":["我們的圖換成了別的"],"code":"8a8501e1"},
-    "look": {"run":"npm run -s ios:look -- button-levels itemrow-lines team-work-act settings-overview layout-rows-top","files":["look.mjs","alike.mjs","cards.mjs","row-places.mjs","spoken.mjs"],"cloud":true,"reads":"build/","seconds":1.1,"finds":["錄到的字往下掉了 6","從右到左時，字還是從左邊開始","一張卡片低了 8","同一列在下一步高了 40","深色的開關不在一條線"],"code":"100b7655"},
+    "look": {"run":"npm run -s ios:look -- button-levels itemrow-lines equipment-loan-borrow settings-overview layout-rows-top","files":["look.mjs","alike.mjs","cards.mjs","row-places.mjs","spoken.mjs"],"cloud":true,"reads":"build/","seconds":1.1,"finds":["錄到的字往下掉了 6","從右到左時，字還是從左邊開始","一張卡片低了 8","同一列在下一步高了 40","深色的開關不在一條線"],"code":"100b7655"},
     "convert": {"files":["convert-recordings.mjs","own-specs.mjs"],"cloud":true,"keep":"留：只有它看每一個錄影是不是齊的、是不是我們自己的 app。Storybook 的圖是它做的"},
     "storybook": {"files":["check-storybook.mjs"],"cloud":true,"keep":"留：只有它打開做好的 Storybook，點每一種東西、把流程走完，看有沒有連到外面"}
   }

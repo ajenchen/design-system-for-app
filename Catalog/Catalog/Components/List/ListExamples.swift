@@ -10,6 +10,7 @@ enum ListExamples: ExampleSet {
         case "edit": EditList()
         case "sidebar": SidebarList()
         case "middle": MiddleList()
+        case "reports": ReportsList()
         case "heights": ListHeights()
         default: MissingExample(id: id)
         }

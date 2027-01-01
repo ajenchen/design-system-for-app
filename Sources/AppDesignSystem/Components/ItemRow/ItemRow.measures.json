@@ -92,10 +92,9 @@
         "to": "Cell(+1 (888) 555-1212…) > Button(聯絡人照片)"
       },
       "ours": {
-        "example": "team-work-find-ipad",
-        "screen": "results",
-        "from": "Cell(查出第二封為什麼沒有寄…)",
-        "to": "Cell(查出第二封為什麼沒有寄…) > Avatar(arrow.turn.down.right)"
+        "example": "list-reports-ipad",
+        "from": "Cell(水管漏水…)",
+        "to": "Cell(水管漏水…) > Avatar(drop)"
       }
     },
     {
