@@ -70,7 +70,8 @@
       "native": "`TextField(…).keyboardType(.numberPad)` 放在 `Form` 裡",
       "instead": "`Form` 加 `.scrollDismissesKeyboard(.immediately)`，捲動就收起來。",
       "usedBy": [
-        "TextField"
+        "TextField",
+        "FilterEditor"
       ],
       "look": "end",
       "seen": "27.3"
