@@ -63,12 +63,82 @@
       "ours": {
         "example": "selectionlist-levels",
         "in": [
-          "底(活動紀錄)"
+          "Image(搬移) 的符號 1",
+          "Text(活動紀錄)",
+          "線 1",
+          "Image(搬移) 的符號 2",
+          "Text(2027年)",
+          "線 2",
+          "Image(搬移) 的符號 3",
+          "Text(春季工作坊)"
         ]
       },
       "ios": {
         "example": "system-screens",
-        "screen": "bookmark-folder-places-春季"
+        "screen": "bookmark-folder-places-春季",
+        "in": [
+          "Image(搬移) 的符號 1",
+          "Text(書籤)",
+          "線 2",
+          "Image(搬移) 的符號 2",
+          "Text(工作坊)",
+          "線 3",
+          "Image(搬移) 的符號 3",
+          "Text(春季)"
+        ]
+      },
+      "same": {
+        "Text(活動紀錄)": "Text(書籤)",
+        "線 1": "線 2",
+        "Text(2027年)": "Text(工作坊)",
+        "線 2": "線 3",
+        "Text(春季工作坊)": "Text(春季)"
+      },
+      "because": {
+        "前面的圖示": [
+          "Image(搬移) 的符號 1｜顏色",
+          "Image(搬移) 的符號 2｜顏色",
+          "Image(搬移) 的符號 3｜顏色"
+        ],
+        "縮排和線": [
+          "Image(搬移) 的符號 1，到畫面的左邊",
+          "Image(搬移) 的符號 2，到畫面的左邊",
+          "線 1，到畫面的右邊",
+          "線 2，到畫面的右邊"
+        ]
+      }
+    },
+    {
+      "state": "從一層包一層的檔案夾裡選一個放進去，選到的那一列",
+      "ours": {
+        "example": "selectionlist-levels",
+        "in": [
+          "Text(春季工作坊)",
+          "Image(已選取) 的符號",
+          "線 3"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "bookmark-folder-places-春季",
+        "in": [
+          "Text(書籤)",
+          "Button(checkmark) 的符號",
+          "線 2"
+        ]
+      },
+      "same": {
+        "Text(春季工作坊)": "Text(書籤)",
+        "Image(已選取) 的符號": "Button(checkmark) 的符號",
+        "線 3": "線 2"
+      },
+      "because": {
+        "使用者：主色": [
+          "Image(已選取) 的符號｜顏色"
+        ],
+        "縮排和線": [
+          "線 3，到畫面的右邊"
+        ]
       }
     }
   ],
@@ -275,6 +345,44 @@
     "selectionlist-near-end/standard": {
       "列跟「levels」一樣，只有字，沒有資料夾的圖示": [
         "底(大禮堂)"
+      ]
+    },
+    "selectionlist-levels/standard": {
+      "搜尋欄由系統的 `.searchable` 排": [
+        "底(搜尋資料夾)",
+        "Image(搜尋) 的符號",
+        "SearchField(搜尋資料夾) 的字"
+      ],
+      "收起一層的箭頭：Safari 每一層都開著，箭頭是系統的 `DisclosureGroup` 畫的": [
+        "Image(expanded) 的符號 1",
+        "Image(expanded) 的符號 2",
+        "Image(collapsed) 的符號 1",
+        "Image(collapsed) 的符號 2"
+      ],
+      "別的列，跟比過的那幾列一樣": [
+        "Image(搬移) 的符號 4",
+        "Text(星空觀察)",
+        "線 4",
+        "Image(搬移) 的符號 5",
+        "Text(2026年)",
+        "線 5",
+        "Image(搬移) 的符號 6",
+        "Text(器材說明書)",
+        "線 6",
+        "Image(搬移) 的符號 7",
+        "Text(表單)"
+      ]
+    },
+    "system-screens/bookmark-folder-places-春季": {
+      "Safari 自己的名稱欄和組標題": [
+        "TextField(星空觀察)",
+        "TextField(星空觀察) 的字",
+        "Text(位置)"
+      ],
+      "別的列，跟比過的那幾列一樣": [
+        "Image(喜好項目) 的符號",
+        "Text(喜好項目)",
+        "線 1"
       ]
     }
   },

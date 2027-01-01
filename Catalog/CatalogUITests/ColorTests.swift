@@ -1,9 +1,11 @@
 import SpecRecorderTesting
 import XCTest
 
-/// Whether the colours of ours are strong enough while the person has Increase Contrast turned on.
+/// Whether the colours of ours are strong enough while the person has Increase Contrast turned on, and whether a filter
+/// that is off is seen in the dark.
 ///
 ///     Record now: color-contrast
+///     Record now: filterbar-editor on duo
 @MainActor
 final class ColorTests: XCTestCase {
     func testIncreasedContrastIsEnough() throws {
@@ -28,6 +30,20 @@ final class ColorTests: XCTestCase {
             XCTAssertEqual(shown.count, messages.count, "\(look): there are only \(shown.map(\.label))")
             for words in shown { assertIsEnough(words, look) }
         }
+    }
+
+    /// The first column of an open iPhone Duo has a ground of its own in the dark, and the library shows the dark only on
+    /// the iPhone. The menu of iOS there and the filter: `filterbar-off-ground-dark-duo`.
+    func testFilterInTheDark() throws {
+        try skipUnlessWanted("filterbar-editor", in: "FilterBar", devices: ["duo"], iphone: false)
+        try shootDark(ScreenRecorder("ioslayout-grey-buttons-column-dark", scene: "IOSLayout/grey-buttons-column"))
+        try shootDark(ScreenRecorder("filterbar-editor-dark", scene: "FilterBar/editor"))
+    }
+
+    private func shootDark(_ recorder: ScreenRecorder) throws {
+        try recorder.restart(.dark)
+        try recorder.shoot("dark")
+        try recorder.finish()
     }
 
     private struct Words {

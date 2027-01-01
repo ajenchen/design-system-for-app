@@ -296,7 +296,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
                 SelectionBranch(item: item, children: children, expanded: openLevels(items, children)) {
                     item, isLevel in
                     // A level that cannot be chosen is there to be opened.
-                    if isLevel, !choices.isEnabled(item) { row(item) } else { choice(item) }
+                    if isLevel, !choices.isEnabled(item) { content(of: item) } else { choice(item) }
                 }
             }
         case .nothingYet:
@@ -339,6 +339,14 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
         }
     }
 
+    @ViewBuilder private func content(of item: Item) -> some View {
+        if choices.takesOne {
+            row(item).labelStyle(OneOfAllLabelStyle(isChosen: choices.chosen.contains(item.id)))
+        } else {
+            row(item)
+        }
+    }
+
     private func choice(_ item: Item) -> some View {
         SelectionRow(
             mark: choices.takesOne ? .checkmark : .circle, isChosen: choices.chosen.contains(item.id),
@@ -348,7 +356,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
             choices.choose(item)
             if choices.takesOne, dismissesAfterChoice { dismiss() }
         } content: {
-            row(item)
+            content(of: item)
         }
         // A row of 77 around a picture of 45: `peoplepicker-ios-chosen`.
         .listRowInsets(.vertical, look == .contacts ? SelectionLook.aboveAndBelowPerson : nil)
@@ -403,4 +411,24 @@ public extension View {
 
 private extension EnvironmentValues {
     @Entry var dismissesAfterChoice = false
+}
+
+/// Where people choose one of all, the symbol of that one has the accent colour and the others are grey:
+/// `bookmark-folder-places-春季`.
+private struct OneOfAllLabelStyle: LabelStyle {
+    let isChosen: Bool
+    @Environment(\.rowIsAvailable) private var rowIsAvailable
+
+    func makeBody(configuration: Configuration) -> some View {
+        Label {
+            configuration.title
+        } icon: {
+            configuration.icon.foregroundStyle(color)
+        }
+    }
+
+    private var color: AnyShapeStyle {
+        guard rowIsAvailable else { return AnyShapeStyle(.tertiary) }
+        return isChosen ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.systemGray))
+    }
 }
