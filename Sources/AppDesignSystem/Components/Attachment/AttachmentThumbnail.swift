@@ -103,16 +103,16 @@ public struct AttachmentThumbnail<Content: View>: View {
         switch status {
         case .ready: photoHasFailed ? word("無法載入照片", in: "Photo") : ""
         case .uploading(nil): word("等待中⋯", in: "Attachment")
-        case .uploading(let progress?): progress.formatted(.percent.precision(.fractionLength(0)))
+        case .uploading: (status.progress ?? 0).formatted(.percent.precision(.fractionLength(0)))
         case .failed: status.failure ?? ""
         }
     }
 
     @ViewBuilder
     private var progress: some View {
-        if case .uploading(let value) = status {
+        if status.isUploading {
             Group {
-                if let value { ring(value, Color.accentColor) } else { ProgressView() }
+                if let value = status.progress { ring(value, Color.accentColor) } else { ProgressView() }
             }
             .onPhoto()
         }
@@ -129,10 +129,12 @@ public struct AttachmentThumbnail<Content: View>: View {
 
     @ViewBuilder
     private var sendAgain: some View {
-        if case .failed(_, let progress, let retry?) = status {
+        if case .failed(_, _, let retry?) = status {
             SendAgainButton(name: name, send: retry, fillsItsPlace: true)
                 .buttonStyle(.borderless)
-                .background { if let progress { ring(progress, Color(.systemGray)).accessibilityHidden(true) } }
+                .background {
+                    if let value = status.progress { ring(value, Color(.systemGray)).accessibilityHidden(true) }
+                }
                 .onPhoto()
                 .clipShape(.rect(cornerRadius: place.corner))
         }
