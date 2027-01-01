@@ -81,8 +81,13 @@ final class CommentTests: XCTestCase {
 
         func send(_ words: String) {
             composer.write(words)
-            app.buttons["傳送"].firstMatch.tap()
-            XCTAssertTrue(sending.waitForExistence(timeout: 5), "It is on its way: \(app.debugDescription)")
+            // The button comes with the first letter. No finger is there as soon as a test, whose tap did nothing then.
+            RunLoop.current.run(until: .now + 1)
+            let button = app.buttons["傳送"].firstMatch, place = button.frame
+            button.tap()
+            let isThere = app.staticTexts[words].firstMatch.waitForExistence(timeout: 10)
+            let after = "the button was at \(place) and is at \(button.frame), the field says \(composer.value ?? "")"
+            XCTAssertTrue(isThere, "Nothing was sent: \(after)\n\(app.debugDescription)")
         }
         func isSeen(_ words: String, _ when: String) {
             // Longer than the title needs to come back, and the list to go there again.
@@ -94,6 +99,7 @@ final class CommentTests: XCTestCase {
         }
 
         send("我帶延長線。")
+        // It may be gone before a test asks for it.
         XCTAssertTrue(sending.waitForNonExistence(timeout: 10))
         isSeen("我帶延長線。", "delivered")
         send("投影機也麻煩你們。")
