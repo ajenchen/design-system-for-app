@@ -2,7 +2,7 @@
 
 前四步寫在 `apps/<app>/plan.md`，格式在最後；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`。
 
-[App Review](https://developer.apple.com/app-store/review/guidelines/) 有兩條界線：
+[App Review](https://developer.apple.com/app-store/review/guidelines/) 每一個 app 都要過這兩條；有抽獎、小孩、健康、付錢或錄音的，先讀那一條：
 
 - 4.2：“Your app should include features, content, and UI that elevate it beyond a repackaged website.” 不是把網頁的畫面搬過來。
 - 5.2.5：“Don't create an app that appears confusingly similar to an existing Apple product, interface (such as Finder), app (such as the App Store, iTunes Store, or Messages) or advertising theme.” 跟 Apple 學的是怎麼做一件事。名稱、圖示、主色、用字和分頁都是自己的。
@@ -44,7 +44,7 @@
 主色、分類和狀態的顏色、用字（每一種人的說法）、資料、權限、驗證規則，網頁和 app 讀同一個檔案；規則寫不成 JSON 的，由伺服器判斷。網頁已經有就用它；只寫在網頁的程式裡，就搬到一個 JSON 檔，網頁也改成 `import` 它。Xcode 只收自己資料夾的檔案，所以放在 `apps/<app>/<App>/`；網頁在別的產品，那一行加 `// @workspace-boundary-allow: 網頁和 app 讀同一個檔案`。
 
 - 分類和狀態寫設計系統的名稱，例如 `"deep-orange"`，用 `Hue(rawValue:)` 讀。
-- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色和深色都要；沒有，就用設計系統的藍色，範本已經放好了。
+- 主色：網頁有自己的，就放進 `Assets.xcassets` 的 `AccentColor`，淺色、深色和「增強對比」的都要；沒有，就用設計系統的藍色，範本已經放好了。
 
 ## 5. 用元件庫的元件做
 

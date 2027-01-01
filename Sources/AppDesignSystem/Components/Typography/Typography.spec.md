@@ -15,13 +15,13 @@
 ## 規則
 
 - 要再分一層才加粗。Typography：「the bold trait adds weight to text, letting you create another level of hierarchy」。不用細體：「avoid Ultralight, Thin, and Light font weights」。
-- 一頁有兩種語言時，每一段都說是哪一種。排版用 [`typesettingLanguage`](https://developer.apple.com/documentation/swiftui/view/typesettinglanguage(_:isenabled:))：「line height, line breaking and spacing will respect the script used for that language」；旁白用 [`accessibilitySpeechLanguage`](https://developer.apple.com/documentation/foundation/nsattributedstring/key/accessibilityspeechlanguage)：「the rules for the specified language govern how to pronounce that string」。
+- 一頁有兩種語言時，每一段都說是哪一種；標題和按鈕跟著手機的語言，只寫一種。[Inclusion](https://developer.apple.com/design/human-interface-guidelines/inclusion)：「People expect to customize their device by choosing a language for text」。排版用 [`typesettingLanguage`](https://developer.apple.com/documentation/swiftui/view/typesettinglanguage(_:isenabled:))：「line height, line breaking and spacing will respect the script used for that language」；旁白用 [`accessibilitySpeechLanguage`](https://developer.apple.com/documentation/foundation/nsattributedstring/key/accessibilityspeechlanguage)：「the rules for the specified language govern how to pronounce that string」。
 - 上下對齊的數字加 [`.monospacedDigit()`](https://developer.apple.com/documentation/swiftui/view/monospaceddigit())，每個數字一樣寬。
 
 ## 字放大的時候
 
 - 換行，不縮小；別處看得到全文才截斷。置中的列截在哪裡、什麼時候選不截的，見 Layout「一列的排法」。Typography：「Avoid truncating text in scrollable regions unless people can open a separate view to read the rest of the content」。
-- 並排的東西在最大的五種字級（輔助使用字級）改成上下排。Typography：「consider using a stacked layout where text appears above secondary items」。
+- 並排的東西在最大的五種字級（輔助使用字級）改成上下排。Typography：「consider using a stacked layout where text appears above secondary items」。要互相比較的，比的那一項當小標題，每一個的值排在下面。[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)：「Group related items to clearly express related information or functions.」
 - 圖示用 SF Symbols，會一起放大。Typography：「When you use SF Symbols, you get icons that scale automatically with Dynamic Type size changes」。自己定的尺寸用 `@ScaledMetric`。
 
 ```swift
