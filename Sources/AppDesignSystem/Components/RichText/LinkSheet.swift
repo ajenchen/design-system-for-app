@@ -8,9 +8,16 @@ struct LinkDraft: Identifiable {
     var address = ""
     var name = ""
 
-    var url: URL? {
-        let typed = address.trimmingCharacters(in: .whitespaces)
-        return typed.isEmpty ? nil : URL(string: typed.contains(":") ? typed : "https://" + typed)
+    var url: URL? { Self.url(written: address) }
+
+    /// An address as somebody writes it, with `https://` when nothing like that is in front. 「example.com:8080」 and
+    /// 「example.com/Help:Rules」 have a colon too.
+    static func url(written address: String) -> URL? {
+        let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !address.isEmpty else { return nil }
+        let start = #/[a-z][a-z0-9+.\-]*:\/\/|[a-z][a-z0-9+\-]*:(?!\d)|(tel|sms|facetime|facetime-audio):/#
+        let isWhole = address.prefixMatch(of: start.ignoresCase()) != nil
+        return URL(string: isWhole ? address : "https://" + address)
     }
 }
 

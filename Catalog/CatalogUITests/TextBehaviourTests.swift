@@ -227,6 +227,16 @@ final class TextBehaviourTests: XCTestCase {
         openInMenu("加入連結", of: app, before: { try? recorder.shoot("menu") })
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), app.debugDescription)
         try recorder.shoot("sheet")
+        // A colon alone is no start of an address.
+        app.typeText("example.com:8080/Help:1")
+        sheet.buttons["完成"].tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), app.debugDescription)
+        app.navigationBars.buttons["完成"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(hold(link, until: command("編輯連結", in: app), in: app), app.debugDescription)
+        openInMenu("編輯連結", of: app)
+        XCTAssertTrue(app.navigationBars["編輯連結"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(address.value as? String, "https://example.com:8080/Help:1")
     }
 
     /// A finger that stays on a link gets the menu of iOS, as in a text that can only be read. Ours has 「編輯連結」
@@ -347,6 +357,46 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertEqual(editor.value as? String, "手套\n鞋子\n最後")
         XCTAssertTrue(app.staticTexts["- 手套\n- 鞋子\n最後"].waitForExistence(timeout: 5), app.debugDescription)
         try recorder.shoot("ended")
+    }
+
+    /// A number in front of copied words is pasted with them. At the start of a line it begins a list, as a typed one
+    /// does. In the middle of a line it stays as it is written. An item of a list has its own.
+    func testPastedLineKeepsItsNumber() throws {
+        let recorder = try show("RichText/empty", as: "pasted"), app = recorder.app
+        let editor = app.textViews["借用須知"]
+        // iOS may put a space between two words.
+        let twice = "看3\\. 借用規則 ?3\\. 借用規則"
+        let isShown = { (words: String) in
+            let shown = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", words)).firstMatch
+            return shown.waitForExistence(timeout: 5)
+        }
+        let copyAndPaste = { (words: String, copied: Int) in
+            XCTAssertTrue(editor.waitForExistence(timeout: 20))
+            editor.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+            app.typeText(words)
+            for _ in 0..<copied { app.typeKey(.leftArrow, modifierFlags: .shift) }
+            app.typeKey("c", modifierFlags: .command)
+            app.typeKey(.rightArrow, modifierFlags: [])
+            app.typeKey("v", modifierFlags: .command)
+        }
+        copyAndPaste("看3. 借用規則", 7)
+        XCTAssertTrue(isShown(twice), app.debugDescription)
+        app.typeText("\n")
+        app.typeKey("v", modifierFlags: .command)
+        XCTAssertTrue(isShown(twice + "\n3\\. 借用規則"), app.debugDescription)
+        XCTAssertTrue((editor.value as? String ?? "").hasSuffix("\n借用規則"), "\(editor.value ?? "")")
+        app.typeText("\n")
+        app.typeKey("v", modifierFlags: .command)
+        XCTAssertTrue(isShown(twice + "\n3\\. 借用規則\n4\\. 借用規則"), app.debugDescription)
+        try recorder.shoot("written")
+
+        // Two lines into the middle of one.
+        try recorder.restart(scene: "RichText/empty")
+        copyAndPaste("看3. 借用規則\n要簽名", 11)
+        let after = "看3\\. 借用規則\n要簽名 ?3\\. 借用規則\n要簽名"
+        XCTAssertTrue(isShown(after), app.debugDescription)
+        try recorder.shoot("lines")
     }
 
     /// The row grows with the text and the page scrolls, so that the line somebody writes stays above the keyboard, as

@@ -53,11 +53,11 @@ extension NSParagraphStyle {
 }
 
 extension AttributedString {
-    /// The text as the text view of iOS shows it.
-    func shown(at size: UITraitCollection) -> NSAttributedString {
+    /// The text as the text view of iOS shows it. Its first line goes on with the list of the line before.
+    func shown(at size: UITraitCollection, after last: NSTextList? = nil) -> NSAttributedString {
         let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: size)
         let result = NSMutableAttributedString()
-        var list: NSTextList?
+        var list = last
         var style = NSParagraphStyle.line(of: nil)
         let lines = characters.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
         for (index, line) in lines.enumerated() {
@@ -114,7 +114,7 @@ extension NSAttributedString {
                 let words = (string as NSString).substring(with: range).replacing("\u{FFFC}", with: "")
                 var part = AttributedString(words)
                 part.inlinePresentationIntent = Self.intent(in: look)
-                part.link = look[.link] as? URL ?? (look[.link] as? String).flatMap { URL(string: $0) }
+                part.link = look[.link] as? URL ?? (look[.link] as? String).flatMap { LinkDraft.url(written: $0) }
                 // Links from other apps often bring the line of a link with them.
                 if part.link == nil, Self.hasLine(.underlineStyle, in: look) { part.uiKit.underlineStyle = .single }
                 result += part

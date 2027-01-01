@@ -476,16 +476,38 @@ extension RichTextModel: UITextViewDelegate {
 }
 
 extension RichTextModel: UITextPasteDelegate {
-    /// Of what is pasted only that stays which is kept.
+    /// Of what is pasted only that stays which is kept. A marker in front of it begins a list at the start of a line, as
+    /// a typed one does. Otherwise the first line belongs to the line that it comes into, and no written marker is lost.
     func textPasteConfigurationSupporting(
         _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
         combineItemAttributedStrings itemStrings: [NSAttributedString], for textRange: UITextRange
     ) -> NSAttributedString {
-        let pasted = itemStrings.reduce(into: AttributedString()) { $0 += $1.stored }.shown(at: size)
-        let isPartOfLine = !pasted.string.contains(where: \.isNewline)
-        guard isPartOfLine, let view, let style = view.typingAttributes[.paragraphStyle] else { return pasted }
-        let words = NSMutableAttributedString(attributedString: pasted)
-        words.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: words.length))
-        return words
+        let new = itemStrings.reduce(into: AttributedString()) { $0 += $1.stored }
+        guard let view, let style = view.typingAttributes[.paragraphStyle] else { return new.shown(at: size) }
+        let before = view.textRange(from: view.beginningOfDocument, to: textRange.start)
+        let cursor = before.flatMap { view.text(in: $0) }?.utf16.count ?? 0
+        let line = (view.text as NSString).paragraphRange(for: NSRange(location: cursor, length: 0))
+        let inFront = text(in: NSRange(location: line.location, length: cursor - line.location))
+        let isInList = list(in: view.typingAttributes) != nil
+        // iOS puts a space into an item without words.
+        let isAtStart = inFront.isEmpty || (isInList && inFront.allSatisfy { $0 == " " })
+
+        let pasted = NSMutableAttributedString(attributedString: new.shown(at: size, after: list(before: line)))
+        let marker = ListMarker.at(startOf: String(new.characters.prefix { !$0.isNewline }))
+        // The marker that iOS draws is not one of the words that somebody has copied.
+        let isWritten = itemStrings.first { $0.length > 0 }
+            .map { list(in: $0.attributes(at: 0, effectiveRange: nil)) == nil } ?? false
+        let hasWholeLines = pasted.string.contains(where: \.isNewline)
+        if isAtStart, marker != nil, hasWholeLines || (isWritten && !isInList) { return pasted }
+
+        let first = (pasted.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
+        pasted.addAttribute(.paragraphStyle, value: style, range: first)
+        if !isAtStart, isWritten, let marker {
+            var look = view.typingAttributes
+            look[.link] = nil
+            let written = String(new.characters.prefix(marker.length))
+            pasted.insert(NSAttributedString(string: written, attributes: look), at: 0)
+        }
+        return pasted
     }
 }
