@@ -63,7 +63,7 @@
       "title": "看過新圖以後，該改的改完",
       "status": "in-progress",
       "evidence": ["「iOS record now」四次都錄完了：53028547824（工作清單、一列的人）、53029068163（可以沒有日期、最大字級的左滑）、53029823864（清單的編輯和左滑）、53029856620（Duo 打開和半摺的底部）"],
-      "notes": "1. iPad 上清單和內容並排時的標題，NavigationBar 規格沒有寫。Apple：打開的 Duo，「郵件」的清單是大標題（Designing for iPhone Duo 的圖）；iPad，「郵件」（使用手冊 ipad99a3ef9e 的圖）和「聯絡人」（wide-contacts-root）是小標題；第一欄 iOS 自己用小標題（itemrow-open-words 的 open-1）。我們的工作清單在 iPad 剛打開時是小標題（team-work-find 的 list），點過一筆以後變成大標題（detail），原因還沒證實。先找原因，再改成一直是小標題，寫進規格，加測試；打開的 Duo 和 iPhone 不變。2. ItemRowTests 的 testAllWordsOfChosenRowsCanBeRead 在打開的 Duo 紅：「生日禮的通知寄了兩次」對比 1.72（要 3），圖上選好那一列的第二行在藍底上偏淡。「郵件」同一張使用手冊的圖裡，選好的那一列第三行也是淡的：先量 iOS 自己的，系統畫的就照系統，再決定改程式還是改量法。3. testFaceStandsOnTheFirstLine 在 iPhone 紅：量到 8 張臉，好幾個人疊在一起以後數法要改。4. testFind 紅：iPhone 是「There is no keyboard」，iPad 逾時。跟 TASK-12 的 testCollect 是同一種：畫面出來就打字，欄位還沒拿到焦點。在 ScreenRecorder 做一個「等到有焦點再打字」，兩邊都用它。5. testAnotherGroupOpensNothing 在 Duo 紅過一次，完整錄影時再看。6. 「器材借用」在 iPad 的第一欄，舊的錄影（12-31 07:52）名字比標籤和圖高 4，那時排法的程式還沒改；新的第一欄（itemrow-open-words 的 open-1）差 0。完整錄影後看 equipment-loan-borrow 在 iPad 的 list。做完的：工作清單在 iPhone 和打開的 Duo、「期限」那一列都看過，也給使用者看過；左滑跟只有 iOS 的那一頁一樣（layout-rows-swipe 和 -ios，標準和最大字級），最大字級少一顆按鈕是 iOS 自己的，規格寫一行；testMarksStayWhenARowIsMoved、testMenusStay、testTitlesOfSectionsStay 在 53029823864 都一次就過。"
+      "notes": "1. iPad 上清單和內容並排時的標題，NavigationBar 規格沒有寫。Apple：打開的 Duo，「郵件」的清單是大標題（Designing for iPhone Duo 的圖）；iPad，「郵件」（使用手冊 ipad99a3ef9e 的圖）和「聯絡人」（wide-contacts-root）是小標題；第一欄 iOS 自己用小標題（itemrow-open-words 的 open-1）。我們的工作清單在 iPad 剛打開時是小標題（team-work-find 的 list），點過一筆以後變成大標題（detail），原因還沒證實。先找原因，再改成一直是小標題，寫進規格，加測試；打開的 Duo 和 iPhone 不變。2. ItemRowTests 的 testAllWordsOfChosenRowsCanBeRead 在打開的 Duo 紅：「生日禮的通知寄了兩次」對比 1.72（要 3），圖上選好那一列的第二行在藍底上偏淡。「郵件」同一張使用手冊的圖裡，選好的那一列第三行也是淡的：先量 iOS 自己的，系統畫的就照系統，再決定改程式還是改量法。3. testFaceStandsOnTheFirstLine 在 iPhone 紅：量到 8 張臉，好幾個人疊在一起以後數法要改。4. 做完：testFind 用 write 等焦點，iPhone 和 iPad 都過（53037366649）。5. testAnotherGroupOpensNothing 在 Duo 紅過一次，完整錄影時再看。6. 「器材借用」在 iPad 的第一欄，舊的錄影（12-31 07:52）名字比標籤和圖高 4，那時排法的程式還沒改；新的第一欄（itemrow-open-words 的 open-1）差 0。完整錄影後看 equipment-loan-borrow 在 iPad 的 list。做完的：工作清單在 iPhone 和打開的 Duo、「期限」那一列都看過，也給使用者看過；左滑跟只有 iOS 的那一頁一樣（layout-rows-swipe 和 -ios，標準和最大字級），最大字級少一顆按鈕是 iOS 自己的，規格寫一行；testMarksStayWhenARowIsMoved、testMenusStay、testTitlesOfSectionsStay 在 53029823864 都一次就過。"
     },
     {
       "id": "TASK-10",
@@ -82,9 +82,10 @@
     {
       "id": "TASK-12",
       "title": "網頁產品變成 iOS app 的實測，在 Mac 上編譯並拍到畫面",
-      "status": "in-progress",
-      "evidence": ["「Trial on a Mac」53029250743：iPhone 和 Duo 都編得過、拍到畫面；iPhone 4 條流程過 2 條，Duo 5 條過 2 條。圖在存檔 trial-iphone、trial-duo 的 product-from-mac.tgz"],
-      "notes": "做好的：網頁做成的 app 在 Mac 上編得過（約 60 秒），畫面像 iOS：清單、編輯、簽收的面板、選單、Duo 的兩欄。要修的：1. testCollect（兩台都紅）：「Neither element nor any descendant has keyboard focus」，面板一出來就打字，見 TASK-9 第 4 點。2. testRemind（兩台都紅）：編輯時用 Cell 的 label 找不到「山風快遞」；套件教人怎麼點編輯中的一列，寫進 ios-workflow.md 或做成 ScreenRecorder 的一個方法。3. testFold（Duo）：「the app did not change the display at 110.0 degrees」；那是舊的提交，用新的 hinge.m 再跑一次。4. 清單下面單獨一顆 ＋ 和鈴鐺站在正中間。規格說新增放底部工具列的最後面（跟「提醒事項」一樣），但是沒寫單獨一顆時前面要放 ToolbarSpacer(.flexible, placement: .bottomBar)，檢查也沒有抓到：規格、檢查、試做的產品一起改。5. 編輯時不能選的列（已通知、已領取）沒有圓圈，字往左跑：看 iOS 不能選的列是不是也這樣，不是的話照「有的列沒有圖或記號：位置留著」。修好再送一次，再把結果老實告訴使用者。"
+      "status": "done",
+      "evidence": ["「Trial on a Mac」：試做的產品放在 apps/<產品>/app，iPhone 4 條流程、打開的 iPhone Duo 5 條流程都過，產品自己的 ios:check 也過"],
+      "notes": "五點的原因：1. testCollect：拍圖後的無障礙檢查會拿走鍵盤焦點，ScreenRecorder 的 write 等到有焦點才打字。2. testRemind：編輯中的列自己沒有名稱，用 app.row(\"…\") 找。3. testFold：Mac 太忙，轉動等 5 分鐘。4. 底部只有一顆按鈕時 iOS 放中間：規格寫明前面放 ToolbarSpacer，也加了檢查。5. 編輯時不能選的列沒有圓圈：iOS 自己就是這樣，有只用 iOS 元件的錄影，維持原樣。途中修好：選完好幾筆後，旁邊開著的那一筆不會再關掉。",
+      "doneRef": "c3984e80"
     },
     {
       "id": "TASK-13",
