@@ -32,11 +32,11 @@ undos.append(Undo("移除") { restore() })
 ```
 
 - 寫在 `.searchable` 後面，搜尋時標題列才會留著，[searchPresentationToolbarBehavior](https://developer.apple.com/documentation/swiftui/view/searchpresentationtoolbarbehavior(_:))：「By default on iOS, a toolbar may hide parts of its content when presenting search to focus on searching」。
-- 標題列上別的按鈕寫在它的括號裡，每一顆都寫 `placement: .topBarTrailing`，不另外寫 `.toolbar`；沒有別的按鈕就不寫括號。這樣還原才會在它們前面，出現和消失時，別的按鈕都不會移動。沒有寫位置，或另外寫 `.toolbar`，iOS 會把還原排到最後面，跟它們擠在同一塊玻璃裡；五種寫法都錄過，寫在一起、每一顆都有位置的才對；測試：testBesideOtherButtons。
+- 標題列上別的按鈕寫在它的括號裡，每一顆都寫 `placement: .topBarTrailing`，不另外寫 `.toolbar`；沒有別的按鈕就不寫括號。這樣還原才會在它們前面。沒有寫位置，或另外寫 `.toolbar`，iOS 會把還原排到最後面，跟它們擠在同一塊玻璃裡；五種寫法都錄過，寫在一起、每一顆都有位置的才對；測試：testBesideOtherButtons。
 - 寫在做完以後人看著的那一頁。動作做完會回到上一頁，就寫在上一頁，兩頁共用同一個值；面板關掉才看得到的，等面板關了再加。
 - 做一件加一件，按一次還原最後一件，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「Let people undo multiple times. Avoid placing unnecessary limits on the number of times people can undo or redo」；測試：testOneAfterTheOther。
 - 放在那一頁的 `@State`，頁面關掉就一起沒有了，跟「備忘錄」一樣，[使用手冊](https://support.apple.com/118442)：「You can undo any changes that you made while you have the current note open」。
-- 不用另外接搖一搖、三指往左滑和鍵盤的 ⌘Z，元件跟 iOS 的 `undoManager` 說這顆按鈕現在會收回什麼。按鈕不在或按不到的時候（都收回了、去了別的頁、被面板蓋住），這三種也不會收回這一頁的事，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton、testNothingIsTakenBackBehindASheet。
+- 不用另外接搖一搖、三指往左滑和鍵盤的 ⌘Z，元件跟 iOS 的 `undoManager` 說這顆按鈕現在會收回什麼。按鈕不在或不能按的時候（都收回了、去了別的頁、被面板蓋住），這三種也不會收回這一頁的事，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton、testNothingIsTakenBackBehindASheet。
 - 正在打字時，這三種先收回打的字，因為欄位有自己的 `undoManager`，[undoManager](https://developer.apple.com/documentation/uikit/uiresponder/undomanager)：「instances of UITextField have their own undo manager that’s cleared when the text field resigns first-responder status」。
 - 只寫那件事：「移除」「狀態」「3件」。「還原」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀，搖一搖以後 iOS 問的也是這幾個字，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「Help people predict the results of undo and redo as much as possible」。
 - 還原後要看得到：那一列可能不在畫面上時，在還原的那段程式裡也捲過去，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」。
@@ -64,7 +64,7 @@ undos.append(Undo("移除") { restore() })
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 什麼時候放 | 有東西可以還原時 | 有：「備忘錄」的圖有時有這顆，有時沒有，Apple 沒寫什麼時候 | 沒有東西時，按了也不會怎樣 | 從 iOS 推導：[有這顆的圖](https://support.apple.com/zh-tw/118442)、[沒有的圖](https://support.apple.com/zh-tw/guide/iphone/iph1a9cae52c/ios)，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)「Provide undo and redo buttons only when necessary」；測試：testOneAfterTheOther；位置：跟「備忘錄」一樣，標題列的後面，在分享的前面（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem` 排 |
+| 什麼時候放 | 第一次有東西可以還原時出現，留到離開這一頁；都還原了就變灰 | 有：「備忘錄」的圖有時有這顆，有時沒有，Apple 沒寫什麼時候；Pages、Numbers、Keynote 一直放著，沒有東西時是灰的 | 沒做過事的人用不到；做過以後拿掉，摺起來的 iPhone Duo 上「分享」會移到手指下面，再按一次就按錯 | 從 iOS 推導：[有這顆的圖](https://support.apple.com/zh-tw/118442)、[沒有的圖](https://support.apple.com/zh-tw/guide/iphone/iph1a9cae52c/ios)，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)「Provide undo and redo buttons only when necessary」，[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Controls that disappear or shift dramatically are harder to find and track, so favor small adjustments over rearrangement.」；測試：testOneAfterTheOther、testBesideOtherButtons；位置：跟「備忘錄」一樣，標題列的後面，在分享的前面（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem` 排 |
 
 ## 參考
 

@@ -30,62 +30,69 @@ public struct Undo {
 }
 
 public extension View {
-    /// A button in the title bar that takes back what was done last, then what was done before that. It is there as
-    /// long as there is something to take back, and as long as it is there, shaking the iPhone, three fingers and ⌘Z
-    /// take back the same. Put it on the page inside its `NavigationStack`, and after `.searchable`: otherwise iOS
-    /// takes the title bar away during a search, and the button with it.
+    /// A button in the title bar that takes back what was done last, then what was done before that. It comes with the
+    /// first thing to take back and stays until the page is left, grey when nothing is left: a button that goes would
+    /// bring another one under the finger. Shaking the iPhone, three fingers and ⌘Z take back the same. Put it on the
+    /// page inside its `NavigationStack`, and after `.searchable`: otherwise iOS takes the title bar away during a
+    /// search, and the button with it.
     func undoButton(_ undos: Binding<[Undo]>) -> some View {
-        toolbar { UndoButton(undos: undos) }
-            .searchPresentationToolbarBehavior(.avoidHidingContent)
-            .modifier(UndoOfIOS(undos: undos))
+        modifier(UndoOfPage(undos: undos) { button in button })
     }
 
     /// - Parameter others: What the title bar has besides, instead of a `.toolbar` of its own, each one with
     ///   `placement: .topBarTrailing`: iOS puts what names no place before everything else. The button comes before
-    ///   them, as in Notes, so nothing moves under a finger when it appears.
+    ///   them, as in Notes.
     func undoButton(
         _ undos: Binding<[Undo]>, @ToolbarContentBuilder before others: () -> some ToolbarContent
     ) -> some View {
-        toolbar {
-            UndoButton(undos: undos)
-            others()
-        }
-        .searchPresentationToolbarBehavior(.avoidHidingContent)
-        .modifier(UndoOfIOS(undos: undos))
+        let rest = others()
+        return modifier(UndoOfPage(undos: undos) { button in
+            button
+            rest
+        })
     }
 }
 
 private struct UndoButton: ToolbarContent {
     @Binding var undos: [Undo]
+    let stays: Bool
 
     var body: some ToolbarContent {
-        if let undo = undos.last {
+        if stays || !undos.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
                 // Not `undoManager.undo()`: two pages side by side share the one of their window, and the button of one
                 // would take back what was done on the other.
-                Button(word("還原\(undo.name)", in: "Undo"), systemImage: "arrow.uturn.backward") {
-                    $undos.takeBackLast()
-                }
+                Button(name, systemImage: "arrow.uturn.backward") { $undos.takeBackLast() }
+                    .disabled(undos.isEmpty)
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
     }
+
+    private var name: String {
+        undos.last.map { word("還原\($0.name)", in: "Undo") } ?? word("還原", in: "Undo")
+    }
 }
 
-/// iOS knows at any time what the button would take back, and nothing else of this page. A text field keeps an undo
-/// manager of its own, so what is being written comes first.
-private struct UndoOfIOS: ViewModifier {
+/// The button, and iOS: it knows at any time what the button would take back, and nothing else of this page. A text field
+/// keeps an undo manager of its own, so what is being written comes first.
+private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     private final class Page {
         var isShown = false
     }
 
     @Binding var undos: [Undo]
+    @ToolbarContentBuilder let bar: (UndoButton) -> Bar
+    /// Something could be taken back since somebody came to this page.
+    @State private var hadUndo = false
     @State private var page = Page()
     @State private var isCovered = false
     @Environment(\.undoManager) private var undoManager
 
     func body(content: Content) -> some View {
         content
+            .toolbar { bar(UndoButton(undos: $undos, stays: hadUndo)) }
+            .searchPresentationToolbarBehavior(.avoidHidingContent)
             .background {
                 ShakeListener(hasUndo: !undos.isEmpty && !isCovered) { isCovered = $0 }.accessibilityHidden(true)
             }
@@ -95,6 +102,7 @@ private struct UndoOfIOS: ViewModifier {
             }
             .onDisappear {
                 page.isShown = false
+                hadUndo = false
                 offer()
             }
             .onChange(of: undos.last?.id) { offer() }
@@ -107,7 +115,9 @@ private struct UndoOfIOS: ViewModifier {
 
     private func offer() {
         undoManager?.removeAllActions(withTarget: page)
-        guard page.isShown, !isCovered, let undo = undos.last else { return }
+        guard page.isShown, let undo = undos.last else { return }
+        hadUndo = true
+        guard !isCovered else { return }
         undoManager?.registerUndo(withTarget: page) { _ in $undos.takeBackLast() }
         undoManager?.setActionName(undo.name)
     }

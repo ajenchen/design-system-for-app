@@ -197,7 +197,9 @@ private struct BehindSheet: View {
                 List { Text("一次最多借7天，逾期每天扣50元。") }
                     .navigationTitle("借用規則")
                     .navigationBarTitleDisplayMode(.inline)
-                    .sheetCancelButton(hasChanges: false)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { showsRules = false } }
+                    }
             }
         }
         .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }

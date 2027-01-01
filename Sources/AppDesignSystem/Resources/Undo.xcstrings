@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "zh-Hant",
   "strings" : {
+    "還原" : {
+      "comment" : "The same button when nothing is left to take back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
     "還原%@" : {
       "comment" : "The button that takes back what was just done, with the name of that: 還原移除.",
       "localizations" : {

@@ -84,31 +84,70 @@ private struct ConfirmDelete: View {
     }
 }
 
+/// What a long press and a swipe do is on the page of the thing too.
 private struct RowActions: View {
     @State private var items = SampleData.equipment
     @State private var reminders: Set<Equipment.ID> = []
+    @State private var undos: [Undo] = []
 
     var body: some View {
         List(items) { item in
-            EquipmentRow(item: item)
-                .contextMenu {
-                    reminderButton(item)
-                    Button("分享", systemImage: "square.and.arrow.up") {}
-                    Section { removeButton(item) }
+            NavigationLink { page(item) } label: {
+                ItemRow(item.name, subtitle: reminders.contains(item.id) ? "已設提醒" : nil, tag: item.tag) {
+                    Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
                 }
-                .swipeActions(edge: .leading) { reminderButton(item) }
-                .swipeActions { removeButton(item) }
+            }
+            .contextMenu {
+                reminderButton(item)
+                ShareLink(item: item.name)
+                Section { removeButton(item) }
+            }
+            .swipeActions(edge: .leading) { reminderButton(item) }
+            .swipeActions { removeButton(item) }
         }
+        .undoButton($undos)
+    }
+
+    private func page(_ item: Equipment) -> some View {
+        List {
+            LabeledContent("取件地點", value: item.place.name)
+            Toggle("提醒我", isOn: Binding { reminders.contains(item.id) } set: { _ in remind(item) })
+            Section { LeavingButton { remove(item) } }
+        }
+        .navigationTitle(item.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ShareLink(item: item.name) }
     }
 
     private func reminderButton(_ item: Equipment) -> some View {
         let isOn = reminders.contains(item.id)
-        return Button(isOn ? "取消提醒" : "提醒我", systemImage: isOn ? "bell.slash" : "bell") {
-            if isOn { reminders.remove(item.id) } else { reminders.insert(item.id) }
-        }
+        return Button(isOn ? "取消提醒" : "提醒我", systemImage: isOn ? "bell.slash" : "bell") { remind(item) }
     }
 
     private func removeButton(_ item: Equipment) -> some View {
-        Button("移除", systemImage: "minus.circle", role: .destructive) { items.removeAll { $0.id == item.id } }
+        Button("移除", systemImage: "minus.circle", role: .destructive) { remove(item) }
+    }
+
+    private func remind(_ item: Equipment) {
+        if reminders.contains(item.id) { reminders.remove(item.id) } else { reminders.insert(item.id) }
+    }
+
+    private func remove(_ item: Equipment) {
+        let before = items
+        withAnimation { items.removeAll { $0.id == item.id } }
+        undos.append(Undo("移除") { withAnimation { items = before } })
+    }
+}
+
+/// Goes back to the list, where the removal can be taken back.
+private struct LeavingButton: View {
+    let remove: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button("移除", role: .destructive) {
+            dismiss()
+            remove()
+        }
     }
 }

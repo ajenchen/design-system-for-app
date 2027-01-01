@@ -7,10 +7,12 @@ final class UndoTests: XCTestCase {
     private var recorder: ScreenRecorder!
     private var app: XCUIApplication { recorder.app }
     private var undo: XCUIElement { app.buttons["還原移除"].firstMatch }
+    /// The button when nothing is left to take back.
+    private var grey: XCUIElement { app.buttons["還原"].firstMatch }
 
-    private func open(_ example: String) throws {
+    private func open(_ example: String, devices: [String]? = nil) throws {
         continueAfterFailure = false
-        let isWanted = try ScreenRecorder.isWanted("undo-\(example)", in: "Undo")
+        let isWanted = try ScreenRecorder.isWanted("undo-\(example)", in: "Undo", devices: devices)
         try XCTSkipUnless(isWanted, "This run does not record it")
         recorder = try ScreenRecorder("undo-\(example)-measured", scene: "Undo/\(example)")
     }
@@ -38,7 +40,8 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(undo.exists, "The one before it can still be taken back")
         undo.tap()
         XCTAssertTrue(app.staticTexts["投影機"].waitForExistence(timeout: 5), "So is the first one")
-        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Nothing is left to take back")
+        XCTAssertTrue(grey.waitForExistence(timeout: 5), "It stays")
+        XCTAssertFalse(grey.isEnabled, "Nothing is left to take back")
     }
 
     /// On the page people land on when the one they did it on closes.
@@ -54,17 +57,23 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["露營燈"].waitForExistence(timeout: 5), "It is back")
     }
 
-    /// As in Notes it comes before 分享, on glass of its own, so nothing moves when it appears or goes.
+    /// As in Notes it comes before 分享, on glass of its own. When nothing is left to take back it stays, so that 分享 does
+    /// not move under the finger: on a folded iPhone Duo the buttons stand below each other.
     func testBesideOtherButtons() throws {
-        try open("detail")
+        try open("detail", devices: ["duo-folded"])
         let undo = app.buttons["還原歸還"].firstMatch
-        let share = app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH '分享'")).firstMatch
+        let share = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '分享'")).firstMatch
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
-        let before = share.frame
-        XCTAssertLessThan(undo.frame.maxX + 8, before.minX, "Before the other one, and apart from it")
+        let (before, place) = (share.frame, undo.frame)
+        let isApart = place.maxX + 8 < before.minX || place.maxY + 8 < before.minY
+        XCTAssertTrue(isApart, "Before the other one, and apart from it: \(place), \(before)")
         undo.tap()
-        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Nothing is left to take back")
-        XCTAssertEqual(share.frame.midX, before.midX, accuracy: 1, "The other one stays where it is")
+        XCTAssertTrue(grey.waitForExistence(timeout: 5), "It stays")
+        XCTAssertFalse(grey.isEnabled, "Nothing is left to take back")
+        for (now, was) in [(grey.frame, place), (share.frame, before)] {
+            XCTAssertEqual(now.midX, was.midX, accuracy: 1, "Both stay where they are")
+            XCTAssertEqual(now.midY, was.midY, accuracy: 1, "Both stay where they are")
+        }
         let state = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '借出中'")).firstMatch
         XCTAssertTrue(state.waitForExistence(timeout: 5), "The page says what was taken back")
     }
@@ -143,9 +152,10 @@ final class UndoTests: XCTestCase {
         XCTAssertFalse(first.exists, "Only that one")
 
         takeBackByShaking("投影機")
-        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Nothing is left to take back")
+        XCTAssertTrue(grey.waitForExistence(timeout: 5), "It stays")
+        XCTAssertFalse(grey.isEnabled, "Nothing is left to take back")
         shake()
-        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The button is gone, and so is the question")
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The button is grey, and iOS asks nothing")
     }
 
     private func takeBackByShaking(_ name: String) {
