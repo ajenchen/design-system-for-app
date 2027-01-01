@@ -201,7 +201,7 @@ function lookAt(folder, example, state, { room, isShown }) {
   // It has the places of the light one. Only the colours are others.
   if (state === 'dark') return grounds()
   const found = saidTwice(system).map(({ type, label, part }) => ({ kind: '讀兩次', example, state, a: name({ type, label }), b: `「${part}」`, by: 0, types: label }))
-    .concat(isIOSAlone(example) ? [] : nameless(system).map(({ type, value }) => ({ kind: '沒有名稱', example, state, a: type, b: `「${value.slice(0, 16)}」`, by: 0, types: value })))
+    .concat(isIOSAlone(`${example}-${state}`) ? [] : nameless(system).map(({ type, value }) => ({ kind: '沒有名稱', example, state, a: type, b: `「${value.slice(0, 16)}」`, by: 0, types: value })))
     .concat(grounds(), faultsOfRows(recording, example, state).map(({ row, fault }) => ({ kind: '一列', example, state, a: `「${row.slice(0, 16)}」`, b: fault, by: 0, types: fault.replace(/「[^」]*」|[\d.]+/g, '') })))
   const stop = state === 'end' && stopsEarly(system)
   if (stop) found.push({ kind: '捲不到底', example, state, a: '最後一列', b: `停在 ${stop}`, by: 0, types: '' })
@@ -213,7 +213,7 @@ function lookAt(folder, example, state, { room, isShown }) {
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
 }
-/** A page that shows what iOS does wrong, and one that shows what it does alone. */
+/** A page that shows what iOS does wrong, and one that shows what it does alone. A test can show that page beside ours. */
 const isFaultOfIOS = (page) => /^iosfaults-(?!.*-ours$)/.test(page)
 const isIOSAlone = (page) => isFaultOfIOS(page) || /-ios(?:-|$)/.test(page)
 const named = (example, { kind, state, a, b, by }) => ({ kind, example, state, by: round(by), a: name(a), b: name(b), types: [a.type, b.type].sort().join() })
