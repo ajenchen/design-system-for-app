@@ -8,7 +8,7 @@
 |---|---|---|
 | 做一件事：建立、編輯、挑選，寫一則心得也算 | `.sheet` | Sheets：「A sheet helps people perform a scoped task that’s closely related to their current context」 |
 | 拍照、看影片、一次做完的很多步驟 | `.fullScreenCover` | Sheets：「a full-screen style of modal view that can work well to display content like videos, photos, or camera views or to help people perform multistep tasks」 |
-| 一次做不完，改天或換一台裝置再繼續 | 不用面板：它是清單裡的一筆，推進去一頁，邊寫邊存 | Modality：「Aim to keep modal tasks simple, short, and streamlined」；File management：「automatically perform periodic saves while they’re editing」 |
+| 一次做不完，改天或換一台裝置再繼續 | 不用面板：它是清單裡的一筆，推進去一頁，邊寫邊存 | Modality：「Aim to keep modal tasks simple, short, and streamlined」；[File management](https://developer.apple.com/design/human-interface-guidelines/file-management)「automatically perform periodic saves while they’re editing」 |
 | 只是確認 | 見 `Alert.spec.md` | Action sheets：「Use an action sheet — not an alert — to offer choices related to an intentional action」 |
 | 面板裡還要再選東西 | 推到面板裡的下一頁，不再開一個面板（`next-page`） | Sheets：「Display only one sheet at a time from the main interface」 |
 
@@ -43,7 +43,7 @@
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 取消按鈕 | 改過才先問，確認框從按鈕長出來（`equipment-loan-borrow` 的「還沒送出就按取消」） | 有：`confirmationDialog`，每張表單自己接 | 每張表單什麼時候問、怎麼問都一樣 | Apple 規範：[Action sheets](https://developer.apple.com/design/human-interface-guidelines/action-sheets)「when people cancel the message they’re editing in Mail on iPhone, an action sheet provides two choices: delete the draft, or save the draft」；「聯絡人」和「行事曆」也這樣問，畫面：`pulled-contacts-1`、`calendar-new-discard` |
-| 往下拉 | 改過就先擋住，再打開同一個確認框。面板裡的每一頁都會問 | 沒有：面板只能擋住（`interactiveDismissDisabled`）。iOS 27 的 `dismissalConfirmationDialog` 問的是視窗：「Presents a confirmation dialog upon an attempt to dismiss the window for this view.」 | 沒有問就關掉，填的東西會不見 | Apple 規範：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「If people have unsaved changes in the sheet when they begin swiping to dismiss it, use an action sheet to let them confirm their action」，說的是整個面板，不是第一頁；測試：testLaterPageAsks；加了 `dismissalConfirmationDialog`，面板還是沒有問就關掉（`sheet-pulled-ios`）；「聯絡人」會問，畫面：`pulled-contacts-1` |
+| 往下拉 | 改過就先擋住，再打開同一個確認框。面板裡的每一頁都會問 | 沒有：面板只能擋住（`interactiveDismissDisabled`）。iOS 27 的 [`dismissalConfirmationDialog`](https://developer.apple.com/documentation/swiftui/view/dismissalconfirmationdialog(_:shouldpresent:actions:)) 問的是視窗：「Presents a confirmation dialog upon an attempt to dismiss the window for this view.」 | 沒有問就關掉，填的東西會不見 | Apple 規範：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「If people have unsaved changes in the sheet when they begin swiping to dismiss it, use an action sheet to let them confirm their action」，說的是整個面板，不是第一頁；測試：testLaterPageAsks；加了 `dismissalConfirmationDialog`，面板還是沒有問就關掉（`sheet-pulled-ios`）；「聯絡人」會問，畫面：`pulled-contacts-1` |
 
 ## 參考
 
