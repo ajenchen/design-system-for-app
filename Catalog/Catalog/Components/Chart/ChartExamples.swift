@@ -232,11 +232,13 @@ private struct MonthByMonth<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var size
     /// Grows with its text, so that the plot keeps its height and the numbers beside it do not touch.
     @ScaledMetric(relativeTo: .caption2) private var below = CGFloat.monthsAndLegend
+    /// The uppermost number stands half above the plot. The largest text reaches up to the period without this.
+    @ScaledMetric(relativeTo: .caption2) private var above = CGFloat.halfOfNumber
 
     private var months: [Date] { values.keys.sorted() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .periodToChart) {
+        VStack(alignment: .leading, spacing: .periodToChart + above - .halfOfNumber) {
             // The year stands here. On the axis iOS writes it with every month, and cuts it to 「2…」 when the text is
             // large. Health says above the chart, too, what time it is about: `segments-health-steps`.
             if let first = months.first, let last = months.last {
@@ -302,6 +304,8 @@ extension CGFloat {
     static let chartToRead: CGFloat = 290
     /// The names of the months and the legend below the plot, with the usual text.
     static let monthsAndLegend: CGFloat = 40
+    /// Half a line of `caption2`, the text of iOS beside a chart, with the usual text.
+    static let halfOfNumber: CGFloat = 6.5
     /// Between the period and the chart below it, as in Health. Measured: `chart-period`.
     static let periodToChart: CGFloat = 2
 }
