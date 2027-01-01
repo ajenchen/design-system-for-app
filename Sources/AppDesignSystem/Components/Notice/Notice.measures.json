@@ -22,7 +22,7 @@
       "what": "inset-top",
       "ios": {
         "example": "system-screens",
-        "screen": "segments-screen-time",
+        "screen": "restricted-screen-time",
         "from": "Cell(螢幕使用時間排程)",
         "to": "螢幕使用時間排程"
       },
@@ -52,7 +52,7 @@
       "what": "gap-y",
       "ios": {
         "example": "system-screens",
-        "screen": "segments-screen-time",
+        "screen": "restricted-screen-time",
         "from": "螢幕使用時間排程",
         "to": "可用裝置時數"
       },
@@ -68,7 +68,7 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "segments-screen-time",
+        "screen": "restricted-screen-time",
         "from": "可用裝置時數"
       },
       "ours": {
@@ -82,7 +82,7 @@
       "what": "inset-bottom",
       "ios": {
         "example": "system-screens",
-        "screen": "segments-screen-time",
+        "screen": "restricted-screen-time",
         "from": "Cell(螢幕使用時間排程)",
         "to": "可用裝置時數"
       },
@@ -98,9 +98,9 @@
       "what": "inset-right",
       "ios": {
         "example": "system-screens",
-        "screen": "text-lists-calendar-left",
-        "from": "Cell(帳號)",
-        "to": "我的iPhone"
+        "screen": "settings-about",
+        "from": "Cell(名稱)",
+        "to": "iPhone"
       },
       "ours": {
         "example": "notice-kinds",
@@ -114,9 +114,9 @@
       "what": "middle-y",
       "ios": {
         "example": "system-screens",
-        "screen": "text-lists-calendar-left",
-        "from": "帳號",
-        "to": "我的iPhone"
+        "screen": "settings-about",
+        "from": "名稱",
+        "to": "iPhone"
       },
       "ours": {
         "example": "notice-kinds",
@@ -130,8 +130,8 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "text-lists-calendar-left",
-        "from": "我的iPhone"
+        "screen": "settings-about",
+        "from": "iPhone"
       },
       "ours": {
         "example": "notice-kinds",
@@ -144,8 +144,8 @@
       "what": "colour",
       "ios": {
         "example": "system-screens",
-        "screen": "text-lists-calendar-left",
-        "from": "我的iPhone"
+        "screen": "settings-about",
+        "from": "iPhone"
       },
       "ours": {
         "example": "notice-kinds",

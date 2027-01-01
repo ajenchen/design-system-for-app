@@ -18,7 +18,7 @@ Section {
 | 要決定的事 | 規則 |
 |---|---|
 | 高度 | 系統決定：一開始一行，寫多了長高，不設上限。欄位自己不要捲動，讓整張表單捲。「聯絡人」的附註也這樣（`contacts-edit-note`）。每一個都加 `.staysInSight()`，寫長了表單才會跟著捲 |
-| 名稱 | 表單裡就是欄位的提示字，不另外寫標題，跟「行事曆」新增行程的「附註」一樣（`segments-calendar-new-scrolled`）。頁面上自成一張、已經有字的，用 `Section` 的標題，不然看不出是哪一段；說明就在那件東西的名稱下面時不用標題，跟「提醒事項」一樣（`reminders-writing`）。同一個名稱也寫進 `.accessibilityLabel`，見 `TextField.spec.md` 的「不是 iOS 給的」 |
+| 名稱 | 表單裡就是欄位的提示字，不另外寫標題，跟「行事曆」新增行程的「附註」一樣（`values-calendar-empty-2`）。頁面上自成一張、已經有字的，用 `Section` 的標題，不然看不出是哪一段；說明就在那件東西的名稱下面時不用標題，跟「提醒事項」一樣（`reminders-writing`）。同一個名稱也寫進 `.accessibilityLabel`，見 `TextField.spec.md` 的「不是 iOS 給的」 |
 | 字數有上限 | 不算字數給人看，提醒事項和行事曆也不算。超過了才用 `.fieldError` 說要刪掉幾個字元。Entering data：「provide feedback as soon as you detect a problem」 |
 | 已經寫好的文字 | 見 `NavigationBar.spec.md` |
 

@@ -10,7 +10,7 @@
       },
       "ios": {
         "example": "system-screens",
-        "screen": "text-lists-calendars",
+        "screen": "calendar-calendars",
         "in": [
           "底(已排程的提醒事項)"
         ]
@@ -212,7 +212,7 @@
         "Text(無線麥克風)"
       ]
     },
-    "system-screens/text-lists-calendars": {
+    "system-screens/calendar-calendars": {
       "行事曆自己的別的組和按鈕": [
         "Text(我的iPhone)",
         "Image(往前) 的符號 1",

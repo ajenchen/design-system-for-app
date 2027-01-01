@@ -31,7 +31,7 @@ Avatar(.url(thing.pictureURL, name: thing.name), shape: .thing) // 東西的照�
 | `sizes` | 打開一件東西的頁面，確定是這一件 | [App Store 裡一個 app 的頁面](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios) | 詳情頁開頭 | 「聯絡人」的卡片（人的照片） |
 | `sizes` | 一件事有好幾個人，一眼看到有誰 | 「訊息」的[投票](https://support.apple.com/zh-tw/guide/iphone/iphde1787df4/ios)：選了那一項的人疊在列的最後 | 好幾個人 | 「聯絡人」的「列表」：寫幾個人，打開才看到是誰；「活動邀約」的主辦人：疊在一起，但不在列裡 |
 | `sizes` | 看這一筆是誰改的 | [Pages 的「活動」](https://support.apple.com/zh-tw/guide/pages-iphone/tan985ba6c07/ios) | 修改紀錄的旁邊 | — |
-| `sizes` | 從上往下掃，看每一列是哪一種 | 「檔案」的清單（`files-columns-standard`）：好幾列都是資料夾，前面就是同一個圖。那裡的圖比較大，用小的，是使用者：一列的排法 | 只說它是哪一種 | 「郵件」的信箱、「設定」（`settings-root`）、Safari 的書籤（`segments-safari-bookmarks`）：每一列的符號都不一樣，說的是打開哪一頁；「提醒事項」：不分種類 |
+| `sizes` | 從上往下掃，看每一列是哪一種 | 「檔案」的清單（`files-columns-standard`）：好幾列都是資料夾，前面就是同一個圖。那裡的圖比較大，用小的，是使用者：一列的排法 | 只說它是哪一種 | 「郵件」的信箱、「設定」（`settings-root`）、Safari 的書籤（`history-bookmarks`）：每一列的符號都不一樣，說的是打開哪一頁；「提醒事項」：不分種類 |
 
 ## 從 iOS 拿的
 

@@ -128,6 +128,7 @@ final class FeedbackTests: XCTestCase {
         settings.toFirstPage()
         settings.tapBelow("螢幕使用時間")
         settings.pause(2)
+        settings.shoot("screen-time")
         settings.tapBelow("App與網站")
         settings.shoot("apps")
         settings.tapBelow("取用限制", "限制", "內容限制")

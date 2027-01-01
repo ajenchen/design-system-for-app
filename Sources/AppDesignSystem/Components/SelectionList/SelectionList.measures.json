@@ -45,14 +45,14 @@
     {
       "id": "selectionlist-row-to-name", "pair": "列的左邊，到圓圈後面的名稱", "what": "inset-left",
       "ios": {
-        "example": "system-screens", "screen": "text-lists-calendars",
+        "example": "system-screens", "screen": "calendar-calendars",
         "from": "Cell(已排程的提醒事項)", "to": "Text(已排程的提醒事項)"
       },
       "ours": { "example": "selectionlist-several", "from": "Cell(東館櫃台…)", "to": "Text(東館櫃台)" }
     },
     {
       "id": "selectionlist-chosen-ground", "pair": "選到的那一列的底", "what": "ground",
-      "ios": { "example": "system-screens", "screen": "text-lists-calendars", "from": "Cell(已排程的提醒事項)" },
+      "ios": { "example": "system-screens", "screen": "calendar-calendars", "from": "Cell(已排程的提醒事項)" },
       "ours": { "example": "selectionlist-several", "from": "Cell(圖書室…)" }
     },
     {

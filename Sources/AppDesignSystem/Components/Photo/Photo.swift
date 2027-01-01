@@ -132,7 +132,7 @@ public struct Photo: View {
     }
 
     /// What iOS shows on a page without content, for a photo that stands alone and has room for it. Elsewhere the place
-    /// only stays empty, as in Maps: `unreachable-maps-place-3-below-1`.
+    /// only stays empty, as in Maps: `offline-maps-place-3-below-1`.
     @ViewBuilder private var failure: some View {
         if isInButton || isInRow {
             emptyAfterFailure
