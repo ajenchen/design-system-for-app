@@ -43,23 +43,24 @@ struct FilterToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Toggle(isOn: configuration.$isOn) { FilterWords(isOn: configuration.isOn) { configuration.label } }
             .toggleStyle(.button)
-            .modifier(FilterGround(isOn: configuration.isOn))
+            .buttonStyle(FilterButtonStyle(isOn: configuration.isOn))
     }
 }
 
-/// The two grounds of a filter are two styles of iOS.
-private struct FilterGround: ViewModifier {
+/// The two grounds of a filter are two styles of iOS. Only the button changes between them: with two menus, one that is
+/// open would close with the first of several choices.
+private struct FilterButtonStyle: PrimitiveButtonStyle {
     let isOn: Bool
 
     @Environment(\.colorScheme) private var scheme
 
-    func body(content: Content) -> some View {
+    func makeBody(configuration: Configuration) -> some View {
         if isOn {
-            content.buttonStyle(.borderedProminent)
+            Button(configuration).buttonStyle(.borderedProminent)
         } else {
             // In the first column of an open iPhone Duo a light one without a tint is as white as the column, and a dark one
             // with a tint can hardly be seen: `filterbar-off-ground`, `ioslayout-grey-buttons-column`.
-            content.buttonStyle(.bordered).tint(scheme == .dark ? nil : Color.secondary)
+            Button(configuration).buttonStyle(.bordered).tint(scheme == .dark ? nil : Color.secondary)
         }
     }
 }
@@ -109,7 +110,7 @@ public struct FilterMenu<Choices: View>: View {
                     .accessibilityLabel(Text(value ?? title))
             }
         }
-        .modifier(FilterGround(isOn: value != nil))
+        .buttonStyle(FilterButtonStyle(isOn: value != nil))
         .accessibilityLabel(title)
         .accessibilityValue(value ?? "")
         .accessibilityAddTraits(value == nil ? [] : .isSelected)

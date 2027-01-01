@@ -20,18 +20,19 @@ public enum DateFilter: Hashable, Codable, Sendable {
         case day, week, month, year
     }
 
-    /// - Parameter today: Only for previews and tests.
-    public func contains(_ date: Date, today: Date = .now) -> Bool {
-        let day = Calendar.current.startOfDay(for: date)
-        let (first, last) = limits(today: today)
+    /// - Parameters:
+    ///   - today: Only for previews and tests.
+    ///   - calendar: The one of the page, when it has another than the phone.
+    public func contains(_ date: Date, today: Date = .now, calendar: Calendar = .current) -> Bool {
+        let day = calendar.startOfDay(for: date)
+        let (first, last) = limits(today: today, calendar: calendar)
         if let first, day < first { return false }
         if let last, day > last { return false }
         return true
     }
 
     /// The first and the last day that pass, for a query. `nil` where there is no limit.
-    public func limits(today: Date = .now) -> (first: Date?, last: Date?) {
-        let calendar = Calendar.current
+    public func limits(today: Date = .now, calendar: Calendar = .current) -> (first: Date?, last: Date?) {
         func day(_ date: Date, plus number: Int = 0, _ unit: Unit = .day) -> Date {
             let start = calendar.startOfDay(for: date)
             return calendar.date(byAdding: unit.component, value: number, to: start) ?? start
@@ -48,13 +49,13 @@ public enum DateFilter: Hashable, Codable, Sendable {
     }
 
     /// Short enough for a filter button: 「過去30天」, 「早於2027年3月8日」.
-    public func title() -> String {
+    public func title(calendar: Calendar = .current) -> String {
         switch self {
         case .today: word("今天", in: "RelativeDatePicker")
-        case .on(let date): text(date, date)
-        case .before(let date): word("早於\(text(date, date))", in: "RelativeDatePicker")
-        case .after(let date): word("晚於\(text(date, date))", in: "RelativeDatePicker")
-        case .between(let first, let last): text(min(first, last), max(first, last))
+        case .on(let date): text(date, date, calendar)
+        case .before(let date): word("早於\(text(date, date, calendar))", in: "RelativeDatePicker")
+        case .after(let date): word("晚於\(text(date, date, calendar))", in: "RelativeDatePicker")
+        case .between(let first, let last): text(min(first, last), max(first, last), calendar)
         case .next(let number, .day): word("未來\(number)天", in: "RelativeDatePicker")
         case .next(let number, .week): word("未來\(number)週", in: "RelativeDatePicker")
         case .next(let number, .month): word("未來\(number)個月", in: "RelativeDatePicker")
@@ -68,8 +69,9 @@ public enum DateFilter: Hashable, Codable, Sendable {
 
     /// Always with the year, as Health writes above a chart: `segments-health-steps`. The format itself leaves out what both
     /// days have in common.
-    private func text(_ first: Date, _ last: Date) -> String {
-        (first..<last).formatted(.interval.year().month().day())
+    private func text(_ first: Date, _ last: Date, _ calendar: Calendar) -> String {
+        let format = Date.IntervalFormatStyle(calendar: calendar, timeZone: calendar.timeZone)
+        return (first..<last).formatted(format.year().month().day())
     }
 }
 

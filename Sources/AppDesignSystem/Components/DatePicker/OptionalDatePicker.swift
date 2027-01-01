@@ -12,6 +12,7 @@ public struct OptionalDatePicker: View {
 
     private static let nameToDate: CGFloat = 2
 
+    @Environment(\.calendar) private var calendar
     @Environment(\.today) private var today
     @State private var isExpanded = false
 
@@ -103,6 +104,6 @@ public struct OptionalDatePicker: View {
         let hasTime = components.contains(.hourAndMinute)
         return hasTime && !components.contains(.date)
             ? date.formatted(date: .omitted, time: .shortened)
-            : date.dayText(withTime: hasTime, today: today)
+            : date.dayText(withTime: hasTime, today: today, calendar: calendar)
     }
 }

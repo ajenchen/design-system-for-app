@@ -10,6 +10,8 @@ struct FilterCard<Item>: View {
     let isFull: Bool
     let add: () -> Void
 
+    @Environment(\.calendar) private var calendar
+
     var body: some View {
         if isFirst {
             Section {
@@ -46,7 +48,7 @@ struct FilterCard<Item>: View {
                 if let values = rule.chosenValues(of: field) {
                     ItemRow(word("快速過濾", in: "FilterEditor"), subtitle: values)
                 } else {
-                    Text(rule.text(field))
+                    Text(rule.text(field, calendar: calendar))
                 }
             }
         }

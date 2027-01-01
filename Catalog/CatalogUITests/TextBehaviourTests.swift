@@ -66,6 +66,21 @@ final class TextBehaviourTests: XCTestCase {
         XCTAssertLessThan(number.maxX, buttons.minX, "The number goes below the buttons")
     }
 
+    /// A field stays one in rows that begin at the top, and keeps the keyboard when the name goes above it or back.
+    func testFieldsFromTheTopAreWrittenIn() throws {
+        let app = try show("TextField/from-top", as: "test").app
+        for (name, words) in [("聯絡人", "許家禾"), ("名額", "12"), ("氣溫", "-5")] {
+            let field = app.textFields[name]
+            XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
+            field.write(words)
+            app.buttons["換字級"].tap()
+            pause(1)
+            XCTAssertEqual(field.value(forKey: "hasKeyboardFocus") as? Bool, true, "\(name) has lost the keyboard")
+            XCTAssertEqual(field.value as? String, words)
+        }
+        XCTAssertTrue(app.keys["-"].exists, "Nobody can write less than zero")
+    }
+
     /// One tap on the clear button takes away what is there, without a question.
     func testClearButtonNeedsOneTap() throws {
         let recorder = try show("TextField/ios", as: "clearing"), app = recorder.app

@@ -8,6 +8,7 @@ enum PeoplePickerExamples: ExampleSet {
         switch id {
         case "several": PickVolunteers(title: "負責的志工", chosen: ["cheng", "shi", "bo"])
         case "limit", "limit-searching": PickVolunteers(title: "借用保證人", chosen: ["he", "tang"], limit: 2)
+        case "missing": PickVolunteers(title: "借用保證人", people: Array(Volunteers.all.dropLast()), chosen: ["you"])
         case "longest": PickVolunteers(title: "負責的志工", people: Volunteers.longest, chosen: ["max"])
         case "one": PickBorrower()
         case "in-form": FormWithPeople()
@@ -67,7 +68,7 @@ private struct PickVolunteers: View {
         self.title = title
         self.people = people
         self.limit = limit
-        before = Volunteers.find(chosen, in: people)
+        before = Volunteers.find(chosen, in: people + Volunteers.all)
         _chosen = State(initialValue: before)
     }
 

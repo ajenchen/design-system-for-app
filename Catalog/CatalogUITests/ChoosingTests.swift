@@ -65,6 +65,15 @@ final class ChoosingTests: XCTestCase {
         XCTAssertFalse(becomesTrue { drill.isSelected }, "Now it is like the others that cannot be chosen")
     }
 
+    /// Who was chosen earlier counts, so they are there also when the list does not have them any more.
+    func testWhoIsNotInTheListCanBeTakenOut() throws {
+        let person = choice("游子晴", in: try start("missing", of: "PeoplePicker"))
+        XCTAssertTrue(person.waitForExistence(timeout: 10))
+        XCTAssertTrue(person.isSelected)
+        person.tap()
+        XCTAssertTrue(becomesTrue { !person.isSelected })
+    }
+
     /// The level itself cannot be chosen, so its name leads to what is in it.
     func testSearchShowsWhatIsInsideALevel() throws {
         let app = try start("near-end", of: "SelectionList")
