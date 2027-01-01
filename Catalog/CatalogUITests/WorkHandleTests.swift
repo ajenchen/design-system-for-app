@@ -308,6 +308,8 @@ final class WorkHandleTests: XCTestCase {
         try recorder.step(from: "asks", to: "retried", on: retry) {
             $0.tap()
             self.waitForNetwork()
+            let comment = self.words("明天早上可以一起試。")
+            XCTAssertLessThan(comment.frame.maxY, composer.frame.minY, "The composer lies on what was just sent")
         }
 
         try recorder.restart()

@@ -226,7 +226,14 @@ final class WorkBrowseTests: XCTestCase {
         try recorder.restart()
         showActions(row("深色模式的圖表看不清楚"))
         button("指派給我").tap()
-        try recorder.step(from: "mine", to: "undone", on: button("還原指派"))
+        try recorder.step(from: "mine", to: "undone", on: button("還原指派")) {
+            $0.tap()
+            // What changed last stands first. The item went there, and goes back to its place.
+            let (first, second) = (self.cell("驗證碼第二次寄送沒有收到"), self.cell("深色模式的圖表看不清楚"))
+            let end = Date.now.addingTimeInterval(10)
+            while first.frame.minY > second.frame.minY, Date.now < end { RunLoop.current.run(until: .now + 0.5) }
+            XCTAssertLessThan(first.frame.minY, second.frame.minY, "It still stands where the change has put it")
+        }
 
         try recorder.restart()
         showActions(row("深色模式的圖表看不清楚"))

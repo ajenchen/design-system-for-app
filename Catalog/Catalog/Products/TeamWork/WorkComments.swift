@@ -11,7 +11,7 @@ struct WorkComments: View {
     @State private var deleted: WorkItem.Note.ID?
     /// What was just sent, to scroll there.
     @State private var newest: WorkItem.Note.ID?
-    /// The same, until it is certain that it can be seen.
+    /// The same, as long as the title of the page can push it out of sight.
     @State private var hidden: WorkItem.Note.ID?
     @State private var preview: URL?
 
@@ -49,12 +49,16 @@ struct WorkComments: View {
                 // The list has to know the new row first.
                 Task { withAnimation { list.scrollTo(note.id, anchor: .bottom) } }
             }
-            // On a folded iPhone Duo the title of the page can come back meanwhile. It pushes the comment under the
-            // composer: `team-work-discuss`.
-            .onScrollPhaseChange { before, now in
-                guard before == .animating, now == .idle, let note = hidden else { return }
+            // On an iPhone Duo the title of the page can come back then, also when nothing had to scroll because the row
+            // only got lower. It pushes the comment under the composer: `team-work-discuss`.
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.top } action: { before, now in
+                guard now > before, let note = hidden else { return }
                 hidden = nil
-                withAnimation { list.scrollTo(note, anchor: .bottom) }
+                Task { withAnimation { list.scrollTo(note, anchor: .bottom) } }
+            }
+            // Whoever scrolls looks for something else.
+            .onScrollPhaseChange { _, now in
+                if now == .interacting { hidden = nil }
             }
         }
     }

@@ -153,6 +153,8 @@ private extension WorkItem {
         restore(\.points)
         restore(\.parent)
         restore(\.labels)
+        // With it the item goes back to its place among those that changed last.
+        restore(\.updated)
         // A photo that was removed comes back to its place, whatever has become of the others.
         let kept = after.pictures.map(\.id)
         for (place, photo) in before.pictures.enumerated() where !kept.contains(photo.id) {
