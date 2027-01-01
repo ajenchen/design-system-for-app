@@ -7,7 +7,7 @@
 | 情況 | 用 | 例 | 依據 |
 |---|---|---|---|
 | 可以還原 | 都不用，直接做，見 `Undo.spec.md` | 從喜好項目中移除 | Alerts：「Avoid displaying alerts for common, undoable actions, even when they’re destructive」 |
-| 人按了按鈕，而且救不回來，或要選怎麼做 | `.confirmationDialog`，掛在那顆按鈕上 | 取消預約 | Action sheets：「Use an action sheet — not an alert — to offer choices related to an intentional action」；模擬器的畫面：`contacts-delete` |
+| 人按了按鈕，而且救不回來，或要選怎麼做 | `.confirmationDialog`，掛在那顆按鈕上 | 取消預約 | Action sheets：「Use an action sheet — not an alert — to offer choices related to an intentional action」；Alerts：「In comparison, when people take an uncommon destructive action that they can’t undo, it’s important to display an alert in case they initiated the action accidentally.」；模擬器的畫面：`contacts-delete` |
 | 同一件事，但是從「更多」的選單裡選的 | `.alert`，有「取消」和那個動作 | 從「更多」刪除預約 | 「提醒事項」的「刪除列表」（`deleting-reminders-question`）：選單收起來了，沒有按鈕可以指，問句在畫面中間 |
 | App 主動說的事，不處理就做不下去 | `.alert` | 器材剛剛被借走 | Action sheets：「an alert is usually unexpected, generally telling people about a problem or a change in the current situation that might require them to act」 |
 | App 要人填一個字才做得下去 | `.alert` 加 `SecureField` 或 `TextField` | 打開有密碼的合約 | Alerts：「If supported, include a text field only if you need people’s input to resolve the situation. For example, you might need to present a secure text field to receive a password.」 |

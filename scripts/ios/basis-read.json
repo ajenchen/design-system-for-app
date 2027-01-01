@@ -11,9 +11,7 @@
     "用在哪裡用什麼顏色。層級：**原生**。背景、文字、分隔線、玻璃都用 iOS 的系統色。自己的只有三種：主色、狀態色、分類色，數值由程式從設計系統讀，不手抄。",
     "- **元件庫換顏色**：設計系統換版本後，在元件庫的 repo 跑 `npm run ios:colors`。`ColorToken+Generated.swift` 和 `AccentColor` 都由它寫，不手改。"
   ],
-  "Comment": [
-    "| `.failed(retry:)` | 留言下面寫紅色的「尚未送達」，「⋯」換成紅色驚嘆號：點了有「再試一次」，下面是原來選單裡的那幾項 |"
-  ],
+  "Comment": [],
   "ContentState": [
     "- `contentState` 直接接在清單後面，`.refreshable`、搜尋和上下的列都寫在它後面，沒有內容時才照樣能用。",
     "- 沒有內容時，清單自己也要是空的：這個元件只疊在清單上面，不會把列藏起來。底色是 iOS 給空清單的。",
@@ -66,7 +64,6 @@
   ],
   "RichText": [
     "- 頁面怎麼放、什麼時候有「完成」，見 `TextField.spec.md` 的「直接寫在頁面上」。",
-    "- 兩邊都用 `AttributedString`，寫完直接拿去讀。",
     "- **存起來的樣子**：每一行是一段。粗體、斜體和刪除線是 `inlinePresentationIntent`（跟 Markdown 讀進來的一樣），底線是 `underlineStyle`，連結是 `link`，沒有別的屬性。清單的那一行存成「- 手套」「1. 量尺寸」，寄信、存成純文字都不會不見；底線在 Markdown 裡沒有寫法，存成 Markdown 會不見。",
     "- 打開不會改到原本的文字，真的改了才寫回去。所以在表單裡 `draft != text` 就代表有修改，可以直接給 `.sheetCancelButton(hasChanges:)`。",
     "- 兩個都自己收按下去的動作（寫、選取、連結），外面不要再包按鈕。",

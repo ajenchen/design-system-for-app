@@ -1,12 +1,12 @@
 # Attachment
 
-附上的檔案和照片，在表單、詳情頁和留言裡。層級：**自製**，看內容用系統的快速查看。iOS 有選檔案和看檔案的畫面，沒有給 app 用的「附件」列。附好的照「檔案」的清單（`files-columns-standard`），正在傳的和沒傳成的照 Safari 的「下載項目」（`system-screens-downloads`）。
+附上的檔案和照片，在表單、詳情頁和留言裡。層級：**自製**，看內容用系統的快速查看。iOS 有選檔案和看檔案的畫面，沒有給 app 用的「附件」列。
 
 ## 怎麼用
 
 - `AttachmentRow`：一個檔案，清單的一列。
 - `AttachmentThumbnail`：一張照片或影片，照自己的比例（圖片加 `.aspectRatio(_:contentMode:)`；表單裡跟 [TestFlight](https://apps.apple.com/tw/app/id899247664) 一樣；在寫留言的輸入列裡見 Comment 規格）。同一則留言有好幾張時才是正方形。
-- `AttachmentGrid`：好幾張照片並排，放不下就排到下一行。在清單和表單裡自己一個 `Section`，放在「加入照片」那一組的下面：照片直接放在頁面上，沒有卡片，跟 [TestFlight](https://apps.apple.com/tw/app/id899247664) 一樣。
+- `AttachmentGrid`：好幾張照片並排，放不下就排到下一行。
 
 ```swift
 @State private var preview: URL?
@@ -51,13 +51,8 @@ List {
 
 | 規則 | 依據 |
 |---|---|
-| 傳完就是 `.ready`，不另外寫「已上傳」 | [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「because people typically expect their action or task to succeed, they only need to know when it doesn’t」 |
-| 失敗要寫原因，不只變紅 | [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「Show people when a command can’t be carried out and help them understand why.」；[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Convey information with more than color alone.」 |
-| 原因要寫人可以怎麼辦：「超過50 MB，請換小一點的檔案」。這時再試一次也沒用，所以不給 `retry` | [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「When an error message is necessary, display it as close to the problem as possible, avoid blame, and be clear about what someone can do to fix it.」 |
-| 上傳時可以取消 | [Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)「If people can interrupt a process without causing negative side effects, include a Cancel button.」 |
-| 移除一張照片：照片角落的叉叉 | 表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`conversation-photo`） |
-| 移除已經存檔的：還原得了就直接移除，見 `Undo.spec.md`；還原不了才先問 | [Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)「In comparison, when people take an uncommon destructive action that they can’t undo, it’s important to display an alert in case they initiated the action accidentally.」；用哪一種見 Alert 規格的「選哪一種」（`contacts-delete`） |
-| 照片滿了，「加入照片」停用，組的下面寫最多幾張 | iOS 的圖庫滿了也是停用；測試：testPhotoPickerStopsAtTheLimit |
+| 沒傳成就寫原因和怎麼辦，不只變紅：「超過50 MB，請換小一點的檔案」。這時再試一次也沒用，所以不給 `retry` | [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「When an error message is necessary, display it as close to the problem as possible, avoid blame, and be clear about what someone can do to fix it.」；[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Convey information with more than color alone.」 |
+| 移除一張照片：照片角落的叉叉。已經存檔的先不先問，見 Alert 規格的「選哪一種」 | 表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`conversation-photo`） |
 
 ## 在 iOS 哪裡做同一件事
 
@@ -101,9 +96,7 @@ List {
 | 好幾張照片怎麼排 | 一張接一張，相隔20，放不下就到下一行，上緣對齊 | 沒有：圖上只有一張照片 | 叉叉按得到的範圍伸出照片右邊19.4，不能蓋到下一張 | 從 iOS 推導：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「a button needs a hit region of at least 44x44 pt」；那裡沒有：「Send Feedback」的圖上只有一張照片；測試：testPhotoHasRoomForTwoButtons；位置：跟 TestFlight 的「Send Feedback」一樣，從卡片的左緣開始（[第三張圖](https://apps.apple.com/tw/app/id899247664)） |
 | 很寬的照片 | 寬一樣是100，4比3的高75；最低58，超過的左右裁掉 | 沒有：圖上只有一張直的照片，高218.2 | 都一樣寬，才排得整齊；再低就放不下上傳進度的那一圈 | 從 iOS 推導：系統的一圈寬58（`progress-round-ios`）；那裡沒有：「Send Feedback」附的是螢幕截圖，都是直的；位置：不放東西 |
 | 留言裡照片最小的寬度 | 88 | 沒有：`.adaptive` 一定要給一個數字 | 照片和叉叉是兩個按鈕，各要44 | 從 iOS 推導：[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「As a general rule, a button needs a hit region of at least 44x44 pt — in visionOS, 60x60 pt — to ensure that people can select it easily, whether they use a fingertip, a pointer, their eyes, or a remote.」；測試：testPhotoHasRoomForTwoButtons；位置：不放東西 |
-| 上傳失敗 | 旁白主動說一次 | 沒有 | 畫面變了，看不到的人也要知道 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話 |
 
 ## 無障礙
 
-- 叉叉讀「移除量尺和鉛筆」，上傳中讀「取消上傳⋯」；箭頭讀「老師的提醒.m4a，再試一次」，原因跟名稱一起讀（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Provide alternative labels for all key interface elements.」）。
-- 照片的 `name` 寫拍了什麼，沒有才用檔名（同一頁「Describe meaningful images.」）。
+- 照片的 `name` 寫拍了什麼，沒有才用檔名（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Describe meaningful images.」）。

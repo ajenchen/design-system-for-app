@@ -39,7 +39,6 @@
 | 這個畫面什麼都不能做 | `.contentState(.noPermission(…))`：少了什麼、「前往『設定』」、另一條路 | Writing：「Provide clear next steps on any blank screens」 |
 | 只有幾個選項不能用 | 選項變淡，那一組下面的說明寫要開啟什麼，後面接連結「前往「設定」」，由 `Section` 排。不當成警告 | 「設定」裡「行事曆」的那一頁，沒有開啟Siri時；模擬器的畫面：`values-settings-app` |
 | 整頁都能用，只是少了一樣（地圖不知道人在哪裡） | 最上面一行字說少了什麼，按了去「設定」。不當成警告 | 「地圖」最上面的「已關閉「定位服務」」，離安全區域14；模擬器的畫面：`maps-place`。模擬器量不到：元件庫沒有地圖的頁面可以比 |
-| 去開啟的按鈕 | 「前往「設定」」，不描述路徑 | Writing：「If you need to direct someone to a setting, provide a direct link or button, rather than trying to describe its location」 |
 | 回到 app | 重新檢查一次，開啟了就自己恢復 | Asking permission to use notifications：「People can change your app’s authorization settings at any time」 |
 
 ## 在 iOS 哪裡做同一件事

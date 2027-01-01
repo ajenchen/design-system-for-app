@@ -1,10 +1,10 @@
 # Progress
 
-正在進行的事，以及還要多久。層級：**原生**，直接用 `ProgressView` 和 `.redacted`。整個畫面在等已經包在 `ContentState` 的 `.loading` 裡。
+正在進行的事，以及還要多久。層級：**原生**，直接用 `ProgressView` 和 `.redacted`。
 
 ## 選哪一種
 
-先看算不算得出還要多久。算得出就讓人看到做到哪裡：一頁或一列用長條，一張照片用圓環。[Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)：「When possible, use a determinate progress indicator」。
+先看算不算得出還要多久。[Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)：「When possible, use a determinate progress indicator」。
 
 | 情況 | 用 | Apple 怎麼說 |
 |---|---|---|

@@ -2,8 +2,6 @@
 
 這裡有一件事不對勁，處理好之前一直在，下一步是什麼。層級：**原生加固定組法**：iOS 裡做同一件事的是「設定」裡電池的[電池健康度](https://support.apple.com/zh-tw/101575)，元件把那幾列的順序固定下來，每一列都是清單自己的。
 
-還要處理的用 Notice，沒有叉叉；看過就好的用 iOS 的 `TipView`，有叉叉，[TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)：「A tip dismissed by the user won’t appear again」。
-
 ## 何時用
 
 - 會影響這一頁能做什麼的狀態：已達上限、等人核准。[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)：「The current status of something」。
@@ -34,10 +32,10 @@ Section {
 
 - 標題寫哪一件事，`state` 寫它現在怎樣，跟「電池健康度」後面寫「尚未驗證」一樣。一句話就說得完的，只寫標題，跟「重要電池訊息」一樣（[電池健康度](https://support.apple.com/zh-tw/101575)）。
 - 放在它說的東西旁邊，[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)：「near the items it describes」。自己一個 `Section`；跟整頁有關的放在最上面，跟「電池健康度」一樣，在那一頁的第一區（[電池健康度](https://support.apple.com/zh-tw/101575)；離多遠由 `Section` 排）。
-- 沒有圖示，也沒有顏色，哪裡不對用字說：「重要電池訊息」就只有字（[電池健康度](https://support.apple.com/zh-tw/101575)）。「郵件」說有過濾的那一行有圖示（[使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph057d5e515/ios)），但是那是隨時可以關掉的，不是出了問題。
+- 沒有圖示，也沒有顏色，哪裡不對用字說：「重要電池訊息」就只有字（[電池健康度](https://support.apple.com/zh-tw/101575)）。
 - 動作寫原生的 `Button`，不加樣式，一顆就是一列。
 - 背景做的事失敗就給 `retry`，元件會放「再試一次」，按下去會轉圈，見 `ContentState.spec.md`。
-- 頁面開著之後才加上去的，加的那一行程式也要告訴旁白：`AccessibilityNotification.Announcement("無法同步借用紀錄").post()`，[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)：「Inform VoiceOver when visible content or layout changes occur」。
+- 頁面開著之後才加上去的，旁白也要說一次（[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)），怎麼寫見 Layout 規格的「畫面自己變了」。
 - 只放在 `List` 或 `Form` 裡：列、線、底色和圓角都是清單的。頁面不是清單時，把這幾列放進一個 `List`，不另外做一張卡片。
 
 ## 在 iOS 哪裡做同一件事
@@ -65,4 +63,4 @@ Section {
 
 ## 參考
 
-- Apple：[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)（只是告知就不要用警告，改在內容旁邊說）、[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)（狀態放在它說的東西旁邊）、[電池健康度](https://support.apple.com/zh-tw/101575)（同一件事在 iOS 裡的樣子）
+- Apple：[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)、[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)、[電池健康度](https://support.apple.com/zh-tw/101575)

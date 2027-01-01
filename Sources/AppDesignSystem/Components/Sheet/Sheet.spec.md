@@ -34,8 +34,7 @@
 | 要決定的事 | 規則 | 依據 |
 |---|---|---|
 | 取消，左邊 | 填過或選過的東西會不見：`.sheetCancelButton(hasChanges:question:)`，位置由 `.cancellationAction` 排。`question` 只給新的東西寫，改舊的東西會問「確定要捨棄更動嗎？」 | 模擬器的畫面：`calendar-new-discard`「確定要捨棄新的行程嗎？」、`pulled-contacts-1`「確定要捨棄新的聯絡人嗎？」，按鈕都是「捨棄所作更動」；cancel：「a cancel action implies progress will be lost by performing the operation」；Sheets：「the Cancel button belongs on the leading edge of the top toolbar」 |
-| 確認，右邊 | 跟取消一起出現：`role: .confirm`，畫面上只有 ✓，旁白讀名稱，所以名稱寫動作 | Sheets：「the Done button belongs on the trailing edge」；VoiceOver：「System-provided controls have generic labels by default, but you should provide more descriptive labels that convey your app’s functionality.」 |
-| 關閉，左邊 | 什麼都不會不見：`Button(role: .close) { dismiss() }` 放在 `.cancellationAction` | close：「a close operation doesn’t lose progress for a user」 |
+| 確認，右邊；關閉，左邊 | 確認跟取消一起出現，名稱寫動作。什麼都不會不見的才用關閉。寫法見 NavigationBar 規格的「動作放哪裡」 | Sheets：「the Done button belongs on the trailing edge」；close：「a close operation doesn’t lose progress for a user」 |
 | 標題 | 寫正在做的事 | Modality：「provide a title that names the modal view’s task」 |
 | 高度 | 不寫 `.presentationDetents`，由 iOS 決定：iPhone 上是全高 | Sheets：「Sheets automatically support the large detent.」；模擬器的畫面：`calendar-new`、`contacts-new` |
 

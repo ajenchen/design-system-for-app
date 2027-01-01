@@ -27,15 +27,12 @@ Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtens
 | 沒載到，自己一張 | 空的位置的底，上面是 [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/contentunavailableview)：三角形、「無法載入照片」和「再試一次」 |
 | 沒載到，在 `ItemRow`、按鈕裡，或放不下字 | 就是空的位置，跟「地圖」一樣（`unreachable-maps-place-3-below-1`）。測試：testFailedPhotoStaysEmptyWhereItsWordsDoNotFit |
 
-沒載到的照片會自己再載一次：離開畫面再回來時，測試：testFailedPhotoLoadsAgainWhenItComesBack；因為沒有網路才沒載到的，網路一回來就載，跟頁面一樣，見 ContentState 規格。
-
 ## 長寬比
 
 寫圖片本來的比例，才裁得最少。iPhone 的相機拍 [1:1、4:3、16:9 三種](https://support.apple.com/guide/iphone/set-up-your-shot-iph3dc593597/ios)，直的是 `3 / 4` 和 `9 / 16`；別的比例也可以。[`.fill`](https://developer.apple.com/documentation/swiftui/contentmode) 裁滿外框，`.fit` 完整顯示。
 
 ## 規則
 
-- 碰到螢幕邊的圖片和照片格子是直角（`isRounded: false`），跟「照片」的圖庫一樣（`photos-library`）；實測：gallery-photo-width。
 - 在 `ItemRow` 裡，圖片到標題跟「聯絡人」一樣遠；實測：photo-row-name、photo-row-lines。
 - 在清單裡自己一組時加 [`.listRowInsets(EdgeInsets())`](https://developer.apple.com/documentation/swiftui/view/listrowinsets(_:))：iOS 會把它裁成那一組的圓角（`sharelink-toolbar`）。
 - 要打開東西時，整張放進 `Button` 或 `NavigationLink`，[不加手勢](https://developer.apple.com/design/human-interface-guidelines/image-views)。裡面的圖片加 `.photoInButton()`，沒載到時才不會出現按鈕裡的按鈕。
@@ -59,7 +56,7 @@ Photo("星空", url: url, aspectRatio: 4 / 3, isRounded: false).backgroundExtens
 |---|---|---|---|---|
 | 外框 | 照寫好的比例先佔好位置，多的裁掉 | 有：沒寫 `.frame` 的 `AsyncImage`，圖來了就變成檔案的大小 | 圖片來的時候，下面的字不會跳 | 從 iOS 推導：[AsyncImage](https://developer.apple.com/documentation/swiftui/asyncimage) 的範例也先給外框；「地圖」的照片還沒來時，位置已經一樣大（`system-screens-loading-maps`）；測試：testWordsBelowAPhotoStayInPlace；位置：不放東西 |
 | 空的位置 | `tertiarySystemFill` 的底，正中間是 `photo.fill.on.rectangle.fill`，`systemGray3`，寬是短邊的四分之一 | 有：`AsyncImage` 只有一塊灰 | 看得出這裡是放照片的，不是壞了 | 從 iOS 推導：「地圖」裡還沒來的照片，底164、符號40×32（`loading-maps-place-4`）；模擬器量不到：載入時只錄了圖，沒有位置的資料，數字是從圖量的；位置：跟「地圖」一樣，在正中間（`loading-maps-place-4`） |
-| 圓角 | 跟清單的一組一樣圓。碰到螢幕邊的、完整顯示的是直角 | 沒有：`Image` 是直角。Apple 的 app 自己加 | 跟旁邊的清單、別的 app 裡的照片一樣 | 從 iOS 推導：「地圖」裡地點的照片跟清單的一組一樣圓（`maps-place`）；「照片」裡打開的一張照片（[圖](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios)）和 Apple Invites 的活動，照片碰到螢幕邊，沒有圓角（[第三張圖](https://apps.apple.com/app/id6472498645)）；實測：photo-corner |
+| 圓角 | 跟清單的一組一樣圓。碰到螢幕邊的（`isRounded: false`）、完整顯示的是直角 | 沒有：`Image` 是直角。Apple 的 app 自己加 | 跟旁邊的清單、別的 app 裡的照片一樣 | 從 iOS 推導：「地圖」裡地點的照片跟清單的一組一樣圓（`maps-place`）；「照片」裡打開的一張照片（[圖](https://support.apple.com/zh-tw/guide/iphone/iph3d267610/ios)）和 Apple Invites 的活動，照片碰到螢幕邊，沒有圓角（[第三張圖](https://apps.apple.com/app/id6472498645)）；實測：photo-corner |
 | 標題旁邊的圓角 | 放在 `ItemRow` 裡是4，圖多大都一樣 | 沒有：`Image` 是直角。Apple 的 app 自己加 | 小圖用大照片的圓角，四個角會少掉很多 | 從 iOS 推導：「音樂」的播放列表，圖寬66，圓角4到5（[圖](https://support.apple.com/zh-tw/guide/iphone/iph850be8527/ios)，1點只有1.1個像素，看不出是哪一個）；Podcast 的「繼續播放」，圖寬90，圓角4（[第一張圖](https://apps.apple.com/tw/app/id525463029)，1點是2.49個像素），所以是4，不照大小變；模擬器量不到：模擬器裡沒有「音樂」和 Podcast；位置：不放東西 |
 | 名稱在圖片上 | 白字，在左下角，要幾行就幾行；圖片從中間往下變暗，多幾行就往上移幾行，所以第一行後面跟只有一行時一樣暗；外面一圈很淡的陰影 | 沒有給 app 用的。「照片」的「相簿」自己畫 | 格子裡只看圖片就找得到，名稱不佔另一行 | 從 iOS 推導：「照片」的「相簿」，還沒有照片的也一樣（`photos-collections-albums`、`photos-collections-standard`）；[Image views](https://developer.apple.com/design/human-interface-guidelines/image-views)「consider ways to make the text object stand out, like adding a text shadow or background layer」；實測：photo-name-left、photo-name-bottom；模擬器量不到：「照片」的圖和陰影每一點顏色都不一樣，字高、圓角和陰影是看圖對的，那裡的名稱也只有一行；位置：跟「照片」的「相簿」一樣，在圖片的左下角（`photos-collections-albums`） |
 | 沒載到，自己一張 | 我們決定的：說出沒載到，放在照片的位置裡，後面是空的位置的灰底，三角形，「無法載入照片」和「再試一次」 | 有：圖示、標題和按鈕的大小、顏色、距離是 `ContentUnavailableView` 的。`AsyncImage` 和「地圖」不說沒載到，空的位置一直留著（`unreachable-maps-place-3-below-1`） | 看得出不會來了，也能再試一次 | Apple 規範：[ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview)「It is recommended to use ContentUnavailableView in situations where a view’s content cannot be displayed. That could be caused by a network error, a list without items, a search that returns no results etc.」；[AsyncImage](https://developer.apple.com/documentation/swiftui/asyncimage/init(url:scale:content:placeholder:))「If the load operation fails, SwiftUI continues to display the placeholder. To be able to display a different view on a load error, use the init(url:scale:transaction:content:) initializer instead.」；大小、顏色和距離跟只有 iOS 的頁面一樣：實測：photo-failed-symbol、photo-failed-words、photo-failed-action、photo-failed-action-width、photo-failed-action-colour；字是「照片」的：測試：testWordsOfPhoto；測試：testWordsBelowAPhotoStayInPlace |

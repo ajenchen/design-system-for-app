@@ -2,10 +2,6 @@
 
 輸入一行短的文字、數字或密碼。層級：**原生**，直接用系統的 `TextField` 和 `SecureField`。另外有幾個**原生加固定組法**的小零件，因為 SwiftUI 沒有：`TextFieldRow`（名稱加輸入框）、`NameField`（直接寫在頁面上的名稱）、`NumberFieldRow`（數字加單位）、`.clearButton`（開啟系統的清除鈕）、`.fieldError`（錯誤說明）。
 
-## 何時用
-
-- 名稱、電子郵件、金額、編號這類短的答案。Text fields：「Use a text field to request a small amount of information, such as a name or an email address」
-
 ## 何時不用
 
 - 答案列得出來 → `Picker` 或 `SelectionList`；日期 → `DatePicker`；數量只差一兩個 → `Stepper`。Entering data：「When possible, offer choices instead of requiring text entry」
@@ -34,7 +30,7 @@ LabeledContent("新密碼") {
 |---|---|
 | 名稱放哪裡 | 用 `TextFieldRow`：系統的 `LabeledContent`，名稱在前、輸入框在後。Text fields：「it can also be useful to include a separate label describing the field to remind people of its purpose」。填了也看得出是什麼的（姓名、公司）才只用提示字，跟「聯絡人」一樣（`contacts-edit`） |
 | 同一組的輸入框從哪裡開始 | 緊接在自己的名稱後面，隔多遠由 `LabeledContent` 排；名稱不一樣長就不會對齊。「設定」的「替代文字」是對齊的（`text-settings-replacement-new`）；`LabeledContent` 做不到，要自己量名稱的寬度，字級變大又會放不下，所以照 iOS 的控制項。實測：field-gap |
-| 提示字 | 只寫幾個字：給例子，或說要寫什麼，例如「name@example.com」。Writing：「You can give an example in hint text, like “name@example.com,” or describe the information」。名稱已經說清楚了，才寫「必填」「選填」，跟 Apple 的 [TextField](https://developer.apple.com/documentation/swiftui/textfield) 一樣：「provides a prompt to indicate that the field is required」；「設定」的「替代文字」也把可以不填寫在那裡（`text-settings-replacement-new`） |
+| 提示字 | 只寫幾個字，給例子，見 Writing 規格的「每個地方怎麼寫」。名稱已經說清楚了，才寫「必填」「選填」，跟 Apple 的 [TextField](https://developer.apple.com/documentation/swiftui/textfield) 一樣：「provides a prompt to indicate that the field is required」；「設定」的「替代文字」也把可以不填寫在那裡（`text-settings-replacement-new`） |
 | 說明 | 寫在 `Section` 的 footer。填之前就要知道的規則（密碼長度）一開始就顯示。Entering data：「Be clear about the data you need」 |
 | 鍵盤 | 一定要設 `.keyboardType`；有自動填入的欄位也設 `.textContentType`。照打的值（網址、信箱、帳號）加 `.textInputAutocapitalization(.never)` 和 `.autocorrectionDisabled()`，Apple 的 [TextField](https://developer.apple.com/documentation/swiftui/textfield) 範例寫帳號時也關掉這兩樣。Text fields：「display the keyboard that’s appropriate for the type of content people are entering」 |
 | 隱藏鍵盤 | 系統自己做：捲動表單，鍵盤就收起來。測試：testScrollingClosesTheNumberPad |
@@ -75,7 +71,9 @@ List {
 2. 必填的都填了，送出鈕才能按。Entering data：「make the button available only after people enter the data you require」。還不能按時，表單最下面的 footer 寫還缺什麼：「還缺電子郵件，填好才能送出。」
 3. 按送出時檢查全部填得對不對，把游標放到第一個錯的欄位，跟 Apple 的 [FocusState](https://developer.apple.com/documentation/swiftui/focusstate) 範例一樣。
 
-錯誤說明寫怎麼改。[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「instruct people how to enter the information correctly, rather than scolding them for not following the rules」。所以寫「電子郵件少了@，例如he@example.com。」，不寫「格式錯誤」。`.fieldError` 可以加在任何一列，例如 `Picker`、`DatePicker`。
+錯誤說明怎麼寫見 Writing 規格的「每個地方怎麼寫」。
+
+`.fieldError` 可以加在任何一列，例如 `Picker`、`DatePicker`。
 
 ## 在 iOS 哪裡做同一件事
 
@@ -96,8 +94,6 @@ List {
 | 錯誤說明 | 寫在那一列下面 | 沒有 | 錯誤要緊跟著出錯的欄位 | Apple 規範：[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「Show errors right next to the field」；實測：error-distance；位置：在列的下面。那裡沒有：Apple Pay 的付款畫面沒有輸入框，說明寫在畫面最下面，所以把錯的那一項變紅，看得出是哪一項。我們的說明就在那一格下面，打的字不變色 |
 | 錯誤說明的驚嘆號 | `exclamationmark.circle`，在字的前面，離字多遠跟 `Label` 一樣 | 沒有 | 不能只靠紅色表示 | 從 iOS 推導：Apple Pay 的付款畫面，說明的前面也是圓圈裡的紅色驚嘆號（[圖](https://developer.apple.com/design/human-interface-guidelines/apple-pay#Payment-sheet-error-messaging)）；實測：error-symbol |
 | 錯誤說明的字和距離 | 字跟 `Section` 的 footer 一樣大；距離不寫數字 | 沒有 | 兩個都是說明上面那一列的小字 | 從 iOS 推導：`Section` 的 footer 的字，`VStack` 自己的距離；實測：error-font、error-distance |
-| 錯誤說明的紅 | DS 的 `errorText` | 有：系統的紅 | 狀態色用 DS 的 | 使用者：狀態色 |
-| 錯誤一出現就讀出來 | 等旁白說完目前的話再讀一次 | 沒有 | 畫面變了，要說出來 | Apple 規範：[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「Inform VoiceOver when visible content or layout changes occur」；模擬器量不到：測試聽不到旁白說的話 |
 | 外面沒有 `LabeledContent` 的輸入框，旁白讀的名稱 | 另外寫 `.accessibilityLabel`。`LabeledContent` 會給名稱，兩個都寫就讀兩次；對話框裡的不收，由標題說要填什麼：「為「場地合約」輸入密碼」 | 有：`TextField` 的名稱，但是填了字以後只讀內容。對話框裡的，錄下來的內容沒有另外寫的名稱（`alert-text-field`） | 聽不出是哪一格 | iOS 壞掉：iosfaults-field-name |
 
 ## 參考

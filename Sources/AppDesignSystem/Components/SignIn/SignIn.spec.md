@@ -49,7 +49,6 @@ TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentT
 | 其他按鈕 | 寫「使用⋯登入」；`WelcomePage` 給它們 `.bordered` 和跟 Apple 的一樣大 | Managing accounts：「Always identify the authentication method you offer」 |
 | 註冊和登入 | 不分開 | Sign in with Apple：「lets people use the Apple Account they already have to sign in or sign up」 |
 | 多問的資料 | 只問這件事需要的 | Sign in with Apple：「it’s essential to minimize your requests for data as people set up an account」 |
-| 送出的按鈕 | 標題列右邊，`role: .confirm`；還沒填好時停用 | Entering data：「make the button available only after people enter the data you require」 |
 | 先不登入 | 面板左上角「關閉」 | Modality：「Always give people an obvious way to dismiss a modal view」 |
 | 登入後 | 面板關掉，接著做本來要做的事 | Sign in with Apple：「don’t delay the experience by asking for information that isn’t required」 |
 
@@ -57,10 +56,8 @@ TextField("6位數驗證碼", text: $code).keyboardType(.numberPad).textContentT
 
 | 情況 | 怎麼顯示 | 依據 |
 |---|---|---|
-| 正在傳送、正在登入 | 按鈕上轉圈，見 `Button.spec.md` | Buttons：「Configure a button to display an activity indicator when you need to provide feedback about an action that doesn’t instantly complete」 |
 | 登入服務沒有回應 | `.alert`：說原因，也說可以先用別的方式 | Feedback：「Show people when a command can’t be carried out and help them understand why」 |
 | 人自己取消 | 什麼都不顯示 | Alerts：「Avoid using an alert merely to provide information」 |
-| 電子郵件寫錯、驗證碼不對 | 那一格下面用 `.fieldError`，見 `TextField.spec.md` | Writing：「Show errors right next to the field」 |
 | 傳送了新的驗證碼 | 下面那一行換成「新的驗證碼已傳送到⋯」，上一個的數字和錯誤清掉 | Feedback：「When status feedback is available near the items it describes, people get important information without having to take action」 |
 
 ## 在 iOS 哪裡做同一件事
