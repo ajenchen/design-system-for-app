@@ -90,9 +90,7 @@ final class RowCellView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        var view = superview
-        while let current = view, !(current is UICollectionViewCell) { view = current.superview }
-        guard let cell = view as? UICollectionViewCell, bounds.width > 0 else { return }
+        guard let cell = around(UICollectionViewCell.self), bounds.width > 0 else { return }
         if cell !== self.cell {
             self.cell = cell
             choosing = cell.observe(\.isSelected) { [weak self] _, _ in
