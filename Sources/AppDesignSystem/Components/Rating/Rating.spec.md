@@ -34,6 +34,7 @@ ItemRow(item.name) { … } details: { Rating(4.3) }   // 清單裡，在名稱�
 | 平均分的數字 | App Store 的 app 頁面：一定寫數字，「4.2」（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)）；模擬器量不到：模擬器裡沒有 App Store | 一位小數，剛好整數也寫「4.0」；旁白讀「4.3顆星」。一個人給的本來就是整顆，不寫 |
 | 名稱和星 | iOS 的[步進器](https://developer.apple.com/documentation/swiftui/stepper)：名稱在前，按得到的東西在列尾；測試：testStarsAreButtonsWithNames | 照「一列的排法」。名稱長就換行，不截斷；字很大時星在名稱下面 |
 | 顯示的星 | App Store 的 app 頁面（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)）：灰色，沒給的是空心。放在 [`Text`](https://developer.apple.com/documentation/swiftui/text) 裡的符號，大小和顏色跟著字 | 跟著那一列的字：`ItemRow` 名稱下面的是灰字。App Store Connect 不一樣，沒給的是淡灰色的實心星；兩種都是 Apple 的，我們跟大家看得到的 App Store |
+| 從右到左 | [Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)「Flip controls that show progress from one value to another.」 | 數字和星都從右邊開始，給和顯示都一樣 |
 | 換星時的震動 | [`.sensoryFeedback(.selection)`](https://developer.apple.com/documentation/swiftui/sensoryfeedback/selection)「Indicates that a UI element’s values are changing」；模擬器量不到：模擬器不會震 | 系統的選取震動 |
 | 移除評分 | 「照片」：[按住影像來更改、移除星級評分](https://support.apple.com/zh-tw/guide/iphone/c64zplz6wcgr/ios)；測試：testRatingCanBeTakenBack | 按住那一列，選「移除評分」（`star.slash`）；系統的 [`contextMenu`](https://developer.apple.com/documentation/swiftui/view/contextmenu(menuitems:))。沒給過、停用時沒有選單 |
 | 停用 | 系統的按鈕，[`.disabled`](https://developer.apple.com/documentation/swiftui/view/disabled(_:)) | 星變淡，名稱不變 |

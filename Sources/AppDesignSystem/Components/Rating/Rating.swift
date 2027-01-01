@@ -60,6 +60,7 @@ private struct ShownRating: View {
 
     var body: some View {
         (number.map { Text("\($0) \(stars)") } ?? stars)
+            .writingDirection(strategy: .layoutBased)
             .fiveOnOneLine()
             .accessibilityLabel(number.map { word("\($0)顆星", in: "Rating") } ?? Rating.spoken(given))
             .spec("Rating", usage: "Rating(\(number ?? "\(given)"))")

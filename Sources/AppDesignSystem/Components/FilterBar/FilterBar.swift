@@ -98,6 +98,7 @@ public struct FilterMenu<Choices: View>: View {
             FilterWords(isOn: value != nil) {
                 // The arrow is smaller than the words, as in App Store Connect.
                 Text("\(value ?? title) \(Text(Image(systemName: "chevron.down")).font(.footnote))")
+                    .writingDirection(strategy: .layoutBased)
                     .accessibilityLabel(Text(value ?? title))
             }
         }

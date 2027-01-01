@@ -46,6 +46,7 @@ public struct Tag: View {
         let foreground = foregroundColor
         let shape = RoundedRectangle(cornerRadius: radius)
         text
+            .writingDirection(strategy: .layoutBased)
             // As large as the symbol in a token of iOS: tag-symbol-width.
             .imageScale(.small)
             .specContent()

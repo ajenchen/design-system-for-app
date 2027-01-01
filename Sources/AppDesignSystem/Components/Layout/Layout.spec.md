@@ -148,6 +148,7 @@
 
 - 看起來不到 44×44 的按鈕加 `.touchTarget()`（[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)）。列尾的按鈕自己就有。
 - 用 `leading`、`trailing`，不用 left、right，從右到左的語言才會自動翻過來（[Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)）。
+- 一段 `Text` 裡有符號，又可能只有數字時（「4.3」和星），加 [`.writingDirection(strategy: .layoutBased)`](https://developer.apple.com/documentation/swiftui/text/writingdirectionstrategy/layoutbased)。iOS 看字決定從哪一邊開始，數字和符號看不出來，就不會翻。
 
 ## 參考
 
