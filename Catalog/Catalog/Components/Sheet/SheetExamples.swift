@@ -10,6 +10,8 @@ enum SheetExamples: ExampleSet {
         case "unsaved": Behind { BookingForm(purpose: "拍攝社區小旅行") }
         case "next-page": Behind { SharedBookingForm() }
         case "pulled-ios": Behind { AskingForm() }
+        case "trial-first", "trial-rising", "trial-plain", "trial-people", "trial-changed":
+            PullTrial(way: String(id.dropFirst("trial-".count)))
         default: MissingExample(id: id)
         }
     }
@@ -76,11 +78,10 @@ private struct SharedBookingForm: View {
     private enum Page { case people }
 
     @Environment(\.dismiss) private var dismiss
-    @State private var path: [Page] = []
-    @State private var people: [PersonItem] = []
+    @State private var people = [Volunteers.all[1]]
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack {
             Form {
                 LabeledContent("取件日", value: SampleData.day(2))
                 NavigationLink(value: Page.people) {
@@ -101,8 +102,6 @@ private struct SharedBookingForm: View {
                 }
             }
         }
-        // The first page comes first, as for everybody who opens the sheet.
-        .task { path = [.people] }
     }
 }
 
