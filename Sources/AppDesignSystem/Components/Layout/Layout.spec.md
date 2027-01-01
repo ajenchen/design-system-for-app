@@ -108,7 +108,7 @@
 |---|---|
 | 清單和它的內容 | `NavigationSplitView`，寬度窄時自己變成一頁一頁（[Split views](https://developer.apple.com/design/human-interface-guidelines/split-views)） |
 | app 的主要區域 | `TabView`（[Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)） |
-| 兩塊要同時看的（圖和步驟、影片和筆記） | iOS 27.1 用 [`ArrangementView`](https://developer.apple.com/documentation/swiftui/arrangementview)；之前的版本寬大於高就左右排，不然上下排 |
+| 兩塊要同時看的（圖和步驟、影片和筆記） | iOS 27.1 用 [`ArrangementView`](https://developer.apple.com/documentation/swiftui/arrangementview)；之前的版本寬大於高就左右排，不然上下排。手機橫放時 iOS 只留第一塊，第二塊加 `.layoutPriority(1)` 兩塊就都在（模擬器的畫面：`layout-arrangement-ios-turned`；測試：testBothPartsStayWhenThePhoneTurns） |
 | 兩份各自獨立的東西要對著看，例如兩個案子 | 在 iPad 開第二個視窗：長按選單放一項，用 [`openWindow`](https://developer.apple.com/documentation/swiftui/openwindowaction)；`supportsMultipleWindows` 是 false 就不放。不自己畫（[Windows](https://developer.apple.com/design/human-interface-guidelines/windows)「Avoid making custom window frames or controls」） |
 | 好幾塊並排的內容 | `LazyVGrid` 加 `GridItem(.adaptive(minimum: …))`。欄數固定的話，iPhone Duo 打開時用偶數，摺線才落在兩欄中間（[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「In a grid-style layout, prefer an even number of columns so content divides cleanly」） |
 

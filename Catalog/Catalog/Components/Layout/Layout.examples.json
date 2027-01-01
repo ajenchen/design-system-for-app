@@ -45,19 +45,21 @@
     {
       "id": "arrangement",
       "title": "兩塊相關內容",
-      "detail": "直的上下排、橫的左右排；iPhone Duo 半摺時，兩塊各在摺線的一邊。",
+      "detail": "直的上下排、橫的左右排，手機橫放時也一樣；iPhone Duo 半摺時，兩塊各在摺線的一邊。",
       "devices": [
         "ipad",
-        "duo"
+        "duo",
+        "duo-folded"
       ]
     },
     {
       "id": "arrangement-ios",
       "title": "iOS 的兩塊並排",
-      "detail": "iOS 27.1自己怎麼分兩塊。",
+      "detail": "iOS 27.1自己怎麼分兩塊。手機橫放時只留第一塊。",
       "devices": [
         "ipad",
-        "duo"
+        "duo",
+        "duo-folded"
       ],
       "proof": true
     },

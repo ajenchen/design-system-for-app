@@ -239,7 +239,8 @@ private struct LessonArrangement: View {
 
     var body: some View {
         if #available(iOS 27.1, *), !isOlder {
-            ArrangementView { picture } secondary: { text }
+            // Without the priority iOS leaves the steps out on a phone held sideways: `layout-arrangement-ios-turned`.
+            ArrangementView { picture } secondary: { text.layoutPriority(1) }
                 .arrangementViewStyle(.split)
         } else {
             GeometryReader { proxy in
