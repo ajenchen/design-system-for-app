@@ -20,11 +20,10 @@ struct UnreadDot: View {
     }
 
     @Environment(\.displayScale) private var scale
-    @Environment(\.layoutDirection) private var direction
 
     /// From the start of the content to the middle of that room. An alignment guide does not reach the row from here, a
-    /// distance does. iOS does not turn a distance round for people who read from right to left. Where the middle is not a
-    /// whole pixel, Messages begins one earlier: `item-row-unread-edge`.
+    /// distance does. iOS turns it round for people who read from right to left: `testRightToLeft`. Where the middle is
+    /// not a whole pixel, Messages begins one earlier: `item-row-unread-edge`.
     private var toMiddle: CGFloat {
         ((Self.room - Self.diameter) / 2 * scale).rounded(.down) / scale - Self.room
     }
@@ -33,7 +32,7 @@ struct UnreadDot: View {
         Circle()
             .fill(RowStyle(.accentColor))
             .frame(width: Self.diameter, height: Self.diameter)
-            .offset(x: direction == .rightToLeft ? -toMiddle : toMiddle)
+            .offset(x: toMiddle)
             .accessibilityLabel(word("未讀", in: "ItemRow"))
             .accessibilitySortPriority(1)
     }
