@@ -105,7 +105,8 @@
         "底(狀態)",
         "底(露營燈)",
         "Avatar(lightbulb)",
-        "Text(其他器材)"
+        "Text(其他器材)",
+        "Tag(可借用) 3"
       ]
     },
     "itemheader-long/standard": {
@@ -122,6 +123,10 @@
       ],
       "名字前面的小圖示，量過（avatar-inline-symbol、item-row-picture-to-name）；站在哪裡是使用者決定的": [
         "Avatar(leaf)"
+      ],
+      "名字和下面一行，字的大小和顏色在「看它是什麼，然後拿走它」比過；圖比較小，所以離左邊比較近，離圖多遠量過（item-row-picture-to-name）": [
+        "Text(屋頂菜園換土)",
+        "Text(每個月第一個星期六)"
       ]
     }
   },

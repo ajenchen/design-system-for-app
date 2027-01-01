@@ -75,7 +75,8 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertEqual(name.frame.height, open, accuracy: 1, "It has kept the lines of the narrow screen")
     }
 
-    /// A tap on the name begins to write there. The button in the bar appears with the cursor and puts it away.
+    /// A tap on the name begins to write there, and goes on when the name needs more lines: in `itemheader-write` the
+    /// keyboard once went away in the third line. The button in the bar appears with the cursor and puts it away.
     func testNameIsWrittenInPlace() throws {
         let isWanted = try ScreenRecorder.isWanted("itemheader-written", in: "ItemHeader")
         try XCTSkipUnless(isWanted, "This run does not record it")
@@ -95,11 +96,16 @@ final class ItemHeaderTests: XCTestCase {
         let writing = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "標題")).firstMatch
         XCTAssertEqual(writing.frame.minX, before.minX, accuracy: 0.5, "Nothing moves")
         XCTAssertEqual(writing.frame.height, before.height, accuracy: 0.5, "Nothing moves")
-        app.typeText("東館")
+        let words = "週三傍晚借的投影機少了一條電源線，麻煩先不要借給別人，等找到了再通知大家一起來拿。"
+        app.typeText(words)
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "The keyboard went away: \(writing.value ?? "")")
+        XCTAssertGreaterThan(writing.frame.height, before.height * 3, "The name needs more lines")
+        guard done.exists else { return XCTFail("Nobody writes any more: \(app.debugDescription)") }
         done.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(done.exists)
-        XCTAssertEqual((writing.value as? String)?.contains("東館"), true, app.debugDescription)
+        XCTAssertEqual((writing.value as? String)?.contains(words), true, app.debugDescription)
         try recorder.shoot("written")
         // A picture takes the keyboard away, so the one of the writing comes last.
         writing.tap()
