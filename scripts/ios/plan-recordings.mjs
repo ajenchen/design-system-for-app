@@ -222,9 +222,21 @@ function sources(changes = new Map()) {
   return result
 }
 
+/**
+ * Whether the photos of a page came too late for one of its pictures. The recorder takes a page that stands still, and on a busy Mac
+ * that was the grey place of a photo, in light and not in dark. An example of loading shows it in every picture.
+ */
+function isHalfLoaded(folder) {
+  const screens = (existsSync(folder) ? readdirSync(folder) : []).filter((name) => name.endsWith('.json') && name !== 'recording.json')
+  const waiting = screens.filter((name) => read(join(folder, name)).includes('"正在載入照片"'))
+  return waiting.length > 0 && waiting.length < screens.length
+}
+
+/** What the recordings in a folder show. One that is not finished counts as failed, so the next run makes it again. */
 const earlier = (folder = previousFolder) => {
   const file = join(folder, 'sources.json')
-  return existsSync(file) ? JSON.parse(read(file)) : {}
+  const all = existsSync(file) ? JSON.parse(read(file)) : {}
+  return Object.fromEntries(Object.entries(all).map(([name, print]) => [name, isHalfLoaded(join(folder, name)) ? { ...print, all: 'failed' } : print]))
 }
 
 /**
@@ -491,16 +503,21 @@ function provesMerge(print) {
     writeFileSync(join(folder, 'previous/since.json'), '{')
     assert.deepEqual(run('fourth', { 'dark.png': 'another' }), [], 'Nobody knows since when, and the recordings are there')
     assert.deepEqual(Object.keys(earlier(join(folder, 'recordings'))), ['tag-hues', 'tag-long'])
+    const isFailed = () => earlier(join(folder, 'recordings'))['tag-long'].all === 'failed'
+    const loading = '{"label": "正在載入照片"}'
+    put('recordings/tag-long/standard.json', loading)
+    assert.ok(!isFailed(), 'An example of loading is finished')
+    put('recordings/tag-long/dark.json', '{}')
+    assert.ok(isFailed(), 'The photos of the light picture came too late')
   } finally {
     rmSync(folder, { recursive: true })
   }
 }
 
 function check() {
-  const file = join(target, 'sources.json')
-  const recorded = existsSync(file) ? JSON.parse(read(file)) : {}
+  const recorded = earlier(target)
   const outdated = Object.entries(sources()).filter(([name, print]) => isOld(recorded[name], print)).map(([name]) => name)
-  console.log(`${outdated.length} recordings in build/recordings are missing or older than the code${outdated.length ? `: ${outdated.join(' ')}` : ''}`)
+  console.log(`${outdated.length} recordings in build/recordings are missing, half loaded or older than the code${outdated.length ? `: ${outdated.join(' ')}` : ''}`)
   if (outdated.length) process.exitCode = 1
 }
 
