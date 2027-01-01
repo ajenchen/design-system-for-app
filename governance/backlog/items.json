@@ -47,9 +47,9 @@
     {
       "id": "TASK-7",
       "title": "封閉網路的實測再跑一次",
-      "status": "open",
+      "status": "in-progress",
       "evidence": ["「npm package」52998349584（8fd0e84）：封閉和有網路的安裝都過了；Windows 的分頁小圖示、加到已經有網頁的產品，兩處修好了還沒重跑"],
-      "notes": "演練：「npm package」53064091553。封閉網路、有網路、加到已經有網頁的產品、Windows、只有 Xcode 的 Mac、Storybook 都要綠。合併以後直接用 publish=true 跑：它會先做完同樣的檢查，全過才送出，不用再演練一次。"
+      "notes": "演練「npm package」53064091553：封閉網路、有網路、加到已經有網頁的產品都綠；Windows 紅在兩個範例的圖一樣（舊的錄影，範例已經改），Storybook 紅在樣板產品被要求 iPhone Duo 的圖（27e3a6f1 修好）；只有 Xcode 的 Mac 還在跑。合併以後直接用 publish=true 跑：它會先做完同樣的檢查，全過才送出，不用再演練一次。"
     },
     {
       "id": "TASK-8",
@@ -75,9 +75,10 @@
     {
       "id": "TASK-11",
       "title": "文字裡的連結：寫字時打開的選單",
-      "status": "open",
-      "evidence": ["範例 text-behaviour-link-menu、text-behaviour-add-link 改過以後還沒錄"],
-      "notes": "編輯器只用 iOS 自己的。還不知道的：寫字時選單開著約 5 秒會自己關，是不是 iOS 本來就這樣。用一個只有 iOS 的輸入框試一次再決定。標題列按鈕上的提示在 iPad 和 Duo 上的位置不對，也一起看。"
+      "status": "done",
+      "evidence": ["只有 iOS 的輸入框試過：選單自己關的時間跟我們的一樣；iPhone、iPad、打開的 iPhone Duo 都試過標題列的提示"],
+      "notes": "寫字時的連結選單是 iOS 自己關的，規格寫明。標題列只有圖示的按鈕，iOS 不顯示提示，改放在內容裡，範例 iosfaults-tip-in-toolbar。",
+      "doneRef": "962f5341"
     },
     {
       "id": "TASK-12",
@@ -106,9 +107,9 @@
     {
       "id": "TASK-15",
       "title": "發版前的最後清理",
-      "status": "open",
+      "status": "in-progress",
       "evidence": ["npm run ios:clean -- --release 列出還缺的"],
-      "notes": "規則考題讓一個沒看過的人答一次：node scripts/ios/reading.mjs --ask 規則，答完 --read 規則。量一次每道檢查還有沒有用（account.mjs --measure，要有新的錄影），要拿掉或變必過的寫在 checks.json。拿掉暫時的試驗。Undo 的搖一搖：用一個 iOS 的輸入框當對照試一次，不行就把那支測試拿掉，規格寫明模擬器試不了。iosfaults 的幾頁用純 iOS 再看：chart-height、small-button、sorted-table（Duo）、tip-in-toolbar（iPad）、search-scopes、chosen-rows-own。"
+      "notes": "做完的：沒看過的人答 94 題規則，全對；暫時的試驗拿掉了；搖一搖在清單、面板裡、搜尋結束後都會問；iosfaults 看完：拿掉 sorted-table，改寫 small-button，加 tip-in-toolbar，其他還是壞的，留著。剩下：完整錄影以後量一次每道檢查還有沒有用（account.mjs --measure），要拿掉或變必過的寫在 checks.json；npm run ios:clean -- --release 列出還缺的。"
     },
     {
       "id": "TASK-16",
