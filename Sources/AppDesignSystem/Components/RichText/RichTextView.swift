@@ -92,6 +92,8 @@ final class TextView: UITextView {
 
     private var height: CGFloat = 0
     private let sight = UntilStill()
+    /// Where the page was before it followed the cursor to where that is now, and where it went.
+    private var followed: (cursor: NSRange, from: CGFloat, to: CGFloat)?
 
     @objc func showSoon() { sight.look { [weak self] in self?.showCursor() } }
 
@@ -102,16 +104,17 @@ final class TextView: UITextView {
               !page.isTracking, !page.isDecelerating
         else { return nil }
         guard window?.rootViewController?.transitionCoordinator == nil else { return [] }
-        // Before that the text may be a line longer while the keyboard comes, and the page would stay a line too far down.
         page.layoutIfNeeded()
         // As far above the keyboard as there. The cursor ends a little below the words.
         let line = convert(caretRect(for: cursor), to: page).insetBy(dx: 0, dy: -3)
-        let seen = page.bounds.inset(by: page.adjustedContentInset)
-        if line.maxY > seen.maxY {
-            page.contentOffset.y += line.maxY - seen.maxY
-        } else if line.minY < seen.minY {
-            page.contentOffset.y -= seen.minY - line.minY
-        }
+        let seen = page.bounds.inset(by: page.adjustedContentInset), place = page.contentOffset.y
+        // While the keyboard comes, the text may be a line longer for a moment and the keyboard higher. Counted from where
+        // the page was, it goes no further than it has to in the end.
+        var from = place
+        if let followed, followed.cursor == selectedRange, followed.to == place { from = followed.from }
+        let to = max(place + line.maxY - seen.maxY, min(from, place + line.minY - seen.minY))
+        if to != place { page.contentOffset.y = to }
+        followed = (selectedRange, from, page.contentOffset.y)
         return [line, seen]
     }
 
@@ -631,8 +634,8 @@ extension RichTextModel: UITextViewDelegate {
             if words.location < end { edit(NSRange(location: words.location, length: end - words.location), typing: "") }
             return false
         }
-        guard (text(in: words) + typed).contains(where: \.isNewline), typed.count > 1 || hasLists
-        else { return true }
+        let hasLines = text(in: words).contains(where: \.isNewline) && hasLists
+        guard hasLines || (typed.count > 1 && typed.contains(where: \.isNewline)) else { return true }
         if typed.isEmpty { edit(words, typing: "") } else { view.change {} }
         return !typed.isEmpty
     }
