@@ -1,0 +1,108 @@
+{
+  "title": "清單的各種狀態",
+  "product": "團隊工作",
+  "order": 11,
+  "devices": ["ipad", "duo", "duo-folded"],
+  "start": "loading",
+  "nodes": {
+    "loading": {
+      "title": "第一次載入",
+      "detail": "說明正在載入什麼；很快就好的時候不會閃一下。"
+    },
+    "first-use": {
+      "title": "沒有工作",
+      "detail": "第一次用的時候說這裡還是空的，第一步就是下面的加號，跟「提醒事項」一樣。",
+      "from": "loading",
+      "action": "載入完，一件都沒有"
+    },
+    "failed": {
+      "title": "載入失敗",
+      "detail": "說發生什麼事，在同一個地方再試一次，也可以往下拉。",
+      "from": "loading",
+      "action": "伺服器沒有回應"
+    },
+    "retrying": {
+      "title": "再試一次",
+      "detail": "回到正在載入，畫面不會跳。",
+      "from": "failed",
+      "action": "點「再試一次」",
+      "trigger": { "name": "再試一次" }
+    },
+    "forbidden": {
+      "title": "沒有權限",
+      "detail": "說明要找誰，不給沒有用的「再試一次」。",
+      "from": "loading",
+      "action": "這個人還不是專案的成員"
+    },
+    "offline": {
+      "title": "離線",
+      "detail": "照樣看得到上次存下來的內容，標題下面寫著是多久以前的；網路回來時自己更新，也可以往下拉。",
+      "from": "loading",
+      "action": "沒有網路"
+    },
+    "offline-search": {
+      "title": "離線時搜尋",
+      "detail": "只找得到存下來的工作，最後一列說其他的沒載到。",
+      "from": "offline",
+      "action": "搜尋「寄」"
+    },
+    "end-failed": {
+      "title": "沒載到下一頁",
+      "detail": "捲到最下面會自己載入更早的工作；沒載到時，前面的內容都還在，只在這一列再試一次。",
+      "from": "offline",
+      "action": "連上網路後往下捲，網路又斷了"
+    },
+    "end-reached": {
+      "title": "全部看完了",
+      "detail": "說一聲後面沒有了，並寫清楚只列到五年內更新過的。",
+      "from": "end-failed",
+      "action": "點「再試一次」",
+      "trigger": { "name": "再試一次" }
+    },
+    "closed": {
+      "title": "手機版停止服務",
+      "detail": "工作還在，告訴大家去哪裡看，並幫忙把網址傳過去。",
+      "from": "loading",
+      "action": "公司決定不再提供手機版"
+    }
+  },
+  "journeys": [
+    {
+      "id": "failed",
+      "title": "載入失敗再試一次",
+      "goal": "知道不是自己的問題，再試一次。",
+      "path": ["loading", "failed", "retrying"]
+    },
+    {
+      "id": "first-use",
+      "title": "第一次用",
+      "goal": "知道這裡是做什麼的，從哪裡開始。",
+      "path": ["loading", "first-use"]
+    },
+    {
+      "id": "forbidden",
+      "title": "沒有權限",
+      "goal": "知道要找誰。",
+      "path": ["loading", "forbidden"]
+    },
+    {
+      "id": "pages",
+      "title": "離線，接著載入更早的",
+      "goal": "沒網路也能看，有網路再往下看。",
+      "path": ["loading", "offline", "end-failed", "end-reached"]
+    },
+    {
+      "id": "offline-search",
+      "title": "離線時找工作",
+      "goal": "沒網路也找得到看過的，也知道還有沒找的。",
+      "path": ["loading", "offline", "offline-search"]
+    },
+    {
+      "id": "closed",
+      "title": "手機版沒有了",
+      "goal": "知道工作沒有不見，要改用什麼。",
+      "path": ["loading", "closed"]
+    }
+  ],
+  "links": []
+}
