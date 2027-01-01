@@ -12,7 +12,7 @@
       "id": "limit",
       "title": "選滿了",
       "detail": "最多選2個：標題上面寫著最多幾個，其他的不能再選。拿掉一個，就又能選了。",
-      "devices": ["ipad", "duo"]
+      "devices": ["ipad", "duo", "duo-folded"]
     },
     {
       "id": "one",

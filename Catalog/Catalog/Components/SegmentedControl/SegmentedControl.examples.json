@@ -18,8 +18,8 @@
       "proof": true,
       "devices": [
         "ipad",
-        "duo"
-      ]
+        "duo",
+        "duo-folded"]
     },
     {
       "id": "scrolled",
