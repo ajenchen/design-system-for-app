@@ -65,4 +65,4 @@ TabView {
 
 ## 參考
 
-- Apple：[Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)、[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)、[Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications)、[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)、[TabView](https://developer.apple.com/documentation/swiftui/tabview)、[Enhancing your app’s content with tab navigation](https://developer.apple.com/documentation/swiftui/enhancing-your-app-content-with-tab-navigation)
+- Apple：[Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)、[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)、[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)、[TabView](https://developer.apple.com/documentation/swiftui/tabview)、[Enhancing your app’s content with tab navigation](https://developer.apple.com/documentation/swiftui/enhancing-your-app-content-with-tab-navigation)

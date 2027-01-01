@@ -137,7 +137,7 @@ const index = groups.map((group) =>
   `## ${group}\n\n${specFiles.filter((file) => groupOf(file) === group).map(summaryOf).join('\n')}`)
 put('llms.txt', `# ${manifest.name} ${manifest.version}
 
-> iPhone、iPad、iPhone Duo（iOS 26 以上）的 SwiftUI 元件。先讀第一組「${groups[0]}」的每一份，再讀要用的元件的規格；「${reasons.join('」「')}」是依據，改元件時才讀。
+> iPhone、iPad、iPhone Duo（iOS 26 以上）的 SwiftUI 元件。先讀第一組「${groups[0]}」的每一份，再讀要用的元件的規格；「${reasons.join('」「')}」是依據，改元件時才讀，規則後面的「實測」「測試」「模擬器的畫面」也是。
 
 app 要用 Swift 6，或打開 Forward Trailing Closures；不然尾隨的 \`{ … }\` 會放到別的位置，見 README.md。
 

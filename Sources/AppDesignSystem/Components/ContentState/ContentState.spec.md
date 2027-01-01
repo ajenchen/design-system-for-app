@@ -12,7 +12,7 @@
 | 第一次使用，還沒有東西 | `.empty("沒有喜好項目", systemImage: …)` | 去加第一筆的按鈕；畫面上已經有加號就不放（`reminders-empty`） |
 | 過濾後沒有 | `.empty("沒有符合的器材", …)` | 移除過濾條件 |
 | 搜尋不到 | `.noSearchResults(文字)` | 沒有，字由 iOS 提供。給得出下一步的，例如到貨時通知我，改用 `.empty(…)` |
-| 寬螢幕的右邊，沒有打開任何一筆。什麼時候會這樣，見 NavigationBar 規格的「寬螢幕」 | `NoSelection("未選取器材")`，見 NavigationBar 規格的「不是 iOS 給的」 | 沒有，也不加圖示和說明 |
+| 寬螢幕的右邊，沒有打開任何一筆 | `NoSelection("未選取器材")`，什麼時候會這樣見 NavigationBar 規格的「寬螢幕」 | 沒有，也不加圖示和說明 |
 | 沒有網路，而且沒有存過的資料 | `.offline` | 元件放「再試一次」 |
 | 載入失敗 | `.failed("無法載入器材")` | 元件放「再試一次」 |
 | 沒有權限 | `.noPermission("只有櫃台人員看得到")` | 「請求取用權」；app 送不出要求，就在說明裡寫找誰 |
@@ -22,7 +22,8 @@
 
 - 沒有網路，但有存過的資料 → 留著內容，標題下面一行說沒有連線、是什麼時候的資料：`.navigationSubtitle("離線 · \(saved.formatted(.relative(presentation: .named)))更新")`。[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)：「you could show cached or placeholder data and a nonintrusive label that describes the problem」。
 - 內容還在，但有一件事失敗了 → 留著內容，用 `Notice`，[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「display it as close to the problem as possible」。
-- 表單送出了 → 關掉面板，新的那一筆出現在畫面上，跟「行事曆」（`calendar-saved` 的畫面）和「聯絡人」（`contacts-new-saved` 的畫面）一樣，不另外給一頁「完成了」。一台裝置輪流用的，下一個人也看得到，所以回到空的第一頁。
+- 表單送出了 → 關掉面板，新的那一筆出現在畫面上，跟「行事曆」（`calendar-saved` 的畫面）和「聯絡人」（`contacts-new-saved` 的畫面）一樣，不另外給一頁「完成了」。
+- 一台裝置輪流用的，例如櫃台的平板 → 送出以後回到空的第一頁，下一個人才看不到。填到一半沒人動，先問還在不在，沒有回答才清空，等多久問使用者。[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)：「Minimize use of time-boxed interface elements」。
 - 剛做完一件事 → 不用說，[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)：「they only need to know when it doesn’t」。要能還原用 `Undo`。
 - 下拉更新 → 用系統的 `.refreshable`，不要換成 `.loading`，[Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)：「A refresh control lets people immediately reload content」。
 
@@ -48,8 +49,8 @@ Section("借用紀錄") {
 - 沒有清單的畫面掛在 `Color.clear` 上。
 - 還沒好、失敗、沒有權限、找不到時，標題都跟有內容時一樣大，載入後內容才不會往上跳：`.navigationBarTitleDisplayMode(…)` 寫在切換狀態的外面。「捷徑」的「捷徑資料庫」也是，位置也一樣（模擬器的畫面：`offline-shortcuts-gallery`、`offline-shortcuts-gallery-loaded`）。
 - 頁面其他內容都好、只有一區有問題 → 只有那一區放 `ContentStateRow`，其他照常顯示，[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「display it as close to the problem as possible」。`.ready` 時它不佔位置。
-- 按下「再試一次」以後要換成「正在載入」，就在 `retry` 裡改狀態，位置不變。
-- 網路一回來，`.offline` 的整頁和一區自己會載入；留著舊內容、寫著「離線」的頁面加 `.onNetworkReturn(isOffline:load:)`，見「不是 iOS 給的」（測試：testLoadsWhenNetworkIsBack）。
+- `retry` 裡把狀態改成 `.loading`，按了「再試一次」就換成「正在載入」；不改，按鈕自己轉圈。位置都不變。
+- 留著舊內容、寫著「離線」的頁面加 `.onNetworkReturn(isOffline:load:)`，網路一回來就自己載入；`.offline` 的整頁和一區不用寫（測試：testLoadsWhenNetworkIsBack）。
 - 下一步是一顆 `Button` 或 `Link`，不加樣式：整頁的樣子由 [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview) 決定，一區的由清單排成自己的一列，跟[電池健康度](https://support.apple.com/zh-tw/101575)的下一步一樣。
 - 兩顆以上時，每一顆自己佔44高，一顆接著一顆，按得到的範圍才不會疊在一起；只有一顆時位置不變。[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)：「a button needs a hit region of at least 44x44 pt」；測試：testActionsDoNotOverlap。
 - 標題說哪一件事，不寫「載入失敗」「錯誤」，也不寫錯誤代碼；說明寫原因或怎麼解決，不怪使用者。[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「avoid blame, and be clear about what someone can do to fix it」；[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)：「Avoid writing a title that doesn’t convey useful information」。

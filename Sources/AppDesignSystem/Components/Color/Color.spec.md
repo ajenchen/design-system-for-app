@@ -33,8 +33,8 @@
 
 Apple 的 [Color](https://developer.apple.com/design/human-interface-guidelines/color)：
 
-- 同一個顏色不表示兩種意思。分類色只表示「哪一類」，好壞用狀態色。主色也算：它跟頁面上表示漲跌、錯誤或刪除的顏色一樣時，那一頁的按鈕和選到的東西不用它。
-- 不能只靠顏色：旁邊一定有字或符號。`.warning` 的符號在白底上只有 1.5:1，跟系統的黃一樣，意思要靠旁邊的字。
+- 同一個顏色不表示兩種意思。標籤和頭像用分類色，一類一個顏色，標籤寫狀態時也是；其他說好壞的字和符號用狀態色。主色整個 app 只有一個，所以會跟漲跌、錯誤、刪除的顏色撞到的 app，主色換一個，換成哪一個問使用者。
+- 不能只靠顏色：字或符號也要跟著變，例如「借出中」變成「逾期」。`.warning` 的符號在白底上只有 1.5:1，跟系統的黃一樣，旁邊一定要有字。
 - 不把系統色的數值抄出來，Apple 會調整；也不拿分隔線的顏色當文字用。
 - 玻璃上的字和符號保持系統的單色，顏色只放在主要動作的底上。
 
@@ -49,7 +49,7 @@ Text("逾期兩天").foregroundStyle(ColorToken.errorText)
 Tag("天文", hue: .indigo)
 ```
 
-- **產品換主色**：在 Xcode 改 app 的 [`AccentColor`](https://developer.apple.com/documentation/xcode/specifying-your-apps-color-scheme)，深淺各一個，「增強對比」再各一個，元件會跟著換；所以 `ColorToken` 裡沒有主色。品牌色先算過才用，淺色和深色都算：17點以下的字和它的底要 4.5:1，18點以上或粗體 3:1（[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) 的表）。不到的，拿同一個色系深一點的給使用者選，淡的那個放在內容裡。「增強對比」時才到，只能是真的做不到時的最低要求；iOS 的藍底白字平常是 3.5:1，就是這樣。
+- **產品換主色**：在 Xcode 改 app 的 [`AccentColor`](https://developer.apple.com/documentation/xcode/specifying-your-apps-color-scheme)，深淺各一個，「增強對比」再各一個，元件會跟著換；所以 `ColorToken` 裡沒有主色。品牌色先算過才用，淺色和深色都算：17點以下的字（按鈕的字也是）和它的底要 4.5:1，18點以上或粗體 3:1（[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) 的表）。不到的，拿同一個色系深一點的給使用者選，淡的那個放在內容裡；他還是要用，「增強對比」的那一個要到。元件庫的藍平常也不到，為什麼見「無障礙」。
 - **元件庫換顏色**：設計系統換版本後，在元件庫的 repo 跑 `npm run ios:colors`。`ColorToken+Generated.swift` 和 `AccentColor` 都由它寫，不手改。
 - 最外層不加 [`.tint(…)`](https://developer.apple.com/documentation/swiftui/view/tint(_:))：iOS 會連工具列的圖示和玻璃按鈕的字一起染色。
 
@@ -60,8 +60,8 @@ Tag("天文", hue: .indigo)
 | 主色 | 設計系統的藍。每個 app 可以換 | 沒有。iOS 要每個 app 自己設 `AccentColor` | 新的 app 一開始就有主色 | 使用者：主色 |
 | 錯誤、警告、成功、資訊的顏色 | 設計系統的，符號、字各一個 | 有：系統的紅、橙、綠、藍，各一個 | 系統的沒有給字用的，綠和橙當字在白底上只有 2.2:1（我們的是 4.1 和 2.6） | 使用者：狀態色 |
 | 分類色 | 設計系統的 12 個，淡底配深字 | 有：系統的 12 個 | 系統的只有一種深淺，不能淡底配深字 | 使用者：分類色 |
-| 狀態色和分類色在「增強對比」時 | 同一條色階上第一個到 4.5:1 的 | 沒有。系統色會自己變，自訂的要自己準備 | 平常不到 4.5:1 的，這時一定要到 | Apple 規範：[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「ensure it at least provides a higher contrast color scheme when the system setting Increase Contrast is turned on」；測試：testIncreasedContrastIsEnough |
+| 狀態色和分類色在「增強對比」時 | 元件自己換成同一條色階上第一個到 4.5:1 的 | 沒有。系統色會自己變，自訂的要自己準備 | 平常不到 4.5:1 的，這時一定要到 | Apple 規範：[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「ensure it at least provides a higher contrast color scheme when the system setting Increase Contrast is turned on」；測試：testIncreasedContrastIsEnough |
 
 ## 無障礙
 
-- 主色在「增強對比」時跟系統的藍一樣，深色模式變亮，按鈕上的白字從 3.6:1 變成 2.1:1；系統的藍是 2.2:1（要多少見 [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)）。
+- 元件庫的藍底白字平常 3.6:1，不到 4.5:1，因為這個藍是使用者選的（使用者：主色）；iOS 的藍是 3.5:1。「增強對比」時照 iOS 的藍，在深色模式變亮，變成 2.1:1，iOS 是 2.2:1（要多少見 [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)）。

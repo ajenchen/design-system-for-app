@@ -16,7 +16,7 @@
 | 情況 | 寫法 | 依據 |
 |---|---|---|
 | 一個畫面幾顆實心的 | 一到兩顆 | Buttons：「Keep the number of prominent buttons to one or two per view」 |
-| 並排的按鈕 | 一樣大，用樣式分輕重 | Buttons：「Use style — not size — to visually distinguish the preferred choice among multiple options」 |
+| 並排的按鈕，例如三個方案 | 一樣大。推薦的那一顆實心，其他 `.bordered`；沒有推薦的，全部 `.bordered` | Buttons：「use a more prominent button style for that option and a less prominent style for the remaining ones」 |
 | 不需要一直看得到的動作 | 見 `Menu.spec.md` | — |
 | 刪除 | `role: .destructive`，自己一列，紅色由系統給 | Buttons：「a destructive button uses the system red color」；模擬器的畫面：`contacts-delete`、`calendar-event` |
 | 只有圖示 | `.labelStyle(.iconOnly)`、`.buttonBorderShape(.circle)`、`.controlSize(.large)`，圓形才有 44。名稱照寫，旁白會讀 | Buttons：「a button needs a hit region of at least 44x44 pt」；VoiceOver：「Provide alternative labels for all key interface elements」 |

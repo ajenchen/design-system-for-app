@@ -18,7 +18,7 @@ public struct Tag: View {
 
     /// - Parameters:
     ///   - hue: One of the 12 hues that sort things, or `nil` for the neutral look.
-    ///   - label: What VoiceOver says when the title alone says too little: 「優先順序中」 for 「中」.
+    ///   - label: What VoiceOver says when the title alone says too little: 「名額已滿」 for 「滿」.
     public init(
         _ title: LocalizedStringResource, systemImage: String? = nil, hue: Hue? = nil,
         label: LocalizedStringResource? = nil

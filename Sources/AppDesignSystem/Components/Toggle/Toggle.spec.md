@@ -8,6 +8,7 @@
 | 清單外面，例如標題列的「喜好項目」 | `.toggleStyle(.button)`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「Outside of a list, use a button that behaves like a toggle, not a switch.」） |
 | 從幾個裡選一個 | `Picker`（[Apple](https://developer.apple.com/design/human-interface-guidelines/toggles)：「choosing from a list of items — use a different component」） |
 | 從少數幾個裡選好幾個 | `.toggleStyle(.checkmark)`（[Apple](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)：「adding an image — such as a checkmark — indicating that the item is selected」） |
+| 一項一項做完的檢查表，例如巡檢 | 元件庫沒有，先問使用者。每一列前面放圓圈，還沒做的是空心的，跟「提醒事項」一樣（[使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph3fb74d597/ios)：「點一下項目旁邊的空心圓圈來將項目標示為已完成」） |
 
 ## 怎麼用
 

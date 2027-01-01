@@ -6,7 +6,8 @@
 |---|---|
 | 操作 app | 用 Xcode 27 開 `apps/starter/Starter.xcodeproj`，在模擬器或手機上執行 |
 | 看流程、每個元件的樣子和設計規格（Dev Mode） | iOS app 自己的 Storybook，下面的指令就能開 |
-| 改畫面、加流程、升級 | `node_modules/@qijenchen/app-design-system/ios-workflow.md` |
+| 改畫面、加流程 | `node_modules/@qijenchen/app-design-system/ios-workflow.md` |
+| 升級元件庫 | `node_modules/@qijenchen/app-design-system/` 裡的 `README.md`，「升級」那一節 |
 | 哪些規則一定要守 | [governance/overlay.md](governance/overlay.md)，AI 開啟這個 repo 就會讀到 |
 | 找元件和它的規格 | `node_modules/@qijenchen/app-design-system/llms.txt` |
 

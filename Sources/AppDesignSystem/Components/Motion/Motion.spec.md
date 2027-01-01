@@ -33,7 +33,7 @@
 | 東西碰在一起 | `.impact` |
 
 - 開關、滑桿、滾輪選單本來就會震，不再加。Playing haptics：「components like switches, sliders, and pickers automatically play haptic feedback」。
-- 不要太常震。Playing haptics：「Avoid overusing haptics」。
+- 偶爾發生的才震。一直重複的，例如一箱一箱掃，先問使用者要不要震。Playing haptics：「Sometimes a haptic can feel just right when it happens occasionally, but become tiresome when it plays frequently」。
 
 ## 減少動態效果
 
