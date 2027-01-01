@@ -21,7 +21,11 @@ struct ChosenPhoto: Identifiable {
     var url: URL?
     var status = AttachmentStatus.ready
 
-    var proportions: CGFloat { url?.proportions ?? 4 / 3 }
+    /// Width divided by height.
+    var proportions: CGFloat {
+        let picture = url.flatMap { UIImage(contentsOfFile: $0.path(percentEncoded: false)) }
+        return picture.map { $0.size.width / $0.size.height } ?? 4 / 3
+    }
 }
 
 @MainActor
