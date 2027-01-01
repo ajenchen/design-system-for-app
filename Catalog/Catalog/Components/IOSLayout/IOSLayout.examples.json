@@ -18,11 +18,6 @@
       "id": "groups-large",
       "title": "大標題的清單",
       "detail": "同一份清單，標題是大的：第一組緊接在標題下面。",
-      "devices": [
-        "ipad",
-        "duo",
-        "duo-folded"
-      ],
       "fullScreen": true
     },
     {
@@ -40,12 +35,11 @@
       "id": "search-above-title",
       "title": "搜尋下面是組標題",
       "detail": "同樣的搜尋欄，第一組有標題。",
+      "fullScreen": true,
       "devices": [
         "ipad",
-        "duo",
-        "duo-folded"
-      ],
-      "fullScreen": true
+        "duo"
+      ]
     },
     {
       "id": "above-cards",
