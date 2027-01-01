@@ -1,6 +1,9 @@
 import SwiftUI
 import UIKit
 
+/// More answers than any page needs while it finds its place. Most need one or two.
+private let mostAnswers = 20
+
 /// Asks UIKit for something about the place of a view that SwiftUI has no name for, and tells every change. Put it in
 /// the background of that view, or in front of it when that view has to be laid out before.
 struct SystemReader<Value: Equatable>: UIViewRepresentable {
@@ -32,6 +35,10 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
         private weak var list: UIScrollView?
         private var size: NSKeyValueObservation?
         private var last: Value?
+        /// The answers at one size without a rest between them.
+        private var answers = 0
+        private var answeredAt = CGSize.zero
+        private var rest: Task<Void, Never>?
 
         init() {
             super.init(frame: .zero)
@@ -65,8 +72,29 @@ struct SystemReader<Value: Equatable>: UIViewRepresentable {
             guard window != nil else { return }
             watchList()
             guard let value = read?(self), value != last else { return }
+            guard !isEndless() else {
+                assertionFailure("This goes on for ever: \(last.map { "\($0)" } ?? "nothing"), then \(value)")
+                return
+            }
             last = value
             report?(value)
+        }
+
+        /// What is told here can move the view that is asked about, and so change the answer, and back again. The app
+        /// would lay out its page until iOS ends it. So after some answers the next one waits until there was a rest.
+        private func isEndless() -> Bool {
+            if answeredAt != bounds.size { answers = 0 }
+            answeredAt = bounds.size
+            answers += 1
+            rest?.cancel()
+            rest = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(500))
+                guard !Task.isCancelled, let self else { return }
+                let hasOneMore = answers > mostAnswers
+                answers = 0
+                if hasOneMore { setNeedsLayout() }
+            }
+            return answers > mostAnswers
         }
 
         private func watchList() {
