@@ -245,6 +245,23 @@ export class Picture {
     return around.find((one) => isLarger(one, place)) ?? around[0]
   }
 
+  /**
+   * The row right below something that lies over the page, as wide as it is: from both sides outward, as far as its colour
+   * goes on in one of the pixels above each other. Beside them the shadow is faint, and a letter takes less than 6.
+   */
+  under({ x, y, width, height }) {
+    const below = { x, y: y + height + 10, width, height: 12 }
+    const row = this.ground({ ...below, x: x + width, width: 30 })
+    const { left, top, right, bottom } = this.pixels(below)
+    const isRow = (column) => Array.from({ length: bottom - top }, (_, step) => this.at(column, top + step)).some((one) => apart(one, row) <= least)
+    const end = (from, step) => {
+      let last = from
+      for (let at = from; at >= 0 && at < this.width && Math.abs(at - last) < 6 * this.scale; at += step) if (isRow(at)) last = at
+      return last
+    }
+    return this.toPoints({ left: end(left, -1), top, right: end(right - 1, 1) + 1, bottom })
+  }
+
   isLine(x, y, page) {
     return y >= 0 && this.at(x, y).every((one, index) => one < page[index] - least)
   }

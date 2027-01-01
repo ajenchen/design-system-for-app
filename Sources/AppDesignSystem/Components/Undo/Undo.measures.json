@@ -6,8 +6,8 @@
       "what": "width",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-root",
-        "from": "Button(搜尋)"
+        "screen": "reminders-select",
+        "from": "Button(完成)"
       },
       "ours": {
         "example": "undo-list",
@@ -20,8 +20,8 @@
       "what": "height",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-root",
-        "from": "Button(搜尋)"
+        "screen": "reminders-select",
+        "from": "Button(完成)"
       },
       "ours": {
         "example": "undo-list",
@@ -34,8 +34,8 @@
       "what": "width",
       "ios": {
         "example": "system-screens",
-        "screen": "reminders-root",
-        "from": "Button(搜尋)"
+        "screen": "reminders-select",
+        "from": "Button(完成)"
       },
       "ours": {
         "example": "undo-detail",
@@ -63,8 +63,8 @@
       "ios": {
         "example": "system-screens",
         "screen": "reminders-root",
-        "from": "Button(編輯)",
-        "to": "Button(搜尋)"
+        "from": "Button(新增列表)",
+        "to": "Button(編輯)"
       },
       "ours": {
         "example": "undo-detail",

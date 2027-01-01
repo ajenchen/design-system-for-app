@@ -183,10 +183,11 @@ function glassAround({ node, place }, screen, picture) {
 /**
  * The place of an end. Before an element, `ink:` is the box of what is drawn in it and `tint:` only of what has the accent
  * colour; `first` and `last` before them take the first or last thing in a row. `inside:` is what lies in a shape,
- * `white:` what is white in one whose colour goes from light to dark, and `around:` the glass that iOS draws around it.
+ * `white:` what is white in one whose colour goes from light to dark, `around:` the glass that iOS draws around it, and
+ * `under:` the row right below it, for what lies over the page: then XCUITest gives nothing of the page.
  */
 function locate(end, screen, picture) {
-  const [, which, how, rest] = /^(?:(first|last) )?(ink|tint|inside|white|around): (.+)$/.exec(end) ?? []
+  const [, which, how, rest] = /^(?:(first|last) )?(ink|tint|inside|white|around|under): (.+)$/.exec(end) ?? []
   if (!how) {
     const node = find(end, screen)
     return { node, place: toRect(node.frame) }
@@ -195,6 +196,7 @@ function locate(end, screen, picture) {
   // The corners of the card and the lines between rows lie in the frame of a cell as well.
   const isInside = how === 'inside' || how === 'white' || rest.startsWith('Cell(')
   try {
+    if (how === 'under') return { node, place: picture().under(place) }
     return { node, place: how === 'around' ? glassAround({ node, place }, screen, picture) : picture().drawn(place, { which, onlyTint: how === 'tint', onlyWhite: how === 'white', isInside }) }
   } catch (error) {
     throw Error(`「${end}」${error.message}`)

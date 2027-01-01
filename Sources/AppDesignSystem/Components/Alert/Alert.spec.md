@@ -60,7 +60,7 @@ Button("取消預約", role: .destructive) { asks = true }
 
 | 東西 | iOS 的來源 | 值 |
 |---|---|---|
-| 確認對話框在哪裡 | 「聯絡人」的「刪除聯絡人」；實測：alert-confirm-middle | 左右在畫面的中間，在那一列的上面 |
+| 確認對話框在哪裡 | 「聯絡人」的「刪除聯絡人」；實測：alert-confirm-middle | 左右在按下去的那一列的中間，在它的上面 |
 
 ## 不是 iOS 給的
 

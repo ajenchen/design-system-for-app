@@ -52,7 +52,7 @@ undos.append(Undo("移除") { restore() })
 
 | 東西 | iOS 的來源 | 值 |
 |---|---|---|
-| 位置 | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「use the standard system-provided symbols and put the buttons in a toolbar」 | 標題列的後面，自己一塊玻璃，分享和「更多」是另一塊；「備忘錄」的圖就是這樣（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem`、`ToolbarSpacer` 排；大小和兩塊玻璃之間的距離跟「提醒事項」的「編輯」和「搜尋」一樣，實測：undo-width、undo-height、undo-beside-width、undo-sheet-beside-width、undo-beside-gap |
+| 位置 | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「use the standard system-provided symbols and put the buttons in a toolbar」 | 標題列的後面，自己一塊玻璃，分享和「更多」是另一塊；「備忘錄」的圖就是這樣（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem`、`ToolbarSpacer` 排；大小和兩塊玻璃之間的距離跟「提醒事項」的標題列一樣，實測：undo-width、undo-height、undo-beside-width、undo-sheet-beside-width、undo-beside-gap |
 | 圖示 | [Icons](https://developer.apple.com/design/human-interface-guidelines/icons) 給還原的符號 | `arrow.uturn.backward` |
 | 搖一搖、三指往左滑、⌘Z | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「people can use a three-finger swipe to initiate an undo or redo, or shake their iPhone」 | 由 iOS 的 `UndoManager` 做；測試：testTakingBackWithoutTheButton（⌘Z 和搖一搖）、testShakingInASheet、testWhileSearching（關掉搜尋、沒在打字以後才搖）；模擬器量不到：測試沒有三根手指 |
 | 「還原」 | iOS 自己的字；測試：testWordsOfWriting | 後面接剛做的那件事 |

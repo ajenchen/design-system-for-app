@@ -87,10 +87,10 @@
 ```
 
 - `example` 是錄影的資料夾，`screen` 是裡面的另一個畫面。`ios` 那邊只能有 iOS 自己畫的：原生元件，或模擬器裡 Apple 的 app。
-- `at` 不寫就是標準字級。裝置不用寫，兩邊都有錄的都量；某一種不能量，寫 `"except": { "duo": "<為什麼>" }`。
-- `what` 量兩端：`gap-x`、`gap-y`；`inset-left`、`inset-right`、`inset-top`、`inset-bottom`（從外面的到裡面的）；`middle-x`、`middle-y`；`share-top`（離上緣多遠，是外面那個高度的百分之幾）。只量 `from`：`width`、`height`、`lines`、`corner`、`colour`（畫的東西）、`ground`（底）；底色是漸層時 `colour-top`、`colour-bottom`；外面緊鄰的那一圈 `colour-around`。
-- 一端是畫面上的一個東西，要剛好找到一個：`借用中` 是整段一樣的文字，`器材到期的…` 是開頭；`Button(關閉)` 是種類加名稱；`Cell(投影機) > Image` 是那一格裡的圖；`Tag(可借用)` 是我們的元件，只能在 `ours`。
-- iOS 沒有取名的東西看圖找：`ink: Button(關閉)` 是那裡畫的東西，`tint: …` 只算主色的，前面加 `first`、`last` 是一列裡的第一個或最後一個；`inside: …` 是圓或底色裡面的東西，`white: …` 是漸層底色裡白色的東西；`around: Button(掃描)` 是它外面那一圈玻璃，後面要是空的頁面。
+- `at` 不寫是標準字級。裝置不用寫，兩邊都錄了就量；某一種不能量，寫 `"except": { "duo": "<為什麼>" }`。
+- `what` 量兩端：`gap-x`、`gap-y`；`inset-left`、`inset-right`、`inset-top`、`inset-bottom`（從外面到裡面）；`middle-x`、`middle-y`；`share-top`（離上緣多遠，外面高度的百分之幾）。只量 `from`：`width`、`height`、`lines`、`corner`、`colour`（畫的東西）、`ground`（底）；底色是漸層時 `colour-top`、`colour-bottom`；外面那一圈 `colour-around`。
+- 一端是畫面上的一個東西，要剛好找到一個：`借用中` 是整段文字，`器材到期的…` 是開頭；`Button(關閉)` 是種類加名稱；`Cell(投影機) > Image` 是那一格裡的圖；`Tag(可借用)` 是我們的元件，只能在 `ours`。
+- iOS 沒有取名的東西看圖找：`ink: Button(關閉)` 是那裡畫的東西，`tint: …` 只算主色的，前面加 `first`、`last` 是一列的第一個、最後一個；`inside: …` 是圓或底色裡的東西，`white: …` 是漸層底色裡白色的東西；`around: Button(掃描)` 是它外面那一圈玻璃，後面要是空的頁面；`under: Popover` 是它正下面那一列。
 
 ## pairs.json：整張圖怎麼比
 

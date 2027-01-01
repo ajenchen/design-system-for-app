@@ -71,6 +71,26 @@
       "ours": {
         "example": "signin-ways",
         "from": "Button(使用Apple登入)"
+      },
+      "except": {
+        "ipad": "這一頁在 iPad 上，iOS 沒說這顆在哪裡；量在 signin-apple-corner-ipad"
+      }
+    },
+    {
+      "id": "signin-apple-corner-ipad",
+      "pair": "iPad 上，Apple 按鈕的圓角，跟大按鈕比",
+      "what": "corner",
+      "ios": {
+        "example": "system-screens",
+        "screen": "reminders-list",
+        "from": "Button(前往「設定」)"
+      },
+      "ours": {
+        "example": "signin-ways",
+        "from": "Button(使用Apple登入)"
+      },
+      "except": {
+        "iphone": "iPhone 上清單那一頁沒有這顆；量在 signin-apple-corner"
       }
     },
     {

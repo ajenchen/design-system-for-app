@@ -38,7 +38,11 @@ final class RecentSearchTests: XCTestCase {
 
     private func startSearch(in system: SystemApp) {
         let field = system.app.searchFields.firstMatch
-        if !field.exists || !field.isHittable { system.tap("搜尋") }
+        if !field.exists || !field.isHittable, !system.tap("搜尋", isNeeded: false) {
+            // Reminders on an iPad starts in a list, and has the page for the search only from the second time on.
+            system.open()
+            if !field.exists || !field.isHittable { system.tap("搜尋") }
+        }
         if field.waitForExistence(timeout: 3), field.isHittable, !system.app.keyboards.firstMatch.exists { field.tap() }
         system.pause(1)
     }

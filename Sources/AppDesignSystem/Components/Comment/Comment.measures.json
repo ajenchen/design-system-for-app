@@ -169,7 +169,8 @@
       "pair": "輸入欄裡，照片的高",
       "what": "height",
       "ios": { "example": "system-screens", "screen": "photo-messages-field", "from": "ScrollView(scroll_view)" },
-      "ours": { "example": "comment-composer", "from": "AttachmentThumbnail(樓梯)" }
+      "ours": { "example": "comment-composer", "from": "AttachmentThumbnail(樓梯)" },
+      "except": { "ipad": "選照片的視窗在 iPad 上蓋著整頁，iOS 只說得出那個視窗；圖上跟我們的一樣：照片高155，離上緣6.5，叉寬7.5，在照片中間上方63.3" }
     },
     {
       "id": "attachment-photo-edge",
@@ -179,14 +180,16 @@
         "example": "system-screens", "screen": "photo-messages-field",
         "from": "Other(MessageEntryView)", "to": "ScrollView(scroll_view)"
       },
-      "ours": { "example": "comment-composer", "from": "CommentComposer(留言)", "to": "AttachmentThumbnail(樓梯)" }
+      "ours": { "example": "comment-composer", "from": "CommentComposer(留言)", "to": "AttachmentThumbnail(樓梯)" },
+      "except": { "ipad": "選照片的視窗在 iPad 上蓋著整頁，iOS 只說得出那個視窗；圖上跟我們的一樣：照片高155，離上緣6.5，叉寬7.5，在照片中間上方63.3" }
     },
     {
       "id": "attachment-remove-size",
       "pair": "照片上的叉叉，兩條白線的寬",
       "what": "width",
       "ios": { "example": "system-screens", "screen": "photo-messages-field", "from": "white: Button(取消按鈕)" },
-      "ours": { "example": "comment-composer", "from": "white: Button(移除壞掉的燈)" }
+      "ours": { "example": "comment-composer", "from": "white: Button(移除壞掉的燈)" },
+      "except": { "ipad": "選照片的視窗在 iPad 上蓋著整頁，iOS 只說得出那個視窗；圖上跟我們的一樣：照片高155，離上緣6.5，叉寬7.5，在照片中間上方63.3" }
     },
     {
       "id": "attachment-remove-place",
@@ -196,7 +199,8 @@
         "example": "system-screens", "screen": "photo-messages-field",
         "from": "ScrollView(scroll_view)", "to": "Button(取消按鈕)"
       },
-      "ours": { "example": "comment-composer", "from": "AttachmentThumbnail(樓梯)", "to": "Button(移除樓梯)" }
+      "ours": { "example": "comment-composer", "from": "AttachmentThumbnail(樓梯)", "to": "Button(移除樓梯)" },
+      "except": { "ipad": "選照片的視窗在 iPad 上蓋著整頁，iOS 只說得出那個視窗；圖上跟我們的一樣：照片高155，離上緣6.5，叉寬7.5，在照片中間上方63.3" }
     },
     {
       "id": "comment-name-height",

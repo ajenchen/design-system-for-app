@@ -37,7 +37,8 @@
     {
       "id": "format-bar-gap", "pair": "鍵盤上面的玻璃到鍵盤", "what": "gap-y",
       "ios": { "example": "system-screens", "screen": "contacts-search", "from": "around: SearchField(搜尋)", "to": "ScrollView" },
-      "ours": { "example": "richtext-writing", "from": "around: Button(格式)", "to": "ScrollView" }
+      "ours": { "example": "richtext-writing", "from": "around: Button(格式)", "to": "ScrollView" },
+      "except": { "ipad": "鍵盤上面沒有玻璃：搜尋欄在最上面，「格式」在鍵盤自己那一排" }
     },
     {
       "id": "text-left", "pair": "名稱的左邊到字的左邊", "what": "inset-left",
