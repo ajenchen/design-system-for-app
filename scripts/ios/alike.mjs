@@ -93,7 +93,7 @@ function inTheDark(light, dark) {
 
 /**
  * In three or more rows of a list the arrow or the control at their end, or the picture that begins those with such an end: one stands on
- * no line with another, while the others do.
+ * no line with another, while the others do. A photo and a symbol are two kinds: the photo fills its place, the symbol stands in a tile.
  */
 function outOfLine(page) {
   const isEnd = ({ type, identifier }) => type !== 'Image' || /^chevron/.test(identifier)
@@ -102,7 +102,7 @@ function outOfLine(page) {
   const kindOf = (one) => {
     if (isEnd(one)) return `${one.type} ${one.identifier}`
     const own = innermost.filter(({ cell }) => cell === one.cell).toSorted((a, b) => a.x - b.x)
-    return own[0] === one && isEnd(own.at(-1)) ? `before ${own.at(-1).type}` : `alone ${innermost.indexOf(one)}`
+    return own[0] === one && isEnd(own.at(-1)) ? `before ${own.at(-1).type} ${one.identifier ? 'symbol' : 'photo'}` : `alone ${innermost.indexOf(one)}`
   }
   const lines = ({ x, width, right, cell }) => [x - cell.x, right - cell.x, x + width / 2 - cell.x]
   const isInLine = (one, other) => lines(one).some((at, index) => isNear(at, lines(other)[index]))
@@ -156,6 +156,10 @@ export function selftest() {
   const list = (heights, x, moved = '0%') => node('List', '', [0, 0, 402, 874], { ...node('Other', '垂直捲軸, 2頁', [390, 116, 12, 700]), value: moved }, ...heights.map((height, index) => (
     node('Cell', '', [16, 130 + index * 60, 370, height], node('Text', `場地 ${index}`, [36, 140 + index * 60, 80, 20]), node('Switch', '', [index === 1 ? x : 303, 140 + index * 60, 63, 28]))
   )))
+  const pictures = (...all) => node('List', '', [0, 0, 402, 874], ...all.map(([x, size, identifier], index) => (
+    node('Cell', '', [16, 130 + index * 60, 370, 52], { ...node('Image', '', [x, 140 + index * 60, size, size]), identifier },
+      { ...node('Image', '', [357, 150 + index * 60, 7, 12]), identifier: 'chevron.forward' })
+  )))
   const page = (...children) => ({ page: read({ screen: [0, 0, 402, 874], system: node('Application', '', [0, 0, 402, 874], ...children) }) })
   const named = (words) => node('Button', '留言選項', [335, 159, 44, 44], node('Text', words, [335, 159, 44, 44]))
   const kinds = (given) => unlike(given).map((one) => one.kind)
@@ -166,8 +170,10 @@ export function selftest() {
     '深色站在別的地方': [{ pages: [light, { state: 'dark', ...page(bar(24, save), rows) }] }, kind],
     '同一列換了高度': [{ pages: [light, { state: 'after', ...page(bar(20, save), list([52, 52, 80], 303)) }] }, kind],
     '一個開關不在一條線': [{ pages: [{ state: 'standard', ...page(bar(20), list([52, 52, 52], 280)) }] }, '不在一條線'],
+    '一個符號不在一條線': [{ pages: [{ state: 'standard', ...page(bar(20), pictures([45, 28, 'fan'], [45, 28, 'leaf'], [51, 28, 'drill'])) }] }, '不在一條線'],
   }
   const right = {
+    '照片跟小方塊裡的符號': { pages: [{ state: 'standard', ...page(bar(20), pictures([42, 45, ''], [45, 28, 'fan'], [45, 28, 'leaf'])) }] },
     '深色一樣': { pages: [light, { ...light, state: 'dark' }] },
     '按鈕裡的符號沒有名字': { pages: [{ state: 'standard', ...page(bar(20), named('更多')) }, { state: 'dark', ...page(bar(20), named('')) }] },
     '捲過，標題變小': { pages: [light, { state: 'scrolled', ...page(bar(20, save), list([52, 52, 52], 303, '30%')) }] },

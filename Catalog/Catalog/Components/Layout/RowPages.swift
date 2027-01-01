@@ -152,6 +152,7 @@ struct RowsFurtherIn: View {
             }
             Toggle(isOn: .constant(true)) { row }
         }
+        .rows(.fromTop)
     }
 
     private var row: some View {
@@ -172,6 +173,7 @@ struct LargestRows: View {
             ItemRow("望遠鏡") { Avatar(.symbol("bell"), shape: .thing, size: .inline) }
             ItemRow("三腳架") { Photo(nil, url: Painting.garden.file(), aspectRatio: 1).frame(width: 64) }
         }
+        .rows(.fromTop)
     }
 }
 
