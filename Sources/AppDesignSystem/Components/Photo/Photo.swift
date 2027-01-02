@@ -264,7 +264,8 @@ struct ImageLoadedAgain<Content: View>: View {
         AsyncImage(url: url) { phase in
             if let error = phase.error {
                 content(phase, load)
-                    .onAppear { if wasAway || attempt == 0 && error.isCancelled { load() } }
+                    .onAppear { if !wasAway, attempt == 0, error.isCancelled { load() } }
+                    .task { await loadWhenItIsBack() }
                     .onNetworkReturn(isOffline: error.waitsForNetwork) { load() }
             } else {
                 content(phase, load)
@@ -273,6 +274,15 @@ struct ImageLoadedAgain<Content: View>: View {
         // A new identity is the only way to make it load again.
         .id(attempt)
         .onDisappear { wasAway = true }
+    }
+
+    /// iOS 27.3 loads what failed by itself as soon as it is back. Then the words that it failed go away, and this ends with
+    /// them: to load it here as well would ask for it twice.
+    private func loadWhenItIsBack() async {
+        guard wasAway else { return }
+        wasAway = false
+        try? await Task.sleep(for: .seconds(0.1))
+        if !Task.isCancelled { attempt += 1 }
     }
 }
 

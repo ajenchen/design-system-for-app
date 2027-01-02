@@ -40,6 +40,8 @@ final class PhotoTests: XCTestCase {
             Shown.wait(0.5)
             pages.popViewController(animated: false)
             XCTAssertTrue(Shown.waits { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
+            Shown.wait(0.5)
+            XCTAssertEqual(Server.asked, 2, "\(name): once is enough")
             shown.close()
         }
     }
