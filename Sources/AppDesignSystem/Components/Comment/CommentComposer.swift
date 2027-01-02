@@ -25,7 +25,8 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
     private let aroundPhoto: CGFloat = 6.67
 
     /// - Parameters:
-    ///   - text: One for a new comment, and one of its own for each thread that is answered: Comment.spec.md.
+    ///   - text: One for a new comment, and one of its own for each thread that is answered, with its photos:
+    ///     Comment.spec.md.
     ///   - prompt: 「留言」, and 「回覆」 for a reply, unless you say something better.
     ///   - isReply: While `replyThread(item:thread:)` shows a comment. The keyboard opens by itself.
     ///   - send: Runs when there is something to send. Empty the text yourself.

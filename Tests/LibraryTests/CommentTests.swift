@@ -95,10 +95,18 @@ final class CommentTests: XCTestCase {
         return places.frames
     }
 
+    struct Draft {
+        var text = ""
+        var photos: [String] = []
+    }
+
     @Observable
     final class Talk {
         var answered: String?
-        var drafts: [String?: String] = [:]
+        var drafts: [String?: Draft] = [:]
+        /// Puts a photo into the draft that the field shows now, also later.
+        @ObservationIgnored var add: (String) -> Void = { _ in }
+        @ObservationIgnored var inField: Set<String> = []
     }
 
     private struct Answering: View {
@@ -109,11 +117,18 @@ final class CommentTests: XCTestCase {
                 .replyThread(item: $talk.answered) { _ in Text("還需要帶什麼嗎？") }
                 .safeAreaBar(edge: .bottom) {
                     let draft = Binding { [answered = talk.answered] in
-                        talk.drafts[answered] ?? ""
+                        talk.drafts[answered] ?? Draft()
                     } set: { [answered = talk.answered] in
                         talk.drafts[answered] = $0
                     }
-                    CommentComposer(text: draft, isReply: talk.answered != nil) {}
+                    CommentComposer(text: draft.text, isReply: talk.answered != nil) {} attachments: {
+                        ForEach(draft.wrappedValue.photos, id: \.self) { photo in
+                            Text(photo)
+                                .onAppear { talk.inField.insert(photo) }
+                                .onDisappear { talk.inField.remove(photo) }
+                        }
+                    }
+                    .onChange(of: talk.answered) { talk.add = { draft.wrappedValue.photos.append($0) } }
                 }
         }
     }
@@ -129,13 +144,33 @@ final class CommentTests: XCTestCase {
         let view = try XCTUnwrap(field())
         view.insertText("帶")
         view.setMarkedText("ㄧㄢ", selectedRange: NSRange(location: 2, length: 0))
-        XCTAssertTrue(Shown.waits { talk.drafts["1"]?.hasPrefix("帶") == true }, "\(talk.drafts)")
+        XCTAssertTrue(Shown.waits { talk.drafts["1"]?.text.hasPrefix("帶") == true }, "\(talk.drafts)")
         talk.answered = nil
         Shown.wait(0.5)
         view.unmarkText()
         Shown.wait(0.5)
-        XCTAssertEqual(talk.drafts[nil] ?? "", "", "A new comment begins with letters of the reply")
+        XCTAssertEqual(talk.drafts[nil]?.text ?? "", "", "A new comment begins with letters of the reply")
         XCTAssertEqual(view.text, "", "The field still shows them")
-        XCTAssertTrue(talk.drafts["1"]?.hasPrefix("帶") == true, "\(talk.drafts)")
+        XCTAssertTrue(talk.drafts["1"]?.text.hasPrefix("帶") == true, "\(talk.drafts)")
+    }
+
+    /// The photos of a reply are no new comment for everybody either, also when one comes from iCloud after somebody has
+    /// gone back.
+    func testPhotosStayInTheirReply() throws {
+        let talk = Talk(), shown = try Shown(Answering(talk: talk))
+        defer { shown.close() }
+        talk.answered = "1"
+        Shown.wait(0.5)
+        let add = talk.add
+        add("屋頂")
+        XCTAssertTrue(Shown.waits { talk.inField == ["屋頂"] }, "The field does not show it: \(talk.drafts)")
+        talk.answered = nil
+        XCTAssertTrue(Shown.waits { talk.inField.isEmpty }, "A new comment begins with the photo of the reply")
+        add("樓梯")
+        Shown.wait(0.5)
+        XCTAssertEqual(talk.inField, [], "A new comment gets the photo that came late")
+        XCTAssertEqual(talk.drafts["1"]?.photos, ["屋頂", "樓梯"])
+        talk.answered = "1"
+        XCTAssertTrue(Shown.waits { talk.inField == ["屋頂", "樓梯"] }, "The reply has lost them: \(talk.drafts)")
     }
 }

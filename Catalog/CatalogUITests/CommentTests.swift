@@ -191,13 +191,20 @@ final class CommentTests: XCTestCase {
         XCTAssertFalse(field(app).value as? String == "我也會帶", "What everybody would get is no reply")
         app.typeText("我六點到")
         XCTAssertTrue(has("我六點到"), "\(field(app).value ?? "nothing")")
+        // The photo in the field: a comment that was sent has no ×.
+        let photo = app.buttons["移除樓梯"].firstMatch
+        app.buttons["加入照片"].firstMatch.tap()
+        XCTAssertTrue(photo.waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["關閉"].firstMatch.tap()
         XCTAssertTrue(has("我也會帶"), "The new comment is still there, not the reply: \(field(app).value ?? "nothing")")
+        XCTAssertTrue(photo.waitForNonExistence(timeout: 5), "Everybody would get the photo of the reply")
         answer()
         XCTAssertTrue(has("我六點到"), "The reply is still there: \(field(app).value ?? "nothing")")
+        XCTAssertTrue(photo.exists, "Its photo is not")
         app.buttons["傳送回覆"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["我六點到"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(has("我也會帶"), "Only the reply was sent: \(field(app).value ?? "nothing")")
+        XCTAssertTrue(photo.waitForNonExistence(timeout: 5), "Its photo was not sent with it")
     }
 
     /// Somebody changes a comment and has written more words.

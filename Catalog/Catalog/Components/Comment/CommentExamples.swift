@@ -76,11 +76,7 @@ private struct MyComment: View {
             Comment(text, by: he, at: date, status: status) {
                 CommentActions(edit: {}, delete: { asks = true })
             } attachments: {
-                if !photos.isEmpty {
-                    AttachmentGrid {
-                        ForEach(photos, id: \.self) { FieldPhoto(symbol: $0, contentMode: .fill) }
-                    }
-                }
+                SentPhotos(symbols: photos)
             }
             .asksToDelete($asks) { if let delete { delete() } else { isDeleted = true } }
         }
@@ -179,6 +175,16 @@ private struct OneThread: View {
         var name = AttributedString("葉沐恩")
         name.inlinePresentationIntent = .stronglyEmphasized
         return name + AttributedString("，你星期五有空一起去搬嗎？")
+    }
+}
+
+private struct SentPhotos: View {
+    let symbols: [String]
+
+    var body: some View {
+        if !symbols.isEmpty {
+            AttachmentGrid { ForEach(symbols, id: \.self) { FieldPhoto(symbol: $0, contentMode: .fill) } }
+        }
     }
 }
 
@@ -377,6 +383,12 @@ private struct OwnComment: View {
     }
 }
 
+/// What somebody has written and not sent yet, with the photos that go along.
+private struct Draft {
+    var text = ""
+    var photos: [String] = []
+}
+
 private struct Answering: View {
     var isEditing = false
     @State private var talks = [
@@ -387,9 +399,9 @@ private struct Answering: View {
         ],
         [Said(id: "3", author: mu, date: ago(minutes: 9), text: "鑰匙在東館櫃台，找值班的人拿。")],
     ]
-    /// What is written for everybody, and for each thread what is written there. In one place for both, words for
-    /// everybody would be sent as a reply.
-    @State private var drafts: [String?: String] = [:]
+    /// What is written for everybody, and for each thread what is written there. In one place for both, what everybody
+    /// should read would be sent as a reply.
+    @State private var drafts: [String?: Draft] = [:]
     /// The first comment of the thread.
     @State private var answered: String?
     @State private var newest: String?
@@ -407,6 +419,8 @@ private struct Answering: View {
                             reply: { answered = talk.first?.id }, edit: isOwn ? { edit(said) } : nil,
                             delete: isOwn ? { asked = said.id } : nil
                         )
+                    } attachments: {
+                        SentPhotos(symbols: said.photos)
                     }
                     .asksToDelete(asks(about: said), hasReplies: talk.count > 1 && talk.first?.id == said.id) {
                         delete(said)
@@ -418,7 +432,9 @@ private struct Answering: View {
         .columnMargins()
         .replyThread(item: $answered) { id in
             CommentThread(talks.first { $0.first?.id == id } ?? []) { said in
-                Comment(said.text, by: said.author, at: said.date, status: said.status)
+                Comment(said.text, by: said.author, at: said.date, status: said.status, attachments: {
+                    SentPhotos(symbols: said.photos)
+                })
             }
         }
         .safeAreaPadding(.bottom)
@@ -426,9 +442,20 @@ private struct Answering: View {
         .modifier(GoesToNewest(newest: newest))
         .safeAreaBar(edge: .bottom) {
             // Of this thread also when iOS writes once more while it closes.
-            let draft = Binding { [answered] in drafts[answered] ?? "" } set: { [answered] in drafts[answered] = $0 }
-            CommentComposer(text: draft, isReply: answered != nil, send: send) {
-                Button("加入照片", systemImage: "plus") {}
+            let draft = Binding { [answered] in
+                drafts[answered] ?? Draft()
+            } set: { [answered] in
+                drafts[answered] = $0
+            }
+            CommentComposer(text: draft.text, isReply: answered != nil, send: send) {
+                // The catalog contains no photos, so one is drawn. An app has an `AddPhotosMenu` here.
+                Button("加入照片", systemImage: "plus") { draft.wrappedValue.photos = ["stairs"] }
+            } attachments: {
+                ForEach(draft.wrappedValue.photos, id: \.self) { symbol in
+                    FieldPhoto(symbol: symbol, contentMode: .fit) {
+                        draft.wrappedValue.photos.removeAll { $0 == symbol }
+                    }
+                }
             }
             .disabled(edited != nil)
         }
@@ -472,7 +499,7 @@ private struct Answering: View {
 
     /// A reply goes below the others, everything else to the end.
     private func send() {
-        let said = Said.now(drafts[answered] ?? "")
+        let draft = drafts[answered] ?? Draft(), said = Said.now(draft.text, photos: draft.photos)
         withAnimation {
             if let talk = talks.firstIndex(where: { $0.first?.id == answered }) {
                 talks[talk].append(said)
