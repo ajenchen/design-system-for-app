@@ -168,6 +168,13 @@ final class TextView: UITextView {
         return textStorage.attribute(Self.isForMarker, at: last, effectiveRange: nil) == nil ? last + 1 : last
     }
 
+    /// Nobody comes behind that space with a finger, and nothing is dropped there.
+    override func closestPosition(to point: CGPoint) -> UITextPosition? {
+        guard let place = super.closestPosition(to: point), let end = position(from: beginningOfDocument, offset: endOfWords)
+        else { return nil }
+        return compare(place, to: end) == .orderedDescending ? end : place
+    }
+
     func list(of line: NSRange) -> NSTextList? {
         line.length > 0 ? textStorage.attributes(at: line.location, effectiveRange: nil).list : nil
     }
@@ -933,7 +940,11 @@ extension RichTextModel: UITextDropDelegate {
         guard let view, let dragged else { return }
         self.dragged = nil
         isRewritten = false
-        if !dragged.words.isEqual(to: view.textStorage) { view.change(from: dragged) { view.arrangeLists() } }
+        // What it has noted it takes back itself.
+        if view.undoManager?.canUndo != true {
+            view.arrangeLists()
+            if dragged.words.stored != view.stored { view.change(from: dragged) {} }
+        }
         textViewDidChange(view)
     }
 }

@@ -8,7 +8,7 @@ enum SheetExamples: ExampleSet {
         switch id {
         case "form": Behind { BookingForm() }
         case "next-page": Behind { SharedBookingForm() }
-        case "popover": BesideItsButton { $0.frame(idealWidth: 320, idealHeight: 300) }
+        case "popover": BesideItsButton { $0.frame(idealWidth: 320, idealHeight: 240) }
         case "popover-ios": BesideItsButton { $0 }
         case "pulled-ios": Behind { AskingForm() }
         default: MissingExample(id: id)
@@ -101,10 +101,11 @@ private struct SharedBookingForm: View {
     }
 }
 
-/// A few words about the page: beside their button on a wide screen. On a narrow one iOS makes a sheet of them, and only that
-/// needs a button to close it.
+/// A few words about the page: beside their button on a wide screen. On a narrow one iOS makes a sheet of them, and on a low
+/// one, as a large iPhone on its side, a page that fills the screen. Only those need a button to close them.
 private struct BesideItsButton<Content: View>: View {
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
     @State private var isShown = false
     @ViewBuilder let sized: (RoomHours) -> Content
 
@@ -115,7 +116,7 @@ private struct BesideItsButton<Content: View>: View {
                 .toolbar {
                     Button("開放時間", systemImage: "clock") { isShown = true }
                         .popover(isPresented: $isShown) {
-                            sized(RoomHours(isSheet: width == .compact)).specSurface()
+                            sized(RoomHours(canClose: width == .compact || height == .compact)).specSurface()
                         }
                 }
         }
@@ -124,7 +125,7 @@ private struct BesideItsButton<Content: View>: View {
 
 private struct RoomHours: View {
     @Environment(\.dismiss) private var dismiss
-    let isSheet: Bool
+    let canClose: Bool
 
     var body: some View {
         NavigationStack {
@@ -136,7 +137,7 @@ private struct RoomHours: View {
             .navigationTitle("器材室")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if isSheet {
+                if canClose {
                     ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
                 }
             }

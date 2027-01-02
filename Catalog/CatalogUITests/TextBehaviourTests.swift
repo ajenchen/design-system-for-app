@@ -829,28 +829,71 @@ final class TextBehaviourTests: XCTestCase {
     /// takes them back. iOS tells nobody, and forgets all steps.
     func testDraggedLinesAreTakenBack() throws {
         let app = try show("RichText/empty", as: "dragged").app
-        let editor = app.textViews["借用須知"], before = "手套\n雨衣\n鞋子\n帽子\n- 圍巾\n- 外套\n- 口罩"
+        let editor = app.textViews["借用須知"]
         begin(editor, in: app)
         app.typeText("手套\n雨衣\n鞋子\n帽子\n- 圍巾\n外套\n口罩")
-        app.typeKey(.upArrow, modifierFlags: .command)
-        for _ in 0..<4 { app.typeKey(.downArrow, modifierFlags: []) }
-        for _ in 0..<2 { app.typeKey(.downArrow, modifierFlags: .shift) }
-        pause(1)
-        XCTAssertEqual(kept(in: app), before)
-        // Away from both ends of what is selected. What is dragged comes about two lines above the finger.
-        let end = place(CGVector(dx: 150, dy: 50), in: editor)
-        place(CGVector(dx: 110, dy: 112), in: editor)
-            .press(forDuration: 1.2, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
-        pause(1)
+        // Away from both ends of what is selected. What is dragged comes about a line above the finger.
+        let from = place(CGVector(dx: 110, dy: 112), in: editor), to = place(CGVector(dx: 150, dy: 50), in: editor)
+        let after = drag(from, to: to, in: app, before: "手套\n雨衣\n鞋子\n帽子\n- 圍巾\n- 外套\n- 口罩") {
+            app.typeKey(.upArrow, modifierFlags: .command)
+            for _ in 0..<4 { app.typeKey(.downArrow, modifierFlags: []) }
+            for _ in 0..<2 { app.typeKey(.downArrow, modifierFlags: .shift) }
+        }
+        XCTAssertTrue(after.contains("圍巾\n- 外套\n"), after)
+    }
+
+    /// Words that are dropped behind the last item stand right behind its words: the space for its marker is not one of
+    /// them. Only large text has a last line that is high enough for a finger.
+    func testDraggedWordsComeBehindTheLastItem() throws {
+        let recorder = try show("RichText/empty", as: "dragged-behind"), app = recorder.app
+        let editor = app.textViews["借用須知"]
+        try recorder.restart(.largest)
+        begin(editor, in: app)
+        app.typeText("- 長手套\n雨衣")
+        let from = place(CGVector(dx: 110, dy: 32), in: editor)
+        let to = place(CGVector(dx: -20, dy: -6), in: editor, from: CGVector(dx: 1, dy: 1))
+        let after = drag(from, to: to, in: app, before: "- 長手套\n- 雨衣") {
+            app.typeKey(.upArrow, modifierFlags: .command)
+            app.typeKey(.rightArrow, modifierFlags: [.command, .shift])
+        }
+        XCTAssertEqual(after, "- \n- 雨衣長手套")
+    }
+
+    /// Drags what is selected, takes it back and does it again. What the app has then.
+    private func drag(
+        _ from: XCUICoordinate, to: XCUICoordinate, in app: XCUIApplication, before: String, select: () -> Void
+    ) -> String {
+        let editor = app.textViews["借用須知"]
+        XCTAssertTrue(app.staticTexts[before].waitForExistence(timeout: 5), app.debugDescription)
+        // The first drag after a start sometimes ends without a drop, and the same words are selected again. With a drop iOS
+        // forgets every step: without one the words that were typed last still go and come back.
+        for attempt in 1...3 where kept(in: app) == before {
+            editor.startWriting()
+            if attempt > 1 {
+                print("drag \(attempt) of \(before.debugDescription)")
+                app.typeKey("z", modifierFlags: .command)
+                pause(0.5)
+                XCTAssertNotEqual(kept(in: app), before, "iOS dropped the words, and the app did not get them")
+                app.typeKey("z", modifierFlags: [.command, .shift])
+                pause(0.5)
+                XCTAssertEqual(kept(in: app), before)
+            }
+            select()
+            pause(1)
+            from.press(forDuration: 1.2, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 1)
+            pause(1)
+        }
         let after = kept(in: app)
         XCTAssertNotEqual(after, before, "Nothing was dragged")
-        XCTAssertTrue(after.contains("圍巾\n- 外套\n"), after)
+        // The keyboard may be gone by then, and without it no key comes.
+        XCTAssertTrue(editor.startWriting(), app.debugDescription)
         let steps: [(XCUIElement.KeyModifierFlags, String)] = [(.command, before), ([.command, .shift], after)]
         for (keys, stored) in steps {
             app.typeKey("z", modifierFlags: keys)
             pause(0.5)
             XCTAssertEqual(kept(in: app), stored)
         }
+        return after
     }
 
     /// What the app has. The page shows it below the text. The words that the keyboard suggests are in another window.
@@ -874,17 +917,18 @@ final class TextBehaviourTests: XCTestCase {
     /// that came after an arrow. Here this one goes nowhere.
     private func begin(_ editor: XCUIElement, in app: XCUIApplication) {
         XCTAssertTrue(editor.waitForExistence(timeout: 20))
-        editor.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        // A keyboard alone may still be the one of the page before.
+        XCTAssertTrue(editor.startWriting(), app.debugDescription)
         app.typeKey(.rightArrow, modifierFlags: [])
     }
 
-    /// Everything is selected once it has ends to pull. A key that got lost comes again.
+    /// Everything is selected once it has ends to pull. A key that got lost comes again. The ends of what was selected
+    /// before can still be there, so the first key comes in any case.
     private func selectAll(in app: XCUIApplication) {
         let end = app.descendants(matching: .any)["com.apple.text.grabber.trailing"].firstMatch
-        for _ in 0..<2 where !end.exists {
+        for _ in 0..<2 {
             app.typeKey("a", modifierFlags: .command)
-            _ = end.waitForExistence(timeout: 2)
+            if end.waitForExistence(timeout: 2) { return }
         }
     }
 

@@ -28,6 +28,14 @@ enum Products {
         case "team-work/item-missing": item("MEM-404")
         // Nobody has said or changed anything yet.
         case "team-work/item-new": item("MEM-127")
+        case "trial/app": AnyView(WorkApp(selection: "MEM-128").task { await TrialProbe.watch() })
+        case "trial/app-low": AnyView(WorkApp(selection: "MEM-121").task { await TrialProbe.watch() })
+        case "trial/read-only":
+            AnyView(WorkApp(store: WorkStore(canEdit: false), selection: "MEM-128").task { await TrialProbe.watch() })
+        case let name where name.hasPrefix("trial/split"):
+            AnyView(TrialSplit(Set(name.split(separator: "-").dropFirst().map(String.init))).task { await TrialProbe.watch() })
+        case let name where name.hasPrefix("trial/bar-"):
+            AnyView(TrialBar(bar: String(name.dropFirst(10))).task { await TrialProbe.watch() })
         default: nil
         }
     }
