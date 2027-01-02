@@ -58,7 +58,6 @@
   ],
   "RichText": [
     "- 頁面怎麼放、什麼時候有「完成」，見 `TextField.spec.md` 的「直接寫在頁面上」。",
-    "- **存起來的樣子**：每一行是一段。粗體、斜體和刪除線是 `inlinePresentationIntent`（跟 Markdown 讀進來的一樣），底線是 `underlineStyle`，連結是 `link`，沒有別的屬性。清單的那一行存成「- 手套」「1. 量尺寸」，寄信、存成純文字都不會不見；底線在 Markdown 裡沒有寫法，存成 Markdown 會不見。",
     "- 打開不會改到原本的文字，真的改了才寫回去。所以在表單裡 `draft != text` 就代表有修改，可以直接給 `.sheetCancelButton(hasChanges:)`。",
     "- 兩個都自己收按下去的動作（寫、選取、連結），外面不要再包按鈕。",
     "- Markdown 用 `AttributedString(markdown:options:)` 加 `.inlineOnlyPreservingWhitespace` 讀，才會留住換行。使用者打的純文字不要當 Markdown 讀，`2*3*4` 會少掉星號。"
