@@ -7,8 +7,9 @@ final class UndoTests: XCTestCase {
     private var recorder: ScreenRecorder!
     private var app: XCUIApplication { recorder.app }
     private var undo: XCUIElement { app.buttons["還原移除"].firstMatch }
-    /// The button when nothing is left to take back.
-    private var grey: XCUIElement { app.buttons["還原"].firstMatch }
+    /// The button when nothing is left to take back. It is not grey as long as that can be done again.
+    private var empty: XCUIElement { app.buttons["還原"].firstMatch }
+    private var again: XCUIElement { app.buttons["重做移除"].firstMatch }
 
     private func open(_ example: String, devices: [String]? = nil) throws {
         continueAfterFailure = false
@@ -39,8 +40,34 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(undo.exists, "The one before it can still be taken back")
         undo.tap()
         XCTAssertTrue(app.staticTexts["投影機"].waitForExistence(timeout: 5), "So is the first one")
-        XCTAssertTrue(grey.waitForExistence(timeout: 5), "It stays")
-        XCTAssertFalse(grey.isEnabled, "Nothing is left to take back")
+        XCTAssertTrue(empty.waitForExistence(timeout: 5), "It stays")
+    }
+
+    /// As in Pages a long press opens a menu that does it again. Where nothing is left to take back, a tap does too.
+    func testDoingAgainWithTheButton() throws {
+        try open("list")
+        XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
+        let (first, last) = (app.staticTexts["投影機"].firstMatch, app.staticTexts["露營燈"].firstMatch)
+        delete("露營燈")
+        XCTAssertTrue(last.waitForNonExistence(timeout: 5), "The row is gone")
+        undo.tap()
+        XCTAssertTrue(last.waitForExistence(timeout: 5), "A tap takes it back")
+        XCTAssertFalse(again.exists, "A tap opens no menu")
+        undo.press(forDuration: 1)
+        XCTAssertTrue(again.waitForExistence(timeout: 5), "A long press opens the menu")
+        again.tap()
+        XCTAssertTrue(last.waitForNonExistence(timeout: 5), "It is done again")
+        undo.tap()
+        XCTAssertTrue(last.waitForExistence(timeout: 5), "And taken back")
+        undo.tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "So is the first one")
+        XCTAssertTrue(empty.waitForExistence(timeout: 5) && empty.isEnabled, "What was taken back can be done again")
+        empty.tap()
+        XCTAssertTrue(again.waitForExistence(timeout: 5), "A tap opens the menu")
+        again.tap()
+        XCTAssertTrue(first.waitForNonExistence(timeout: 5), "The first one is done again first")
+        XCTAssertTrue(last.exists, "Only that one")
+        XCTAssertTrue(undo.waitForExistence(timeout: 5) && undo.isEnabled, "And the button takes it back")
     }
 
     /// On the page people land on when the one they did it on closes.
@@ -66,10 +93,10 @@ final class UndoTests: XCTestCase {
         let (before, place) = (share.frame, undo.frame)
         let isApart = place.maxX + 8 < before.minX || place.maxY + 8 < before.minY
         XCTAssertTrue(isApart, "Before the other one, and apart from it: \(place), \(before)")
+        XCTAssertEqual(undo.value as? String, share.value as? String, "It reads as the other one does")
         undo.tap()
-        XCTAssertTrue(grey.waitForExistence(timeout: 5), "It stays")
-        XCTAssertFalse(grey.isEnabled, "Nothing is left to take back")
-        for (now, was) in [(grey.frame, place), (share.frame, before)] {
+        XCTAssertTrue(empty.waitForExistence(timeout: 5), "It stays")
+        for (now, was) in [(empty.frame, place), (share.frame, before)] {
             XCTAssertEqual(now.midX, was.midX, accuracy: 1, "Both stay where they are")
             XCTAssertEqual(now.midY, was.midY, accuracy: 1, "Both stay where they are")
         }
@@ -193,8 +220,7 @@ final class UndoTests: XCTestCase {
         XCTAssertFalse(first.exists, "Only that one")
 
         takeBackByShaking("投影機")
-        XCTAssertTrue(grey.waitForExistence(timeout: 5), "It stays")
-        XCTAssertFalse(grey.isEnabled, "Nothing is left to take back")
+        XCTAssertTrue(empty.waitForExistence(timeout: 5), "It stays")
 
         // Now everything can be done again, in the order it was done in.
         shake()
