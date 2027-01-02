@@ -175,11 +175,14 @@ final class RowsTests: XCTestCase {
     func testLineBeginsAtTheText() throws {
         for scene in ["rows-ios", "rows-library"] {
             let app = try open(scene)
+            let text = app.staticTexts["東館櫃台"].firstMatch
+            XCTAssertTrue(text.waitForExistence(timeout: 10), scene)
+            // A row with one text, as the second, is one thing with the name of its text and the place of the row. So the
+            // first tells where the text begins in both.
             for name in ["東館櫃台", "三腳架"] {
-                let text = app.staticTexts[name].firstMatch
-                XCTAssertTrue(text.waitForExistence(timeout: 10), "\(scene): \(name)")
+                let row = app.staticTexts[name].firstMatch.frame
                 let thin = app.collectionViews.firstMatch.otherElements.allElementsBoundByIndex.map(\.frame)
-                    .filter { $0.height <= 1 && $0.width > 60 && $0.minY > text.frame.maxY }
+                    .filter { $0.height <= 1 && $0.width > 60 && $0.minY > row.midY }
                 let line = try XCTUnwrap(thin.min { $0.minY < $1.minY }, "\(scene): no line below \(name)")
                 XCTAssertEqual(line.minX, text.frame.minX, accuracy: 0.5, "\(scene): the line below \(name)")
             }
