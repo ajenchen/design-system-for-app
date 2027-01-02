@@ -114,7 +114,7 @@ private struct LayersBehind: View {
                 }
             }
         Label("望遠鏡", systemImage: "binoculars")
-            .with(has) { $0.background { ShakeListener(hasUndo: true) { _ in }.accessibilityHidden(true) } }
+            .with(has) { $0.background { ShakeListener(hasUndo: true).accessibilityHidden(true) } }
         TextField("備註", text: .constant("週六下午還回來，少一條電源線"), axis: .vertical)
             .accessibilityLabel("備註")
             .with(has) { $0.staysInSight() }

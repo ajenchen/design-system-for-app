@@ -48,13 +48,6 @@
       "devices": [
         "ipad"
       ]
-    },
-    {
-      "id": "behind-sheet",
-      "title": "被面板蓋住",
-      "detail": "面板開著時，⌘Z 和搖一搖都不收回後面那一頁的事，關了面板才可以。",
-      "only": "test",
-      "fullScreen": true
     }
   ]
 }

@@ -86,16 +86,13 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     /// Something could be taken back since somebody came to this page.
     @State private var hadUndo = false
     @State private var page = Page()
-    @State private var isCovered = false
     @Environment(\.undoManager) private var undoManager
 
     func body(content: Content) -> some View {
         content
             .toolbar { bar(UndoButton(undos: $undos, stays: hadUndo)) }
             .searchPresentationToolbarBehavior(.avoidHidingContent)
-            .background {
-                ShakeListener(hasUndo: !undos.isEmpty && !isCovered) { isCovered = $0 }.accessibilityHidden(true)
-            }
+            .background { ShakeListener(hasUndo: !undos.isEmpty).accessibilityHidden(true) }
             .onAppear {
                 page.isShown = true
                 offer()
@@ -106,7 +103,6 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
                 offer()
             }
             .onChange(of: undos.last?.id) { offer() }
-            .onChange(of: isCovered) { offer() }
             .onChange(of: undoManager) { before, _ in
                 before?.removeAllActions(withTarget: page)
                 offer()
@@ -117,7 +113,6 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
         undoManager?.removeAllActions(withTarget: page)
         guard page.isShown, let undo = undos.last else { return }
         hadUndo = true
-        guard !isCovered else { return }
         undoManager?.registerUndo(withTarget: page) { _ in $undos.takeBackLast() }
         undoManager?.setActionName(undo.name)
     }
@@ -125,26 +120,18 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
 
 /// iOS starts at the first responder when it looks for what a shake or three fingers take back, and asks nothing where
 /// there is none: on every page where nobody writes. Apple has the page itself become it. This view does, as long as
-/// there is something to take back, and never takes it from a field. It also tells when a sheet covers the page: what is
-/// taken back then would change where nobody sees it.
+/// there is something to take back, and never takes it from a field.
 struct ShakeListener: UIViewRepresentable {
     let hasUndo: Bool
-    let coveredChanged: @MainActor (Bool) -> Void
 
     func makeUIView(context: Context) -> Responder { Responder() }
 
-    func updateUIView(_ view: Responder, context: Context) {
-        view.hasUndo = hasUndo
-        view.coveredChanged = coveredChanged
-    }
+    func updateUIView(_ view: Responder, context: Context) { view.hasUndo = hasUndo }
 
     final class Responder: UIView {
         private static let hasLeft = Notification.Name("AppDesignSystem.ShakeListener.hasLeft")
 
         var hasUndo = false { didSet { if hasUndo != oldValue { listen() } } }
-
-        var coveredChanged: (@MainActor (Bool) -> Void)?
-        private var wasCovered = false
 
         override var canBecomeFirstResponder: Bool { hasUndo }
 
@@ -162,35 +149,6 @@ struct ShakeListener: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window == nil { leave() } else { listen() }
-            lookAbove()
-        }
-
-        /// iOS pales the page below everything that has to be answered first, and tells every view.
-        override func tintColorDidChange() {
-            super.tintColorDidChange()
-            lookAbove()
-        }
-
-        /// What fills the screen pales nothing, but iOS takes the page below it out of the window: "The views belonging to
-        /// the presenting view controller are removed after the presentation completes",
-        /// https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/fullscreen
-        private func lookAbove() {
-            Task {
-                let isCovered = (window == nil || tintAdjustmentMode == .dimmed) && hasSheetAbove
-                guard isCovered != wasCovered else { return }
-                wasCovered = isCovered
-                coveredChanged?(isCovered)
-            }
-        }
-
-        /// Not the question of iOS after a shake, which is about this page, nor its search, which is presented as well.
-        private var hasSheetAbove: Bool {
-            var above = controllerAround?.presentedViewController
-            while let one = above {
-                if !(one is UIAlertController), !(one is UISearchController) { return true }
-                above = one.presentedViewController
-            }
-            return false
         }
 
         /// A moment later: a field that stops writing is still the first responder when it says so.
