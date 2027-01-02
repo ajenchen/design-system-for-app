@@ -28,6 +28,8 @@ final class Shown {
     /// Turns the phone. Turn it back before the next test.
     static func turn(sideways: Bool) throws {
         let scene = try Self.scene()
+        // An iPad says no to every wish, also to stay as it is.
+        guard scene.effectiveGeometry.interfaceOrientation.isLandscape != sideways else { return }
         scene.requestGeometryUpdate(.iOS(interfaceOrientations: sideways ? .landscapeRight : .portrait)) { error in
             XCTFail("The phone does not turn: \(error)")
         }
