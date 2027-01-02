@@ -111,7 +111,7 @@ final class FeedbackTests: XCTestCase {
     /// VoiceOver reads title, state and message in one go. The next step is a row, and all of it can be tapped.
     func testNotices() throws {
         try open("notice-kinds", of: "Notice", "kinds")
-        let texts = ["借用紀錄", "尚未同步", "昨天之後的借用還沒存到伺服器。"]
+        let texts = ["借用紀錄", "尚未同步", "從昨天開始的借用還沒存到伺服器。"]
         let said = NSCompoundPredicate(andPredicateWithSubpredicates: texts.map {
             NSPredicate(format: "label CONTAINS %@", $0)
         })

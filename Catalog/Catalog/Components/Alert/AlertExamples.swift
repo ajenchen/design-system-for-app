@@ -40,7 +40,7 @@ private struct ConfirmFromButton: View {
                 }
                 Section {
                     LabeledContent("狀態", value: "預約中")
-                    LabeledContent("取件日", value: SampleData.day(4, .long))
+                    LabeledContent("取件日", value: SampleData.day(0, .long))
                     LabeledContent("取件地點", value: "攝影棚")
                 }
                 Section {

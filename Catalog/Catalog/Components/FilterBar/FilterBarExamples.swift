@@ -150,7 +150,7 @@ private struct EquipmentWithEditor: View {
     ]
 
     var body: some View {
-        EquipmentBesideList { equipment, open in
+        EquipmentSplitView { equipment, open in
             FilteredEquipment(isAvailable: true, others: others, equipment: equipment, open: open)
         }
     }

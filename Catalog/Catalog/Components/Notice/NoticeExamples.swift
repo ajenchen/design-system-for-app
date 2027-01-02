@@ -42,14 +42,14 @@ private struct NoticeKinds: View {
             }
             Section {
                 Notice(
-                    "借用紀錄", state: "尚未同步", message: "昨天之後的借用還沒存到伺服器。",
+                    "借用紀錄", state: "尚未同步", message: "從昨天開始的借用還沒存到伺服器。",
                     retry: { try? await Task.sleep(for: .seconds(5)) }
                 )
             }
             Section {
-                LabeledContent("三腳架", value: "星期六到期")
+                LabeledContent("三腳架", value: "星期日到期")
             } footer: {
-                Text("這個星期六休館，可以星期日再還。")
+                Text("攝影棚星期日休館，可以星期一再還。")
             }
         }
     }

@@ -336,7 +336,7 @@ private struct UnavailableByIOS: View {
 
 private struct ItemRowOpen: View {
     var body: some View {
-        EquipmentBesideList { equipment, open in
+        EquipmentSplitView { equipment, open in
             List(equipment, selection: open) { item in
                 // The link gives the row its arrow where the pages come one after the other.
                 NavigationLink(value: item.id) {

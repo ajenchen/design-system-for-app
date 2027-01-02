@@ -109,7 +109,7 @@ extension EquipmentDetail {
 }
 
 /// A list of equipment, and beside it the page of the one that is open.
-struct EquipmentBesideList<Rows: View>: View {
+struct EquipmentSplitView<Rows: View>: View {
     @ViewBuilder let list: ([Equipment], Binding<Equipment.ID?>) -> Rows
     @State private var equipment = SampleData.equipment
     @State private var open: Equipment.ID?

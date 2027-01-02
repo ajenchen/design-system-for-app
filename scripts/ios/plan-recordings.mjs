@@ -108,14 +108,14 @@ function testsIn(file, text, pages) {
 
 /**
  * Whether a recording shows something else than the code now: other code, or a state or a test of its page is another or is
- * missing. One too many is no fault. The earliest do not say what their tests were.
+ * missing. One too many is no fault. The earliest do not say what their tests were, nor what they show of a product.
  */
-const isOld = (before, now) => before?.all !== now.all || [[before.states, now.states], [before.tests ?? now.tests, now.tests]]
+const isOld = (before, now) => before?.all !== now.all || (before.products ?? now.products) !== now.products || [[before.states, now.states], [before.tests ?? now.tests, now.tests]]
   .some(([then, today]) => Object.entries(today).some(([name, code]) => then?.[name] !== code))
 
-/** What the next runs have to know when this one does not get to a recording: that a test of its page failed, and what they were. */
+/** What the next runs have to know when this one does not get to a recording: that a test of its page failed, and what it showed. */
 const remembered = (before, now, failed) => Object.fromEntries(Object.entries(before).map(([name, print]) =>
-  [name, { ...print, ...(failed.includes(name) && { all: 'failed' }), tests: print.tests ?? now[name]?.tests }]))
+  [name, { ...print, ...(failed.includes(name) && { all: 'failed' }), tests: print.tests ?? now[name]?.tests, products: print.products ?? now[name]?.products }]))
 
 let states
 function sources(changes = new Map()) {
@@ -162,23 +162,28 @@ function sources(changes = new Map()) {
   /** The declarations that a text of this file names. */
   const namedIn = (text, file) => [...wordsIn(text)].flatMap((word) => byWord.get(word) ?? []).filter((one) => !one.isPrivate || one.file === file)
   const known = new Map()
-  /** The same, and all that they name in turn. */
-  const used = (starts) => {
-    const found = new Set(starts)
+  const isOfProduct = ({ file }) => productFiles.includes(file)
+  /** The same, and all that they name in turn: with what a product names, or without the products. */
+  const used = (starts, withProducts) => {
+    const found = new Set(starts.filter((one) => withProducts || !isOfProduct(one)))
     for (const block of found) {
       if (!known.has(block)) known.set(block, namedIn(block.text, block.file))
-      for (const one of known.get(block)) found.add(one)
+      for (const one of known.get(block)) if (withProducts || !isOfProduct(one)) found.add(one)
     }
     return blocks.filter((block) => found.has(block))
   }
-  /** `own` is what belongs to it, `all` also what it uses. */
+  /** `own` is what belongs to it, `all` also what it uses, and `products` what it shows of a product. */
   const fingerprint = (own, starts, isOwn = () => false) => {
-    const found = used(starts)
-    const folders = new Set(found.map(({ file }) => basename(dirname(file))))
-    const texts = [...words].filter(([name]) => folders.has(name)).map(([, file]) => code(file))
+    const found = used(starts, false)
+    const shown = used(starts, true).filter((one) => !found.includes(one))
+    const textsOf = (blocks) => {
+      const folders = new Set(blocks.map(({ file }) => basename(dirname(file))))
+      return [...words].filter(([name]) => folders.has(name)).map(([, file]) => code(file)).concat(blocks.map(({ text }) => text))
+    }
     return {
       own: hash([...own, ...found.filter(isOwn).map(({ text }) => text)]),
-      all: hash([...own, ...shared, ...texts, ...found.map(({ text }) => text)]),
+      all: hash([...own, ...shared, ...textsOf(found)]),
+      products: hash(textsOf(shown)),
     }
   }
 

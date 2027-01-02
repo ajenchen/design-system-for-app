@@ -108,7 +108,7 @@ private struct SelectLongest: View {
     private let events = [
         Event(
             id: "open-day", name: "2027年春季社區開放日：親子木工、麵包烘焙、星空觀察和舊物市集的器材借用",
-            place: "\(SampleData.day(4)) \(SampleData.hours(9, 17))，大禮堂、木工坊、烘焙教室和屋頂菜園"
+            place: "\(SampleData.day(4)) \(SampleData.hours(9, 21))，大禮堂、木工坊、烘焙教室和屋頂菜園"
         ),
         Event(
             id: "evening", name: "水電志工的進階訓練：從認識配電箱到自己更換浴室的水龍頭和蓮蓬頭",
@@ -235,7 +235,7 @@ private struct SelectRoom: View {
 
     var body: some View {
         SelectionList(
-            from: .tree(rooms, children: \.rooms, title: \.name), selection: $selection, prompt: "搜尋場地",
+            from: .tree(rooms, children: \.rooms, title: \.name), selection: $selection, prompt: "搜尋地點",
             isEnabled: { $0.rooms == nil }
         ) { Text($0.name) }
     }

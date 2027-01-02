@@ -66,7 +66,7 @@ private struct DamageReport: View {
     private let limit = 5
 
     @State private var photos: [ChosenPhoto]
-    @State private var text = "左邊的腳架鎖不緊，架上相機會慢慢往下滑。"
+    @State private var text = "左邊的腳管鎖不緊，架上相機會慢慢往下滑。"
 
     init(photos: [Painting]) {
         _photos = State(initialValue: photos.map {
