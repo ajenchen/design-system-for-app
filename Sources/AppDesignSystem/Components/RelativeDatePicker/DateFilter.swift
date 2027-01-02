@@ -9,7 +9,7 @@ public enum DateFilter: Hashable, Codable, Sendable {
     case before(Date)
     /// Later than this day.
     case after(Date)
-    /// From one day to the other, both included.
+    /// From one day to the other, both included, whichever of them comes first.
     case between(Date, Date)
     /// From today to so much later, both included.
     case next(Int, Unit)
@@ -24,28 +24,28 @@ public enum DateFilter: Hashable, Codable, Sendable {
     ///   - today: Only for previews and tests.
     ///   - calendar: The one of the page with its time zone, when it has others than the phone.
     public func contains(_ date: Date, today: Date = .now, calendar: Calendar = .current) -> Bool {
-        let day = calendar.startOfDay(for: date)
-        let (first, last) = limits(today: today, calendar: calendar)
-        if let first, day < first { return false }
-        if let last, day > last { return false }
+        let (from, before) = limits(today: today, calendar: calendar)
+        if let from, date < from { return false }
+        if let before, date >= before { return false }
         return true
     }
 
-    /// The first and the last day that pass, for a query. `nil` where there is no limit.
-    public func limits(today: Date = .now, calendar: Calendar = .current) -> (first: Date?, last: Date?) {
+    /// For a query, the same as `contains`: what passes is not earlier than `from`, and earlier than `before`. That one is
+    /// where the day after the last one begins, so the whole last day passes. `nil` where there is no limit.
+    public func limits(today: Date = .now, calendar: Calendar = .current) -> (from: Date?, before: Date?) {
         func day(_ date: Date, plus number: Int = 0, _ unit: Unit = .day) -> Date {
             let start = calendar.startOfDay(for: date)
             // Where the clocks change at midnight one day begins at 1:00. The days that are counted from it do not.
             return calendar.startOfDay(for: calendar.date(byAdding: unit.component, value: number, to: start) ?? start)
         }
         return switch self {
-        case .today: (day(today), day(today))
-        case .on(let date): (day(date), day(date))
-        case .before(let date): (nil, day(date, plus: -1))
+        case .today: (day(today), day(today, plus: 1))
+        case .on(let date): (day(date), day(date, plus: 1))
+        case .before(let date): (nil, day(date))
         case .after(let date): (day(date, plus: 1), nil)
-        case .between(let first, let last): (day(min(first, last)), day(max(first, last)))
-        case .next(let number, let unit): (day(today), day(today, plus: number, unit))
-        case .last(let number, let unit): (day(today, plus: -number, unit), day(today))
+        case .between(let first, let last): (day(min(first, last)), day(max(first, last), plus: 1))
+        case .next(let number, let unit): (day(today), day(day(today, plus: number, unit), plus: 1))
+        case .last(let number, let unit): (day(today, plus: -number, unit), day(today, plus: 1))
         }
     }
 

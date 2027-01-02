@@ -71,6 +71,7 @@ extension DatePicker {
 public extension Date {
     /// The end after its start moved: as many days and hours later as before, as in Calendar. Between two days the clocks
     /// can change, so the seconds between them do not say how many days they are apart.
+    /// - Parameter calendar: The one of the page with its time zone, when it has others than the phone.
     func following(_ start: Date, to newStart: Date, calendar: Calendar = .current) -> Date {
         let length = calendar.dateComponents([.day, .hour, .minute, .second], from: start, to: self)
         return calendar.date(byAdding: length, to: newStart) ?? self

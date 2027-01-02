@@ -42,9 +42,11 @@ struct RelativeRangeWheel: UIViewRepresentable {
 
     func updateUIView(_ wheel: UIPickerView, context: Context) {
         context.coordinator.range = $range
-        for (column, row) in Column.rows(of: range).enumerated() where wheel.selectedRow(inComponent: column) != row {
+        let rows = Column.rows(of: range)
+        for (column, row) in rows.enumerated() where context.coordinator.rows[column] != row {
             wheel.selectRow(row, inComponent: column, animated: false)
         }
+        context.coordinator.rows = rows
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView wheel: UIPickerView, context: Context) -> CGSize? {
@@ -85,6 +87,9 @@ struct RelativeRangeWheel: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, UIPickerViewDataSource, UIPickerViewDelegate {
         fileprivate var range: Binding<RelativeRange>
+        /// What each column was told, or said when it stood still. iOS says so of one column at a time, and where the
+        /// others are at that moment is only on their way.
+        fileprivate var rows = Column.allCases.map { _ in 0 }
         private let titles = Column.allCases.map(\.titles)
 
         fileprivate init(range: Binding<RelativeRange>) {
@@ -100,7 +105,8 @@ struct RelativeRangeWheel: UIViewRepresentable {
         }
 
         func pickerView(_ wheel: UIPickerView, didSelectRow row: Int, inComponent column: Int) {
-            range.wrappedValue = Column.range(at: titles.indices.map(wheel.selectedRow(inComponent:)))
+            rows[column] = row
+            range.wrappedValue = Column.range(at: rows)
         }
     }
 }

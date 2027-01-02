@@ -53,6 +53,8 @@
 | 千以上的數字 | `.number` | 1,280 |
 | 錢 | `.currency(code: "TWD").precision(.fractionLength(0))`；iOS 的資料裡新臺幣有兩位小數，不寫 `.precision` 就是 $1,280.00 | $1,280 |
 
+app 自己設了 `\.calendar` 或 `\.timeZone` 時，元件跟著寫，自己叫的函式看不到（[timeZone](https://developer.apple.com/documentation/swiftui/environmentvalues/timezone)「The current time zone that views should use when handling dates.」）。所以都傳同一個日曆，裡面的時區也要一樣：`date.dayText(calendar: calendar)`；`following`、`DateFilter` 和 `FilterQuery` 的也是。測試：testDayOfThePage。
+
 ## 用詞
 
 照 iOS 自己的繁體中文，一字不改。要加新的字，先到 [applelocalization.com](https://applelocalization.com/ios/27) 查 iOS 怎麼說，語言選 zh_TW；那不是 Apple 的網站，內容是從 iOS 取出來的。下面的字在 iOS 裡都找得到，測試：testWordsOfWriting。
