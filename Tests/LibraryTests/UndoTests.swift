@@ -229,6 +229,34 @@ final class UndoTests: XCTestCase {
         }
     }
 
+    private struct Reading: View {
+        let model: Model
+        /// Made before something was removed, as the one in a step is.
+        let things: Binding<[Thing]>
+        let tell: (_ inAction: Bool, [Thing]) -> Void
+
+        var body: some View {
+            let _ = tell(false, things.wrappedValue)
+            Text(model.names).onChange(of: model.names) { tell(true, things.wrappedValue) }
+        }
+    }
+
+    /// Only iOS, nothing of ours: why the button asks in an action whether the things of a step are still there.
+    func testBindingWhileAPageIsDrawn() throws {
+        let model = Model("甲乙")
+        var drawn: [String] = [], inAction: [String] = []
+        let shown = try Shown(Reading(model: model, things: Bindable(model).things) { isAction, things in
+            if isAction { inAction.append(things.map(\.id).joined()) } else { drawn.append(things.map(\.id).joined()) }
+        })
+        defer { shown.close() }
+        XCTAssertTrue(Shown.waits { !drawn.isEmpty }, "The page is not drawn")
+        drawn = []
+        model.things.removeLast()
+        XCTAssertTrue(Shown.waits { !inAction.isEmpty }, "The page is not drawn again")
+        XCTAssertEqual(drawn.last, "甲乙", "While the page is drawn: as it was when the binding was made")
+        XCTAssertEqual(inAction, ["甲"], "In an action: as it is")
+    }
+
     /// What was marked at the top of a long list is taken back, and done again, while somebody reads its end.
     func testRowThatCameBackIsSeen() throws {
         let model = Model("")

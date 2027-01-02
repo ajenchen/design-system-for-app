@@ -35,6 +35,14 @@ public final class Undos {
         var back: TakingBack
     }
 
+    /// What a page keeps of a step. The step itself holds the page, and iOS would let go of neither.
+    struct Told: Equatable {
+        let id: UUID
+        let name: String
+
+        init(_ step: Step) { (id, name) = (step.id, step.name) }
+    }
+
     private var done: [Step] = []
     private var undone: [Step] = []
     /// How many pages show the button. A step holds what its braces use: the page with its `@State`, and so this. Unless
@@ -82,7 +90,11 @@ public final class Undos {
         undone = []
     }
 
-    /// What is taken back next. Something that is gone for good in the meantime has nothing left to take back.
+    /// Another value whenever something is done, taken back or done again.
+    var steps: [[UUID]] { [done, undone].map { $0.map(\.id) } }
+
+    /// What is taken back next. Something that is gone for good in the meantime has nothing left to take back. Not while a
+    /// page is drawn: see `UndoOfPage.ask`.
     var next: Step? { done.last { $0.back.isPossible() } }
     var nextAgain: Step? { undone.last { $0.back.isPossibleAgain() } }
 

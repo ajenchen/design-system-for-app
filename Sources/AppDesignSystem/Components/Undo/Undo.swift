@@ -26,7 +26,7 @@ public extension View {
 
 private struct UndoButton: ToolbarContent {
     @Binding var undos: Undos
-    let next: Undos.Step?
+    let next: Undos.Told?
     let stays: Bool
 
     var body: some ToolbarContent {
@@ -69,10 +69,11 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     }
 
     @Binding var undos: Undos
-    /// Asked in the body of the page, which is drawn again when something that it shows is gone.
-    let next: Undos.Step?
-    let nextAgain: Undos.Step?
+    /// Another one each time the page is drawn, and it is drawn again when something that it shows is gone.
+    private let drawing = UUID()
     let bar: (UndoButton) -> Bar
+    @State private var next: Undos.Told?
+    @State private var nextAgain: Undos.Told?
     /// Something could be taken back since somebody came to this page.
     @State private var hadUndo = false
     @State private var page = Page()
@@ -80,7 +81,6 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
 
     init(undos: Binding<Undos>, @ToolbarContentBuilder bar: @escaping (UndoButton) -> Bar) {
         _undos = undos
-        (next, nextAgain) = (undos.wrappedValue.next, undos.wrappedValue.nextAgain)
         self.bar = bar
     }
 
@@ -91,8 +91,11 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
             .background { ShakeListener(hasUndo: next != nil || nextAgain != nil).accessibilityHidden(true) }
             .onAppear {
                 page.isShown = true
+                ask()
                 offer()
             }
+            .onChange(of: undos.steps) { ask() }
+            .onChange(of: drawing) { ask() }
             .onDisappear {
                 page.isShown = false
                 hadUndo = false
@@ -103,6 +106,13 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
                 before?.removeAllActions(withTarget: page)
                 offer()
             }
+    }
+
+    /// Whether the things of a step are still there. Only in an action: while a page is drawn, `$items` in a step has the
+    /// list as it was before the step, so that a removal would look as if nothing was gone. `testBindingWhileAPageIsDrawn`
+    /// shows that iOS does this.
+    private func ask() {
+        (next, nextAgain) = (undos.next.map(Undos.Told.init), undos.nextAgain.map(Undos.Told.init))
     }
 
     private func offer() {
