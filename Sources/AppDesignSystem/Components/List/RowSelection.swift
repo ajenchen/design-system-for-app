@@ -1,5 +1,9 @@
 import SwiftUI
 
+/// TRIAL: what iOS hands over, in which steps, and which way is tried.
+nonisolated(unsafe) public var trialLog: [String] = []
+public let trialWay = UserDefaults.standard.integer(forKey: "way")
+
 /// What a list beside a page remembers: the open row, the chosen rows, and the columns on the screen. All of it stays when
 /// somebody folds an iPhone Duo, opens it, or makes the window narrow. Rules: List.spec.md.
 ///
@@ -52,6 +56,7 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
+            trialLog.append("\(isChoosing ? "c" : "o")\(chosen.count)>\(newValue.count)\(keepsChosen ? "k" : "")")
             let isEmptiedByIOS = newValue.isEmpty && (keepsChosen || (hasJustBegun && chosen.count > 1))
             (keepsChosen, hasJustBegun) = (false, false)
             if isChoosing, isEmptiedByIOS {
@@ -75,7 +80,7 @@ public struct RowSelection<ID: Hashable> {
     mutating func has(room: Bool, for ids: [ID]) {
         isWide = room
         waits = room && open == nil
-        keepsChosen = !room && isChoosing && open != nil
+        keepsChosen = !room && isChoosing && (open != nil || trialWay == 6)
         if room {
             show(ids)
             column = open == nil ? .content : .detail
