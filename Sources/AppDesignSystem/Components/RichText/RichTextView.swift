@@ -40,6 +40,9 @@ struct RichTextView: UIViewRepresentable {
         NotificationCenter.default.addObserver(
             view, selector: #selector(TextView.stepBegins), name: .NSUndoManagerDidOpenUndoGroup, object: nil
         )
+        for name in [Notification.Name.NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
+            NotificationCenter.default.addObserver(view, selector: #selector(TextView.stepEnds), name: name, object: nil)
+        }
         return view
     }
 
@@ -306,7 +309,7 @@ final class TextView: UITextView {
             trial("ours goes back to \(words.string.debugDescription)")
             let all = NSRange(location: 0, length: textStorage.length)
             change { self.put(words, in: all, cursor: cursor, look: look) }
-            delegate?.textViewDidChange?(self)
+            if RichTextTrial.way != 1 { delegate?.textViewDidChange?(self) }
         }
         // Only now: when the text changes and no step is open, iOS forgets all of them.
         edit()
@@ -324,6 +327,12 @@ final class TextView: UITextView {
         guard takesTextAlong, step.object as? UndoManager === undoManager else { return }
         takesTextAlong = false
         change(isNext: true) {}
+    }
+
+    /// The app gets what was taken back or done again once, when all of it is there.
+    @objc func stepEnds(_ step: Notification) {
+        guard RichTextTrial.way == 1, step.object as? UndoManager === undoManager else { return }
+        (delegate as? RichTextModel)?.stepEnds()
     }
 
     /// - Parameter look: How what is typed next looks. It does not belong to a link.
@@ -403,6 +412,7 @@ final class RichTextModel: NSObject {
     @ObservationIgnored var store: (AttributedString) -> Void = { _ in }
 
     @ObservationIgnored private var size = UITraitCollection()
+    @ObservationIgnored private var isStoring = false
     /// What the app has, and what the text view makes of it when nobody changes anything.
     @ObservationIgnored private var text: AttributedString?
     @ObservationIgnored private var start: (given: AttributedString, stored: AttributedString)?
@@ -429,6 +439,11 @@ final class RichTextModel: NSObject {
 
     func show(_ new: AttributedString, at category: UIContentSizeCategory) {
         guard let view, new != text || category != size.preferredContentSizeCategory else { return }
+        if new != text, isStoring || isStep {
+            let has = (text.map { String($0.characters) } ?? "").debugDescription
+            RichTextTrial.lines.append("SHOWS \(String(new.characters).debugDescription) and has \(has), storing \(isStoring)")
+            if RichTextTrial.way == 2, isStoring { return }
+        }
         size = UITraitCollection(preferredContentSizeCategory: category)
         view.trial("shows \(String(new.characters).debugDescription)")
         let shown = new.shown(at: size)
@@ -801,6 +816,7 @@ extension RichTextModel: UITextViewDelegate {
     func textViewDidChange(_ view: UITextView) {
         self.view?.trial("changed")
         guard let view = self.view, !isRewritten else { return }
+        if RichTextTrial.way == 1, isStep { return }
         if view.markedTextRange == nil {
             view.forgetHiddenLook()
             // Outside of a step it would make iOS forget all of them, and what comes back is arranged already.
@@ -818,8 +834,20 @@ extension RichTextModel: UITextViewDelegate {
         let new = stored == start?.stored ? start?.given ?? stored : stored
         guard new != text else { return }
         text = new
+        isStoring = true
         store(new)
+        isStoring = false
         view.trial("stores \(String(new.characters).debugDescription)")
+    }
+
+    func stepEnds() {
+        guard let view, !isRewritten else { return }
+        if view.markedTextRange == nil { view.forgetHiddenLook() }
+        let stored = view.stored, new = stored == start?.stored ? start?.given ?? stored : stored
+        guard new != text else { return }
+        text = new
+        store(new)
+        view.trial("stores in the end \(String(new.characters).debugDescription)")
     }
 
     func textViewWritingToolsWillBegin(_ textView: UITextView) {

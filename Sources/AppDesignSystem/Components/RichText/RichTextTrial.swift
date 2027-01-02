@@ -5,6 +5,8 @@ import UIKit
 public enum RichTextTrial {
     /// What was said, for a test in the same process. Another one reads the file.
     public static var lines: [String] = []
+    /// 0 as it was, 1 tells the app once when something was taken back, 2 takes nothing from the app while it is told.
+    public static var way = 0
     private static let hasFile = FileManager.default.fileExists(atPath: "/tmp/richtext-way")
 
     public static func say(_ what: String, in view: UITextView) {

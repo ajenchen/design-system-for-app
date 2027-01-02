@@ -64,8 +64,44 @@ final class RichTextTests: XCTestCase {
         ("pasted below a list", [.type("3. 手套\n\n"), .put("3. 手套\n4. 鞋子"), .paste, .sees("3. 手套\n4. 手套\n5. 鞋子")]),
     ]
 
+    /// Trial: what was found, in each way of ours and in the text view of iOS alone.
+    func testAWays() throws {
+        UIView.setAnimationsEnabled(false)
+        let orders: [(String, Int, [Act])] = [
+            ("two items pasted", 0, [.put("- 一\n- 二"), .paste]),
+            ("three items pasted below words", 3, [.put("- 一\n- 二\n- 三"), .type("\n"), .paste]),
+            ("typed over several lines", 2, [.select(1, 12), .type("a")]),
+            ("typed over several lines again", 2, [.type("手"), .select(1, 13), .type("a"), .type("b")]),
+            ("a word is corrected", 3, [.type("a"), .correct("好", " "), .correct("好", " ")]),
+            ("a word is corrected in the first line", 0, [.type("a"), .correct("好", " ")]),
+            ("written in one event", 0, [.write("- 手")]),
+            ("ㄋˇ 你, inserted", 0, [.mark("ㄋ"), .mark("ㄋˇ"), .insert("你")]),
+            ("ㄋˇ 你, marked", 0, [.mark("ㄋ"), .mark("ㄋˇ"), .choose("你")]),
+            ("ㄋˇ 你 behind words, marked", 2, [.type("手"), .mark("ㄋ"), .mark("ㄋˇ"), .choose("你"), .type("好")]),
+            ("ㄋˇ 你, marked, in an item", 3, [.mark("ㄋ"), .mark("ㄋˇ"), .choose("你"), .type("好")]),
+            ("ㄋˇ 你好, marked, in an item", 3, [.mark("ㄋ"), .choose("你好"), .mark("ㄋ"), .choose("你")]),
+            ("ㄋˇ stays", 3, [.mark("ㄋ"), .mark("ㄋˇ"), .unmark]),
+            ("ㄋˇ goes", 3, [.mark("ㄋ"), .mark("ㄋˇ"), .delete, .delete]),
+        ]
+        for (name, text, acts) in orders {
+            for way in 0...2 {
+                RichTextTrial.way = way
+                let run = try run(text, acts)
+                say("WAY \(way) \(name): \(run.problem ?? "good")")
+                if way == 0 || run.problem != nil {
+                    say("OURS \(run.trace.joined(separator: "\nOURS "))\nLOG \(run.log.suffix(90).joined(separator: "\nLOG "))")
+                }
+            }
+            say("PLAIN \(try Plain.trace(of: Self.texts[text], acts).joined(separator: "\nPLAIN "))")
+        }
+        RichTextTrial.way = Self.way
+    }
+
+    private static var way: Int { (Int(ProcessInfo.processInfo.environment["PART"] ?? "") ?? 0) + 1 }
+
     func testOrders() throws {
         UIView.setAnimationsEnabled(false)
+        RichTextTrial.way = Self.way
         for (name, acts) in Self.orders {
             let run = try run(0, acts)
             guard let problem = run.problem else { continue }
@@ -79,7 +115,8 @@ final class RichTextTests: XCTestCase {
     /// everything is taken back step by step and done again. What goes wrong is told with as few acts as still do it.
     func testAnyOrder() throws {
         UIView.setAnimationsEnabled(false)
-        var found: [String: String] = [:], runs = 0, acts = 0
+        RichTextTrial.way = Self.way
+        var found: [String: String] = [:], runs = 0, acts = 0, before: (text: Int, acts: [Act]) = (0, [])
         let end = Date(timeIntervalSinceNow: 150), part = Int(ProcessInfo.processInfo.environment["PART"] ?? "") ?? 0
         for seed in (1...20000).map({ part * 100_000 + $0 }) where Date.now < end {
             var numbers = Numbers(seed: UInt64(seed))
@@ -87,6 +124,7 @@ final class RichTextTests: XCTestCase {
             let first = try run(text) { editor, number in number < count ? Act.next(editor, Self.texts.count, &numbers) : nil }
             runs += 1
             acts += first.acts.count
+            defer { before = (text, first.acts) }
             guard let problem = first.problem else { continue }
             let kind = String(problem.prefix { $0 != ":" })
             guard found[kind] == nil else { continue }
@@ -99,8 +137,13 @@ final class RichTextTests: XCTestCase {
             Editor.pause = 0
             let fast = again.prefix(4).count { $0.problem != nil }, slow = again.suffix(2).count { $0.problem != nil }
             let last = again.last { $0.problem != nil } ?? first
+            // What the run before has left may be needed too.
+            let after = fast > 0 ? 0 : try (0..<2).count { _ in
+                _ = try run(before.text, before.acts)
+                return try run(text, first.acts).problem != nil
+            }
             let acts = last.acts.map { "\($0)" }.joined(separator: ", ")
-            found[kind] = "seed \(seed), text \(text), \(fast) of 4 at once, \(slow) of 2 with a pause: [\(acts)]: \(last.problem ?? "")"
+            found[kind] = "seed \(seed), text \(text), \(fast) of 4 at once, \(slow) of 2 with a pause, \(after) of 2 after the run before: [\(acts)]: \(last.problem ?? "")"
             say("FOUND \(found[kind] ?? "")\nOURS \(last.trace.joined(separator: "\nOURS "))")
             say("LOG \(last.log.suffix(90).joined(separator: "\nLOG "))")
             say("PLAIN \(try Plain.trace(of: Self.texts[text], last.acts).joined(separator: "\nPLAIN "))")
@@ -177,6 +220,7 @@ final class RichTextTests: XCTestCase {
             case .after: seen = []
             case nil: break
             }
+            seen += editor.onTheWay
             seen.append(editor.stored)
         }
         if editor.isComposing, let problem = perform(.unmark, &run) { return problem }
@@ -213,6 +257,7 @@ final class RichTextTests: XCTestCase {
 
 private enum Act {
     case type(String), mark(String), choose(String), unmark, delete
+    case correct(String, String), write(String), insert(String)
     case select(Int, Int), cut, copy, paste, put(String), putStyled, putPicture, putNothing
     case bold, italic, underline, strike(Bool), list(UITextFormattingViewController.TextList?)
     case link(String), unlink, drag(Int), other(Int), size, back, again
@@ -234,7 +279,7 @@ private enum Act {
             .link(""), .link("說明"), .unlink,
         ]
         let writing: [Act] = [
-            .type("a"), .type("手"), .type("手套 "), .type("\n"), .type("\n"), .type("- "), .type("1. "), .type("\n- "), .type("👍🏽"),
+            .type("a"), .type("手"), .type("手套 "), .type("\n"), .type("\n"), .type("- "), .type("1. "), .type("\n- "), .type("👍🏽"), .correct("好", " "),
             .mark("ㄋ"), .mark("ㄋ"), .mark("ㄋ"), .delete, .delete, .delete,
         ]
         let clipboard: [Act] = [
@@ -274,7 +319,11 @@ private extension Act {
 private struct Numbers: RandomNumberGenerator {
     private var state: UInt64
 
-    init(seed: UInt64) { state = seed &* 0x9E37_79B9_7F4A_7C15 }
+    init(seed: UInt64) {
+        state = seed
+        // Otherwise one seed has the numbers of the one before, from the second one on.
+        state = next() ^ (seed << 32)
+    }
 
     mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
@@ -315,6 +364,8 @@ private final class Editor {
     let view: TextView
     /// Whether what was done until now cannot be taken back any more, since this act or from it on.
     private(set) var forgotten: Forgotten?
+    /// What was there between two letters.
+    private(set) var onTheWay: [AttributedString] = []
     private let page: Page, model: RichTextModel, window: UIWindow, others: [AttributedString]
     private let groups = Groups()
     private var hasUnderline = false, hasCopied = false, last = Date.now, gap = 0.0
@@ -338,7 +389,7 @@ private final class Editor {
         if let steps = view.undoManager, !Self.isLooking {
             Self.isLooking = true
             onForgetting(steps) { who in
-                MainActor.assumeIsolated { RichTextTrial.lines.append("FORGETS \(frames(of: who, 24))") }
+                MainActor.assumeIsolated { RichTextTrial.lines.append("FORGETS \(frames(of: who, 120))") }
             }
         }
         settle()
@@ -448,7 +499,7 @@ private final class Editor {
 
     /// Does it and says what is wrong afterwards.
     func perform(_ act: Act) -> String? {
-        forgotten = nil
+        (forgotten, onTheWay) = (nil, [])
         gap = -last.timeIntervalSinceNow
         defer { last = .now }
         var problem: String?
@@ -473,9 +524,25 @@ private final class Editor {
             for letter in words {
                 type(String(letter))
                 settle()
+                onTheWay.append(view.stored)
             }
         case .mark(let letters): mark(letters)
-        case .choose(let words): if isComposing { view.insertText(words) }
+        case .choose(let words):
+            guard isComposing else { return }
+            view.setMarkedText(words, selectedRange: NSRange(location: words.utf16.count, length: 0))
+            view.unmarkText()
+        case .insert(let words): view.insertText(words)
+        case .write(let words): for letter in words { type(String(letter)) }
+        case .correct(let words, let next):
+            // As iOS does when a word is wrong: another one is there in the same event as what was typed.
+            let end = view.endOfWords
+            guard !isComposing, chosen == NSRange(location: end, length: 0), end > 0, !self.words(in: NSRange(location: end - 1, length: 1)).allSatisfy(\.isWhitespace),
+                  let from = view.position(from: view.beginningOfDocument, offset: end - 1), let to = view.position(from: from, offset: 1),
+                  let place = view.textRange(from: from, to: to), mayChange(NSRange(location: end - 1, length: 1), words)
+            else { return }
+            view.replace(place, withText: words)
+            onTheWay.append(view.stored)
+            type(next)
         case .unmark: if isComposing { view.unmarkText() }
         case .delete: delete()
         case .select(let from, let to):
@@ -585,7 +652,7 @@ private final class Editor {
 }
 
 private func frames(of stack: [String], _ count: Int) -> [String] {
-    stack.prefix(count).map { $0.split(separator: " ").dropFirst(3).prefix(2).joined(separator: " ") }
+    stack.prefix(count).map { String($0.split(separator: " ").dropFirst(3).prefix(2).joined(separator: " ").prefix(90)) }
 }
 
 /// What is asked about a drop.
@@ -657,9 +724,25 @@ private enum Plain {
         switch act {
         case .type(let words): view.insertText(words)
         case .mark(let letters): view.setMarkedText(letters, selectedRange: NSRange(location: letters.utf16.count, length: 0))
-        case .choose(let words): view.insertText(words)
+        case .choose(let words):
+            view.setMarkedText(words, selectedRange: NSRange(location: words.utf16.count, length: 0))
+            view.unmarkText()
+        case .insert(let words): view.insertText(words)
+        case .write(let words): for letter in words { view.insertText(String(letter)) }
+        case .correct(let words, let next):
+            let end = view.textStorage.length
+            guard end > 0, let from = view.position(from: view.beginningOfDocument, offset: end - 1),
+                  let place = view.textRange(from: from, to: view.endOfDocument)
+            else { return false }
+            view.replace(place, withText: words)
+            view.insertText(next)
         case .unmark: view.unmarkText()
-        case .delete: view.deleteBackward()
+        case .delete:
+            if let place = view.markedTextRange, let letters = view.text(in: place) {
+                view.setMarkedText(String(letters.dropLast()), selectedRange: NSRange(location: letters.utf16.count - 1, length: 0))
+            } else {
+                view.deleteBackward()
+            }
         case .select(let from, let to):
             let ends = [min(from, view.textStorage.length), min(to, view.textStorage.length)].sorted()
             view.selectedRange = NSRange(location: ends[0], length: ends[1] - ends[0])

@@ -18,7 +18,7 @@ xcodebuild test-without-building "${of[@]}" -collect-test-diagnostics never \
 status=$?
 date "+%T Tested"
 grep -a "^WAYS" build/test.log
-grep -E "error:|^RICHTEXT (FOUND|OURS|LOG|PLAIN|TIME|[0-9]+ runs)|^Test Case|Restarting after" build/test.log
+grep -E "error:|^RICHTEXT (FOUND|WAY|OURS|LOG|PLAIN|TIME|[0-9]+ runs)|^Test Case|Restarting after" build/test.log
 # What came last says where the app stopped.
 [ $status = 0 ] || { grep ^RICHTEXT build/test.log | tail -20; tail -20 build/test.log; }
 exit $status
