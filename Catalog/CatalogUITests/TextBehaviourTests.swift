@@ -270,6 +270,37 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("written")
     }
 
+    /// Trial, not for the work branch: where the button of the formats is right after the first letters, whether the app hears
+    /// of the tap, and what the panel does then. Each fourth time the keyboard stands still first.
+    func testTrialTap() throws {
+        try skipUnlessWanted("richtext-trial-tap", in: "none")
+        continueAfterFailure = true
+        let recorder = try ScreenRecorder("richtext-trial-tap", scene: "RichText/empty"), app = recorder.app
+        let editor = app.textViews["借用須知"], start = Date.now
+        let look = { () -> String in
+            guard let page = try? app.snapshot() else { return "nothing" }
+            let button = page.first { $0.elementType == .button && $0.label == "格式" }
+            let text = page.first { $0.elementType == .textView }, keyboard = page.first { $0.elementType == .keyboard }
+            let panel = page.first { $0.identifier == "list.bullet" } != nil
+            return String(format: "%.2f", Date.now.timeIntervalSince(start)) + " button \(button.map { "\($0.frame)" } ?? "none")"
+                + " keyboard \(keyboard.map { "\($0.frame.minY)" } ?? "none") panel \(panel) app:\(text?.identifier ?? "?")"
+        }
+        for round in 1...20 {
+            let waits = round % 4 == 0
+            if round > 1 { try recorder.restart() }
+            begin(editor, in: app)
+            app.typeText("手套")
+            if waits { _ = try app.standing() }
+            app.toolbars.buttons["格式"].tap()
+            print("TAP === \(round) \(waits ? "waits" : "at once")")
+            for _ in 0..<6 {
+                print("TAP \(look())")
+                pause(0.2)
+            }
+        }
+        try recorder.shoot("end")
+    }
+
     /// A list that a typed marker has begun is a step of its own. ⌘Z brings the marker as it was written, and it stays
     /// one, whatever is typed behind it. Step by step the text gets empty, and ⇧⌘Z does everything again.
     func testTypedListIsTakenBack() throws {

@@ -65,6 +65,9 @@ struct RichTextView: UIViewRepresentable {
 }
 
 final class TextView: UITextView {
+    /// Trial, not for the work branch: what happened to the panel, where a test can read it.
+    func note(_ what: String) { accessibilityIdentifier = (accessibilityIdentifier ?? "") + " " + what }
+
     // MARK: The prompt
 
     /// A text view of iOS has none. In one line that is cut off, as in a `TextField` with `axis: .vertical`.
@@ -159,7 +162,7 @@ final class TextView: UITextView {
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         // Somebody pulled the panel down.
-        if hasPanel, panel?.presentingViewController == nil { replaceKeyboard(with: nil) }
+        if hasPanel, panel?.presentingViewController == nil { note("hit"); replaceKeyboard(with: nil) }
         return super.hitTest(point, with: event)
     }
 
@@ -616,6 +619,7 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
     /// The panel of iOS for formats. iOS opens it from the menu of a text only, so for a button we open it.
     func showFormats() {
         guard let view, let formats = view.textFormattingConfiguration else { return }
+        view.note("asked")
         let panel = UITextFormattingViewController(configuration: formats)
         panel.delegate = self
         panel.formattingDescriptor = descriptor(of: view)
@@ -634,6 +638,7 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
             self?.keepPageBright(below: panel?.activePresentationController as? UISheetPresentationController)
             self?.goOnWriting()
             self?.isPanelOpen = true
+            self?.view?.note("open")
         }
     }
 
@@ -658,6 +663,7 @@ extension RichTextModel: UITextFormattingViewController.Delegate {
     }
 
     func textFormattingDidFinish(_ panel: UITextFormattingViewController) {
+        view?.note("finished")
         view?.replaceKeyboard(with: nil)
         goOnWriting()
     }
@@ -834,6 +840,7 @@ extension RichTextModel: UITextViewDelegate {
 
     /// Somebody taps 「完成」 or goes to another page while the panel is open: it goes too, and no keyboard comes back.
     func textViewDidEndEditing(_ textView: UITextView) {
+        view?.note("ended")
         guard isPanelOpen, let panel = view?.panel, panel.presentingViewController != nil else { return }
         goesOn = false
         view?.replaceKeyboard(with: nil)
