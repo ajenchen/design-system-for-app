@@ -36,7 +36,8 @@ private struct ExplainNotifications: View {
                 "快到期時通知你", message: "到期前一天\(SampleData.time(9))通知一次，還來得及安排或延長。",
                 picture: SampleNotification()
             ) {
-                // The real app calls UNUserNotificationCenter.requestAuthorization here and closes the sheet.
+                // iOS asks once, so the real app opens the sheet only while `notificationSettings()` says
+                // `.notDetermined`. Here it calls `requestAuthorization` and closes the sheet.
                 Button("繼續") { isShown = false }
             }
             .interactiveDismissDisabled()
