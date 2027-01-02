@@ -118,7 +118,7 @@
       "what": "middle-y",
       "ios": {
         "example": "system-screens", "screen": "downloads-list",
-        "from": "Cell(10Gb…) > Text(DownloadName)", "to": "Cell(10Gb…) > Other(DownloadProgress)"
+        "from": "Cell(10Gb…) > Text(DownloadName)", "to": "Cell(10Gb…) > ProgressView(DownloadProgress)"
       },
       "ours": {
         "example": "attachment-uploading",
@@ -183,7 +183,7 @@
       "what": "gap-x",
       "ios": {
         "example": "system-screens", "screen": "downloads-list",
-        "from": "Cell(10Gb…) > Other(DownloadProgress)", "to": "ink: Cell(10Gb…) > Button(CancelDownloadButton)"
+        "from": "Cell(10Gb…) > ProgressView(DownloadProgress)", "to": "ink: Cell(10Gb…) > Button(CancelDownloadButton)"
       },
       "ours": {
         "example": "attachment-uploading",
@@ -252,7 +252,7 @@
       "id": "transfer-stopped-bar-place",
       "pair": "停下來的列，檔名的中間到進度條的中間",
       "what": "middle-y",
-      "ios": { "example": "system-screens", "screen": "downloads-stopped", "from": "Cell(10Gb…) > Text(DownloadName)", "to": "Cell(10Gb…) > Other(DownloadProgress)" },
+      "ios": { "example": "system-screens", "screen": "downloads-stopped", "from": "Cell(10Gb…) > Text(DownloadName)", "to": "Cell(10Gb…) > ProgressView(DownloadProgress)" },
       "ours": { "example": "attachment-uploading", "from": "Text(老師的提醒.m4a)", "to": "ProgressView(老師的提醒.m4a…) > ProgressView" }
     }
   ]

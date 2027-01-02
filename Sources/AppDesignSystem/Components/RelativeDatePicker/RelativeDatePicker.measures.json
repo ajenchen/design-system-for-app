@@ -14,7 +14,7 @@
       "id": "relativedatepicker-range-to-wheel", "pair": "寫著範圍的那一列，到滾輪", "what": "gap-y",
       "ios": {
         "example": "system-screens", "screen": "dates-calendar-custom-every",
-        "from": "Text(每)", "to": "Other(天)"
+        "from": "Text(每)", "to": "Picker(天)"
       },
       "ours": { "example": "relativedatepicker-relative-open", "from": "Text(範圍)", "to": "Picker(個月)" }
     },
