@@ -25,8 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: the empty page repaired, of: '-only-testing:LibraryTests/NoSelectionTests/testRepaired -only-testing:LibraryTests/PhotoTests -only-testing:LibraryTests/RowSelectionTests' }
-          - { part: the empty page without, of: '-only-testing:LibraryTests/NoSelectionTests/testWithout' }
+          - { part: the empty page 10, of: '-only-testing:LibraryTests/NoSelectionTests/testWay10 -only-testing:LibraryTests/PhotoTests -only-testing:LibraryTests/RowSelectionTests' }
+          - { part: the empty page 12, of: '-only-testing:LibraryTests/NoSelectionTests/testWay12' }
+          - { part: the empty page 0, of: '-only-testing:LibraryTests/NoSelectionTests/testWay0' }
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
     runs-on: xcode-27
     timeout-minutes: 30

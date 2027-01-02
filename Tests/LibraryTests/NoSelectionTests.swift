@@ -7,20 +7,22 @@ import XCTest
 final class NoSelectionTests: XCTestCase {
     private enum Way: CaseIterable { case deleted, gone }
 
-    func testRepaired() throws { try walk([10, 10, 10]) }
-    func testWithout() throws { try walk([0, 5]) }
+    func testWay10() throws { try walk([10, 10]) }
+    func testWay12() throws { try walk([12, 12]) }
+    func testWay0() throws { try walk([0, 5]) }
 
     private func walk(_ ways: [Int]) throws {
         continueAfterFailure = true
         for way in ways {
             trialWay = way
-            for (name, test) in [
-                ("list", testEmptyPageLeavesTheList), ("still to come", testPageThatIsStillToComeStays), ("chosen", testEmptyPageLeavesWhatIsChosen),
-            ] as [(String, () throws -> Void)] {
-                trialLog = []
+            let tests: [(String, () throws -> Void)] = [
+                ("list", testEmptyPageLeavesTheList), ("just come", testRowThatHasJustComeOpens),
+                ("still to come", testPageThatIsStillToComeStays), ("chosen", testEmptyPageLeavesWhatIsChosen),
+                ("whole screen", testWhatTheListIsInStays),
+            ]
+            for (name, test) in tests {
                 print("\nTRIAL way \(way): \(name)")
                 do { try test() } catch { print("\nTRIAL stopped: \(error)") }
-                print("\nTRIAL log \(trialLog.joined(separator: " "))")
             }
         }
         print("\nTRIAL end")
@@ -32,17 +34,33 @@ final class NoSelectionTests: XCTestCase {
             for way in Way.allCases {
                 let name = "\(way), \(columns)", loans = Loans(), shown = try Shown(LoansPage(loans: loans, columns: columns))
                 XCTAssertTrue(hasList(shown), "\(name): people start with the list")
-                try tap(2, in: shown, name)
+                try tap(2, in: loans, shown, name)
                 goBack(shown)
                 settle(shown, hasList: true, "\(name): going back leads somewhere else")
                 XCTAssertNil(loans.rows.open, name)
-                try tap(2, in: shown, name)
+                try tap(2, in: loans, shown, name)
                 take(2, from: loans, way)
                 settle(shown, hasList: true, "\(name): an empty page lies on the list, or the list is gone too")
                 XCTAssertNil(loans.rows.open, name)
-                try tap(3, in: shown, name)
+                try tap(3, in: loans, shown, name)
+                print("\nTRIAL log \(name): \(trialLog.joined(separator: " "))"); trialLog = []
                 shown.close()
             }
+        }
+    }
+
+    /// The empty page behind the list has never heard of them.
+    func testRowThatHasJustComeOpens() throws {
+        for columns in Columns.allCases {
+            let loans = Loans(ids: []), shown = try Shown(LoansPage(loans: loans, columns: columns))
+            for ids in [[1, 2, 3], [1, 2, 3, 4]] {
+                loans.ids = ids
+                Shown.wait(0.3)
+                try tap(ids.count, in: loans, shown, "\(columns)")
+                goBack(shown)
+                settle(shown, hasList: true, "\(columns): going back leads somewhere else")
+            }
+            shown.close()
         }
     }
 
@@ -61,37 +79,73 @@ final class NoSelectionTests: XCTestCase {
 
     /// The same for somebody who folds the phone while they choose, before or after the page has gone.
     func testEmptyPageLeavesWhatIsChosen() throws {
-        for way in Way.allCases {
-            for chosen in [Set([1]), []] {
-                for isFoldedFirst in [true, false] {
-                    let name = "\(way), \(chosen.count) chosen, folded \(isFoldedFirst ? "before" : "after")"
-                    let loans = Loans(), shown = try Shown(LoansPage(loans: loans, columns: .three))
-                    shown.window.traitOverrides.horizontalSizeClass = .regular
-                    Shown.wait(0.7)
-                    loans.rows.open = 2
-                    Shown.wait(0.3)
-                    loans.rows.editMode = .active
-                    Shown.wait(0.3)
-                    loans.rows.chosen = chosen
-                    Shown.wait(0.3)
-                    XCTAssertEqual(loans.rows.chosen, chosen, "\(name): iOS has emptied it, so this proves nothing")
-                    if !isFoldedFirst { take(2, from: loans, way) }
-                    shown.window.traitOverrides.horizontalSizeClass = .compact
-                    if isFoldedFirst {
-                        settle(shown, hasList: false, "\(name): the open page does not stay, so this proves nothing")
-                        take(2, from: loans, way)
-                    }
-                    settle(shown, hasList: true, "\(name): an empty page lies on the list, or the list is gone too")
-                    XCTAssertEqual(loans.rows.chosen, chosen, name)
-                    XCTAssertTrue(loans.rows.isChoosing, name)
-                    if chosen.isEmpty { loans.rows.selected = [1] }
-                    loans.rows.selected = []
-                    XCTAssertEqual(loans.rows.chosen, [], "\(name): one tap does not take it back")
-                    shown.close()
+        for columns in Columns.allCases {
+            for way in Way.allCases {
+                for chosen in [Set([1]), []] {
+                    try leaveWhileChoosing(chosen, columns, way, isFoldedFirst: true)
+                    try leaveWhileChoosing(chosen, columns, way, isFoldedFirst: false)
                 }
             }
         }
     }
+
+    private func leaveWhileChoosing(_ chosen: Set<Int>, _ columns: Columns, _ way: Way, isFoldedFirst: Bool) throws {
+        let name = "\(way), \(chosen.count) chosen, \(columns), folded \(isFoldedFirst ? "before" : "after")"
+        let loans = Loans(), shown = try Shown(LoansPage(loans: loans, columns: columns))
+        choose(chosen, beside: 2, in: loans, shown, name)
+        if !isFoldedFirst { take(2, from: loans, way) }
+        fold(shown)
+        if isFoldedFirst {
+            settle(shown, hasList: false, "\(name): the open page does not stay, so this proves nothing")
+            take(2, from: loans, way)
+        }
+        settle(shown, hasList: true, "\(name): an empty page lies on the list, or the list is gone too")
+        XCTAssertEqual(loans.rows.chosen, chosen, name)
+        XCTAssertTrue(loans.rows.isChoosing, name)
+        if chosen.isEmpty { loans.rows.selected = [1] }
+        loans.rows.selected = []
+        XCTAssertEqual(loans.rows.chosen, [], "\(name): one tap does not take it back")
+        print("\nTRIAL log \(name): \(trialLog.joined(separator: " "))"); trialLog = []
+        shown.close()
+    }
+
+    /// Only its own page goes, and not the sheet or the whole screen that the list is in.
+    func testWhatTheListIsInStays() throws {
+        for columns in Columns.allCases {
+            for open in [nil, 2] {
+                let name = "\(columns), \(open == nil ? "nothing" : "one") open"
+                let loans = Loans(), page = UIHostingController(rootView: LoansPage(loans: loans, columns: columns))
+                let shown = try Shown(Text("目錄"))
+                page.modalPresentationStyle = .fullScreen
+                shown.window.rootViewController?.present(page, animated: false)
+                Shown.wait(0.5)
+                choose([1], beside: open, in: loans, shown, name)
+                fold(shown)
+                Shown.wait(0.7)
+                if open != nil { take(2, from: loans, .deleted) }
+                settle(shown, hasList: true, "\(name): the list is not there")
+                XCTAssertNotNil(page.presentingViewController, "\(name): all of it has closed")
+                print("\nTRIAL log \(name): \(trialLog.joined(separator: " "))"); trialLog = []
+                shown.close()
+            }
+        }
+    }
+
+    private func choose(_ chosen: Set<Int>, beside open: Int?, in loans: Loans, _ shown: Shown, _ name: String) {
+        shown.window.traitOverrides.horizontalSizeClass = .regular
+        Shown.wait(0.7)
+        let width = list(in: shown)?.traitCollection.horizontalSizeClass
+        XCTAssertEqual(width, .regular, "\(name): there is no room beside the list, so this proves nothing")
+        loans.rows.open = open
+        Shown.wait(0.3)
+        loans.rows.editMode = .active
+        Shown.wait(0.3)
+        loans.rows.chosen = chosen
+        Shown.wait(0.3)
+        XCTAssertEqual(loans.rows.chosen, chosen, "\(name): iOS has emptied it, so this proves nothing")
+    }
+
+    private func fold(_ shown: Shown) { shown.window.traitOverrides.horizontalSizeClass = .compact }
 
     private func take(_ id: Int, from loans: Loans, _ way: Way) {
         if way == .deleted { loans.rows.open = nil }
@@ -99,9 +153,9 @@ final class NoSelectionTests: XCTestCase {
     }
 
     /// As a finger does it: iOS then first shows the page as it was before.
-    private func tap(_ id: Int, in shown: Shown, _ name: String) throws {
-        let list = try XCTUnwrap(list(in: shown), name), row = list.numberOfItems(inSection: 0) == 3 ? id - 1 : id - 2
-        let path = IndexPath(item: row, section: 0)
+    private func tap(_ id: Int, in loans: Loans, _ shown: Shown, _ name: String) throws {
+        let list = try XCTUnwrap(self.list(in: shown), name)
+        let path = IndexPath(item: try XCTUnwrap(loans.ids.firstIndex(of: id)), section: 0)
         list.selectItem(at: path, animated: false, scrollPosition: [])
         list.delegate?.collectionView?(list, didSelectItemAt: path)
         settle(shown, hasList: false, "\(name): row \(id) opens no page")
@@ -111,7 +165,7 @@ final class NoSelectionTests: XCTestCase {
         var stacks: [UINavigationController] = []
         func find(_ page: UIViewController?) {
             if let stack = page as? UINavigationController, stack.viewControllers.count > 1 { stacks.append(stack) }
-            page?.children.forEach(find)
+            for child in page?.children ?? [] { find(child) }
         }
         find(shown.window.rootViewController)
         XCTAssertFalse(stacks.isEmpty, "There is nothing to go back from")
@@ -135,8 +189,10 @@ final class NoSelectionTests: XCTestCase {
 
 @MainActor @Observable
 private final class Loans {
-    var ids = [1, 2, 3]
+    var ids: [Int]
     var rows = RowSelection<Int>()
+
+    init(ids: [Int] = [1, 2, 3]) { self.ids = ids }
 }
 
 /// Also with a stack of its own for the page, as in `EquipmentLoanApp`.

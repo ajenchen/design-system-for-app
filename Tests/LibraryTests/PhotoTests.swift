@@ -51,13 +51,13 @@ final class PhotoTests: XCTestCase {
         shown.close()
     }
 
-    /// The page once its photo has not been loaded. About once in 250 times iOS 27.3 keeps the answer of `Server` to itself, and the
-    /// photo still loads: then this says nothing about one that failed, and the page is opened again.
+    /// The page once its photo has failed. About once in 250 times iOS 27.3 does not pass on what `Server` answers, and the photo
+    /// goes on loading. That says nothing about one that failed, so the page is opened again.
     private func failed(_ code: URLError.Code, _ page: () -> UIViewController) throws -> Shown {
         for _ in 0..<3 {
             Server.fail(with: code)
             let shown = try Shown(page: page())
-            if Shown.waits({ Server.hasAnswered }) { return shown }
+            if Shown.waits(until: { Server.hasAnswered }) { return shown }
             shown.close()
         }
         throw URLError(.cannotConnectToHost)

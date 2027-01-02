@@ -1,8 +1,8 @@
 import SpecRecorder
 import SwiftUI
 
-/// The column beside a list while nothing in it is open: one sentence, such as `NoSelection("未選取器材")`. On a small display
-/// it goes back to the list by itself. When that is: NavigationBar.spec.md.
+/// The column beside a list while nothing in it is open: one sentence, such as `NoSelection("未選取器材")`. With
+/// `.keepsRows` it goes back to the list by itself on a small display. When that is: NavigationBar.spec.md.
 public struct NoSelection: View {
     private let title: String
     @Environment(\.emptyPage) private var page
@@ -24,9 +24,9 @@ public struct NoSelection: View {
         // its colour when one opens here.
         ContentUnavailableView { Text(title) }.background(Color(.systemGroupedBackground))
             .spec("NavigationBar", label: title, usage: "NoSelection(\"\(title)\")")
-            .onChange(of: isPresented && width == .compact && page?.isMeant == true, initial: true) { _, liesOnTheList in
-                trialLog.append("empty\(width == .compact ? "S" : "L")\(isPresented ? "P" : "")\(page?.isMeant == true ? "M" : "")")
-                if trialWay == 10, liesOnTheList, page?.leave() == true { dismiss() }
+            .onChange(of: isPresented && width == .compact && page?.hasNothingOpen == true, initial: true) { _, liesOnTheList in
+                trialLog.append("empty\(width == .compact ? "S" : "L")\(isPresented ? "P" : "")\(page?.hasNothingOpen == true ? "N" : "")")
+                if trialWay >= 10, liesOnTheList, page?.leave() == true { trialLog.append("dismiss"); dismiss() }
                 if trialWay == 5, liesOnTheList { dismiss() }
             }
     }
