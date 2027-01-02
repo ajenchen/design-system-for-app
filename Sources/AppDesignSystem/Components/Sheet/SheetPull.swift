@@ -7,7 +7,7 @@ struct SheetPull: UIViewRepresentable {
     let hasChanges: @MainActor () -> Bool
     let title: String
     let discard: @MainActor () -> Void
-    /// Opens the question at the cancel button, which only the first page has.
+    /// Opens the question at the cancel button, which only the first page has, and not while somebody searches there.
     let ask: @MainActor () -> Void
 
     func makeUIView(context: Context) -> ListenerView { ListenerView() }
@@ -15,8 +15,8 @@ struct SheetPull: UIViewRepresentable {
     func updateUIView(_ view: ListenerView, context: Context) {
         view.listener.hasChanges = hasChanges
         view.listener.action = { [weak view, title, discard, ask] in
-            guard let view, view.window == nil else { return ask() }
-            view.askOnLaterPage(title, discard: discard)
+            guard let view, view.window == nil || view.listener.isCovered else { return ask() }
+            view.askInFront(title, discard: discard)
         }
         view.listen()
     }
@@ -49,11 +49,13 @@ struct SheetPull: UIViewRepresentable {
             if let sheet = top.presentationController { listener.listen(to: sheet) }
         }
 
-        /// The same question, from the title bar of the page that people see. "Use this method to inform the user why the
-        /// presentation can’t be dismissed, for example, by presenting an instance of UIAlertController":
+        /// The same question, from the title bar of the page that people see, in front of everything in the sheet. "Use
+        /// this method to inform the user why the presentation can’t be dismissed, for example, by presenting an
+        /// instance of UIAlertController":
         /// https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdidattempttodismiss(_:)
-        func askOnLaterPage(_ title: String, discard: @escaping @MainActor () -> Void) {
-            guard let top = listener.sheet?.presentedViewController else { return }
+        func askInFront(_ title: String, discard: @escaping @MainActor () -> Void) {
+            // The question may be there already.
+            guard let top = listener.sheet?.presentedViewController.front, !(top is UIAlertController) else { return }
             let question = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
             question.addAction(UIAlertAction(title: word("捨棄所作更動", in: "Sheet"), style: .destructive) { _ in discard() })
             question.addAction(UIAlertAction(title: word("取消", in: "Sheet"), style: .cancel))
@@ -70,6 +72,9 @@ struct SheetPull: UIViewRepresentable {
         var action: @MainActor () -> Void = {}
         private(set) weak var sheet: UIPresentationController?
         nonisolated(unsafe) private weak var original: (any UIAdaptivePresentationControllerDelegate)?
+
+        /// Whether iOS shows something in front of the pages of the sheet, as it does while somebody searches.
+        var isCovered: Bool { sheet.map { $0.presentedViewController.front !== $0.presentedViewController } ?? false }
 
         func listen(to sheet: UIPresentationController) {
             // Never in front of another listener: two of them could end up asking each other for ever.
@@ -99,4 +104,15 @@ struct SheetPull: UIViewRepresentable {
 
         nonisolated override func forwardingTarget(for selector: Selector!) -> Any? { original }
     }
+}
+
+private extension UIViewController {
+    /// What lies in front of this and of every page in it. Only that can show something more: a page that somebody
+    /// searches on has presented its `UISearchController`.
+    var front: UIViewController {
+        let over = pages.lazy.compactMap(\.presentedViewController).first { !$0.isBeingDismissed }
+        return over?.front ?? self
+    }
+
+    var pages: [UIViewController] { [self] + children.flatMap(\.pages) }
 }

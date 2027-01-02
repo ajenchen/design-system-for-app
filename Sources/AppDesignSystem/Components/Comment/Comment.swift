@@ -167,9 +167,9 @@ public struct Comment<Actions: View, Attachments: View>: View {
                 retry: retry,
                 others: actions
             )
-        case .editing:
-            // The time stays where it was. At the large sizes nothing stands beside it.
-            if !dynamicTypeSize.isAccessibilitySize { ellipsis.hidden() }
+        case .sending, .editing:
+            // The time stays where it is with the menu, before and after. At the large sizes nothing stands beside it.
+            if Actions.self != EmptyView.self, !dynamicTypeSize.isAccessibilitySize { ellipsis.hidden() }
         default:
             if hasMenu { menu }
         }

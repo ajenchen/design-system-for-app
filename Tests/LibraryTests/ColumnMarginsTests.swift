@@ -57,4 +57,20 @@ final class ColumnMarginsTests: XCTestCase {
             try assertSame("right text", both, try places(.color, right))
         }
     }
+
+    /// A list in front of another, as a thread in front of its page, stands as it does without that.
+    func testListInFrontOfAnotherHasItsOwnMargins() throws {
+        for (behind, front) in [(Side.plain, Side.cards), (.cards, .plain)] {
+            let places = Places()
+            let page = HStack(spacing: 0) {
+                Color.gray
+                Half(name: "behind", side: behind, places: places)
+                    .overlay { Half(name: "right", side: front, places: places) }
+            }
+            let shown = try Shown(NavigationStack { page })
+            Shown.wait(1.5)
+            shown.close()
+            try assertSame("right text", places.frames, try self.places(.color, front))
+        }
+    }
 }

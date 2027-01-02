@@ -69,6 +69,11 @@ final class CommentTests: XCTestCase {
         let top = app.navigationBars.firstMatch.frame.maxY, end = field(app).frame.minY
         print("NEWEST REPLY \(replies), from \(top) to \(end)")
         XCTAssertTrue(replies.contains { $0.maxY > top && $0.maxY <= end }, "The newest reply is behind the field")
+        // The glass begins 9.5 above the words in it, and iOS keeps 16 free above that: `.safeAreaPadding(.bottom)`.
+        let cards = app.cells.containing(.staticText, identifier: "帶延長線，兩條。").allElementsBoundByIndex.map(\.frame)
+        let free = cards.map { end - 9.5 - $0.maxY }
+        print("ABOVE THE FIELD \(free)")
+        XCTAssertTrue(free.contains { abs($0 - 16) < 8 }, "The card touches the field: \(free)")
         try recorder.shoot("newest")
         try recorder.finish()
     }
@@ -166,6 +171,33 @@ final class CommentTests: XCTestCase {
         let reply = app.staticTexts["好"].firstMatch, next = app.staticTexts["鑰匙在東館櫃台，找值班的人拿。"].firstMatch
         XCTAssertTrue(reply.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertLessThan(reply.frame.maxY, next.frame.minY, "Below the comment that was answered")
+    }
+
+    /// A reply that was begun is not sent to everybody, and a new comment that was begun is no reply. Each waits where
+    /// it was written.
+    func testNewCommentAndReplyKeepTheirWords() throws {
+        let app = try open("answering"), menu = app.buttons["林以澄的留言選項"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+        func has(_ words: String) -> Bool { becomesTrue { field(app).value as? String == words } }
+        func answer() {
+            menu.tap()
+            app.buttons["回覆"].firstMatch.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+            pause(1)
+        }
+        field(app).write("我也會帶")
+        XCTAssertTrue(has("我也會帶"), "A simulator that drops what is typed proves nothing")
+        answer()
+        XCTAssertFalse(field(app).value as? String == "我也會帶", "What everybody would get is no reply")
+        app.typeText("我六點到")
+        XCTAssertTrue(has("我六點到"), "\(field(app).value ?? "nothing")")
+        app.buttons["關閉"].firstMatch.tap()
+        XCTAssertTrue(has("我也會帶"), "The new comment is still there, not the reply: \(field(app).value ?? "nothing")")
+        answer()
+        XCTAssertTrue(has("我六點到"), "The reply is still there: \(field(app).value ?? "nothing")")
+        app.buttons["傳送回覆"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["我六點到"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(has("我也會帶"), "Only the reply was sent: \(field(app).value ?? "nothing")")
     }
 
     /// Somebody changes a comment and has written more words.
@@ -271,6 +303,7 @@ final class CommentTests: XCTestCase {
     func testDeletingAsks() throws {
         for (example, menu, words) in [
             ("menu", "許家禾的留言選項", "投影機的線我放回活動中心了。"), ("states", "尚未送達", "那我負責開門。"),
+            ("answering", "許家禾的留言選項", "帶延長線，兩條。"),
         ] {
             let app = try open(example)
             let comment = app.staticTexts[words].firstMatch, delete = app.buttons["刪除留言"].firstMatch
@@ -280,6 +313,8 @@ final class CommentTests: XCTestCase {
                 XCTAssertTrue(delete.waitForExistence(timeout: 5), "\(example): it asks")
             }
             XCTAssertTrue(comment.waitForExistence(timeout: 10))
+            let title = app.staticTexts["尚未送達"].firstMatch
+            XCTAssertEqual(title.exists, example == "states", "\(example): the title of a group")
             ask()
             app.closeQuestion(about: "刪除留言")
             XCTAssertFalse(delete.exists, "\(example): the question is gone")
@@ -287,6 +322,9 @@ final class CommentTests: XCTestCase {
             ask()
             delete.tap()
             XCTAssertTrue(comment.waitForNonExistence(timeout: 5), "\(example): it is gone")
+            XCTAssertTrue(title.waitForNonExistence(timeout: 5), "\(example): the title of its group is still there")
+            let first = app.staticTexts["星期五我先去開門，還需要帶什麼嗎？"].firstMatch
+            XCTAssertEqual(first.exists, example == "answering", "\(example): only the reply goes")
         }
     }
 

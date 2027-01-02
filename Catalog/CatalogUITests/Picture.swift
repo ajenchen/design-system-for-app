@@ -53,6 +53,35 @@ struct Picture {
         }
     }
 
+    /// Something of one colour between two heights.
+    struct Run {
+        var top: CGFloat
+        var height: CGFloat
+        /// Red, green and blue, from 0 to 255.
+        let color: [UInt8]
+
+        var bottom: CGFloat { top + height }
+        /// Not only black, white and grey.
+        var isColored: Bool { Int(color.max() ?? 0) - Int(color.min() ?? 0) > 80 }
+        var isBlack: Bool { (color.max() ?? 0) < 60 }
+    }
+
+    /// What lies below each other at one place, from the top. An edge between two of them can be a run of its own, one
+    /// pixel high.
+    func runs(at x: CGFloat, from top: CGFloat, to bottom: CGFloat) -> [Run] {
+        var runs: [Run] = []
+        let column = min(width - 1, max(0, Int(x * scale)))
+        for y in max(0, Int(top * scale))..<min(height, Int(bottom * scale)) {
+            let here = Array(color(column, y))
+            if let last = runs.last, !zip(here, last.color).contains(where: { abs(Int($0) - Int($1)) > 24 }) {
+                runs[runs.count - 1].height += 1 / scale
+            } else {
+                runs.append(Run(top: CGFloat(y) / scale, height: 1 / scale, color: here))
+            }
+        }
+        return runs
+    }
+
     /// How much the words in the frame stand out: of what covers most of it, and the pixel that differs most from it.
     /// https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
     func contrast(in frame: CGRect) -> CGFloat {

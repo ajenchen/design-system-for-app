@@ -25,7 +25,7 @@ private struct LoansPerDay: View {
     }
 
     private static let days = [42, 38, 51, 47, 66, 93, 71].enumerated().map { index, count in
-        Day(id: Calendar.current.date(byAdding: .day, value: index - 7, to: SampleData.today)!, count: count)
+        Day(id: Calendar.current.date(byAdding: .day, value: index - 6, to: SampleData.today)!, count: count)
     }
 
     private static let total = days.map(\.count).reduce(0, +)
@@ -54,8 +54,12 @@ private struct LoansPerDay: View {
                                 .accessibilityLabel(name(day))
                                 .accessibilityValue("\(day.count)件")
                         }
+                        // Grey and behind the bar, as Apple writes it, or it cannot be told from a bar of its colour:
+                        // https://developer.apple.com/videos/play/wwdc2023/10037/
                         if let selected {
                             RuleMark(x: .value("日期", selected.id, unit: .day))
+                                .foregroundStyle(Color.gray.opacity(0.3))
+                                .zIndex(-1)
                                 .accessibilityHidden(true)
                         }
                     }
@@ -172,10 +176,13 @@ private struct LoansPerTopic: View {
 
     /// As wide as between the parts of the storage of an iPhone in Settings: Chart.spec.md.
     private static let gap: CGFloat = 1
+    /// The highest shape of iOS, which does not grow with the text. Measured: Chart.spec.md.
+    private static let shape: CGFloat = 9
 
     private static let topics: [(name: String, shape: BasicChartSymbolShape, counts: [Int])] = [
         ("攝影", .circle, [120, 134, 151, 162]), ("露營", .square, [60, 82, 74, 98]),
-        ("園藝", .triangle, [31, 44, 63, 87]), ("天文", .diamond, [48, 39, 52, 41]),
+        // A part that is too low for its shape, and one that is not there.
+        ("園藝", .triangle, [6, 44, 63, 87]), ("天文", .diamond, [48, 0, 52, 41]),
     ]
 
     private static let parts: [Part] = {
@@ -192,6 +199,9 @@ private struct LoansPerTopic: View {
         return parts
     }()
 
+    /// How high one thing that was borrowed is in the chart.
+    @State private var heightOfOne: CGFloat = 0
+
     private var values: [Date: [String]] {
         Dictionary(grouping: Self.parts, by: \.month).mapValues { $0.map { "\($0.topic)\($0.count.formatted())件" } }
     }
@@ -200,30 +210,41 @@ private struct LoansPerTopic: View {
         List {
             Section("每個月借了什麼") {
                 MonthByMonth(values: values, step: 1, stepOfLargeText: 2) {
-                    Chart(Self.parts) { part in
-                        BarMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.count))
-                            .foregroundStyle(by: .value("主題", part.topic))
-                            // The upper edge of each part comes down: 「adding separators between the marks can help
-                            // people distinguish individual ones」,
-                            // https://developer.apple.com/design/human-interface-guidelines/charts
-                            .offset(x: 0, yStart: 0, yEnd: Self.gap)
-                        // In the middle of its part. A bar has no shape of its own, and only a point gives the legend
-                        // one.
-                        PointMark(
-                            x: .value("月", part.month, unit: .month), y: .value("借出", part.below + part.count / 2)
+                    // Without a height a part would still be a line, as high as the gap.
+                    Chart(Self.parts.filter { $0.count > 0 }) { part in
+                        BarMark(
+                            x: .value("月", part.month, unit: .month),
+                            yStart: .value("借出", part.below), yEnd: .value("借出", part.below + part.count)
                         )
-                        .symbol(by: .value("主題", part.topic))
-                        // White is below 3:1 on the green and the orange of iOS, in light and in dark mode: 「it’s
-                        // important that there’s enough contrast between foreground text and icons and background
-                        // colors」,
-                        // https://developer.apple.com/design/human-interface-guidelines/accessibility
-                        .foregroundStyle(.black)
-                        .accessibilityHidden(true)
+                        .foregroundStyle(by: .value("主題", part.topic))
+                        // The upper edge of each part comes down: 「adding separators between the marks can help people
+                        // distinguish individual ones」,
+                        // https://developer.apple.com/design/human-interface-guidelines/charts
+                        // It does nothing without `yStart:` and `yEnd:` above: 「The yStart and yEnd offset values apply
+                        // only to marks that have such properties」,
+                        // https://developer.apple.com/documentation/charts/chartcontent/offset(x:ystart:yend:)
+                        .offset(x: 0, yStart: 0, yEnd: Self.gap)
+                        if CGFloat(part.count) * heightOfOne - Self.gap >= Self.shape { symbol(of: part) }
+                    }
+                    .chartBackground { chart in
+                        let one = (chart.position(forY: 0) ?? 0) - (chart.position(forY: 1) ?? 0)
+                        Color.clear.onChange(of: one, initial: true) { heightOfOne = one }
                     }
                     .chartSymbolScale(domain: Self.topics.map(\.name), range: Self.topics.map(\.shape))
                 }
             }
         }
+    }
+
+    /// In the middle of its part. A bar has no shape of its own, and only a point gives the legend one.
+    private func symbol(of part: Part) -> some ChartContent {
+        PointMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.below + part.count / 2))
+            .symbol(by: .value("主題", part.topic))
+            // White is below 3:1 on the green and the orange of iOS, in light and in dark mode: 「it’s important that
+            // there’s enough contrast between foreground text and icons and background colors」,
+            // https://developer.apple.com/design/human-interface-guidelines/accessibility
+            .foregroundStyle(.black)
+            .accessibilityHidden(true)
     }
 }
 
@@ -237,8 +258,8 @@ private struct MonthByMonth<Content: View>: View {
     @ViewBuilder let chart: Content
 
     @Environment(\.dynamicTypeSize) private var size
-    /// Grows with its text, so that the plot keeps its height and the numbers beside it do not touch.
-    @ScaledMetric(relativeTo: .caption2) private var below = CGFloat.monthsAndLegend
+    /// The names of the months and the legend, which has more lines when the text is large.
+    @State private var aroundPlot: CGFloat = 0
     /// The uppermost number stands half above the plot. The largest text reaches up to the period without this.
     @ScaledMetric(relativeTo: .caption2) private var above = CGFloat.halfOfNumber
 
@@ -255,8 +276,14 @@ private struct MonthByMonth<Content: View>: View {
             }
             chart
                 .chartXAxis { AxisMarks(format: .dateTime.month(), values: .stride(by: .month, count: every)) }
+                .chartBackground { chart in
+                    GeometryReader { place in
+                        let around = (place.size.height - chart.plotSize.height).rounded()
+                        Color.clear.onChange(of: around, initial: true) { aroundPlot = around }
+                    }
+                }
                 // The plot stays as high as with the usual text, or its numbers touch: `iosfaults-chart-height`.
-                .frame(height: CGFloat.chartToRead - CGFloat.monthsAndLegend + below)
+                .frame(height: CGFloat.plotOfMonths + aroundPlot)
                 // Of several marks in one place iOS makes one sentence with wrong days. What is written at the marks is
                 // not in it: `chart-lines`.
                 .accessibilityChildren {
@@ -309,8 +336,8 @@ extension CGFloat {
     /// As high as the chart of steps in Health: `system-screens-segments`. iOS alone makes every chart 100 high, and
     /// then the numbers of its axis cannot be read with the largest text: `iosfaults-chart-height`.
     static let chartToRead: CGFloat = 290
-    /// The names of the months and the legend below the plot, with the usual text.
-    static let monthsAndLegend: CGFloat = 40
+    /// What is left of it when the names of the months and the legend below them have the usual text: 40.
+    static let plotOfMonths = chartToRead - 40
     /// Half a line of `caption2`, the text of iOS beside a chart, with the usual text.
     static let halfOfNumber: CGFloat = 6.5
     /// Between the period and the chart below it, as in Health. Measured: `chart-period`.
