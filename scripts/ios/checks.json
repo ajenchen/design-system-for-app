@@ -9,7 +9,7 @@
     "states": {"run":"npm run -s ios:states -- --release","files":["states.mjs"],"seconds":1.4,"finds":["一個元件開始看自己多寬"],"code":"d537a309"},
     "measured": {"run":"npm run -s ios:measured -- --release","files":["measured.mjs","measures.mjs"],"seconds":1.4,"finds":["跟 iOS 不一樣，沒有說是哪裡壞掉","iOS 修好了，我們的做法還在","我們的比 iOS 高了 4","規格寫的跟量到的不一樣","規格說的快測試沒有","規格說的實測沒有"],"code":"289aecde"},
     "pairs": {"run":"npm run -s ios:pairs -- --release","files":["pairs.mjs","parts.mjs","pixels.mjs"],"seconds":0.5,"finds":["我們的圖換成了別的","一張卡片的字擠成一條"],"code":"c265df9f"},
-    "look": {"run":"npm run -s ios:look -- button-levels itemrow-lines equipment-loan-borrow settings-overview layout-rows-top","files":["look.mjs","alike.mjs","cards.mjs","row-places.mjs","spoken.mjs"],"cloud":true,"reads":"build/","seconds":1.2,"finds":["錄到的字往下掉了 6","一列裡的標籤沒有寫完","從右到左時，字還是從左邊開始","一張卡片的字擠成一條","一張卡片低了 8","同一列在下一步高了 40","打開的那一列低了 33，底沒有跟著","點了一列，留在同一頁","深色的開關不在一條線"],"code":"38555d00"},
+    "look": {"run":"npm run -s ios:look -- button-levels itemrow-lines equipment-loan-borrow settings-overview layout-rows-top","files":["look.mjs","alike.mjs","cards.mjs","row-places.mjs","spoken.mjs"],"cloud":true,"reads":"build/","seconds":1.2,"finds":["錄到的字往下掉了 6","一列裡的標籤沒有寫完","從右到左時，字還是從左邊開始","一張卡片的字擠成一條","一張卡片低了 8","同一列在下一步高了 40","打開的那一列低了 33，底沒有跟著","點了一列，留在同一頁","深色的開關不在一條線"],"code":"1680dc8d"},
     "convert": {"files":["convert-recordings.mjs","own-specs.mjs"],"cloud":true,"keep":"留：只有它看每一個錄影是不是齊的、是不是我們自己的 app。Storybook 的圖是它做的"},
     "storybook": {"files":["check-storybook.mjs"],"cloud":true,"keep":"留：只有它打開做好的 Storybook，點每一種東西、把流程走完，看有沒有連到外面"}
   }
