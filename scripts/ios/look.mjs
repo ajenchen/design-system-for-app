@@ -128,9 +128,14 @@ function outOfRow({ things }) {
   return [...out.values()]
 }
 
-/** Words that somebody should see and nobody can read. Whoever looks for them by their name still finds them. Popovers begin at 240. */
+/**
+ * Words that somebody should see and nobody can read. Whoever looks for them by their name still finds them. Popovers begin at
+ * 240, and the lowest line of words in any recording is 13 high. The bar that leaves the name to an ItemHeader keeps an empty
+ * place of 10 for it: iOS 27.3 makes that as wide as the bar, and iOS 27.1 makes it 10 wide.
+ */
 function squeezed({ things, screen }) {
-  const isTooSmall = ({ type, label, width }) => width > 0 && (type === 'Popover' ? width < 150 : type === 'Text' && [...label].length > 2 && width < 12)
+  const isTooSmall = ({ type, label, width, height }) => width > 0
+    && (type === 'Popover' ? width < 150 : type === 'Text' && [...label].length > 2 && width < 12 && height > 12)
   const isSeen = ({ x, y, right, bottom }) => right > screen.x && x < screen.right && bottom > screen.y && y < screen.bottom
   return things.filter((one) => isTooSmall(one) && isSeen(one)).map((one) => ({ kind: '擠成一條', a: one, b: { type: '看得到的寬', label: '' }, by: one.width }))
 }
@@ -409,7 +414,7 @@ function provesSqueezed() {
   const hits = (size, label, frame) => squeezed(read({ screen: [0, 0, 820, 1180], system: { type: 'Popover', frame: [300, 400, size, 300], children: [
     { type: 'Text', label, frame },
   ] } })).length
-  assert.deepEqual([hits(68, '每週會議', [332, 410, 4, 48]), hits(68, '', [332, 410, 4, 48]), hits(320, '每週會議', [332, 410, 120, 22])], [2, 1, 0])
+  assert.deepEqual([hits(68, '每週會議', [332, 410, 4, 48]), hits(68, '', [332, 410, 4, 48]), hits(320, '每週會議', [332, 410, 120, 22]), hits(320, '每週會議', [332, 410, 10, 10])], [2, 1, 0, 0])
   assert.deepEqual([hits(320, '14', [332, 410, 4, 22]), hits(320, '每週會議', [900, 410, 4, 48])], [0, 0])
 }
 
