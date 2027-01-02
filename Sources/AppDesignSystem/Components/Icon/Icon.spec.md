@@ -22,7 +22,7 @@
 | 分享、輸出 | `square.and.arrow.up` | 日期 | `calendar` |
 | 帳號 | `person.crop.circle` | | |
 
-帳號放在本來就是圓形的地方（標題列的按鈕、`Avatar`），用沒有圓圈的 `person`，跟「健康」右上角的「個人檔案」一樣（模擬器的畫面：`health-steps-card`）。
+帳號放在本來就是圓形的地方（標題列的按鈕、`Avatar`），用沒有圓圈的實心，跟「健康」右上角的「個人檔案」一樣（模擬器的畫面：`health-steps-card`）：按鈕寫 `person.fill`；`Avatar` 寫 `person`，它會自己換成實心。
 
 ### iOS 的旁白讀的就是這個意思
 
@@ -63,7 +63,7 @@ Apple 沒有指定的，從 SF Symbols 挑一個，挑了就一直用它（[Icon
 
 | 要決定的事 | 規則 | 依據 |
 |---|---|---|
-| 外框或實心 | 寫外框的名字。列裡灰色的字前面、有顏色的狀態符號用實心，跟 [App Store Connect](https://apps.apple.com/tw/app/id1234793120) 一樣。分頁列、滑動按鈕和 `Avatar` 會自己換成實心。已經開啟的開關用實心 | [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols)「The outline variant works well in toolbars, lists, and other places where you display a symbol alongside text」「an iOS tab bar prefers the fill variant, whereas a toolbar takes the outline variant」「use the fill variant to indicate selection」 |
+| 外框或實心 | 寫外框的名字。列裡灰色的字前面、有顏色的狀態符號用實心，跟 [App Store Connect](https://apps.apple.com/tw/app/id1234793120) 一樣。分頁列、滑動按鈕和 `Avatar` 會自己換成實心。標題列的帳號用實心，見上面的「Apple 的標準圖示」。已經開啟的開關用實心 | [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols)「The outline variant works well in toolbars, lists, and other places where you display a symbol alongside text」「an iOS tab bar prefers the fill variant, whereas a toolbar takes the outline variant」「use the fill variant to indicate selection」 |
 | 大小和粗細 | 用 `Label`，跟著旁邊的字。不寫固定的點數 | Icons：「match the weights of interface icons and adjacent text」；[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「When you use SF Symbols, you get icons that scale automatically with Dynamic Type size changes」 |
 | 顏色 | 不設，由 iOS 給。只有狀態用 `ColorToken` 的狀態色 | 使用者：狀態色 |
 | 有方向的 | 用 `forward`、`backward` 的名字，從右到左的語言會自己翻 | [Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)「When you use SF Symbols to supply interface icons for your app, you get variants for the RTL context」；測試：testReplyTurnsWithTheLanguage |
