@@ -265,7 +265,7 @@ struct ImageLoadedAgain<Content: View>: View {
             if let error = phase.error {
                 content(phase, load)
                     .onAppear { if wasAway || attempt == 0 && error.isCancelled { load() } }
-                    .onNetworkReturn(isOffline: error.isOffline) { load() }
+                    .onNetworkReturn(isOffline: error.waitsForNetwork) { load() }
             } else {
                 content(phase, load)
             }
