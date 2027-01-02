@@ -1,0 +1,22 @@
+{
+  "component": "Toggle",
+  "group": "輸入",
+  "summary": "開啟或關閉一件事，切換後立刻生效。",
+  "examples": [
+    {
+      "id": "settings",
+      "title": "設定和說明",
+      "detail": "要說明的自己一組，說明寫在下面。不能切換時停用，下面寫怎麼做才能開啟。"
+    },
+    {
+      "id": "dependent",
+      "title": "連動的設定",
+      "detail": "開啟之後才有意義的設定，接在同一個區段裡出現；關掉就收起來。"
+    },
+    {
+      "id": "checkmarks",
+      "title": "選好幾個",
+      "detail": "點一列就選，列尾打勾。"
+    }
+  ]
+}

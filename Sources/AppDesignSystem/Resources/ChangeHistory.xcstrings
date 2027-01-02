@@ -1,0 +1,39 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "將%@加入%@" : {
+      "comment" : "Names of people or tags, name of the field. The name of who did it stands before it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "added %1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "將%@從%@中移除" : {
+      "comment" : "Names of people or tags, name of the field. The name of who did it stands before it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "removed %1$@ from %2$@"
+          }
+        }
+      }
+    },
+    "將%@從「%@」改為「%@」" : {
+      "comment" : "Name of a field, its old value, its new value. The name of who did it stands before it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "changed %1$@ from “%2$@” to “%3$@”"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

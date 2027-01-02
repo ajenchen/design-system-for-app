@@ -1,0 +1,36 @@
+{
+  "component": "Tip",
+  "group": "回饋",
+  "summary": "教人一個還沒用過的功能，看過就不再出現。",
+  "examples": [
+    {
+      "id": "inline",
+      "title": "放在內容裡",
+      "detail": "不蓋住任何東西，放在它說的東西旁邊，可以帶一個動作。",
+      "waitFor": "到期前收到提醒"
+    },
+    {
+      "id": "popover",
+      "title": "指著一顆按鈕",
+      "detail": "內容不能被推開時用，箭頭指著那顆按鈕。",
+      "waitFor": "只看附近的器材"
+    },
+    {
+      "id": "title-bar",
+      "title": "指著標題列的按鈕",
+      "detail": "只有圖示的按鈕，圖示寫成 `Image`，提示才會出現。",
+      "waitFor": "只看附近的器材",
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "without",
+      "title": "沒有提示的同一頁",
+      "detail": "提示關掉以後，頁面要跟這裡一樣：沒有空的卡片，也沒有空白。",
+      "only": "test",
+      "waitFor": "借用中"
+    }
+  ]
+}

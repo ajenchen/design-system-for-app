@@ -1,0 +1,30 @@
+{
+  "component": "TextEditor",
+  "group": "輸入",
+  "summary": "輸入好幾行的文字，例如說明和備註。",
+  "examples": [
+    {
+      "id": "in-form",
+      "title": "跟著字長高",
+      "detail": "一開始是一行，寫多了跟著長高，整張表單一起捲動。"
+    },
+    {
+      "id": "limit",
+      "title": "太長",
+      "detail": "打進去的字不會被截斷，欄位下面說要刪掉幾個字元。"
+    },
+    {
+      "id": "sheet",
+      "title": "在面板裡寫",
+      "detail": "整張面板就是這一則心得，打開就能接著寫，按「完成」才存起來。",
+      "waitFor": "下一個鍵盤",
+      "fullScreen": true
+    },
+    {
+      "id": "two-fields",
+      "title": "沒有清單的頁面",
+      "detail": "名稱下面緊接著說明。說明寫長了，名稱就捲走了。",
+      "only": "test"
+    }
+  ]
+}

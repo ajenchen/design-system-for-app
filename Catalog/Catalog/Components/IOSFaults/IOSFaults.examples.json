@@ -1,0 +1,543 @@
+{
+  "component": "IOSFaults",
+  "group": "iOS 壞掉的地方",
+  "summary": "規格說 iOS 自己壞掉的地方，只用 iOS 的程式重現一次；後面一個是同一個畫面，換成我們的做法。",
+  "decided": [
+    {
+      "words": "其他部分都是確認符合 iOS 定義就保留我們的",
+      "date": "2027-01-02",
+      "for": [
+        "date-too-wide",
+        "menu-disabled",
+        "field-name",
+        "chinese-italic",
+        "chart-height",
+        "filled-button",
+        "spinner-in-button",
+        "small-button",
+        "swipe-largest",
+        "writing-in-title",
+        "search-scopes",
+        "tab-accessory",
+        "apple-button",
+        "list-beside-sidebar",
+        "list-beside-picture",
+        "list-comes-back"
+      ]
+    },
+    {
+      "words": "確認按照iOS 定義就保留我們的",
+      "date": "2027-01-02",
+      "for": [
+        "chosen-rows"
+      ]
+    },
+    {
+      "words": "照你建議",
+      "date": "2027-01-02",
+      "for": [
+        "number-keys",
+        "slider-bounds"
+      ]
+    },
+    {
+      "spec": "Menu",
+      "for": [
+        "swipe-question",
+        "swipe-question-list"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "date-too-wide",
+      "title": "日期比整列還寬",
+      "detail": "輔助使用的大字級時，iPhone 上的日期比它的位置寬，名稱被推出左邊。下面是五種輔助使用的字級：第三級起放不下，第四級起名稱被切掉。iPad 上每一級都放得下，照用 iOS 的。",
+      "native": "`DatePicker(…, displayedComponents: .date)` 放在 `Form` 裡",
+      "instead": "換成攤開的月曆。",
+      "apple": "[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「consider using a stacked layout where text appears above secondary items」，[Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers)「for dates and times, an inline calendar view」。位置小的時候，Pickers 說「Use a compact date picker when space is constrained」，但是名稱和日期分成兩行，日期還是比整列寬。",
+      "usedBy": [
+        "DatePicker"
+      ],
+      "seen": "27.3",
+      "look": "largest",
+      "devices": [
+        "ipad"
+      ],
+      "still": {
+        "what": "inset-left",
+        "under": 10,
+        "from": "Cell(取件日)",
+        "to": "Text(取件日)"
+      }
+    },
+    {
+      "id": "date-too-wide-ours",
+      "title": "月曆攤開在名稱下面",
+      "detail": "放不下的字級改成攤開的月曆，其他字級還是 iOS 的樣子。",
+      "look": "largest"
+    },
+    {
+      "id": "slider-bounds",
+      "title": "加上範圍，app 就當掉",
+      "detail": "按「只能選到12歲」，滑桿加上 `enabledBounds`，app 立刻關掉。當掉拍不到，由測試 `IOSFaultTests` 每次確認。",
+      "native": "`Slider(value:in:step:enabledBounds:)`",
+      "instead": "不用這個參數。",
+      "apple": "[Slider](https://developer.apple.com/documentation/swiftui/slider/init(value:in:step:neutralvalue:enabledbounds:label:currentvaluelabel:minimumvaluelabel:maximumvaluelabel:tick:oneditingchanged:))「The range of selectable values」，[App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)「Test your app for crashes and bugs」",
+      "usedBy": [
+        "Slider"
+      ],
+      "seen": "27.3",
+      "still": "testSliderWithBounds"
+    },
+    {
+      "id": "menu-disabled",
+      "title": "停用的按鈕，圖示還是主色",
+      "detail": "清單裡停用的選單和按鈕，有圖示的都一樣：字變黑，圖示還是主色，看起來還能按。沒有圖示的那一顆才變淡。最下面兩顆停用的加了 `.labelStyle(.titleAndIcon)`：會變淡，但是兩行字沒有對齊。",
+      "native": "`Button(…, systemImage:) {}.disabled(true)` 或 `Menu(…, systemImage:) { … }.disabled(true)` 放在 `List` 裡",
+      "instead": "整列就是按鈕：加 `.labelStyle(.fadesWhenDisabled)`，字跟上下的列對齊。有底色的按鈕：`.labelStyle(.titleAndIcon)` 就會變淡。",
+      "apple": "[disabled](https://developer.apple.com/documentation/uikit/uicontrol/state-swift.struct/disabled)「the control draws itself with a dimmed appearance to reflect that it’s disabled」",
+      "usedBy": [
+        "Button"
+      ],
+      "seen": "27.3",
+      "still": {
+        "what": "contrast",
+        "over": 3,
+        "from": "Cell(#4) > Image"
+      }
+    },
+    {
+      "id": "menu-disabled-ours",
+      "title": "圖示和字一起變淡",
+      "detail": "有圖示的跟沒有圖示的一樣淡，兩行字也對齊。"
+    },
+    {
+      "id": "field-name",
+      "title": "填了字，旁白讀不出是哪一格",
+      "detail": "畫面上看不出來。上面兩格，錄下來的內容有值，沒有名稱；下面兩格前面有名稱，旁白讀得到。",
+      "native": "`TextField(\"電子郵件\", text:)`，外面沒有 `LabeledContent`",
+      "instead": "另外寫 `.accessibilityLabel`。",
+      "apple": "[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「System-provided controls have generic labels by default, but you should provide more descriptive labels that convey your app’s functionality」",
+      "usedBy": [
+        "TextField"
+      ],
+      "seen": "27.3",
+      "still": {
+        "what": "count",
+        "under": 2,
+        "from": "TextField(電子郵件)"
+      }
+    },
+    {
+      "id": "number-keys",
+      "title": "捲動表單，數字鍵盤不收",
+      "detail": "往上拖三次，數字鍵盤還在，它自己也沒有收起來的鍵。",
+      "native": "`TextField(…).keyboardType(.numberPad)` 放在 `Form` 裡",
+      "instead": "`Form` 加 `.scrollDismissesKeyboard(.immediately)`，捲動就收起來。",
+      "apple": "[scrollDismissesKeyboard](https://developer.apple.com/documentation/swiftui/view/scrolldismisseskeyboard(_:))「other kinds of scrollable content always dismiss the keyboard on a scroll」",
+      "usedBy": [
+        "TextField",
+        "FilterEditor"
+      ],
+      "look": "end",
+      "seen": "27.3",
+      "still": "testNumberKeys"
+    },
+    {
+      "id": "chinese-italic",
+      "title": "中文沒有斜體",
+      "detail": "英文斜了，中文跟沒有設定時一樣。",
+      "native": "`Text(…).italic()`",
+      "instead": "中文的強調用粗體。",
+      "apple": "[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Adjust font weight, size, and color as needed to emphasize important information」。中文有沒有斜體，Apple 沒有寫。",
+      "usedBy": [
+        "RichText"
+      ],
+      "seen": "27.3",
+      "still": {
+        "what": "unlike",
+        "under": 1,
+        "from": "ink: Cell(#3)",
+        "to": "ink: Cell(#6)"
+      }
+    },
+    {
+      "id": "chinese-italic-ours",
+      "title": "中文用粗體",
+      "detail": "英文照樣用斜體。"
+    },
+    {
+      "id": "chart-height",
+      "title": "刻度的數字疊在一起",
+      "detail": "沒寫高度的圖都是100高，字放到最大也不變。",
+      "native": "`Chart { … }`，不寫高度",
+      "instead": "要讀數字的圖自己給高度。",
+      "apple": "[Charting data](https://developer.apple.com/design/human-interface-guidelines/charting-data)「a chart needs to be large enough to comfortably display the details you need to include」",
+      "usedBy": [
+        "Chart"
+      ],
+      "seen": "27.3",
+      "look": "largest",
+      "still": {
+        "what": "height",
+        "under": 100,
+        "from": "Other(1)"
+      }
+    },
+    {
+      "id": "chart-height-ours",
+      "title": "刻度的數字分得開",
+      "detail": "自己給高度，跟 Chart 的範例一樣高。",
+      "look": "largest"
+    },
+    {
+      "id": "filled-button",
+      "title": "實心按鈕的圖示看不見",
+      "detail": "清單裡，圖示是主色，跟按鈕的底同一個顏色。清單外面同一顆按鈕的圖示是白的。",
+      "native": "`Button(…, systemImage:) {}.buttonStyle(.borderedProminent)` 放在 `List` 裡",
+      "instead": "加 `.labelStyle(.titleAndIcon)`。",
+      "apple": "[titleAndIcon](https://developer.apple.com/documentation/swiftui/labelstyle/titleandicon)「To opt in to showing both the title and the icon, you can apply the title and icon label style」，[Color](https://developer.apple.com/design/human-interface-guidelines/color)「insufficient contrast can cause icons and text to blend with the background and make content hard to read」",
+      "usedBy": [
+        "Button"
+      ],
+      "seen": "27.3",
+      "still": {
+        "what": "contrast",
+        "under": 3,
+        "from": "Cell(借用) > Image"
+      }
+    },
+    {
+      "id": "filled-button-ours",
+      "title": "清單裡的圖示也是白的",
+      "detail": "圖示變成白的，跟清單外面一樣。"
+    },
+    {
+      "id": "spinner-in-button",
+      "title": "實心按鈕裡的轉圈看不清楚",
+      "detail": "轉圈是灰色，在主色的底上對比不到 3 比 1。",
+      "native": "`Button {} label: { HStack { ProgressView(); Text(…) } }.buttonStyle(.borderedProminent)`",
+      "instead": "轉圈跟文字同一個顏色。",
+      "apple": "[Color](https://developer.apple.com/design/human-interface-guidelines/color)「insufficient contrast can cause icons and text to blend with the background and make content hard to read」",
+      "usedBy": [
+        "Button"
+      ],
+      "seen": "27.3",
+      "still": {
+        "what": "contrast",
+        "under": 3,
+        "from": "Button(#1) > ProgressView"
+      }
+    },
+    {
+      "id": "spinner-in-button-ours",
+      "title": "轉圈跟文字同色",
+      "detail": "`Button(…, isWorking: true)`。"
+    },
+    {
+      "id": "small-button",
+      "title": "轉圈旁邊的字被切掉",
+      "detail": "清單的一列裡有兩顆按鈕，最大字級。第二顆的圖示是轉圈，「更新中⋯」被切開。",
+      "native": "`Label { Text(…) } icon: { ProgressView() }` 放在 `List` 裡有底色的按鈕上",
+      "instead": "加 `.labelStyle(.titleAndIcon)`。",
+      "apple": "[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Keep text truncation to a minimum as font size increases」",
+      "usedBy": [
+        "Button"
+      ],
+      "seen": "27.3",
+      "look": "largest",
+      "still": {
+        "what": "height",
+        "over": 100,
+        "from": "Button(更新中⋯)"
+      }
+    },
+    {
+      "id": "small-button-ours",
+      "title": "字排在轉圈後面",
+      "detail": "加 `.labelStyle(.titleAndIcon)`，轉圈不再佔一整欄。",
+      "look": "largest"
+    },
+    {
+      "id": "swipe-largest",
+      "title": "字級最大時少一顆按鈕",
+      "detail": "往左滑第一列。平常會出現「刪除」，字級最大時只空出一塊。第二列有兩顆，字級最大時只出現第一顆。",
+      "native": "`.swipeActions { Button(…) }`",
+      "instead": "滑得到的動作，長按那一列也有，下一頁或「更多」也有。",
+      "apple": "[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Offer alternatives to gestures」，[Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)「Always make context menu items available in the main interface, too」",
+      "usedBy": [
+        "Menu"
+      ],
+      "seen": "27.3",
+      "look": "largest",
+      "swipe": "三腳架",
+      "still": {
+        "what": "count",
+        "under": 1,
+        "from": "Button(刪除)"
+      }
+    },
+    {
+      "id": "writing-in-title",
+      "title": "寫到第三行，鍵盤自己收掉",
+      "detail": "點名字，一直寫。名字要第三行時鍵盤收掉，後面打的字都沒寫進去。同一個欄位站在清單的一列裡，就寫得完。",
+      "native": "`Section {} header: { TextField(…, axis: .vertical) }`",
+      "instead": "可以改的名字站在一列裡，樣子和位置不變。",
+      "apple": "[Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)「Use a text field to request a small amount of information, such as a name or an email address」。[RenameButton](https://developer.apple.com/documentation/swiftui/renamebutton) 的例子，改名的欄位也在一列裡。分組的標題裡能不能放欄位，Apple 沒有寫。",
+      "usedBy": [
+        "ItemHeader"
+      ],
+      "look": "written",
+      "seen": "27.3",
+      "still": "testWritingInTitle"
+    },
+    {
+      "id": "chosen-rows",
+      "title": "選了的列，不知道自己的底色是藍的",
+      "detail": "清單在中間那一欄，選了的列底色是藍的。列尾寫這一列從 iOS 聽到的底色：選了三列，三列都還是「底色淺」，iPad 和打開的 iPhone Duo 都一樣。",
+      "native": "`@Environment(\\.backgroundProminence)`，放在 `List(selection:)` 的列裡",
+      "instead": "每一列自己看底色：`ItemRow` 已經做好。",
+      "apple": "[backgroundProminence](https://developer.apple.com/documentation/swiftui/environmentvalues/backgroundprominence)「Views like List and Table as well as standard shape styles like ShapeStyle.selection will automatically update the background prominence of foreground views」，「The property can be read and used for custom styled elements」",
+      "usedBy": [
+        "ItemRow"
+      ],
+      "seen": "27.3",
+      "fullScreen": true,
+      "iphone": false,
+      "devices": [
+        "ipad",
+        "duo"
+      ],
+      "still": "testChosenRows",
+      "look": "chosen"
+    },
+    {
+      "id": "swipe-question",
+      "title": "刪除前沒有問",
+      "detail": "往左滑，按「刪除」。掛在那一列的確認框沒有出現，那一列還在。字級最大時連「刪除」也沒有，見「字級最大時少一顆按鈕」。",
+      "native": "`.swipeActions { Button(…, role: .destructive) { … } }.confirmationDialog(…)` 接在同一列",
+      "instead": "按鈕不加 `role`，自己上紅色。",
+      "usedBy": [
+        "Menu"
+      ],
+      "seen": "27.3",
+      "swipe": "投影機",
+      "waitFor": "刪除",
+      "thenTap": "刪除",
+      "still": {
+        "what": "count",
+        "under": 1,
+        "from": "Button(確定刪除)"
+      }
+    },
+    {
+      "id": "swipe-question-ours",
+      "title": "那一列還在，確認框從它出現",
+      "detail": "按鈕不加 `role`，紅色自己加。字級最大時沒有「刪除」可以按，見「字級最大時少一顆按鈕」。",
+      "swipe": "投影機",
+      "waitFor": "刪除",
+      "thenTap": "刪除"
+    },
+    {
+      "id": "swipe-question-list",
+      "title": "改問整個清單，箭頭指錯地方",
+      "detail": "同樣往左滑，按「刪除」。確認框改掛在整個清單，會出現，但是指著清單的最上面，不是要刪的那一列。字級最大時沒有「刪除」可以按，見「字級最大時少一顆按鈕」。",
+      "native": "`List { … }.confirmationDialog(…)`，按鈕加 `role: .destructive`",
+      "instead": "按鈕不加 `role`，自己上紅色，確認框掛在那一列。",
+      "usedBy": [
+        "Menu"
+      ],
+      "seen": "27.3",
+      "swipe": "投影機",
+      "waitFor": "刪除",
+      "thenTap": "刪除",
+      "still": {
+        "what": "inset-top",
+        "under": 100,
+        "from": "Application",
+        "to": "Popover"
+      }
+    },
+    {
+      "id": "search-scopes",
+      "title": "縮小範圍的按鈕被切掉",
+      "detail": "打開的 iPhone Duo，左邊那一欄的範圍比清單寬，兩邊被切掉。",
+      "native": "`NavigationSplitView` 左欄的 `.searchable(…).searchScopes(…)`",
+      "instead": "把 `Picker` 固定在清單上面。",
+      "apple": "[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「you can include a scope bar in the search results content area」，[onSearchPresentation](https://developer.apple.com/documentation/swiftui/searchscopeactivation/onsearchpresentation)「shows search scopes after presenting search and hides search scopes after search cancellation」",
+      "usedBy": [
+        "Search"
+      ],
+      "seen": "27.3",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ],
+      "still": {
+        "on": [
+          "duo"
+        ],
+        "what": "inset-left",
+        "under": 0,
+        "from": "List(側邊欄)",
+        "to": "SegmentedControl"
+      }
+    },
+    {
+      "id": "search-scopes-ours",
+      "title": "分段按鈕固定在清單上面",
+      "detail": "開始搜尋才出現，左右跟清單對齊。",
+      "fullScreen": true,
+      "iphone": false,
+      "devices": [
+        "duo"
+      ]
+    },
+    {
+      "id": "tab-accessory",
+      "title": "附屬列的字被切掉",
+      "detail": "最大字級時，分頁列上面那一條沒有變高，字的上下被切掉。",
+      "native": "`TabView { … }.tabViewBottomAccessory { Label(…) }`",
+      "instead": "字最大到一般字級最大的一級（`xxxLarge`），輔助使用的字級按住再看放大的。",
+      "apple": "[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」；按住才放大，[Large Content Viewer](https://developer.apple.com/videos/play/wwdc2019/261/)「it's only enabled for the Accessibility text sizes」",
+      "usedBy": [
+        "TabBar"
+      ],
+      "seen": "27.3",
+      "look": "largest",
+      "still": {
+        "what": "inset-top",
+        "under": 1,
+        "from": "around: Text(語音導覽：認識月球)",
+        "to": "ink: Text(語音導覽：認識月球)"
+      }
+    },
+    {
+      "id": "tab-accessory-ours",
+      "title": "字最大到一般字級最大的一級",
+      "detail": "按住那一條，會出現放大的字。",
+      "look": "largest"
+    },
+    {
+      "id": "apple-button",
+      "title": "Apple 的按鈕不跟著換深淺色",
+      "detail": "開著這一頁時手機換深淺色，按鈕停在原來的顏色：換成深色還是黑的，換成淺色還是白的，都看不見。",
+      "native": "`SignInWithAppleButton(…).signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)`",
+      "instead": "換深淺色時重新做一顆。",
+      "apple": "[Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)「don’t use it on black or dark backgrounds」",
+      "usedBy": [
+        "SignIn"
+      ],
+      "seen": "27.3",
+      "look": "dark",
+      "still": "testAppleButtonInDark"
+    },
+    {
+      "id": "apple-button-ours",
+      "title": "換深淺色時重新做一顆",
+      "detail": "`.id(colorScheme)`：手機換成深色後是白的。",
+      "look": "dark"
+    },
+    {
+      "id": "list-beside-sidebar",
+      "title": "有橫條的清單太靠邊",
+      "detail": "清單下面有按鈕時，iPad 和打開的 iPhone Duo 的卡片貼著側欄，距離是 0。沒有按鈕時是 20。",
+      "native": "`NavigationSplitView` 右欄的 `List { … }.safeAreaBar(edge: .bottom) { … }`",
+      "instead": "補回沒有按鈕時的距離。",
+      "apple": "[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」。補的數字從 iOS 讀：[systemMinimumLayoutMargins](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)「the minimum layout margins expected by the system for the view controller’s root view」",
+      "usedBy": [
+        "Layout"
+      ],
+      "seen": "27.3",
+      "fullScreen": true,
+      "iphone": false,
+      "devices": [
+        "ipad",
+        "duo"
+      ],
+      "still": {
+        "on": [
+          "ipad",
+          "duo"
+        ],
+        "what": "gap-x",
+        "under": 16,
+        "from": "List(側邊欄)",
+        "to": "Cell(三腳架)"
+      }
+    },
+    {
+      "id": "list-beside-sidebar-ours",
+      "title": "跟沒有按鈕時一樣遠",
+      "detail": "`.columnMargins()`。",
+      "fullScreen": true,
+      "iphone": false,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "list-beside-picture",
+      "title": "旁邊有圖的清單太靠近圖",
+      "detail": "清單在一頁的右半邊、左邊是圖時，卡片貼著圖，距離是 0。自己佔整頁時，iPad 和打開的 iPhone Duo 是 20，iPhone 是 16。",
+      "native": "`HStack` 裡的 `List { … }`，`ArrangementView` 裡的也一樣",
+      "instead": "補回清單自己佔整頁時的距離。",
+      "apple": "[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」。補的數字從 iOS 讀：[systemMinimumLayoutMargins](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)「the minimum layout margins expected by the system for the view controller’s root view」",
+      "usedBy": [
+        "Layout"
+      ],
+      "seen": "27.3",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ],
+      "still": {
+        "on": [
+          "iphone",
+          "ipad",
+          "duo"
+        ],
+        "what": "gap-x",
+        "under": 12,
+        "from": "Image(架好的望遠鏡)",
+        "to": "Cell(三腳架)"
+      }
+    },
+    {
+      "id": "list-beside-picture-ours",
+      "title": "跟自己佔整頁時一樣遠",
+      "detail": "`.columnMargins()`。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "list-comes-back",
+      "title": "最後一列留在搜尋欄後面",
+      "detail": "往上滑到底再放開。清單只比螢幕長一點、標題下面又有一排東西時，大標題會再打開，清單跟著退回去，最後一列就被搜尋欄蓋住。",
+      "native": "`List { … }.safeAreaBar(edge: .top) { … }`，標題是大標題",
+      "instead": "最後一列下面多留一點，清單就停得住。",
+      "apple": "[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「Respecting the safe area is essential to make sure system UI and hardware features like the Dynamic Island don’t obstruct content and controls」。最後一列下面要多留多少，Apple 沒有寫，從大標題和那一排的高度算。",
+      "usedBy": [
+        "Layout"
+      ],
+      "seen": "27.3",
+      "look": "end",
+      "fullScreen": true,
+      "still": "testListComesBack"
+    },
+    {
+      "id": "list-comes-back-ours",
+      "title": "最後一列停在搜尋欄上面",
+      "detail": "同樣往上滑到底再放開。`.segmentedBar` 和 `.filterBar` 自己會做。",
+      "look": "end",
+      "fullScreen": true
+    }
+  ]
+}

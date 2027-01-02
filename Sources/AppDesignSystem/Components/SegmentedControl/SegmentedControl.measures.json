@@ -1,0 +1,76 @@
+{
+  "measures": [
+    {
+      "id": "segmentedcontrol-to-list",
+      "pair": "大標題下面的分段按鈕到第一張卡片，跟卡片到卡片",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-groups-inline", "from": "Cell(投影機)", "to": "Cell(三腳架)" },
+      "ours": { "example": "segmentedcontrol-views-large", "from": "SegmentedControl", "to": "Cell(取件地點…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "segmentedcontrol-to-list-inline",
+      "pair": "小標題下面的分段按鈕到第一張卡片，跟卡片到卡片",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-groups-inline", "from": "Cell(投影機)", "to": "Cell(三腳架)" },
+      "ours": { "example": "segmentedcontrol-views", "from": "SegmentedControl", "to": "Cell(取件地點…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "segmentedcontrol-to-title",
+      "pair": "標題下面的分段按鈕到第一組的標題，跟 iOS 的搜尋欄到第一組的標題",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-search-above-title", "from": "SearchField(搜尋)", "to": "Cell(放映)" },
+      "ours": { "example": "layout-columns", "from": "SegmentedControl", "to": "Cell(這裡的器材)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "segmentedcontrol-to-edge",
+      "pair": "分段按鈕，到標題列的下緣",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-search-under-title-inline", "from": "SearchField(搜尋)", "to": "Other(垂直捲軸…)" },
+      "ours": { "example": "segmentedcontrol-views", "from": "SegmentedControl", "to": "Other(垂直捲軸…)" },
+      "at": ["standard", "largest"],
+      "except": {
+        "duo": "時間那一欄在旁邊，捲軸跟著到那裡去，不在分段按鈕的下面，iOS 就不把它往下推",
+        "duo-folded": "時間那一欄在旁邊，捲軸跟著到那裡去，不在分段按鈕的下面，iOS 就不把它往下推"
+      }
+    },
+    {
+      "id": "segmentedcontrol-scrolled-to-edge",
+      "pair": "往下捲以後，分段按鈕到標題列的下緣",
+      "what": "gap-y",
+      "ios": { "example": "segmentedcontrol-search-ios", "from": "SearchField(搜尋)", "to": "Other(垂直捲軸…)" },
+      "ours": { "example": "segmentedcontrol-scrolled", "from": "SegmentedControl", "to": "Other(垂直捲軸…)" },
+      "at": ["standard", "largest"],
+      "except": {
+        "duo": "時間那一欄在旁邊，捲軸跟著到那裡去，不在分段按鈕的下面，iOS 就不把它往下推",
+        "duo-folded": "時間那一欄在旁邊，捲軸跟著到那裡去，不在分段按鈕的下面，iOS 就不把它往下推"
+      }
+    },
+    {
+      "id": "segmentedcontrol-to-side",
+      "pair": "標題下面的分段按鈕的左邊，跟清單的左邊",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens", "screen": "recent-search-reminders-found",
+        "from": "已完成0個", "to": "SegmentedControl"
+      },
+      "ours": { "example": "segmentedcontrol-views", "from": "Cell(取件地點…)", "to": "SegmentedControl" },
+      "except": {
+        "ipad": "「提醒事項」在 iPad 上搜尋時，沒有分段按鈕",
+        "duo-folded": "「提醒事項」在摺起的 iPhone Duo 上搜尋時，沒有分段按鈕"
+      }
+    },
+    {
+      "id": "segmentedcontrol-in-row-side",
+      "pair": "清單裡的分段按鈕，到那一列的左邊",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens", "screen": "segments-health-steps",
+        "from": "Cell(天)", "to": "SegmentedControl"
+      },
+      "ours": { "example": "segmentedcontrol-form", "from": "Cell(自己來拿)", "to": "SegmentedControl" }
+    }
+  ]
+}

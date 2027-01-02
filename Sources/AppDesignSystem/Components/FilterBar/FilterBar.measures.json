@@ -1,0 +1,69 @@
+{
+  "measures": [
+    {
+      "id": "filterbar-to-list",
+      "pair": "大標題下面的一排按鈕到第一列，跟「設定」的一組到下一組：窄的時候是卡片，第一欄裡沒有卡片",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens", "screen": "signin-settings",
+        "from": "Cell(Apple帳號…)", "to": "Cell(最佳化搜尋和Siri)"
+      },
+      "ours": { "example": "filterbar-editor", "from": "Button(地點)", "to": "Cell(三腳架…)" },
+      "except": {
+        "ipad": "清單在第一欄，裡面沒有卡片，iOS 自己決定第一列在哪裡；旁邊那一欄有同名的一列",
+        "duo": "清單在第一欄，裡面沒有卡片，iOS 自己決定第一列在哪裡；旁邊那一欄有同名的一列"
+      }
+    },
+    {
+      "id": "filterbar-to-list-inline",
+      "pair": "小標題下面的一排按鈕到第一張卡片，跟卡片到卡片",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-groups-inline", "from": "Cell(投影機)", "to": "Cell(三腳架)" },
+      "ours": { "example": "filterbar-on", "from": "Button(攝影棚)", "to": "Cell(三腳架…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "filterbar-to-edge",
+      "pair": "一排按鈕，到標題列的下緣",
+      "what": "gap-y",
+      "ios": { "example": "ioslayout-search-under-title-inline", "from": "SearchField(搜尋)", "to": "Other(垂直捲軸…)" },
+      "ours": { "example": "filterbar-on", "from": "Button(地點)", "to": "Other(垂直捲軸…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "filterbar-scrolled-to-edge",
+      "pair": "往下捲以後，一排按鈕到標題列的下緣",
+      "what": "gap-y",
+      "ios": { "example": "segmentedcontrol-search-ios", "from": "SearchField(搜尋)", "to": "Other(垂直捲軸…)" },
+      "ours": { "example": "filterbar-scrolled", "from": "Button(借用人)", "to": "Other(垂直捲軸…)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "filterbar-off-ground",
+      "pair": "第一欄裡，關著的一顆的底色，跟 iOS 染成灰的選單",
+      "what": "ground",
+      "ios": { "example": "ioslayout-grey-buttons-column", "from": "Button(灰的色調)" },
+      "ours": { "example": "filterbar-editor", "from": "Button(地點)" }
+    },
+    {
+      "id": "filterbar-off-ground-dark",
+      "pair": "深色時，關著的一顆的底色，跟 iOS 的選單",
+      "what": "ground",
+      "ios": { "example": "ioslayout-grey-buttons-column", "from": "Button(選單)" },
+      "ours": { "example": "filterbar-editor", "from": "Button(地點)" },
+      "at": ["dark"],
+      "except": {
+        "ipad": "深色只在 iPhone 錄；第一欄裡的看 testFilterThatIsOffHasAGround",
+        "duo": "深色只在 iPhone 錄；第一欄裡的看 testFilterThatIsOffHasAGround"
+      }
+    },
+    {
+      "id": "filterbar-corner",
+      "pair": "開著的一顆的圓角，跟 iOS 填滿主色的按鈕",
+      "what": "corner",
+      "ios": { "example": "ioslayout-grey-buttons-column", "from": "Button(開著)" },
+      "ours": { "example": "filterbar-on", "from": "Toggle(可借用)" },
+      "at": ["standard"]
+    }
+  ]
+}

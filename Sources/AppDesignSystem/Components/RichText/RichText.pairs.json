@@ -1,0 +1,249 @@
+{
+  "pairs": [
+    {
+      "state": "閱讀清單和連結",
+      "ours": {
+        "example": "richtext-reading",
+        "in": [
+          "TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)"
+        ]
+      },
+      "ios": {
+        "example": "richtext-lists-ios",
+        "in": [
+          "TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)"
+        ]
+      },
+      "same": {},
+      "because": {
+        "字從哪裡開始": [
+          "TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li) 的字 1，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的上緣",
+          "TextEditor(當天的順序) 的字，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的左邊",
+          "TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li) 的字 2，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的左邊",
+          "TextEditor(用手鋸切成五塊，講師會在旁邊示範怎麼讓鋸子自己走) 的字，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的右邊",
+          "TextEditor(請先準備) 的字，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的左邊",
+          "TextEditor(路線和停車看交通方式。) 的字，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的左邊",
+          "TextEditor(路線和停車看交通方式。) 的字，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的下緣",
+          "Link(交通方式) 的字，到TextEditor(兩個小時做一張可以帶回家的小板凳，做法來自 Li)的下緣"
+        ]
+      }
+    },
+    {
+      "state": "正在寫的字",
+      "ours": {
+        "example": "richtext-writing",
+        "in": [
+          30,
+          258,
+          340,
+          228
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "contacts-edit-note",
+        "in": [
+          30,
+          424,
+          340,
+          112
+        ]
+      },
+      "same": {
+        "TextEditor(借用須知) 的字": "TextEditor(附註) 的字"
+      },
+      "because": {
+        "加入和編輯連結": [
+          "Link(常見問題) 的字"
+        ]
+      }
+    },
+    {
+      "state": "鍵盤上面的「格式」",
+      "ours": {
+        "example": "richtext-writing",
+        "in": [
+          "Button(格式)"
+        ]
+      },
+      "ios": {
+        "picture": "https://ipcdn-web.apple.com/assets/v2/web/7597bfc5-030b-47e6-a2b8-62bd96f84d2f",
+        "from": "https://support.apple.com/zh-tw/guide/iphone/iph8580f163b/ios",
+        "sha": "ebb8263547c504c4fafa2d26e448a448be25e47443f63c03b052295105bab3cc",
+        "pixels": 445,
+        "region": [
+          19.9,
+          490,
+          402,
+          61
+        ],
+        "ground": "#ffffff",
+        "parts": [
+          {
+            "name": "簽名檔",
+            "kind": "字",
+            "at": [
+              17.1,
+              5,
+              143.6,
+              17.2
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "玻璃",
+            "kind": "底",
+            "at": [
+              212.7,
+              3.7,
+              173.5,
+              50.6
+            ],
+            "colour": "#fcfcfc",
+            "corner": 25.3
+          },
+          {
+            "name": "格式",
+            "kind": "字",
+            "at": [
+              229.2,
+              21.1,
+              34.8,
+              17.6
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "迴紋針",
+            "kind": "符號",
+            "at": [
+              290.9,
+              16.8,
+              22.6,
+              25.3
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "筆尖",
+            "kind": "符號",
+            "at": [
+              346.9,
+              17.7,
+              24.4,
+              23.5
+            ],
+            "colour": "#000000"
+          }
+        ]
+      },
+      "same": {
+        "Button(格式)": "玻璃",
+        "Button(格式) 的字": "格式"
+      },
+      "because": {
+        "「格式」按鈕": [
+          "iOS 的 迴紋針",
+          "iOS 的 筆尖",
+          "Button(格式) 的字，到Button(格式)的左邊",
+          "Button(格式) 的字，到Button(格式)的右邊"
+        ]
+      }
+    },
+    {
+      "state": "還沒寫",
+      "ours": {
+        "example": "richtext-empty",
+        "in": [
+          "Text(借用須知)"
+        ]
+      },
+      "ios": {
+        "example": "textfield-ios",
+        "in": [
+          "TextField(prompt) 的字"
+        ]
+      },
+      "same": {
+        "Text(借用須知)": "TextField(prompt) 的字"
+      }
+    }
+  ],
+  "beside": {
+    "https://ipcdn-web.apple.com/assets/v2/web/7597bfc5-030b-47e6-a2b8-62bd96f84d2f": {
+      "信的最後一行": [
+        "簽名檔"
+      ]
+    },
+    "richtext-reading/standard": {
+      "名稱是 `Section` 的標題": [
+        "Text(活動說明)"
+      ]
+    },
+    "richtext-lists-ios/standard": {
+      "名稱是 `Section` 的標題": [
+        "Text(活動說明)"
+      ]
+    },
+    "richtext-writing/standard": {
+      "名稱是 `Section` 的標題": [
+        "Text(借用須知)"
+      ],
+      "同一張表單的別的列": [
+        "底(小組名稱)",
+        "列(負責人、許家禾) 的符號"
+      ]
+    },
+    "richtext-editing/standard": {
+      "名稱是 `Section` 的標題": [
+        "Text(借用須知)"
+      ],
+      "同一張表單的別的列": [
+        "底(小組名稱)",
+        "底(負責人)"
+      ],
+      "卡片，跟「閱讀」的一樣": [
+        "TextEditor(借用須知)"
+      ]
+    },
+    "richtext-empty/standard": {
+      "`Section` 下面的說明": [
+        "Text(會出現在預約的頁面。)"
+      ]
+    },
+    "system-screens/contacts-edit-note": {
+      "欄位的名稱，我們的在卡片外面，是 `Section` 的標題": [
+        "Text(附註)"
+      ],
+      "別的欄位": [
+        "底(新增日期)",
+        "底(新增相關聯絡人)",
+        "底(新增社群網站個人檔案)",
+        "底(新增即時訊息名稱)"
+      ]
+    },
+    "textfield-ios/standard": {
+      "`TextField` 的別的樣子，在 TextField 比": [
+        "Text(折扣)",
+        "TextField(折扣) 的字",
+        "Text(會員才有折扣。)",
+        "TextField(屋頂菜園) 的字",
+        "Button(清除文字) 的符號",
+        "線 1",
+        "線 2",
+        "Text(最多30人。)",
+        "底(天文)",
+        "Button(天文)",
+        "Button(露營)",
+        "Button(天文) 的字",
+        "Button(露營) 的字",
+        "Text(會出現在活動清單上。)",
+        "Image(錯誤) 的符號",
+        "Text(請先登入會員。)"
+      ]
+    }
+  },
+  "without": {
+    "editing": "跟「writing」一樣：沒有鍵盤，下面多了兩列"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "展開時間" : {
+      "comment" : "A VoiceOver action that opens the wheel for a time that may be missing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Time"
+          }
+        }
+      }
+    },
+    "收起時間" : {
+      "comment" : "A VoiceOver action that closes the wheel for a time that may be missing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Time"
+          }
+        }
+      }
+    },
+    "展開月曆" : {
+      "comment" : "A VoiceOver action that opens the calendar below a date that may be missing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Calendar"
+          }
+        }
+      }
+    },
+    "收起月曆" : {
+      "comment" : "A VoiceOver action that closes the calendar below a date that may be missing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Calendar"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

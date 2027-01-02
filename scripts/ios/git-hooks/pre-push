@@ -1,0 +1,3 @@
+#!/bin/sh
+# Every npm run ios:… command turns this on (scripts/ios/hook.mjs).
+exec node "$(git rev-parse --show-toplevel)/scripts/ios/check-private-terms.mjs" --push "$1" "$2"

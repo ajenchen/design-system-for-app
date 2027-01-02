@@ -1,0 +1,43 @@
+{
+  "component": "RelativeDatePicker",
+  "group": "輸入",
+  "summary": "在過濾條件裡選一段日期。",
+  "examples": [
+    {
+      "id": "menu",
+      "title": "可以選的",
+      "detail": "一列系統的選單。沒有用這個條件時是「關閉」。",
+      "tap": "due"
+    },
+    {
+      "id": "before",
+      "title": "一天以前",
+      "detail": "下面多一列選日期。",
+      "proof": true
+    },
+    {
+      "id": "range",
+      "title": "指定範圍",
+      "detail": "下面多兩列，開始和結束。改開始時，結束跟著移動，長度不變。",
+      "proof": true
+    },
+    {
+      "id": "relative",
+      "title": "相對範圍",
+      "detail": "下面多一列，寫著選好的範圍。每天跟著今天走。",
+      "proof": true
+    },
+    {
+      "id": "relative-open",
+      "title": "正在改相對範圍",
+      "detail": "點那一列，值變成主色，滾輪在下面打開：未來或過去、多少、單位。",
+      "tap": "RelativeDatePicker.range"
+    },
+    {
+      "id": "longest",
+      "title": "最長的名稱和日期",
+      "detail": "欄位的名稱是別人取的，兩個日期也都是最長的。",
+      "proof": true
+    }
+  ]
+}

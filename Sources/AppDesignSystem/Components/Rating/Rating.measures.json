@@ -1,0 +1,24 @@
+{
+  "measures": [
+    {
+      "id": "rating-star-width",
+      "pair": "給評分的星，一顆的寬度",
+      "what": "width",
+      "ios": { "example": "rating-ios", "from": "ink: Button(1 star unselected)" },
+      "ours": { "example": "rating-give", "from": "ink: Cell(器材狀況) > Button(1顆星)" },
+      "at": ["standard", "largest"]
+    },
+    {
+      "id": "rating-star-gap",
+      "pair": "給評分的星，一顆到下一顆",
+      "what": "gap-x",
+      "ios": {
+        "example": "rating-ios", "from": "ink: Button(1 star unselected)", "to": "ink: Button(2 stars unselected)"
+      },
+      "ours": {
+        "example": "rating-give", "from": "ink: Cell(器材狀況) > Button(1顆星)",
+        "to": "ink: Cell(器材狀況) > Button(2顆星)"
+      }
+    }
+  ]
+}

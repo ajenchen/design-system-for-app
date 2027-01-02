@@ -1,0 +1,22 @@
+{
+  "component": "LabeledContent",
+  "group": "顯示",
+  "summary": "一個名稱配一個值，值可以點開來改。",
+  "examples": [
+    {
+      "id": "values",
+      "title": "看資料",
+      "detail": "值只寫字，都是同一種灰。放不下時 iOS 把值移到名稱下面，不截斷；沒有值時寫「未設定」。"
+    },
+    {
+      "id": "edit",
+      "title": "點開來改",
+      "detail": "從幾個裡面選一個用 Picker，其他的進下一頁改；箭頭都由 iOS 畫。"
+    },
+    {
+      "id": "copy",
+      "title": "拷貝和連結",
+      "detail": "長按代碼可以拷貝，電話和網站直接點。"
+    }
+  ]
+}

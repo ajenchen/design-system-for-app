@@ -1,0 +1,62 @@
+{
+  "component": "Undo",
+  "group": "回饋",
+  "summary": "標題列上的還原按鈕，把剛做的事一件一件收回來。",
+  "examples": [
+    {
+      "id": "list",
+      "title": "清單",
+      "detail": "滑動移除一列，標題列就有還原；再移除一列，按兩次就都回來。要再移除一次，見「重做」；三指往右滑、搖一搖也可以。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "redo",
+      "title": "重做",
+      "detail": "按鈕的選單，裡面是「重做移除」。還有可以還原的，按住按鈕打開；都還原以後，像這裡，點一下就打開。",
+      "tap": "還原移除",
+      "waitFor": "重做移除",
+      "thenTap": "重做移除",
+      "fullScreen": true
+    },
+    {
+      "id": "detail",
+      "title": "一件東西的頁面",
+      "detail": "在「分享」的前面，自己一塊玻璃。按了以後它留著，「分享」不會移動。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo-folded"
+      ]
+    },
+    {
+      "id": "searching",
+      "title": "正在搜尋",
+      "detail": "搜尋時標題列留著，按鈕才有地方放。",
+      "tap": "搜尋喜好項目",
+      "waitFor": "關閉",
+      "fullScreen": true
+    },
+    {
+      "id": "searching-ios",
+      "title": "正在搜尋，iOS 自己的樣子",
+      "detail": "比對用：什麼都不設定時，iOS 在搜尋時把標題列收起來。",
+      "tap": "搜尋喜好項目",
+      "waitFor": "關閉",
+      "only": "test",
+      "fullScreen": true
+    },
+    {
+      "id": "sheet",
+      "title": "面板裡",
+      "detail": "在面板裡做的事，在面板裡還原。都還原以後跟打開時一樣，按「取消」就直接關掉，不再問。",
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
+    }
+  ]
+}

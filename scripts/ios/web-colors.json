@@ -1,0 +1,260 @@
+{
+ "version": "0.1.0-beta.169",
+ "hues": {
+  "blue": {
+   "bg": "var(--color-blue-1)",
+   "text": "var(--color-blue-7)"
+  },
+  "green": {
+   "bg": "var(--color-green-1)",
+   "text": "var(--color-green-7)"
+  },
+  "deep-orange": {
+   "bg": "var(--color-deep-orange-1)",
+   "text": "var(--color-deep-orange-7)"
+  },
+  "yellow": {
+   "bg": "var(--color-yellow-1)",
+   "text": "var(--color-yellow-7)"
+  },
+  "red": {
+   "bg": "var(--color-red-1)",
+   "text": "var(--color-red-7)"
+  },
+  "orange": {
+   "bg": "var(--color-orange-1)",
+   "text": "var(--color-orange-7)"
+  },
+  "amber": {
+   "bg": "var(--color-amber-1)",
+   "text": "var(--color-amber-7)"
+  },
+  "lime": {
+   "bg": "var(--color-lime-1)",
+   "text": "var(--color-lime-7)"
+  },
+  "turquoise": {
+   "bg": "var(--color-turquoise-1)",
+   "text": "var(--color-turquoise-7)"
+  },
+  "indigo": {
+   "bg": "var(--color-indigo-1)",
+   "text": "var(--color-indigo-7)"
+  },
+  "purple": {
+   "bg": "var(--color-purple-1)",
+   "text": "var(--color-purple-7)"
+  },
+  "magenta": {
+   "bg": "var(--color-magenta-1)",
+   "text": "var(--color-magenta-7)"
+  }
+ },
+ "colors": {
+  "AccentColor": [
+   "--primary",
+   "--color-blue-7",
+   "--color-blue-8"
+  ],
+  "info": [
+   "--info",
+   "--color-blue-7",
+   "--color-blue-8"
+  ],
+  "infoText": [
+   "--info-text",
+   "--color-blue-8"
+  ],
+  "success": [
+   "--success",
+   "--color-green-8"
+  ],
+  "successText": [
+   "--success-text",
+   "--color-green-8"
+  ],
+  "warning": [
+   "--warning",
+   "--color-yellow-9"
+  ],
+  "warningText": [
+   "--warning-text",
+   "--color-yellow-9"
+  ],
+  "error": [
+   "--error",
+   "--color-deep-orange-7",
+   "--color-deep-orange-8"
+  ],
+  "errorText": [
+   "--error-text",
+   "--color-deep-orange-8"
+  ],
+  "blueSubtleBackground": [
+   "--color-blue-1"
+  ],
+  "blueSubtleForeground": [
+   "--color-blue-7",
+   "--color-blue-8"
+  ],
+  "greenSubtleBackground": [
+   "--color-green-1"
+  ],
+  "greenSubtleForeground": [
+   "--color-green-7",
+   "--color-green-8"
+  ],
+  "deepOrangeSubtleBackground": [
+   "--color-deep-orange-1"
+  ],
+  "deepOrangeSubtleForeground": [
+   "--color-deep-orange-7",
+   "--color-deep-orange-8"
+  ],
+  "yellowSubtleBackground": [
+   "--color-yellow-1"
+  ],
+  "yellowSubtleForeground": [
+   "--color-yellow-7",
+   "--color-yellow-8"
+  ],
+  "redSubtleBackground": [
+   "--color-red-1"
+  ],
+  "redSubtleForeground": [
+   "--color-red-7",
+   "--color-red-9"
+  ],
+  "orangeSubtleBackground": [
+   "--color-orange-1"
+  ],
+  "orangeSubtleForeground": [
+   "--color-orange-7",
+   "--color-orange-8"
+  ],
+  "amberSubtleBackground": [
+   "--color-amber-1"
+  ],
+  "amberSubtleForeground": [
+   "--color-amber-7",
+   "--color-amber-8"
+  ],
+  "limeSubtleBackground": [
+   "--color-lime-1"
+  ],
+  "limeSubtleForeground": [
+   "--color-lime-7",
+   "--color-lime-8"
+  ],
+  "turquoiseSubtleBackground": [
+   "--color-turquoise-1"
+  ],
+  "turquoiseSubtleForeground": [
+   "--color-turquoise-7",
+   "--color-turquoise-8"
+  ],
+  "indigoSubtleBackground": [
+   "--color-indigo-1"
+  ],
+  "indigoSubtleForeground": [
+   "--color-indigo-7",
+   "--color-indigo-9"
+  ],
+  "purpleSubtleBackground": [
+   "--color-purple-1"
+  ],
+  "purpleSubtleForeground": [
+   "--color-purple-7",
+   "--color-purple-9"
+  ],
+  "magentaSubtleBackground": [
+   "--color-magenta-1"
+  ],
+  "magentaSubtleForeground": [
+   "--color-magenta-7",
+   "--color-magenta-8"
+  ]
+ },
+ "light": {
+  "--_c1": "calc(l + (1 - l) * 0.90) calc(c * 0.14) h",
+  "--_c7": "calc(l * 0.82) calc(c * 0.93) h",
+  "--_c8": "calc(l * 0.62) calc(c * 0.82) h",
+  "--_c9": "calc(l * 0.44) calc(c * 0.65) h",
+  "--color-amber-1": "oklch(from var(--color-amber-6) var(--_c1))",
+  "--color-amber-6": "oklch(0.79 0.16 76)",
+  "--color-amber-7": "oklch(from var(--color-amber-6) var(--_c7))",
+  "--color-amber-8": "oklch(from var(--color-amber-6) var(--_c8))",
+  "--color-blue-1": "oklch(from var(--color-blue-6) var(--_c1))",
+  "--color-blue-6": "oklch(0.54 0.22 258)",
+  "--color-blue-7": "oklch(from var(--color-blue-6) var(--_c7))",
+  "--color-blue-8": "oklch(from var(--color-blue-6) var(--_c8))",
+  "--color-deep-orange-1": "oklch(from var(--color-deep-orange-6) var(--_c1))",
+  "--color-deep-orange-6": "oklch(0.58 0.19 38)",
+  "--color-deep-orange-7": "oklch(from var(--color-deep-orange-6) var(--_c7))",
+  "--color-deep-orange-8": "oklch(from var(--color-deep-orange-6) var(--_c8))",
+  "--color-green-1": "oklch(from var(--color-green-6) var(--_c1))",
+  "--color-green-6": "oklch(0.70 0.23 142)",
+  "--color-green-7": "oklch(from var(--color-green-6) var(--_c7))",
+  "--color-green-8": "oklch(from var(--color-green-6) var(--_c8))",
+  "--color-indigo-1": "oklch(from var(--color-indigo-6) var(--_c1))",
+  "--color-indigo-6": "oklch(0.52 0.26 265)",
+  "--color-indigo-7": "oklch(from var(--color-indigo-6) var(--_c7))",
+  "--color-indigo-9": "oklch(from var(--color-indigo-6) var(--_c9))",
+  "--color-lime-1": "oklch(from var(--color-lime-6) var(--_c1))",
+  "--color-lime-6": "oklch(0.81 0.20 122)",
+  "--color-lime-7": "oklch(from var(--color-lime-6) var(--_c7))",
+  "--color-lime-8": "oklch(from var(--color-lime-6) var(--_c8))",
+  "--color-magenta-1": "oklch(from var(--color-magenta-6) var(--_c1))",
+  "--color-magenta-6": "oklch(0.57 0.24 342)",
+  "--color-magenta-7": "oklch(from var(--color-magenta-6) var(--_c7))",
+  "--color-magenta-8": "oklch(from var(--color-magenta-6) var(--_c8))",
+  "--color-orange-1": "oklch(from var(--color-orange-6) var(--_c1))",
+  "--color-orange-6": "oklch(0.73 0.17 57)",
+  "--color-orange-7": "oklch(from var(--color-orange-6) var(--_c7))",
+  "--color-orange-8": "oklch(from var(--color-orange-6) var(--_c8))",
+  "--color-purple-1": "oklch(from var(--color-purple-6) var(--_c1))",
+  "--color-purple-6": "oklch(0.52 0.20 294)",
+  "--color-purple-7": "oklch(from var(--color-purple-6) var(--_c7))",
+  "--color-purple-9": "oklch(from var(--color-purple-6) var(--_c9))",
+  "--color-red-1": "oklch(from var(--color-red-6) var(--_c1))",
+  "--color-red-6": "oklch(0.46 0.22 25)",
+  "--color-red-7": "oklch(from var(--color-red-6) var(--_c7))",
+  "--color-red-9": "oklch(from var(--color-red-6) var(--_c9))",
+  "--color-turquoise-1": "oklch(from var(--color-turquoise-6) var(--_c1))",
+  "--color-turquoise-6": "oklch(0.64 0.09 196)",
+  "--color-turquoise-7": "oklch(from var(--color-turquoise-6) var(--_c7))",
+  "--color-turquoise-8": "oklch(from var(--color-turquoise-6) var(--_c8))",
+  "--color-yellow-1": "oklch(from var(--color-yellow-6) var(--_c1))",
+  "--color-yellow-6": "oklch(0.87 0.17 90)",
+  "--color-yellow-7": "oklch(from var(--color-yellow-6) var(--_c7))",
+  "--color-yellow-8": "oklch(from var(--color-yellow-6) var(--_c8))",
+  "--color-yellow-9": "oklch(from var(--color-yellow-6) var(--_c9))",
+  "--error": "var(--color-deep-orange-6)",
+  "--error-text": "var(--color-deep-orange-7)",
+  "--info": "var(--color-blue-6)",
+  "--info-text": "var(--color-blue-7)",
+  "--primary": "var(--color-blue-6)",
+  "--success": "var(--color-green-6)",
+  "--success-text": "var(--color-green-7)",
+  "--warning": "var(--color-yellow-6)",
+  "--warning-text": "var(--color-yellow-7)"
+ },
+ "dark": {
+  "--_c1": "l c h / calc(0.12 / l)",
+  "--_c7": "calc(l + (1 - l) * 0.20) calc(c * 0.88) h",
+  "--_c8": "calc(l + (1 - l) * 0.40) calc(c * 0.65) h",
+  "--_c9": "calc(l + (1 - l) * 0.58) calc(c * 0.35) h",
+  "--color-amber-6": "oklch(0.82 0.15 76)",
+  "--color-blue-6": "oklch(0.63 0.22 258)",
+  "--color-deep-orange-6": "oklch(0.63 0.18 38)",
+  "--color-green-6": "oklch(0.73 0.23 142)",
+  "--color-indigo-6": "oklch(0.57 0.25 265)",
+  "--color-lime-6": "oklch(0.84 0.19 122)",
+  "--color-magenta-6": "oklch(0.62 0.23 342)",
+  "--color-orange-6": "oklch(0.76 0.16 57)",
+  "--color-purple-6": "oklch(0.57 0.19 294)",
+  "--color-red-6": "oklch(0.51 0.21 25)",
+  "--color-turquoise-6": "oklch(0.68 0.09 196)",
+  "--color-yellow-6": "oklch(0.89 0.17 90)"
+ }
+}

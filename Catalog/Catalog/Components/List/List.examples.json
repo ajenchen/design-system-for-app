@@ -1,0 +1,59 @@
+{
+  "component": "List",
+  "group": "清單",
+  "summary": "系統的清單，所有一列一列的內容都放在裡面。",
+  "examples": [
+    {
+      "id": "grouped",
+      "title": "一組一組",
+      "detail": "預設的樣子：每組一張卡片，補充說明放在卡片下面。"
+    },
+    {
+      "id": "plain",
+      "title": "一長串",
+      "detail": "同一種東西很多筆時用滿版的清單，捲動時標題會停在上面。"
+    },
+    {
+      "id": "edit",
+      "title": "多選和排序",
+      "detail": "按「編輯」才出現圓圈和拖曳把手，批次動作放在底部。",
+      "tap": "tripod",
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
+    },
+    {
+      "id": "sidebar",
+      "title": "側欄",
+      "detail": "寬螢幕把第一層清單放在側欄，窄螢幕自動變成第一頁。不用寫樣式，iOS 自己會換。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "middle",
+      "title": "中間那一欄",
+      "detail": "三欄時，一筆一筆的放在中間，跟「郵件」一樣。最左邊那一欄收在側欄的按鈕裡。",
+      "fullScreen": true,
+      "iphone": false,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "reports",
+      "title": "一列寫得下的都寫",
+      "detail": "iPad 和打開的 iPhone Duo 上，這是三欄的中間那一欄。還沒看過、狀態、優先順序、期限、誰負責，都在同一列。旁邊開著一件時，也能再選好幾件一起處理，那一件不會關掉。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo",
+        "duo-folded"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "measures": [
+    {
+      "id": "welcome-side",
+      "pair": "面板的左邊到標題",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "signin-account",
+        "from": "Other(AUTH_SIGN_IN_CHOICE_VIEW)",
+        "to": "Apple帳號"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "ScrollView",
+        "to": "歡迎使用…"
+      }
+    },
+    {
+      "id": "welcome-button-width",
+      "pair": "按鈕的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "Button(繼續)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "Button(繼續)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-button-middle",
+      "pair": "按鈕在面板的中間",
+      "what": "middle-x",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "ScrollView",
+        "to": "Button(繼續)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "ScrollView",
+        "to": "Button(繼續)"
+      }
+    },
+    {
+      "id": "welcome-button-below",
+      "pair": "按鈕到面板的下緣",
+      "what": "inset-bottom",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "ScrollView",
+        "to": "Button(繼續)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "ScrollView",
+        "to": "Button(繼續)"
+      }
+    },
+    {
+      "id": "welcome-top",
+      "pair": "面板的上緣到標題",
+      "what": "share-top",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "ScrollView",
+        "to": "歡迎使用…"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "ScrollView",
+        "to": "歡迎使用…"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-title-height",
+      "pair": "標題一行的高",
+      "what": "height",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "歡迎使用…"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "歡迎使用…"
+      }
+    },
+    {
+      "id": "welcome-title-point",
+      "pair": "標題到第一個重點",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "歡迎使用…",
+        "to": "Other(快速製作…)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "歡迎使用…",
+        "to": "WelcomePoint(先看哪裡借得到)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-title-message",
+      "pair": "標題到標題下面那一句",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-calendar",
+        "from": "「行事曆」的新功能",
+        "to": "你可以使用…"
+      },
+      "ours": {
+        "example": "welcome-whats-new",
+        "from": "「社區中心」的新功能",
+        "to": "這次更新的…"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-message-point",
+      "pair": "標題下面那一句到第一個重點",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-calendar",
+        "from": "你可以使用…",
+        "to": "Other(描述你的行程…)"
+      },
+      "ours": {
+        "example": "welcome-whats-new",
+        "from": "這次更新的…",
+        "to": "WelcomePoint(每週消息)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-point-height",
+      "pair": "一個重點有多高",
+      "what": "height",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "Other(輕鬆共享…)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "WelcomePoint(先看哪裡借得到)"
+      }
+    },
+    {
+      "id": "welcome-point-point",
+      "pair": "重點到重點",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "Other(快速製作…)",
+        "to": "Other(輕鬆共享…)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "WelcomePoint(先看哪裡借得到)",
+        "to": "WelcomePoint(快到期會提醒你)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-symbol-left",
+      "pair": "重點的左邊到符號",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-news",
+        "from": "Other(Top Stories You Can Trust…)",
+        "to": "first ink: Other(Top Stories You Can Trust…)"
+      },
+      "ours": {
+        "example": "welcome-whats-new",
+        "from": "WelcomePoint(每週消息)",
+        "to": "first ink: WelcomePoint(每週消息)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-symbol-top",
+      "pair": "重點的上緣到符號",
+      "what": "inset-top",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-news",
+        "from": "Other(Top Stories You Can Trust…)",
+        "to": "first ink: Other(Top Stories You Can Trust…)"
+      },
+      "ours": {
+        "example": "welcome-whats-new",
+        "from": "WelcomePoint(每週消息)",
+        "to": "first ink: WelcomePoint(每週消息)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-symbol-size",
+      "pair": "同一個報紙符號的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-news",
+        "from": "first ink: Other(Top Stories You Can Trust…)"
+      },
+      "ours": {
+        "example": "welcome-whats-new",
+        "from": "first ink: WelcomePoint(每週消息)"
+      },
+      "at": [
+        "standard",
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-text-left",
+      "pair": "重點的左邊到字",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-news",
+        "from": "Other(Top Stories You Can Trust…)",
+        "to": "last ink: Other(Top Stories You Can Trust…)"
+      },
+      "ours": {
+        "example": "welcome-whats-new",
+        "from": "WelcomePoint(每週消息)",
+        "to": "ink: 每週消息"
+      }
+    },
+    {
+      "id": "welcome-text-left-largest",
+      "pair": "最大字級時重點的左邊到字",
+      "what": "inset-left",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-calendar",
+        "from": "Other(描述你的行程…)",
+        "to": "last ink: Other(描述你的行程…)"
+      },
+      "ours": {
+        "example": "welcome-whats-new",
+        "from": "WelcomePoint(每週消息)",
+        "to": "ink: 每週消息"
+      },
+      "at": [
+        "largest"
+      ]
+    },
+    {
+      "id": "welcome-content-button",
+      "pair": "捲軸的下緣到按鈕",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "Other(垂直捲軸, 1頁)",
+        "to": "Button(繼續)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "Other(垂直捲軸, 1頁)",
+        "to": "Button(繼續)"
+      }
+    },
+    {
+      "id": "welcome-points-button",
+      "pair": "最後一個重點到按鈕，按鈕在內容最後的時候",
+      "what": "gap-y",
+      "ios": {
+        "example": "system-screens",
+        "screen": "welcome-reminders",
+        "from": "Other(強大的整理功能…)",
+        "to": "Button(繼續)"
+      },
+      "ours": {
+        "example": "welcome-first-start",
+        "from": "WelcomePoint(跟鄰居一起做東西)",
+        "to": "Button(繼續)"
+      },
+      "at": [
+        "largest"
+      ]
+    }
+  ]
+}

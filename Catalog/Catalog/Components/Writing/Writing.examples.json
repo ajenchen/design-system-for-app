@@ -1,0 +1,27 @@
+{
+  "component": "Writing",
+  "group": "基礎",
+  "summary": "按鈕、錯誤、空畫面、沒有值、日期和數字怎麼寫。",
+  "examples": [
+    {
+      "id": "buttons",
+      "title": "按鈕和開關",
+      "detail": "打勾的是建議的寫法。單獨看就要知道會怎樣。"
+    },
+    {
+      "id": "problems",
+      "title": "錯誤和空的",
+      "detail": "說發生什麼、可以怎麼辦。"
+    },
+    {
+      "id": "nothing",
+      "title": "沒有值的時候",
+      "detail": "看是什麼意思，照 iOS 用的詞。"
+    },
+    {
+      "id": "numbers",
+      "title": "日期和數字",
+      "detail": "都由系統寫，換語言和地區會自己變。小字是程式的寫法。"
+    }
+  ]
+}

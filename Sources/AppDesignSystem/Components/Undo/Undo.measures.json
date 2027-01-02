@@ -1,0 +1,80 @@
+{
+  "measures": [
+    {
+      "id": "undo-width",
+      "pair": "標題列上一顆按鈕的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "reminders-select",
+        "from": "Button(完成)"
+      },
+      "ours": {
+        "example": "undo-list",
+        "from": "Button(還原移除)"
+      }
+    },
+    {
+      "id": "undo-height",
+      "pair": "標題列上一顆按鈕的高",
+      "what": "height",
+      "ios": {
+        "example": "system-screens",
+        "screen": "reminders-select",
+        "from": "Button(完成)"
+      },
+      "ours": {
+        "example": "undo-list",
+        "from": "Button(還原移除)"
+      }
+    },
+    {
+      "id": "undo-beside-width",
+      "pair": "還原旁邊那一顆的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "reminders-select",
+        "from": "Button(完成)"
+      },
+      "ours": {
+        "example": "undo-detail",
+        "from": "Button(分享⋯)"
+      }
+    },
+    {
+      "id": "undo-sheet-beside-width",
+      "pair": "在面板裡，還原旁邊那一顆的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "contacts-new",
+        "from": "Button(完成)"
+      },
+      "ours": {
+        "example": "undo-sheet",
+        "from": "Button(借用)"
+      }
+    },
+    {
+      "id": "undo-beside-gap",
+      "pair": "各自一塊玻璃的兩顆，中間空多少",
+      "what": "gap-x",
+      "ios": {
+        "example": "system-screens",
+        "screen": "reminders-root",
+        "from": "Button(新增列表)",
+        "to": "Button(編輯)"
+      },
+      "ours": {
+        "example": "undo-detail",
+        "from": "Button(還原歸還)",
+        "to": "Button(分享⋯)"
+      },
+      "except": {
+        "duo": "按鈕在時間那一欄裡上下排，中間由系統空：「提醒事項」的 `reminders-list` 和我們的都是22",
+        "duo-folded": "按鈕在時間那一欄裡上下排，中間由系統空：「提醒事項」的 `reminders-list` 和我們的都是22"
+      }
+    }
+  ]
+}

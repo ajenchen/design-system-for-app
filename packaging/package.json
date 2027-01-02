@@ -1,0 +1,34 @@
+{
+  "name": "@qijenchen/app-design-system",
+  "version": "0.1.0",
+  "description": "SwiftUI components for iPhone, iPad and iPhone Duo (iOS 26 and later), as a Swift package that installs with npm.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajenchen/design-system-for-app.git"
+  },
+  "homepage": "https://github.com/ajenchen/design-system-for-app#readme",
+  "keywords": ["swiftui", "ios", "ipados", "design-system", "swift-package"],
+  "bin": {
+    "app-design-system": "cli/app-design-system.mjs",
+    "app-design-system-init": "cli/init.mjs",
+    "app-design-system-update": "cli/update.mjs"
+  },
+  "exports": {
+    "./storybook": {
+      "types": "./storybook/stories.d.ts",
+      "default": "./storybook/stories.js"
+    },
+    "./storybook/library": {
+      "types": "./storybook/library.d.ts",
+      "default": "./storybook/library.js"
+    },
+    "./storybook/library.css": "./storybook/library.css",
+    "./generate-stories": "./tools/generate-stories.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
