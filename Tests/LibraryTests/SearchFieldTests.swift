@@ -4,16 +4,16 @@ import XCTest
 /// What iOS shows of a search by itself, and what has to be written for it.
 @MainActor
 final class SearchFieldTests: XCTestCase {
-    /// A search tab has no field on iPhone unless `searchable` says where. As soon as iOS shows one by itself this fails:
-    /// then the place goes, and its line in TabBar.spec.md.
+    /// A search tab shows no field on iPhone unless `searchable` says where: iOS keeps one that is as wide as the page and
+    /// has no height. As soon as iOS shows it by itself this fails: then the place goes, and its line in TabBar.spec.md.
     func testSearchTabNeedsAPlaceForItsField() throws {
         for (place, count) in [(SearchTab.Place.drawer, 1), (.automatic, 0), (.tabs, 0)] {
             let places = Places(), shown = try Shown(SearchTab(place: place, places: places))
             defer { shown.close() }
             XCTAssertTrue(Shown.waits { places.frames["words"] != nil }, "\(place): the tab did not open")
             Shown.wait(1)
-            let fields = shown.all(UISearchTextField.self).filter { isSeen($0, in: shown.window) }
-            XCTAssertEqual(fields.count, count, "\(place): \(fields)")
+            let fields = shown.all(UISearchTextField.self)
+            XCTAssertEqual(fields.filter { isSeen($0, in: shown.window) }.count, count, "\(place): \(fields)")
         }
     }
 
@@ -34,7 +34,8 @@ final class SearchFieldTests: XCTestCase {
 
     private func isSeen(_ view: UIView, in window: UIWindow) -> Bool {
         let isShown = sequence(first: view, next: \.superview).allSatisfy { !$0.isHidden && $0.alpha > 0.01 }
-        return isShown && view.bounds.width > 44 && window.bounds.contains(view.convert(view.bounds, to: window))
+        let isLarge = view.bounds.width > 44 && view.bounds.height > 20
+        return isShown && isLarge && window.bounds.contains(view.convert(view.bounds, to: window))
     }
 }
 
