@@ -61,7 +61,7 @@ if [ "$device" = all ]; then
 fi
 
 case $device in
-  iphone) model="iPhone 18 Pro" ;;
+  iphone) model="iPhone 18 Pro Max" ;;
   ipad) model="iPad Air 11-inch (M4)" ;;
   duo) model="iPhone Duo" hinge=180 ;;
   duo-half) model="iPhone Duo" hinge=110 ;;
@@ -75,6 +75,8 @@ simulator() {
     .key as \$runtime | .value[] | select(.name == \$name) + {runtime: \$runtime}] |
     (map(select(.runtime | endswith(\$ios))) | last) // last // empty | $2"
 }
+[ -n "$(simulator "$model" .udid)" ] ||
+  xcrun simctl create "$model" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${ios//./-}" || true
 udid=$(simulator "$model" .udid)
 [ -n "$udid" ] ||
   { echo "There is no simulator called $model. Add it in Xcode: Window, Devices and Simulators." >&2; exit 1; }
