@@ -133,6 +133,24 @@ extension NSAttributedString {
         return result
     }
 
+    /// Words that were copied without formats get the look of what is typed where they come, also its list. A line of them
+    /// that has a marker already is in the list of that one only:
+    /// https://developer.apple.com/documentation/uikit/uitextpasteitem/defaultattributes
+    func withWrittenMarkers(in list: NSTextList?) -> NSAttributedString {
+        guard let list else { return self }
+        let all = string as NSString, words = NSMutableAttributedString(attributedString: self)
+        var place = 0
+        while place < length {
+            let line = all.paragraphRange(for: NSRange(location: place, length: 0))
+            let style = attribute(.paragraphStyle, at: place, effectiveRange: nil) as? NSParagraphStyle
+            if style?.textLists.last === list, ListMarker.at(startOf: all.substring(with: line)) != nil {
+                words.addAttribute(.paragraphStyle, value: NSParagraphStyle.line(of: nil), range: line)
+            }
+            place = NSMaxRange(line)
+        }
+        return words
+    }
+
     /// For Chinese, iOS puts another font in the place of the one that was set, and keeps that one beside it.
     private static func intent(in look: [NSAttributedString.Key: Any]) -> InlinePresentationIntent? {
         let fonts = [look[.font], look[NSAttributedString.Key("NSOriginalFont")]].compactMap { $0 as? UIFont }

@@ -706,8 +706,7 @@ final class TextBehaviourTests: XCTestCase {
             paste()
             XCTAssertTrue(isShown(both), app.debugDescription)
             XCTAssertTrue(text().hasSuffix("鞋子\n手套\n鞋子"), text())
-            // Taken back, nothing of it stays. The marker in front of it is a step too.
-            app.typeKey("z", modifierFlags: .command)
+            // Taken back once, nothing of it stays, as in iOS.
             app.typeKey("z", modifierFlags: .command)
             XCTAssertTrue(isShown(before), app.debugDescription)
         }

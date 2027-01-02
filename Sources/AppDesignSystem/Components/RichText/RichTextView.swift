@@ -424,9 +424,12 @@ final class RichTextModel: NSObject {
             // What was done to another text is not taken back in this one.
             view.undoManager?.removeAllActions()
         }
-        if view.textStorage.length == 0 {
+        // Nothing in a last line without words says how the next one looks, and iOS asks again only when the cursor moves.
+        // It may be there already: https://developer.apple.com/documentation/uikit/uitextview/typingattributes
+        let end = view.endOfWords, last = (view.text as NSString).paragraphRange(for: NSRange(location: end, length: 0))
+        if view.selectedRange.location == end, last.location == end {
             view.typingAttributes = AttributedString.look(
-                .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: nil)
+                .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: view.list(of: last))
             )
         }
     }
@@ -478,7 +481,8 @@ final class RichTextModel: NSObject {
         item.deleteCharacters(in: NSRange(location: 0, length: taken))
         item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
         let place = max(line.location, cursor.location - taken)
-        replace(line, with: item, cursor: place, look: look)
+        // A typed marker comes back before it goes. What is pasted goes at once, as in iOS.
+        replace(line, with: item, cursor: place, look: look, isNext: pasted != nil)
         guard pasted != nil else { return }
         // iOS still sets the cursor after a paste, and in front of the line when that is another one by then.
         let all = view.text
@@ -498,10 +502,11 @@ final class RichTextModel: NSObject {
     }
 
     private func replace(
-        _ words: NSRange, with new: NSAttributedString, cursor: Int, look: [NSAttributedString.Key: Any]
+        _ words: NSRange, with new: NSAttributedString, cursor: Int, look: [NSAttributedString.Key: Any],
+        isNext: Bool = false
     ) {
         guard let view else { return }
-        view.change {
+        view.change(isNext: isNext) {
             view.put(new, in: words, cursor: cursor, look: look)
             view.arrangeLists(next: cursor == view.textStorage.length ? look : [:])
         }
@@ -892,7 +897,10 @@ extension RichTextModel: UITextPasteDelegate {
         _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
         combineItemAttributedStrings itemStrings: [NSAttributedString], for textRange: UITextRange
     ) -> NSAttributedString {
-        let new = itemStrings.reduce(into: AttributedString()) { $0 += $1.stored }
+        // What is moved within the text has its own lists.
+        let typed = dragged == nil ? self.view?.typingAttributes.list : nil
+        let items = itemStrings.map { $0.withWrittenMarkers(in: typed) }
+        let new = items.reduce(into: AttributedString()) { $0 += $1.stored }
         guard let view else { return new.shown(at: size) }
         let before = view.textRange(from: view.beginningOfDocument, to: textRange.start)
         let cursor = before.flatMap { view.text(in: $0) }?.utf16.count ?? 0
@@ -934,7 +942,7 @@ extension RichTextModel: UITextPasteDelegate {
         guard let own, let marker = ListMarker.at(startOf: String(new.characters.prefix { !$0.isNewline }))
         else { return words }
         // The marker that iOS draws is not one of the words that somebody has copied.
-        let isWritten = itemStrings.first { $0.length > 0 }
+        let isWritten = items.first { $0.length > 0 }
             .map { $0.attributes(at: 0, effectiveRange: nil).list == nil } ?? false
         // The line begins its list once it is there: what iOS puts in front of it would be an item without words.
         if isAtStart, hasWholeLines || (isWritten && !isInList) {
