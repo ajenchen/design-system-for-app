@@ -104,7 +104,7 @@ public struct ItemRow<Leading: View, Details: View, Trailing: View>: View {
         }
         .accessibilityElement(children: .combine)
         .spec("ItemRow", label: title, tokens: [.spacing("ItemRow.gap", RowMetrics.pictureToText)], usage: usage)
-        .linkArrow(as: isFromTop ? .fromTop : .asInList)
+        .linkArrow(as: DragTrial.without.contains("arrow") ? nil : isFromTop ? .fromTop : .asInList)
     }
 
     /// What people receive has its name in semibold, read or not: Mail, Messages, Phone.

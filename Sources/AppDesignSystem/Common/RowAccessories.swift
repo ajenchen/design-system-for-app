@@ -1,3 +1,4 @@
+import SpecRecorder
 import SwiftUI
 import UIKit
 
@@ -17,7 +18,7 @@ private struct RowAccessoryPoint: View {
     @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
-        if list.isList {
+        if list.isList, !DragTrial.without.contains("marks") {
             // As wide as the row: it becomes narrower when the circles come in, and that is when they have to move.
             RowAccessoryMover(isEditing: editMode?.wrappedValue.isEditing == true, prominence: prominence)
                 // Nobody sees it. It only says how high: `testMarksStayWhenARowIsMoved`.
@@ -117,6 +118,7 @@ final class RowAccessoryView: UIView {
             // Once the editing is over, what comes is no mark of it.
             if isNew, cell.marks.isEmpty { continue }
             if abs(view.center.y - head) > 0.1 {
+                if DragTrial.isMoving { DragTrial.note("ours: a mark of \(Int(cell.bounds.height)) from \(Int(view.center.y)) to \(Int(head))") }
                 // A new one is on its way in from the side. It does not come down from the middle as well.
                 if isNew { UIView.performWithoutAnimation { view.center.y = head } } else { view.center.y = head }
             }

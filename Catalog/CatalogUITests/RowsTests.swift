@@ -279,6 +279,62 @@ final class RowsTests: XCTestCase {
         }
     }
 
+    /// Trial: the third row goes to the top, again and again, with rows of iOS alone and with ours.
+    func testTrialDrag() throws {
+        let isWanted = try ScreenRecorder.isWanted("layout-drag")
+        try XCTSkipUnless(isWanted, "Not this run")
+        let start = Date.now
+        let recorder = try ScreenRecorder("layout-drag", scene: "drag/ours")
+        let kinds = ["ours", "ios", "noReader", "noMarks", "noGrip", "noHeight", "noArrow", "noSpec", "iosChanging", "iosHeight"]
+        var counts: [String: [String: Int]] = [:]
+        for round in 1...5 {
+            for kind in kinds {
+                for go in 1...4 where Date.now.timeIntervalSince(start) < 1_500 {
+                    let notes = FileManager.default.temporaryDirectory.appending(path: "drag.txt")
+                    try? FileManager.default.removeItem(at: notes)
+                    let what = (try? drag(kind, with: recorder)) ?? "stopped"
+                    counts[kind, default: [:]][what, default: 0] += 1
+                    print("WAYS drag \(kind) \(round).\(go): \(what)")
+                    // Two that went well for each, to compare.
+                    guard what != "moved" || round == 1 && go < 3 else { continue }
+                    let lines = ((try? String(contentsOf: notes, encoding: .utf8)) ?? "nothing was written").split(separator: "\n")
+                    for line in lines { print("WAYS drag   \(line.prefix(1_500))") }
+                }
+            }
+            print("WAYS drag after round \(round): \(counts)")
+        }
+    }
+
+    /// What became of it, in one word for each finger.
+    private func drag(_ kind: String, with recorder: ScreenRecorder) throws -> String {
+        let app = recorder.app
+        try recorder.restart(scene: "drag/\(kind)")
+        app.navigationBars.buttons["編輯"].firstMatch.tap()
+        let before = try rows(in: app, once: { $0.count == 3 && $0.allSatisfy(\.hasGrip) })
+        guard before.count == 3, let grip = before[2]["line.horizontal.3"] else { return "no grips" }
+        func order(_ rows: [Row]) -> [String] { rows.sorted { $0.cell.minY < $1.cell.minY }.map { $0.texts.first?.name ?? "" } }
+        let names = order(before)
+        func point(_ y: CGFloat) -> XCUICoordinate {
+            app.window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: before[2].cell.minX + grip.midX, dy: y))
+        }
+        var said: [String] = []
+        for _ in 1...2 {
+            point(before[2].cell.minY + grip.midY).press(
+                forDuration: 0.6, thenDragTo: point(before[0].cell.minY + 10), withVelocity: .slow, thenHoldForDuration: 0.6
+            )
+            pause(1)
+            guard app.state == .runningForeground else { return (said + ["stopped"]).joined(separator: ", ") }
+            let after = try rowsNow(in: app), now = order(after)
+            let top = after.map(\.cell.minY).min() ?? 0
+            let isStill = abs(top - before[0].cell.minY) < 1
+            if isStill, now == [names[2], names[0], names[1]] { return (said + ["moved"]).joined(separator: ", ") }
+            if isStill, now == names { said.append("stays") } else {
+                said.append("other \(after.map { "\($0.texts.first?.name ?? "") \(Int($0.cell.minY))+\(Int($0.cell.height))" })")
+            }
+        }
+        return said.joined(separator: ", ")
+    }
+
     /// What a menu in such a list offers is drawn by iOS, with the tick of a switch: as in a list without our rows.
     func testMenusStay() throws {
         var menus: [[String]] = []
