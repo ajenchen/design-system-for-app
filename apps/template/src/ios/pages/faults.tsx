@@ -1,10 +1,17 @@
 import type { StoryObj } from '@storybook/react-vite'
-import { aboutStoryId, devices, devicesOf, exampleStoryId, faultSet, isProof, isFromTest, isRepair, repairOf, walkOf, type Example, type Fault } from '../graph.ts'
+import { aboutStoryId, devices, devicesOf, exampleStoryId, faultSet, isProof, isFromTest, isRepair, repairOf, walkOf, type Decided, type Example, type Fault } from '../graph.ts'
 import { components } from './library.ts'
 import { Facts, JumpLink, Page, Picture, StoryLink } from './parts.tsx'
 import { Inline } from './Prose.tsx'
 
 const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後', written: '打完字以後', chosen: '選了三列以後' }
+
+/** What the user said about it. One that is about one component stands in its specification. */
+function Decision({ of: decision }: { of?: Decided }) {
+  if (!decision) return '還沒有決定'
+  if ('words' in decision) return `「${decision.words}」（${decision.date}）`
+  return <>寫在 <StoryLink story={aboutStoryId(decision.spec)}>{decision.spec}</StoryLink> 的「不是 iOS 給的」</>
+}
 
 /** One place where iOS is broken: how it looks there, and what the library does instead. */
 function FaultSection({ fault }: { fault: Fault }) {
@@ -23,7 +30,7 @@ function FaultSection({ fault }: { fault: Fault }) {
           return (
             <li key={story}>
               <StoryLink story={story} className="block">
-                <Picture isWhole story={isFromTest(look) ? walkOf(story) : story} screen={look} alt={`${title}：${name}`} />
+                <Picture isWhole story={isFromTest(look) ? walkOf(story, device) : story} screen={look} alt={`${title}：${name}`} />
                 <span className="document-label document-gap-tight block">{name}</span>
               </StoryLink>
             </li>
@@ -34,6 +41,7 @@ function FaultSection({ fault }: { fault: Fault }) {
         facts={[
           ['iOS 的寫法', <Inline about="iOS">{native}</Inline>],
           ['我們改用', <Inline>{instead}</Inline>],
+          ['使用者的決定', <Decision of={set?.decided?.find(({ for: ids }) => ids.includes(id))} />],
           ['看到的版本', `iOS ${seen}`],
           ['用在', usedBy.map((name, index) => (
             <span key={name}>{index > 0 && '、'}<StoryLink story={aboutStoryId(name)}>{name}</StoryLink></span>

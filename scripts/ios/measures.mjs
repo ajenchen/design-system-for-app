@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { devices, faultSet, layoutSet } from '../../apps/template/src/ios/graph.ts'
+import { devices, devicesOf, exampleName, faultSet, layoutSet, repairOf } from '../../apps/template/src/ios/graph.ts'
 import { bottom, flat, holds, right, toRect } from './boxes.mjs'
 import { codeOf } from './definitions.mjs'
 import { keeper } from './kept.mjs'
@@ -37,6 +37,12 @@ const ofOne = {
   lines: (place, picture) => picture().lines(place),
   corner: (place, picture) => picture().corner(place),
 }
+/** How clearly one colour is seen on another, as WCAG counts it: 1 is not at all. */
+const contrast = (...colours) => {
+  const light = (one) => one / 255 <= 0.04045 ? one / 255 / 12.92 : ((one / 255 + 0.055) / 1.055) ** 2.4
+  const [low, high] = colours.map(([red, green, blue]) => 0.2126 * light(red) + 0.7152 * light(green) + 0.0722 * light(blue)).sort((a, b) => a - b)
+  return (high + 0.05) / (low + 0.05)
+}
 /** The colour of what is drawn, and of what it is drawn on. */
 const colours = {
   colour: (place, picture) => hex(picture().colour(place)),
@@ -47,6 +53,12 @@ const colours = {
   'colour-around': (place, picture) => hex(picture().colourAt(place, -0.08)),
 }
 const kinds = { ...between, ...ofOne, ...colours }
+/** What only says whether iOS is still broken: `still` in IOSFaults.examples.json. */
+const ofFaults = {
+  contrast: (place, picture) => contrast(picture().colour(place), picture().ground(place)),
+  // In percent of the pixels: whether two texts are drawn in the same way.
+  unlike: (a, b, picture) => picture().unlike(a, b),
+}
 /** Whether it says how far one thing is from another. */
 export const isDistance = ({ what }) => what in between
 export const isColour = ({ what }) => what in colours
@@ -130,7 +142,8 @@ function inner(nodes) {
  *
  * `到期前收到提醒` is the text that says this, `…` in it stands for the rest. `Button(關閉)` has a type and its label or
  * identifier; for `Cell(投影機)`, that has none, it is the smallest that holds something with that name. `Tag(可借用)` is a
- * component of ours. `Cell(投影機) > Image` is the picture in that cell. Exactly one has to fit.
+ * component of ours. `Cell(投影機) > Image` is the picture in that cell. Exactly one has to fit. `Cell(#3)` is the third from
+ * above, for a page that shows the same words twice.
  */
 function find(end, screen) {
   let scope = { children: [screen.system] }
@@ -141,7 +154,9 @@ function find(end, screen) {
     const wantedType = type ?? (inside.some((one) => one.type === step) ? step : 'Text')
     const wantedName = name ?? (wantedType === step ? undefined : step)
     const ofType = inside.filter((one) => one.type === wantedType && one.frame[2] > 0 && one.frame[3] > 0)
-    let fitting = wantedName ? inner(ofType.filter(isNamed(wantedName))) : inner(ofType)
+    const [, turn] = /^#(\d+)$/.exec(wantedName) ?? []
+    let fitting = turn ? inner(ofType).sort((a, b) => a.frame[1] - b.frame[1]).slice(turn - 1, turn)
+      : wantedName ? inner(ofType.filter(isNamed(wantedName))) : inner(ofType)
     if (fitting.length === 0 && wantedName) {
       fitting = inner(ofType.filter((one) => flat(one).some((other) => other !== one && isNamed(wantedName)(other))))
     }
@@ -158,6 +173,12 @@ function find(end, screen) {
     scope = found
   }
   return found
+}
+
+/** How many there are, for what iOS does not show at all. */
+function count(end, { system }) {
+  const [, type, name] = /^(\w+)\((.+)\)$/.exec(end)
+  return inner(flat(system).filter((one) => one.type === type && isNamed(name)(one))).length
 }
 
 /** What we draw ourselves is not in the tree of iOS, so its place says in which cell it is. */
@@ -230,8 +251,8 @@ const stateOf = ({ faults, missing }) => (faults.length > 0 ? 'different' : miss
 
 const ask = keeper(import.meta.url)
 
-/** @param source The folder of the recordings. */
-export function measureAll(measures, source) {
+/** What measures one thing on one screen. `source` is the folder of the recordings. */
+function measuring(source) {
   const pages = new Map()
   /** What is on a screen, and its picture, which is only read when a measure needs it. */
   const read = (path) => {
@@ -244,19 +265,57 @@ export function measureAll(measures, source) {
     return pages.get(path)
   }
   /** How long it is, or `undefined` when nobody recorded that screen yet. */
-  const measureOne = ({ example, screen, from, to }, what, device, at, isIOS) => {
+  return ({ example, screen, from, to }, what, device, at, isIOS) => {
     const name = !screen ? at : at === 'standard' ? screen : `${screen}-${at}`
     const path = join(source, example + devices[device].suffix, `${name}.json`)
     if (!existsSync(path)) return undefined
     return ask(path, [from, to, what, isIOS], () => {
       const [shown, picture] = read(path)
+      if (what === 'count') return count(from, shown)
       const ends = [from, to].filter(Boolean).map((end) => locate(end, shown, picture))
       if (isIOS) for (const { node } of ends) refuseOurs(node, shown)
       const places = ends.map(({ place }) => place)
-      const result = what in between ? between[what](...places) : kinds[what](...places, picture)
+      const result = (kinds[what] ?? ofFaults[what])(...places, picture)
       return typeof result === 'number' ? Math.round(result * 100) / 100 : result
     })
   }
+}
+
+/**
+ * Whether iOS is still broken where we do it another way: `still` of a fault says what is measured on the page that is only
+ * iOS, and under or over which number it is broken. On the page with our way the same has to be right, or the measure
+ * would never say that Apple has repaired it.
+ */
+export function measureFaults({ examples }, source) {
+  const measureOne = measuring(source)
+  return examples.filter((one) => one.still?.what).map((fault) => {
+    const { id, usedBy, look: at = 'standard', still: { on = ['iphone'], what, under, over, from, to } } = fault
+    const isBroken = (value) => (under === undefined ? value > over : value < under)
+    const result = { id: exampleName(faultSet, id), usedBy, what, values: [], faults: [], missing: [] }
+    for (const device of on) for (const page of [fault, examples.find((one) => one.id === repairOf(id))]) {
+      if (!page || !devicesOf(page).includes(device)) {
+        if (page === fault) result.faults.push(`${devices[device].title} 沒有錄這一頁，still 的 on 寫錯了`)
+        continue
+      }
+      const [example, side] = [exampleName(faultSet, page.id), page === fault ? 'iOS' : '我們']
+      try {
+        const value = measureOne({ example, from, to }, what, device, at, page === fault)
+        if (value === undefined) result.missing.push(`${example}${devices[device].suffix}/${at}`)
+        else result.values.push(`${devices[device].title} ${side} ${value}`)
+        if (value === undefined || isBroken(value) === (page === fault)) continue
+        result.faults.push(page === fault ? `${devices[device].title} 量到 ${value}，iOS 修好了。打開「iOS 壞掉的地方」看一次：真的好了，就拿掉我們的做法、這一頁和規格那一列；還是壞的，就換一個量得到的地方`
+          : `${devices[device].title} 上我們的也量到 ${value}，所以 iOS 修好了也看不出來`)
+      } catch (error) {
+        result.faults.push(`${devices[device].title} ${side}：${error.message}`)
+      }
+    }
+    return result
+  })
+}
+
+/** @param source The folder of the recordings. */
+export function measureAll(measures, source) {
+  const measureOne = measuring(source)
   return measures.map(measureThis).map((one) => ({ ...one, state: stateOf(one) }))
 
   function measureThis(measure) {

@@ -6,7 +6,8 @@
 //   node scripts/ios/measured.mjs --release                                            what is only listed fails as well
 //   node scripts/ios/measured.mjs --selftest                                           rows that are right, and broken ones
 //
-// It fails when ours differs, when a thing is not where the measure says, when what should be from iOS is ours, and when a
+// It fails when ours differs, when a thing is not where the measure says, when what should be from iOS is ours, when iOS is
+// no longer broken where we do it another way (`still` in IOSFaults.examples.json), and when a
 // specification says another number, also outside its tables, or a name that does not exist, or speaks of a device on which
 // nothing was looked at.
 // What nobody recorded yet fails only with --complete, before a release and on main, when GitHub keeps it: `isKept`.
@@ -15,10 +16,10 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { inOneLine, needsProof, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
-import { devices } from '../../apps/template/src/ios/graph.ts'
+import { devices, faultSet } from '../../apps/template/src/ios/graph.ts'
 import { bottom, flat, toRect } from './boxes.mjs'
 import { components, isKept, needsAll, recordings } from './definitions.mjs'
-import { measureAll, readMeasures } from './measures.mjs'
+import { measureAll, measureFaults, readMeasures } from './measures.mjs'
 import { readJson, root, specifications } from './project.mjs'
 import { devicesOfProof, hasScreen, hasTest, unseenDevices } from './proofs.mjs'
 
@@ -136,6 +137,22 @@ function toTheEdgesOfAnOpenDuo() {
   }
 }
 
+/** How many faults and missing screens it finds where a button of iOS is lost: `iOS` and `ours` are what the two pages show. */
+function ofFaults(iOS, ours, still = { what: 'count', under: 1, from: 'Button(刪除)' }) {
+  const source = mkdtempSync(join(tmpdir(), 'measured-'))
+  try {
+    for (const [name, children] of Object.entries({ 'iosfaults-lost': iOS, 'iosfaults-lost-ours': ours }).filter(([, children]) => children)) {
+      mkdirSync(join(source, name))
+      const page = { screen: [0, 0, 402, 874], system: { type: 'Application', frame: [0, 0, 402, 874], children } }
+      writeFileSync(join(source, name, 'standard.json'), JSON.stringify(page))
+    }
+    const [{ faults, missing }] = measureFaults({ examples: [{ id: 'lost', still }, { id: 'lost-ours' }] }, source)
+    return [faults.length, missing.length]
+  } finally {
+    rmSync(source, { recursive: true })
+  }
+}
+
 function selftest() {
   const { id } = readMeasures()[0]
   const link = '[Lists](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「one sentence」'
@@ -160,6 +177,11 @@ function selftest() {
   ]
   for (const [expected, ours, basis] of cases) assert.equal(row(ours, basis), expected, `${ours}｜${basis}`)
   assert.deepEqual(toTheEdgesOfAnOpenDuo(), [106, 22], '打開的 iPhone Duo，到螢幕右邊和下面的距離')
+  const [button, edge] = [[{ type: 'Button', label: '刪除', frame: [300, 100, 60, 44] }], { what: 'inset-right', over: 50, from: 'Application', to: 'Button(刪除)' }]
+  for (const [what, found, ...given] of [
+    ['iOS 還是壞的', [0, 0], [], button], ['iOS 修好了', [1, 0], button, button], ['我們的也壞了', [1, 0], [], []], ['沒有錄', [0, 1], undefined, button],
+    ['超過才算壞', [1, 0], button, button, edge], ['找不到要量的', [1, 0], [], button, edge], ['不錄這一頁的裝置', [1, 0], [], button, { ...edge, on: ['duo'] }],
+  ]) assert.deepEqual(ofFaults(...given), found, what)
   const wrongOutside = (line, results = [{ ios: '35', ours: '35' }]) =>
     unfounded([{ name: 'Example', text: `## 怎麼排\n\n${line}` }], [], [{ id, component: 'Example', results }], () => [18]).length
   for (const [line, number] of [[`卡片離上一張卡片 35，最大字級也是（實測：${id}）`, 35], [`離多遠（實測：${id}）：\n\n| 小標題 | 35；捲動時不變 |`, 35], ['「關於本機」18（`settings-about`）', 18]]) {
@@ -168,7 +190,7 @@ function selftest() {
   }
   assert.equal(wrongOutside('第5張圖，40個，iOS 26.0 到 27.0，4.5:1，`spacing: 8`'), 0, '不是距離的數字')
   assert.equal(wrongOutside('卡片離上一張卡片 42', []), 0, '還沒有錄影，不知道對不對')
-  console.log(`自我檢查：${cases.filter(([expected]) => !expected).length} 種對的沒事，沒有驗證、在別的裝置上驗證和不對的都找到`)
+  console.log(`自我檢查：${cases.filter(([expected]) => !expected).length} 種對的沒事，沒有驗證、在別的裝置上驗證和不對的都找到；iOS 修好了會說`)
 }
 
 if (process.argv.includes('--selftest')) {
@@ -187,7 +209,9 @@ const print = (title, lines) => lines.length > 0 && console.log([`\n${title}：$
 const mine = measures.filter(({ component }) => isWanted(component))
 print('量過的', mine.map(({ component, id, pair, results }) =>
   [`${component}｜${id}｜${pair}`, ...results.map(({ place, ios, ours, isSame }) => `${place} iOS ${ios}、我們 ${ours}${isSame ? '' : '  ✗'}`)].join('｜')))
-const missing = [...new Set(mine.flatMap((one) => one.missing))]
+const broken = components.filter(({ component }) => component === faultSet).flatMap((set) => measureFaults(set, recorded)).filter(({ usedBy }) => usedBy.some(isWanted))
+print('iOS 還是壞的', broken.map(({ id, what, values }) => [id, what, ...values].join('｜')))
+const missing = [...new Set([...mine, ...broken].flatMap((one) => one.missing))]
 print('還沒有錄影', missing)
 const named = new Set(written.flatMap(({ text }) => text.match(/[a-z][a-z0-9-]+/g)))
 const unused = mine.filter(({ id }) => !named.has(id)).map(({ component, id }) => `${component}｜${id}`)
@@ -209,6 +233,7 @@ const nameless = [...new Set(recordings.filter(({ component }) => isWanted(compo
 print('填了字卻沒有名稱、或名稱讀兩次的欄位', nameless)
 const wrong = [
   ...mine.flatMap(({ component, id, faults }) => faults.map((fault) => `${component}｜${id}：${fault}`)),
+  ...broken.flatMap(({ id, faults }) => faults.map((fault) => `${id}：${fault}`)),
   ...[...problems, ...elsewhere].filter(({ name }) => isWanted(name)).map(({ text }) => text),
 ]
 print('不對的', wrong)

@@ -2,6 +2,37 @@
   "component": "IOSFaults",
   "group": "iOS 壞掉的地方",
   "summary": "規格說 iOS 自己壞掉的地方，只用 iOS 的程式重現一次；後面一個是同一個畫面，換成我們的做法。",
+  "decided": [
+    {
+      "words": "其他部分都是確認符合 iOS 定義就保留我們的",
+      "date": "2027-01-02",
+      "for": [
+        "date-too-wide",
+        "menu-disabled",
+        "field-name",
+        "chinese-italic",
+        "chart-height",
+        "filled-button",
+        "spinner-in-button",
+        "small-button",
+        "swipe-largest",
+        "writing-in-title",
+        "search-scopes",
+        "tab-accessory",
+        "apple-button",
+        "list-beside-sidebar",
+        "list-beside-picture",
+        "list-comes-back"
+      ]
+    },
+    {
+      "spec": "Menu",
+      "for": [
+        "swipe-question",
+        "swipe-question-list"
+      ]
+    }
+  ],
   "examples": [
     {
       "id": "date-too-wide",
@@ -16,7 +47,13 @@
       "look": "largest",
       "devices": [
         "ipad"
-      ]
+      ],
+      "still": {
+        "what": "inset-left",
+        "under": 10,
+        "from": "Cell(取件日)",
+        "to": "Text(取件日)"
+      }
     },
     {
       "id": "date-too-wide-ours",
@@ -33,7 +70,8 @@
       "usedBy": [
         "Slider"
       ],
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": "testSliderWithBounds"
     },
     {
       "id": "menu-disabled",
@@ -42,10 +80,14 @@
       "native": "`Button(…, systemImage:) {}.disabled(true)` 或 `Menu(…, systemImage:) { … }.disabled(true)` 放在 `List` 裡",
       "instead": "整列就是按鈕：加 `.labelStyle(.fadesWhenDisabled)`，字跟上下的列對齊。有底色的按鈕：`.labelStyle(.titleAndIcon)` 就會變淡。",
       "usedBy": [
-        "Button",
-        "PhotosPicker"
+        "Button"
       ],
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": {
+        "what": "contrast",
+        "over": 3,
+        "from": "Cell(#4) > Image"
+      }
     },
     {
       "id": "menu-disabled-ours",
@@ -61,7 +103,12 @@
       "usedBy": [
         "TextField"
       ],
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": {
+        "what": "count",
+        "under": 2,
+        "from": "TextField(電子郵件)"
+      }
     },
     {
       "id": "number-keys",
@@ -74,7 +121,8 @@
         "FilterEditor"
       ],
       "look": "end",
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": "testNumberKeys"
     },
     {
       "id": "chinese-italic",
@@ -85,7 +133,13 @@
       "usedBy": [
         "RichText"
       ],
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": {
+        "what": "unlike",
+        "under": 1,
+        "from": "ink: Cell(#3)",
+        "to": "ink: Cell(#6)"
+      }
     },
     {
       "id": "chinese-italic-ours",
@@ -102,7 +156,12 @@
         "Chart"
       ],
       "seen": "27.3",
-      "look": "largest"
+      "look": "largest",
+      "still": {
+        "what": "height",
+        "under": 100,
+        "from": "Other(1)"
+      }
     },
     {
       "id": "chart-height-ours",
@@ -119,7 +178,12 @@
       "usedBy": [
         "Button"
       ],
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": {
+        "what": "contrast",
+        "under": 3,
+        "from": "Cell(借用) > Image"
+      }
     },
     {
       "id": "filled-button-ours",
@@ -135,7 +199,12 @@
       "usedBy": [
         "Button"
       ],
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": {
+        "what": "contrast",
+        "under": 3,
+        "from": "Button(#1) > ProgressView"
+      }
     },
     {
       "id": "spinner-in-button-ours",
@@ -152,7 +221,12 @@
         "Button"
       ],
       "seen": "27.3",
-      "look": "largest"
+      "look": "largest",
+      "still": {
+        "what": "height",
+        "over": 100,
+        "from": "Button(更新中⋯)"
+      }
     },
     {
       "id": "small-button-ours",
@@ -171,7 +245,12 @@
       ],
       "seen": "27.3",
       "look": "largest",
-      "swipe": "三腳架"
+      "swipe": "三腳架",
+      "still": {
+        "what": "count",
+        "under": 1,
+        "from": "Button(刪除)"
+      }
     },
     {
       "id": "writing-in-title",
@@ -183,7 +262,8 @@
         "ItemHeader"
       ],
       "look": "written",
-      "seen": "27.3"
+      "seen": "27.3",
+      "still": "testWritingInTitle"
     },
     {
       "id": "chosen-rows",
@@ -201,6 +281,7 @@
         "ipad",
         "duo"
       ],
+      "still": "testChosenRows",
       "look": "chosen"
     },
     {
@@ -215,7 +296,12 @@
       "seen": "27.3",
       "swipe": "投影機",
       "waitFor": "刪除",
-      "thenTap": "刪除"
+      "thenTap": "刪除",
+      "still": {
+        "what": "count",
+        "under": 1,
+        "from": "Button(確定刪除)"
+      }
     },
     {
       "id": "swipe-question-ours",
@@ -237,7 +323,13 @@
       "seen": "27.3",
       "swipe": "投影機",
       "waitFor": "刪除",
-      "thenTap": "刪除"
+      "thenTap": "刪除",
+      "still": {
+        "what": "inset-top",
+        "under": 100,
+        "from": "Application",
+        "to": "Popover"
+      }
     },
     {
       "id": "tip-in-toolbar",
@@ -252,7 +344,17 @@
       "devices": [
         "ipad",
         "duo"
-      ]
+      ],
+      "still": {
+        "on": [
+          "iphone",
+          "ipad",
+          "duo"
+        ],
+        "what": "count",
+        "under": 1,
+        "from": "Text(只看附近的器材)"
+      }
     },
     {
       "id": "tip-in-toolbar-ours",
@@ -274,7 +376,16 @@
       "devices": [
         "ipad",
         "duo"
-      ]
+      ],
+      "still": {
+        "on": [
+          "duo"
+        ],
+        "what": "inset-left",
+        "under": 0,
+        "from": "List(側邊欄)",
+        "to": "SegmentedControl"
+      }
     },
     {
       "id": "search-scopes-ours",
@@ -296,7 +407,13 @@
         "TabBar"
       ],
       "seen": "27.3",
-      "look": "largest"
+      "look": "largest",
+      "still": {
+        "what": "inset-top",
+        "under": 1,
+        "from": "around: Text(語音導覽：認識月球)",
+        "to": "ink: Text(語音導覽：認識月球)"
+      }
     },
     {
       "id": "tab-accessory-ours",
@@ -314,7 +431,8 @@
         "SignIn"
       ],
       "seen": "27.3",
-      "look": "dark"
+      "look": "dark",
+      "still": "testAppleButtonInDark"
     },
     {
       "id": "apple-button-ours",
@@ -337,7 +455,17 @@
       "devices": [
         "ipad",
         "duo"
-      ]
+      ],
+      "still": {
+        "on": [
+          "ipad",
+          "duo"
+        ],
+        "what": "gap-x",
+        "under": 16,
+        "from": "List(側邊欄)",
+        "to": "Cell(三腳架)"
+      }
     },
     {
       "id": "list-beside-sidebar-ours",
@@ -364,7 +492,18 @@
       "devices": [
         "ipad",
         "duo"
-      ]
+      ],
+      "still": {
+        "on": [
+          "iphone",
+          "ipad",
+          "duo"
+        ],
+        "what": "gap-x",
+        "under": 12,
+        "from": "Image(架好的望遠鏡)",
+        "to": "Cell(三腳架)"
+      }
     },
     {
       "id": "list-beside-picture-ours",
@@ -387,7 +526,8 @@
       ],
       "seen": "27.3",
       "look": "end",
-      "fullScreen": true
+      "fullScreen": true,
+      "still": "testListComesBack"
     },
     {
       "id": "list-comes-back-ours",

@@ -7,6 +7,8 @@
 //   3. something of our own without a basis: a row of 「不是 iOS 給的」, which is also the page 「我們自己做的地方」 of the Storybook, and a line
 //      of Swift that chooses what iOS decides (swift-rules.mjs) without a comment that says why
 //   4. something of the web design system, or that was taken out, and is there again
+//   5. a place where iOS is broken that nobody has looked at in this iOS, that our way does not name, or that nothing would
+//      turn red for when Apple has repaired it. Whether it has: `ios:measured` and the UI tests
 //
 //   node scripts/ios/basis.mjs [component …]     (all, or only these)
 //   node scripts/ios/basis.mjs --quotes          compares the quotations of Apple with its pages, and what it writes about iPhone Duo with
@@ -18,7 +20,7 @@
 // API is called and what a component is made of are no rules: `isNoRule`. `ios:measured` checks the numbers in 「從 iOS 拿的」.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
-import { faultSet, isProof } from '../../apps/template/src/ios/graph.ts'
+import { exampleName, faultSet, isProof, isRepair } from '../../apps/template/src/ios/graph.ts'
 import { allowedByUser, cellsOf, jobHeading, levelIn, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
 import { codeOf, components, products, recordings } from './definitions.mjs'
 import { inCode, nothing, tableIn } from './job-table.mjs'
@@ -365,6 +367,34 @@ const isBack = (file) => withoutAdvice(file).lines.flatMap((text, index) => gone
 
 const fromApp = ({ lines }) => lines.flatMap((text, index) => (/\bapp\.(?:coordinate\(|swipe[A-Z]|frame\b|windows\b)/.test(text) ? [{ index, fault: '從 app 算', text }] : []))
 
+// 5. Where iOS is broken
+
+const iOS = readFileSync(join(root, 'scripts/ios/ios-version'), 'utf8').trim()
+const nameOfFault = /iosfaults-[a-z0-9]+(?:-[a-z0-9]+)*/g
+const faultNames = new Set(components.filter(({ component }) => component === faultSet).flatMap((set) => set.examples.map(({ id }) => exampleName(faultSet, id))))
+const isFaultSet = ({ path }) => basename(path) === `${faultSet}.examples.json`
+/** A line of the definition of each fault, with what is wrong with that fault. */
+const ofFaults = (wrong) => ({ lines }) => {
+  const set = JSON.parse(lines.join('\n'))
+  const at = (id) => Math.max(0, lines.findIndex((line) => line.trim().startsWith(`"id": "${id}"`)))
+  return wrong(set).map(({ id, fault }) => ({ index: at(id), fault, text: lines[at(id)] }))
+}
+const faultsOf = ({ examples }) => examples.filter((one) => !isRepair(one))
+const seenElsewhere = ofFaults((set) => faultsOf(set).filter(({ seen }) => seen !== iOS).map(({ id, title, seen }) => ({ id, fault: `「${title}」是在 iOS ${seen} 看的，現在是 ${iOS}` })))
+/** Each component that does it another way names the fault, in its specification or beside the Swift. */
+const unnamed = ofFaults((set) => faultsOf(set).flatMap(({ id, usedBy, still }) => [
+  ...usedBy.filter((name) => !named.get(name)?.has(exampleName(faultSet, id))).map((name) => ({ id, fault: `${name} 的規格和程式都沒有寫 ${exampleName(faultSet, id)}` })),
+  ...(still?.what || hasTest(still ?? '') ? [] : [{ id, fault: still ? `沒有 ${still} 這個測試` : '沒有 still：iOS 修好了，也沒有東西會紅' }]),
+]))
+/** What the user decided is about faults that are there. What a specification says instead stands in the row with the fault. */
+const wrongDecisions = ofFaults(({ examples, decided = [] }) => decided.flatMap(({ for: ids, words, date, spec }) => ids.flatMap((id) => {
+  if (!examples.some((one) => one.id === id)) return [{ id, fault: `使用者決定的是 ${id}，沒有這一個` }]
+  const isSaid = spec ? specifications.get(spec)?.some((line) => line.includes(exampleName(faultSet, id)) && /使用者 \d{4}-\d\d-\d\d：「/.test(line)) : words && date
+  return isSaid ? [] : [{ id, fault: spec ? `${spec} 規格那一列沒有使用者的話和日期` : '沒有使用者的話或日期' }]
+})))
+const named = new Map()
+const goneFaults = ({ lines }) => lines.flatMap((text, index) => (text.match(nameOfFault) ?? []).filter((name) => !faultNames.has(name)).map((name) => ({ index, fault: `沒有 ${name} 這一頁`, text })))
+
 // The files
 
 const isSpec = ({ path }) => path.endsWith('.spec.md')
@@ -393,6 +423,18 @@ const checks = [
     title: '測試從 app 算的', find: fromApp, isFor: ({ path }) => /^Catalog\/CatalogUITests\/(?!ExampleTests)/.test(path),
     help: '寫 `app.window`。打開的 iPhone Duo 上，app 自己的 frame 還是直的：手指到別的地方，測試什麼都沒碰到也會過。',
   },
+  {
+    title: 'iOS 換了，壞掉的地方還沒有再看過的', find: seenElsewhere, isFor: isFaultSet,
+    help: `打開 Storybook「iOS 壞掉的地方」的那一個，看「iOS 本來的樣子」在 iOS ${iOS} 上還壞不壞。還是壞的：seen 改成 ${iOS}。好了：拿掉我們的做法、這一頁和規格那一列。`,
+  },
+  {
+    title: '我們跟 iOS 不一樣，卻沒有說是 iOS 哪裡壞掉的', find: (file) => [...unnamed(file), ...wrongDecisions(file)], isFor: isFaultSet,
+    help: '用了別的做法的元件，規格那一列或程式旁邊寫 iosfaults-…；沒有用，就從 usedBy 拿掉。still 怎麼寫：apps/template/src/ios/graph.ts 的 `Fault`。',
+  },
+  {
+    title: '寫著 iOS 壞掉，已經沒有那一頁的', find: goneFaults, isFor: ({ path }) => path.startsWith('Sources/'),
+    help: 'iOS 修好了才會沒有那一頁：我們的做法也拿掉。只是改了名字，就改過來。',
+  },
 ]
 const specifications = new Map()
 const owner = (path) => /\/(?:Components|Products)\/([^/]+)\//.exec(path)?.[1] ??
@@ -408,6 +450,9 @@ function readFiles() {
     .filter((path) => !path.includes('/generated/') && existsSync(join(root, path)))
     .map((path) => ({ path, lines: readFileSync(join(root, path), 'utf8').split('\n') }))
   for (const { path, lines } of files.filter(isSpec)) specifications.set(basename(path, '.spec.md'), lines)
+  for (const { path, lines } of files.filter(({ path }) => path.startsWith('Sources/'))) {
+    for (const name of lines.join('\n').match(nameOfFault) ?? []) named.set(owner(path), (named.get(owner(path)) ?? new Set()).add(name))
+  }
   readAPI(files)
   return files
 }
@@ -545,7 +590,7 @@ function selftest() {
     const isIt = found.length === 1 && found[0].index === line - 1 && found[0].fault.startsWith(fault)
     if (!isIt) problems.push(`${what}: wanted line ${line} ${fault}, found ${found.map((one) => `line ${one.index + 1} ${one.fault}`).join(', ') || 'nothing'}`)
   }
-  problems.push(...breakRealRows(files), ...breakJobs(files), ...breakOwn(files), ...breakQuotations())
+  problems.push(...breakRealRows(files), ...breakJobs(files), ...breakOwn(files), ...breakFaults(files), ...breakQuotations())
   for (const problem of problems) console.log(problem)
   console.log(`${isRight.length} right, ${isWrong.length} broken: ${problems.length === 0 ? 'all as they should be' : `${problems.length} problems`}`)
   if (problems.length > 0) process.exitCode = 1
@@ -567,6 +612,23 @@ function breakOwn(files) {
   const count = (change) => ownTables({ path, lines: change(lines.join('\n')).split('\n') }).length
   const cases = [[(text) => text, 0], [(text) => text.replace('| 使用者：分類色 |', '| 比較好看 |'), 1], [(text) => text.replace('使用者：分類色 |', '使用者：字重 |'), 1], [(text) => text.replace('## 不是 iOS 給的', '## 別的'), 1]]
   return cases.flatMap(([change, wanted], index) => (count(change) === wanted ? [] : [`The table of what is ours, ${index}: ${count(change)} instead of ${wanted}`]))
+}
+
+/** The first fault, after another iOS has come, without the name in its specification, without anything that turns red, and decided without the words. */
+function breakFaults(files) {
+  const { path, lines } = files.find(isFaultSet)
+  const wrong = (change) => {
+    const set = JSON.parse(lines.join('\n'))
+    change(set.examples.find(({ seen }) => seen), set)
+    return faultsIn([{ path, lines: JSON.stringify(set, undefined, 2).split('\n') }])
+  }
+  const cases = [[() => {}, 0], [(one) => { one.seen = '27.2' }, 1], [(one) => { one.usedBy.push('Tag') }, 1], [(one) => { delete one.still }, 1], [(one) => { one.still = 'testNothing' }, 1],
+    [(_, set) => { set.decided.push({ for: ['nothing'], words: '好', date: '2027-01-02' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], words: '好' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], spec: 'Tag' }) }, 1]]
+  const line = '| 名稱 | iosfaults-nothing、iosfaults-field-name |'
+  return [
+    ...cases.flatMap(([change, wanted], index) => (wrong(change).length === wanted ? [] : [`The places where iOS is broken, ${index}: ${wrong(change).length} instead of ${wanted}`])),
+    ...goneFaults({ lines: [line] }).length === 1 ? [] : ['A fault that is gone was not found in a specification'],
+  ]
 }
 
 /** A quotation can only differ in signs, spaces and capitals. */

@@ -22,7 +22,10 @@ export const devicesOf = (definition: { devices?: string[]; iphone?: boolean }):
 
 export type Example = { id: string; title: string; detail: string; proof?: boolean; only?: string; tap?: string; press?: string; swipe?: string; pull?: string; waitFor?: string; thenTap?: string; fullScreen?: boolean; devices?: string[]; iphone?: boolean }
 
-export type Component = { component: string; group: string; summary: string; examples: Example[] }
+export type Component = { component: string; group: string; summary: string; examples: Example[]; decided?: Decided[] }
+
+/** What the user decided about some of the places where iOS is broken: his words and the day, or the specification that has them. */
+export type Decided = { for: string[] } & ({ words: string; date: string } | { spec: string })
 
 /**
  * The set of examples that shows where iOS itself is broken. It is no component: it has a page of its own instead of a
@@ -33,7 +36,10 @@ export const faultSet = 'IOSFaults'
 export const repairOf = (id: string) => `${id}-ours`
 export const isRepair = ({ id }: { id: string }) => id.endsWith(repairOf(''))
 /** What the test of a fault recorded besides the looks of its page, and what that shows: `look` of a fault. */
-export const walkOf = (name: string) => `${name}-walk`
+export const walkOf = (name: string, device: Device = 'iphone') => {
+  const { suffix } = devices[device]
+  return `${name.slice(0, name.length - suffix.length)}-walk${suffix}`
+}
 export const isFromTest = (look?: string) => ['end', 'written', 'chosen'].includes(look ?? '')
 /** The set of whole screens that iOS draws alone. The measures of the specifications compare our screens with them. */
 export const layoutSet = 'IOSLayout'
@@ -70,6 +76,11 @@ export type Fault = Example & {
   usedBy: string[]
   /** The version of iOS in which somebody saw it. */
   seen: string
+  /**
+   * What turns red when Apple has repaired it: a test, or a measure of the page that is only iOS, as in a measures.json. It is
+   * broken `under` or `over` a number. `contrast`, `count` and `unlike` are only for this; `on` is an iPhone when nothing is said.
+   */
+  still: string | { on?: Device[]; what: string; under?: number; over?: number; from: string; to?: string }
   /** The look that shows it, when the standard one does not. Its own test scrolled to the `end`, has `written` or `chosen`: `walkOf`. */
   look?: 'dark' | 'largest' | 'end' | 'written' | 'chosen'
 }

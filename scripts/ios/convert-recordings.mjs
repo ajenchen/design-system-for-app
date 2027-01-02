@@ -563,7 +563,7 @@ const missing = recordings.filter(({ name }) => !existsSync(join(source, name, '
 const present = recordings.filter((one) => !missing.includes(one))
 /** What only the test of a fault shows: `look` in graph.ts. */
 const walks = present.filter(({ look }) => isFromTest(look))
-  .map((one) => ({ ...one, name: walkOf(one.name), story: walkOf(one.story), graph: { nodes: { [one.look]: {} } } }))
+  .map((one) => ({ ...one, name: walkOf(one.name, one.device), story: walkOf(one.story, one.device), graph: { nodes: { [one.look]: {} } } }))
   .filter(({ name, look }) => existsSync(join(source, name, `${look}.json`)))
 rmSync(target, { recursive: true, force: true })
 mkdirSync(target, { recursive: true })

@@ -289,6 +289,16 @@ export class Picture {
     return best
   }
 
+  /** How many of a hundred pixels differ from those of another place, both counted from their corner at the top left. */
+  unlike(one, other) {
+    const [here, there] = [this.pixels(one), this.pixels(other)]
+    let count = 0
+    for (let y = 0; y < here.down; y += 1) {
+      for (let x = 0; x < here.across; x += 1) if (apart(this.at(here.left + x, here.top + y), this.at(there.left + x, there.top + y)) > least) count += 1
+    }
+    return (count / (here.across * here.down)) * 100
+  }
+
   /** The number of lines of a text: groups of rows of pixels that have something, with at least 2 of free room between them. */
   lines(place) {
     let [count, end] = [0, -Infinity]

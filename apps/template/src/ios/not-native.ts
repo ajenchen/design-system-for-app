@@ -198,7 +198,7 @@ export const needsProof = (one: Taken) => numbersIn(one.value).length > 0 && !is
 type States = Record<string, { state: 'same' | 'different' | 'waiting' }>
 const answers = {
   apple: 'Apple 寫明', measured: '模擬器量過', tried: '模擬器試過或看過', 'not-seen': '模擬器量不到',
-  different: '跟 iOS 不一樣', waiting: '等錄影', open: '還沒驗證', user: '使用者決定', faults: 'iOS 壞掉等使用者決定',
+  different: '跟 iOS 不一樣', waiting: '等錄影', open: '還沒驗證', user: '使用者決定', faults: 'iOS 壞掉',
 }
 type Answer = keyof typeof answers
 
@@ -242,8 +242,8 @@ const kinds: { id: string; title: string; meaning: string; answers: (Answer | un
     meaning: '只有分類色、狀態色、主色、一列的排法、標籤的樣子和位置，還有固定的一排離卡片的距離。',
   },
   {
-    id: 'faults', title: 'iOS 壞掉，等使用者決定的', answers: ['faults'],
-    meaning: 'iOS 有，但是看不清楚、按不到或會閃退。每一項都用只有 iOS 程式的範例證明，等使用者決定要不要這樣改。',
+    id: 'faults', title: 'iOS 壞掉，用我們的做法', answers: ['faults'],
+    meaning: 'iOS 有，但是看不清楚、按不到或會閃退。每一項都用只有 iOS 程式的範例證明，使用者怎麼決定的寫在那一頁。',
   },
   { id: 'unfounded', title: '沒有依據的', answers: [undefined], meaning: '這些不能留在元件庫裡。' },
 ]
