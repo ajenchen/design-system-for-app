@@ -36,7 +36,8 @@ public struct NameField: View {
     }
 
     /// In a field that grows, iOS writes a line break for Return, in the place of what is selected. In a field with one
-    /// line Return takes nothing away. Breaks that were pasted become spaces. `nil` without a break.
+    /// line Return takes nothing away. Breaks that were pasted become spaces. `nil` without a break. The start of the name
+    /// with a break behind it, pasted over the whole name, counts as Return: the text looks the same.
     static func inOneParagraph(_ new: String, after old: String) -> (name: String, isReturn: Bool)? {
         guard let place = new.firstIndex(where: \.isNewline) else { return nil }
         let (before, behind) = (new[..<place], new[new.index(after: place)...])
