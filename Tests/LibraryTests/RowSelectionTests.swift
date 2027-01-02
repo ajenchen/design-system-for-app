@@ -150,8 +150,7 @@ final class RowSelectionTests: XCTestCase {
             XCTAssertEqual(rows.open, 2, "Beside: \(beside)")
             XCTAssertEqual(rows.column, .detail, "Beside: \(beside)")
         }
-        // iOS does both when somebody goes back.
-        rows.column = .content
+        // iOS does that when somebody goes back.
         rows.selected = []
         XCTAssertEqual(rows.chosen, [3], "Going back takes away what was chosen")
         rows.selected = []

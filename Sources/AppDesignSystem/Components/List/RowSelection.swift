@@ -12,7 +12,8 @@ import SwiftUI
 ///             .toolbar { EditListButton() }
 ///             .environment(\.editMode, $rows.editMode)
 ///     } detail: {
-///         if let item = items.first(where: { $0.id == rows.open }) { ItemPage(item).id(rows.open) } else { NoSelection("…") }
+///         // `all`: a search changes only the list.
+///         if let item = all.first(where: { $0.id == rows.open }) { ItemPage(item).id(rows.open) } else { NoSelection("…") }
 ///     }
 ///     .keepsRows($rows, of: items.map(\.id), in: group)
 ///
@@ -26,15 +27,13 @@ public struct RowSelection<ID: Hashable> {
     /// The list and the page. A button in the corner brings the groups, as in Contacts.
     public var visibility = NavigationSplitViewVisibility.doubleColumn
     /// The column of three that a small display shows. People start with the list.
-    public var column: NavigationSplitViewColumn {
-        didSet { if isChoosing, !isWide, column == .content, oldValue == .detail { returns = true } }
-    }
+    public var column: NavigationSplitViewColumn
 
     private var isWide = false
     /// There was room for a page beside the list when the list was still empty.
     private var waits = false
-    /// Somebody who is choosing goes back from the page to the list. iOS then empties what is chosen, as it takes the mark off
-    /// the row that was open.
+    /// Somebody has folded the phone while they choose, and the page lies on the list. When they go back to the list, iOS empties
+    /// what is chosen, as it takes the mark off the row that was open.
     private var returns = false
     /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
     fileprivate var emptied = 0
@@ -72,6 +71,7 @@ public struct RowSelection<ID: Hashable> {
     mutating func has(room: Bool, for ids: [ID]) {
         isWide = room
         waits = room && open == nil
+        returns = !room && isChoosing && open != nil
         if room {
             fill(with: ids)
             column = open == nil ? .content : .detail

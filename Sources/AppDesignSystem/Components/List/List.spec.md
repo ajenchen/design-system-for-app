@@ -49,6 +49,7 @@ List {
 
 ```swift
 @State private var rows = RowSelection<Item.ID>()
+@State private var group: Group? = .all                  // 三欄的，一開始就選好一組
 
 NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {     // 兩欄的，括號裡不用寫
     List(groups, selection: $group) { … }
@@ -57,9 +58,10 @@ NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: 
         .toolbar { EditListButton() }
         .environment(\.editMode, $rows.editMode)
 } detail: {
-    if let item = items.first(where: { $0.id == rows.open }) { ItemPage(item).id(rows.open) } else { NoSelection("未選取器材") }
+    // 從全部找：搜尋和過濾只換清單
+    if let item = allItems.first(where: { $0.id == rows.open }) { ItemPage(item).id(rows.open) } else { NoSelection("未選取器材") }
 }
-.keepsRows($rows, of: items.map(\.id), in: group)        // 清單現在的列；三欄的再給第一欄選的那一組
+.keepsRows($rows, of: items.map(\.id), in: group)        // 清單現在的列；三欄的再給第一欄選的那一組，換組時列還沒到，先給空的
 ```
 
 空的、載入中、失敗 → `ContentState`。一頁一頁載入 → `LoadMoreRow`。一個裝著另一個 → `DisclosureGroup`。
@@ -68,4 +70,4 @@ NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: 
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 自己打開的那一筆算不算看過 | 還是未讀，點了才算：在 `List(selection:)` 的 `set` 裡改，不看開著的是哪一筆 | 沒有：「聯絡人」在寬螢幕也自己打開一筆，那裡沒有未讀 | 是 app 打開的，沒有人點過 | 從 iOS 推導：`wide-contacts-root`；測試：testOpenRowStaysWhenChoosingIsOver；位置：不放東西 |
+| 自己打開的那一筆算不算看過 | 還是未讀，點了才算：在 `$rows.several(onTap:)` 裡改，不看開著的是哪一筆 | 沒有：「聯絡人」在寬螢幕也自己打開一筆，那裡沒有未讀 | 是 app 打開的，沒有人點過 | 從 iOS 推導：`wide-contacts-root`；測試：testOpenRowStaysWhenChoosingIsOver；位置：不放東西 |
