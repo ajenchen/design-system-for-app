@@ -51,7 +51,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - &node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: scripts/.node-version
 
@@ -88,9 +89,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: scripts/.node-version
+      - *node
 
       - run: npm ci --ignore-scripts
 
@@ -196,9 +195,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: scripts/.node-version
+      - *node
 
       - run: npm ci --ignore-scripts
 
@@ -249,9 +246,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: scripts/.node-version
+      - *node
 
       - run: node scripts/lib/registry-install-runner.mjs --isolation-self-check --mode="$MODE"
 
@@ -284,9 +279,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: scripts/.node-version
+      - *node
 
       - run: npm ci --ignore-scripts
 
@@ -357,9 +350,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: scripts/.node-version
+      - *node
 
       - run: npm ci --ignore-scripts
 
@@ -391,9 +382,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: scripts/.node-version
+      - *node
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -505,9 +494,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: scripts/.node-version
+      - *node
 
       - run: npm ci --ignore-scripts
 
