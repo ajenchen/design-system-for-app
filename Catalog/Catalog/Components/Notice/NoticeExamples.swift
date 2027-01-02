@@ -71,7 +71,11 @@ private struct LongestNotice: View {
                 }
             }
             Section("借用中") {
-                ForEach(SampleData.onLoan("telescope", "tripod")) { EquipmentRow(item: $0) }
+                ForEach(SampleData.onLoan("telescope", "tripod")) { item in
+                    ItemRow(item.name, tag: Tag("逾期", hue: .red)) {
+                        Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
+                    }
+                }
             }
         }
     }

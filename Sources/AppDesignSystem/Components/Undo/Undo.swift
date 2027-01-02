@@ -193,7 +193,20 @@ struct ShakeListener: UIViewRepresentable {
 
         var hasUndo = false { didSet { if hasUndo != oldValue { listen() } } }
 
-        override var canBecomeFirstResponder: Bool { hasUndo }
+        /// Trial. 0: as until now. 1: with a view of its own in place of the keyboard. 2: never the first responder.
+        static let way: Int = {
+            let way = UserDefaults.standard.integer(forKey: "Redo.way")
+            UserDefaults.standard.set((way + 1) % 3, forKey: "Redo.way")
+            return way
+        }()
+        private let nothing = UIView()
+
+        override var inputView: UIView? { Self.way == 1 ? nothing : nil }
+
+        override var canBecomeFirstResponder: Bool {
+            window?.accessibilityIdentifier = "way \(Self.way)"
+            return hasUndo && Self.way != 2
+        }
 
         override init(frame: CGRect) {
             super.init(frame: frame)

@@ -13,10 +13,7 @@
       "id": "popover",
       "title": "指著一顆按鈕",
       "detail": "內容不能被推開時用，箭頭指著那顆按鈕。",
-      "waitFor": "只看附近的器材",
-      "devices": [
-        "ipad"
-      ]
+      "waitFor": "只看附近的器材"
     },
     {
       "id": "title-bar",

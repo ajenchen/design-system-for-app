@@ -61,7 +61,7 @@ public final class ScreenRecorder {
     private let driver: AppDriver
     private let name: String
     private let scene: String?
-    private let folder: URL
+    public let folder: URL
     /// A flow takes the states of its first screen before it goes on.
     private var hasStatesToTake = false
     private var edges: [[String: Any]] = []
