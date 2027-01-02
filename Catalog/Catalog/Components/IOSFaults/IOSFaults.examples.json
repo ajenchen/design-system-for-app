@@ -200,6 +200,23 @@
       "look": "written"
     },
     {
+      "id": "chosen-rows",
+      "title": "選了三列，只有一列知道底色是藍的",
+      "detail": "清單在中間那一欄，選了的列底色是藍的。列尾寫這一列從 iOS 聽到的底色：只有最後點的那一列寫「底色深」。由測試 `IOSFaultTests` 每次點三列確認。",
+      "native": "`@Environment(\\.backgroundProminence)`，放在 `List(selection:)` 的列裡",
+      "instead": "每一列自己看底色：`ItemRow` 已經做好。",
+      "usedBy": [
+        "ItemRow"
+      ],
+      "seen": "27.3",
+      "fullScreen": true,
+      "iphone": false,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
       "id": "swipe-question",
       "title": "刪除前沒有問",
       "detail": "往左滑，按「刪除」。那一列馬上被收走，掛在那一列的確認框沒有出現。",

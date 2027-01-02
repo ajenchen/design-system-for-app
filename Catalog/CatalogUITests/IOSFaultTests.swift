@@ -82,6 +82,32 @@ final class IOSFaultTests: XCTestCase {
         try recorder.finish()
     }
 
+    /// Does every chosen row hear that its ground is blue now? "Views like `List` and `Table` [...] will automatically update
+    /// the background prominence of foreground views." When Apple has repaired it, the expected failure does not come and
+    /// this test fails: then `RowCell` does not have to look at the ground of each row.
+    func testChosenRows() throws {
+        let name = "iosfaults-chosen-rows"
+        try skipUnlessWanted(name, in: "IOSFaults", devices: ["ipad", "duo"], iphone: false)
+        let recorder = try ScreenRecorder("\(name)-walk", scene: "IOSFaults/chosen-rows"), app = recorder.app
+        let rows = ["三腳架", "投影機", "露營燈"].map { app.row($0) }
+        XCTAssertTrue(rows[0].waitForExistence(timeout: 10), app.debugDescription)
+        rows.forEach { $0.tap() }
+        XCTAssertTrue(app.staticTexts["已選取3件"].waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.shoot("chosen")
+        let picture = try Picture(recorder)
+        for row in rows {
+            let ground = CGRect(x: row.frame.midX, y: row.frame.maxY - 8, width: 20, height: 4)
+            XCTAssertTrue(picture.isColored(in: ground), "iOS has not made it blue, so this proves nothing")
+        }
+        let isOnBlue = NSPredicate(format: "label CONTAINS '底色深'")
+        let heard = rows.filter { $0.descendants(matching: .any).matching(isOnBlue).firstMatch.exists }.count
+        print("CHOSEN \(heard) of \(rows.count) rows hear it")
+        XCTAssertGreaterThan(heard, 0, "None of them hears it")
+        let all = { XCTAssertEqual(heard, rows.count, "A row on blue hears nothing of it") }
+        XCTExpectFailure("iOS tells only the one that was tapped last", failingBlock: all)
+        try recorder.finish()
+    }
+
     /// Can people read the last row of a list that is a little too long for the screen? When Apple has repaired it, the
     /// expected failure does not come and this test fails: then what `BarAboveList` adds below the last row goes.
     func testListComesBack() throws {

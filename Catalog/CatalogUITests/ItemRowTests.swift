@@ -130,6 +130,29 @@ final class ItemRowTests: XCTestCase {
         XCTAssertTrue(bar.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
         try recorder.shoot("chosen")
         try checkWords(rows, in: recorder)
+        // Behind a question iOS makes that blue grey, and SwiftUI goes on saying to the row that was chosen last that it is
+        // strong: its marks were black. So one with a coloured mark is chosen again. The line begins with its mark.
+        for _ in 0..<2 { title(rows[1].0, in: app).tap() }
+        let places = rows.prefix(2).map { name, _ -> (name: String, mark: CGRect, ground: CGRect) in
+            let line = app.row(name).staticTexts.matching(NSPredicate(format: "label CONTAINS '期限'")).firstMatch.frame
+            let row = app.row(name).frame
+            return (
+                name, CGRect(x: line.minX, y: line.minY, width: 15, height: 20),
+                CGRect(x: row.maxX - 40, y: row.maxY - 8, width: 20, height: 4)
+            )
+        }
+        app.buttons["刪除"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["要刪除\(rows.count)件通報嗎？"].waitForExistence(timeout: 5), app.debugDescription)
+        let picture = try Picture(recorder)
+        for (name, mark, ground) in places {
+            XCTAssertFalse(picture.isColored(in: ground), "\(name): iOS leaves it blue, so this proves nothing")
+            XCTAssertTrue(picture.isColored(in: mark), "\(name): its mark has lost its colour")
+        }
+        try recorder.shoot("asked")
+        app.buttons.matching(NSPredicate(format: "label == '刪除'")).onTop.tap()
+        for (name, _) in rows {
+            XCTAssertTrue(app.row(name).waitForNonExistence(timeout: 5), "\(name) is still there")
+        }
         // In a table a tag and a symbol stand in a cell without a row of ours. In dark mode a tint lets the blue through.
         for look in [ScreenRecorder.Look.standard, .dark] {
             try recorder.restart(look, scene: "Table/selection")

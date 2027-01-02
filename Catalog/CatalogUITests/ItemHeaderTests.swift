@@ -107,7 +107,8 @@ final class ItemHeaderTests: XCTestCase {
 
     /// On a folded iPhone Duo a long text has more lines. Opened again it has as many as at first, with no empty ones, and
     /// whoever writes goes on as in a field of iOS. The three are the ways in which a field of several lines stands in a
-    /// row: a name, a text in a form, a comment.
+    /// row: a name, a text in a form, a comment. A field of iOS alone does the same beside them and keeps its lines. When Apple
+    /// has repaired it, the expected failure does not come and this test fails: then `StaysInSight` counts no lines.
     func testFieldsCountTheirLinesAnew() throws {
         // These pages are not recorded on the open iPhone Duo, so this goes with one that is.
         try skipUnlessWanted("itemheader-thing", in: "ItemHeader", devices: ["duo"], iphone: false)
@@ -118,7 +119,7 @@ final class ItemHeaderTests: XCTestCase {
             writing[field] = try fold(around: field, in: recorder)
         }
         try recorder.restart(scene: "RichText/long-prompt")
-        let ios = try fold(around: "iOS", in: recorder, countsLines: false)
+        let ios = try fold(around: "iOS", in: recorder, isOurs: false)
         for (field, ours) in writing { XCTAssertEqual(ours, ios, "\(field): keyboard and cursor as in a field of iOS") }
     }
 
@@ -126,7 +127,7 @@ final class ItemHeaderTests: XCTestCase {
     ///
     /// - Parameter name: The label of the field, or what is written in it.
     /// - Returns: Whether the keyboard and the cursor are there each time, and where a letter goes after that.
-    private func fold(around name: String, in recorder: ScreenRecorder, countsLines: Bool = true) throws -> [String] {
+    private func fold(around name: String, in recorder: ScreenRecorder, isOurs: Bool = true) throws -> [String] {
         let app = recorder.app, words = "和堆肥工作坊，帶一盆自己種的香草回家，下雨就改在木工坊做木箱。"
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
         let field = app.descendants(matching: .any).matching(
@@ -149,10 +150,11 @@ final class ItemHeaderTests: XCTestCase {
         XCTAssertTrue(becomesTrue { field.frame.height > open + 10 }, "\(name): the narrow screen needs more lines")
         look("folded")
         try recorder.turnHinge(to: 180)
-        if countsLines {
-            let isBack = becomesTrue { abs(field.frame.height - open) <= 1 }
+        let isBack = becomesTrue { abs(field.frame.height - open) <= 1 }
+        let hasItsLines = {
             XCTAssertTrue(isBack, "\(name): \(field.frame.height) high, and \(open) before it was folded")
         }
+        if isOurs { hasItsLines() } else { XCTExpectFailure("iOS keeps the lines", failingBlock: hasItsLines) }
         look("open")
         XCTAssertEqual((field.value as? String)?.hasSuffix(words), true, "\(name): what was written is gone")
         if isWriting { app.typeText("好") }
