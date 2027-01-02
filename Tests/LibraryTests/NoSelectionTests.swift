@@ -67,6 +67,45 @@ final class NoSelectionTests: XCTestCase {
         }
     }
 
+    /// Trial: a finger that is there while the list comes back. Row 1 is chosen, with or without row 3.
+    func testTrialFingerWhileTheListComesBack() throws {
+        continueAfterFailure = true
+        let file = URL(filePath: "/tmp/rows-log.txt")
+        var wrong: [String] = []
+        for chosen in [Set([1]), [1, 3]] {
+            for step in 0..<18 {
+                let name = "\(chosen.count) chosen, \(step * 50) ms", loans = Loans(), shown = try Shown(LoansPage(loans: loans, columns: .three))
+                try choose(chosen, beside: 2, in: loans, shown, name)
+                fold(shown)
+                settle(shown, hasList: false, "\(name): the open page does not stay, so this proves nothing")
+                try? FileManager.default.removeItem(at: file)
+                take(2, from: loans, .deleted)
+                XCTAssertTrue(Shown.waits { self.list(in: shown) != nil }, name)
+                Shown.wait(Double(step) * 0.05)
+                let list = try XCTUnwrap(self.list(in: shown), name), path = IndexPath(item: 0, section: 0)
+                let cell = list.cellForItem(at: path)
+                let middle = cell.map { $0.convert(CGPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: nil) } ?? .zero
+                let isReached = shown.window.hitTest(middle, with: nil)?.isDescendant(of: list) == true
+                let isMarked = list.indexPathsForSelectedItems?.contains(path) == true, before = loans.rows.chosen
+                RowLog.say("the finger")
+                if isMarked {
+                    list.deselectItem(at: path, animated: false)
+                    list.delegate?.collectionView?(list, didDeselectItemAt: path)
+                } else {
+                    list.selectItem(at: path, animated: false, scrollPosition: [])
+                    list.delegate?.collectionView?(list, didSelectItemAt: path)
+                }
+                Shown.wait(1)
+                let isRight = loans.rows.chosen == chosen.subtracting([1])
+                print("TURN \(name): at \(middle), a finger reaches it \(isReached), marked \(isMarked), chosen \(before.sorted()) -> \(loans.rows.chosen.sorted()) \(isRight ? "right" : "WRONG")")
+                for line in ((try? String(contentsOf: file, encoding: .utf8)) ?? "no log").split(separator: "\n") { print("LOG \(line)") }
+                if !isRight { wrong.append("\(name), reached \(isReached)") }
+                shown.close()
+            }
+        }
+        XCTAssertEqual(wrong, [])
+    }
+
     private func leaveWhileChoosing(_ chosen: Set<Int>, _ columns: Columns, _ way: Way, isFoldedFirst: Bool) throws {
         let name = "\(way), \(chosen.count) chosen, \(columns), folded \(isFoldedFirst ? "before" : "after")"
         let loans = Loans(), shown = try Shown(LoansPage(loans: loans, columns: columns))
