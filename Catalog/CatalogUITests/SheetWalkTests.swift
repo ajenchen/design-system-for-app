@@ -1,3 +1,4 @@
+import SpecRecorderTesting
 import XCTest
 
 /// What Contacts of iOS does when somebody pulls down a sheet with something new in it.

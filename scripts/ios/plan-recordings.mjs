@@ -68,6 +68,8 @@ const iOSFile = 'scripts/ios/ios-version'
 
 /** How the recorder gets into the states that a recording shows. A setting of the app, such as mirrored, needs no step. */
 const statesFile = 'Sources/SpecRecorderTesting/ScreenStates.swift'
+/** What only the tests of an app use. It counts as little as the one of the catalog alone, Finding.swift. */
+const forTests = 'Sources/SpecRecorderTesting/ForTests.swift'
 function stepsInto(taken, text) {
   const [, before, cases, after] = /^([\s\S]*? {8}switch state \{\n)([\s\S]*?)(^ {8}\}\n[\s\S]*)$/m.exec(text)
   const steps = cases.split(/^(?= {8}case )/m).filter((one) => !/: break\s*$/.test(one) && taken.some((state) => one.slice(0, one.indexOf(':')).includes(`.${state}`)))
@@ -144,7 +146,7 @@ function sources(changes = new Map()) {
     ...nameless.map(({ text }) => text),
     ...[
       ...app.filter((file) => basename(file) !== 'SampleData.swift'),
-      ...files('Sources').filter((file) => file.includes('/SpecRecorder') && !file.endsWith(statesFile)),
+      ...files('Sources').filter((file) => file.includes('/SpecRecorder') && ![statesFile, forTests].some((one) => file.endsWith(one))),
       ...tests.filter((file) => basename(file) === 'ExampleTests.swift'),
     ].map(code),
     // Photos in the library are seen only where somebody chooses one, and the list of states is the same from wherever it comes.
@@ -453,7 +455,12 @@ function selftest() {
   assert.ok(byTest.length > 0 && byTest.every((name) => name.startsWith('undo-searching')), byTest.join())
   const byHelper = change(undo, (text) => text.replace('skipUnlessWanted("undo-', '_ = true; try $&'))
   assert.ok(byHelper.length > byTest.length && byHelper.every((name) => name.startsWith('undo-')), byHelper.join())
-  assert.deepEqual(change('Catalog/CatalogUITests/Finding.swift', changed), [])
+  for (const file of ['Catalog/CatalogUITests/Finding.swift', forTests]) assert.deepEqual(change(file, changed), [])
+  // That is only right as long as the recorder itself uses nothing of it.
+  const names = [...read(join(root, forTests)).matchAll(/^(?: {4}(?:func|var)|public enum) (\w+)/gm)].map(([, name]) => name)
+  const usedIn = (text) => names.filter((name) => RegExp(`(?:[\\w)\\]]\\.|\\b(?=[A-Z]))${name}\\b`).test(withoutComments(text, '//+')))
+  const recorder = files('Sources/SpecRecorderTesting').filter((file) => !file.endsWith(forTests)).map(read).join('\n')
+  assert.deepEqual([usedIn(recorder), usedIn(`${recorder}\napp.window.tap()\nPhotoLibrary.fill()\n`)], [[], ['window', 'PhotoLibrary']], `${forTests} counts for recordings too`)
   // A test that compares a page with the one of iOS opens that one first.
   const byOther = change('Catalog/Catalog/Components/Layout/LayoutExamples.swift', (text) => text.replace('case "rows-swipe": ', '$&Group {} '))
   assert.deepEqual(byOther.sort(), ['layout-rows-swipe', 'layout-rows-swipe-ios'])

@@ -1,3 +1,4 @@
+import SpecRecorderTesting
 import XCTest
 
 /// Whole screens of Apple's own apps, with the frame of everything on them. Our screens are compared with these where a
