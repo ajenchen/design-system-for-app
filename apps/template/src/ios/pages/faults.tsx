@@ -7,8 +7,7 @@ import { Inline } from './Prose.tsx'
 const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後', written: '打完字以後', chosen: '選了三列以後' }
 
 /** What the user said about it. One that is about one component stands in its specification. */
-function Decision({ of: decision }: { of?: Decided }) {
-  if (!decision) return '還沒有決定'
+function Decision({ of: decision }: { of: Decided }) {
   if ('words' in decision) return `「${decision.words}」（${decision.date}）`
   return <>寫在 <StoryLink story={aboutStoryId(decision.spec)}>{decision.spec}</StoryLink> 的「不是 iOS 給的」</>
 }
@@ -16,6 +15,7 @@ function Decision({ of: decision }: { of?: Decided }) {
 /** One place where iOS is broken: how it looks there, and what the library does instead. */
 function FaultSection({ fault }: { fault: Fault }) {
   const repair = examples.find(({ id }) => id === repairOf(fault.id))
+  const decision = set?.decided?.find(({ for: ids }) => ids.includes(fault.id))
   const { id, title, detail, native, instead, apple, usedBy, seen, look = 'standard' } = fault
   return (
     <section id={id} data-document-level={2} className="document-flow">
@@ -42,7 +42,7 @@ function FaultSection({ fault }: { fault: Fault }) {
           ['iOS 的寫法', <Inline about="iOS">{native}</Inline>],
           ['我們改用', <Inline>{instead}</Inline>],
           ...(apple ? [['Apple 怎麼寫', <Inline>{apple}</Inline>] as Fact] : []),
-          ['使用者的決定', <Decision of={set?.decided?.find(({ for: ids }) => ids.includes(id))} />],
+          decision ? ['使用者的決定', <Decision of={decision} />] : ['依據', '照 Apple 寫的推導'],
           ['看到的版本', `iOS ${seen}`],
           ['用在', usedBy.map((name, index) => (
             <span key={name}>{index > 0 && '、'}<StoryLink story={aboutStoryId(name)}>{name}</StoryLink></span>
@@ -63,7 +63,7 @@ export const faultsPage: StoryObj = {
   render: () => (
     <Page title="iOS 壞掉的地方">
       <p className="document-text">
-        iOS 有的就直接用，只有這 {faults.length} 個地方不行：照 iOS 的寫法做，畫面會壞掉。「iOS 本來的樣子」都是模擬器裡錄的，只用 iOS 的程式，沒有用到這個元件庫。每一個要不要這樣改，由使用者決定；iOS 修好了，就改回它的寫法。
+        iOS 有的就直接用，只有這 {faults.length} 個地方不行：照 iOS 的寫法做，畫面會壞掉。「iOS 本來的樣子」都是模擬器裡錄的，只用 iOS 的程式，沒有用到這個元件庫。每一個要不要這樣改，由使用者決定，或照 Apple 寫的推導；iOS 修好了，就改回它的寫法。
       </p>
       <ul className="document-list">
         {faults.map(({ id, title }) => <li key={id}><JumpLink to={id}>{title}</JumpLink></li>)}

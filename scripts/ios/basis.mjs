@@ -390,13 +390,17 @@ const unnamed = ofFaults((set) => faultsOf(set).flatMap(({ id, usedBy, still }) 
  * What the user decided is about faults that are there. What a specification says instead stands in the row with the fault.
  * He keeps our way where it fits what Apple writes, so its sentence stands there too. Whether Apple says it: `--quotes`.
  */
+const quotesApple = ({ apple }) => /\]\(https:[^「」]+\)「/.test(apple)
 const wrongDecisions = ofFaults(({ examples, decided = [] }) => decided.flatMap(({ for: ids, words, date, spec }) => ids.flatMap((id) => {
   const fault = examples.find((one) => one.id === id)
   if (!fault) return [{ id, fault: `使用者決定的是 ${id}，沒有這一個` }]
-  if (words && !/\]\(https:[^「」]+\)「/.test(fault.apple)) return [{ id, fault: '使用者說符合 iOS 定義才保留，沒有寫 Apple 的原句（apple）' }]
+  if (words && !quotesApple(fault)) return [{ id, fault: '使用者說符合 iOS 定義才保留，沒有寫 Apple 的原句（apple）' }]
   const isSaid = spec ? specifications.get(spec)?.some((line) => line.includes(exampleName(faultSet, id)) && /使用者 \d{4}-\d\d-\d\d：「/.test(line)) : words && date
   return isSaid ? [] : [{ id, fault: spec ? `${spec} 規格那一列沒有使用者的話和日期` : '沒有使用者的話或日期' }]
 })))
+/** Until the user decides, our way follows from what Apple writes, and the page says so. */
+const fromNothing = ofFaults((set) => faultsOf(set).filter((fault) => !quotesApple(fault) && !set.decided?.some(({ for: ids }) => ids.includes(fault.id)))
+  .map(({ id }) => ({ id, fault: '沒有使用者的決定（decided），也沒有寫照 Apple 哪一句推導（apple）' })))
 const named = new Map()
 const goneFaults = ({ lines }) => lines.flatMap((text, index) => (text.match(nameOfFault) ?? []).filter((name) => !faultNames.has(name)).map((name) => ({ index, fault: `沒有 ${name} 這一頁`, text })))
 
@@ -433,7 +437,7 @@ const checks = [
     help: `打開 Storybook「iOS 壞掉的地方」的那一個，看「iOS 本來的樣子」在 iOS ${iOS} 上還壞不壞。還是壞的：seen 改成 ${iOS}。好了：拿掉我們的做法、這一頁和規格那一列。`,
   },
   {
-    title: '我們跟 iOS 不一樣，卻沒有說是 iOS 哪裡壞掉的', find: (file) => [...unnamed(file), ...wrongDecisions(file)], isFor: isFaultSet,
+    title: '我們跟 iOS 不一樣，卻沒有說是 iOS 哪裡壞掉的', find: (file) => [...unnamed(file), ...wrongDecisions(file), ...fromNothing(file)], isFor: isFaultSet,
     help: '用了別的做法的元件，規格那一列或程式旁邊寫 iosfaults-…；沒有用，就從 usedBy 拿掉。still 怎麼寫：apps/template/src/ios/graph.ts 的 `Fault`。',
   },
   {
@@ -626,7 +630,7 @@ function breakOwn(files) {
   return cases.flatMap(([change, wanted], index) => (count(change) === wanted ? [] : [`The table of what is ours, ${index}: ${count(change)} instead of ${wanted}`]))
 }
 
-/** The first fault, after another iOS has come, without the name in its specification, without anything that turns red, and decided without the words. */
+/** The first fault, after another iOS has come, without the name in its specification, without anything that turns red, decided without the words, and not decided without what Apple writes. */
 function breakFaults(files) {
   const { path, lines } = files.find(isFaultSet)
   const wrong = (change) => {
@@ -634,7 +638,8 @@ function breakFaults(files) {
     change(set.examples.find(({ seen }) => seen), set)
     return faultsIn([{ path, lines: JSON.stringify(set, undefined, 2).split('\n') }])
   }
-  const cases = [[() => {}, 0], [(one) => { one.seen = '27.2' }, 1], [(one) => { one.usedBy.push('Tag') }, 1], [(one) => { delete one.still }, 1], [(one) => { one.still = 'testNothing' }, 1],
+  const undo = (one, set) => { for (const each of set.decided) each.for = each.for.filter((id) => id !== one.id) }
+  const cases = [[() => {}, 0], [undo, 0], [(one, set) => { undo(one, set); delete one.apple }, 1], [(one) => { one.seen = '27.2' }, 1], [(one) => { one.usedBy.push('Tag') }, 1], [(one) => { delete one.still }, 1], [(one) => { one.still = 'testNothing' }, 1],
     [(_, set) => { set.decided.push({ for: ['nothing'], words: '好', date: '2027-01-02' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], words: '好' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], spec: 'Tag' }) }, 1], [(one) => { one.apple = 'Apple 有寫' }, 1]]
   const line = '| 名稱 | iosfaults-nothing、iosfaults-field-name |'
   return [

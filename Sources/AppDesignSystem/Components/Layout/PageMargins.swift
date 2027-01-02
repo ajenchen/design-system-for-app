@@ -25,9 +25,8 @@ extension View {
 extension List {
     /// For a list with a `safeAreaBar`, and for one with something beside it on the same page, such as a picture: its
     /// rows stand as far from the edges as those of a list that has the page for itself.
-    /// iOS 27 leaves them only 8 or nothing there: with a bar on each side where something else takes room, such as a
-    /// sidebar, or the camera of a turned iPhone, and without a bar on the side of the picture. `segmentedBar` and
-    /// `filterBar` do this by themselves. Write it directly behind the list. Rules: Layout.spec.md.
+    /// With a bar iOS puts them against a sidebar, and without one against the picture. `segmentedBar` and `filterBar` do
+    /// this by themselves. Write it directly behind the list. Rules: Layout.spec.md.
     @MainActor public func columnMargins() -> some View {
         modifier(CardMargins())
     }

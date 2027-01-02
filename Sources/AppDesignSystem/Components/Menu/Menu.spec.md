@@ -80,8 +80,8 @@ ItemRow(item.name)
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 會先問的滑動刪除 | 一般的按鈕，加系統的紅色 `.tint(.red)` | 有：`role: .destructive`，紅色由它給 | 那一列會先被收走，掛在上面的確認框就不出現；改掛整份清單，就指著清單最上面。使用者 2027-01-02：「保留我們的，但只有「刪了不能復原」的刪除才先問，能復原的直接刪」 | iOS 壞掉：iosfaults-swipe-question、iosfaults-swipe-question-list |
-| 字級最大時往左滑 | 不改；同樣的動作長按那一列也有 | 有：`swipeActions` | 最後一顆按鈕不出現，只有一顆就一顆都沒有 | iOS 壞掉：iosfaults-swipe-largest |
+| 會先問的滑動刪除 | 一般的按鈕，加系統的紅色 `.tint(.red)` | 有：`role: .destructive`，紅色由它給 | 掛在那一列的確認框不出現；改掛整份清單，就指著清單最上面。使用者 2027-01-02：「保留我們的，但只有「刪了不能復原」的刪除才先問，能復原的直接刪」 | iOS 壞掉：iosfaults-swipe-question、iosfaults-swipe-question-list |
+| 字級最大時往左滑 | 不改；同樣的動作長按那一列也有，下一頁或「更多」也有 | 有：`swipeActions` | 最後一顆按鈕不出現，只有一顆就一顆都沒有 | iOS 壞掉：iosfaults-swipe-largest |
 
 ## 參考
 

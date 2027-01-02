@@ -37,7 +37,7 @@
     {
       "id": "date-too-wide",
       "title": "日期比整列還寬",
-      "detail": "輔助使用的大字級時，iPhone上的日期比它的位置寬，名稱被推出左邊。下面是五種輔助使用的字級：第三級起放不下，第四級起名稱被切掉。iPad 上每一級都放得下，照用 iOS 的。",
+      "detail": "輔助使用的大字級時，iPhone 上的日期比它的位置寬，名稱被推出左邊。下面是五種輔助使用的字級：第三級起放不下，第四級起名稱被切掉。iPad 上每一級都放得下，照用 iOS 的。",
       "native": "`DatePicker(…, displayedComponents: .date)` 放在 `Form` 裡",
       "instead": "換成攤開的月曆。",
       "apple": "[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「consider using a stacked layout where text appears above secondary items」，[Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers)「for dates and times, an inline calendar view」。位置小的時候，Pickers 說「Use a compact date picker when space is constrained」，但是名稱和日期分成兩行，日期還是比整列寬。",
@@ -65,9 +65,10 @@
     {
       "id": "slider-bounds",
       "title": "加上範圍，app 就當掉",
-      "detail": "按「只能選到 12 歲」，滑桿加上 `enabledBounds`，app 立刻關掉。當掉拍不到，由測試 `IOSFaultTests` 每次確認。",
+      "detail": "按「只能選到12歲」，滑桿加上 `enabledBounds`，app 立刻關掉。當掉拍不到，由測試 `IOSFaultTests` 每次確認。",
       "native": "`Slider(value:in:step:enabledBounds:)`",
       "instead": "不用這個參數。",
+      "apple": "[Slider](https://developer.apple.com/documentation/swiftui/slider/init(value:in:step:neutralvalue:enabledbounds:label:currentvaluelabel:minimumvaluelabel:maximumvaluelabel:tick:oneditingchanged:))「The range of selectable values」，[App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)「Test your app for crashes and bugs」",
       "usedBy": [
         "Slider"
       ],
@@ -100,7 +101,7 @@
       "id": "field-name",
       "title": "填了字，旁白讀不出是哪一格",
       "detail": "畫面上看不出來。上面兩格，錄下來的內容有值，沒有名稱；下面兩格前面有名稱，旁白讀得到。",
-      "native": "`TextField(\"電子郵件\", text:)`，外面沒有`LabeledContent`",
+      "native": "`TextField(\"電子郵件\", text:)`，外面沒有 `LabeledContent`",
       "instead": "另外寫 `.accessibilityLabel`。",
       "apple": "[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)「System-provided controls have generic labels by default, but you should provide more descriptive labels that convey your app’s functionality」",
       "usedBy": [
@@ -119,6 +120,7 @@
       "detail": "往上拖三次，數字鍵盤還在，它自己也沒有收起來的鍵。",
       "native": "`TextField(…).keyboardType(.numberPad)` 放在 `Form` 裡",
       "instead": "`Form` 加 `.scrollDismissesKeyboard(.immediately)`，捲動就收起來。",
+      "apple": "[scrollDismissesKeyboard](https://developer.apple.com/documentation/swiftui/view/scrolldismisseskeyboard(_:))「other kinds of scrollable content always dismiss the keyboard on a scroll」",
       "usedBy": [
         "TextField",
         "FilterEditor"
@@ -171,7 +173,7 @@
     {
       "id": "chart-height-ours",
       "title": "刻度的數字分得開",
-      "detail": "自己給高度，跟Chart的範例一樣高。",
+      "detail": "自己給高度，跟 Chart 的範例一樣高。",
       "look": "largest"
     },
     {
@@ -194,7 +196,7 @@
     {
       "id": "filled-button-ours",
       "title": "清單裡的圖示也是白的",
-      "detail": "加 `.labelStyle(.titleAndIcon)`，跟清單外面一樣。"
+      "detail": "圖示變成白的，跟清單外面一樣。"
     },
     {
       "id": "spinner-in-button",
@@ -247,7 +249,7 @@
       "title": "字級最大時少一顆按鈕",
       "detail": "往左滑第一列。平常會出現「刪除」，字級最大時只空出一塊。第二列有兩顆，字級最大時只出現第一顆。",
       "native": "`.swipeActions { Button(…) }`",
-      "instead": "滑得到的動作，長按那一列也有。",
+      "instead": "滑得到的動作，長按那一列也有，下一頁或「更多」也有。",
       "apple": "[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Offer alternatives to gestures」，[Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)「Always make context menu items available in the main interface, too」",
       "usedBy": [
         "Menu"
@@ -281,6 +283,7 @@
       "detail": "清單在中間那一欄，選了的列底色是藍的。列尾寫這一列從 iOS 聽到的底色：選了三列，三列都還是「底色淺」，iPad 和打開的 iPhone Duo 都一樣。",
       "native": "`@Environment(\\.backgroundProminence)`，放在 `List(selection:)` 的列裡",
       "instead": "每一列自己看底色：`ItemRow` 已經做好。",
+      "apple": "[backgroundProminence](https://developer.apple.com/documentation/swiftui/environmentvalues/backgroundprominence)「Views like List and Table as well as standard shape styles like ShapeStyle.selection will automatically update the background prominence of foreground views」，「The property can be read and used for custom styled elements」",
       "usedBy": [
         "ItemRow"
       ],
@@ -297,7 +300,7 @@
     {
       "id": "swipe-question",
       "title": "刪除前沒有問",
-      "detail": "往左滑，按「刪除」。那一列馬上被收走，掛在那一列的確認框沒有出現。",
+      "detail": "往左滑，按「刪除」。掛在那一列的確認框沒有出現，那一列還在。",
       "native": "`.swipeActions { Button(…, role: .destructive) { … } }.confirmationDialog(…)` 接在同一列",
       "instead": "按鈕不加 `role`，自己上紅色。",
       "usedBy": [
@@ -383,7 +386,7 @@
       "detail": "最大字級時，分頁列上面那一條沒有變高，字的上下被切掉。",
       "native": "`TabView { … }.tabViewBottomAccessory { Label(…) }`",
       "instead": "字最大到一般字級最大的一級（`xxxLarge`），輔助使用的字級按住再看放大的。",
-      "apple": "[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」；按住才放大，[Large Content Viewer](https://developer.apple.com/videos/play/wwdc2019/261/)「it's only enabled for the Accessibility text sizes」。我們本來最大到特大（`xLarge`），再大的兩級字不變大，按住也沒有，不符合；2027-01-02 已照 iOS 改。",
+      "apple": "[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」；按住才放大，[Large Content Viewer](https://developer.apple.com/videos/play/wwdc2019/261/)「it's only enabled for the Accessibility text sizes」",
       "usedBy": [
         "TabBar"
       ],
@@ -425,7 +428,7 @@
     {
       "id": "list-beside-sidebar",
       "title": "有橫條的清單太靠邊",
-      "detail": "清單下面有按鈕時，哪一邊有別的東西佔位置，卡片離那一邊就太近：iPad 和打開的 iPhone Duo，卡片貼著側欄，距離是 0。橫放的 iPhone 兩邊只剩 8（27.2 量的），沒有按鈕時是 16。",
+      "detail": "清單下面有按鈕時，iPad 和打開的 iPhone Duo 的卡片貼著側欄，距離是 0。沒有按鈕時是 20。",
       "native": "`NavigationSplitView` 右欄的 `List { … }.safeAreaBar(edge: .bottom) { … }`",
       "instead": "補回沒有按鈕時的距離。",
       "apple": "[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」。補的數字從 iOS 讀：[systemMinimumLayoutMargins](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)「the minimum layout margins expected by the system for the view controller’s root view」",
@@ -464,7 +467,7 @@
     {
       "id": "list-beside-picture",
       "title": "旁邊有圖的清單太靠近圖",
-      "detail": "清單在一頁的右半邊、左邊是圖時，卡片離圖太近：打開的 iPhone Duo 是 0，卡片貼著圖；iPad 在 iOS 27.1 是 8，27.3 是 0。自己佔整頁時兩種都是 20。",
+      "detail": "清單在一頁的右半邊、左邊是圖時，卡片貼著圖，距離是 0。自己佔整頁時，iPad 和打開的 iPhone Duo 是 20，iPhone 是 16。",
       "native": "`HStack` 裡的 `List { … }`，`ArrangementView` 裡的也一樣",
       "instead": "補回清單自己佔整頁時的距離。",
       "apple": "[Layout](https://developer.apple.com/design/human-interface-guidelines/layout)「respecting system-defined safe areas, margins, and guides」。補的數字從 iOS 讀：[systemMinimumLayoutMargins](https://developer.apple.com/documentation/uikit/uiviewcontroller/systemminimumlayoutmargins)「the minimum layout margins expected by the system for the view controller’s root view」",
