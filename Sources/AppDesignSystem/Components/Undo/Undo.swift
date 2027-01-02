@@ -49,8 +49,22 @@ private struct UndoButton: ToolbarContent {
 /// The button, and iOS: it knows at any time what the button would take back and what can be done again, and nothing else
 /// of this page. A text field keeps an undo manager of its own, so what is being written comes first.
 private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
+    @MainActor
     private final class Page {
         var isShown = false
+        var undos: Undos? {
+            didSet {
+                guard undos !== oldValue else { return }
+                undos?.pages += 1
+                oldValue?.pages -= 1
+            }
+        }
+
+        /// When the page is closed, and not when another one covers it. A moment later: it may come back at once in another
+        /// place, as where an iPhone Duo is folded.
+        deinit {
+            Task { @MainActor [undos] in undos?.pages -= 1 }
+        }
     }
 
     @Binding var undos: Undos
@@ -91,6 +105,7 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     }
 
     private func offer() {
+        page.undos = undos
         undoManager?.removeAllActions(withTarget: page)
         guard page.isShown else { return }
         if let next {

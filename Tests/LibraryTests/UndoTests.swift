@@ -18,6 +18,8 @@ final class UndoTests: XCTestCase {
         var chosen: Set<String> = []
         var text = ""
         var isCovered = false
+        var path: [String] = []
+        var isWide = false
         @ObservationIgnored var list: ScrollViewProxy?
         var names: String { things.map(\.id).joined() }
 
@@ -181,6 +183,19 @@ final class UndoTests: XCTestCase {
         XCTAssertEqual(model.things[0].note, "後來寫的", "The second time nothing changed, so it is no step")
     }
 
+    /// The page that a step was done on may be closed, and the page before it still shows the step.
+    func testStaysUntilTheLastPageIsClosed() {
+        let model = Model("甲乙")
+        model.undos.pages = 2
+        model.remove("甲")
+        model.remove("乙")
+        model.undos.takeBackLast()
+        model.undos.pages -= 1
+        XCTAssertEqual([model.undos.next?.name, model.undos.nextAgain?.name], ["移除甲", "移除乙"])
+        model.undos.pages -= 1
+        XCTAssertEqual([model.undos.next?.name, model.undos.nextAgain?.name], [nil, nil])
+    }
+
     /// ⌘Z, a shake and three fingers ask the undo manager of the window. It knows what the button would take back, and
     /// what can be done again, also where the button has taken it back.
     func testIOSTakesBackAndDoesAgain() throws {
@@ -271,6 +286,93 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(ofPage.canUndo, "This page no longer takes back what was done")
         ofPage.undo()
         XCTAssertTrue(Shown.waits { model.names == "甲乙" }, model.names)
+    }
+
+    private final class Kept {}
+
+    /// A page with something in `@State` that tells whether iOS still holds it.
+    private struct Closing: View {
+        enum Way: CaseIterable { case nothingDone, iOSAlone, ours }
+
+        let way: Way
+        let tell: (Kept) -> Void
+        @State private var kept = Kept()
+        @State private var things = UndoTests.list("甲乙")
+        @State private var undos = Undos()
+        @State private var actions: [() -> Void] = []
+        /// Most pages have it, and then a step holds it too.
+        @Environment(\.dismiss) private var dismiss
+
+        var body: some View {
+            ScrollViewReader { list in
+                List(things) { Text($0.id) }
+                    .undoButton($undos)
+                    .onAppear {
+                        tell(kept)
+                        switch way {
+                        case .nothingDone: break
+                        case .iOSAlone: actions = [{ things = [] }]
+                        case .ours: undos.run("移除") { $things.remove(["乙"])?.showing { list.scrollTo("乙") } }
+                        }
+                    }
+            }
+        }
+    }
+
+    /// Where a page keeps in `@State` something to do that uses the page, iOS alone never lets go of it once it is closed. So
+    /// a closed page with steps would stay as well, unless they are thrown away.
+    func testClosedPageIsLetGo() throws {
+        for way in Closing.Way.allCases {
+            weak var kept: Kept?
+            let model = Model("")
+            model.path = ["頁"]
+            let shown = try Shown(Opening(model: model) { Closing(way: way) { kept = $0 } })
+            XCTAssertTrue(Shown.waits { kept != nil }, "The page does not open")
+            XCTAssertTrue(
+                Shown.waits { shown.window.undoManager?.canUndo == (way == .ours) }, "iOS does not know what was done: \(way)"
+            )
+            model.path = []
+            XCTAssertEqual(Shown.waits(3) { kept == nil }, way != .iOSAlone, "Whether iOS has let go of the page: \(way)")
+            shown.close()
+        }
+    }
+
+    private struct Opening<Opened: View>: View {
+        @Bindable var model: Model
+        @ViewBuilder let opened: Opened
+
+        var body: some View {
+            NavigationStack(path: $model.path) {
+                Text("前一頁").navigationDestination(for: String.self) { _ in opened }
+            }
+        }
+    }
+
+    private struct Beside: View {
+        @Bindable var model: Model
+        @Environment(\.horizontalSizeClass) private var width
+
+        var body: some View {
+            NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
+                List(model.things) { Text($0.id) }.undoButton($model.undos)
+            } detail: {
+                Text("選一列")
+            }
+            .onChange(of: width, initial: true) { model.isWide = width == .regular }
+        }
+    }
+
+    /// The list goes to another place when an iPhone Duo is opened and folded, and what was done on it stays.
+    func testStaysWhenThePhoneIsFolded() throws {
+        let model = Model("甲乙"), shown = try Shown(Beside(model: model))
+        defer { shown.close() }
+        model.remove("乙")
+        for isWide in [true, false, true, false] {
+            shown.window.traitOverrides.horizontalSizeClass = isWide ? .regular : .compact
+            XCTAssertTrue(Shown.waits { model.isWide == isWide }, "The page does not become \(isWide ? "wide" : "narrow")")
+            Shown.wait(1)
+            XCTAssertEqual(model.undos.next?.name, "移除乙", isWide ? "Opened" : "Folded")
+        }
     }
 
     /// What is registered at the same moment iOS takes back at once. Both pages come at the same moment.

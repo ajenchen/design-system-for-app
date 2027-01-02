@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 
 /// What was done on a page and can be taken back, and what was taken back and can be done again. Rules: Undo.spec.md.
@@ -24,7 +25,9 @@ import SwiftUI
 ///     }
 ///
 /// Where the thing that it is about can go, `isPossible:` says whether it is still there.
-public struct Undos {
+@MainActor
+@Observable
+public final class Undos {
     struct Step {
         let id = UUID()
         let name: String
@@ -34,8 +37,13 @@ public struct Undos {
 
     private var done: [Step] = []
     private var undone: [Step] = []
+    /// How many pages show the button. A step holds what its braces use: the page with its `@State`, and so this. Unless
+    /// the last page leaves nothing here, iOS never lets go of any of it.
+    @ObservationIgnored var pages = 0 {
+        didSet { if pages == 0 { (done, undone) = ([], []) } }
+    }
 
-    public init() {}
+    nonisolated public init() {}
 
     /// Does something that can be taken back, and done again after that.
     ///
@@ -45,17 +53,15 @@ public struct Undos {
     ///   - isPossible: Whether what it is about is still there. Otherwise this is passed over, and nothing else.
     ///   - action: Does it, now and each time it is done again. Returns what takes back this and nothing that was done
     ///     later, or `nil` where nothing has changed.
-    @MainActor
-    public mutating func run(
+    public func run(
         _ name: LocalizedStringResource, isPossible: @escaping @MainActor () -> Bool = { true },
         action: @escaping @MainActor () -> (@MainActor () -> Void)?
     ) {
         run(String(localized: name), isPossible: isPossible, action: action)
     }
 
-    @MainActor
     @_disfavoredOverload
-    public mutating func run(
+    public func run(
         _ name: String, isPossible: @escaping @MainActor () -> Bool = { true },
         action: @escaping @MainActor () -> (@MainActor () -> Void)?
     ) {
@@ -63,14 +69,12 @@ public struct Undos {
     }
 
     /// For what a list does itself: `$items.remove(…)`, `$items.set(…)`.
-    @MainActor
-    public mutating func run(_ name: LocalizedStringResource, action: @escaping @MainActor () -> TakingBack?) {
+    public func run(_ name: LocalizedStringResource, action: @escaping @MainActor () -> TakingBack?) {
         run(String(localized: name), action: action)
     }
 
-    @MainActor
     @_disfavoredOverload
-    public mutating func run(_ name: String, action: @escaping @MainActor () -> TakingBack?) {
+    public func run(_ name: String, action: @escaping @MainActor () -> TakingBack?) {
         guard let back = action() else { return }
         done.append(Step(name: name, action: action, back: back))
         // As in UndoManager: "as soon as a new undo operation is registered, any existing redo stack is cleared",
@@ -79,11 +83,10 @@ public struct Undos {
     }
 
     /// What is taken back next. Something that is gone for good in the meantime has nothing left to take back.
-    @MainActor var next: Step? { done.last { $0.back.isPossible() } }
-    @MainActor var nextAgain: Step? { undone.last { $0.back.isPossibleAgain() } }
+    var next: Step? { done.last { $0.back.isPossible() } }
+    var nextAgain: Step? { undone.last { $0.back.isPossibleAgain() } }
 
-    @MainActor
-    mutating func takeBackLast() {
+    func takeBackLast() {
         guard let index = done.lastIndex(where: { $0.back.isPossible() }) else { return }
         let step = done[index]
         done.removeSubrange(index...)
@@ -92,8 +95,7 @@ public struct Undos {
         undone.append(step)
     }
 
-    @MainActor
-    mutating func doAgain() {
+    func doAgain() {
         guard let index = undone.lastIndex(where: { $0.back.isPossibleAgain() }) else { return }
         var step = undone[index]
         undone.removeSubrange(index...)
