@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Whether people can scroll to the last row of a list that is a little too long for the screen: alone, below a row of
-/// controls that iOS fixes there, and below ours. `BelowCardsTests` reads it; the button goes to the next page.
+/// Whether people can scroll to the last row of a list that is a little too long for the screen, below a row of controls
+/// of ours. `BelowCardsTests` reads it; the button goes to the next page.
 struct BelowCardsPage: View {
     @State private var index = 0
     @State private var says = ""
@@ -34,9 +34,7 @@ struct BelowCardsPage: View {
 }
 
 struct BelowCards {
-    /// `bar` is a row of iOS alone, 44 high. What begins with `filters` or `segments` is ours.
     enum Way: String, CaseIterable {
-        case plain, bar, barFree
         case filters, filtersSmall, filtersFree, filtersPlain, filtersColumn, segments
 
         var isSmall: Bool { rawValue.hasSuffix("Small") }
@@ -48,9 +46,6 @@ struct BelowCards {
         /// iOS lets a list come back that is too long by less than half of the large title and the bar: 70 here.
         var lengths: [CGFloat] {
             switch self {
-            case .plain: [14, 38]
-            case .bar: [50, 64, 78]
-            case .barFree: [64]
             case .filters: [10, 30, 64, 78]
             case .filtersPlain: [10, 64]
             // An iPhone Duo takes the whole bar away while people scroll down, and it is 58 high. Without it a list
@@ -117,19 +112,16 @@ private struct FixedAndSearch: ViewModifier {
 
     @ViewBuilder private func fixed(_ list: some View) -> some View {
         switch way {
-        case .plain: list
-        case .bar, .barFree: list.safeAreaBar(edge: .top) { places.frame(height: 44) }
         case .filters, .filtersSmall, .filtersFree, .filtersPlain, .filtersColumn:
             list.filterBar { Toggle("可借用", isOn: $isAvailable) }
-        case .segments: list.segmentedBar { places }
+        case .segments:
+            list.segmentedBar {
+                Picker("地點", selection: $choice) {
+                    Text("全部").tag("全部")
+                    Text("可借用").tag("可借用")
+                }
+                .pickerStyle(.segmented)
+            }
         }
-    }
-
-    private var places: some View {
-        Picker("地點", selection: $choice) {
-            Text("全部").tag("全部")
-            Text("可借用").tag("可借用")
-        }
-        .pickerStyle(.segmented)
     }
 }

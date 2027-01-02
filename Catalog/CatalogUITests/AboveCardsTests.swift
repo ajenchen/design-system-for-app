@@ -8,70 +8,46 @@ final class AboveCardsTests: XCTestCase {
     func testAboveCards() throws {
         continueAfterFailure = true
         try skipUnlessWanted("ioslayout-above-cards", in: "IOSLayout", devices: ["ipad", "duo", "duo-folded"])
-        let recorder = try ScreenRecorder("ioslayout-above-cards-walk", scene: "IOSLayout/above-cards")
-        let app = recorder.app
+        let app = try ScreenRecorder("ioslayout-above-cards-walk", scene: "IOSLayout/above-cards").app
         var seen: Set<String> = []
         while true {
-            let next = app.buttons["next"].firstMatch
-            guard next.waitForExistence(timeout: 10) else { return XCTFail("No button: \(app.debugDescription)") }
+            var page = try app.standing()
+            let next = try XCTUnwrap(page.first(where: { $0.identifier == "next" }), "No button: \(app.debugDescription)")
             let name = next.value as? String ?? "?"
             guard seen.insert(name).inserted else { break }
-            if name.hasSuffix("pushed") { app.buttons["打開"].firstMatch.tap() }
-            pause(1)
-            tell(name, app)
+            if name.hasSuffix("pushed") {
+                app.buttons["打開"].firstMatch.tap()
+                page = try app.standing()
+            }
+            let says = try said(name, in: page)
             // From the first frame on. The first one of a sheet is still below the screen, where nobody sees it.
-            let first = distances("first", in: app), wanted = name.contains("plain") ? 25 : 0
+            let first = distances("first", in: says), wanted = name.contains("plain") ? 25 : 0
             XCTAssertEqual(name.hasSuffix("sheet") ? first.suffix(1) : first, [wanted], name)
-            let sides = distances("side", in: app)
+            let sides = distances("side", in: says)
             XCTAssertEqual(sides.count, 1, "\(name): \(sides)")
-            try recorder.shoot(name)
             if name.contains("changing") {
                 app.buttons["拿掉標題"].firstMatch.tap()
-                pause(1)
-                tell("\(name) without title", app)
-                try recorder.shoot("\(name)-changed")
-                let cards = distances("card", in: app)
+                let cards = distances("card", in: try said("\(name) without title", in: app.standing()))
                 XCTAssertEqual(cards.last, 25, name)
                 XCTAssertGreaterThanOrEqual(cards.min() ?? 0, 25, "\(name): \(cards)")
             }
-            if name.hasSuffix("plain-first") {
-                // Slowly, so that a large title is seen on its way to a small one.
-                for step in 1...4 {
-                    let start = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                    let end = start.withOffset(CGVector(dx: 0, dy: -30))
-                    start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.4)
-                    tell("\(name) dragged \(step)", app)
-                }
-                try recorder.shoot("\(name)-scrolled")
-            }
-            next.tap()
+            app.buttons["next"].firstMatch.tap()
         }
-        try recorder.finish()
+        XCTAssertEqual(seen.count, 14, "Not every page was looked at")
+    }
+
+    /// What the page tells about its list, also for somebody who reads why it is wrong.
+    private func said(_ name: String, in page: any XCUIElementSnapshot) throws -> String {
+        let probe = page.first(where: { $0.identifier == "probe" })
+        let says = try XCTUnwrap(probe, "\(name): nothing tells where the list stands").label
+        print("ABOVE \(name) \(says)")
+        return says
     }
 
     /// The distances from the lower edge of the bar that the page has shown, in their order.
-    private func distances(_ what: String, in app: XCUIApplication) -> [Int] {
-        let words = app.otherElements["probe"].firstMatch.label.components(separatedBy: " | ")
+    private func distances(_ what: String, in says: String) -> [Int] {
+        let words = says.components(separatedBy: " | ")
         let said = words.first { $0.hasPrefix(what) } ?? ""
         return said.dropFirst(what.count).split(whereSeparator: { !"-0123456789".contains($0) }).compactMap { Int($0) }
-    }
-
-    /// The control, and every cell of the list below it until the fourth.
-    private func tell(_ name: String, _ app: XCUIApplication) {
-        let control = app.buttons["可借用"].firstMatch.frame
-        var cells: [CGRect] = []
-        var texts: [String] = []
-        func look(at element: any XCUIElementSnapshot, isInside: Bool) {
-            if element.elementType == .cell { cells.append(element.frame) }
-            let isHere = isInside || element.elementType == .collectionView
-            if isHere, element.elementType == .staticText { texts.append("\(element.label) \(element.frame)") }
-            element.children.forEach { look(at: $0, isInside: isHere) }
-        }
-        if let window = try? app.snapshot() { look(at: window, isInside: false) }
-        let bar = app.navigationBars["器材借用"].firstMatch
-        print("ABOVE \(name) control \(control) bar \(bar.exists ? "\(bar.frame)" : "none")")
-        print("ABOVE \(name) cells \(cells.sorted { $0.minY < $1.minY }.prefix(6)) texts \(texts.prefix(5))")
-        let probe = app.otherElements["probe"].firstMatch
-        print("ABOVE \(name) probe \(probe.exists ? probe.label : "none")")
     }
 }
