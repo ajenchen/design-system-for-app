@@ -10,7 +10,8 @@ final class UndoTests: XCTestCase {
     final class Model {
         var undos: [Undo] = []
         var taken = 0
-        var hasSheet = false, hasCover = false
+        var hasSheet = false
+        var hasCover = false
     }
 
     private struct Page: View {
