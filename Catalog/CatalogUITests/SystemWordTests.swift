@@ -1,3 +1,4 @@
+import SpecRecorderTesting
 import XCTest
 
 /// The words of ours are those that iOS itself uses for the same thing: each stands in a string table of iOS.
