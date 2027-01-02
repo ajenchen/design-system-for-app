@@ -55,7 +55,7 @@ function check(all, measures) {
       if (basis === 'Apple 規範' && !/「[^」]+」/.test(source)) unquoted.push({ name, text: about })
       for (const { kind, what } of proofs) {
         if (!what) problems.push({ name, text: `${about}：「${kind}：」後面沒有字` })
-        else if (kind === '測試' && !hasTest(what)) problems.push({ name, text: `${about}：沒有 ${what} 這個 UI 測試` })
+        else if (kind === '測試' && !hasTest(what)) problems.push({ name, text: `${about}：沒有 ${what} 這個測試` })
         else if (kind === '畫面' && !hasScreen(what)) problems.push({ name, text: `${about}：沒有 ${what} 這個 Apple 的畫面` })
         else if (kind === '實測') {
           const measure = measures.find(({ id }) => id === what)
