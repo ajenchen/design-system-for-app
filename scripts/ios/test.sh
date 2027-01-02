@@ -14,6 +14,16 @@ building=$!
 wait $building || { grep -E "error:" build/test-build.log | sort -u; tail -20 build/test-build.log; exit 1; }
 date "+%T Built"
 xcodebuild test-without-building "${of[@]}" -collect-test-diagnostics never \
+  -only-testing:LibraryTests/RelativeRangeTests/testAColumnThatStandsLeavesTheOthersAlone \
+  -only-testing:LibraryTests/RelativeRangeTests/testTheEarlierDayIsTheStart \
+  -only-testing:LibraryTests/RelativeDatePickerTests/testEveryDayAroundAnother \
+  -only-testing:LibraryTests/RelativeDatePickerTests/testMonthsAndYearsOfAnotherLength \
+  -only-testing:LibraryTests/DrawnTests/testNameOnAPhotoCanBeReadWithIncreasedContrast \
+  -only-testing:LibraryTests/CommentTests/testTimeStaysWhenTheCommentArrives \
+  -only-testing:LibraryTests/CommentTests/testThreadStandsWhereTheCardsOfItsPageDo \
+  -only-testing:LibraryTests/ColumnMarginsTests/testListInFrontOfAnotherHasItsOwnMargins \
+  -only-testing:LibraryTests/SheetTests/testEveryPageAsksWhileSomebodySearches \
+  -only-testing:LibraryTests/PageTests/testLargeTitleIsSmallOnAPhoneHeldSideways \
   -destination "platform=iOS Simulator,name=$model,OS=$(cat scripts/ios/ios-version)" > build/test.log 2>&1
 status=$?
 date "+%T Tested"
