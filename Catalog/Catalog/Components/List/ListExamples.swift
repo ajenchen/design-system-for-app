@@ -175,7 +175,7 @@ private struct SidebarList: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $rows.one()) {
+            List(selection: $rows.openRow()) {
                 NavigationLink(value: Group.all) { Label("全部器材", systemImage: "shippingbox") }
                 NavigationLink(value: Group.mine) {
                     LabeledContent {
@@ -259,7 +259,7 @@ private struct MiddleList: View {
             }
             .navigationTitle("器材借用")
         } content: {
-            List(items, selection: $rows.one()) { item in
+            List(items, selection: $rows.openRow()) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .contentState(items.isEmpty ? .empty("這裡沒有器材", systemImage: "shippingbox") : .ready)

@@ -132,7 +132,7 @@ private struct SearchScopesBeside: View {
         let found = scope.found(query)
         NavigationSplitView {
             // Next to the list the keyboard would cover what was just tapped, also when that is open already.
-            List(found, selection: $rows.one { _ in isTyping = false }) { item in
+            List(found, selection: $rows.openRow { _ in isTyping = false }) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .contentState(found.isEmpty ? .noSearchResults(query) : .ready)

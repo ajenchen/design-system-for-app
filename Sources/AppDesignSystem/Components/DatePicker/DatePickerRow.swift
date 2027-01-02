@@ -5,7 +5,9 @@ import SwiftUI
 /// takes. At the largest text sizes iOS draws the date over the edges of a row that is too narrow for it; such a row takes
 /// the other style of iOS, the open calendar. Rules: DatePicker.spec.md.
 public struct DatePickerRow: View {
-    private let native: NativeDatePicker
+    private let title: String
+    private let range: ClosedRange<Date>
+    private let components: DatePickerComponents
     @Binding private var selection: Date
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -29,7 +31,9 @@ public struct DatePickerRow: View {
         in range: some RangeExpression<Date> = Date.distantPast...Date.distantFuture,
         displayedComponents: DatePickerComponents = [.date, .hourAndMinute]
     ) {
-        native = NativeDatePicker(title: title, range: range.bounds, components: displayedComponents)
+        self.title = title
+        self.range = range.bounds
+        components = displayedComponents
         _selection = selection
     }
 
@@ -41,36 +45,31 @@ public struct DatePickerRow: View {
                 ViewThatFits(in: .horizontal) {
                     picker.frame(idealWidth: longest, maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading) {
-                        Text(native.title)
+                        Text(title)
                         picker.datePickerStyle(.graphical)
                     }
                 }
             }
         }
-        .spec("DatePickerRow", label: native.title, usage: "DatePickerRow(\"\(native.title)\", selection: $date)")
+        .spec("DatePickerRow", label: title, usage: "DatePickerRow(\"\(title)\", selection: $date)")
     }
 
-    private var picker: some View { native.picker($selection) }
+    private var picker: some View {
+        DatePicker(title, selection: $selection, in: range, displayedComponents: components).staysInRow()
+    }
 
     /// From the third accessibility size the longest date, such as 「2027年12月28日」, is wider than its place on an iPhone.
-    private var isUsual: Bool { dynamicTypeSize <= .accessibility2 || !native.components.contains(.date) }
+    private var isUsual: Bool { dynamicTypeSize <= .accessibility2 || !components.contains(.date) }
 
     /// How wide that date is at the largest size; a time goes below it. A sheet on an iPad has room for it, although its
     /// `horizontalSizeClass` is that of an iPhone: `sheet-form-ipad`.
     private var longest: CGFloat { 432 }
 }
 
-/// The picker of iOS, with what a row of ours was given for it.
-struct NativeDatePicker {
-    let title: String
-    let range: ClosedRange<Date>
-    let components: DatePickerComponents
-
+extension DatePicker {
     /// `.rows(.fromTop)` also reaches the name inside a date picker, and says that the middle of it is its first line.
     /// iOS puts that line in the middle of the cell, so the date would go over the lower edge.
-    @MainActor func picker(_ selection: Binding<Date>) -> some View {
-        DatePicker(title, selection: selection, in: range, displayedComponents: components).labeledContentStyle(.automatic)
-    }
+    @MainActor func staysInRow() -> some View { labeledContentStyle(.automatic) }
 }
 
 public extension Date {

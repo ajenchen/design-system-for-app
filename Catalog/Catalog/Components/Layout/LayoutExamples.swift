@@ -97,7 +97,7 @@ private struct Columns: View {
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $rows.column) {
-            List(SampleData.places, selection: $rows.one()) { place in
+            List(SampleData.places, selection: $rows.openRow()) { place in
                 ItemRow(place.name, subtitle: place.hours)
             }
             .overlay { MarginGuides() }

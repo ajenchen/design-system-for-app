@@ -35,7 +35,7 @@ List {
 | 滑動動作 | 刪除放右邊的最外面，寫法見 Menu 規格的「刪除」；切換的放左邊；同一個動作長按和看得到的地方也有，見 Menu 規格的「長按和滑動的動作」 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))「toggle a message as unread on a swipe from the leading edge, and actions to delete or flag messages on a trailing edge swipe」 |
 | 選好幾列 | `List(selection:)` 加 `.toolbar { EditListButton() }`。選到的列的底色由 iOS 給，不指定 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「people must enter an edit mode before they can select table items」 |
 | 選好的列不見了 | 不再算選好的：旁邊有一頁的由 `keepsRows` 拿掉，只有一欄的寫 `.onChange(of: items.map(\.id)) { chosen.formIntersection(items.map(\.id)) }`。搜尋、旁邊那一頁的刪除、還原和重做都會拿走列。不拿掉的話，標題會多算，底部的動作會改到看不到的東西 | `Set` 是 app 自己的，列不見了要自己拿掉：[`List`](https://developer.apple.com/documentation/swiftui/list)「To make members of a list selectable, provide a binding to a selection variable」；測試：testRowsThatGoAreNotChosen、testWhatIsRemovedAgainIsNotChosen |
-| 旁邊開著一筆，又能選好幾筆 | 兩種用同一個 `List(selection: $rows.several())`，寫法在下面。選完時 iOS 會把它清空，`RowSelection` 讓開著的那一筆留著，也再標出那一列。用鍵盤或觸控板一次選好幾列，就進入編輯 | [`List`](https://developer.apple.com/documentation/swiftui/list)「creates a list that supports multiple selections」；留在開著的那一筆，測試：testOpenRowStaysWhenChoosingIsOver |
+| 旁邊開著一筆，又能選好幾筆 | 兩種用同一個 `List(selection: $rows.openOrChosenRows())`，寫法在下面。選完時 iOS 會把它清空，`RowSelection` 讓開著的那一筆留著，也再標出那一列。用鍵盤或觸控板一次選好幾列，就進入編輯 | [`List`](https://developer.apple.com/documentation/swiftui/list)「creates a list that supports multiple selections」；留在開著的那一筆，測試：testOpenRowStaysWhenChoosingIsOver |
 | 有的列不能選 | `.selectionDisabled(…)`，用 `Section` 的說明寫為什麼。iOS 不在那一列畫圓圈，也不留空位，照它的；選東西的 `SelectionList` 才留著圓圈 | 只有 iOS 的列，測試：testRowsThatIOSDoesNotChoose |
 | 「編輯」和 ✓ | `EditListButton`：iOS 的 `EditButton`，按鈕排在旁邊的 iPhone Duo 上，兩個都留在上面 | [Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「keep both states in horizontal bars by setting the item’s axis behavior」 |
 | 排序、刪除 | `ForEach` 加 `.onMove`、`.onDelete` | [EditMode](https://developer.apple.com/documentation/swiftui/editmode)「provides controls to delete or move list items while in edit mode」 |
@@ -54,7 +54,7 @@ List {
 NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {     // 兩欄的，括號裡不用寫
     List(groups, selection: $group) { … }
 } content: {
-    List(items, selection: $rows.several()) { … }      // 不能選好幾筆的：$rows.one()
+    List(items, selection: $rows.openOrChosenRows()) { … }      // 不能選好幾筆的：$rows.openRow()
         .toolbar { EditListButton() }
         .environment(\.editMode, $rows.editMode)
 } detail: {
@@ -70,4 +70,4 @@ NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: 
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 自己打開的那一筆算不算看過 | 還是未讀，點了才算：在 `$rows.several(onTap:)` 裡改，不看開著的是哪一筆 | 沒有：「聯絡人」在寬螢幕也自己打開一筆，那裡沒有未讀 | 是 app 打開的，沒有人點過 | 從 iOS 推導：`wide-contacts-root`；測試：testOpenRowStaysWhenChoosingIsOver；位置：不放東西 |
+| 自己打開的那一筆算不算看過 | 還是未讀，點了才算：在 `$rows.openOrChosenRows(onTap:)` 裡改，不看開著的是哪一筆 | 沒有：「聯絡人」在寬螢幕也自己打開一筆，那裡沒有未讀 | 是 app 打開的，沒有人點過 | 從 iOS 推導：`wide-contacts-root`；測試：testOpenRowStaysWhenChoosingIsOver；位置：不放東西 |

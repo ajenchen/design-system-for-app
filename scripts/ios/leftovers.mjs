@@ -366,6 +366,9 @@ const changed = /^(?:append|insert|remove|removeAll|toggle|formUnion|formInterse
 const changes = (words) => !words.some(({ says }, at) => /^[A-Z]/.test(says) && /^[({]$/.test(words[at + 1]?.says))
   && words.some(({ says }, at) => (says === '=' && words[at - 1].isName && !/^(?:let|var)$/.test(words[at - 2].says)) || (changed.test(says) && words[at - 1].says === '.'))
 
+/** A function that only hands its own values on, as to a view of iOS, decides nothing: it is a call. */
+const decides = (words) => words.slice(1).some(({ says }) => /^(?:[{=?<>+*/-]|[=!<>]=|&&|\|\||\?\?|guard|switch)$/.test(says))
+
 /** From so many words on, what was the same in two places was a copy each time. Shorter is only how Swift is written: `if !isOpen { query = "" }`. */
 const decided = 12
 /** What stays in these files for now, and why. Once more in another file, or repaired in one of them, it is red again. */
@@ -382,7 +385,7 @@ function decidedTwice(all) {
       const isBody = says === 'func' || says === 'var'
       const rest = words.slice(at)
       const part = isBody ? bodyOf(rest) : toEnd(says === 'guard' ? asIf(rest) : rest).slice(0, decided)
-      if (part.length < decided || !(isBody || changes(part))) continue
+      if (part.length < decided || !(isBody ? decides(part) : changes(part))) continue
       const names = [...new Set(part.filter(({ isName }) => isName).map((one) => one.says))]
       const key = part.map((one) => (one.isName ? `$${names.indexOf(one.says)}` : one.says)).join(' ')
       homes.set(key, [...homes.get(key) ?? [], { place: `${file}:${lineOf(text, index)}`, code: part.map((one) => one.says).join(' ') }])

@@ -134,7 +134,7 @@ private struct SplitScreen: View {
 
     var body: some View {
         NavigationSplitView {
-            List(SampleData.equipment, selection: $rows.one()) { item in
+            List(SampleData.equipment, selection: $rows.openRow()) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .navigationTitle("器材")

@@ -8,7 +8,7 @@ import SwiftUI
 ///     NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {
 ///         groups
 ///     } content: {
-///         List(items, selection: $rows.several()) { … }
+///         List(items, selection: $rows.openOrChosenRows()) { … }
 ///             .toolbar { EditListButton() }
 ///             .environment(\.editMode, $rows.editMode)
 ///     } detail: {
@@ -17,7 +17,7 @@ import SwiftUI
 ///     }
 ///     .keepsRows($rows, of: items.map(\.id), in: group)
 ///
-/// Two columns in which nobody chooses several rows: `List(items, selection: $rows.one())` and
+/// Two columns in which nobody chooses several rows: `List(items, selection: $rows.openRow())` and
 /// `.keepsRows($rows, of: items.map(\.id))`.
 public struct RowSelection<ID: Hashable> {
     public var open: ID? { didSet { if open != nil { waits = false } } }
@@ -32,9 +32,9 @@ public struct RowSelection<ID: Hashable> {
     private var isWide = false
     /// There was room for a page beside the list when the list was still empty.
     private var waits = false
-    /// Somebody has folded the phone while they choose, and the page lies on the list. When they go back to the list, iOS empties
-    /// what is chosen, as it takes the mark off the row that was open.
-    private var returns = false
+    /// The next time that what is chosen is empty, iOS has emptied it, and nobody else. Somebody has folded the phone while they
+    /// choose, and the page lies on the list: as they go back, iOS takes the mark off the row that was open.
+    private var keepsChosen = false
     /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
     fileprivate var emptied = 0
 
@@ -49,7 +49,9 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
-            if isChoosing, newValue.isEmpty, returns {
+            let isEmptiedByIOS = newValue.isEmpty && keepsChosen
+            keepsChosen = false
+            if isChoosing, isEmptiedByIOS {
                 emptied += 1
             } else if isChoosing {
                 chosen = newValue
@@ -62,7 +64,6 @@ public struct RowSelection<ID: Hashable> {
             } else {
                 open = newValue.first
             }
-            returns = false
         }
     }
 
@@ -71,9 +72,9 @@ public struct RowSelection<ID: Hashable> {
     mutating func has(room: Bool, for ids: [ID]) {
         isWide = room
         waits = room && open == nil
-        returns = !room && isChoosing && open != nil
+        keepsChosen = !room && isChoosing && open != nil
         if room {
-            fill(with: ids)
+            show(ids)
             column = open == nil ? .content : .detail
         } else {
             // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone is folded meanwhile.
@@ -81,22 +82,20 @@ public struct RowSelection<ID: Hashable> {
         }
     }
 
-    /// Nobody can change what they no longer see: a row can go because of a search, the page beside it or the undo button.
-    mutating func fill(with ids: [ID]) {
+    /// Nobody can change what they no longer see: a row can go because of a search, the page beside it or the undo button. In
+    /// another group nothing is open and nothing is chosen, only what is in that one too stays open.
+    mutating func show(_ ids: [ID], ofAnotherGroup: Bool = false) {
+        if ofAnotherGroup {
+            (visibility, editMode, waits) = (.doubleColumn, .inactive, false)
+            if let open, !ids.contains(open) { self.open = nil }
+        }
         chosen.formIntersection(ids)
         if waits, let first = ids.first { open = first }
     }
 
-    /// In another group nothing is open and nothing is chosen, only what is in that one too stays open.
-    mutating func change(to ids: [ID]) {
-        visibility = .doubleColumn
-        editMode = .inactive
-        waits = false
-        if let open, !ids.contains(open) { self.open = nil }
-    }
-
-    /// Whoever folds an iPhone Duo stays on the page that is open, also while they choose rows: iOS stays there, whatever it is
-    /// told. The list with the chosen rows is behind it.
+    /// Whoever folds an iPhone Duo stays on the page that is open, also while they choose rows; the list with the chosen ones is
+    /// behind it. iOS stays on a page that somebody has tapped, whatever `column` says. One that opened by itself stays because
+    /// `column` is `.detail`.
     mutating func follow() {
         if open != nil { column = .detail } else if column == .detail { column = .content }
     }
@@ -110,9 +109,9 @@ public struct RowSelection<ID: Hashable> {
 
 public extension Binding {
     /// For a list of which one row can be open. `onTap` also runs for the row that is open already, and not for one that opens
-    /// by itself.
+    /// by itself. For one tap it can run twice.
     @MainActor
-    func one<ID>(onTap: @escaping @MainActor (ID) -> Void = { _ in }) -> Binding<ID?> where Value == RowSelection<ID> {
+    func openRow<ID>(onTap: @escaping @MainActor (ID) -> Void = { _ in }) -> Binding<ID?> where Value == RowSelection<ID> {
         Binding<ID?> { wrappedValue.open } set: { id in
             wrappedValue.open = id
             if let id { onTap(id) }
@@ -121,7 +120,7 @@ public extension Binding {
 
     /// For a list of which one row can be open, and in edit mode several chosen.
     @MainActor
-    func several<ID>(onTap: @escaping @MainActor (ID) -> Void = { _ in }) -> Binding<Set<ID>> where Value == RowSelection<ID> {
+    func openOrChosenRows<ID>(onTap: @escaping @MainActor (ID) -> Void = { _ in }) -> Binding<Set<ID>> where Value == RowSelection<ID> {
         // With this the list marks the open row again when iOS has emptied the selection.
         _ = wrappedValue.emptied
         return Binding<Set<ID>> { wrappedValue.selected } set: { ids in
@@ -154,10 +153,8 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
         content
             .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
             .onChange(of: rows.open) { rows.follow() }
-            // Another group has other rows as well. What is open has to go first, or its first row opens.
             .onChange(of: Shown(ids: ids, group: group)) { before, now in
-                if before.group != now.group { rows.change(to: ids) }
-                rows.fill(with: ids)
+                rows.show(now.ids, ofAnotherGroup: before.group != now.group)
             }
             .onChange(of: rows.isChoosing) { if !rows.isChoosing { rows.stopChoosing() } }
     }

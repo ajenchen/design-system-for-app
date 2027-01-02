@@ -74,7 +74,7 @@ final class RowSelectionTests: XCTestCase {
             turn(&rows, beside: true, [])
             XCTAssertNil(rows.open)
             turn(&rows, beside: beside, [])
-            rows.fill(with: [1, 2, 3])
+            rows.show([1, 2, 3])
             XCTAssertEqual(rows.open, open, "Beside: \(beside)")
         }
     }
@@ -84,10 +84,10 @@ final class RowSelectionTests: XCTestCase {
         var rows = list(beside: true, tapped: 2)
         rows.open = nil
         rows.follow()
-        rows.fill(with: [1, 3])
+        rows.show([1, 3])
         XCTAssertNil(rows.open, "Another page opens by itself")
         turn(&rows, beside: false, [1, 3])
-        XCTAssertEqual(rows.column, .content, "An empty page lies on the list")
+        XCTAssertEqual(rows.column, .content, "Nobody asks iOS for the list")
     }
 
     /// A page that somebody opened while the list had nothing in it stays when the list fills.
@@ -96,7 +96,7 @@ final class RowSelectionTests: XCTestCase {
         turn(&rows, beside: true, [])
         rows.open = 2
         rows.follow()
-        rows.fill(with: [1, 2, 3])
+        rows.show([1, 2, 3])
         XCTAssertEqual(rows.open, 2, "The first row takes the place of the page that somebody opened")
     }
 
@@ -106,15 +106,14 @@ final class RowSelectionTests: XCTestCase {
             var rows = list(beside: true, tapped: 2)
             rows.editMode = .active
             rows.visibility = .all
-            rows.change(to: ids)
+            rows.show(ids, ofAnotherGroup: true)
             XCTAssertEqual(rows.open, open, "\(ids)")
             XCTAssertFalse(rows.isChoosing, "\(ids): somebody goes on choosing what they no longer see")
             XCTAssertEqual(rows.visibility, .doubleColumn, "\(ids): the groups lie on the list")
         }
         var rows = Rows()
         turn(&rows, beside: true, [])
-        rows.change(to: [1, 2])
-        rows.fill(with: [1, 2])
+        rows.show([1, 2], ofAnotherGroup: true)
         XCTAssertNil(rows.open, "The first row of another group opens by itself")
     }
 
@@ -185,7 +184,7 @@ final class RowSelectionTests: XCTestCase {
         var rows = list(beside: true, tapped: 1)
         rows.editMode = .active
         rows.selected = [1, 2]
-        rows.fill(with: [2, 3])
+        rows.show([2, 3])
         XCTAssertEqual(rows.chosen, [2], "Somebody can change what they no longer see")
         XCTAssertEqual(rows.open, 1, "A search closes the page")
     }

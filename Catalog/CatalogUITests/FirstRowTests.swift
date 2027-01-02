@@ -244,12 +244,13 @@ final class FirstRowTests: XCTestCase {
         try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("list-reports-choosing", scene: "List/reports"), app = recorder.app
         let edit = app.buttons["編輯"].firstMatch, done = app.buttons["完成"].firstMatch
-        let bar = app.navigationBars["已選取1件"].firstMatch
-        let row = app.row("水管漏水"), opened = app.row("大門關不緊")
+        let bar = app.navigationBars["已選取2件"].firstMatch, one = app.navigationBars["已選取1件"].firstMatch
+        let row = app.row("水管漏水"), other = app.row("冷氣在滴水"), opened = app.row("大門關不緊")
         let page = app.staticTexts["要用力推才扣得上，晚上會被風吹開。"].firstMatch
         func choose() {
             edit.tap()
             row.tap()
+            other.tap()
             XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
         }
         func fold(_ when: String, on page: XCUIElement) throws {
@@ -260,9 +261,9 @@ final class FirstRowTests: XCTestCase {
             app.back.tap()
             XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable }, "\(when), there is no list: \(app.debugDescription)")
             XCTAssertTrue(bar.exists, "\(when), nothing is chosen any more: \(app.debugDescription)")
-            row.tap()
-            XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "\(when), a chosen row stays chosen: \(app.debugDescription)")
-            row.tap()
+            for chosen in [row, other] { chosen.tap() }
+            XCTAssertTrue(bar.waitForNonExistence(timeout: 5) && !one.exists, "\(when), a row stays chosen: \(app.debugDescription)")
+            for chosen in [row, other] { chosen.tap() }
             XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
         }
         XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
@@ -293,6 +294,19 @@ final class FirstRowTests: XCTestCase {
         try fold("Begun on the small display", on: app.staticTexts["水滴在小說那一排的書架上，先用水桶接著。"].firstMatch)
         goBack("Begun on the small display")
         finish("Begun on the small display")
+    }
+
+    /// With a keyboard people choose several rows without 編輯. The list begins to choose, with the rows that they chose.
+    func testKeyboardChoosesSeveralRows() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad"], iphone: false)
+        let recorder = try ScreenRecorder("list-reports-keyboard", scene: "List/reports"), app = recorder.app
+        let opened = app.row("大門關不緊"), row = app.row("水管漏水")
+        XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
+        opened.tap()
+        XCUIElement.perform(withKeyModifiers: .command) { row.tap() }
+        XCTAssertTrue(app.navigationBars["已選取2件"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["完成"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["要用力推才扣得上，晚上會被風吹開。"].firstMatch.exists, app.debugDescription)
     }
 
     /// Whoever opens a page on the large display and deletes it there has the list on the small one, and no empty page.

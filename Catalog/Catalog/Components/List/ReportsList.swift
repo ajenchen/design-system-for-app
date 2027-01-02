@@ -71,7 +71,7 @@ struct ReportsList: View {
     private var list: some View {
         let shown = shown
         // What opened by itself beside the list nobody has asked for, so it stays unread.
-        return List(selection: $rows.several(onTap: read)) {
+        return List(selection: $rows.openOrChosenRows(onTap: read)) {
             ForEach(shown) { report in
                 NavigationLink(value: report.id) { ReportRow(report: report) }
             }

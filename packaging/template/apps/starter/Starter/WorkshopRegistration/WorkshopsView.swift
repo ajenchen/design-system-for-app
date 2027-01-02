@@ -8,7 +8,7 @@ struct WorkshopsView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(workshops, selection: $rows.one()) { workshop in
+            List(workshops, selection: $rows.openRow()) { workshop in
                 NavigationLink(value: workshop.id) {
                     ItemRow(workshop.title, tag: workshop.status.tag) {
                         Avatar(.symbol(workshop.symbol, hue: workshop.hue), shape: .thing)

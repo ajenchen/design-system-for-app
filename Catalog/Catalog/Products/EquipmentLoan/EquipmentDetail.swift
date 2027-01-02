@@ -116,7 +116,7 @@ struct EquipmentSplitView<Rows: View>: View {
 
     var body: some View {
         NavigationSplitView {
-            list(equipment, $rows.one()).navigationTitle("器材")
+            list(equipment, $rows.openRow()).navigationTitle("器材")
         } detail: {
             if let item = equipment.first(where: { $0.id == rows.open }) {
                 EquipmentDetail(item: item, in: $equipment).id(rows.open)
