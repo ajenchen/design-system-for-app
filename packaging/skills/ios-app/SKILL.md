@@ -7,7 +7,7 @@ description: iOS app（iPhone、iPad）：從零開始做，或把網頁產品�
 
 只做 iOS app。要網頁，用網頁設計系統的技能，沒裝就說缺什麼；兩種都要，各照各的做；看不出來而且兩種都裝了，才問一次。
 
-前四步寫在 `apps/<app>/plan.md`，格式在 [plan-format.md](plan-format.md)；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`；還沒有就先開：全新用 `init`，有網頁用 `add`，見套件的 `README.md`；開了才有 `governance/overlay.md` 和 `npm run ios:…`。已經有 Xcode 專案的不用開，照套件的 `llms.txt`。
+前四步寫在 `apps/<app>/plan.md`，格式在 [plan-format.md](plan-format.md)；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`；還沒有就先開：全新用 `init`，有網頁用 `add`，見套件的 `README.md`；開了才有 `governance/overlay.md` 的 iOS 那一節和 `npm run ios:…`。已經有 Xcode 專案的不用開，照套件的 `llms.txt`。
 
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 每一個 app 都要過這兩條；有抽獎、小孩、健康、付錢或錄音的，先讀那一條：
 
@@ -16,7 +16,7 @@ description: iOS app（iPhone、iPad）：從零開始做，或把網頁產品�
 
 ## 只要流程圖、原型或交付
 
-- 流程圖：功能做好了，直接做第 6 步，畫現在的樣子。還沒做，就先做第 1、2 步，只列這一個功能，再寫 flow.json：Storybook 會列出每個畫面做什麼、用哪些元件，錄了才有圖。兩種不畫在同一張。
+- 流程圖：功能做好了，直接做第 6 步，畫現在的樣子。還沒做，就先做前四步，只列這一個功能，不寫畫面的程式，再寫 flow.json：Storybook 會列出每個畫面做什麼、用哪些元件，錄了才有圖；跟做它的程式放在同一條分支，不然上傳前的檢查會說它還沒錄。兩種不畫在同一張。
 - 原型：在模擬器跑得起來的 app，他要看的那一個流程從頭走到尾，資料可以是假的。做到第 6 步就給他看。只想先看走法，可以用網頁做示意：放在 app 的資料夾外，標明不是 iOS 的樣子。
 - 交付：做完第 7 步，交 `npm run ios:build-storybook -- --package` 裝好的檔案（流程圖、每個畫面、Dev Mode）和 `plan.md`。
 

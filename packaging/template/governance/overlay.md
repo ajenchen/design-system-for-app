@@ -2,7 +2,7 @@
 
 有 `app-design-system.json` 的資料夾是 iOS app，用 `@qijenchen/app-design-system` 做。這一節只管它，其他的照 `AGENTS.md` 和設計系統，跟沒有 iOS app 時一樣。
 
-使用者要流程圖（`ui-flow`）、原型或交接，先認是網頁還是 app；兩種都有又看不出來，才問一次。app 的照 `ios-app/SKILL.md`，不用網頁的元件。
+使用者要流程圖（`ui-flow`）、原型或交付，先認是網頁還是 app；兩種都有又看不出來，才問一次。app 的照 `ios-app/SKILL.md`，不用網頁的元件。
 
 | 在 app 的資料夾裡 | 照誰的 |
 |---|---|
