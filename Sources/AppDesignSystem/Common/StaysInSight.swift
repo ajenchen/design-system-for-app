@@ -114,8 +114,8 @@ struct StaysInSight: UIViewRepresentable {
             // Another field in the row, or on a page without rows, may be the one that is written in, and touch this.
             guard let list, let text = written(in: row ?? list),
                   bounds.contains(convert(text.center, from: text.superview))
-            else { return nil }
-            guard !list.isTracking, !list.isDecelerating else { return nil }
+            else { trace("nobody writes, list \(list != nil), row \(row != nil)"); return nil }
+            guard !list.isTracking, !list.isDecelerating else { trace("moves"); return nil }
             list.layoutIfNeeded()
             let seen = list.bounds.inset(by: list.adjustedContentInset)
             let field = convert(bounds, to: list)
@@ -131,6 +131,7 @@ struct StaysInSight: UIViewRepresentable {
             }
             let isTurning = window?.rootViewController?.transitionCoordinator != nil
             let way = place.maxY > seen.maxY ? place.maxY - seen.maxY : min(0, place.minY - seen.minY)
+            trace("way \(Int(way)) of \(Int(place.minY))+\(Int(place.height)) in \(Int(seen.minY))+\(Int(seen.height)) field \(Int(field.minY))+\(Int(field.height)) offset \(Int(list.contentOffset.y)) inset \(Int(list.adjustedContentInset.top)),\(Int(list.adjustedContentInset.bottom)) bounds \(Int(list.bounds.height)) end \(Int(list.contentSize.height)) ways \(ways)\(isTurning ? " turning" : "")\(list.isScrollAnimating ? " scrolling" : "")")
             if abs(way) > 0.5, !isTurning, !list.isScrollAnimating {
                 guard ways < StaysInSight.mostWays else { return nil }
                 ways += 1
@@ -139,6 +140,14 @@ struct StaysInSight: UIViewRepresentable {
                 list.setContentOffset(offset, animated: row != nil)
             }
             return isTurning || list.isScrollAnimating ? [] : [place, seen]
+        }
+
+        private static let began = Date.now
+        private static var lines: [String] = []
+
+        private func trace(_ line: String) {
+            if Self.lines.last?.hasSuffix(line) != true { Self.lines.append(String(format: "%.1f ", Date.now.timeIntervalSince(Self.began)) + line) }
+            window?.accessibilityIdentifier = Self.lines.suffix(40).joined(separator: " | ")
         }
 
         private func written(in view: UIView) -> UITextView? {
