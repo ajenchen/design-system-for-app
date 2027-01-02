@@ -81,15 +81,11 @@ struct ReportsList: View {
         .onChange(of: width, initial: true) {
             // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
             if width == .compact { visibility = .doubleColumn }
-            if width == .regular, open == nil {
-                open = shown.first?.id
-            } else if width == .compact, isEditing {
-                open = nil
-            }
+            if width == .regular, open == nil { open = shown.first?.id }
         }
         // Whoever folds an iPhone Duo stays on the page that is open, or with the rows that they are choosing.
         .onChange(of: open) {
-            if open != nil { column = .detail } else if column == .detail { column = .content }
+            if open != nil, !isEditing { column = .detail } else if column == .detail { column = .content }
         }
         .onChange(of: group) {
             visibility = .doubleColumn
@@ -117,7 +113,11 @@ struct ReportsList: View {
         // iPad, of the page beside it and of the undo button.
         .onChange(of: shown.map(\.id)) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
         .onChange(of: editMode) {
-            if !isEditing { chosen = [] }
+            if !isEditing {
+                chosen = []
+                // The page that was open beside the list is not on the screen here, and a tap on its row would open nothing.
+                if width == .compact { open = nil }
+            }
             if width == .regular { column = isEditing || open == nil ? .content : .detail }
         }
         .undoButton($undos) {

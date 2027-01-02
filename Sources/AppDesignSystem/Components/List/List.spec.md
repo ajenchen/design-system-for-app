@@ -43,7 +43,7 @@ List {
 | 列和列之間的線 | 不設定：`Label` 的列由 iOS 從字開始的地方畫起，不從圖；`ItemRow` 已經設成一樣 | 只有 iOS 的列（`layout-rows-ios`），測試：testLineBeginsAtTheText |
 | 寬螢幕分成幾欄 | `NavigationSplitView` 加 `List(selection:)`，列用 `NavigationLink(value:)`。兩欄時一筆一筆的放第一欄，三欄時放中間，第一欄放它們的分類 | [NavigationSplitView](https://developer.apple.com/documentation/swiftui/navigationsplitview)「show a list of departments, the list of employees in the selected department, and the details」；[Split views](https://developer.apple.com/design/human-interface-guidelines/split-views)「persistently highlight the current selection in each pane that leads to the detail view」 |
 | 旁邊那一頁換成另一筆 | 那一頁加 `.id(opened)`，它記著的東西才重新開始：上一筆的「還原歸還」不留在這一筆上 | [`id`](https://developer.apple.com/documentation/swiftui/view/id(_:))「When the proxy value specified by the `id` parameter changes, the identity of the view — for example, its state — is reset」；測試：testTakingBackStaysWithItsPage |
-| 三欄，把打開的 iPhone Duo 摺起來 | 開著的那一頁留著：在 `.onChange(of: opened)` 裡，打開了就把 `preferredCompactColumn` 設成 `.detail`，沒有打開的設回 `.content`；正在選取好幾筆時也設成 `.content` | [`preferredCompactColumn`](https://developer.apple.com/documentation/swiftui/navigationsplitview)「provide more information to help SwiftUI choose the right column」；測試：testChosenPageStaysOnAFoldedPhone、testChoosingGoesOnOnAFoldedPhone |
+| 三欄，把打開的 iPhone Duo 摺起來 | 開著的那一頁留著：在 `.onChange(of: opened)` 裡，打開了就把 `preferredCompactColumn` 設成 `.detail`，沒有打開的設回 `.content`。正在選取好幾筆時一直是 `.content`；選完時只有一欄，就把打開的清掉，不然再點那一列沒有反應（從 iOS 推導；範例：`list-reports`） | [`preferredCompactColumn`](https://developer.apple.com/documentation/swiftui/navigationsplitview)「provide more information to help SwiftUI choose the right column」；測試：testChosenPageStaysOnAFoldedPhone、testChoosingGoesOnOnAFoldedPhone |
 
 打開的一筆和勾選的好幾筆，用同一個 `List`：
 
