@@ -491,6 +491,32 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(becomesTrue { field.value as? String == "ㄅ" }, "The field says \(field.value ?? "nothing")")
     }
 
+    /// Nor those of a reply: whoever sends it, or goes back, has the field for everybody again.
+    func testLettersOfAReplyStayInIt() throws {
+        continueAfterFailure = true
+        try skipUnlessWanted("reply-trial", in: "none")
+        let trial = try ScreenRecorder("reply-trial", scene: "Comment/answering"), app = trial.app
+        defer { try? trial.finish() }
+        let menu = app.buttons["林以澄的留言選項"].firstMatch
+        for (way, sends) in [("關閉", false), ("傳送回覆", true)] {
+            XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+            menu.tap()
+            app.buttons["回覆"].firstMatch.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+            pause(1)
+            if !sends { for key in ["ㄋ", "ㄧ", "三聲、"] { app.keys[key].firstMatch.tap() } }
+            XCTAssertTrue(becomesTrue { field(app).value as? String == "ㄋㄧˇ" }, "\(way): \(field(app).value ?? "nothing")")
+            app.buttons[way].firstMatch.tap()
+            pause(1)
+            field(app).startWriting()
+            app.keys["ㄅ"].firstMatch.tap()
+            try trial.shoot("after-\(sends ? "send" : "back")")
+            let isOnlyThat = becomesTrue { field(app).value as? String == "ㄅ" }
+            XCTAssertTrue(isOnlyThat, "After \(way) everybody would get \(field(app).value ?? "nothing")")
+            app.keys["刪除"].firstMatch.tap()
+        }
+    }
+
     func testFieldForACommentGrows() throws {
         let app = try open("answering")
         let field = field(app), glass = glass(app)
