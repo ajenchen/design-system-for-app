@@ -17,7 +17,8 @@ final class UndoTests: XCTestCase {
         var things: [Thing]
         var chosen: Set<String> = []
         var text = ""
-        var isCovered = false
+        var hasSheet = false
+        var hasFullScreen = false
         var path: [String] = []
         var isWide = false
         @ObservationIgnored var list: ScrollViewProxy?
@@ -263,29 +264,45 @@ final class UndoTests: XCTestCase {
                 TextField("備註", text: $model.text, axis: .vertical)
                 Page(model: model)
             }
-            .fullScreenCover(isPresented: $model.isCovered) { Text("上面的頁") }
+            .sheet(isPresented: $model.hasSheet) { Text("上面的頁") }
+            .fullScreenCover(isPresented: $model.hasFullScreen) { Text("上面的頁") }
         }
     }
 
-    /// Below a page that fills the screen iOS still takes back what was written in its own field, and so does this page.
-    func testTakesBackBelowAPageThatFillsTheScreen() throws {
+    /// Where iOS takes back what was written in its own field below another page, this page takes back what was done too.
+    func testTakesBackBelowAnotherPageAsIOSDoes() throws {
+        for cover in [\Model.hasFullScreen, \.hasSheet] {
+            let iOS = try isTakenBack(below: cover, ours: false), ours = try isTakenBack(below: cover, ours: true)
+            print("COVERED \(cover): iOS takes back \(iOS), ours \(ours)")
+            // ⌘Z did it on an iPhone and an iPad, so without this the way to ask is wrong.
+            if cover == \.hasFullScreen { XCTAssertTrue(iOS, "iOS takes nothing back below a page that fills the screen") }
+            XCTAssertEqual(ours, iOS, "\(cover)")
+        }
+    }
+
+    /// ⌘Z goes to the undo manager that the first responder finds, and to that of the page on top where there is none.
+    private func isTakenBack(below cover: ReferenceWritableKeyPath<Model, Bool>, ours: Bool) throws -> Bool {
         let model = Model("甲乙"), shown = try Shown(Covered(model: model))
         defer { shown.close() }
-        let field = try XCTUnwrap(shown.all(UITextView.self).first)
-        XCTAssertTrue(field.becomeFirstResponder(), "Nobody can write")
-        field.insertText("字")
-        model.remove("乙")
-        XCTAssertTrue(Shown.waits { model.text == "字" && field.undoManager?.canUndo == true }, "iOS would not take it back")
-        let ofField = try XCTUnwrap(field.undoManager), ofPage = try XCTUnwrap(shown.window.undoManager)
-        model.isCovered = true
+        func asked() -> UndoManager? {
+            let first: UIResponder? = shown.all(UIView.self).first(where: \.isFirstResponder)
+            let top: UIResponder? = shown.window.rootViewController?.presentedViewController
+            return (first ?? top ?? shown.window).undoManager
+        }
+        if ours {
+            model.remove("乙")
+        } else {
+            let field = try XCTUnwrap(shown.all(UITextView.self).first)
+            XCTAssertTrue(field.becomeFirstResponder(), "Nobody can write")
+            field.insertText("字")
+            XCTAssertTrue(Shown.waits { model.text == "字" }, "Nothing was written")
+        }
+        XCTAssertTrue(Shown.waits { asked()?.canUndo == true }, "iOS would not take it back without the other page either")
+        model[keyPath: cover] = true
         XCTAssertTrue(Shown.waits { shown.window.rootViewController?.presentedViewController != nil }, "Nothing lies above")
         Shown.wait(1)
-        XCTAssertTrue(ofField.canUndo, "iOS no longer takes back what was written")
-        ofField.undo()
-        XCTAssertTrue(Shown.waits { model.text.isEmpty }, "iOS took back something else: \(model.text)")
-        XCTAssertTrue(ofPage.canUndo, "This page no longer takes back what was done")
-        ofPage.undo()
-        XCTAssertTrue(Shown.waits { model.names == "甲乙" }, model.names)
+        asked()?.undo()
+        return Shown.waits(2) { ours ? model.names == "甲乙" : model.text.isEmpty }
     }
 
     private final class Kept {}
