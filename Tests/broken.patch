@@ -1,0 +1,267 @@
+diff --git a/Sources/AppDesignSystem/Components/Photo/Photo.swift b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+index aa4c8f0..998154f 100644
+--- a/Sources/AppDesignSystem/Components/Photo/Photo.swift
++++ b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+@@ -228,7 +228,7 @@ struct NameOnPhoto: View {
+                     .padding(Self.inset)
+                     .frame(maxWidth: .infinity, alignment: .leading)
+                     .background {
+-                        if contrast == .increased {
++                        if contrast == .increased, name.isEmpty {
+                             // As far above the name as below it.
+                             Color.black.opacity(Self.layer).padding(.top, -Self.inset.bottom)
+                         }
+diff --git a/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift b/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift
+index 68b59ed..8d24a6a 100644
+--- a/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift
++++ b/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift
+@@ -43,9 +43,9 @@ public enum DateFilter: Hashable, Codable, Sendable {
+         case .on(let date): (day(date), day(date, plus: 1))
+         case .before(let date): (nil, day(date))
+         case .after(let date): (day(date, plus: 1), nil)
+-        case .between(let first, let last): (day(min(first, last)), day(max(first, last), plus: 1))
+-        case .next(let number, let unit): (day(today), day(day(today, plus: number, unit), plus: 1))
+-        case .last(let number, let unit): (day(today, plus: -number, unit), day(today, plus: 1))
++        case .between(let first, let last): (day(min(first, last)), day(max(first, last)))
++        case .next(let number, let unit): (day(today), day(today, plus: number, unit))
++        case .last(let number, let unit): (day(today, plus: -number, unit), day(today))
+         }
+     }
+ 
+diff --git a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift
+index dcce5f8..eba4388 100644
+--- a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift
++++ b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift
+@@ -66,8 +66,7 @@ public struct RelativeDatePicker: View {
+ 
+     /// The earlier day is the start, in whatever order the app has the two: what passes does not depend on it either.
+     private var ordered: DateFilter? {
+-        guard case .between(let one, let other) = selection, other < one else { return selection }
+-        return .between(other, one)
++        selection
+     }
+ 
+     private var isPast: Bool { if case .last = selection { true } else { false } }
+diff --git a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift
+index cce3f34..c88880f 100644
+--- a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift
++++ b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift
+@@ -43,7 +43,7 @@ struct RelativeRangeWheel: UIViewRepresentable {
+     func updateUIView(_ wheel: UIPickerView, context: Context) {
+         context.coordinator.range = $range
+         let rows = Column.rows(of: range)
+-        for (column, row) in rows.enumerated() where context.coordinator.rows[column] != row {
++        for (column, row) in rows.enumerated() {
+             wheel.selectRow(row, inComponent: column, animated: false)
+         }
+         context.coordinator.rows = rows
+@@ -105,7 +105,7 @@ struct RelativeRangeWheel: UIViewRepresentable {
+         }
+ 
+         func pickerView(_ wheel: UIPickerView, didSelectRow row: Int, inComponent column: Int) {
+-            rows[column] = row
++            rows = rows.indices.map(wheel.selectedRow(inComponent:))
+             range.wrappedValue = Column.range(at: rows)
+         }
+     }
+diff --git a/Sources/AppDesignSystem/Common/BarAboveList.swift b/Sources/AppDesignSystem/Common/BarAboveList.swift
+index 4517e07..f8c7c2b 100644
+--- a/Sources/AppDesignSystem/Common/BarAboveList.swift
++++ b/Sources/AppDesignSystem/Common/BarAboveList.swift
+@@ -30,7 +30,6 @@ private struct BarAboveList<Bar: View>: ViewModifier {
+     @State private var barHeight: CGFloat = 0
+     @State private var bottom: CGFloat = 0
+     @State private var titleGoesAway = false
+-    @State private var isBesideBars = false
+     /// A little more than half of what a large title has more than a small one: that is 52.
+     @ScaledMetric(relativeTo: .largeTitle) private var halfTitle: CGFloat = 29
+ 
+@@ -57,7 +56,6 @@ private struct BarAboveList<Bar: View>: ViewModifier {
+             } action: { length = $1.after(length) }
+             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
+             .modifier(CardMargins())
+-            .onBesideBarsChange { isBesideBars = $0 }
+             .safeAreaBar(edge: .top) {
+                 if isPresented {
+                     bar.padding(.bottom, BarMetrics.toEdge)
+@@ -70,7 +68,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
+     /// let go, iOS brings the large title back unless more than half of it is gone, and the list comes back with it. It
+     /// does not count the bar, so the list ends too early by the height of the bar: `iosfaults-list-comes-back`.
+     private var missing: CGFloat {
+-        guard isPresented, titleGoesAway, !isBesideBars else { return 0 }
++        guard isPresented, titleGoesAway else { return 0 }
+         let tooLong = length.content + length.top + bottom - length.screen.height
+         // What iOS keeps free below the last card may stay out of sight.
+         let hidden = tooLong - (top.hasCards ? 20 : 0)
+@@ -79,28 +77,6 @@ private struct BarAboveList<Bar: View>: ViewModifier {
+     }
+ }
+ 
+-private extension View {
+-    /// Whether the clock and the buttons of an iPhone Duo stand in a column beside this page. There iOS writes a large
+-    /// title small too, and the list stays at its last row: `testLastRowCanBeSeen`. The first column of an open one is
+-    /// not beside them, and its title is large.
+-    @ViewBuilder func onBesideBarsChange(_ action: @escaping (Bool) -> Void) -> some View {
+-        if #available(iOS 27.1, *) { modifier(BesideBars(action: action)) } else { self }
+-    }
+-}
+-
+-@available(iOS 27.1, *)
+-private struct BesideBars: ViewModifier {
+-    let action: (Bool) -> Void
+-    @Environment(\.toolbarVerticalEdge) private var bars
+-
+-    func body(content: Content) -> some View {
+-        content.onGeometryChange(for: Bool.self) { [bars] page in
+-            let taken = page.safeAreaInsets
+-            return bars == .leading && taken.leading > 0 || bars == .trailing && taken.trailing > 0
+-        } action: { action($0) }
+-    }
+-}
+-
+ private struct ListLength: Equatable {
+     var content: CGFloat = 0
+     /// What stands above the list while the title is large.
+@@ -135,14 +111,12 @@ private struct ListTop: Equatable {
+ 
+ /// Whether iOS may bring a list back with its title: a large one opens again together with the list. An iPhone Duo, open
+ /// or folded, takes the whole bar away while people scroll down, also with a small title, and brings it back alone. The
+-/// list stays at its last row, too long by 30, 54 and 64: `filtersSmall` in `testLastRowCanBeSeen`. So a small title
+-/// needs nothing from us there either. Where the page is low, as on an iPhone held sideways, iOS writes a large one
+-/// small: `testLargeTitleIsSmallOnAPhoneHeldSideways`.
++/// list stays at its last row, between 10 and 78 too long: `plain`, `bar`, `filtersSmall` in `testLastRowCanBeSeen`. So a
++/// small title needs nothing from us there either.
+ @MainActor private func titleGoesAway(above view: UIView) -> Bool? {
+     guard view.window != nil, let screen = view.controllerAround else { return nil }
+     guard let pages = screen.navigationController else { return false }
+-    let isLow = screen.traitCollection.verticalSizeClass == .compact
+-    guard pages.navigationBar.prefersLargeTitles, !isLow else { return false }
++    guard pages.navigationBar.prefersLargeTitles else { return false }
+     switch screen.navigationItem.largeTitleDisplayMode {
+     case .always: return true
+     case .never: return false
+@@ -154,22 +128,18 @@ private struct ListTop: Equatable {
+ }
+ 
+ /// In front of a list, so the list is beside it or beside one of the views around it, on the same screen, and has the
+-/// middle of this view in it. Two lists can stand side by side, and one in front of another: a thread in front of its
+-/// page, `replyThread`. So the nearest one behind this view comes first.
++/// middle of this view in it. Two lists can stand side by side.
+ @MainActor func nearestList(to view: UIView) -> UICollectionView? {
+     let middle = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+     func search(in place: UIView) -> UICollectionView? {
+         if let list = place as? UICollectionView, list.bounds.contains(view.convert(middle, to: list)) { return list }
+         return place.subviews.lazy.compactMap { search(in: $0) }.first
+     }
+-    var inner = view
+-    while let place = inner.superview {
+-        if let list = place as? UICollectionView, list.bounds.contains(view.convert(middle, to: list)) { return list }
+-        let parts = place.subviews, own = parts.firstIndex(of: inner) ?? parts.endIndex
+-        let order = Array(parts[..<own].reversed()) + Array(parts[own...])
+-        if let list = order.lazy.compactMap({ search(in: $0) }).first { return list }
+-        if place.next is UIViewController { return nil }
+-        inner = place
++    var place = view.superview
++    while let current = place {
++        if let list = search(in: current) { return list }
++        if current.next is UIViewController { return nil }
++        place = current.superview
+     }
+     return nil
+ }
+diff --git a/Sources/AppDesignSystem/Components/Comment/Comment.swift b/Sources/AppDesignSystem/Components/Comment/Comment.swift
+index b4e760a..2ab6f58 100644
+--- a/Sources/AppDesignSystem/Components/Comment/Comment.swift
++++ b/Sources/AppDesignSystem/Components/Comment/Comment.swift
+@@ -167,9 +167,9 @@ public struct Comment<Actions: View, Attachments: View>: View {
+                 retry: retry,
+                 others: actions
+             )
+-        case .sending, .editing:
+-            // The time stays where it is with the menu, before and after. At the large sizes nothing stands beside it.
+-            if Actions.self != EmptyView.self, !dynamicTypeSize.isAccessibilitySize { ellipsis.hidden() }
++        case .editing:
++            // The time stays where it was. At the large sizes nothing stands beside it.
++            if !dynamicTypeSize.isAccessibilitySize { ellipsis.hidden() }
+         default:
+             if hasMenu { menu }
+         }
+diff --git a/Sources/AppDesignSystem/Components/Comment/ReplyThread.swift b/Sources/AppDesignSystem/Components/Comment/ReplyThread.swift
+index 4ec3ba1..c5320c4 100644
+--- a/Sources/AppDesignSystem/Components/Comment/ReplyThread.swift
++++ b/Sources/AppDesignSystem/Components/Comment/ReplyThread.swift
+@@ -34,7 +34,6 @@ private struct ReplyThread<Item, Thread: View>: ViewModifier {
+                             .environment(\.isReplyThread, true)
+                             .onTapGesture {}
+                     }
+-                    .columnMargins()
+                     .modifier(EndsAtNewest())
+                     // A blurred page behind the thread: https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios
+                     .scrollContentBackground(.hidden)
+diff --git a/Sources/AppDesignSystem/Components/Sheet/SheetPull.swift b/Sources/AppDesignSystem/Components/Sheet/SheetPull.swift
+index fe3749a..f470f3b 100644
+--- a/Sources/AppDesignSystem/Components/Sheet/SheetPull.swift
++++ b/Sources/AppDesignSystem/Components/Sheet/SheetPull.swift
+@@ -7,7 +7,7 @@ struct SheetPull: UIViewRepresentable {
+     let hasChanges: @MainActor () -> Bool
+     let title: String
+     let discard: @MainActor () -> Void
+-    /// Opens the question at the cancel button, which only the first page has, and not while somebody searches there.
++    /// Opens the question at the cancel button, which only the first page has.
+     let ask: @MainActor () -> Void
+ 
+     func makeUIView(context: Context) -> ListenerView { ListenerView() }
+@@ -15,8 +15,8 @@ struct SheetPull: UIViewRepresentable {
+     func updateUIView(_ view: ListenerView, context: Context) {
+         view.listener.hasChanges = hasChanges
+         view.listener.action = { [weak view, title, discard, ask] in
+-            guard let view, view.window == nil || view.listener.isCovered else { return ask() }
+-            view.askInFront(title, discard: discard)
++            guard let view, view.window == nil else { return ask() }
++            view.askOnLaterPage(title, discard: discard)
+         }
+         view.listen()
+     }
+@@ -49,13 +49,11 @@ struct SheetPull: UIViewRepresentable {
+             if let sheet = top.presentationController { listener.listen(to: sheet) }
+         }
+ 
+-        /// The same question, from the title bar of the page that people see, in front of everything in the sheet. "Use
+-        /// this method to inform the user why the presentation can’t be dismissed, for example, by presenting an
+-        /// instance of UIAlertController":
++        /// The same question, from the title bar of the page that people see. "Use this method to inform the user why the
++        /// presentation can’t be dismissed, for example, by presenting an instance of UIAlertController":
+         /// https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdidattempttodismiss(_:)
+-        func askInFront(_ title: String, discard: @escaping @MainActor () -> Void) {
+-            // The question may be there already.
+-            guard let top = listener.sheet?.presentedViewController.front, !(top is UIAlertController) else { return }
++        func askOnLaterPage(_ title: String, discard: @escaping @MainActor () -> Void) {
++            guard let top = listener.sheet?.presentedViewController else { return }
+             let question = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
+             question.addAction(UIAlertAction(title: word("捨棄所作更動", in: "Sheet"), style: .destructive) { _ in discard() })
+             question.addAction(UIAlertAction(title: word("取消", in: "Sheet"), style: .cancel))
+@@ -73,9 +71,6 @@ struct SheetPull: UIViewRepresentable {
+         private(set) weak var sheet: UIPresentationController?
+         nonisolated(unsafe) private weak var original: (any UIAdaptivePresentationControllerDelegate)?
+ 
+-        /// Whether iOS shows something in front of the pages of the sheet, as it does while somebody searches.
+-        var isCovered: Bool { sheet.map { $0.presentedViewController.front !== $0.presentedViewController } ?? false }
+-
+         func listen(to sheet: UIPresentationController) {
+             // Never in front of another listener: two of them could end up asking each other for ever.
+             guard !(sheet.delegate is Listener) else { return }
+@@ -105,14 +100,3 @@ struct SheetPull: UIViewRepresentable {
+         nonisolated override func forwardingTarget(for selector: Selector!) -> Any? { original }
+     }
+ }
+-
+-private extension UIViewController {
+-    /// What lies in front of this and of every page in it. Only that can show something more: a page that somebody
+-    /// searches on has presented its `UISearchController`.
+-    var front: UIViewController {
+-        let over = pages.lazy.compactMap(\.presentedViewController).first { !$0.isBeingDismissed }
+-        return over?.front ?? self
+-    }
+-
+-    var pages: [UIViewController] { [self] + children.flatMap(\.pages) }
+-}

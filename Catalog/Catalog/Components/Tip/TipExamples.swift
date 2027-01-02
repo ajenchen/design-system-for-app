@@ -7,6 +7,7 @@ enum TipExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "inline": InlineTip()
+        case "inline-own-card": InlineTipWithOwnCard()
         case "popover": PopoverTip()
         case "title-bar": TitleBarTip()
         default: MissingExample(id: id)
@@ -50,6 +51,27 @@ private struct InlineTip: View {
                 TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
                     .tipBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
+            }
+            Section("借用中") {
+                ForEach(SampleData.onLoan("projector", "tripod", "microphone")) { EquipmentRow(item: $0) }
+            }
+        }
+    }
+}
+
+/// Temporary: the other way to the same ground, the card of the tip in the colour of the list.
+private struct InlineTipWithOwnCard: View {
+    @State private var tip = ReminderTip()
+
+    init() { _ = TipStore.isReady }
+
+    var body: some View {
+        List {
+            Section {
+                TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
+                    .tipBackground(Color(.secondarySystemGroupedBackground))
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
             Section("借用中") {
                 ForEach(SampleData.onLoan("projector", "tripod", "microphone")) { EquipmentRow(item: $0) }

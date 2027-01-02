@@ -10,6 +10,12 @@
       "waitFor": "到期前收到提醒"
     },
     {
+      "id": "inline-own-card",
+      "title": "放在內容裡，提示自己的卡片",
+      "detail": "只用來比較。",
+      "waitFor": "到期前收到提醒"
+    },
+    {
       "id": "popover",
       "title": "指著一顆按鈕",
       "detail": "要說的是某一顆按鈕時用，箭頭指著它，不擠動內容。",
