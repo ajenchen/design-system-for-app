@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// What a line of a list starts with. In the text of the app it is written out, so that the text can be stored, copied
@@ -74,7 +75,9 @@ extension AttributedString {
                 let intent = run.inlinePresentationIntent ?? []
                 var look = Self.look(font.with(intent), style)
                 look[.link] = run.link
-                look[.underlineStyle] = run.uiKit.underlineStyle?.rawValue
+                // SwiftUI has another one of its own.
+                let isUnderlined = run.swiftUI.underlineStyle != nil
+                look[.underlineStyle] = (run.uiKit.underlineStyle ?? (isUnderlined ? .single : nil))?.rawValue
                 if intent.contains(.strikethrough) {
                     look[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
                 }

@@ -51,7 +51,7 @@ struct RichTextView: UIViewRepresentable {
         model.store = store
         let category = UIContentSizeCategory(context.environment.dynamicTypeSize)
         model.show(text, at: category)
-        view.prompt.isHidden = !text.characters.isEmpty
+        view.showPrompt()
         view.prompt.font = .preferredFont(
             forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: category)
         )
@@ -73,6 +73,9 @@ final class TextView: UITextView {
         label.textColor = .placeholderText
         return label
     }()
+
+    /// Only as long as the text view has no words. The app gets those of Writing Tools later.
+    func showPrompt() { prompt.isHidden = textStorage.length > 0 }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -784,6 +787,7 @@ extension RichTextModel: UITextViewDelegate {
     /// nobody has written: told of it, the app gives it back, and then iOS has no step left in the middle of one and stops
     /// the app. So `stepEnds` tells it.
     func textViewDidChange(_ view: UITextView) {
+        self.view?.showPrompt()
         guard let view = self.view, !isRewritten, !isStep else { return }
         if view.markedTextRange == nil {
             view.forgetHiddenLook()
@@ -799,6 +803,7 @@ extension RichTextModel: UITextViewDelegate {
     }
 
     func stepEnds() {
+        view?.showPrompt()
         guard let view, !isRewritten else { return }
         if view.markedTextRange == nil { view.forgetHiddenLook() }
         tell()

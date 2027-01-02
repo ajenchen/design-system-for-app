@@ -139,6 +139,39 @@ final class RichTextTests: XCTestCase {
         XCTAssertTrue(reasons[3]?.contains("Out of bounds") == true, reasons[3] ?? "iOS goes on: \(view.text.debugDescription)")
     }
 
+    /// SwiftUI and UIKit each have a line under words. Both are seen, and the one of UIKit is kept.
+    func testLineOfSwiftUIIsKept() {
+        var text = AttributedString("手套")
+        text.swiftUI.underlineStyle = .single
+        var kept = AttributedString("手套")
+        kept.uiKit.underlineStyle = .single
+        for given in [text, kept] {
+            XCTAssertEqual(given.shown(at: UITraitCollection(preferredContentSizeCategory: .large)).stored, kept)
+        }
+    }
+
+    /// Only the first number of a list counts, and the others go on from it. What iOS draws and what is kept are the same.
+    func testNumbersCountFromTheFirst() {
+        let shown = AttributedString("3. 手套\n9. 雨衣\n鞋子").shown(at: UITraitCollection(preferredContentSizeCategory: .large))
+        XCTAssertEqual(shown.stored, "3. 手套\n4. 雨衣\n鞋子")
+    }
+
+    /// While Writing Tools write in an empty text the app has nothing yet, and the prompt does not stand on the words.
+    func testPromptGoesForWritingTools() throws {
+        let editor = try self.editor ?? Editor(Self.texts)
+        self.editor = editor
+        editor.begin("")
+        let view = editor.view
+        XCTAssertFalse(view.prompt.isHidden, "There is no prompt")
+        view.delegate?.textViewWritingToolsWillBegin?(view)
+        view.textStorage.append(NSAttributedString(string: "手套", attributes: view.typingAttributes))
+        view.delegate?.textViewDidChange?(view)
+        XCTAssertEqual(editor.page.text, "", "The app gets what nobody has chosen yet")
+        XCTAssertTrue(view.prompt.isHidden, "The prompt stands on the words")
+        view.delegate?.textViewWritingToolsDidEnd?(view)
+        XCTAssertEqual(editor.page.text, "手套")
+    }
+
     private struct Run {
         var acts: [Act] = [], trace: [String] = []
         var problem: String?
@@ -323,7 +356,8 @@ private final class Editor {
     private(set) var forgotten: Forgotten?
     /// What was there between two letters.
     private(set) var onTheWay: [AttributedString] = []
-    private let page: Page, model: RichTextModel, others: [AttributedString]
+    let page: Page
+    private let model: RichTextModel, others: [AttributedString]
     private var hasUnderline = false, hasCopied = false
 
     init(_ texts: [AttributedString]) throws {

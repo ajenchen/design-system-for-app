@@ -47,7 +47,7 @@ List {
         NameField("名稱", text: $task.name).font(.title2.bold()).focused($focus, equals: .name)
     }
     Section("說明") {
-        RichTextEditor("說明", text: $task.about).focused($focus, equals: .about)
+        RichTextEditor("說明", text: $task.about, prompt: "選填").focused($focus, equals: .about)
     }
 }
 .toolbar {

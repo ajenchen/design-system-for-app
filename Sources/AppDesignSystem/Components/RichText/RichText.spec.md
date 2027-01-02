@@ -5,21 +5,27 @@
 ## 怎麼用
 
 ```swift
-// 只能讀
-Section("說明") {
-    RichText(item.about)
+// 只能讀：沒有字就整段不放
+if !item.about.characters.isEmpty {
+    Section("說明") { RichText(item.about) }
 }
 
-// 可以寫：頁面的一列，或表單的一欄。還沒寫的時候，欄位裡就是「說明」
+// 可以寫，在頁面上：標題一直在，寫了字也看得出是哪一段
+Section("說明") {
+    RichTextEditor("說明", text: $item.about, prompt: "選填")
+}
+
+// 可以寫，在表單裡：還沒寫的時候，欄位裡就是「說明」
 Section {
     RichTextEditor("說明", text: $item.about)
         .fieldError(tooMany > 0 ? "說明太長，請刪掉\(tooMany)個字元。" : nil)
 }
 ```
 
+- **何時不用**：只有字的用 [Text](https://developer.apple.com/documentation/swiftui/text)：「A view that displays one or more lines of read-only text.」寫沒有格式的字，見 `TextEditor.spec.md`。清單裡的預覽用 `Text(String(about.characters)).lineLimit(2)`：字級一律是內文，`.font`、`.foregroundStyle` 和 `.lineLimit` 在這裡沒有作用。
 - 放在 `List` 或 `Form` 的一列：跟著字長高，由頁面捲動，正在寫的那一行留在鍵盤和「格式」上面，跟「聯絡人」的附註一樣（`contacts-edit-note`）。實測：keyboard-gap；測試：testLongTextStaysAboveTheKeyboard
 - 頁面怎麼放、什麼時候有「完成」，見 `TextField.spec.md` 的「直接寫在頁面上」。
-- **存起來的樣子**：每一行是一段。粗體、斜體和刪除線是 `inlinePresentationIntent`（跟 Markdown 讀進來的一樣），底線是 `underlineStyle`，連結是 `link`，沒有別的屬性。清單的那一行存成「- 手套」「1. 量尺寸」，寄信、存成純文字都不會不見；底線在 Markdown 裡沒有寫法，存成 Markdown 會不見。
+- **存起來的樣子**：每一行是一段。粗體、斜體和刪除線是 `inlinePresentationIntent`（跟 Markdown 讀進來的一樣），底線是 UIKit 的 `uiKit.underlineStyle`，連結是 `link`，沒有別的屬性。SwiftUI 也有一個 `underlineStyle`，讀得到，改過以後存成 UIKit 的。清單的那一行存成「- 手套」「1. 量尺寸」，編號從第一項的數字往下數，後面寫的數字不看；寄信、存成純文字都不會不見；底線在 Markdown 裡沒有寫法，存成 Markdown 會不見。測試：testLineOfSwiftUIIsKept、testNumbersCountFromTheFirst
 - 打開不會改到原本的文字，真的改了才寫回去。所以在表單裡 `draft != text` 就代表有修改，可以直接給 `.sheetCancelButton(hasChanges:)`。
 - 兩個都自己收按下去的動作（寫、選取、連結），外面不要再包按鈕。
 - Markdown 用 `AttributedString(markdown:options:)` 加 `.inlineOnlyPreservingWhitespace` 讀，才會留住換行。使用者打的純文字不要當 Markdown 讀，`2*3*4` 會少掉星號。
@@ -28,7 +34,8 @@ Section {
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `reading`、`empty` | 讀和寫一件東西的長說明 | 「聯絡人」的附註（`contacts-edit-note`） | 字從哪裡開始 | — |
+| `reading` | 讀和寫一件東西的長說明 | 「聯絡人」的附註（`contacts-edit-note`） | 字從哪裡開始 | — |
+| `empty` | 還沒寫的說明 | 「行事曆」新增行程的「附註」（`values-calendar-empty-2`） | 還沒寫的時候，欄位裡就是名稱 | 「聯絡人」的附註 |
 | `editing`、`writing` | 寫的時候把幾個字變粗、加底線 | [「郵件」](https://support.apple.com/guide/iphone/iph8580f163b/ios)、[備忘錄](https://support.apple.com/guide/iphone/iph1a9cae52c/ios) | 「格式」按鈕 | Pages |
 | `editing`、`writing` | 在寫的字上加連結，之後再改 | [備忘錄的加入連結](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios) | 加入和編輯連結 | — |
 | `writing` | 打「- 」就開始一份清單 | [iPhone 上的 Pages](https://support.apple.com/guide/pages-iphone/format-lists-tan724896ee/ios) | 打字就開始清單 | 備忘錄 |
@@ -45,8 +52,8 @@ Section {
 | 收回選好的格式 | 從面板選的清單和刪除線、加入和移除的連結、拖到同一段文字別處的字，跟打的字一樣，用搖一搖、三指往左滑和 ⌘Z 一件一件收回，也可以重做。打「- 」開始的清單，收回一次是打的「- 」：接著寫的字排在它後面，不再變成清單；存起來的字一樣，所以下次打開還是清單。貼上的，收回一次就全部回去。清單裡的換行、在最前面那一項開頭的刪除，和一次改到清單的好幾行，也由我們做 | 有：打的字、粗體、斜體和底線，`UITextView` 自己記；直接寫進 `textStorage` 的它不記，它在清單裡放進和拿掉的空白也不記。只用 `UITextView` 也這樣（iOS 27.3 試過）：再往回收，app 就停掉；在一項的字前面換行，再往回收會拿錯一個字，然後收不動。接起來的，它收回時只還字，不還清單。拖到別處的字它不記，也忘掉更早的步驟 | 收回的順序才跟做的順序一樣 | Apple 規範：[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)「Let people undo multiple times. Avoid placing unnecessary limits on the number of times people can undo or redo」「People generally expect to undo every action they’ve performed」；測試：testListsAreTakenBack、testAnyOrderIsTakenBack、testListIsTakenBack、testTypedListIsTakenBack、testEveryListIsTakenBack、testDraggedLinesAreTakenBack、testDraggedWordsComeBehindTheLastItem；位置：不放東西 |
 | 打字就開始清單 | 在一行的開頭打或貼上「- 」「• 」「* 」（存成「• 」）或「1. 」，沒有字也看得到記號，把字刪光也一樣；貼在一行的中間，記號照樣留著，是字 | 沒有：只能從選單的「格式」打開面板來選。最後一行還沒有字的時候，`UITextView` 不畫記號；貼進最後一個空行時，它在前面多放一行空的 | 邊寫邊開始，不用停下來找按鈕 | 從 iOS 推導：[iPhone 上的 Pages](https://support.apple.com/guide/pages-iphone/format-lists-tan724896ee/ios)「Tap where you want your list to begin, then type a dash, or a letter or number followed by a period」，空白之後才開始是[「備忘錄」的清單](https://support.apple.com/guide/icloud/mmcd9c9e9b71/icloud)「Type a hyphen followed by a space」；測試：testListsInOurEditor、testMarkerStandsThereBeforeTheFirstWord、testPastedLineKeepsItsNumber、testPanelOfIOSStartsAList、testEveryListIsTakenBack；位置：不放東西 |
 | 書寫工具 | 改寫的時候不整理清單，也不存，結束才做一次 | 有：`UITextView` 自己給，改寫途中就換掉字 | 途中的字還沒有選好 | Apple 規範：[isWritingToolsActive](https://developer.apple.com/documentation/uikit/uitextview/iswritingtoolsactive)「You might use this property to prevent your app from performing actions that interfere with those changes. For example, you might stop synchronizing text to iCloud while the UI is active.」；模擬器量不到：選單裡沒有書寫工具，還沒試；位置：不放東西 |
-| 打開連結 | 交給 SwiftUI 的 `openURL`，app 可以自己決定打開什麼 | 有：`UITextView` 點了連結就打開，長按是它的選單，可以編輯的文字在沒有人寫的時候也一樣；但是不經過 `openURL` | 跟 `Text` 的連結走同一條路 | Apple 規範：[OpenURLAction](https://developer.apple.com/documentation/swiftui/openurlaction)「Any views that read the action from the environment, including the built-in Link view and Text views with markdown links, or links in attributed strings, use your action.」；測試：testLinkOpensAndTextBesideItIsWritten、testLinkUnderAFingerIsChanged；模擬器量不到：是不是每次長按都有選單，在模擬器裡 iOS 有時候自己收掉選單、放開時打開連結；正在寫的時候選單會打開，但是過幾秒自己關掉、回去接著寫。沒有我們的東西的 `UITextView` 兩樣都一樣，所以不另外處理；位置：不放東西 |
-| 加入和編輯連結 | 選了字，選單裡有「加入連結」，打開一張 `.sheet`：左邊關閉、右邊完成，兩格是「連結至」和「名稱」；名稱空著就用網址，沒寫 `https://` 就補上，「example.com:8080」也是；`mailto:`、`tel:` 這種開頭照樣留著。連結的選單裡是「編輯連結」和「移除連結」 | 沒有：`UITextView` 只會顯示和打開連結，格式面板裡也沒有連結 | 要有地方加連結 | 從 iOS 推導：[「備忘錄」的加入連結](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios)「tap Add Link, then enter the URL to specify the link destination」「To edit or remove the link, touch and hold the link」，那一頁的圖就是這張 `.sheet`；測試：testLinkIsAddedFromTheMenu、testLinkUnderAFingerIsChanged；模擬器量不到：模擬器沒有「備忘錄」；位置：跟「備忘錄」一樣，指令在選單裡，兩格上下排，關閉在左、完成在右，隔多遠由 `Form`、`ToolbarItem` 排（[圖](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios)） |
+| 打開連結 | 交給 SwiftUI 的 `openURL`，app 可以自己決定打開什麼 | 有：`UITextView` 點了連結就打開，長按是它的選單，可以編輯的文字也一樣，正在寫的時候點也會打開；但是不經過 `openURL` | 跟 `Text` 的連結走同一條路 | Apple 規範：[OpenURLAction](https://developer.apple.com/documentation/swiftui/openurlaction)「Any views that read the action from the environment, including the built-in Link view and Text views with markdown links, or links in attributed strings, use your action.」；測試：testLinkOpensAndTextBesideItIsWritten、testLinkUnderAFingerIsChanged；模擬器量不到：是不是每次長按都有選單，在模擬器裡 iOS 有時候自己收掉選單、放開時打開連結；正在寫的時候選單會打開，但是過幾秒自己關掉、回去接著寫。沒有我們的東西的 `UITextView` 兩樣都一樣，所以不另外處理；位置：不放東西 |
+| 加入和編輯連結 | 選了字，或只放了游標，選單裡都有「加入連結」，打開一張 `.sheet`：左邊關閉、右邊完成，兩格是「連結至」和「名稱」；名稱空著就用網址，沒寫 `https://` 就補上，「example.com:8080」也是；`mailto:`、`tel:` 這種開頭照樣留著。連結的選單裡是「編輯連結」和「移除連結」 | 沒有：`UITextView` 只會顯示和打開連結，格式面板裡也沒有連結 | 要有地方加連結 | 從 iOS 推導：[「備忘錄」的加入連結](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios)「tap Add Link, then enter the URL to specify the link destination」「To edit or remove the link, touch and hold the link」，那一頁的圖就是這張 `.sheet`；測試：testLinkIsAddedFromTheMenu、testLinkUnderAFingerIsChanged；模擬器量不到：模擬器沒有「備忘錄」；位置：跟「備忘錄」一樣，指令在選單裡，兩格上下排，關閉在左、完成在右，隔多遠由 `Form`、`ToolbarItem` 排（[圖](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios)） |
 | 提示字 | 跟 `axis: .vertical` 的 `TextField` 一樣：同一個顏色、同一個位置，放不進一行就截斷，所以只寫幾個字 | 沒有 | `UITextView` 沒有提示字 | 從 iOS 推導：可以寫好幾行的 `TextField` 的提示字（`richtext-long-prompt`）；實測：prompt-colour、prompt-left、prompt-bottom、prompt-height |
 
 ## 無障礙

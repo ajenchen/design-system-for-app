@@ -2,7 +2,7 @@ import SpecRecorder
 import SwiftUI
 
 /// Formatted text that people read and write in the same place: a row of a `List` or a `Form`. It looks like
-/// `RichText`, a tap starts to write where the finger was, and a tap on a link opens it as long as nobody writes. The
+/// `RichText`, a tap starts to write where the finger was, and a tap on a link opens it, also while somebody writes. The
 /// row grows with the text and the page scrolls. Formats are in the menu of iOS for text, and while somebody writes
 /// behind a button above the keyboard; a link is added in the menu too. A line that starts with `- ` or `1. ` begins
 /// a list. The text stays as it is until somebody changes it. Rules: RichText.spec.md.
