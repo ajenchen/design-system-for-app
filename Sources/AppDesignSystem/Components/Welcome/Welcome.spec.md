@@ -43,7 +43,7 @@
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `first-start`、`longest` | 第一次打開，知道這個 app 能做什麼 | 「提醒事項」、News 和「健身」歡迎人的那一頁（`welcome-reminders`、`welcome-news`、`welcome-fitness`） | 整個元件；標題；重點的名字和說明；左右；按鈕到面板的下緣；看得到內容的地方到按鈕；面板上緣到標題；標題到第一個重點；重點到重點；重點的符號；重點的字；按鈕；最大字級的按鈕 | — |
+| `first-start`、`longest` | 第一次打開，知道這個 app 能做什麼 | 「提醒事項」、News 和「健身」歡迎人的那一頁（`welcome-reminders`、`welcome-news`、`welcome-fitness`） | 整個元件；標題；重點的名字和說明；左右；按鈕到面板的下緣；捲軸的下緣到按鈕；面板上緣到標題；標題到第一個重點；重點到重點；重點的符號；重點的字；按鈕；最大字級的按鈕 | — |
 | `whats-new` | 更新後，知道多了什麼 | 「行事曆」和「捷徑」的「新功能」那一頁（`welcome-calendar`、`welcome-shortcuts`） | 標題下面那一句 | — |
 
 ## 從 iOS 拿的
@@ -57,7 +57,7 @@
 | 重點的名字和說明 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-point-height | `headline`，和灰色的 `body`，行距跟同一段字一樣 |
 | 左右 | 「提醒事項」、News 和「健身」的第一頁；登入 Apple 帳號的那一頁；實測：welcome-side | 38。寬的面板是88：iPhone 和 iPad 上寬402和580的面板是38，iPad 上寬624的（`welcome-reminders`）和 iPhone Duo 上寬653的（`signin-account`）是88。從多寬開始算寬，見下面「不是 iOS 給的」 |
 | 按鈕到面板的下緣 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-button-below | 38 |
-| 看得到內容的地方到按鈕 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-content-button | 24 |
+| 捲軸的下緣到按鈕 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-content-button | 24 |
 | 面板上緣到標題 | 「提醒事項」、News 和「健身」的第一頁，iPhone 和 iPad 都是；實測：welcome-top | 面板高度的 9%：iPhone 上是 73 |
 | 標題到第一個重點 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-title-point | 26 |
 | 重點到重點 | 「提醒事項」、News 和「健身」的第一頁；實測：welcome-point-point | 22 |

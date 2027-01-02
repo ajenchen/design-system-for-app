@@ -315,7 +315,7 @@
     {
       "id": "swipe-question",
       "title": "刪除前沒有問",
-      "detail": "往左滑，按「刪除」。掛在那一列的確認框沒有出現，那一列還在。",
+      "detail": "往左滑，按「刪除」。掛在那一列的確認框沒有出現，那一列還在。字級最大時連「刪除」也沒有，見「字級最大時少一顆按鈕」。",
       "native": "`.swipeActions { Button(…, role: .destructive) { … } }.confirmationDialog(…)` 接在同一列",
       "instead": "按鈕不加 `role`，自己上紅色。",
       "usedBy": [
@@ -342,7 +342,7 @@
     {
       "id": "swipe-question-list",
       "title": "改問整個清單，箭頭指錯地方",
-      "detail": "同樣往左滑，按「刪除」。確認框改掛在整個清單，會出現，但是指著清單的最上面，不是要刪的那一列。",
+      "detail": "同樣往左滑，按「刪除」。確認框改掛在整個清單，會出現，但是指著清單的最上面，不是要刪的那一列。字級最大時沒有「刪除」可以按，見「字級最大時少一顆按鈕」。",
       "native": "`List { … }.confirmationDialog(…)`，按鈕加 `role: .destructive`",
       "instead": "按鈕不加 `role`，自己上紅色，確認框掛在那一列。",
       "usedBy": [
@@ -422,8 +422,8 @@
     },
     {
       "id": "apple-button",
-      "title": "Apple 的按鈕不跟著變深色",
-      "detail": "開著這一頁時，手機從淺色換成深色。黑色的按鈕應該變成白的。",
+      "title": "Apple 的按鈕不跟著換深淺色",
+      "detail": "開著這一頁時手機換深淺色，按鈕停在原來的顏色：換成深色還是黑的，換成淺色還是白的，都看不見。",
       "native": "`SignInWithAppleButton(…).signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)`",
       "instead": "換深淺色時重新做一顆。",
       "apple": "[Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)「don’t use it on black or dark backgrounds」",

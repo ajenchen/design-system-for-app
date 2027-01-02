@@ -41,7 +41,7 @@ private struct TextStyles: View {
             Section("自己排的內容") {
                 line("請在櫃台出示借用證。", .body, nil, "段落")
                 line("第三週：認識星座", .headline, nil, "內容裡的小標題")
-                line("128", .title2, .bold, "單獨一個大數字")
+                line("452", .title2, .bold, "單獨一個大數字")
                 line("本月借出", .callout, nil, "大數字的名稱")
             }
             Section("iOS和元件給的") {
@@ -62,7 +62,7 @@ private struct GrowingText: View {
     var body: some View {
         List {
             Section("三月") {
-                LabeledContent("本月借出", value: "128件")
+                LabeledContent("本月借出", value: "452件")
             }
             Section("還沒還") {
                 ItemRow("投影機", tag: Tag("逾期", hue: .red)) {

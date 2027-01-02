@@ -97,17 +97,20 @@ private struct SelectionCircle: View {
 /// Drawn like the checkmark of an inline `Picker`, which can stand in the same form. It keeps its room when nothing is
 /// chosen, so that the text does not move.
 private struct SelectionCheckmark: View {
-    /// Between the checkmark of an inline `Picker` and the end of the text area of its row: `checkmark-to-edge`.
-    private static let checkmarkToRowEnd: CGFloat = 2
-
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Between the checkmark of an inline `Picker` and the end of the text area of its row: `checkmark-to-edge`.
+    private var checkmarkToRowEnd: CGFloat {
+        if typeSize >= .accessibility3 { return 1 }
+        return typeSize.isAccessibilitySize ? 0 : 2
+    }
 
     var body: some View {
         Image(systemName: "checkmark")
             .fontWeight(.semibold)
             .imageScale(typeSize >= .accessibility3 ? .small : .medium)
             .foregroundStyle(.tint)
-            .padding(.trailing, Self.checkmarkToRowEnd)
+            .padding(.trailing, checkmarkToRowEnd)
             .accessibilityHidden(true)
     }
 }

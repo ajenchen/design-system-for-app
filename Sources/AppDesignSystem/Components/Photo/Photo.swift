@@ -98,18 +98,22 @@ public struct Photo: View {
 
     @ViewBuilder private var content: some View {
         if redactionReasons.contains(.placeholder) {
-            NoPictureSymbol().inEmptyPlace()
+            stillLoading
         } else if let url {
             ImageLoadedAgain(url: url) { phase, load in
                 switch phase {
                 case .success(let image): picture(image)
                 case .failure: failure(load).inEmptyPlace().preference(key: PhotoHasFailed.self, value: true)
-                default: described(NoPictureSymbol(), state: word("正在載入照片", in: "Photo")).inEmptyPlace()
+                default: stillLoading
                 }
             }
         } else {
             described(NoPictureSymbol(), state: word("沒有照片", in: "Photo")).inEmptyPlace()
         }
+    }
+
+    private var stillLoading: some View {
+        described(NoPictureSymbol(), state: word("正在載入照片", in: "Photo")).inEmptyPlace()
     }
 
     private func picture(_ image: Image) -> some View {

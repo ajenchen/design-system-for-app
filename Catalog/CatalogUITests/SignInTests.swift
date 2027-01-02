@@ -42,6 +42,18 @@ final class SignInTests: XCTestCase {
         app.back.tap()
         XCTAssertTrue(app.textFields[email].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(keyboard.waitForExistence(timeout: 3), "It was closed before")
+        // A wrong code, and then another one from the page before.
+        app.buttons["傳送驗證碼"].tap()
+        XCTAssertTrue(canWrite(in: code, of: app), app.debugDescription)
+        app.typeText("481920")
+        app.buttons["登入"].tap()
+        let wrong = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '驗證碼不正確'")).firstMatch
+        XCTAssertTrue(wrong.waitForExistence(timeout: 10), app.debugDescription)
+        app.back.tap()
+        app.buttons["傳送驗證碼"].tap()
+        XCTAssertTrue(canWrite(in: code, of: app), app.debugDescription)
+        XCTAssertFalse(wrong.exists, "It was about the code before")
+        XCTAssertNotEqual(app.textFields[code].value as? String, "481920", "So was what was written")
     }
 
     /// Without a tap.

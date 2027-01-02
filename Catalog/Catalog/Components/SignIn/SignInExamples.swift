@@ -37,7 +37,12 @@ private struct SignInSheet: View {
                 WaysToSignIn()
                     .navigationDestination(for: Step.self) { step in
                         switch step {
-                        case .email: EmailStep(email: $email, isWorking: isWorking) { path.append(.code) }
+                        case .email:
+                            EmailStep(email: $email, isWorking: isWorking) {
+                                // What was written for the code before would stand on the next page.
+                                (code, codeError) = ("", nil)
+                                path.append(.code)
+                            }
                         case .code: CodeStep(email: email, code: $code, error: $codeError)
                         }
                     }

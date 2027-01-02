@@ -94,7 +94,7 @@ Chart(places) { place in                                       // 名稱長：�
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 要讀數字的圖 | 高290，跟「健康」的步數圖一樣（`system-screens-segments`）。長條有名稱的，用 `@ScaledMetric` 跟著字變高；下面有月份和圖例的，扣掉平常字級的那40，圖的本體一直高250，月份和圖例要多高就多高（測試：testPartsOfABarAreApart） | 有：100，不管多寬。字最大時也是 | 刻度的數字疊在一起，讀不到 | iOS 壞掉：iosfaults-chart-height |
+| 要讀數字的圖 | 高290，跟「健康」的步數圖一樣（`system-screens-segments`）。長條有名稱的，用 `@ScaledMetric` 跟著字變高；下面有月份和圖例的，扣掉平常字級的那40，圖的本體一直高250，月份和圖例要多高就多高（測試：testPartsOfABarAreApart）。最上面的數字有一半在圖的本體上面，上面多留那一半，不然字最大時會碰到卡片的邊或上面的字 | 有：100，不管多寬。字最大時也是 | 刻度的數字疊在一起，讀不到 | iOS 壞掉：iosfaults-chart-height |
 | 一個月一個月的圖，軸上的字 | 只寫幾月，不寫年；從哪一年到哪一年寫在圖的上面；字最大時隔更多個月才寫一個 | 有：每個月都寫「2026年9月」 | 字最大時變成「2…」，讀不到是哪個月 | Apple 規範：[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)「Keep text truncation to a minimum as font size increases.」；實測：chart-months-period、chart-months-period-size；位置：跟「健康」一樣，時間在圖的上面（`segments-health-steps`）；量的是這一行，軸上的字看 `chart-lines`、`chart-stacked` 的最大字級，每一個都讀得完 |
 
 ## 無障礙

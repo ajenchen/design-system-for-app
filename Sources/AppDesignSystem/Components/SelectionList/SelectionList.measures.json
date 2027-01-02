@@ -36,6 +36,20 @@
       "ours": { "example": "selectionlist-checkmarks", "from": "tint: Cell(輔助五)" }
     },
     {
+      "id": "checkmark-to-edge-accessibility1",
+      "pair": "勾號到螢幕邊，第一個輔助使用字級",
+      "what": "inset-right",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "Application", "to": "tint: Cell(輔助一)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "Application", "to": "tint: Cell(輔助一)" }
+    },
+    {
+      "id": "checkmark-to-edge-accessibility3",
+      "pair": "勾號到螢幕邊，開始縮小",
+      "what": "inset-right",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "Application", "to": "tint: Cell(輔助三)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "Application", "to": "tint: Cell(輔助三)" }
+    },
+    {
       "id": "checkmark-to-edge-accessibility5",
       "pair": "勾號到螢幕邊，最大字級",
       "what": "inset-right",

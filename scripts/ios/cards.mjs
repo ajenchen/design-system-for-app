@@ -49,9 +49,10 @@ export function wrongGaps({ example, ours, cells, cards, tops }) {
     say(above, card, by, sum(between) + half * (isRight ? halves : 2 - between.length))
   })
   for (const { first, edge, control } of tops) {
-    // The first column has the look of a sidebar, where only the chosen row has a ground.
     const rows = cells.filter(({ list }) => list === first.list)
-    if (rows.filter(isCard).length < rows.length / 2) continue
+    // The first column has the look of a sidebar, where only the chosen row has a ground, also when it is the only row.
+    const others = rows.filter(({ isSelected }) => !isSelected)
+    if (others.filter(isCard).length < Math.max(1, others.length / 2)) continue
     const by = first.y - (control ?? edge).bottom
     // The title of a group touches its card. Above it iOS keeps nothing, so it begins at the edge of the bar.
     // The head of an item is the title of a group without rows, so the next card is as far away as from another card.
@@ -87,6 +88,8 @@ function provesGaps() {
   // A row of controls that keeps its own 10 on top of the 35 of the list, or alone.
   assert.deepEqual([top(card(195), control), top(card(160), control)], [['45 35'], ['10 35']])
   assert.deepEqual([top(card(178)), top(at(178, 40.3))], [['18 35'], ['18 0']])
+  // The chosen row of a sidebar, the only one found, as in search-scopes-beside-duo.
+  assert.deepEqual(top({ ...card(160), isSelected: true }, control), [])
   // The same 35 above the title of a group.
   assert.deepEqual([top(at(195, 40.3)), top(at(185, 40.3), control)], [['35 0'], ['35 10']])
   // The head of a page whose name people write, as in itemheader-write.

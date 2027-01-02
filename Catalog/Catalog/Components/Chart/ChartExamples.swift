@@ -208,7 +208,7 @@ private struct LoansPerTopic: View {
 
     var body: some View {
         List {
-            Section("每個月借了什麼") {
+            Section("四個主題每個月的借用") {
                 MonthByMonth(values: values, step: 1, stepOfLargeText: 2) {
                     // Without a height a part would still be a line, as high as the gap.
                     Chart(Self.parts.filter { $0.count > 0 }) { part in

@@ -314,7 +314,7 @@ enum WelcomeMetrics {
     static let edgeToSymbol: CGFloat = 4
     static let textToSymbolTop: CGFloat = 2
     static let symbolToText: CGFloat = 14
-    /// From where the content fades out down to the button.
+    /// From the end of the scroll bar down to the button.
     static let contentToButton: CGFloat = 24
     /// Between two ways to sign in, as in Settings: `signin-account`.
     static let wayToWay: CGFloat = 17

@@ -53,7 +53,7 @@ private struct LongJob: View {
     var body: some View {
         List {
             Section {
-                ProgressView(value: 0.4) {
+                ProgressView(value: 3, total: 15) {
                     Text("正在上傳教學照片")
                 } currentValueLabel: {
                     Text("還有12張，大約2分鐘")

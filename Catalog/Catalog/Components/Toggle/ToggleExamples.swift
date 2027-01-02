@@ -58,7 +58,7 @@ private struct ToggleDependent: View {
                     Toggle("播放聲音", isOn: $sound)
                 }
             } footer: {
-                Text("關掉提醒，下面的設定會收起來。")
+                Text("開啟後，到期前會通知一次。")
             }
             Section {
                 Toggle("跟同組成員共用", isOn: $shares.animation())

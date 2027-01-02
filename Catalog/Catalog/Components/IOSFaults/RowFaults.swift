@@ -63,8 +63,12 @@ struct ButtonsInOneRow: View {
     @ViewBuilder private var buttons: some View {
         Group {
             Button("更新時間", systemImage: "arrow.clockwise") {}
-            Button {} label: {
-                Label { Text("更新中⋯") } icon: { ProgressView() }
+            if isOurs {
+                Ours.workingButton("更新中⋯", systemImage: "arrow.clockwise")
+            } else {
+                Button {} label: {
+                    Label { Text("更新中⋯") } icon: { ProgressView() }
+                }
             }
         }
         .buttonStyle(.bordered)

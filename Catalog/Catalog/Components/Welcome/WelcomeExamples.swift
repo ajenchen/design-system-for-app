@@ -65,6 +65,7 @@ private struct Longest: View {
     var body: some View {
         FirstScreen(
             title: "歡迎使用「東館、圖書室與屋頂菜園聯合社區中心」的器材借用與工作坊報名",
+            message: "看得到每一個櫃台現在有什麼、開到幾點，也能幫家人一起預約。還沒辦借用證也可以先逛，要借的時候再登入。",
             button: "看完了，帶我去看現在借得到的器材"
         ) {
             WelcomePoint(
@@ -85,12 +86,6 @@ private struct Longest: View {
             )
             // A colour for each point, as in Reminders: `welcome-reminders`.
             .tint(Hue.green.subtleForeground.color)
-            WelcomePoint(
-                "東西壞了直接回報，不用擔心要你賠", systemImage: "exclamationmark.bubble.fill",
-                message: "拍一張照片、寫兩句話就可以。正常使用的損壞由中心修理，修好以後會通知你，也會通知下一位等著借的人。"
-            )
-            // A colour for each point, as in Reminders: `welcome-reminders`.
-            .tint(Hue.magenta.subtleForeground.color)
         }
     }
 }

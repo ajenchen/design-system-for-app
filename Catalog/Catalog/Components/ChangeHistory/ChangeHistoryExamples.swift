@@ -110,7 +110,7 @@ private struct MembersChanged: View {
 private struct LongestTexts: View {
     var body: some View {
         History(changes: [
-            Change(author: .longest, date: date(0, 10, 58), fields: [
+            Change(author: .longest, date: date(1, 10, 58), fields: [
                 FieldChange(
                     "報名的人需要自己準備的工具和材料",
                     from: "護目鏡、工作手套、捲尺和鉛筆，其他的現場都有，用完放回原來的抽屜",
@@ -118,7 +118,7 @@ private struct LongestTexts: View {
                 ),
                 FieldChange("可以代替老師開門的人", added: [Volunteers.longest[0].name, "林以澄", "葉沐恩", "許家禾"]),
             ]),
-            Change(author: .he, date: date(0, 10, 12), fields: [
+            Change(author: .he, date: date(1, 10, 12), fields: [
                 FieldChange("狀態", from: "可借用", to: "借出中"),
             ]),
         ])

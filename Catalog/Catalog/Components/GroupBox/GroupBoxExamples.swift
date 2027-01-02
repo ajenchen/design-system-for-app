@@ -29,7 +29,6 @@ private struct NextWorkshop: View {
                         VStack(alignment: .leading) { buttons }
                     }
                     .buttonStyle(.bordered)
-                    .touchTarget()
                 }
                 // A box puts what is narrower than it in the middle, away from its title.
                 .frame(maxWidth: .infinity, alignment: .leading)

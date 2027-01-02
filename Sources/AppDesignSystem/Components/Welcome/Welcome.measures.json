@@ -289,7 +289,7 @@
     },
     {
       "id": "welcome-content-button",
-      "pair": "看得到內容的地方的下緣到按鈕",
+      "pair": "捲軸的下緣到按鈕",
       "what": "gap-y",
       "ios": {
         "example": "system-screens",

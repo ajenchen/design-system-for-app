@@ -14,8 +14,8 @@ enum Ours {
         DatePickerRow(name, selection: date, displayedComponents: .date)
     }
 
-    static func workingButton(_ title: String) -> some View {
-        Button(title, isWorking: true) {}
+    static func workingButton(_ title: String, systemImage: String? = nil) -> some View {
+        Button(title, systemImage: systemImage, isWorking: true) {}
     }
 
     static func row(_ item: Equipment) -> some View {

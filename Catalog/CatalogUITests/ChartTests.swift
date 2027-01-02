@@ -42,7 +42,7 @@ final class ChartTests: XCTestCase {
         let name = "chart-stacked"
         try skipUnlessWanted(name, in: "Chart")
         let recorder = try ScreenRecorder("\(name)-measured", scene: "Chart/stacked")
-        XCTAssertTrue(recorder.app.staticTexts["每個月借了什麼"].waitForExistence(timeout: 10))
+        XCTAssertTrue(recorder.app.staticTexts["四個主題每個月的借用"].waitForExistence(timeout: 10))
         let usual = try bars(recorder)
         print("STACKED \(usual)")
         XCTAssertEqual(usual.map(\.parts.count), [3, 4, 4, 4], "The parts of each month")
@@ -62,7 +62,7 @@ final class ChartTests: XCTestCase {
             }
         }
         try recorder.restart(.largest)
-        XCTAssertTrue(recorder.app.staticTexts["每個月借了什麼"].waitForExistence(timeout: 10))
+        XCTAssertTrue(recorder.app.staticTexts["四個主題每個月的借用"].waitForExistence(timeout: 10))
         let largest = try bars(recorder)
         print("STACKED largest \(largest)")
         let before = try XCTUnwrap(usual.last?.parts.last), after = try XCTUnwrap(largest.last?.parts.last)
