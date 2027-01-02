@@ -65,6 +65,64 @@ final class PhotoInAppsTests: XCTestCase {
         print("recorded system-screens-photos-collections")
     }
 
+    /// Trial: the albums of Photos and our grid on an iPhone Duo that is held upright, and both with Increase Contrast.
+    func testTrial() throws {
+        let photos = try SystemApp.start("trial", "mobileslideshow", self)
+        try XCTSkipUnless(photos.device == "duo", "Only an open iPhone Duo")
+        PhotoLibrary.fill()
+        openCollections(photos)
+        for album in ["春天的步道", "攝影棚開放日"] { makeAlbum(album, in: photos) }
+        // Its name has no photo to stand on.
+        makeAlbum("週末市集", in: photos, isEmpty: true)
+        func openAlbums() {
+            openCollections(photos)
+            photos.tapBelow("相簿", "Albums")
+            photos.pause(3)
+        }
+        openAlbums()
+        photos.shoot("albums")
+        turn(photos, isWide: false)
+        photos.shoot("albums-upright")
+        // Photos starts again, because it may read the setting only then.
+        ask("contrast-enabled", photos)
+        openAlbums()
+        photos.shoot("albums-upright-contrast")
+        turn(photos, isWide: true)
+        photos.shoot("albums-contrast")
+        let contacts = try SystemApp("trial", "com.apple.MobileAddressBook")
+        contacts.open()
+        contacts.shoot("contacts-contrast")
+
+        let grid = try ScreenRecorder("trial-photo-grid", scene: "Photo/grid")
+        try grid.shoot("contrast")
+        try grid.turn(isWide: false)
+        try grid.shoot("upright-contrast")
+        ask("contrast-disabled", photos)
+        try grid.restart()
+        try grid.shoot("upright")
+        try grid.turn(isWide: true)
+        try grid.shoot("wide")
+        try grid.finish()
+    }
+
+    private func turn(_ photos: SystemApp, isWide: Bool) {
+        for way in ["portrait", "landscape-left", "landscape-right"] {
+            ask(way, photos)
+            let window = photos.app.window.frame
+            if (window.width > window.height) == isWide { return }
+        }
+        XCTFail("The phone does not turn")
+    }
+
+    /// record.sh does what the file says, and then removes it.
+    private func ask(_ request: String, _ photos: SystemApp) {
+        let recordings = URL(filePath: ProcessInfo.processInfo.environment["RECORDING_DIR"] ?? "")
+        let file = recordings.deletingLastPathComponent().appending(path: "hinge-next")
+        do { try Data(request.utf8).write(to: file, options: .atomic) } catch { XCTFail("\(request): \(error)") }
+        for _ in 0..<1200 where FileManager.default.fileExists(atPath: file.path) { photos.pause(0.25) }
+        photos.pause(4)
+    }
+
     /// The page with what is new in Photos comes a moment after the first tap.
     private func openCollections(_ photos: SystemApp) {
         photos.open()

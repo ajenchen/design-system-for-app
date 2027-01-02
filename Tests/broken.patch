@@ -1,0 +1,66 @@
+diff --git a/Sources/AppDesignSystem/Components/Photo/Photo.swift b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+index aa4c8f0..998154f 100644
+--- a/Sources/AppDesignSystem/Components/Photo/Photo.swift
++++ b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+@@ -228,7 +228,7 @@ struct NameOnPhoto: View {
+                     .padding(Self.inset)
+                     .frame(maxWidth: .infinity, alignment: .leading)
+                     .background {
+-                        if contrast == .increased {
++                        if contrast == .increased, name.isEmpty {
+                             // As far above the name as below it.
+                             Color.black.opacity(Self.layer).padding(.top, -Self.inset.bottom)
+                         }
+diff --git a/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift b/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift
+index 68b59ed..8d24a6a 100644
+--- a/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift
++++ b/Sources/AppDesignSystem/Components/RelativeDatePicker/DateFilter.swift
+@@ -43,9 +43,9 @@ public enum DateFilter: Hashable, Codable, Sendable {
+         case .on(let date): (day(date), day(date, plus: 1))
+         case .before(let date): (nil, day(date))
+         case .after(let date): (day(date, plus: 1), nil)
+-        case .between(let first, let last): (day(min(first, last)), day(max(first, last), plus: 1))
+-        case .next(let number, let unit): (day(today), day(day(today, plus: number, unit), plus: 1))
+-        case .last(let number, let unit): (day(today, plus: -number, unit), day(today, plus: 1))
++        case .between(let first, let last): (day(min(first, last)), day(max(first, last)))
++        case .next(let number, let unit): (day(today), day(today, plus: number, unit))
++        case .last(let number, let unit): (day(today, plus: -number, unit), day(today))
+         }
+     }
+ 
+diff --git a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift
+index dcce5f8..eba4388 100644
+--- a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift
++++ b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeDatePicker.swift
+@@ -66,8 +66,7 @@ public struct RelativeDatePicker: View {
+ 
+     /// The earlier day is the start, in whatever order the app has the two: what passes does not depend on it either.
+     private var ordered: DateFilter? {
+-        guard case .between(let one, let other) = selection, other < one else { return selection }
+-        return .between(other, one)
++        selection
+     }
+ 
+     private var isPast: Bool { if case .last = selection { true } else { false } }
+diff --git a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift
+index cce3f34..c88880f 100644
+--- a/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift
++++ b/Sources/AppDesignSystem/Components/RelativeDatePicker/RelativeRangeWheel.swift
+@@ -43,7 +43,7 @@ struct RelativeRangeWheel: UIViewRepresentable {
+     func updateUIView(_ wheel: UIPickerView, context: Context) {
+         context.coordinator.range = $range
+         let rows = Column.rows(of: range)
+-        for (column, row) in rows.enumerated() where context.coordinator.rows[column] != row {
++        for (column, row) in rows.enumerated() {
+             wheel.selectRow(row, inComponent: column, animated: false)
+         }
+         context.coordinator.rows = rows
+@@ -105,7 +105,7 @@ struct RelativeRangeWheel: UIViewRepresentable {
+         }
+ 
+         func pickerView(_ wheel: UIPickerView, didSelectRow row: Int, inComponent column: Int) {
+-            rows[column] = row
++            rows = rows.indices.map(wheel.selectedRow(inComponent:))
+             range.wrappedValue = Column.range(at: rows)
+         }
+     }

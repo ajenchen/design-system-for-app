@@ -38,7 +38,7 @@ final class AttachmentTests: XCTestCase {
     /// Calendar says 移除 for a file of an event, and 刪除 is what `onDelete` would say. The minus of 編輯 shows it too.
     func testFileIsTakenAwayWithTheWordOfCalendar() throws {
         try skipUnlessWanted("attachment-files", in: "Attachment")
-        let app = try ScreenRecorder("attachment-away-test", scene: "Attachment/files").app
+        let recorder = try ScreenRecorder("attachment-away-test", scene: "Attachment/files"), app = recorder.app
         func file(_ name: String) -> XCUIElement { app.button(beginningWith: name) }
         func takeAway(_ name: String, _ open: () -> Void) {
             open()
@@ -50,6 +50,7 @@ final class AttachmentTests: XCTestCase {
         }
         XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 10), app.debugDescription)
         takeAway("筆記.txt") { file("筆記.txt").swipeLeft(velocity: .slow) }
+        try recorder.shoot("one-left")
         app.navigationBars.buttons["還原移除"].firstMatch.tap()
         XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 5), "Nobody is asked, so it has to come back")
         let minus = app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill")).firstMatch
@@ -60,6 +61,7 @@ final class AttachmentTests: XCTestCase {
         takeAway("筆記.txt") { minus.tap() }
         let title = app.staticTexts["我附上的"].firstMatch
         XCTAssertTrue(title.waitForNonExistence(timeout: 5), "A title with nothing below it")
+        try recorder.shoot("none-left")
         app.navigationBars.buttons["還原移除"].firstMatch.tap()
         XCTAssertTrue(title.waitForExistence(timeout: 5) && file("筆記.txt").exists, app.debugDescription)
     }
