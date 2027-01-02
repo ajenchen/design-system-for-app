@@ -1,6 +1,6 @@
 #!/bin/bash
 # test.sh [what xcodebuild shall test]: runs the tests of the library that need no picture: what its parts do, in every order,
-# on one simulator. Needs Xcode 27. Each test is told as soon as it ends, so that the log of a job that was cut off says where.
+# on one simulator. Needs Xcode 27.1 or later. Each test is told as soon as it ends, so that the log of a job that was cut off says where.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p build

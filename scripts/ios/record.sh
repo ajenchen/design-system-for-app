@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the app, runs its UI tests in the simulator and leaves the recording in build/recordings. CI and a Mac use the
-# same script. It works on the app that app-design-system.json in the current folder names. Needs Xcode 27.
+# same script. It works on the app that app-design-system.json in the current folder names. Needs Xcode 27.1 or later.
 #
 #   npm run ios:record                             everything, on every device that the definitions ask for
 #   npm run ios:record -- --only Tag,tag-hues      these components, flows and recordings, on iPhone

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Lists every compile error of the library, the catalog app, the app that a new product starts with and their tests in about
 # a minute, without a simulator.
-# A build stops at the first module that fails; this keeps going, so one run shows everything. Needs Xcode 27.
+# A build stops at the first module that fails; this keeps going, so one run shows everything. Needs Xcode 27.1 or later.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 command -v xcrun > /dev/null || { echo "There is no Xcode here, so nothing was checked." >&2; exit 1; }

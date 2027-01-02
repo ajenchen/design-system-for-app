@@ -1,6 +1,6 @@
 #!/bin/bash
 # The half of a recording that only a Mac can do: builds the app in this folder once, records the flows that
-# build/to-record.json names and writes down which code each of them shows. It needs macOS and Xcode 27 with the simulators of iOS 27, and nothing else: no
+# build/to-record.json names and writes down which code each of them shows. It needs macOS and Xcode 27.1 or later with the simulators of iOS 27, and nothing else: no
 # Node, no Homebrew, no network. record.mjs writes the list and starts it, or packs all of it for another Mac:
 #
 #   on-mac.sh          here, for npm run ios:record
