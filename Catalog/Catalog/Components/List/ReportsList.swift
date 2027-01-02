@@ -40,6 +40,10 @@ struct ReportsList: View {
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
+        if ProcessInfo.processInfo.environment["WAY"] == "two" { TwoColumns() } else { split }
+    }
+
+    private var split: some View {
         NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {
             List(selection: $group) {
                 NavigationLink(value: Group.all) { Label(Group.all.name, systemImage: "tray.full") }
@@ -330,4 +334,22 @@ private struct Report: Identifiable {
             words: "一本大開本的書橫著卡在裡面，已經拿出來了。", status: .done, due: day(-3), people: ["方雅雲"]
         ),
     ]
+}
+
+/// TRIAL: two columns, of which the first can also choose several rows. Nothing tells iOS which column a folded phone shows.
+private struct TwoColumns: View {
+    @State private var rows = RowSelection<String>()
+    private let items = ["大門關不緊", "水管漏水", "冷氣在滴水"]
+
+    var body: some View {
+        NavigationSplitView {
+            List(items, id: \.self, selection: $rows.openOrChosenRows()) { NavigationLink($0, value: $0) }
+                .navigationTitle(rows.isChoosing ? "已選取\(rows.chosen.count)件" : "通報")
+                .toolbar { EditListButton() }
+                .environment(\.editMode, $rows.editMode)
+        } detail: {
+            if let open = rows.open { Text("開著的是\(open)").id(open) } else { Text("未選取通報") }
+        }
+        .keepsRows($rows, of: items)
+    }
 }

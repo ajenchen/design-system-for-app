@@ -58,6 +58,7 @@ public struct RowSelection<ID: Hashable> {
             } else if newValue.count > 1 {
                 // With a keyboard or a trackpad people choose several rows without edit mode.
                 (chosen, editMode) = (newValue, .active)
+                if ProcessInfo.processInfo.environment["WAY"] == "keep" { keepsChosen = true }
             } else if newValue.isEmpty, isWide {
                 // iOS does that when choosing is over. Nobody has closed the page beside the list.
                 emptied += 1
