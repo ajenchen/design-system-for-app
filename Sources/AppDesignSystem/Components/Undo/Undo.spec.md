@@ -55,12 +55,12 @@ undos.run("歸還") {
 - 收回以後可以重做，不用另外寫：按住按鈕選「重做」、三指往右滑（[使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph1a9cae52c/ios)：「重做最後的編輯：用三根手指向右滑動」）、⇧⌘Z、搖一搖。收回以後又做了別的事，就不能再重做，跟 iOS 一樣，[Undo Manager](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/UndoManager.html)：「as soon as a new undo operation is registered, any existing redo stack is cleared」；測試：testIOSTakesBackAndDoesAgain、testTakingBackWithoutTheButton。
 - 放在那一頁的 `@State`，頁面關掉就一起沒有了，跟「備忘錄」一樣（[使用手冊](https://support.apple.com/118442)，最上面引的那一段）；大括號裡用到的東西也跟著放掉，不用自己清；測試：testClosedPageIsLetGo。兩頁共用時，兩頁都關掉才清；測試：testStaysUntilTheLastPageIsClosed。
 - 搖一搖、三指和鍵盤不用另外接，收回的跟按鈕一樣。正在打字（搜尋欄也算）時先收回打的字：欄位有自己的 [undoManager](https://developer.apple.com/documentation/uikit/uiresponder/undomanager)。去了別的頁就不收回，也不重做，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton。上面蓋著全螢幕的頁時照樣收回，跟 iOS 的文字欄位一樣；測試：testTakesBackBelowAnotherPageAsIOSDoes。
-- 只寫那件事：「移除」「狀態」「3件」。「還原」「重做」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀；沒有可以還原的，就讀「重做移除」，因為點下去是重做。搖一搖以後 iOS 問的也是這幾個字；測試：testTakingBackWithoutTheButton。
+- 只寫那件事：「移除」「狀態」「3件」。「還原」「重做」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。按鈕上只有符號，旁白讀「還原移除」；沒有可以還原的，就讀「重做移除」，因為點下去只有它。選單裡、搖一搖以後 iOS 問的，看得到的也是這幾個字；測試：testTakingBackWithoutTheButton。
 - 手機第一次搖、按了「還原」，iOS 先不收回，出現一頁教人用三根手指點兩下，按「OK」關掉；在面板裡搖，連那一頁也不會出現。這是 iOS 的，每支手機只有一次，不用另外做：還沒收回就再搖一次；測試：testTakingBackWithoutTheButton。
 - 還原後要看得到：那一列可能不在畫面上時，加 `.showing`，收回和重做以後都捲過去；自己寫 `return` 的，寫成 `undos.run("歸還", showing: { list.scrollTo(id) }) { … }`，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」；測試：testRowThatCameBackIsSeen。
 - 要告訴伺服器的，還原是再送一個反過來的要求，[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)：「a networking library can undo a request by sending another request that invalidates the previous one」。寫在 `return` 裡，送到了才改畫面。送不到，Apple 沒寫怎麼辦，照別的要求失敗時一樣：用 `.alert` 說「無法還原」，裡面有「再試一次」和「取消」。「再試一次」要放在那裡，因為還原按鈕不會再收回它：一按，那一步就移到重做那一邊，不等結果，跟 iOS 一樣，[undoNestedGroup()](https://developer.apple.com/documentation/foundation/undomanager/undonestedgroup())：「recording the operations on the redo stack as a single group」。
 
-不用錄「最長的字」：按鈕只有圖示，名稱只給旁白讀。
+不用錄「最長的字」：按鈕只有圖示；選單只有一行，寫的是剛做的那件事，都很短。
 
 ## 在 iOS 哪裡做同一件事
 
