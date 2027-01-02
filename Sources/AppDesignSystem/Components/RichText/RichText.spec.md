@@ -59,3 +59,4 @@ Section {
 ## 無障礙
 
 - `RichTextEditor` 的第一個參數是旁白讀的名稱。[VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)：「Provide alternative labels for all key interface elements」
+- 打開「粗體文字」，字跟著變粗，選的粗體再粗一級；存起來的粗體只有選的那些。[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)：「System fonts automatically support Dynamic Type (where available) and respond when people turn on accessibility features, such as Bold Text.」測試：testBoldTextOfThePhoneIsNotKept

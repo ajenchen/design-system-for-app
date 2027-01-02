@@ -145,15 +145,13 @@ final class RichTextTests: XCTestCase {
         text.swiftUI.underlineStyle = .single
         var kept = AttributedString("手套")
         kept.uiKit.underlineStyle = .single
-        for given in [text, kept] {
-            XCTAssertEqual(given.shown(at: UITraitCollection(preferredContentSizeCategory: .large)).stored, kept)
-        }
+        for given in [text, kept] { XCTAssertEqual(given.shown(at: .current).stored(over: .preferredFont(forTextStyle: .body)), kept) }
     }
 
     /// Only the first number of a list counts, and the others go on from it. What iOS draws and what is kept are the same.
     func testNumbersCountFromTheFirst() {
-        let shown = AttributedString("3. 手套\n9. 雨衣\n鞋子").shown(at: UITraitCollection(preferredContentSizeCategory: .large))
-        XCTAssertEqual(shown.stored, "3. 手套\n4. 雨衣\n鞋子")
+        let shown = AttributedString("3. 手套\n9. 雨衣\n鞋子").shown(at: .current)
+        XCTAssertEqual(shown.stored(over: .preferredFont(forTextStyle: .body)), "3. 手套\n4. 雨衣\n鞋子")
     }
 
     /// While Writing Tools write in an empty text the app has nothing yet, and the prompt does not stand on the words.
@@ -170,6 +168,39 @@ final class RichTextTests: XCTestCase {
         XCTAssertTrue(view.prompt.isHidden, "The prompt stands on the words")
         view.delegate?.textViewWritingToolsDidEnd?(view)
         XCTAssertEqual(editor.page.text, "手套")
+    }
+
+    /// With Bold Text all words are bolder on the screen, and only those that somebody has made bold are kept as bold.
+    func testBoldTextOfThePhoneIsNotKept() throws {
+        let sizes = [UILegibilityWeight.regular, .bold].map { weight in
+            UITraitCollection {
+                $0.preferredContentSizeCategory = .large
+                $0.legibilityWeight = weight
+            }
+        }
+        let plain = sizes.map { UIFont.preferredFont(forTextStyle: .body, compatibleWith: $0) }
+        XCTAssertGreaterThan(plain[1].weight, plain[0].weight, "Words do not get bolder: \(plain)")
+        let looks: [InlinePresentationIntent?] = [nil, .stronglyEmphasized, .emphasized, [.stronglyEmphasized, .emphasized]]
+        for (size, plain) in zip(sizes, plain) {
+            for look in looks {
+                var text = AttributedString("手套 gloves")
+                text.inlinePresentationIntent = look
+                let shown = text.shown(at: size), fonts = "\(plain), \(plain.with([]).weight) \(plain.with(look ?? []).weight) \(shown)"
+                XCTAssertEqual(shown.stored(over: plain), text, fonts)
+            }
+            XCTAssertGreaterThan(plain.with(.stronglyEmphasized).weight, plain.weight, "Bold words look like the others")
+        }
+        // The same in the editor, where somebody writes and chooses formats.
+        let typed: [Act] = [.boldText, .type("手套a"), .select(0, 3)]
+        let ways: [([Act], InlinePresentationIntent?)] = [
+            ([], nil), ([.bold], .stronglyEmphasized), ([.bold, .bold], nil), ([.italic], .emphasized), ([.italic, .italic], nil),
+            ([.bold, .italic], [.stronglyEmphasized, .emphasized]), ([.bold, .italic, .bold], .emphasized),
+        ]
+        for (acts, look) in ways {
+            let problem = try run(0, typed + acts).problem, kept = editor?.view.stored
+            XCTAssertNil(problem, "\(acts)")
+            XCTAssertEqual(kept?.runs.map { $0.inlinePresentationIntent }, [look], "\(acts): \(kept.debugDescription)")
+        }
     }
 
     private struct Run {
@@ -250,7 +281,7 @@ private enum Act {
     case correct(String, String)
     case select(Int, Int), cut, copy, paste, put(String), putStyled, putPicture, putNothing
     case bold, italic, underline, strike(Bool), list(UITextFormattingViewController.TextList?)
-    case link(String), unlink, drag(Int), other(Int), size, back, again
+    case link(String), unlink, drag(Int), other(Int), size, boldText, back, again
     /// What the app has to have then, and that iOS draws a marker in the last line and nothing behind it.
     case sees(String), marker
 
@@ -329,6 +360,7 @@ private struct Numbers: RandomNumberGenerator {
 private final class Page {
     var text: AttributedString
     var size = DynamicTypeSize.large
+    var weight = LegibilityWeight.regular
 
     init(_ text: AttributedString) { self.text = text }
 }
@@ -339,6 +371,7 @@ private struct PageView: View {
     var body: some View {
         ScrollView { RichTextEditor("Text", text: $page.text) }
             .dynamicTypeSize(page.size)
+            .environment(\.legibilityWeight, page.weight)
     }
 }
 
@@ -376,7 +409,7 @@ private final class Editor {
     func begin(_ text: AttributedString) {
         if isComposing { view.unmarkText() }
         (forgotten, hasUnderline, hasCopied) = (nil, false, false)
-        (page.size, page.text) = (.large, text)
+        (page.size, page.weight, page.text) = (.large, .regular, text)
         for turn in 0..<50 where turn == 0 || view.stored != text || !hasSize { wait() }
         view.selectedRange = NSRange(location: view.endOfWords, length: 0)
         view.undoManager?.removeAllActions()
@@ -488,7 +521,7 @@ private final class Editor {
                 type(String(letter))
                 settle()
                 // A marker that begins a list is words first, and comes back as words.
-                if letter == " ", let before, view.textStorage.length < before.length { onTheWay.append(before.stored) }
+                if letter == " ", let before, view.textStorage.length < before.length { onTheWay.append(before.stored(over: view.plain)) }
                 onTheWay.append(view.stored)
             }
         case .mark(let letters): mark(letters)
@@ -561,6 +594,10 @@ private final class Editor {
             forgotten = .after
             page.size = page.size == .large ? .accessibility1 : .large
             for _ in 0..<100 where !hasSize { wait() }
+        case .boldText:
+            forgotten = .after
+            page.weight = .bold
+            for _ in 0..<100 where !view.plain.isBold { wait() }
         case .back: if view.undoManager?.canUndo == true { view.undoManager?.undo() }
         case .again: if view.undoManager?.canRedo == true { view.undoManager?.redo() }
         case .sees, .marker: break

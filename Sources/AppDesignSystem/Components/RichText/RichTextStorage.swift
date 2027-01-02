@@ -95,7 +95,9 @@ extension AttributedString {
 extension NSAttributedString {
     /// What the app keeps: which words are emphasised instead of fonts, so that it does not depend on how large the
     /// text was on the screen, lines under them, links, and the markers of the lists. Nothing else.
-    var stored: AttributedString {
+    ///
+    /// - Parameter plain: The font of words without formats here. With Bold Text that one is bold too.
+    func stored(over plain: UIFont) -> AttributedString {
         var result = AttributedString()
         var last: (list: NSTextList, number: Int)?
         var place = 0
@@ -125,7 +127,7 @@ extension NSAttributedString {
                     // A picture that somebody has pasted is one character.
                     let text = (string as NSString).substring(with: range).replacing("\u{FFFC}", with: "")
                     var part = AttributedString(text)
-                    part.inlinePresentationIntent = Self.intent(in: look)
+                    part.inlinePresentationIntent = Self.intent(in: look, over: plain)
                     part.link = look[.link] as? URL ?? (look[.link] as? String).flatMap { LinkDraft.url(written: $0) }
                     // Links from other apps often bring the line of a link with them.
                     if part.link == nil, Self.hasLine(.underlineStyle, in: look) { part.uiKit.underlineStyle = .single }
@@ -154,13 +156,16 @@ extension NSAttributedString {
         return words
     }
 
-    /// For Chinese, iOS puts another font in the place of the one that was set, and keeps that one beside it.
-    private static func intent(in look: [NSAttributedString.Key: Any]) -> InlinePresentationIntent? {
-        let fonts = [look[.font], look[NSAttributedString.Key("NSOriginalFont")]].compactMap { $0 as? UIFont }
-        let traits = fonts.map(\.fontDescriptor.symbolicTraits)
+    /// Which words are emphasised, by the font that was set.
+    static func intent(in look: [NSAttributedString.Key: Any], over plain: UIFont) -> InlinePresentationIntent? {
+        let fonts = [look[.original], look[.font]].compactMap { $0 as? UIFont }
+        let isItalic = fonts.contains { $0.fontDescriptor.symbolicTraits.contains(.traitItalic) }
+        let isBold = plain.isBold
+            ? fonts.first.map { $0.weight > plain.with(isItalic ? .emphasized : []).weight } ?? false
+            : fonts.contains(where: \.isBold)
         var intent: InlinePresentationIntent = []
-        if traits.contains(where: { $0.contains(.traitBold) }) { intent.insert(.stronglyEmphasized) }
-        if traits.contains(where: { $0.contains(.traitItalic) }) { intent.insert(.emphasized) }
+        if isBold { intent.insert(.stronglyEmphasized) }
+        if isItalic { intent.insert(.emphasized) }
         if hasLine(.strikethroughStyle, in: look) { intent.insert(.strikethrough) }
         return intent.isEmpty ? nil : intent
     }
@@ -170,11 +175,29 @@ extension NSAttributedString {
     }
 }
 
-private extension UIFont {
+extension NSAttributedString.Key {
+    /// For Chinese, iOS puts another font in the place of the one that was set, and keeps that one here.
+    static let original = NSAttributedString.Key("NSOriginalFont")
+}
+
+extension UIFont {
+    /// Of words without formats this is so when the phone shows all text bold:
+    /// https://developer.apple.com/documentation/uikit/uitraitcollection/legibilityweight
+    var isBold: Bool { fontDescriptor.symbolicTraits.contains(.traitBold) }
+
+    /// To a tenth. Two that look the same can be a little apart.
+    var weight: Double {
+        let traits = fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any]
+        return (((traits?[.weight] as? NSNumber)?.doubleValue ?? 0) * 10).rounded() / 10
+    }
+
+    /// This font of words without formats, with what is emphasised. When those are bold already, bold ones are heavier.
     func with(_ intent: InlinePresentationIntent) -> UIFont {
-        var traits = fontDescriptor.symbolicTraits
+        let isHeavier = isBold && intent.contains(.stronglyEmphasized)
+        let font: UIFont = isHeavier ? .systemFont(ofSize: pointSize, weight: .heavy) : self
+        var traits = font.fontDescriptor.symbolicTraits
         if intent.contains(.stronglyEmphasized) { traits.insert(.traitBold) }
         if intent.contains(.emphasized) { traits.insert(.traitItalic) }
-        return fontDescriptor.withSymbolicTraits(traits).map { UIFont(descriptor: $0, size: 0) } ?? self
+        return font.fontDescriptor.withSymbolicTraits(traits).map { UIFont(descriptor: $0, size: 0) } ?? font
     }
 }
