@@ -47,16 +47,56 @@ final class PhotoTests: XCTestCase {
     /// iOS alone, the same way. Once this fails, `ImageLoadedAgain` has nothing to do for a photo that was stopped.
     func testStoppedPhotoOfIOSStaysAway() throws {
         Server.fail(with: .cancelled)
-        let shown = try Shown(AsyncImage(url: url))
+        let shown = try Shown(AsyncImage(url: url).asksServer())
         XCTAssertTrue(Shown.waits { Server.asked == 1 })
         Shown.wait(1)
         XCTAssertEqual(Server.asked, 1)
         shown.close()
     }
 
+    /// Trial: what iOS alone makes of each failure, while it is seen and when the page comes back.
+    func testTrialPhotoOfIOS() throws {
+        for code in [URLError.Code.cancelled, .timedOut, .notConnectedToInternet, .networkConnectionLost] {
+            Server.fail(with: code)
+            let said = OSAllocatedUnfairLock(initialState: [String]())
+            let photo = AsyncImage(url: url) { phase in
+                let word = Self.word(phase)
+                Text(word).onChange(of: word, initial: true) { said.withLock { $0.append(word) } }
+            }
+            let pages = UINavigationController(rootViewController: UIHostingController(rootView: photo.asksServer()))
+            let shown = try Shown(page: pages)
+            defer { shown.close() }
+            Shown.wait(1.5)
+            print("WAYS photo of iOS \(code.rawValue): asked \(Server.asked), \(said.withLock { $0 })")
+            pages.pushViewController(UIViewController(), animated: false)
+            Shown.wait(0.5)
+            pages.popViewController(animated: false)
+            Shown.wait(1.5)
+            print("WAYS photo of iOS \(code.rawValue), back: asked \(Server.asked), \(said.withLock { $0 })")
+        }
+    }
+
+    private static func word(_ phase: AsyncImagePhase) -> String {
+        switch phase {
+        case .empty: "empty"
+        case .success: "there"
+        case .failure(let error): "failed \((error as? URLError)?.code.rawValue ?? 0)"
+        @unknown default: "new"
+        }
+    }
+
     private func each(_ check: (AnyView, String) throws -> Void) rethrows {
-        try check(AnyView(Avatar(.url(url, name: "林怡君"))), "Avatar")
-        try check(AnyView(Photo("觀星營", url: url, aspectRatio: 1)), "Photo")
+        try check(AnyView(Avatar(.url(url, name: "林怡君")).asksServer()), "Avatar")
+        try check(AnyView(Photo("觀星營", url: url, aspectRatio: 1).asksServer()), "Photo")
+    }
+}
+
+private extension View {
+    /// Since iOS 27 `AsyncImage` has a session of its own, "with a default URLSessionConfiguration", and only the shared one
+    /// asks a class that is registered: https://developer.apple.com/documentation/swiftui/asyncimage
+    @ViewBuilder
+    func asksServer() -> some View {
+        if #available(iOS 27, *) { asyncImageURLSession(Server.session) } else { self }
     }
 }
 
@@ -67,6 +107,11 @@ private final class Server: URLProtocol {
         var failure = URLError.Code.cancelled
     }
 
+    static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Server.self]
+        return URLSession(configuration: configuration)
+    }()
     private static let state = OSAllocatedUnfairLock(initialState: State())
     /// One blue point.
     private static let picture = Data(

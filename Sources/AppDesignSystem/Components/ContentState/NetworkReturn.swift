@@ -15,8 +15,18 @@ public extension View {
 }
 
 extension Error {
-    /// Whether loading failed because there is no network.
-    var isOffline: Bool { (self as? URLError)?.code == .notConnectedToInternet }
+    /// Whether loading failed because there is no network, or none that this app may use now. One that goes away in the middle
+    /// has an error of its own: "If a connection is established and then drops, the completion handler or delegate receives an
+    /// error, such as NSURLErrorNetworkConnectionLost",
+    /// https://developer.apple.com/documentation/foundation/urlsessionconfiguration/waitsforconnectivity. Apple has that tried
+    /// again when it is "triggered by a reachability query" as well:
+    /// https://developer.apple.com/library/archive/qa/qa1941/_index.html
+    var isOffline: Bool {
+        switch (self as? URLError)?.code {
+        case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff, .callIsActive: true
+        default: false
+        }
+    }
 }
 
 /// "When the host becomes reachable again, your app should retry the connection attempt automatically without user

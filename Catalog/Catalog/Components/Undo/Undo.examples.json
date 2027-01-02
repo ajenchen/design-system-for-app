@@ -54,7 +54,20 @@
       "title": "被面板蓋住",
       "detail": "面板開著時，⌘Z 和搖一搖都不收回後面那一頁的事，關了面板才可以。",
       "only": "test",
-      "fullScreen": true
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
+    },
+    {
+      "id": "behind-full-screen",
+      "title": "被全螢幕的頁蓋住",
+      "detail": "全螢幕的頁開著時也一樣，關了才可以收回。",
+      "only": "test",
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
     }
   ]
 }

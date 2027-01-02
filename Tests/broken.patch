@@ -1,0 +1,26 @@
+diff --git a/Sources/AppDesignSystem/Common/RowCell.swift b/Sources/AppDesignSystem/Common/RowCell.swift
+index d1b83cf..bba655c 100644
+--- a/Sources/AppDesignSystem/Common/RowCell.swift
++++ b/Sources/AppDesignSystem/Common/RowCell.swift
+@@ -162,8 +162,7 @@ final class RowCellView: UIView {
+     /// its words. Nor is the room of something larger: an arrow and its distance are about as wide as a line is high.
+     private func roomOfArrow(in content: UIView) -> CGFloat {
+         let box = convert(bounds, to: content)
+-        let margins = content.layoutMargins
+-        let (left, right) = (box.minX - margins.left, content.bounds.width - margins.right - box.maxX)
++        let (left, right) = (box.minX, content.bounds.width - box.maxX)
+         let isMirrored = effectiveUserInterfaceLayoutDirection == .rightToLeft
+         let room = max(0, isMirrored ? left - right : right - left)
+         return room < line * 1.5 ? room : 0
+diff --git a/Sources/AppDesignSystem/Components/Photo/Photo.swift b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+index aa4c8f0..0a0e0a5 100644
+--- a/Sources/AppDesignSystem/Components/Photo/Photo.swift
++++ b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+@@ -264,7 +264,6 @@ struct ImageLoadedAgain<Content: View>: View {
+         AsyncImage(url: url) { phase in
+             if let error = phase.error {
+                 content(phase, load)
+-                    .onAppear { if wasAway || attempt == 0 && error.isCancelled { load() } }
+                     .onNetworkReturn(isOffline: error.isOffline) { load() }
+             } else {
+                 content(phase, load)

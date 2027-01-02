@@ -73,6 +73,9 @@ extension UIView {
 /// Behind the field, this shows all of it and what is below it in the row of a list. Without room for that it shows the
 /// line that is being written.
 struct StaysInSight: UIViewRepresentable {
+    /// More than any page needs while iOS moves it too.
+    private static let mostWays = 5
+
     func makeUIView(context: Context) -> SightView { SightView() }
 
     func updateUIView(_ view: SightView, context: Context) {}
@@ -98,8 +101,13 @@ struct StaysInSight: UIViewRepresentable {
         }
 
         private let sight = UntilStill()
+        /// How often it has scrolled for the same change. A page that goes back each time has the last word.
+        private var ways = 0
 
-        @objc private func showSoon() { sight.look { [weak self] in self?.show() } }
+        @objc private func showSoon() {
+            ways = 0
+            sight.look { [weak self] in self?.show() }
+        }
 
         private func show() -> [CGRect]? {
             let (list, row) = listAround()
@@ -121,6 +129,9 @@ struct StaysInSight: UIViewRepresentable {
             let isTurning = window?.rootViewController?.transitionCoordinator != nil
             let way = place.maxY > seen.maxY ? place.maxY - seen.maxY : min(0, place.minY - seen.minY)
             if abs(way) > 0.5, !isTurning, !list.isScrollAnimating {
+                // iOS moves the page as well while the keyboard comes or the phone turns, so once is not enough.
+                guard ways < StaysInSight.mostWays else { return nil }
+                ways += 1
                 // A field that scrolls inside does so at once, as a `UITextView` does.
                 let offset = CGPoint(x: list.contentOffset.x, y: list.contentOffset.y + way)
                 list.setContentOffset(offset, animated: row != nil)

@@ -6,12 +6,17 @@ import XCTest
 /// What can be taken back while something lies over the page.
 @MainActor
 final class UndoTests: XCTestCase {
+    enum Above: CaseIterable {
+        case sheet, fullScreen, popover
+        /// The page below it can still be used, and so can its button.
+        case sheetBesideThePage
+    }
+
     @MainActor @Observable
     final class Model {
         var undos: [Undo] = []
         var taken = 0
-        var hasSheet = false
-        var hasCover = false
+        var above: Above?
     }
 
     private struct Page: View {
@@ -19,32 +24,53 @@ final class UndoTests: XCTestCase {
 
         var body: some View {
             NavigationStack {
-                List { Text("投影機") }
-                    .navigationTitle("喜好項目")
-                    .undoButton($model.undos)
+                List {
+                    Text("投影機")
+                        .popover(isPresented: shows(.popover)) { Text("借用規則").presentationCompactAdaptation(.popover) }
+                }
+                .navigationTitle("喜好項目")
+                .undoButton($model.undos)
             }
-            .sheet(isPresented: $model.hasSheet) { Text("借用規則") }
-            .fullScreenCover(isPresented: $model.hasCover) { Text("借用規則") }
+            .sheet(isPresented: shows(.sheet)) { Text("借用規則") }
+            .fullScreenCover(isPresented: shows(.fullScreen)) { Text("借用規則") }
+            .background {
+                Color.clear.sheet(isPresented: shows(.sheetBesideThePage)) {
+                    Text("借用規則").presentationDetents([.medium]).presentationBackgroundInteraction(.enabled)
+                }
+            }
+        }
+
+        private func shows(_ above: Above) -> Binding<Bool> {
+            Binding { model.above == above } set: { if !$0 { model.above = nil } }
         }
     }
 
     func testNothingIsTakenBackOnACoveredPage() throws {
-        for cover in [false, true] {
+        for above in Above.allCases {
             let model = Model(), shown = try Shown(Page(model: model))
             defer { shown.close() }
-            let (undo, name) = (try XCTUnwrap(shown.window.undoManager), cover ? "full screen" : "sheet")
+            let undo = try XCTUnwrap(shown.window.undoManager), isCovered = above != .sheetBesideThePage
             model.undos = [Undo("移除") { model.taken += 1 }]
-            XCTAssertTrue(Shown.waits { undo.canUndo }, "\(name): iOS does not know what can be taken back")
-            if cover { model.hasCover = true } else { model.hasSheet = true }
+            XCTAssertTrue(Shown.waits { undo.canUndo }, "\(above): iOS does not know what can be taken back")
+            model.above = above
             Shown.wait(2)
-            XCTAssertFalse(undo.canUndo, "\(name): ⌘Z would change the page behind it")
+            XCTAssertTrue(try hasOpened(in: shown), "\(above): not open")
+            XCTAssertEqual(undo.canUndo, !isCovered, "\(above): whether iOS can take something back on the page below it")
             undo.undo()
             Shown.wait(0.5)
-            XCTAssertEqual(model.taken, 0, "\(name): something was taken back behind it")
-            model.hasCover = false
-            model.hasSheet = false
+            XCTAssertEqual(model.taken, isCovered ? 0 : 1, "\(above): how often something was taken back below it")
+            model.above = nil
             Shown.wait(2)
-            XCTAssertTrue(Shown.waits { undo.canUndo }, "\(name): it is not offered again")
+            XCTAssertFalse(try hasOpened(in: shown), "\(above): not closed")
+            XCTAssertEqual(undo.canUndo, isCovered, "\(above): whether it is offered again")
         }
+    }
+
+    /// Whether something is presented by the page on the display, or by one inside it.
+    private func hasOpened(in shown: Shown) throws -> Bool {
+        func isBelow(_ page: UIViewController) -> Bool {
+            page.presentedViewController != nil || page.children.contains(where: isBelow)
+        }
+        return try isBelow(XCTUnwrap(shown.window.rootViewController))
     }
 }

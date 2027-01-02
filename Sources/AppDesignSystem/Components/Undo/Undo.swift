@@ -125,8 +125,8 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
 
 /// iOS starts at the first responder when it looks for what a shake or three fingers take back, and asks nothing where
 /// there is none: on every page where nobody writes. Apple has the page itself become it. This view does, as long as
-/// there is something to take back, and never takes it from a field. It also tells when a sheet covers the page: what is
-/// taken back then would change where nobody sees it.
+/// there is something to take back, and never takes it from a field. It also tells when something lies over the page that
+/// has to be closed first: what is taken back then would change where nobody sees it.
 struct ShakeListener: UIViewRepresentable {
     let hasUndo: Bool
     let coveredChanged: @MainActor (Bool) -> Void
@@ -145,6 +145,7 @@ struct ShakeListener: UIViewRepresentable {
 
         var coveredChanged: (@MainActor (Bool) -> Void)?
         private var wasCovered = false
+        private var updates: UIUpdateLink?
 
         override var canBecomeFirstResponder: Bool { hasUndo }
 
@@ -162,32 +163,30 @@ struct ShakeListener: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window == nil { leave() } else { listen() }
-            lookAbove()
+            // iOS tells no page that something was opened over it. But it draws then, and this link "acts as a passive observer
+            // of UI updates": https://developer.apple.com/documentation/uikit/uiupdatelink/requirescontinuousupdates
+            updates = window == nil ? nil : UIUpdateLink(view: self) { [weak self] _, _ in self?.lookAbove() }
         }
 
-        /// iOS pales the page below everything that has to be answered first, and tells every view.
-        override func tintColorDidChange() {
-            super.tintColorDidChange()
-            lookAbove()
-        }
-
-        /// What fills the screen pales nothing, but iOS takes the page below it out of the window: "The views belonging to
-        /// the presenting view controller are removed after the presentation completes",
-        /// https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/fullscreen
         private func lookAbove() {
-            Task {
-                let isCovered = (window == nil || tintAdjustmentMode == .dimmed) && hasSheetAbove
-                guard isCovered != wasCovered else { return }
-                wasCovered = isCovered
-                coveredChanged?(isCovered)
-            }
+            let isCovered = hasModalAbove
+            guard isCovered != wasCovered else { return }
+            wasCovered = isCovered
+            coveredChanged?(isCovered)
         }
 
+        /// What is presented "prevents interaction with the parent view":
+        /// https://developer.apple.com/design/human-interface-guidelines/modality. Only a sheet can leave the page below it in
+        /// use: "Without a dimming view, the undimmed area around the sheet responds to user interaction",
+        /// https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/largestundimmeddetentidentifier
+        ///
         /// Not the question of iOS after a shake, which is about this page, nor its search, which is presented as well.
-        private var hasSheetAbove: Bool {
+        private var hasModalAbove: Bool {
             var above = controllerAround?.presentedViewController
             while let one = above {
-                if !(one is UIAlertController), !(one is UISearchController) { return true }
+                let isOfThisPage = one is UIAlertController || one is UISearchController
+                let leavesPageInUse = one.sheetPresentationController != nil && tintAdjustmentMode != .dimmed
+                if !isOfThisPage, !leavesPageInUse { return true }
                 above = one.presentedViewController
             }
             return false
