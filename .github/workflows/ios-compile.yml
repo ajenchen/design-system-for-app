@@ -15,7 +15,7 @@ permissions:
 
 # The newest commit contains the older ones, so its answer is enough.
 concurrency:
-  group: ios-compile-${{ github.ref }}
+  group: ios-compile-${{ github.sha }}
 
 jobs:
   compile:
