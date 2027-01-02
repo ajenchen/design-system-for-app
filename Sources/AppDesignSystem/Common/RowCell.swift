@@ -130,8 +130,8 @@ final class RowCellView: UIView {
 
     /// iOS paints the cell after this view has its place, and does not say when: at once for a row that somebody taps,
     /// later for one that is open from the start, and grey for as long as a menu is open or somebody writes in the field
-    /// above. Of several chosen rows only the last one hears that. So this looks for half a second after the layout, and at a
-    /// row that is chosen as long as it is: `testAllWordsOfChosenRowsCanBeRead`.
+    /// above. SwiftUI says it to none of several chosen rows. So this looks for half a second after the layout, and at a row
+    /// that is chosen as long as it is: `testAllWordsOfChosenRowsCanBeRead`.
     private func lookAtGround(of cell: UICollectionViewCell) {
         looking?.cancel()
         looking = Task { [weak self, weak cell] in

@@ -104,7 +104,8 @@ final class ItemRowTests: XCTestCase {
         }
     }
 
-    /// The same for every one of several chosen rows. SwiftUI says only to the last one that it stands on blue.
+    /// The same for every one of several chosen rows. SwiftUI says to none of them that it stands on blue:
+    /// `testChosenRows`.
     func testAllWordsOfChosenRowsCanBeRead() throws {
         try skipUnlessWanted("itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false)
         continueAfterFailure = true
@@ -133,8 +134,8 @@ final class ItemRowTests: XCTestCase {
         choose()
         try recorder.shoot("chosen")
         try checkWords(rows, in: recorder)
-        // Behind a question iOS makes that blue grey, and SwiftUI goes on saying to the row that was chosen last that it is
-        // strong: its marks were black. So one with a coloured mark is chosen again. The line begins with its mark.
+        // Behind a question iOS makes that blue grey, and SwiftUI goes on saying to a row with the focus that it is strong:
+        // its marks were black. So one with a coloured mark is the last that is tapped. The line begins with its mark.
         for _ in 0..<2 { title(rows[1].0, in: app).tap() }
         let places = rows.prefix(2).map { name, _ -> (name: String, mark: CGRect, ground: CGRect) in
             let line = app.row(name).staticTexts.matching(NSPredicate(format: "label CONTAINS '期限'")).firstMatch.frame
@@ -156,7 +157,7 @@ final class ItemRowTests: XCTestCase {
         for (name, _) in rows {
             XCTAssertTrue(app.row(name).waitForNonExistence(timeout: 5), "\(name) is still there")
         }
-        // Whoever writes takes the focus from the rows. iOS makes all of them grey and says so only to the last one.
+        // Whoever writes takes the focus from the rows. iOS makes all of them grey and says so to none.
         if UIDevice.current.userInterfaceIdiom == .pad {
             try recorder.restart(.standard, scene: "List/reports")
             XCTAssertTrue(app.buttons["編輯"].waitForExistence(timeout: 20), app.debugDescription)
