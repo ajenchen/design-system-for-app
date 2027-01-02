@@ -43,6 +43,10 @@ struct ReportsList: View {
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
+        if ProcessInfo.processInfo.environment["GONE"] == "pure" { PureGone() } else { split }
+    }
+
+    private var split: some View {
         NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {
             List(selection: $group) {
                 NavigationLink(value: Group.all) { Label(Group.all.name, systemImage: "tray.full") }
@@ -349,4 +353,28 @@ private struct Report: Identifiable {
             words: "一本大開本的書橫著卡在裡面，已經拿出來了。", status: .done, due: day(-3), people: ["方雅雲"]
         ),
     ]
+}
+
+/// TRIAL: only iOS. The page of a row goes while it is beside the list.
+private struct PureGone: View {
+    @State private var items = ["大門關不緊", "水管漏水", "冷氣在滴水"]
+    @State private var open: String?
+
+    var body: some View {
+        NavigationSplitView {
+            List(items, id: \.self, selection: $open) { NavigationLink($0, value: $0) }
+        } detail: {
+            if let open {
+                List {
+                    Button("刪除通報") {
+                        items.removeAll { $0 == open }
+                        self.open = nil
+                    }
+                }
+                .navigationTitle(open)
+            } else {
+                Text("未選取通報")
+            }
+        }
+    }
 }

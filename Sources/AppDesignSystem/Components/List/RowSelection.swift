@@ -152,7 +152,25 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
+            .onChange(of: width, initial: true) { before, width in
+                rows.has(room: width == .regular, for: ids)
+                guard before == .regular, width != .regular, rows.open == nil else { return }
+                switch ProcessInfo.processInfo.environment["GONE"] {
+                case "next":
+                    rows.column = .detail
+                    Task { rows.column = .content }
+                case "late":
+                    rows.column = .detail
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(700))
+                        rows.column = .content
+                    }
+                case "groups":
+                    rows.column = .sidebar
+                    Task { rows.column = .content }
+                default: break
+                }
+            }
             .onChange(of: rows.open) { rows.follow() }
             // Another group has other rows as well. What is open has to go first, or its first row opens.
             .onChange(of: Shown(ids: ids, group: group)) { before, now in
