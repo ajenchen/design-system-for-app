@@ -71,6 +71,63 @@ const chosen = [
   [/\buserInterfaceIdiom\b|\bUIScreen\.main\b|\bUIDevice\.current\.orientation\b|\b[iI]nterfaceOrientation\b|\bonHingeChange\b/g, '照裝置、方向或摺的角度決定。照這一塊有多寬：horizontalSizeClass、ViewThatFits'],
 ]
 
+/** What stands behind a name: its brackets and its closures, each with its label, and where they end. */
+function partsOfCall(code, at) {
+  const parts = []
+  for (let open; (open = /^\s*(?:(\w+): )?[({]/.exec(code.slice(at)));) {
+    const end = closing(code, at + open[0].length - 1)
+    if (end < 0) break
+    parts.push({ label: open[1], text: code.slice(at + open[0].length - 1, end + 1) })
+    at = end + 1
+  }
+  return { parts, end: at }
+}
+function modifiersBehind(code, at) {
+  const names = []
+  for (let next; (next = /^\s*\.(\w+)/.exec(code.slice(at)));) {
+    const { parts, end } = partsOfCall(code, at + next[0].length)
+    names.push({ name: next[1], given: parts[0]?.text ?? '' })
+    at = end
+  }
+  return names
+}
+const onlyPicture = /^(?:Image|[HVZ]Stack|Group|Color|Circle|Capsule|Rectangle|RoundedRectangle|Spacer)$/
+
+/**
+ * What a page or a control needs as a whole, so that no line alone shows it: what iOS does with a bar at the bottom (Layout.spec.md,
+ * NavigationBar.spec.md, Search.spec.md), and what VoiceOver does not hear. A specification teaches each half, so this too reads the code as it was before `withoutTaught`.
+ */
+function missing(text) {
+  const [code, spoken] = [bare(text), said(text)]
+  return blocksOf(code).filter(({ around }) => around.length === 0).flatMap(({ opener, at: start, inner }) => {
+    const words = spoken.slice(start, start + inner.length)
+    const places = (rule, within = inner) => [...within.matchAll(rule)].map(({ index, 0: { length } }) => ({ index, end: index + length }))
+    const found = []
+    const alone = places(/\bToolbarItem\([^()]*\.bottomBar\b[^()]*\)(?! *\{\s*Text\b)/g)[0]
+    if (alone && !/\b(?:ToolbarSpacer\(\.flexible|DefaultToolbarItem\(|ToolbarItemGroup\()[^()]*\.bottomBar/.test(inner)) found.push([alone.index, '底部單獨一顆會站在正中間：前面加 ToolbarSpacer(.flexible, placement: .bottomBar)'])
+    if (alone && inner.includes('.searchable(') && !/\bDefaultToolbarItem\(kind: \.search\b/.test(inner)) found.push([alone.index, '底部有按鈕時，iPhone 的搜尋會跑到清單上面：前面加 DefaultToolbarItem(kind: .search, placement: .bottomBar)，iPad 不加'])
+    for (const { index, end } of places(/(?<![\w.])(?:List|Form)(?=\s*[({])/g)) {
+      const names = modifiersBehind(inner, partsOfCall(inner, end).end)
+      const bar = names.findIndex(({ name, given }) => name === 'safeAreaBar' && !given.includes('edge: .top'))
+      if (bar >= 0 && !names.slice(0, bar).some(({ name }) => /^(?:columnMargins|segmentedBar|filterBar)$/.test(name))) found.push([index, '卡片會太靠邊：底部有橫條時，`List` 後面先接 .columnMargins()，`Form` 改成 `List`'])
+    }
+    for (const { index, end: name } of places(/(?<![\w.])(?:Button|Menu|NavigationLink)(?=\s*[({])/g)) {
+      const { parts, end } = partsOfCall(inner, name)
+      const shown = (parts.find(({ label }) => label === 'label') ?? (/^\((?:action|value|destination):/.test(parts[0]?.text) ? parts[1] : undefined))?.text ?? ''
+      const views = [...shown.matchAll(/(?<![\w.])[A-Z]\w*(?=\s*[({])/g)].map(([one]) => one)
+      const isNameless = parts[0]?.text.startsWith('(""') || (views.includes('Image') && views.every((one) => onlyPicture.test(one)) && !/\b(?:title|label|content)\b/.test(shown))
+      if (isNameless && !shown.includes('.accessibilityLabel(') && !modifiersBehind(inner, end).some((one) => one.name === 'accessibilityLabel')) found.push([index, '只有圖的按鈕，旁白說不出它是什麼：加 .accessibilityLabel'])
+    }
+    // A symbol is drawn by us. Whatever else gets another size is somebody's picture, such as `image` or `Image(data)`.
+    for (const { index, end } of places(/(?<![\w.])(?:image|photo|picture|thumbnail|Image\((?!systemName:)[^()]*\))\s*(?=\.resizable\()/g)) {
+      if (!modifiersBehind(inner, end).some((one) => one.name === 'accessibilityIgnoresInvertColors')) found.push([index, '反轉顏色時，照片會變成底片：加 .accessibilityIgnoresInvertColors()'])
+    }
+    const chosen = places(/\blet is(?:Chosen|Selected|Checked): Bool\b|\? "[\w.]*(?:checkmark|circle\.fill)[\w.]*" : "(?:circle|square)?"/g, words)[0]
+    if (chosen && /:[^{]*\bView\b/.test(opener) && !/\.isSelected\b|\.accessibilityValue\(|(?<![\w.])(?:Toggle|Picker)\(/.test(inner)) found.push([chosen.index, '看得到有沒有選，旁白聽不到：加 .accessibilityAddTraits(.isSelected)'])
+    return found.map(([index, fault]) => ({ index: lineAt(text, start + index), fault }))
+  })
+}
+
 /**
  * `{ file, index, fault }` for each, the first line is 0. `hasReason(lines, index)` looks at the comment above a line: it may stand above the
  * modifier, above the view that it changes, or above the member with both. A drawing has its own sizes. `isShown(block)` leaves out
@@ -78,16 +135,17 @@ const chosen = [
  */
 export function faultsInSwift(sources, hasReason) {
   const stay = keysThatStay(sources)
-  return sources.flatMap(({ file, text, isShown = () => true }) => {
+  return sources.flatMap(({ file, text, whole = text, isShown = () => true }) => {
     const lines = text.split('\n')
     const code = said(text)
     const drawings = blocksOf(bare(text)).filter(({ around, inner }) => around.length === 0 && drawing.test(inner) && !words.test(inner))
     const above = (index) => lines.slice(0, index).findLastIndex((line) => !/^\s*(?:\.|\/\/|$)/.test(line))
     const member = (index) => lines.slice(0, index).findLastIndex((line) => /^\s*(?:@\w+ )*(?:private |public |static )*(?:var|func|let) .*\{\s*$/.test(line))
-    const isReasoned = (index) => [index, above(index), member(index)].some((at) => at >= 0 && hasReason(lines, at)) || drawings.some(({ from, to }) => from <= index && index <= to)
+    const isReasoned = (index) => [index, above(index), member(index)].some((at) => at >= 0 && hasReason(lines, at))
+    const isDrawn = (index) => drawings.some(({ from, to }) => from <= index && index <= to)
     const found = chosen.flatMap(([rule, fault, more]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault, ...more })))
     const stays = stay.filter((one) => one.file === file).map((one) => ({ ...one, fault: '數字鍵盤沒有收起來的鍵：`Form` 加 `.scrollDismissesKeyboard(.immediately)`' }))
-    return [...found, ...stays]
+    return [...[...found, ...stays].filter(({ index }) => !isDrawn(index)), ...missing(whole).map((one) => ({ file, ...one }))]
       .filter(({ index }) => !isReasoned(index) && isShown(lines.slice(index, index + 2).join('\n')))
   })
 }

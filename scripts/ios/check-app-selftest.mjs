@@ -156,6 +156,7 @@ const broken = {
   '元件裡面的寫法': [swift('let a = Button("借用") {}.controlSize(.small)'), /控制項的樣子/],
   // Each half stands in a specification, and the keys are in a view of their own.
   '數字鍵盤收不起來': [swift('struct Code: View { var body: some View { Form { CodeRow() } } }\nstruct CodeRow: View { var body: some View { TextField("驗證碼", text: $code).keyboardType(.numberPad) } }'), /數字鍵盤沒有收起來的鍵/],
+  '底部有橫條，清單兩邊沒有補': [swift('struct Loans: View { var body: some View { List { Text("相機") }.safeAreaBar(edge: .bottom) { Button("借用") {} } } }'), /卡片會太靠邊/],
   '改 iOS 的外觀': [swift('func a() { UINavigationBar.appearance().tintColor = .red }'), /控制項的樣子/],
   '沒有人寫過的元件': [swift('struct Empty: View { var body: some View { EmptySelection("未選取") } }'), /沒有「EmptySelection」/],
   '測試裡沒有人寫過的': [of(`${app}/StarterUITests/LoanTests.swift`, () => 'func open(_ app: XCUIApplication) { app.buttons.firstMatch.tapp() }\n'), /沒有「\.tapp」/],
