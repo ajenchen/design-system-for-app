@@ -85,7 +85,7 @@
       "title": "文字裡的連結：寫字時打開的選單",
       "status": "done",
       "evidence": ["只有 iOS 的輸入框試過：選單自己關的時間跟我們的一樣；iPhone、iPad、打開的 iPhone Duo 都試過標題列的提示"],
-      "notes": "寫字時的連結選單是 iOS 自己關的，規格寫明。標題列只有圖示的按鈕，iOS 不顯示提示，改放在內容裡，範例 iosfaults-tip-in-toolbar。",
+      "notes": "寫字時的連結選單是 iOS 自己關的，規格寫明。標題列只有圖示的按鈕，圖示寫成 `Image`，iOS 就顯示提示，範例 tip-title-bar。",
       "doneRef": "962f5341"
     },
     {

@@ -20,7 +20,7 @@
 | 項目 | 放在內容裡 `TipView` | 指著按鈕 `.popoverTip` | Apple 怎麼說 |
 |---|---|---|---|
 | 什麼時候 | 盡量用這個，不蓋住東西 | 內容不能被推開 | [TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「Use this style of tip whenever possible to avoid covering UI elements」；[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)「Display a popover tip when you want to preserve the content flow」 |
-| 位置 | 它說的那個功能旁邊，自己一個 `Section` | 掛在內容裡的那顆按鈕上，不掛標題列的 | [TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「next to the feature to highlight」 |
+| 位置 | 它說的那個功能旁邊，自己一個 `Section`。提示自己就是一張卡片，所以那一列不留邊距也沒有底 | 掛在那顆按鈕上，標題列的也一樣 | [TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「next to the feature to highlight」；[TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「Place the tip on the feature to highlight」 |
 | 圖示 | 用實心的 | 按鈕上已經有了就不放 | [Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)「avoid repeating the same image in both the tip and the UI」 |
 | 動作 | 有設定可以改，或有更多可以看，才放 | 同左 | [Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)「Buttons can take people directly to the settings where they make adjustments」 |
 
@@ -38,12 +38,18 @@ struct ReminderTip: Tip {
     var rules: [Rule] { #Rule(Self.$hasBorrowed) { $0 } }
 }
 
-Section { TipView(tip) }
+Section { TipView(tip).listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
 
 Button("選取件地點", systemImage: "mappin.and.ellipse") { … tip.invalidate(reason: .actionPerformed) }
     .popoverTip(tip)
+
+// 標題列上只有圖示的按鈕
+Button { … } label: { Image(systemName: "mappin.and.ellipse") }
+    .accessibilityLabel("選取件地點")
+    .popoverTip(tip)
 ```
 
+- 標題列上只有圖示的按鈕，圖示寫成 `Image`。寫成 `Button(_:systemImage:)`，iOS 27.3 不顯示提示，也不報錯。測試：testTipPointsAtTitleBarButton。
 - 一定要有條件（`rules`）：借過東西的人才需要知道提醒，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「Define rules to help ensure your tips reach the intended audience」。
 - 人做了那件事，就用 `invalidate(reason: .actionPerformed)` 收掉，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「people who’ve already used a feature won’t appreciate viewing a tip that describes it」。
 - 有好幾則時設定多久出現一次，`.displayFrequency(.daily)`，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「for example, once every 24 hours」。
@@ -51,6 +57,4 @@ Button("選取件地點", systemImage: "mappin.and.ellipse") { … tip.invalidat
 
 ## 不是 iOS 給的
 
-| 項目 | 我們的 | iOS | 為什麼 | 依據 |
-|---|---|---|---|---|
-| 說的是標題列上的按鈕 | 用 `TipView`，放在內容的最上面 | 有：`.popoverTip` 指著那顆按鈕 | 只有圖示的按鈕，提示不出現 | iOS 壞掉：iosfaults-tip-in-toolbar |
+全部是 iOS 給的。

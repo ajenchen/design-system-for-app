@@ -95,7 +95,7 @@ const onlyPicture = /^(?:Image|[HVZ]Stack|Group|Color|Circle|Capsule|Rectangle|R
 
 /**
  * What a page or a control needs as a whole, so that no line alone shows it: what iOS does with a bar at the bottom (Layout.spec.md,
- * NavigationBar.spec.md, Search.spec.md), and what VoiceOver does not hear. A specification teaches each half, so this too reads the code as it was before `withoutTaught`.
+ * NavigationBar.spec.md, Search.spec.md) or with a tip in the title bar (Tip.spec.md), and what VoiceOver does not hear. A specification teaches each half, so this too reads the code as it was before `withoutTaught`.
  */
 function missing(text) {
   const [code, spoken] = [bare(text), said(text)]
@@ -111,8 +111,11 @@ function missing(text) {
       const bar = names.findIndex(({ name, given }) => name === 'safeAreaBar' && !given.includes('edge: .top'))
       if (bar >= 0 && !names.slice(0, bar).some(({ name }) => /^(?:columnMargins|segmentedBar|filterBar)$/.test(name))) found.push([index, '卡片會太靠邊：底部有橫條時，`List` 後面先接 .columnMargins()，`Form` 改成 `List`'])
     }
+    const bars = places(/\.toolbar(?=\s*[({])/g).map(({ end }) => [end, partsOfCall(inner, end).end])
     for (const { index, end: name } of places(/(?<![\w.])(?:Button|Menu|NavigationLink)(?=\s*[({])/g)) {
       const { parts, end } = partsOfCall(inner, name)
+      const isInBar = bars.some(([from, to]) => from < index && index < to)
+      if (isInBar && /\bsystemImage:/.test(parts[0]?.text) && modifiersBehind(inner, end).some((one) => one.name === 'popoverTip')) found.push([index, '標題列上這樣寫，提示不會出現：圖示寫成 label: { Image(systemName:) }，名稱寫在 .accessibilityLabel'])
       const shown = (parts.find(({ label }) => label === 'label') ?? (/^\((?:action|value|destination):/.test(parts[0]?.text) ? parts[1] : undefined))?.text ?? ''
       const views = [...shown.matchAll(/(?<![\w.])[A-Z]\w*(?=\s*[({])/g)].map(([one]) => one)
       const isNameless = parts[0]?.text.startsWith('(""') || (views.includes('Image') && views.every((one) => onlyPicture.test(one)) && !/\b(?:title|label|content)\b/.test(shown))
