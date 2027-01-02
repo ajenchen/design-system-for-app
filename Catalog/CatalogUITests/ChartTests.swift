@@ -35,9 +35,9 @@ final class ChartTests: XCTestCase {
         }
     }
 
-    /// Between the parts of a bar stands a gap, and a part has its shape only where there is room for it: in the first
-    /// month few things were borrowed for the garden, and in the second none for the stars. With the largest text the
-    /// legend has more lines, and the bars stay as high as before.
+    /// Between the parts of a bar stands a gap, and a part has its shape only where there is room for it: in the second
+    /// month few things were borrowed for the stars. In the first month none were for the garden, and the garden keeps the
+    /// third colour of iOS. With the largest text the legend has more lines, and the bars stay as high as before.
     func testPartsOfABarAreApart() throws {
         let name = "chart-stacked"
         try skipUnlessWanted(name, in: "Chart")
@@ -45,11 +45,20 @@ final class ChartTests: XCTestCase {
         XCTAssertTrue(recorder.app.staticTexts["每個月借了什麼"].waitForExistence(timeout: 10))
         let usual = try bars(recorder)
         print("STACKED \(usual)")
-        XCTAssertEqual(usual.map(\.parts.count), [4, 3, 4, 4], "The parts of each month")
+        XCTAssertEqual(usual.map(\.parts.count), [3, 4, 4, 4], "The parts of each month")
         XCTAssertEqual(usual.map(\.shapes), [3, 3, 4, 4], "The shapes in them")
         for (month, bar) in usual.enumerated() {
             for (upper, lower) in zip(bar.parts, bar.parts.dropFirst()) {
                 XCTAssertGreaterThan(lower.top - upper.bottom, 0.6, "Bar \(month): no gap at \(upper.bottom)")
+            }
+        }
+        // From below: 攝影, 露營, 園藝, 天文.
+        let colors = [UIColor.systemBlue, .systemGreen, .systemOrange, .systemPurple]
+        for (part, color) in zip(try XCTUnwrap(usual.last).parts.reversed(), colors) {
+            var (red, green, blue) = (CGFloat(0), CGFloat(0), CGFloat(0))
+            color.getRed(&red, green: &green, blue: &blue, alpha: nil)
+            for (seen, given) in zip(part.color, [red, green, blue]) {
+                XCTAssertEqual(CGFloat(seen), given * 255, accuracy: 12, "\(part) is not \(color)")
             }
         }
         try recorder.restart(.largest)
