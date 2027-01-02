@@ -19,7 +19,7 @@ Section {
         for file in files { upload(file) }
     }
 } footer: {
-    if photos.count == 5 { Text("選取最多5張照片。") }
+    if photos.count >= 5 { Text("選取最多5張照片。") }
 }
 Section {
     AttachmentGrid { ForEach(photos) { … } }

@@ -53,7 +53,7 @@
 | 千以上的數字 | `.number` | 1,280 |
 | 錢 | `.currency(code: "TWD").precision(.fractionLength(0))`；iOS 的資料裡新臺幣有兩位小數，不寫 `.precision` 就是 $1,280.00 | $1,280 |
 
-app 自己設了 `\.calendar` 或 `\.timeZone` 時，元件跟著寫，自己叫的函式看不到（[timeZone](https://developer.apple.com/documentation/swiftui/environmentvalues/timezone)「The current time zone that views should use when handling dates.」）。所以都傳同一個日曆，裡面的時區也要一樣：`date.dayText(calendar: calendar)`；`following`、`DateFilter` 和 `FilterQuery` 的也是。測試：testDayOfThePage。
+app 自己設了 `\.calendar` 或 `\.timeZone` 時，元件跟著寫，自己叫的函式看不到（[timeZone](https://developer.apple.com/documentation/swiftui/environmentvalues/timezone)「The current time zone that views should use when handling dates.」）。所以都傳同一個日曆，裡面的時區也要一樣：`date.dayText(calendar: calendar)`；`following`、`DateFilter` 和 `FilterQuery` 的也是；`.dateTime` 改寫成 `Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)`，`.interval` 改寫成 `Date.IntervalFormatStyle(calendar: calendar, timeZone: calendar.timeZone)`，後面照樣接 `.hour().minute()`。測試：testDayOfAnotherTimeZone、testDayOfThePage、testTimeZoneOfThePage。
 
 ## 用詞
 

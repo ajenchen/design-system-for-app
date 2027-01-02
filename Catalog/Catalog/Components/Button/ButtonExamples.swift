@@ -209,7 +209,7 @@ private struct IconButtons: View {
                 .labelStyle(.iconOnly)
             }
             Section("在工具列") {
-                Text("放進工具列時只寫名稱和圖示，圓形和玻璃由系統加上。")
+                Text("放進工具列時只寫名稱和圖示，形狀和玻璃由系統加上。")
             }
         }
         .toolbar {
