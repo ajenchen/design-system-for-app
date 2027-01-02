@@ -155,6 +155,7 @@ const long = 20
 const isDocument = (file) => /\.spec\.md$/.test(file) || /^(?:governance\/overlay|packaging\/ios-workflow|docs\/ios-[\w-]+|packaging\/template\/governance\/overlay)\.md$/.test(file)
 /** A UI test says the number again on purpose: it has to notice when the library changes it. */
 const isOwnSwift = (file) => /^(?:Sources|Catalog)\/.*\.swift$/.test(file) && !file.includes('UITests/')
+const isTestOrRun = (file) => /^Tests\/.*\.swift$|^\.github\/workflows\//.test(file) && !isManaged(file)
 const isScript = (file) => /^(?:scripts\/ios|packaging\/cli|apps\/template\/src\/ios)\/.*\.(?:mjs|ts|tsx|sh)$/.test(file) || /^(?:Sources|Catalog)\/.*\.json$/.test(file)
 
 const isHan = (one) => /\p{Script=Han}/u.test(one)
@@ -349,7 +350,7 @@ const always = {
   '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': (all) => sentencesTwice(all.filter(({ file }) => isDocument(file))),
   '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': (all) => numbersTwice(all.filter(({ file }) => isOwnSwift(file))),
   '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': (all) => wordsTwice(all.filter(({ file }) => /^Sources\/.*\.xcstrings$/.test(file))),
-  '同一段程式寫在兩個地方：做成一個，兩邊都用它': (all) => codeTwice(all.filter(({ file }) => isOwnSwift(file) || (isScript(file) && !file.endsWith('.json')))),
+  '同一段程式寫在兩個地方：做成一個，兩邊都用它': (all) => codeTwice(all.filter(({ file }) => isOwnSwift(file) || isTestOrRun(file) || (isScript(file) && !file.endsWith('.json')))),
   '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': tooLong,
   '指到不存在的地方': pointsNowhere,
   '使用者決定的，兩個地方寫得不一樣': (all) => decidedElsewhere(all.find(({ file }) => file === 'governance/overlay.md').text, allowedByUser),
@@ -392,7 +393,9 @@ export function selftest() {
     '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': [[twin, `- ${inTag}\n`, 'Sources'], [twin, `| 項目 | 為什麼 | 依據 |\n|---|---|---|\n| 甲 | ${inTag} | — |\n`, 'Sources']],
     '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': [['Sources/AppDesignSystem/Example.swift', `  static let ${number}\n`, 'Sources']],
     '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': [['Sources/AppDesignSystem/Example.xcstrings', JSON.stringify({ strings: { [known]: {} } }), 'Common']],
-    '同一段程式寫在兩個地方：做成一個，兩邊都用它': [['Sources/AppDesignSystem/Example.swift', textOf('/Tag.swift'), 'Sources']],
+    '同一段程式寫在兩個地方：做成一個，兩邊都用它': [
+      ['Sources/AppDesignSystem/Example.swift', textOf('/Tag.swift'), 'Sources'], ['Tests/LibraryTests/Example.swift', textOf('/Tag.swift')], ['.github/workflows/example.yml', textOf('workflows/ios.yml')],
+    ],
     '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': [[twin, `# Example\n\n${'很長'.repeat(2200)}\n`]],
     '指到不存在的地方': [`見 Layout 規格的「${'沒有這一段'}」。`, `見 governance/overlay.md「${'沒有這一段'}」。`, `見 docs/${'ios-nothing'}.md。`, `見[說明](${'nothing'}.md)。`, `跑 npm run ${'ios:nothing'}。`, `看得到（\`tag-${'nobody'}\`）。`].map((text) => [twin, text]),
     '使用者決定的，兩個地方寫得不一樣': [['governance/overlay.md', textOf('governance/overlay.md').replace('分類色、', '')]],
