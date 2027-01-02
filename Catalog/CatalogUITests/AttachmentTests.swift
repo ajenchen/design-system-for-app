@@ -47,7 +47,7 @@ final class AttachmentTests: XCTestCase {
         app = try ScreenRecorder("attachment-away-test", scene: "Attachment/files").app
         XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 10), app.debugDescription)
         let ways: [() -> Void] = [
-            { file("筆記.txt").swipeLeft(velocity: .slow) }, { file("筆記.txt").press(forDuration: 1) },
+            { self.file("筆記.txt").swipeLeft(velocity: .slow) }, { self.file("筆記.txt").press(forDuration: 1) },
         ]
         for way in ways {
             takeAway("筆記.txt", way)
