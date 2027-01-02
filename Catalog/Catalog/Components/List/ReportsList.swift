@@ -384,3 +384,26 @@ private struct Report: Identifiable {
         ),
     ]
 }
+
+/// Trial: several chosen reports beside a field. The list of the example has no field on an iPhone while people choose.
+struct FocusTrial: View {
+    @State private var chosen: Set<Report.ID> = []
+    @State private var note = ""
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: .constant(.doubleColumn)) {
+            List { Text("全部通報") }
+        } content: {
+            List(selection: $chosen) {
+                ForEach(Report.all) { report in
+                    NavigationLink(value: report.id) { ReportRow(report: report) }
+                }
+            }
+            .rows(.fromTop)
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("通報")
+        } detail: {
+            Form { TextField("備註", text: $note) }
+        }
+    }
+}

@@ -79,9 +79,25 @@ final class RowCellView: UIView {
     private var looking: Task<Void, Never>?
     private var height: CGFloat = 0
 
+    /// Trial: "focus" hears that the focus has moved, "timer" looks as long as the row is chosen, and "none" does neither.
+    private var way: String {
+        let file = ProcessInfo.processInfo.environment["SPEC_RECORDER_COMMANDS"].map { $0 + ".way" }
+        return file.flatMap { try? String(contentsOfFile: $0, encoding: .utf8) } ?? "focus"
+    }
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        NotificationCenter.default.removeObserver(self, name: UIFocusSystem.didUpdateNotification, object: nil)
+        if window != nil {
+            let name = UIFocusSystem.didUpdateNotification
+            NotificationCenter.default.addObserver(self, selector: #selector(focusHasMoved), name: name, object: nil)
+        }
         setNeedsLayout()
+    }
+
+    /// Of several chosen rows only the one with the focus hears from SwiftUI that iOS has made them grey, or blue again.
+    @objc private func focusHasMoved() {
+        if way == "focus", let cell, cell.isSelected { lookAtGround(of: cell) }
     }
 
     override func tintColorDidChange() {
@@ -141,7 +157,7 @@ final class RowCellView: UIView {
                 var now = last
                 (now.isFilled, now.isDimmed) = (isFilled(cell), cell.tintAdjustmentMode == .dimmed)
                 tell(now)
-                guard cell.isSelected || look < 6 else { return }
+                guard look < 6 || cell.tintAdjustmentMode == .dimmed || way == "timer" && cell.isSelected else { return }
             }
         }
     }

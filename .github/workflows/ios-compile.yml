@@ -5,7 +5,7 @@ name: iOS compile
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths: ['Sources/**', 'Catalog/**', 'Tests/**', 'packaging/template/apps/**', 'Package.swift', 'scripts/ios/typecheck.sh', 'scripts/ios/test.sh', '.github/workflows/ios-compile.yml']
   pull_request:
     branches: [main]

@@ -183,6 +183,43 @@ final class ItemRowTests: XCTestCase {
         }
     }
 
+    /// Trial: chosen rows before, while and after somebody writes in a field beside them, for each way to hear of it.
+    func testTrialRowsHearTheFocus() throws {
+        try skipUnlessWanted("itemrow-arrows-in-columns", in: "ItemRow", devices: ["ipad", "duo"], iphone: false)
+        continueAfterFailure = true
+        let recorder = try ScreenRecorder("itemrow-focus-trial", scene: "focus-trial")
+        let app = recorder.app
+        let names = ["冷氣在滴水", "投影機開不了", "大門關不緊"]
+        let way = URL(fileURLWithPath: try XCTUnwrap(app.launchEnvironment["SPEC_RECORDER_COMMANDS"]) + ".way")
+        defer { try? FileManager.default.removeItem(at: way) }
+        for kind in ["none", "focus", "timer"] {
+            try Data(kind.utf8).write(to: way)
+            try recorder.restart(.standard, scene: "focus-trial")
+            XCTAssertTrue(title(names[0], in: app).waitForExistence(timeout: 20), app.debugDescription)
+            func look(_ when: String) throws {
+                pause(1)
+                let picture = try Picture(recorder)
+                for name in names {
+                    let (row, title) = (app.row(name), self.title(name, in: app).frame)
+                    let end = row.frame
+                    let ground = CGRect(x: end.maxX - 40, y: end.minY + 3, width: 20, height: 4)
+                    let things = [title] + pictures(before: title, in: row)
+                    let said = things.map { "\(picture.isColored(in: $0)) \((picture.contrast(in: $0) * 100).rounded() / 100)" }
+                    print("WAYS focus \(kind) \(when) \(name): ground \(picture.isColored(in: ground)), title and pictures \(said)")
+                }
+                try recorder.shoot("\(kind)-\(when)")
+            }
+            for name in names { title(name, in: app).tap() }
+            try look("chosen")
+            app.textFields.firstMatch.tap()
+            try look("writing")
+            app.textFields.firstMatch.typeText("\n")
+            try look("written")
+            for _ in 0..<2 { title(names[1], in: app).tap() }
+            try look("chosen-again")
+        }
+    }
+
     private func title(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.row(name).staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
     }
