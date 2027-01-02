@@ -1,6 +1,6 @@
 # Undo
 
-標題列上的還原按鈕，把剛做的事一件一件收回來；搖一搖、三指往左滑、⌘Z 收回的是同一件。層級：**原生加固定組法**：iOS 的工具列按鈕和還原符號，元件庫固定位置、什麼時候出現、搜尋時也留著。「備忘錄」也是這樣，[使用手冊](https://support.apple.com/118442)：「If you want to reverse a change you made in a note, tap the Undo button at the top of the screen. You can undo any changes that you made while you have the current note open.」
+標題列上的還原按鈕，把剛做的事一件一件收回來；搖一搖、三指往左滑、⌘Z 收回的是同一件，三指往右滑、⇧⌘Z 再做一次。層級：**原生加固定組法**：iOS 的工具列按鈕和還原符號，元件庫固定位置、什麼時候出現、搜尋時也留著。「備忘錄」也是這樣，[使用手冊](https://support.apple.com/118442)：「If you want to reverse a change you made in a note, tap the Undo button at the top of the screen. You can undo any changes that you made while you have the current note open.」
 
 ## 何時用
 
@@ -18,7 +18,7 @@
 ## 怎麼用
 
 ```swift
-@State private var undos: [Undo] = []
+@State private var undos = Undos()
 
 List { … }
     .navigationTitle("喜好項目")
@@ -27,18 +27,31 @@ List { … }
         ToolbarItem(placement: .topBarTrailing) { ShareLink(item: link) }
     }
 
-undos.append(Undo("移除") { restore() })
+// 從清單移除
+undos.run("移除") { $items.remove([item.id]) }
+
+// 別的事：做完以後，用 return 交出怎麼收回
+undos.run("歸還") {
+    let before = loan
+    loan = nil
+    return { loan = before }
+}
 ```
 
 - 寫在 `.searchable` 後面，搜尋時標題列才會留著，[avoidHidingContent](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)：「In iOS, this will avoid hiding content in the toolbar as it adapts to a search presentation」；測試：testWhileSearching。
-- 標題列上別的按鈕寫在它的括號裡，每一顆都寫 `placement: .topBarTrailing`，不另外寫 `.toolbar`；沒有別的按鈕就不寫括號。這樣還原才會在它們前面。沒有寫位置，或另外寫 `.toolbar`，iOS 會把還原排到最後面，跟它們擠在同一塊玻璃裡；測試：testBesideOtherButtons。
+- 別的按鈕都寫在它的括號裡，不另外寫 `.toolbar`，每一顆都要寫位置：標題列後面的用 `.topBarTrailing`，面板的 ✓ 用 `.confirmationAction`，左邊和下面的照原來的；沒有別的按鈕就不寫括號。這樣還原才會在它們前面。沒有寫位置，或另外寫 `.toolbar`，iOS 會把還原排到最後面，跟它們擠在同一塊玻璃裡；測試：testBesideOtherButtons。
 - 寫在做完以後人看著的那一頁。動作做完會回到上一頁，就寫在上一頁，兩頁共用同一個值；面板關掉才看得到的，等面板關了再加。
 - 做一件加一件，按一次還原最後一件，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「Let people undo multiple times. Avoid placing unnecessary limits on the number of times people can undo or redo」；測試：testOneAfterTheOther。
+- `run` 馬上做，重做時再做一次，所以要記的舊值（`before`）寫在大括號裡。什麼都沒變就 `return nil`，不算一件；測試：testDoingAgainChangesNothingElse。
+- 收回和重做都只動那一件：後來又加的、排的、改的都留著，不把整份換回舊的（`items = before`）。`$items.remove` 收回時只放回移除的那幾個，跟 [registerUndo](https://developer.apple.com/documentation/foundation/undomanager/registerundo(withtarget:handler:)) 的例子一樣：「register an undo operation that adds an element back into a mutable array」；測試：testOnlyWhatWasTakenOutComesBack、testDoingAgainChangesNothingElse。
+- 放回原來上面那一個的後面；上面的都不在了，就放在原來那些的最前面。從 iOS 推導：[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)「revert to the state of the last undo operation」；測試：testSortedRowsStayWhenOthersComeBack。
+- 收回以後可以重做，不用另外寫：三指往右滑（[使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph1a9cae52c/ios)：「重做最後的編輯：用三根手指向右滑動」）、⇧⌘Z、搖一搖。收回以後又做了別的事，就不能再重做，跟 iOS 一樣，[Undo Manager](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/UndoManager.html)：「as soon as a new undo operation is registered, any existing redo stack is cleared」；測試：testIOSTakesBackAndDoesAgain、testTakingBackWithoutTheButton。
 - 放在那一頁的 `@State`，頁面關掉就一起沒有了，跟「備忘錄」一樣（[使用手冊](https://support.apple.com/118442)，最上面引的那一段）。
-- 搖一搖、三指往左滑和鍵盤的 ⌘Z 不用另外接，收回的跟按鈕一樣。正在打字（搜尋欄也算）時先收回打的字：欄位有自己的 [undoManager](https://developer.apple.com/documentation/uikit/uiresponder/undomanager)。按鈕不在或不能按的時候（都收回了、去了別的頁），也不會收回，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton。上面蓋著面板或全螢幕的頁時照樣收回，跟 iOS 的文字欄位一樣。
-- 只寫那件事：「移除」「狀態」「3件」。「還原」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀，搖一搖以後 iOS 問的也是這幾個字。
+- 搖一搖、三指和鍵盤不用另外接，收回的跟按鈕一樣。正在打字（搜尋欄也算）時先收回打的字：欄位有自己的 [undoManager](https://developer.apple.com/documentation/uikit/uiresponder/undomanager)。去了別的頁就不收回，也不重做，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton。上面蓋著面板或全螢幕的頁時照樣收回，跟 iOS 的文字欄位一樣。
+- 只寫那件事：「移除」「狀態」「3件」。「還原」「重做」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀，搖一搖以後 iOS 問的也是這幾個字。
 - 手機第一次搖、按了「還原」，iOS 先不收回，出現一頁教人用三根手指點兩下，按「OK」關掉；在面板裡搖，連那一頁也不會出現。這是 iOS 的，每支手機只有一次，不用另外做：還沒收回就再搖一次；測試：testTakingBackWithoutTheButton。
 - 還原後要看得到：那一列可能不在畫面上時，在還原的那段程式裡也捲過去，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」。
+- 要告訴伺服器的，還原是再送一個反過來的要求，[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)：「a networking library can undo a request by sending another request that invalidates the previous one」。送不出去怎麼辦，Apple 沒寫，所以跟別的要求一樣：畫面留著沒收回的樣子，照 ContentState 規格「何時不用」裡人按下去卻失敗的，說「無法還原」。
 
 不用錄「最長的字」：按鈕只有圖示，名稱只給旁白讀。
 
@@ -47,7 +60,7 @@ undos.append(Undo("移除") { restore() })
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
 | `detail`、`sheet` | 收回剛才在這一頁改的 | [備忘錄的還原](https://support.apple.com/zh-tw/118442) | 什麼時候放 | Pages、Numbers、Keynote（按鈕一直在，沒有東西可以還原時是灰的） |
-| `list`、`searching` | 拿回剛才移除的一件東西 | 沒有找到 | 什麼時候放 | [「郵件」](https://support.apple.com/zh-tw/guide/iphone/iphb02be90ba/ios)（過後才去「垃圾桶」找）、「訊息」的「最近刪除」（也是過後才去找）、備忘錄（收回改過的字）、搖一搖（[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「describe the result in the alert that displays when people shake the device」；app 有支援才會問，畫面上看不出來可以搖） |
+| `list`、`searching` | 拿回剛才移除的一件東西 | [「提醒事項」刪除一個項目以後](https://support.apple.com/zh-tw/guide/iphone/iph51b488c05/ios)：「若要立即還原動作，用三指點一下或晃動 iPhone。」手冊沒有寫按鈕，畫面上看不出來可以還原，所以按鈕照「備忘錄」的放 | 搖一搖、三指、⌘Z | [「郵件」](https://support.apple.com/zh-tw/guide/iphone/iphb02be90ba/ios)（過後才去「垃圾桶」找）、「訊息」的「最近刪除」（也是過後才去找）、備忘錄（收回改過的字） |
 
 ## 從 iOS 拿的
 
@@ -55,7 +68,7 @@ undos.append(Undo("移除") { restore() })
 |---|---|---|
 | 位置 | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「use the standard system-provided symbols and put the buttons in a toolbar」 | 標題列的後面，自己一塊玻璃，分享和「更多」是另一塊；「備忘錄」的圖就是這樣（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem`、`ToolbarSpacer` 排；大小和兩塊玻璃之間的距離跟「提醒事項」的標題列一樣，實測：undo-width、undo-height、undo-beside-width、undo-sheet-beside-width、undo-beside-gap |
 | 圖示 | [Icons](https://developer.apple.com/design/human-interface-guidelines/icons) 給還原的符號 | `arrow.uturn.backward` |
-| 搖一搖、三指往左滑、⌘Z | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「people can use a three-finger swipe to initiate an undo or redo, or shake their iPhone」 | 由 iOS 的 `UndoManager` 做；測試：testTakingBackWithoutTheButton（⌘Z 和搖一搖）、testShakingInASheet、testWhileSearching（關掉搜尋、沒在打字以後才搖）；模擬器量不到：測試沒有三根手指 |
+| 搖一搖、三指往左或往右滑、⌘Z、⇧⌘Z | [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「people can use a three-finger swipe to initiate an undo or redo, or shake their iPhone」 | 由 iOS 的 `UndoManager` 做；測試：testTakingBackWithoutTheButton（⌘Z、⇧⌘Z 和搖一搖）、testShakingInASheet、testWhileSearching（關掉搜尋、沒在打字以後才搖）；模擬器量不到：測試沒有三根手指 |
 | 「還原」 | iOS 自己的字；測試：testWordsOfWriting | 後面接剛做的那件事 |
 
 ## 不是 iOS 給的
@@ -63,3 +76,4 @@ undos.append(Undo("移除") { restore() })
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 什麼時候放 | 第一次有東西可以還原時出現，留到離開這一頁；都還原了就變灰 | 有：「備忘錄」的圖有時有這顆，有時沒有，Apple 沒寫什麼時候；Pages、Numbers、Keynote 一直放著，沒有東西時是灰的 | 沒做過事的人用不到；做過以後拿掉，摺起來的 iPhone Duo 上「分享」會移到手指下面，再按一次就按錯 | 從 iOS 推導：[有這顆的圖](https://support.apple.com/zh-tw/118442)、[沒有的圖](https://support.apple.com/zh-tw/guide/iphone/iph1a9cae52c/ios)，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)「Provide undo and redo buttons only when necessary」，[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Controls that disappear or shift dramatically are harder to find and track, so favor small adjustments over rearrangement.」；測試：testOneAfterTheOther、testBesideOtherButtons；位置：跟「備忘錄」一樣，標題列的後面，在分享的前面（[使用手冊](https://support.apple.com/zh-tw/118442)），由 `ToolbarItem` 排 |
+| 重做的按鈕 | 沒有，用三指、⇧⌘Z 或搖一搖 | 有：[Pages](https://support.apple.com/guide/pages-iphone/tana7e101d4c/ios) 按住「還原」，再點「重做」，沒有給 app 用的零件；「備忘錄」的[使用手冊](https://support.apple.com/118442)只寫了還原 | iOS 的三種做法都在，不多佔標題列 | 從 iOS 推導：[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)「People generally expect to initiate undo and redo in system-supported ways」、「Provide undo and redo buttons only when necessary」；測試：testTakingBackWithoutTheButton；位置：不放東西 |

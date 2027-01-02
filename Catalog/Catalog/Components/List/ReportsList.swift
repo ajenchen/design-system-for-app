@@ -44,7 +44,7 @@ struct ReportsList: View {
     @State private var chosen: Set<Report.ID> = []
     /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
     @State private var emptied = 0
-    @State private var undos: [Undo] = []
+    @State private var undos = Undos()
     @State private var asksToDelete = false
     /// A phone opens with the reports. The groups are the page before.
     @State private var column = NavigationSplitViewColumn.content
@@ -202,17 +202,22 @@ struct ReportsList: View {
     }
 
     private func finish() {
-        let before = Dictionary(uniqueKeysWithValues: reports.filter { chosen.contains($0.id) }.map { ($0.id, $0.status) })
-        withAnimation {
-            for index in reports.indices where chosen.contains(reports[index].id) { reports[index].status = .done }
-            editMode = .inactive
-        }
-        // Only what this step has changed: a report that was deleted since then, or read, stays as it is.
-        undos.append(Undo("標示") {
+        let finished = chosen
+        undos.run("標示") {
+            let before = Dictionary(
+                uniqueKeysWithValues: reports.filter { finished.contains($0.id) }.map { ($0.id, $0.status) }
+            )
             withAnimation {
-                for index in reports.indices { reports[index].status = before[reports[index].id] ?? reports[index].status }
+                for index in reports.indices where finished.contains(reports[index].id) { reports[index].status = .done }
             }
-        })
+            // Only what this step has changed: a report that was deleted since then, or read, stays as it is.
+            return {
+                withAnimation {
+                    for index in reports.indices { reports[index].status = before[reports[index].id] ?? reports[index].status }
+                }
+            }
+        }
+        withAnimation { editMode = .inactive }
     }
 }
 

@@ -104,7 +104,7 @@ private struct EditList: View {
     @State private var items = Array(SampleData.equipment.prefix(6))
     @State private var selection: Set<Equipment.ID> = ["lantern", "microphone"]
     @State private var editMode = EditMode.active
-    @State private var undos: [Undo] = []
+    @State private var undos = Undos()
 
     var body: some View {
         NavigationStack {
@@ -149,10 +149,9 @@ private struct EditList: View {
     }
 
     private func remove() {
-        let before = items
-        withAnimation { items.removeAll { selection.contains($0.id) } }
+        let gone = selection
+        undos.run("移除") { $items.remove(gone) }
         selection = []
-        undos.append(Undo("移除") { withAnimation { items = before } })
     }
 }
 

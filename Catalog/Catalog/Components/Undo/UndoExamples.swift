@@ -18,9 +18,9 @@ enum UndoExamples: ExampleSet {
 
 /// Rows that are swiped away, or taken out on their own page, which then goes back to this one.
 private struct Favorites: View {
-    @State private var items = SampleData.equipment.filter { $0.id != "projector" }
+    @State private var items = SampleData.equipment
     @State private var path: [Equipment] = []
-    @State private var undos: [Undo] = []
+    @State private var undos = Undos()
 
     var body: some View {
         TabView {
@@ -45,14 +45,10 @@ private struct Favorites: View {
             Tab("借用中", systemImage: "shippingbox") {}
             Tab("我的", systemImage: "person") {}
         }
-        .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }
+        .onAppear { remove(["projector"]) }
     }
 
-    private func remove(_ ids: [Equipment.ID]) {
-        let before = items
-        withAnimation { items.removeAll { ids.contains($0.id) } }
-        undos.append(Undo("移除") { withAnimation { items = before } })
-    }
+    private func remove(_ ids: [Equipment.ID]) { undos.run("移除") { $items.remove(ids) } }
 }
 
 private struct EquipmentPage: View {
@@ -70,10 +66,17 @@ private struct EquipmentPage: View {
     }
 }
 
+/// Where a row has no page of its own, a long press does what a swipe does: Menu.spec.md.
+private struct RemoveButton: View {
+    let action: () -> Void
+
+    var body: some View { Button("移除", systemImage: "minus.circle", role: .destructive, action: action) }
+}
+
 /// A small title with something else beside it.
 private struct BorrowedItem: View {
-    @State private var isReturned = true
-    @State private var undos: [Undo] = []
+    @State private var isReturned = false
+    @State private var undos = Undos()
     @State private var path = [SampleData.equipment[2]]
 
     var body: some View {
@@ -93,7 +96,12 @@ private struct BorrowedItem: View {
                 .undoButton($undos) { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: item.name) } }
             }
         }
-        .onAppear { undos = [Undo("歸還") { isReturned = false }] }
+        .onAppear {
+            undos.run("歸還") {
+                isReturned = true
+                return { isReturned = false }
+            }
+        }
     }
 }
 
@@ -105,7 +113,7 @@ private struct Searching: View {
     @State private var items = SampleData.equipment
     @State private var text = ""
     @State private var isSearching = false
-    @State private var undos: [Undo] = []
+    @State private var undos = Undos()
 
     private var found: [Equipment] {
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -123,8 +131,10 @@ private struct Searching: View {
 
     private var list: some View {
         List {
-            ForEach(found) { EquipmentRow(item: $0) }
-                .onDelete { remove($0.map { found[$0].id }) }
+            ForEach(found) { item in
+                EquipmentRow(item: item).contextMenu { RemoveButton { remove([item.id]) } }
+            }
+            .onDelete { remove($0.map { found[$0].id }) }
         }
         .navigationTitle("喜好項目")
         .navigationSubtitle("剛剛更新")
@@ -134,18 +144,15 @@ private struct Searching: View {
         content.searchable(text: $text, isPresented: $isSearching, prompt: "搜尋喜好項目")
     }
 
-    private func remove(_ ids: [Equipment.ID]) {
-        let before = items
-        withAnimation { items.removeAll { ids.contains($0.id) } }
-        undos.append(Undo("移除") { withAnimation { items = before } })
-    }
+    private func remove(_ ids: [Equipment.ID]) { undos.run("移除") { $items.remove(ids) } }
 }
 
+/// Something was just taken out in a sheet. Once it is back, nothing has changed, and the sheet closes without a question.
 private struct LoanSheet: View {
-    private static let all = SampleData.equipment.filter { $0.status == .available }
+    private static let start = SampleData.equipment.filter { $0.status == .available }
     @State private var isShown = true
-    @State private var items = all.filter { $0.id != "microphone" }
-    @State private var undos: [Undo] = []
+    @State private var items = start
+    @State private var undos = Undos()
 
     var body: some View {
         NavigationStack {
@@ -155,16 +162,14 @@ private struct LoanSheet: View {
         .sheet(isPresented: $isShown) {
             NavigationStack {
                 List {
-                    ForEach(items) { EquipmentRow(item: $0) }
-                        .onDelete { offsets in
-                            let before = items
-                            items.remove(atOffsets: offsets)
-                            undos.append(Undo("移除") { items = before })
-                        }
+                    ForEach(items) { item in
+                        EquipmentRow(item: item).contextMenu { RemoveButton { remove([item.id]) } }
+                    }
+                    .onDelete { remove($0.map { items[$0].id }) }
                 }
                 .navigationTitle("借用清單")
                 .navigationBarTitleDisplayMode(.inline)
-                .sheetCancelButton(hasChanges: items.count < Self.all.count)
+                .sheetCancelButton(hasChanges: items != Self.start)
                 .undoButton($undos) {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("借用", systemImage: "checkmark", role: .confirm) {}
@@ -172,7 +177,9 @@ private struct LoanSheet: View {
                 }
             }
             .specSurface()
-            .onAppear { undos = [Undo("移除") { items = Self.all }] }
+            .onAppear { remove(["microphone"]) }
         }
     }
+
+    private func remove(_ ids: [Equipment.ID]) { undos.run("移除") { $items.remove(ids) } }
 }

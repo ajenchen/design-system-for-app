@@ -95,7 +95,7 @@ private struct ConfirmDelete: View {
 private struct RowActions: View {
     @State private var items = SampleData.equipment
     @State private var reminders: Set<Equipment.ID> = []
-    @State private var undos: [Undo] = []
+    @State private var undos = Undos()
 
     var body: some View {
         List(items) { item in
@@ -140,9 +140,7 @@ private struct RowActions: View {
     }
 
     private func remove(_ item: Equipment) {
-        let before = items
-        withAnimation { items.removeAll { $0.id == item.id } }
-        undos.append(Undo("移除") { withAnimation { items = before } })
+        undos.run("移除") { $items.remove([item.id]) }
     }
 }
 

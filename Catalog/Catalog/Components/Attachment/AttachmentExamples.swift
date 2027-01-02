@@ -90,9 +90,17 @@ private struct PhotoFile: Identifiable {
 }
 
 private struct AttachedFiles: View {
-    private let sketch = DrawnPhoto("books.vertical", .magenta).image
-    @State private var own = ["書架草圖.png", "筆記.txt"]
-    @State private var undos: [Undo] = []
+    private struct File: Identifiable {
+        let id: String
+        let size: Int64
+        var picture: UIImage?
+    }
+
+    @State private var own = [
+        File(id: "書架草圖.png", size: 720_000, picture: DrawnPhoto("books.vertical", .magenta).image),
+        File(id: "筆記.txt", size: 3_000),
+    ]
+    @State private var undos = Undos()
 
     var body: some View {
         List {
@@ -107,15 +115,15 @@ private struct AttachedFiles: View {
             }
             if !own.isEmpty {
                 Section("我附上的") {
-                    ForEach(own, id: \.self) { name in
+                    ForEach(own) { file in
                         AttachmentRow(
-                            name, size: name.hasSuffix("png") ? 720_000 : 3_000, date: ago(minutes: 7),
-                            thumbnail: name.hasSuffix("png") ? Image(uiImage: sketch) : nil, open: {}
+                            file.id, size: file.size, date: ago(minutes: 7),
+                            thumbnail: file.picture.map { Image(uiImage: $0) }, open: {}
                         )
                         // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
-                        .swipeActions { Button("移除", role: .destructive) { remove([name]) } }
+                        .swipeActions { Button("移除", role: .destructive) { remove([file.id]) } }
                     }
-                    .onDelete { remove($0.map { own[$0] }) }
+                    .onDelete { remove($0.map { own[$0].id }) }
                 }
             }
         }
@@ -123,11 +131,7 @@ private struct AttachedFiles: View {
     }
 
     /// What can be taken back is not asked about.
-    private func remove(_ names: [String]) {
-        let before = own
-        withAnimation { own.removeAll { names.contains($0) } }
-        undos.append(Undo("移除") { withAnimation { own = before } })
-    }
+    private func remove(_ ids: [File.ID]) { undos.run("移除") { $own.remove(ids) } }
 
     private func ago(days: Double = 0, minutes: Double = 0) -> Date {
         SampleData.today.addingTimeInterval(-(days * 24 * 60 + minutes) * 60)

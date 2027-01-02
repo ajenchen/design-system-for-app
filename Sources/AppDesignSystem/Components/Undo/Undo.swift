@@ -1,49 +1,20 @@
 import SwiftUI
 
-/// Something that was just done and can be taken back. Rules: Undo.spec.md.
-///
-///     @State private var undos: [Undo] = []
-///
-///     List { … }
-///         .searchable(text: $text)
-///         .undoButton($undos)
-///
-///     undos.append(Undo("移除") { restore() })
-public struct Undo {
-    let id = UUID()
-    let name: String
-    let action: @MainActor () -> Void
-
-    /// - Parameters:
-    ///   - name: What was done, without 還原: 移除, 狀態, 3件. The button writes 還原 before it, and so does iOS when it
-    ///     asks after a shake.
-    ///   - action: Puts everything back as it was.
-    public init(_ name: LocalizedStringResource, action: @escaping @MainActor () -> Void) {
-        self.init(String(localized: name), action: action)
-    }
-
-    @_disfavoredOverload
-    public init(_ name: String, action: @escaping @MainActor () -> Void) {
-        self.name = name
-        self.action = action
-    }
-}
-
 public extension View {
     /// A button in the title bar that takes back what was done last, then what was done before that. It comes with the
     /// first thing to take back and stays until the page is left, grey when nothing is left: a button that goes would
-    /// bring another one under the finger. Shaking the iPhone, three fingers and ⌘Z take back the same. Put it on the
-    /// page inside its `NavigationStack`, and after `.searchable`: otherwise iOS takes the title bar away during a
-    /// search, and the button with it.
-    func undoButton(_ undos: Binding<[Undo]>) -> some View {
+    /// bring another one under the finger. Shaking the iPhone, three fingers and ⌘Z take back the same, and do again what
+    /// was taken back. Put it on the page inside its `NavigationStack`, and after `.searchable`: otherwise iOS takes the
+    /// title bar away during a search, and the button with it.
+    func undoButton(_ undos: Binding<Undos>) -> some View {
         modifier(UndoOfPage(undos: undos) { button in button })
     }
 
-    /// - Parameter others: What the title bar has besides, instead of a `.toolbar` of its own, each one with
-    ///   `placement: .topBarTrailing`: iOS puts what names no place before everything else. The button comes before
-    ///   them, as in Notes.
+    /// - Parameter others: What the bars have besides, instead of a `.toolbar` of its own. Each one names its place: iOS
+    ///   puts what names none before everything else. `.topBarTrailing` behind the title, where the button comes before
+    ///   it, as in Notes; `.confirmationAction` for the ✓ of a sheet.
     func undoButton(
-        _ undos: Binding<[Undo]>, @ToolbarContentBuilder before others: () -> some ToolbarContent
+        _ undos: Binding<Undos>, @ToolbarContentBuilder before others: () -> some ToolbarContent
     ) -> some View {
         let rest = others()
         return modifier(UndoOfPage(undos: undos) { button in
@@ -54,34 +25,34 @@ public extension View {
 }
 
 private struct UndoButton: ToolbarContent {
-    @Binding var undos: [Undo]
+    @Binding var undos: Undos
     let stays: Bool
 
     var body: some ToolbarContent {
-        if stays || !undos.isEmpty {
+        if stays || !undos.done.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
                 // Not `undoManager.undo()`: two pages side by side share the one of their window, and the button of one
                 // would take back what was done on the other.
-                Button(name, systemImage: "arrow.uturn.backward") { $undos.takeBackLast() }
-                    .disabled(undos.isEmpty)
+                Button(name, systemImage: "arrow.uturn.backward") { undos.takeBackLast() }
+                    .disabled(undos.done.isEmpty)
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
     }
 
     private var name: String {
-        undos.last.map { word("還原\($0.name)", in: "Undo") } ?? word("還原", in: "Undo")
+        undos.done.last.map { word("還原\($0.name)", in: "Undo") } ?? word("還原", in: "Undo")
     }
 }
 
-/// The button, and iOS: it knows at any time what the button would take back, and nothing else of this page. A text field
-/// keeps an undo manager of its own, so what is being written comes first.
+/// The button, and iOS: it knows at any time what the button would take back and what can be done again, and nothing else
+/// of this page. A text field keeps an undo manager of its own, so what is being written comes first.
 private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     private final class Page {
         var isShown = false
     }
 
-    @Binding var undos: [Undo]
+    @Binding var undos: Undos
     @ToolbarContentBuilder let bar: (UndoButton) -> Bar
     /// Something could be taken back since somebody came to this page.
     @State private var hadUndo = false
@@ -102,7 +73,7 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
                 hadUndo = false
                 offer()
             }
-            .onChange(of: undos.last?.id) { offer() }
+            .onChange(of: [undos.done.last?.id, undos.undone.last?.id]) { offer() }
             .onChange(of: undoManager) { before, _ in
                 before?.removeAllActions(withTarget: page)
                 offer()
@@ -111,10 +82,44 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
 
     private func offer() {
         undoManager?.removeAllActions(withTarget: page)
-        guard page.isShown, let undo = undos.last else { return }
-        hadUndo = true
-        undoManager?.registerUndo(withTarget: page) { _ in $undos.takeBackLast() }
-        undoManager?.setActionName(undo.name)
+        guard page.isShown else { return }
+        if !undos.done.isEmpty { hadUndo = true }
+        if let step = undos.done.last {
+            undoManager?.offerUndo(step.name, of: page) { undos.takeBackLast() }
+        }
+        if let step = undos.undone.last {
+            undoManager?.offerRedo(step.name, of: page) { undos.doAgain() }
+        }
+    }
+}
+
+private extension UndoManager {
+    func offerUndo(_ name: String, of page: AnyObject, action: @escaping @MainActor () -> Void) {
+        register(name) { registerUndo(withTarget: page) { _ in action() } }
+    }
+
+    /// iOS does something again only after it has taken it back itself, and here the button may have done that. What is
+    /// registered while something is taken back is what can be done again, so this takes back something that does only that:
+    /// https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/UndoManager.html
+    func offerRedo(_ name: String, of page: AnyObject, action: @escaping @MainActor () -> Void) {
+        // Inside a group that somebody else has begun and not ended, `undo()` would end the app.
+        guard groupingLevel < 2 else { return }
+        register(name) {
+            registerUndo(withTarget: page) { page in self.registerUndo(withTarget: page) { _ in action() } }
+        }
+        undo()
+    }
+
+    /// In a group of its own: iOS takes back at once whatever was registered at the same moment, on two pages side by side too.
+    private func register(_ name: String, _ registration: () -> Void) {
+        if groupingLevel == 1 { endUndoGrouping() }
+        let before = groupsByEvent
+        groupsByEvent = false
+        beginUndoGrouping()
+        registration()
+        setActionName(name)
+        endUndoGrouping()
+        groupsByEvent = before
     }
 }
 
@@ -170,11 +175,4 @@ struct ShakeListener: UIViewRepresentable {
 
 private extension UIView {
     var hasFirstResponder: Bool { isFirstResponder || subviews.contains(where: \.hasFirstResponder) }
-}
-
-private extension Binding<[Undo]> {
-    @MainActor
-    func takeBackLast() {
-        wrappedValue.popLast()?.action()
-    }
 }

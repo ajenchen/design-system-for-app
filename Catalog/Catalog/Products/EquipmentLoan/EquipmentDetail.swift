@@ -18,7 +18,7 @@ struct EquipmentDetail: View {
 
     @State private var showsForm = false
     @State private var asksToCancel = false
-    @State private var undos: [Undo] = []
+    @State private var undos = Undos()
 
     private var loan: Loan? {
         guard let startDate = item.startDate, let dueDate = item.dueDate else { return nil }
@@ -55,7 +55,7 @@ struct EquipmentDetail: View {
         .sheet(isPresented: $showsForm) {
             LoanForm(item: item) { new in
                 // Taking back that the one before was returned would overwrite this one.
-                undos = []
+                undos = Undos()
                 update(.onLoan, new)
             }
             .specSurface()
@@ -74,9 +74,11 @@ struct EquipmentDetail: View {
     }
 
     private func giveBack() {
-        let before = loan
-        update(.available, nil)
-        undos.append(Undo("歸還") { update(.onLoan, before) })
+        undos.run("歸還") {
+            let before = loan
+            update(.available, nil)
+            return { update(.onLoan, before) }
+        }
     }
 
     /// It asks, because somebody else can take the days as soon as they are free. And it is not filled: Alert.spec.md,

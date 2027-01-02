@@ -10,7 +10,7 @@
 
 ```swift
 @State private var preview: URL?
-@State private var undos: [Undo] = []
+@State private var undos = Undos()
 
 List {
     Section("講義") {
@@ -38,11 +38,7 @@ List {
 .quickLookPreview($preview, in: urls)
 .undoButton($undos) { EditListButton() }
 
-func remove(_ ids: [File.ID]) {
-    let before = files
-    withAnimation { files.removeAll { ids.contains($0.id) } }
-    undos.append(Undo("移除") { withAnimation { files = before } })
-}
+func remove(_ ids: [File.ID]) { undos.run("移除") { $files.remove(ids) } }
 ```
 
 附好的照「檔案」（`files-columns-standard`），其他的照 Safari 的「下載項目」（`system-screens-downloads`）：

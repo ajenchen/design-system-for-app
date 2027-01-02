@@ -112,10 +112,66 @@ final class UndoTests: XCTestCase {
         try recorder.restart(scene: "Undo/sheet")
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
         takeBackByShaking("無線麥克風")
+        // Now it is as it was when the sheet opened.
+        app.cancel()
+        let sheet = app.navigationBars["借用清單"].firstMatch
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "It asks although nothing would be lost")
     }
 
-    /// iOS takes back the same as the button, as long as the button is there. Three fingers go the same way in iOS, but
-    /// a test has only two.
+    /// A swipe is not the only way. With the largest text iOS leaves the place of the last button empty: iosfaults-swipe-largest.
+    func testTakenOutByALongPress() throws {
+        try open("sheet")
+        try recorder.restart(.largest)
+        XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
+        // The page behind the sheet has the same row.
+        let rows = app.staticTexts.matching(identifier: "三腳架"), count = rows.count
+        let row = try XCTUnwrap(rows.allElementsBoundByIndex.last(where: \.isHittable), "A row of the sheet")
+        row.press(forDuration: 1)
+        let remove = app.buttons["移除"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "A long press does what a swipe does")
+        remove.tap()
+        XCTAssertTrue(becomesTrue { rows.count == count - 1 }, "The row is gone")
+        undo.tap()
+        XCTAssertTrue(becomesTrue { rows.count == count }, "It is back")
+        let back = try XCTUnwrap(rows.allElementsBoundByIndex.last(where: \.isHittable), "The row that came back")
+        let start = back.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: -150, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        print("UNDO largest text, a button behind the row: \(app.buttons["刪除"].firstMatch.waitForExistence(timeout: 3))")
+    }
+
+    /// Only what was taken out comes back, each one behind what it stood behind. How the list was sorted after that stays.
+    func testSortedRowsStayWhenOthersComeBack() throws {
+        continueAfterFailure = false
+        try skipUnlessWanted("list-edit", in: "List")
+        recorder = try ScreenRecorder("undo-sorted-test", scene: "List/edit")
+        func order(of names: [String]) -> [String] {
+            names.map { (name: $0, top: app.staticTexts[$0].firstMatch.frame.minY) }.sorted { $0.top < $1.top }.map(\.name)
+        }
+        // 露營燈 and 無線麥克風 are chosen when the page opens.
+        let remove = app.buttons["從喜好項目中移除"].firstMatch, gone = app.staticTexts["露營燈"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 20), app.debugDescription)
+        remove.tap()
+        XCTAssertTrue(gone.waitForNonExistence(timeout: 5), "The chosen rows are still there")
+        let left = ["補光燈", "三腳架", "投影機", "充電電鑽"]
+        // Now and then iOS does not take the first finger, as in `RowsTests`.
+        for _ in 1...3 where order(of: left) != left {
+            let grip = app.button(beginningWith: "重新排列補光燈")
+            let start = grip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 0, dy: app.row("三腳架").frame.minY + 10 - grip.frame.midY))
+            start.press(forDuration: 0.6, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.6)
+            _ = becomesTrue { order(of: left) == left }
+        }
+        XCTAssertEqual(order(of: left), left, "The last row is now the first")
+        undo.tap()
+        XCTAssertTrue(gone.waitForExistence(timeout: 5), "It is back")
+        let all = ["補光燈", "三腳架", "露營燈", "投影機", "無線麥克風", "充電電鑽"]
+        _ = becomesTrue { order(of: all) == all }
+        XCTAssertEqual(order(of: all), all, "The rows do not stand where somebody put them")
+    }
+
+    /// iOS takes back the same as the button, as long as the button is there, and does it again. Three fingers go the same
+    /// way in iOS, but a test has only two.
     func testTakingBackWithoutTheButton() throws {
         try open("list")
         // Each way tells for itself whether it works.
@@ -139,8 +195,19 @@ final class UndoTests: XCTestCase {
         takeBackByShaking("投影機")
         XCTAssertTrue(grey.waitForExistence(timeout: 5), "It stays")
         XCTAssertFalse(grey.isEnabled, "Nothing is left to take back")
+
+        // Now everything can be done again, in the order it was done in.
         shake()
-        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The button is grey, and iOS asks nothing")
+        let question = app.alerts.firstMatch
+        guard question.waitForExistence(timeout: 5) else { return XCTFail("iOS asks after a shake") }
+        print("UNDO \(question.label), \(question.buttons.allElementsBoundByIndex.map(\.label))")
+        XCTAssertEqual(question.label, "重做移除", "It names what was taken back")
+        question.buttons["重做"].firstMatch.tap()
+        XCTAssertTrue(first.waitForNonExistence(timeout: 5), "A shake does it again")
+        XCTAssertTrue(last.exists, "Only that one")
+        app.typeKey("z", modifierFlags: [.command, .shift])
+        XCTAssertTrue(last.waitForNonExistence(timeout: 5), "⇧⌘Z does the other one again")
+        XCTAssertTrue(undo.isEnabled, "And the button takes it back")
     }
 
     private func takeBackByShaking(_ name: String) {
