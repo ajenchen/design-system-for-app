@@ -233,6 +233,7 @@ private struct TextOfSystem: UIViewRepresentable {
         view.isScrollEnabled = false
         view.backgroundColor = .clear
         view.accessibilityIdentifier = "text"
+        DragTrial.watch(view)
         return view
     }
 

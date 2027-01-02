@@ -31,7 +31,7 @@ struct RichTextView: UIViewRepresentable {
         if view.isEditable, UIDevice.current.userInterfaceIdiom == .phone { view.formatBar = model.formatBar() }
         view.delegate = model
         view.pasteDelegate = model
-        view.textDropDelegate = model
+        DragTrial.watch(view, next: model)
         model.use(view)
         NotificationCenter.default.addObserver(
             view, selector: #selector(TextView.showSoon), name: UIResponder.keyboardDidChangeFrameNotification,
@@ -281,6 +281,7 @@ final class TextView: UITextView {
             guard let self else { return }
             let all = NSRange(location: 0, length: textStorage.length)
             change { self.put(words, in: all, cursor: cursor, look: look) }
+            if RichTextTrial.isOld { delegate?.textViewDidChange?(self) }
         }
         // Only now: when the text changes and no step is open, iOS forgets all of them.
         edit()
@@ -779,7 +780,12 @@ extension RichTextModel: UITextViewDelegate {
     /// nobody has written: told of it, the app gives it back, and then iOS has no step left in the middle of one and stops
     /// the app. So `stepEnds` tells it.
     func textViewDidChange(_ view: UITextView) {
-        guard let view = self.view, !isRewritten, !isStep else { return }
+        guard let view = self.view, !isRewritten else { return }
+        if RichTextTrial.isOld {
+            oldTextViewDidChange(view)
+            return
+        }
+        guard !isStep else { return }
         if view.markedTextRange == nil {
             view.forgetHiddenLook()
             // Outside of a step it would make iOS forget all of them.
@@ -793,8 +799,21 @@ extension RichTextModel: UITextViewDelegate {
         tell()
     }
 
+    /// Trial: as it was before it told the app once.
+    private func oldTextViewDidChange(_ view: TextView) {
+        if view.markedTextRange == nil {
+            view.forgetHiddenLook()
+            if !isStep, view.undoManager?.groupingLevel != 0 { view.arrangeLists(isOurs: false) }
+        }
+        isPaste = false
+        if let bare, !isStep { begin(bare.look, rest: bare.rest) }
+        bare = nil
+        if !isStep, pasted != nil || view.stored.characters.count > text?.characters.count ?? 0 { beginList() }
+        tell()
+    }
+
     func stepEnds() {
-        guard let view, !isRewritten else { return }
+        guard let view, !isRewritten, !RichTextTrial.isOld else { return }
         if view.markedTextRange == nil { view.forgetHiddenLook() }
         tell()
     }
@@ -966,4 +985,11 @@ extension RichTextModel: UITextDropDelegate {
         }
         textViewDidChange(view)
     }
+}
+
+/// Trial, not for the work branch.
+@MainActor
+enum RichTextTrial {
+    /// Whether the app is told of a text that is only half taken back, as before.
+    static var isOld = false
 }

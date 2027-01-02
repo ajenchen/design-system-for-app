@@ -825,6 +825,77 @@ final class TextBehaviourTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: format)).firstMatch
     }
 
+    /// Trial, not for the work branch: every step of a drag, in our text and in the text view of iOS. In another trial the
+    /// first line of our text never came down, 12 times out of 12, and the one of iOS always did.
+    func testTrialDragSteps() throws {
+        try skipUnlessWanted("richtext-trial-drag", in: "none")
+        continueAfterFailure = true
+        let recorder = try ScreenRecorder("richtext-trial-drag", scene: "RichText/empty"), app = recorder.app
+        let short = "請先準備\n- 圍裙\n包住腳趾的鞋子", long = "請先準備這些東西\n- 圍裙\n包住腳趾的鞋子"
+        let down = CGVector(dx: 200, dy: 58), ofIOS = CGVector(dx: 200, dy: 66)
+        // Without a text it is the one of iOS, where the words begin at (5, 8). A character is 17 points wide.
+        let cases: [(name: String, text: String?, from: CGVector, to: CGVector)] = [
+            ("as it was", short, CGVector(dx: 39, dy: 11), down),
+            ("as it was, silent", short, CGVector(dx: 39, dy: 11), down),
+            ("the middle of the words", short, CGVector(dx: 34, dy: 11), down),
+            ("a longer line, its middle", long, CGVector(dx: 68, dy: 11), down),
+            ("a longer line, 29 from its end", long, CGVector(dx: 107, dy: 11), down),
+            ("no list", "請先準備\n圍裙\n包住腳趾的鞋子", CGVector(dx: 39, dy: 11), down),
+            ("less far to the right", short, CGVector(dx: 39, dy: 11), CGVector(dx: 120, dy: 58)),
+            ("the last line up", short, CGVector(dx: 90, dy: 55), CGVector(dx: 200, dy: 36)),
+            ("the first of seven lines", "手套和圍巾\n雨衣\n鞋子\n帽子\n- 圍巾\n外套\n口罩", CGVector(dx: 42, dy: 11), CGVector(dx: 150, dy: 102)),
+            ("iOS, as it was", nil, CGVector(dx: 39, dy: 19), ofIOS),
+            ("iOS, 29 from the end", nil, CGVector(dx: 44, dy: 19), ofIOS)
+        ]
+        var dropped: [String: [Bool]] = [:]
+        for round in 1...2 {
+            for (number, (name, words, from, to)) in cases.enumerated() {
+                print("TRIAL === \(name), \(round)")
+                try? FileManager.default.removeItem(atPath: "/tmp/drag-trial.log")
+                try name.write(toFile: "/tmp/drag-trial-flags", atomically: true, encoding: .utf8)
+                try recorder.restart(scene: words == nil ? "RichText/lists-swiftui" : "RichText/empty")
+                let text = app.textViews[words == nil ? "text" : "借用須知"]
+                begin(text, in: app)
+                app.typeKey(.downArrow, modifierFlags: .command)
+                app.typeText(words ?? "好")
+                pause(1)
+                let isUp = name.contains("up")
+                app.typeKey(isUp ? .downArrow : .upArrow, modifierFlags: .command)
+                app.typeKey(isUp ? .leftArrow : .rightArrow, modifierFlags: [.command, .shift])
+                pause(1)
+                let before = text.value as? String
+                print("TRIAL \(before.debugDescription) in \(text.frame), keyboard \(app.keyboards.firstMatch.frame)")
+                sayTrial("selected")
+                place(from, in: text).press(
+                    forDuration: 1.2, thenDragTo: place(to, in: text), withVelocity: .slow, thenHoldForDuration: 1
+                )
+                pause(1)
+                let isDropped = text.value as? String != before
+                dropped[name, default: []].append(isDropped)
+                sayTrial("dropped \(isDropped), \((text.value as? String).debugDescription), keyboard \(app.keyboards.firstMatch.exists)")
+                guard !isDropped else { continue }
+                let menu = first("label IN {'剪下', '拷貝', '貼上'}", in: app)
+                print("TRIAL a menu is open: \(menu.exists)")
+                // The picture takes the keyboard away.
+                guard round == 2 else {
+                    try recorder.shoot("case-\(number)")
+                    continue
+                }
+                place(CGVector(dx: 60, dy: 40), in: text).tap()
+                pause(1)
+                sayTrial("tapped in the second line")
+            }
+        }
+        for name in cases.map(\.name) { print("TRIAL dropped, \(name): \(dropped[name] ?? [])") }
+    }
+
+    private func sayTrial(_ what: String) {
+        let file = "/tmp/drag-trial.log"
+        for line in ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n") { print("TRIAL   \(line)") }
+        try? FileManager.default.removeItem(atPath: file)
+        print("TRIAL \(what)")
+    }
+
     /// Lines that somebody drags to another place in the text go there with their markers, the app gets them, and one step
     /// takes them back. iOS tells nobody, and forgets all steps.
     func testDraggedLinesAreTakenBack() throws {

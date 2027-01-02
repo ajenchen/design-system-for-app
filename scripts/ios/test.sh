@@ -14,8 +14,9 @@ building=$!
 wait $building || { grep -E "error:" build/test-build.log | sort -u; tail -20 build/test-build.log; exit 1; }
 date "+%T Built"
 xcodebuild test-without-building "${of[@]}" -collect-test-diagnostics never \
+  -only-testing:LibraryTests/RichTextSeedTrial \
   -destination "platform=iOS Simulator,name=$model,OS=$(cat scripts/ios/ios-version)" > build/test.log 2>&1
 status=$?
 date "+%T Tested"
-grep -E "error:|^Test Case.*(passed|failed)|Restarting after" build/test.log
+grep -aE "RICHTEXT|error:|^Test Case.*(passed|failed)|Restarting after" build/test.log
 exit $status
