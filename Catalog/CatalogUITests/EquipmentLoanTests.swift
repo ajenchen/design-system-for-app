@@ -30,6 +30,8 @@ final class EquipmentLoanTests: XCTestCase {
         let purpose = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "選填")).firstMatch
         try recorder.step(from: "form", to: "purpose", on: purpose) {
             $0.write("看月全食")
+            // The first clear button after a Mac has started is there up to two seconds before iOS draws its symbol.
+            self.pause(3)
         }
         let bar = app.navigationBars["借用天文望遠鏡"].firstMatch
         let discard = app.buttons["捨棄所作更動"].firstMatch

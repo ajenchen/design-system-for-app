@@ -342,6 +342,36 @@ final class UndoTests: XCTestCase {
         return Shown.waits(2) { ours ? model.names == "甲乙" : model.text.isEmpty }
     }
 
+    private struct Tabs: View {
+        let isReadOutside: Bool
+        @State private var things = UndoTests.list("甲乙丙")
+
+        var body: some View {
+            TabView {
+                Tab("喜好項目", systemImage: "star") {
+                    if isReadOutside {
+                        let things = things
+                        ScrollViewReader { _ in List(things) { Text($0.id) } }
+                    } else {
+                        ScrollViewReader { _ in List(things) { Text($0.id) } }
+                    }
+                }
+            }
+            .onAppear { things.removeAll { $0.id == "乙" } }
+        }
+    }
+
+    /// When iOS sees it in there too, a page reads it where it likes: take the line out of Undo.spec.md and its example.
+    func testListMissesWhatChangesAsTheTabsAppear() throws {
+        for isReadOutside in [true, false] {
+            let shown = try Shown(Tabs(isReadOutside: isReadOutside))
+            Shown.wait(0.5)
+            let rows = shown.all(UICollectionView.self).map { $0.numberOfItems(inSection: 0) }
+            XCTAssertEqual(rows, [isReadOutside ? 2 : 3], "Read \(isReadOutside ? "outside" : "inside")")
+            shown.close()
+        }
+    }
+
     private final class Kept {}
 
     /// A page with something in `@State` that tells whether iOS still holds it.

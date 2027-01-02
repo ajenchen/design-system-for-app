@@ -3,9 +3,6 @@ import TipKit
 import XCTest
 
 private struct FilterTip: Tip {
-    // A new tip every time, so that none of them was closed in an earlier run.
-    let id = UUID().uuidString
-
     var title: Text { Text("只看附近的器材") }
 }
 
@@ -16,6 +13,8 @@ final class TipTests: XCTestCase {
     /// last two lines fails iOS has mended it: then neither Tip.spec.md nor swift-rules.mjs has to ask for the `Image`.
     func testTipInTheTitleBarComesOnlyOnAnImage() throws {
         try Tips.configure([.displayFrequency(.immediate)])
+        // Without this iOS shows only the first one: for iOS the next ones are closed as well, also with another `id`.
+        Tips.showAllTipsForTesting()
         let isOnButton = try hasTip(within: 10) {
             Button("選取件地點", systemImage: "mappin.and.ellipse") {}.popoverTip($0)
         }
