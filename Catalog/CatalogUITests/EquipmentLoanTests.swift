@@ -153,30 +153,23 @@ final class EquipmentLoanTests: XCTestCase {
         XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 10), "Nothing is open beside the list: \(app.debugDescription)")
     }
 
-    /// What opens by itself beside the list takes the keyboard from nobody who is searching. Whether iOS leaves it there when the
-    /// phone is opened shows a page that does nothing with it.
+    /// What opens by itself beside the list takes the keyboard from nobody who is searching. iOS leaves it there when the phone is
+    /// opened. Whoever then taps the row wants to see its page, also when that is open already.
     func testOpeningThePhoneKeepsTheKeyboard() throws {
         try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("equipment-loan-searched", scene: "equipment-loan"), app = recorder.app
-        func keepsKeyboard(_ scene: String) throws -> Bool {
-            try recorder.turnHinge(to: 0)
-            try recorder.restart(scene: scene)
-            app.search.startWriting()
-            app.searchFields.firstMatch.write("補光燈")
-            XCTAssertTrue(app.keyboards.firstMatch.exists, app.debugDescription)
-            try recorder.turnHinge(to: 180)
-            pause(3)
-            return app.keyboards.firstMatch.exists
-        }
-        let isKeptByIOS = try keepsKeyboard("Search/scopes-beside"), isKept = try keepsKeyboard("equipment-loan")
-        print("KEYBOARD iOS keeps it: \(isKeptByIOS), the app keeps it: \(isKept)")
-        XCTAssertTrue(app.row("補光燈").exists, "The search is gone: \(app.debugDescription)")
-        XCTAssertTrue(isKept || !isKeptByIOS, "The app takes the keyboard away")
-        // Whoever taps the row wants to see its page, also when it is open already.
-        if !isKept { app.searchFields.firstMatch.tap() }
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        app.row("補光燈").tap()
-        XCTAssertTrue(becomesTrue(every: 0.5) { !app.keyboards.firstMatch.exists }, "The keyboard covers the page that somebody asked for")
+        let keyboard = app.keyboards.firstMatch, row = app.row("補光燈")
+        try recorder.turnHinge(to: 0)
+        try recorder.restart()
+        app.search.startWriting()
+        app.searchFields.firstMatch.write("補光燈")
+        XCTAssertTrue(keyboard.exists, app.debugDescription)
+        try recorder.turnHinge(to: 180)
+        pause(3)
+        XCTAssertTrue(row.exists, "The search is gone: \(app.debugDescription)")
+        XCTAssertTrue(keyboard.exists, "The app takes the keyboard away")
+        row.tap()
+        XCTAssertTrue(becomesTrue(every: 0.5) { !keyboard.exists }, "The keyboard covers the page that somebody asked for")
     }
 
     /// 「歸還」 asks nothing, so one tap brings back all that was written.
