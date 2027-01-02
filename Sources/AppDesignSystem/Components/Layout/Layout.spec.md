@@ -32,7 +32,7 @@
 | 小標題 | 35。iPhone Duo 的按鈕排在旁邊那一欄時 0，標題列高58，卡片直接接在下面；排在標題列裡時也是 35，例如打開時的面板（`sheet-form-duo`） | `List`（`ioslayout-groups-inline`） |
 | 大標題 | 0，它跟著清單一起捲 | `List` |
 | 沒有標題 | 35，下面有留言欄時也是；iPhone Duo 上頁面有工具列時，按鈕排在旁邊那一欄，卡片從最上面開始，0 | `List`（`layout-bottom-ios`、`layout-bottom-library`） |
-| 標題下面 iOS 的搜尋欄 | 搜尋欄下面 10，清單照上面兩列再留 35 或 0 | iOS（`ioslayout-search-under-title-inline`） |
+| 標題下面 iOS 的搜尋欄 | 搜尋欄下面 10，清單照小標題、大標題那兩列再留 35 或 0 | iOS（`ioslayout-search-under-title-inline`） |
 | 固定的一排：`.segmentedBar`、`.filterBar` | 35，大標題、小標題都一樣（使用者：固定的一排離卡片的距離） | 我們（`BarMetrics`）：那一排下面留 10，跟 iOS 的搜尋欄一樣，往下捲時才不貼著邊，剩下的清單留（實測：segmentedcontrol-to-list、segmentedcontrol-to-list-inline、filterbar-to-list、filterbar-to-list-inline、segmentedcontrol-to-edge、filterbar-to-edge） |
 | 固定的一排，下面不是卡片：組標題、ItemHeader（名字可以改的也一樣）、寬螢幕第一欄的列 | 10 | 我們：只有那一排下面的 10，清單不再留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title、filterbar-to-list；測試：testAboveCards、testSegmentsAboveATitle、testFiltersBelowALargeTitle）。「設定」和「聯絡人」的搜尋欄到第一列也是 10（`signin-settings`、`wide-contacts-root`） |
 | 組標題、說明 | iOS 自己排，貼著自己的卡片 | `Section` 的 `header`、`footer` |
