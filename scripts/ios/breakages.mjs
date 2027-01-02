@@ -44,7 +44,7 @@ export const breakages = [
   ['basis', '選了沒有說給旁白', loan, inProduct('Button { } label: { Label("鏡頭", systemImage: item.isLent ? "checkmark.circle.fill" : "circle") }')],
   ['basis', '照片跟著反轉顏色', 'Sources/AppDesignSystem/Components/Avatar/Avatar.swift', put('.accessibilityIgnoresInvertColors()', '')],
   ['basis', '換了 iOS，壞掉的地方沒有再看過', 'scripts/ios/ios-version', () => '99.0\n'],
-  ['basis', 'iOS 壞掉的地方，沒有人決定也沒有 Apple 的話', 'Catalog/Catalog/Components/IOSFaults/IOSFaults.examples.json', put(/ +"apple": "\[scrollDismissesKeyboard\].*\n/, '')],
+  ['basis', 'iOS 壞掉的地方，使用者還沒有決定', 'Catalog/Catalog/Components/IOSFaults/IOSFaults.examples.json', put(/"chosen-rows"(?=\s*\])/, '')],
   ['basis', '跟 iOS 不一樣，沒有說是哪裡壞掉', 'Sources/AppDesignSystem/Components/RichText/RichText.spec.md', put('iOS 壞掉：iosfaults-chinese-italic', '從 iOS 推導：`italic`')],
   ['measured', 'iOS 修好了，我們的做法還在', 'build/recordings/iosfaults-swipe-question/standard.json', 'build/recordings/iosfaults-swipe-question-ours/standard.json'],
   ['look', '錄到的字往下掉了 6', 'build/recordings/itemrow-lines/standard.json', frame(({ type }) => type === 'Text', (at) => { at[1] += 6 })],

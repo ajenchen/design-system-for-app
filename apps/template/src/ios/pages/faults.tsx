@@ -42,7 +42,7 @@ function FaultSection({ fault }: { fault: Fault }) {
           ['iOS 的寫法', <Inline about="iOS">{native}</Inline>],
           ['我們改用', <Inline>{instead}</Inline>],
           ...(apple ? [['Apple 怎麼寫', <Inline>{apple}</Inline>] as Fact] : []),
-          decision ? ['使用者的決定', <Decision of={decision} />] : ['依據', '照 Apple 寫的推導'],
+          ...(decision ? [['使用者的決定', <Decision of={decision} />] as Fact] : []),
           ['看到的版本', `iOS ${seen}`],
           ['用在', usedBy.map((name, index) => (
             <span key={name}>{index > 0 && '、'}<StoryLink story={aboutStoryId(name)}>{name}</StoryLink></span>
@@ -63,7 +63,7 @@ export const faultsPage: StoryObj = {
   render: () => (
     <Page title="iOS 壞掉的地方">
       <p className="document-text">
-        iOS 有的就直接用，只有這 {faults.length} 個地方不行：照 iOS 的寫法做，畫面會壞掉。「iOS 本來的樣子」都是模擬器裡錄的，只用 iOS 的程式，沒有用到這個元件庫。每一個要不要這樣改，由使用者決定，或照 Apple 寫的推導；iOS 修好了，就改回它的寫法。
+        iOS 有的就直接用，只有這 {faults.length} 個地方不行：照 iOS 的寫法做，畫面會壞掉。「iOS 本來的樣子」都是模擬器裡錄的，只用 iOS 的程式，沒有用到這個元件庫。每一個要不要這樣改，由使用者決定；iOS 修好了，就改回它的寫法。
       </p>
       <ul className="document-list">
         {faults.map(({ id, title }) => <li key={id}><JumpLink to={id}>{title}</JumpLink></li>)}
