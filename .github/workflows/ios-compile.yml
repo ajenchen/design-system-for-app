@@ -37,7 +37,7 @@ jobs:
     name: The library does what it says, without a screen
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -46,3 +46,7 @@ jobs:
       - run: scripts/ios/use-ios.sh xcode
 
       - run: bash scripts/ios/test.sh
+
+      - name: Without the corrections, so these tests have to be red
+        if: always()
+        run: git apply Tests/broken.patch && bash scripts/ios/test.sh

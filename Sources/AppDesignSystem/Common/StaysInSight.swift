@@ -116,7 +116,10 @@ struct StaysInSight: UIViewRepresentable {
             if place.height > seen.height { place = field }
             if place.height > seen.height, let end = text.selectedTextRange?.end {
                 place = text.convert(text.caretRect(for: end), to: list).insetBy(dx: 0, dy: -CommentField.vertical)
-                place = place.insetBy(dx: 0, dy: max(0, place.height - seen.height) / 2)
+                let tooHigh = max(0, place.height - seen.height)
+                // A page with a field for comments keeps a distance above that, `.safeAreaPadding(.bottom)`. What stands
+                // there is seen, so the field of a row begins below the title: on an iPhone held sideways it just fits.
+                if row == nil { place = place.insetBy(dx: 0, dy: tooHigh / 2) } else { place.size.height -= tooHigh }
             }
             let isTurning = window?.rootViewController?.transitionCoordinator != nil
             let way = place.maxY > seen.maxY ? place.maxY - seen.maxY : min(0, place.minY - seen.minY)
