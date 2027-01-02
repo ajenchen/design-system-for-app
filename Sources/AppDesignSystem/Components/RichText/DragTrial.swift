@@ -101,11 +101,14 @@ public final class DragTrial: NSObject, UITextDragDelegate, UITextDropDelegate {
         }
     }
 
+    /// A gesture without a finger has no place.
+    private func number(_ place: CGFloat) -> String { place.isFinite ? "\(Int(place))" : "-" }
+
     @objc private func isRecognized(_ gesture: UIGestureRecognizer) {
         guard gesture.state != .changed, let view else { return }
         let states = ["possible", "began", "changed", "ended", "cancelled", "failed"], place = gesture.location(in: view)
         let state = states.indices.contains(gesture.state.rawValue) ? states[gesture.state.rawValue] : "?"
-        say("gesture \(type(of: gesture)) \(gesture.name ?? "-") \(state) at (\(Int(place.x)), \(Int(place.y))) in \(gesture.view.map { "\(type(of: $0))" } ?? "-")")
+        say("gesture \(type(of: gesture)) \(gesture.name ?? "-") \(state) at (\(number(place.x)), \(number(place.y))) in \(gesture.view.map { "\(type(of: $0))" } ?? "-")")
     }
 
     // MARK: The drag

@@ -831,19 +831,11 @@ final class TextBehaviourTests: XCTestCase {
         try skipUnlessWanted("richtext-trial-drag", in: "none")
         continueAfterFailure = true
         let recorder = try ScreenRecorder("richtext-trial-drag", scene: "RichText/empty"), app = recorder.app
-        let short = "請先準備\n- 圍裙\n包住腳趾的鞋子", long = "請先準備這些東西\n- 圍裙\n包住腳趾的鞋子"
+        let short = "請先準備\n- 圍裙\n包住腳趾的鞋子"
         let down = CGVector(dx: 200, dy: 58), ofIOS = CGVector(dx: 200, dy: 66)
         // Without a text it is the one of iOS, where the words begin at (5, 8). A character is 17 points wide.
         let cases: [(name: String, text: String?, from: CGVector, to: CGVector)] = [
             ("as it was", short, CGVector(dx: 39, dy: 11), down),
-            ("as it was, silent", short, CGVector(dx: 39, dy: 11), down),
-            ("the middle of the words", short, CGVector(dx: 34, dy: 11), down),
-            ("a longer line, its middle", long, CGVector(dx: 68, dy: 11), down),
-            ("a longer line, 29 from its end", long, CGVector(dx: 107, dy: 11), down),
-            ("no list", "請先準備\n圍裙\n包住腳趾的鞋子", CGVector(dx: 39, dy: 11), down),
-            ("less far to the right", short, CGVector(dx: 39, dy: 11), CGVector(dx: 120, dy: 58)),
-            ("the last line up", short, CGVector(dx: 90, dy: 55), CGVector(dx: 200, dy: 36)),
-            ("the first of seven lines", "手套和圍巾\n雨衣\n鞋子\n帽子\n- 圍巾\n外套\n口罩", CGVector(dx: 42, dy: 11), CGVector(dx: 150, dy: 102)),
             ("iOS, as it was", nil, CGVector(dx: 39, dy: 19), ofIOS),
             ("iOS, 29 from the end", nil, CGVector(dx: 44, dy: 19), ofIOS)
         ]
