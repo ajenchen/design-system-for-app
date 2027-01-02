@@ -184,3 +184,8 @@ extension SampleData {
         Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: today) ?? today
     }
 }
+
+extension Date {
+    /// Negative days go back.
+    func later(days: Int) -> Date { Calendar.current.date(byAdding: .day, value: days, to: self) ?? self }
+}

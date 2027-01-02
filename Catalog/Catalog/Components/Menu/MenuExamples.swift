@@ -50,12 +50,12 @@ private struct PlaceActions: View {
 }
 
 private struct SortMenu: View {
-    @State private var order = EquipmentOrder()
+    @State private var order = RowOrder(EquipmentOrder.name)
 
     var body: some View {
-        List(order.items) { EquipmentRow(item: $0) }
+        List(order.equipment) { EquipmentRow(item: $0) }
             .toolbar {
-                MoreMenu { EquipmentOrderMenu(order: $order) }
+                MoreMenu { RowOrderMenu(order: $order) }
             }
     }
 }

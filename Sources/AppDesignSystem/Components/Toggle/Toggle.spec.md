@@ -19,8 +19,10 @@ Section {
     Text("到期前一天\(reminder, format: .dateTime.hour().minute())通知一次。")
 }
 
+@State private var chosen: Set = ["星期三"]
+
 ForEach(days, id: \.self) { day in
-    Toggle(day, isOn: isChosen(day))
+    Toggle(day, isOn: $chosen.holds(day))       // 在不在 chosen 裡；DisclosureGroup(isExpanded:) 也這樣寫
 }
 .toggleStyle(.checkmark)
 ```

@@ -5,9 +5,7 @@ import SwiftUI
 /// Reminders has: the date small below the name, a switch behind them, and the calendar opens below. Rules:
 /// DatePicker.spec.md.
 public struct OptionalDatePicker: View {
-    private let title: String
-    private let range: ClosedRange<Date>
-    private let components: DatePickerComponents
+    private let native: NativeDatePicker
     @Binding private var selection: Date?
 
     private static let nameToDate: CGFloat = 2
@@ -35,16 +33,14 @@ public struct OptionalDatePicker: View {
         in range: some RangeExpression<Date> = Date.distantPast...Date.distantFuture,
         displayedComponents: DatePickerComponents = .date
     ) {
-        self.title = title
-        self.range = range.bounds
-        components = displayedComponents
+        native = NativeDatePicker(title: title, range: range.bounds, components: displayedComponents)
         _selection = selection
     }
 
     public var body: some View {
         Toggle(isOn: hasDate) {
             VStack(alignment: .leading, spacing: Self.nameToDate) {
-                Text(title)
+                Text(native.title)
                 if let selection {
                     Text(text(for: selection)).font(.footnote).foregroundStyle(.tint)
                 }
@@ -59,11 +55,14 @@ public struct OptionalDatePicker: View {
                 Button(nameOfExpanding, action: expand)
             }
         }
-        .spec("OptionalDatePicker", label: title, usage: "OptionalDatePicker(\"\(title)\", selection: $date)")
+        .spec(
+            "OptionalDatePicker", label: native.title,
+            usage: "OptionalDatePicker(\"\(native.title)\", selection: $date)"
+        )
         if selection != nil, isExpanded {
             // iOS would write the date once more, as a button. Reminders opens the calendar in its place, and a wheel
             // for a time.
-            if components.contains(.date) {
+            if native.components.contains(.date) {
                 picker.datePickerStyle(.graphical)
             } else {
                 picker.datePickerStyle(.wheel).labelsHidden()
@@ -71,12 +70,10 @@ public struct OptionalDatePicker: View {
         }
     }
 
-    private var picker: some View {
-        DatePicker(title, selection: date, in: range, displayedComponents: components).staysInRow()
-    }
+    private var picker: some View { native.picker(date) }
 
     private var nameOfExpanding: String {
-        components.contains(.date)
+        native.components.contains(.date)
             ? word(isExpanded ? "收起月曆" : "展開月曆", in: "DatePicker")
             : word(isExpanded ? "收起時間" : "展開時間", in: "DatePicker")
     }
@@ -90,7 +87,7 @@ public struct OptionalDatePicker: View {
             selection != nil
         } set: { isOn in
             withAnimation {
-                selection = isOn ? min(max(today, range.lowerBound), range.upperBound) : nil
+                selection = isOn ? min(max(today, native.range.lowerBound), native.range.upperBound) : nil
                 isExpanded = isOn
             }
         }
@@ -101,8 +98,8 @@ public struct OptionalDatePicker: View {
     }
 
     private func text(for date: Date) -> String {
-        let hasTime = components.contains(.hourAndMinute)
-        return hasTime && !components.contains(.date)
+        let hasTime = native.components.contains(.hourAndMinute)
+        return hasTime && !native.components.contains(.date)
             ? date.timeText(calendar: calendar)
             : date.dayText(withTime: hasTime, today: today, calendar: calendar)
     }

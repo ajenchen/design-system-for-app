@@ -18,7 +18,7 @@ enum DatePickerExamples: ExampleSet {
 }
 
 private func day(_ days: Int, hour: Int = 9, minute: Int = 0) -> Date {
-    let day = Calendar.current.date(byAdding: .day, value: days, to: SampleData.today) ?? SampleData.today
+    let day = SampleData.today.later(days: days)
     return Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
 }
 

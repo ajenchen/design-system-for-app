@@ -27,40 +27,38 @@ private extension URL {
     }()
 }
 
+private extension View {
+    /// With what it shows below it.
+    func captioned(_ caption: String) -> some View {
+        VStack(alignment: .leading) {
+            self
+            Text(caption)
+        }
+    }
+}
+
 private struct PhotoStates: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
                 LazyVGrid(columns: Array(repeating: GridItem(alignment: .top), count: 2)) {
-                    captioned("正在載入") {
-                        // From a server that never answers. iOS would redact the name that VoiceOver says too.
-                        Photo("木工坊的工作桌", url: LateServer.neverThere, aspectRatio: 1)
-                    }
-                    captioned("照片來了") {
-                        Photo(Painting.workshop.description, url: Painting.workshop.file(), aspectRatio: 1)
-                    }
-                    captioned("沒有照片") {
-                        Photo("木工坊", url: nil, aspectRatio: 1)
-                    }
-                    captioned("無法載入") {
-                        Photo("東館的工具牆", url: .damaged, aspectRatio: 1)
-                    }
+                    // From a server that never answers. iOS would redact the name that VoiceOver says too.
+                    Photo("木工坊的工作桌", url: LateServer.neverThere, aspectRatio: 1)
+                        .captioned("正在載入")
+                    Photo(Painting.workshop.description, url: Painting.workshop.file(), aspectRatio: 1)
+                        .captioned("照片來了")
+                    Photo("木工坊", url: nil, aspectRatio: 1)
+                        .captioned("沒有照片")
+                    Photo("東館的工具牆", url: .damaged, aspectRatio: 1)
+                        .captioned("無法載入")
                 }
-                captioned("無法載入，位置比較大") {
-                    Photo("屋頂菜園", url: .damaged, aspectRatio: 3 / 2)
-                }
+                Photo("屋頂菜園", url: .damaged, aspectRatio: 3 / 2)
+                    .captioned("無法載入，位置比較大")
             }
             .scenePadding(.vertical)
             .pageMargins()
         }
         .loading(with: LateServer.session)
-    }
-
-    private func captioned(_ caption: String, @ViewBuilder photo: () -> some View) -> some View {
-        VStack(alignment: .leading) {
-            photo()
-            Text(caption)
-        }
     }
 }
 
@@ -90,25 +88,15 @@ private struct PhotoRatios: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                captioned("16:9") {
-                    Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 16 / 9)
-                }
-                captioned("4:3") {
-                    Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 4 / 3)
-                }
-                captioned("1:1") {
-                    Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 1)
-                }
+                Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 16 / 9)
+                    .captioned("16:9")
+                Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 4 / 3)
+                    .captioned("4:3")
+                Photo(Painting.stars.description, url: Painting.stars.file(), aspectRatio: 1)
+                    .captioned("1:1")
             }
             .scenePadding(.vertical)
             .pageMargins()
-        }
-    }
-
-    private func captioned(_ caption: String, @ViewBuilder photo: () -> some View) -> some View {
-        VStack(alignment: .leading) {
-            photo()
-            Text(caption)
         }
     }
 }

@@ -15,12 +15,10 @@ struct ReportsList: View {
         }
     }
 
-    private enum Order: String, CaseIterable, Identifiable {
+    private enum Order: String, CaseIterable {
         case reported = "通報時間"
         case due = "期限"
         case place = "地點"
-
-        var id: Self { self }
 
         func isInOrder(_ first: Report, _ second: Report) -> Bool {
             switch self {
@@ -35,8 +33,7 @@ struct ReportsList: View {
     @State private var reports = Report.all
     @State private var group: Group? = .all
     @State private var rows = RowSelection<Report.ID>()
-    @State private var order = Order.reported
-    @State private var isAscending = true
+    @State private var order = RowOrder(Order.reported)
     @State private var query = ""
     @State private var undos = Undos()
     @State private var asksToDelete = false
@@ -106,14 +103,7 @@ struct ReportsList: View {
                         }
                 }
             } else {
-                MoreMenu {
-                    ForEach(Order.allCases) { one in
-                        Toggle(isOn: Binding { order == one } set: { _ in withAnimation { choose(one) } }) {
-                            Text(one.rawValue)
-                            if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
-                        }
-                    }
-                }
+                MoreMenu { RowOrderMenu(order: $order.animation()) }
                 // In the middle column iOS puts the field above the list on iPhone too, and hides it when the app opens.
                 // Settings has it at the bottom on iPhone and iPhone Duo, and above the list on iPad: signin-settings.
                 if UIDevice.current.userInterfaceIdiom == .phone {
@@ -135,14 +125,7 @@ struct ReportsList: View {
             let isInGroup = if case .status(let status) = group { report.status == status } else { true }
             return isInGroup && (words.isEmpty || report.name.localizedStandardContains(words))
         }
-        let ascending = found.sorted(by: order.isInOrder)
-        return isAscending ? ascending : ascending.reversed()
-    }
-
-    /// The same one again turns the order round: Menu.spec.md.
-    private func choose(_ new: Order) {
-        isAscending = order == new ? !isAscending : true
-        order = new
+        return order.turned(found.sorted(by: order.key.isInOrder))
     }
 
     private func state(isEmpty: Bool) -> ContentState {
@@ -317,9 +300,7 @@ private struct Report: Identifiable {
     /// Many reports have the same one, so it is small.
     @MainActor var mark: Avatar { Avatar(.symbol(symbol, hue: hue), shape: .thing, size: .inline, label: kind) }
 
-    private static func day(_ days: Int) -> Date? {
-        Calendar.current.date(byAdding: .day, value: days, to: SampleData.today)
-    }
+    private static func day(_ days: Int) -> Date { SampleData.today.later(days: days) }
 
     static let all: [Report] = [
         Report(

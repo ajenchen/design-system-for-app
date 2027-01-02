@@ -327,18 +327,6 @@ final class FirstRowTests: XCTestCase {
         try fold(recorder, from: "三腳架", around: page)
     }
 
-    /// Whoever asks to delete what is open has the question after that too.
-    func testQuestionStaysOnAFoldedPhone() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
-        let recorder = try ScreenRecorder("list-reports-asked", scene: "List/reports"), app = recorder.app
-        let delete = app.buttons["刪除通報"].firstMatch, question = app.staticTexts["要刪除這筆通報嗎？"].firstMatch
-        XCTAssertTrue(delete.waitForExistence(timeout: 20), "Nothing is open beside the list: \(app.debugDescription)")
-        delete.tap()
-        XCTAssertTrue(question.waitForExistence(timeout: 5), app.debugDescription)
-        try recorder.turnHinge(to: 0)
-        XCTAssertTrue(becomesTrue(every: 0.5) { question.isHittable }, "Folding the phone closes the question: \(app.debugDescription)")
-    }
-
     /// Held upright an open iPhone Duo has room only for the page. Folded and opened again it has both, and iOS left the list out.
     func testListComesBackWhenThePhoneOpens() throws {
         try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)

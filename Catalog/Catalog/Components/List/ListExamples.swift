@@ -67,8 +67,7 @@ private struct GroupedList: View {
     }
 
     private func isQueued(for item: Equipment) -> Binding<Bool>? {
-        guard taken.contains(item.id) else { return nil }
-        return Binding { queued.contains(item.id) } set: { if $0 { queued.insert(item.id) } else { queued.remove(item.id) } }
+        taken.contains(item.id) ? $queued.holds(item.id) : nil
     }
 }
 

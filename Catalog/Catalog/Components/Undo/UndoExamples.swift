@@ -117,6 +117,10 @@ private struct BorrowedItem: View {
     }
 }
 
+private extension Undos {
+    func remove(_ ids: [Equipment.ID], from items: Binding<[Equipment]>) { run("移除") { items.remove(ids) } }
+}
+
 /// A search that is going on, with something that was just taken out of what it found.
 private struct Searching: View {
     /// Without it iOS takes the title bar away during a search. `undoButton` before `.searchable` asks for nothing.
@@ -138,7 +142,7 @@ private struct Searching: View {
             if keepsBar { searchable(list).undoButton($undos) } else { searchable(list.undoButton($undos)) }
         }
         .onChange(of: isSearching) {
-            if isSearching { remove(["projector"]) }
+            if isSearching { undos.remove(["projector"], from: $items) }
         }
     }
 
@@ -146,16 +150,16 @@ private struct Searching: View {
         List {
             ForEach(found) { item in
                 NavigationLink(value: item) { EquipmentRow(item: item) }
-                    .contextMenu { RemoveButton { remove([item.id]) } }
+                    .contextMenu { RemoveButton { undos.remove([item.id], from: $items) } }
             }
-            .onDelete { remove($0.map { found[$0].id }) }
+            .onDelete { undos.remove($0.map { found[$0].id }, from: $items) }
         }
         .navigationTitle("喜好項目")
         .navigationSubtitle("剛剛更新")
         .navigationDestination(for: Equipment.self) { item in
             EquipmentPage(item: item) {
                 path = []
-                remove([item.id])
+                undos.remove([item.id], from: $items)
             }
         }
     }
@@ -163,8 +167,6 @@ private struct Searching: View {
     private func searchable(_ content: some View) -> some View {
         content.searchable(text: $text, isPresented: $isSearching, prompt: "搜尋喜好項目")
     }
-
-    private func remove(_ ids: [Equipment.ID]) { undos.run("移除") { $items.remove(ids) } }
 }
 
 /// Something was just taken out in a sheet. Once it is back, nothing has changed, and the sheet closes without a question.
@@ -185,9 +187,9 @@ private struct LoanSheet: View {
                 List {
                     ForEach(items) { item in
                         NavigationLink(value: item) { EquipmentRow(item: item) }
-                            .contextMenu { RemoveButton { remove([item.id]) } }
+                            .contextMenu { RemoveButton { undos.remove([item.id], from: $items) } }
                     }
-                    .onDelete { remove($0.map { items[$0].id }) }
+                    .onDelete { undos.remove($0.map { items[$0].id }, from: $items) }
                 }
                 .navigationTitle("借用清單")
                 .navigationBarTitleDisplayMode(.inline)
@@ -200,14 +202,12 @@ private struct LoanSheet: View {
                 .navigationDestination(for: Equipment.self) { item in
                     EquipmentPage(item: item, list: "借用清單", symbol: "minus.circle") {
                         path = []
-                        remove([item.id])
+                        undos.remove([item.id], from: $items)
                     }
                 }
             }
             .specSurface()
-            .onAppear { remove(["microphone"]) }
+            .onAppear { undos.remove(["microphone"], from: $items) }
         }
     }
-
-    private func remove(_ ids: [Equipment.ID]) { undos.run("移除") { $items.remove(ids) } }
 }

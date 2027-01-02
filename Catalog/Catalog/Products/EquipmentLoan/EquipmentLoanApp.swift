@@ -4,19 +4,16 @@ import SwiftUI
 
 /// A small product made with the library: find a piece of equipment and borrow it.
 struct EquipmentLoanApp: View {
-    private enum Order: String, CaseIterable, Identifiable {
+    private enum Order: String, CaseIterable {
         case name = "名稱"
         case status = "狀態"
-
-        var id: Self { self }
     }
 
     @State private var items = SampleData.equipment
     @State private var rows = RowSelection<Equipment.ID>()
     @State private var query = ""
     @FocusState private var isTyping: Bool
-    @State private var order = Order.name
-    @State private var isAscending = true
+    @State private var order = RowOrder(Order.name)
     @State private var isAvailable = false
     @State private var place: Place?
 
@@ -58,22 +55,8 @@ struct EquipmentLoanApp: View {
         .searchable(text: $query, prompt: "搜尋器材")
         .searchFocused($isTyping)
         .toolbar {
-            // The order is in 更多, as in Files: files-menu.
-            MoreMenu {
-                ForEach(Order.allCases) { one in
-                    Toggle(isOn: Binding { order == one } set: { _ in withAnimation { choose(one) } }) {
-                        Text(one.rawValue)
-                        if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
-                    }
-                }
-            }
+            MoreMenu { RowOrderMenu(order: $order.animation()) }
         }
-    }
-
-    /// Choosing the same order again turns it round, as in Files.
-    private func choose(_ new: Order) {
-        isAscending = order == new ? !isAscending : true
-        order = new
     }
 
     private var isFiltered: Bool { isAvailable || place != nil }
@@ -92,7 +75,7 @@ struct EquipmentLoanApp: View {
             (!isAvailable || item.status == .available) && (place == nil || item.place == place)
                 && (words.isEmpty || item.name.localizedStandardContains(words))
         }
-        let ascending = switch order {
+        let ascending = switch order.key {
         case .name: matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         case .status:
             LoanStatus.allCases.flatMap { status in
@@ -101,7 +84,7 @@ struct EquipmentLoanApp: View {
                 }
             }
         }
-        return isAscending ? ascending : ascending.reversed()
+        return order.turned(ascending)
     }
 
     private var state: ContentState {

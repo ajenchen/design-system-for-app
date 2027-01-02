@@ -143,7 +143,7 @@ private struct LoanForm: View {
         var days = 3
         var purpose = ""
 
-        var dueDate: Date { Calendar.current.date(byAdding: .day, value: days, to: start) ?? start }
+        var dueDate: Date { start.later(days: days) }
     }
 
     let item: Equipment
