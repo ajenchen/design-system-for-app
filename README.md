@@ -15,7 +15,7 @@ npm run ios:recordings    # 拿雲端 Mac 錄好的畫面，不用自己有 Mac�
 npm run storybook
 ```
 
-有 Mac 和 Xcode 27 的話，開 `Catalog/Catalog.xcodeproj` 就能在模擬器或手機上操作每個元件和示範產品。
+有 Mac 和 Xcode 27.1 以上的話，開 `Catalog/Catalog.xcodeproj` 就能在模擬器或手機上操作每個元件和示範產品。
 
 | 資料夾 | 內容 |
 |---|---|

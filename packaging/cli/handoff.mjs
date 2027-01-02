@@ -45,7 +45,7 @@ if (!existsSync(inside)) {
 // The package can be a link to somewhere else.
 cpSync(library, join(inside, library), { recursive: true, dereference: true, filter: (from) => basename(from) !== 'node_modules' })
 writeFileSync(join(inside, 'record.sh'), `#!/bin/bash
-# Records the apps in this folder. This Mac needs Xcode 27 with the simulators of iOS 27, and no network.
+# Records the apps in this folder. This Mac needs Xcode 27.1 or later with the simulators of iOS 27, and no network.
 cd "$(dirname "$0")" && exec bash ${library}/tools/on-mac.sh --pack
 `)
 chmodSync(join(inside, 'record.sh'), 0o755)
@@ -60,7 +60,7 @@ if (status !== 0) stop(`tar: ${error?.message ?? stderr}`)
 rmSync(stage, { recursive: true, force: true })
 console.log(`
 ${Math.ceil(statSync(file).size / 1e5) / 10} MB: ${file}
-On the Mac, with Xcode 27 and without any network:
+On the Mac, with Xcode 27.1 or later and without any network:
 
   tar -xzf ${basename(file)} && bash ${folder}/record.sh
 

@@ -139,7 +139,7 @@ put('llms.txt', `# ${manifest.name} ${manifest.version}
 
 > iPhone、iPad、iPhone Duo（iOS 26 以上）的 SwiftUI 元件。先讀第一組「${groups[0]}」的每一份，再讀要用的元件的規格；「${reasons.join('」「')}」是依據，改元件時才讀，規則後面的「實測」「測試」「模擬器的畫面」也是。
 
-做 iOS app、改畫面，或要流程圖、原型、交付，先讀[做 iOS app 的步驟](skills/ios-app/SKILL.md)，新的和從網頁來的都一樣。只裝元件的 Xcode 專案也照它，但那裡沒有 \`governance/overlay.md\` 和 \`npm run ios:…\`：規則看下面的「做產品的規則」，畫面用 Xcode 的模擬器看。
+做 iOS app、改畫面，或要流程圖、原型、交付，先讀[做 iOS app 的步驟](skills/ios-app/SKILL.md)，新的和從網頁來的都一樣。只裝元件的 Xcode 專案也照它，但那裡沒有 \`governance/overlay.md\` 和 \`npm run ios:…\`：規則看下面的「做產品的規則」，\`plan.md\` 放在 app 的資料夾，第 6 步用模擬器看，第 7 步的五題照問、不用記。
 
 app 要用 Swift 6，或打開 Forward Trailing Closures；不然尾隨的 \`{ … }\` 會放到別的位置，見 README.md。
 

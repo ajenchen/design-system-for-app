@@ -1,13 +1,13 @@
 ---
 name: ios-app
-description: iOS app（iPhone、iPad）：從零開始做，或把網頁產品做成 iOS app 的步驟。列功能給使用者確認，照 iOS 做同一件事的畫面排，用 SwiftUI 元件做，再錄影和檢查。改 iOS app 的畫面，或要 iOS app 的流程圖、原型、交付時也用。
+description: iOS app（iPhone、iPad）：從零開始做，或把網頁產品做成 iOS app 的步驟。列功能，照 iOS 排畫面，錄影，檢查。改 app 的畫面，或要 app 的流程圖、原型、交付時也用。
 ---
 
 # 做 iOS app 的步驟
 
 只做 iOS app。要網頁，用網頁設計系統的技能，沒裝就說缺什麼；兩種都要，各照各的做；看不出來而且兩種都裝了，才問一次。
 
-前四步寫在 `apps/<app>/plan.md`，格式在 [plan-format.md](plan-format.md)；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`。
+前四步寫在 `apps/<app>/plan.md`，格式在 [plan-format.md](plan-format.md)；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`；還沒有就先開：全新用 `init`，有網頁用 `add`，見套件的 `README.md`。
 
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 每一個 app 都要過這兩條；有抽獎、小孩、健康、付錢或錄音的，先讀那一條：
 
@@ -41,7 +41,7 @@ description: iOS app（iPhone、iPad）：從零開始做，或把網頁產品�
 只選一個，長得像不算：傳檔案失敗要看 iOS 哪裡在傳檔案，不看訊息的輸入欄。
 
 1. 先看要用的元件：規格的「在 iOS 哪裡做同一件事」找過的，直接用。沒有的，找 Apple 的使用手冊和 App Store 的圖。
-2. 真的沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
+2. 都沒有，寫「沒有找到：」和找過哪裡，照《人機介面指南》和元件的規格排。
 3. 沒有元件的事先讀 Apple 那一頁，別的 app 不算。網址是 <https://developer.apple.com/design/human-interface-guidelines>（目錄）後面加：
    - 鎖定畫面、即時動態：`/live-activities`
    - 通知：`/notifications`
@@ -119,9 +119,9 @@ description: iOS app（iPhone、iPad）：從零開始做，或把網頁產品�
 | `npm run ios:record` | Mac 上直接錄，再 `npm run ios:convert`。別的電腦：把 app、元件庫和錄影的程式裝成一個檔案，帶去 Mac，照它印的做。`-- --changed` 錄改過的，`--all` 全部，`--only <流程>` 只用 iPhone 錄一個，再加 `--device ipad` 或 `all` |
 | `npm run ios:import -- <檔案>` | 收下 Mac 帶回來的錄影 |
 
-好幾個 app 都做，`-- --app apps/<app>` 只做一個。
+好幾個 app，`-- --app apps/<app>` 只做一個。
 
-上傳用 Xcode 的 Product → Archive。Mac 怎麼準備、怎麼升級，寫在套件的 `README.md`；升級看過畫面後開 PR。
+上傳用 Xcode 的 Product → Archive。Mac 怎麼準備、怎麼升級，也在 `README.md`；升級看過畫面後開 PR。
 
 沒有 Mac，app 可以公開，就借 GitHub 的，免費：
 

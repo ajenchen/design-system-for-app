@@ -34,7 +34,7 @@ Section {
 
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
-| `reading` | 讀和寫一件東西的長說明 | 「聯絡人」的附註（`contacts-edit-note`） | 字從哪裡開始 | — |
+| `reading` | 讀一件東西的長說明 | 「聯絡人」的附註（`contacts-edit-note`） | 字從哪裡開始 | — |
 | `empty` | 還沒寫的說明 | 「行事曆」新增行程的「附註」（`values-calendar-empty-2`） | 還沒寫的時候，欄位裡就是名稱 | 「聯絡人」的附註 |
 | `editing`、`writing` | 寫的時候把幾個字變粗、加底線 | [「郵件」](https://support.apple.com/guide/iphone/iph8580f163b/ios)、[備忘錄](https://support.apple.com/guide/iphone/iph1a9cae52c/ios) | 「格式」按鈕 | Pages |
 | `editing`、`writing` | 在寫的字上加連結，之後再改 | [備忘錄的加入連結](https://support.apple.com/guide/iphone/add-links-iph908d1558b/ios) | 加入和編輯連結 | — |
