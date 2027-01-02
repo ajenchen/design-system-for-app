@@ -44,6 +44,11 @@ final class UndoTests: XCTestCase {
 
         func markFirst() -> TakingBack? { Bindable(self).things.set(\.note, to: "好了", of: ["第1列"]) }
 
+        func writeOnTop() -> (@MainActor () -> Void)? {
+            things[0].note = "寫過的"
+            return { self.things[0].note = "" }
+        }
+
         func markChosen() {
             let marked = chosen
             undos.run("標示") { Bindable(self).things.set(\.note, to: "好了", of: marked) }
@@ -271,13 +276,16 @@ final class UndoTests: XCTestCase {
             { model.undos.run("標示") { model.markFirst()?.showing { model.list?.scrollTo("第1列") } } },
             { model.undos.takeBackLast() },
             { model.undos.doAgain() },
+            { model.undos.run("備註", showing: { model.list?.scrollTo("第1列") }) { model.writeOnTop() } },
+            { model.undos.takeBackLast() },
+            { model.undos.doAgain() },
         ]
         for (index, step) in steps.enumerated() {
             model.list?.scrollTo("第60列")
             XCTAssertTrue(Shown.waits { !isAtTheTop() }, "The list does not scroll, so this proves nothing")
             step()
             // What is done at first is done to a row that somebody sees.
-            let isShown = index != 0 && index != 2
+            let isShown = ![0, 2, 5].contains(index)
             _ = Shown.waits(2) { isAtTheTop() == isShown }
             Shown.wait(0.3)
             XCTAssertEqual(isAtTheTop(), isShown, "After step \(index)")

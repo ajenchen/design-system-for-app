@@ -24,7 +24,8 @@ import SwiftUI
 ///         return { loan = before }
 ///     }
 ///
-/// Where the thing that it is about can go, `isPossible:` says whether it is still there.
+/// Where the thing that it is about can go, `isPossible:` says whether it is still there. Where it may be out of sight,
+/// `showing:` scrolls there.
 @MainActor
 @Observable
 public final class Undos {
@@ -59,21 +60,26 @@ public final class Undos {
     ///   - name: What is done, without 還原: 移除, 狀態, 3件. The button writes 還原 before it, and iOS writes 還原 or 重做
     ///     when it asks after a shake.
     ///   - isPossible: Whether what it is about is still there. Otherwise this is passed over, and nothing else.
+    ///   - result: Scrolls to what has changed, each time it was taken back or done again: `TakingBack.showing`.
     ///   - action: Does it, now and each time it is done again. Returns what takes back this and nothing that was done
     ///     later, or `nil` where nothing has changed.
     public func run(
         _ name: LocalizedStringResource, isPossible: @escaping @MainActor () -> Bool = { true },
+        showing result: @escaping @MainActor () -> Void = {},
         action: @escaping @MainActor () -> (@MainActor () -> Void)?
     ) {
-        run(String(localized: name), isPossible: isPossible, action: action)
+        run(String(localized: name), isPossible: isPossible, showing: result, action: action)
     }
 
     @_disfavoredOverload
     public func run(
         _ name: String, isPossible: @escaping @MainActor () -> Bool = { true },
+        showing result: @escaping @MainActor () -> Void = {},
         action: @escaping @MainActor () -> (@MainActor () -> Void)?
     ) {
-        run(name) { action().map { TakingBack(act: $0, isPossible: isPossible, isPossibleAgain: isPossible) } }
+        run(name) {
+            action().map { TakingBack(act: $0, isPossible: isPossible, isPossibleAgain: isPossible).showing(result) }
+        }
     }
 
     /// For what a list does itself: `$items.remove(…)`, `$items.set(…)`.
