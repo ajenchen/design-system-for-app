@@ -11,8 +11,8 @@
 // - in a product, the pages of the library's components have their pictures and Dev Mode. The library was checked before it
 //   was published, so one component is enough to see that this Storybook shows them; --library opens all
 // - no page asks for anything from outside, because people look at it where there is no internet
-// - every page of text appears without an error, its links lead somewhere, and on a phone nothing scrolls sideways. 找元件
-//   leads to every component
+// - every page of text appears without an error, its links lead somewhere, its code is the one that was written, and on a phone
+//   nothing scrolls sideways. 找元件 leads to every component
 // It also fails when an upgrade of @qijenchen/storybook-config stops reading our recordings.
 //
 //   node scripts/ios/check-storybook.mjs [--complete] [--library] [--pages] [--at=address]     (after npm run ios:convert and building Storybook)
@@ -25,10 +25,10 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { aboutStoryId, devices, isSet } from '../../apps/template/src/ios/graph.ts'
+import { aboutStoryId, devices, faultSet, isSet } from '../../apps/template/src/ios/graph.ts'
 import { launch } from './browser.mjs'
 import { components, needsAll, recordings, reportMissing } from './definitions.mjs'
-import { build, library, site } from './project.mjs'
+import { build, library, site, specifications, specs } from './project.mjs'
 import { serve } from './serve.mjs'
 
 const pictures = join(build, 'storybook-check')
@@ -305,6 +305,20 @@ function checkReachable() {
   for (const one of stories) expect(reached.has(one.id) || isOther(one), `${one.id}: neither the sidebar nor a page leads to it`)
 }
 
+/**
+ * What the page of a component has to show as it is written: each `\` in its code, which Markdown takes away and people copy,
+ * and the words of a table, also those behind a proof.
+ */
+const written = specs ? [
+  ...specifications(),
+  { name: faultSet, text: components.find(({ component }) => component === faultSet).examples.flatMap(Object.values).filter((one) => typeof one === 'string').join('\n') },
+] : []
+const saysOf = new Map(written.map(({ name, text }) => [aboutStoryId(name), [
+  ...[...text.matchAll(/(`+)[^`]+\1/g)].flatMap(([code]) => code.match(/\\[^\s`|]+/g) ?? []),
+  ...(text.match(/^\|.*/gm) ?? []).flatMap((row) => row.replace(/`[^`]*`|(?:實測|測試|畫面)：[\w、-]*/g, ' ').match(/[^\s|[\]()*（）；、。]{6,}/g) ?? [])
+    .filter((words) => /\p{Script=Han}/u.test(words) && !words.includes('iosfaults-')),
+]]))
+
 const known = new Set(stories.map(({ id }) => id))
 async function checkText({ id }, page) {
   await show(page, id)
@@ -315,6 +329,8 @@ async function checkText({ id }, page) {
     expect(known.has(target), `${id}: the link to ${target ?? address} leads nowhere`)
     leads.set(id, [...leads.get(id) ?? [], target])
   }
+  const text = await page.locator('main').textContent()
+  for (const words of saysOf.get(id) ?? []) expect(text.includes(words), `${id}: does not show ${words} as it is written`)
   // In the table of needs every name is a link, unless nothing has that name any more. What iOS has is not in the library.
   if (id === 'ios-needs--all') {
     for (const name of await page.locator('main :not(a) > code:not(#native *)').allInnerTexts()) problems.push(`${id}: there is no ${name}`)

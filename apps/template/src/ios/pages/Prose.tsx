@@ -19,10 +19,14 @@ const partsOf = (node: ReactNode) => Children.toArray(node).filter((part) => isV
 const isFilled = (node: ReactNode) => Children.toArray(node).some((part) => typeof part !== 'string' || part.trim())
 const cellsOf = (row: ReactNode) => partsOf(row).map((cell) => cell.props.children)
 
-/** The end of a basis says how it was checked in the simulator, such as `實測：notice-close`. The page shows the numbers. */
-const Checked = ({ how }: { how: string }) => <Proofs of={proofOf(how).proofs} />
+/** A basis says how it was checked in the simulator, such as `實測：notice-close`. The page shows the numbers, then what comes after. */
+function Checked({ how }: { how: string }) {
+  const { text, proofs } = proofOf(decodeURIComponent(how))
+  return <><Proofs of={proofs} />{text && <Inline>{text}</Inline>}</>
+}
+/** In brackets it ends with them: 「（實測：notice-close）」. */
 const withChecks = (text: string) =>
-  text.replace(/(?<=^\|.*)(?:實測|測試|(?<!的)畫面|模擬器量不到|位置)：[^|\n]*[^|\s]/gm, (how) => `<Checked how="${how.replaceAll('"', '”')}" />`)
+  text.replace(/(?<=^\|.*)(?:實測|測試|(?<!的)畫面|模擬器量不到|位置)：(?:（[^（）|\n]*）|[^（）|\n])*(?<!\s)/gm, (how) => `<Checked how="${encodeURIComponent(how)}" />`)
 
 /** A basis names a place where iOS is broken by its recording. The page shows it with its title, one tap away. */
 function FaultLink({ name }: { name: string }) {
@@ -32,6 +36,17 @@ function FaultLink({ name }: { name: string }) {
 }
 const withFaults = (text: string) =>
   text.replace(/(?<![\w`/-])iosfaults-[a-z0-9-]+/g, (name) => `<FaultLink name="${name}" />`)
+
+/**
+ * In code within a line this Markdown takes away a `\` before a sign, as if it was text: `\.today` became `.today`. Of two it
+ * leaves one. In a table `\|` is how Markdown writes `|`, in code too. A block of code stays as it is.
+ */
+const withBackslashes = (text: string) =>
+  text.replace(/^ *(```+)[^]*?^ *\1|(`+)(?:(?!\2)`|[^`])+\2/gm, (found, _, code, at) => {
+    if (!code) return found
+    const isInTable = text[text.lastIndexOf('\n', at) + 1] === '|'
+    return found.replace(isInTable ? /\\(?!\|)/g : /\\/g, '\\\\')
+  })
 
 /** The rows of a table below each other. A table that has its two columns twice is a list of names and what they mean. */
 function PhoneTable({ titles, rows }: { titles: ReactNode[]; rows: ReactNode[][] }) {
@@ -166,7 +181,7 @@ export function Prose({ about, children }: Text) {
         },
       }}
     >
-      {withFaults(withChecks(children))}
+      {withBackslashes(withFaults(withChecks(children)))}
     </Markdown>
   )
 }
@@ -175,7 +190,7 @@ export function Prose({ about, children }: Text) {
 export function Inline({ about, children }: Text) {
   return (
     <Markdown options={{ wrapper: Fragment, forceInline: true, overrides: { code: codeAbout(about), a: Link, FaultLink } }}>
-      {withFaults(children)}
+      {withBackslashes(withFaults(children))}
     </Markdown>
   )
 }
