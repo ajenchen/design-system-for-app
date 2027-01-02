@@ -4,7 +4,7 @@ import XCTest
 /// The card beside its button on a wide screen: Sheet.spec.md.
 @MainActor
 final class SheetPopoverTests: XCTestCase {
-    /// Its list needs no scrolling and leaves no empty room, with the usual text and with the largest.
+    /// Its list needs no scrolling where there is room, and leaves none empty, with the usual text and with the largest.
     func testCardIsAsHighAsItsList() throws {
         continueAfterFailure = false
         let name = "sheet-popover"
@@ -15,10 +15,18 @@ final class SheetPopoverTests: XCTestCase {
             let button = app.buttons["開放時間"].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 20), app.debugDescription)
             button.tap()
-            let last = app.staticTexts["週日"].firstMatch
-            XCTAssertTrue(last.waitForExistence(timeout: 10), app.debugDescription)
+            let card = app.collectionViews.containing(.staticText, identifier: "週一到週五").firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 10), app.debugDescription)
             pause(1)
-            let card = app.collectionViews.containing(.staticText, identifier: "週日").firstMatch
+            let last = card.staticTexts["週日"].firstMatch
+            if isLargest, !last.exists {
+                // The screen of an open iPhone Duo is too low for it: then the card takes all the height there is, and scrolls.
+                print("CARD largest \(card.frame) on \(app.window.frame)")
+                XCTAssertLessThanOrEqual(app.window.frame.maxY - card.frame.maxY, 25, "The list scrolls, although there is room")
+                card.swipeUp()
+                XCTAssertTrue(last.waitForExistence(timeout: 5), app.debugDescription)
+                continue
+            }
             let end = try XCTUnwrap(card.cells.allElementsBoundByIndex.map(\.frame.maxY).max())
             let below = card.frame.maxY - end
             print("CARD \(isLargest ? "largest" : "usual") \(card.frame), the last row ends \(below) above its end")
