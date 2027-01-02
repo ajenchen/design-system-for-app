@@ -39,6 +39,18 @@ List(found) { … }
 }
 ```
 
+清單旁邊還有一頁，又有範圍時（為什麼，見「不是 iOS 給的」；範例：`search-scopes-beside`）：
+
+```swift
+@Environment(\.horizontalSizeClass) private var width      // 在放 NavigationSplitView 的那一頁讀
+private var isWidePhone: Bool { width == .regular && UIDevice.current.userInterfaceIdiom == .phone }
+
+List(found) { … }
+    .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
+    .searchScopes($scope, activation: .onSearchPresentation) { if !isWidePhone { scopes } }
+    .segmentedBar(isPresented: isSearching && isWidePhone) { Picker("範圍", selection: $scope) { scopes } }
+```
+
 - 提示寫找什麼：「搜尋器材」，不只寫「搜尋」。Search fields：「Use placeholder text to help people know what they can search for」。
 - 邊打邊找，Search fields：「If possible, start search immediately when a person types」。要連網路找時用 [`.task(id: query)`](https://developer.apple.com/documentation/swiftui/view/task(id:name:priority:file:line:_:))：再打一個字，前一次就自動取消。
 - 先去掉前後的空白：鍵盤選好一個字，會在後面留一個空白。比對用 `localizedStandardContains`，大小寫和重音不影響。localizedStandardContains：「The search is locale-aware, case and diacritic insensitive」。
@@ -48,7 +60,7 @@ List(found) { … }
 | 加上 | 規則 | 依據 |
 |---|---|---|
 | 建議 | 用 `.searchCompletion("…")`，點了直接填進去 | Suggesting search terms：「When someone chooses a suggestion, SwiftUI replaces the text in the search field with the search completion string」 |
-| 範圍 | 分類清楚時用，預設最大的範圍。關掉搜尋就回到最大的：iOS 把範圍一起收走，清單還少幾件就沒有人說為什麼 | Search fields：「Use a scope bar to filter among clearly defined search categories」；Searching：「Clearly display the current scope of a search」；Search fields：「Default to a broader scope and let people refine it as they need」 |
+| 範圍 | 分類清楚時用，預設最大的範圍。清單旁邊還有一頁時，寫法在「怎麼用」。關掉搜尋就回到最大的：iOS 把範圍一起收走，清單還少幾件就沒有人說為什麼 | Search fields：「Use a scope bar to filter among clearly defined search categories」；Searching：「Clearly display the current scope of a search」；Search fields：「Default to a broader scope and let people refine it as they need」 |
 | 條件（`tokens`） | 條件是一筆資料，例如地點、人；跟建議一起用，不然沒人知道有這個條件 | Search fields：「Tokens can clarify a search term, like filtering by a specific contact in Mail」；Search fields：「People may not know which tokens are available, so pairing them with search suggestions can help people learn how to use them」 |
 
 ## 找不到

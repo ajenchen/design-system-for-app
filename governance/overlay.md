@@ -61,6 +61,6 @@
 iPhone、iPad、iPhone Duo 都要能用，最低 iOS 26。
 
 - 版面看 size class 和容器寬度，不看裝置種類，也不看方向。
-- 內容用 `List`、`Form`，多欄用 `NavigationSplitView`，分頁用 `TabView` 的 `.sidebarAdaptable`：它們自己會適應，邊距和留白由系統決定。清單外面的內容才加 `.pageMargins()`。
+- 內容用 `List`、`Form`，多欄用 `NavigationSplitView`，分頁用 `TabView`：它們自己會適應，邊距和留白由系統決定。清單外面的內容才加 `.pageMargins()`。
 - 較新的 API 用 `if #available` 包起來，沒有時也要一樣好用。
 - 自製而且固定位置的操作元件不能壓在摺線上。
