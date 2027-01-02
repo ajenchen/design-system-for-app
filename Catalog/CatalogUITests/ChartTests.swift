@@ -12,13 +12,14 @@ final class ChartTests: XCTestCase {
         let middle: CGFloat
     }
 
-    /// The bars from left to right. The lowest part of each is higher than anything in the legend below it.
+    /// The bars from left to right. The lowest part of each is higher than anything in the legend below it, also where its
+    /// shape cuts it in two.
     private func bars(_ recorder: ScreenRecorder) throws -> [Bar] {
         let picture = try Picture(recorder), window = recorder.app.window.frame
         let top = recorder.app.navigationBars.firstMatch.frame.maxY
         func parts(at x: CGFloat) -> [Picture.Run] {
             let runs = picture.runs(at: x, from: top, to: window.maxY).filter { $0.height >= 0.9 && $0.isColored }
-            guard let lowest = runs.lastIndex(where: { $0.height > 40 }) else { return [] }
+            guard let lowest = runs.lastIndex(where: { $0.height > 20 }) else { return [] }
             return Array(runs[...lowest])
         }
         let columns = Array(stride(from: window.minX + 20, to: window.maxX - 20, by: 1))

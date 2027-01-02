@@ -175,9 +175,9 @@ private struct LoansPerTopic: View {
     }
 
     /// As wide as between the parts of the storage of an iPhone in Settings: Chart.spec.md.
-    private static let gap: CGFloat = 1
+    private static let gap = 1.0
     /// The highest shape of iOS, which does not grow with the text. Measured: Chart.spec.md.
-    private static let shape: CGFloat = 9
+    private static let shape = 9.0
 
     private static let topics: [(name: String, shape: BasicChartSymbolShape, counts: [Int])] = [
         ("攝影", .circle, [120, 134, 151, 162]), ("露營", .square, [60, 82, 74, 98]),
@@ -199,8 +199,8 @@ private struct LoansPerTopic: View {
         return parts
     }()
 
-    /// How high one thing that was borrowed is in the chart.
-    @State private var heightOfOne: CGFloat = 0
+    /// How many things that were borrowed one point of the chart is.
+    @State private var perPoint = 0.0
 
     private var values: [Date: [String]] {
         Dictionary(grouping: Self.parts, by: \.month).mapValues { $0.map { "\($0.topic)\($0.count.formatted())件" } }
@@ -212,23 +212,21 @@ private struct LoansPerTopic: View {
                 MonthByMonth(values: values, step: 1, stepOfLargeText: 2) {
                     // Without a height a part would still be a line, as high as the gap.
                     Chart(Self.parts.filter { $0.count > 0 }) { part in
+                        // Each part begins a little higher than the one below it ends: 「adding separators between the
+                        // marks can help people distinguish individual ones」,
+                        // https://developer.apple.com/design/human-interface-guidelines/charts
+                        // `.offset(x:yStart:yEnd:)` leaves no gap in iOS 27.3.
                         BarMark(
                             x: .value("月", part.month, unit: .month),
-                            yStart: .value("借出", part.below), yEnd: .value("借出", part.below + part.count)
+                            yStart: .value("借出", Double(part.below) + (part.below > 0 ? Self.gap * perPoint : 0)),
+                            yEnd: .value("借出", Double(part.below + part.count))
                         )
                         .foregroundStyle(by: .value("主題", part.topic))
-                        // The upper edge of each part comes down: 「adding separators between the marks can help people
-                        // distinguish individual ones」,
-                        // https://developer.apple.com/design/human-interface-guidelines/charts
-                        // It does nothing without `yStart:` and `yEnd:` above: 「The yStart and yEnd offset values apply
-                        // only to marks that have such properties」,
-                        // https://developer.apple.com/documentation/charts/chartcontent/offset(x:ystart:yend:)
-                        .offset(x: 0, yStart: 0, yEnd: Self.gap)
-                        if CGFloat(part.count) * heightOfOne - Self.gap >= Self.shape { symbol(of: part) }
+                        if Double(part.count) >= (Self.shape + Self.gap) * perPoint { symbol(of: part) }
                     }
                     .chartBackground { chart in
-                        let one = (chart.position(forY: 0) ?? 0) - (chart.position(forY: 1) ?? 0)
-                        Color.clear.onChange(of: one, initial: true) { heightOfOne = one }
+                        let things = { (y: CGFloat) in chart.value(atY: y, as: Double.self) ?? 0 }
+                        Color.clear.onChange(of: things(0) - things(1), initial: true) { perPoint = $1 }
                     }
                     // Otherwise the colours follow the order in the data, where a topic that begins later comes last.
                     .chartForegroundStyleScale(domain: Self.topics.map(\.name))
@@ -240,7 +238,8 @@ private struct LoansPerTopic: View {
 
     /// In the middle of its part. A bar has no shape of its own, and only a point gives the legend one.
     private func symbol(of part: Part) -> some ChartContent {
-        PointMark(x: .value("月", part.month, unit: .month), y: .value("借出", part.below + part.count / 2))
+        let middle = Double(part.below) + Double(part.count) / 2
+        return PointMark(x: .value("月", part.month, unit: .month), y: .value("借出", middle))
             .symbol(by: .value("主題", part.topic))
             // White is below 3:1 on the green and the orange of iOS, in light and in dark mode: 「it’s important that
             // there’s enough contrast between foreground text and icons and background colors」,

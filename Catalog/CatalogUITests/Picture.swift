@@ -58,7 +58,7 @@ struct Picture {
         var top: CGFloat
         var height: CGFloat
         /// Red, green and blue, from 0 to 255.
-        let color: [UInt8]
+        var color: [UInt8]
 
         var bottom: CGFloat { top + height }
         /// Not only black, white and grey.
@@ -74,6 +74,8 @@ struct Picture {
         for y in max(0, Int(top * scale))..<min(height, Int(bottom * scale)) {
             let here = Array(color(column, y))
             if let last = runs.last, !zip(here, last.color).contains(where: { abs(Int($0) - Int($1)) > 24 }) {
+                // The first pixel has something of what is above it.
+                if last.height < 1.5 / scale { runs[runs.count - 1].color = here }
                 runs[runs.count - 1].height += 1 / scale
             } else {
                 runs.append(Run(top: CGFloat(y) / scale, height: 1 / scale, color: here))

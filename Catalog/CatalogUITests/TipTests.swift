@@ -20,7 +20,8 @@ final class TipTests: XCTestCase {
         XCTAssertTrue(app.window.frame.insetBy(dx: -1, dy: -1).contains(tip.frame), "\(tip.frame) is not all on the screen")
     }
 
-    /// The list draws the card of a tip, and the tip fills it. Once it is closed the page is as one that never had a tip:
+    /// The list draws the card of a tip, and the tip fills it: iOS keeps 16 around what is in a tip, and a margin of the row
+    /// would come on top of that. Once it is closed the page is as one that never had a tip:
     /// no empty card, and no room between the title and the first list.
     func testClosedTipLeavesNoRow() throws {
         try skipUnlessWanted("tip-inline", in: "Tip")
@@ -33,10 +34,11 @@ final class TipTests: XCTestCase {
         let tip = app.cells.containing(.any, identifier: "TipView").firstMatch
         XCTAssertTrue(tip.waitForExistence(timeout: 30), "There is no tip")
         pause(1)
-        let words = tip.descendants(matching: .any).matching(identifier: "TipView").firstMatch.frame
-        print("TIP in a list \(words), its card \(tip.frame), title below \(title.frame), without a tip \(without)")
-        XCTAssertEqual(words.minX, tip.frame.minX, accuracy: 0.5, "The card has a margin of its own")
-        XCTAssertEqual(words.width, tip.frame.width, accuracy: 0.5, "The card has a margin of its own")
+        let action = tip.buttons["開啟提醒"].firstMatch.frame
+        print("TIP in a list \(action), its card \(tip.frame), title below \(title.frame), without a tip \(without)")
+        XCTAssertEqual(action.minX - tip.frame.minX, 16, accuracy: 0.5, "The card has a margin of its own")
+        XCTAssertEqual(tip.frame.maxX - action.maxX, 16, accuracy: 0.5, "The card has a margin of its own")
+        XCTAssertEqual(tip.frame.maxY - action.maxY, 16, accuracy: 0.5, "The card has a margin of its own")
         tip.buttons["關閉"].firstMatch.tap()
         XCTAssertTrue(tip.waitForNonExistence(timeout: 10), "The tip stays")
         pause(1)

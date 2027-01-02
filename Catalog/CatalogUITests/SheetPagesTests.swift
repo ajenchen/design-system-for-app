@@ -48,7 +48,7 @@ final class SheetPagesTests: XCTestCase {
         try openSecondPage("sheet-next-page-searched")
         choose("林以澄")
         let place = bar.frame
-        app.searchFields.firstMatch.tap()
+        app.search.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
         let screen = app.window.coordinate(withNormalizedOffset: .zero)
         let start = screen.withOffset(CGVector(dx: place.midX, dy: place.midY))
