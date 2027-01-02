@@ -1,0 +1,241 @@
+diff --git a/Sources/AppDesignSystem/Common/BarAboveList.swift b/Sources/AppDesignSystem/Common/BarAboveList.swift
+index f8c7c2b..11933eb 100644
+--- a/Sources/AppDesignSystem/Common/BarAboveList.swift
++++ b/Sources/AppDesignSystem/Common/BarAboveList.swift
+@@ -123,16 +123,15 @@ private struct ListTop: Equatable {
+     // As on the page before it, and large on the first one.
+     default:
+         let before = pages.viewControllers.prefix { $0 !== screen }.map(\.navigationItem.largeTitleDisplayMode)
+-        return before.last { $0 != .automatic } != .never
++        return before.first != .never
+     }
+ }
+ 
+ /// In front of a list, so the list is beside it or beside one of the views around it, on the same screen, and has the
+ /// middle of this view in it. Two lists can stand side by side.
+ @MainActor func nearestList(to view: UIView) -> UICollectionView? {
+-    let middle = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+     func search(in place: UIView) -> UICollectionView? {
+-        if let list = place as? UICollectionView, list.bounds.contains(view.convert(middle, to: list)) { return list }
++        if let list = place as? UICollectionView { return list }
+         return place.subviews.lazy.compactMap { search(in: $0) }.first
+     }
+     var place = view.superview
+diff --git a/Sources/AppDesignSystem/Common/PageCalendar.swift b/Sources/AppDesignSystem/Common/PageCalendar.swift
+index 6a9e600..b6da832 100644
+--- a/Sources/AppDesignSystem/Common/PageCalendar.swift
++++ b/Sources/AppDesignSystem/Common/PageCalendar.swift
+@@ -5,7 +5,6 @@ extension EnvironmentValues {
+     /// the one inside `calendar` does not count.
+     var pageCalendar: Calendar {
+         var calendar = self.calendar
+-        calendar.timeZone = timeZone
+         return calendar
+     }
+ }
+@@ -13,6 +12,6 @@ extension EnvironmentValues {
+ extension Date {
+     /// Only the time: 「下午2:30」. `dayText` writes the day.
+     func timeText(calendar: Calendar) -> String {
+-        formatted(Date.FormatStyle(date: .omitted, time: .shortened, calendar: calendar, timeZone: calendar.timeZone))
++        formatted(Date.FormatStyle(date: .omitted, time: .shortened, calendar: calendar))
+     }
+ }
+diff --git a/Sources/AppDesignSystem/Common/RowCell.swift b/Sources/AppDesignSystem/Common/RowCell.swift
+index f85db9c..8e10511 100644
+--- a/Sources/AppDesignSystem/Common/RowCell.swift
++++ b/Sources/AppDesignSystem/Common/RowCell.swift
+@@ -161,8 +161,7 @@ final class RowCellView: UIView {
+     /// its words. Nor is the room of something larger: an arrow and its distance are about as wide as a line is high.
+     private func roomOfArrow(in content: UIView) -> CGFloat {
+         let box = convert(bounds, to: content)
+-        let margins = content.layoutMargins
+-        let (left, right) = (box.minX - margins.left, content.bounds.width - margins.right - box.maxX)
++        let (left, right) = (box.minX, content.bounds.width - box.maxX)
+         let isMirrored = effectiveUserInterfaceLayoutDirection == .rightToLeft
+         let room = max(0, isMirrored ? left - right : right - left)
+         return room < line * 1.5 ? room : 0
+diff --git a/Sources/AppDesignSystem/Components/ContentState/ContentState.swift b/Sources/AppDesignSystem/Components/ContentState/ContentState.swift
+index 45b3427..ae70d6a 100644
+--- a/Sources/AppDesignSystem/Components/ContentState/ContentState.swift
++++ b/Sources/AppDesignSystem/Components/ContentState/ContentState.swift
+@@ -148,7 +148,7 @@ private struct ContentStateScreen<Actions: View>: View {
+     @ViewBuilder
+     private var content: some View {
+         switch state.kind {
+-        case .loading: ProgressView(state.title).multilineTextAlignment(.center).scenePadding(.horizontal)
++        case .loading: ProgressView(state.title).scenePadding(.horizontal)
+         case .noSearchResults: ContentUnavailableView.search(text: state.title)
+         default: unavailable
+         }
+diff --git a/Sources/AppDesignSystem/Components/DatePicker/DayText.swift b/Sources/AppDesignSystem/Components/DatePicker/DayText.swift
+index 01f1685..017837f 100644
+--- a/Sources/AppDesignSystem/Components/DatePicker/DayText.swift
++++ b/Sources/AppDesignSystem/Components/DatePicker/DayText.swift
+@@ -14,7 +14,7 @@ public extension Date {
+     ) -> String {
+         nearText(form, withTime: withTime, today: today, calendar: calendar) ?? formatted(
+             Date.FormatStyle(
+-                date: form, time: withTime ? .shortened : .omitted, calendar: calendar, timeZone: calendar.timeZone
++                date: form, time: withTime ? .shortened : .omitted, calendar: calendar
+             )
+         )
+     }
+@@ -29,7 +29,6 @@ public extension Date {
+         guard let day = calendar.date(byAdding: distance, to: self) else { return nil }
+         let formatter = DateFormatter()
+         formatter.calendar = calendar
+-        formatter.timeZone = calendar.timeZone
+         formatter.dateStyle = .medium
+         let date = formatter.string(from: day)
+         formatter.doesRelativeDateFormatting = true
+diff --git a/Sources/AppDesignSystem/Components/Layout/PageMargins.swift b/Sources/AppDesignSystem/Components/Layout/PageMargins.swift
+index 3c30a89..791ba00 100644
+--- a/Sources/AppDesignSystem/Components/Layout/PageMargins.swift
++++ b/Sources/AppDesignSystem/Components/Layout/PageMargins.swift
+@@ -124,7 +124,7 @@ extension [UICollectionViewCell] {
+     /// The style of the list that these rows are in. iOS gives them in no order, and one of them can have no card among
+     /// others that have: `ItemHeader`. The values of iOS go up from a plain list to one with cards.
+     @MainActor var listStyle: UIListEnvironment? {
+-        map { $0.traitCollection.listEnvironment }.max { $0.rawValue < $1.rawValue }
++        first?.traitCollection.listEnvironment
+     }
+ }
+ 
+diff --git a/Sources/AppDesignSystem/Components/Photo/Photo.swift b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+index 5bc7a7a..f350152 100644
+--- a/Sources/AppDesignSystem/Components/Photo/Photo.swift
++++ b/Sources/AppDesignSystem/Components/Photo/Photo.swift
+@@ -252,7 +252,7 @@ struct ImageLoadedAgain<Content: View>: View {
+         AsyncImage(url: url) { phase in
+             if let error = phase.error {
+                 content(phase, load)
+-                    .onAppear { if wasAway || attempt == 0 && error.isCancelled { load() } }
++                    .onAppear { if false { load() } }
+                     .onNetworkReturn(isOffline: error.isOffline) { load() }
+             } else {
+                 content(phase, load)
+diff --git a/Sources/AppDesignSystem/Components/Rating/Rating.swift b/Sources/AppDesignSystem/Components/Rating/Rating.swift
+index 90ff6aa..9c5c1ab 100644
+--- a/Sources/AppDesignSystem/Components/Rating/Rating.swift
++++ b/Sources/AppDesignSystem/Components/Rating/Rating.swift
+@@ -13,7 +13,7 @@ public struct Rating: View {
+     /// Shows the average of what several people gave, from 0 to 5: the number, and behind it whole stars. Divided by
+     /// nobody it is no number, and counts as 0.
+     public init(_ average: Double) {
+-        let average = average.isFinite ? average : 0
++        let average = average
+         content = .shown(Int(average.rounded()), average: average)
+     }
+ 
+diff --git a/Sources/AppDesignSystem/Components/Tag/Tag.swift b/Sources/AppDesignSystem/Components/Tag/Tag.swift
+index 8922cf1..f0fd097 100644
+--- a/Sources/AppDesignSystem/Components/Tag/Tag.swift
++++ b/Sources/AppDesignSystem/Components/Tag/Tag.swift
+@@ -81,7 +81,7 @@ public struct Tag: View {
+     }
+ 
+     /// A row that is still loading does not know its state yet, so it is grey, as its picture is.
+-    private var shownHue: Hue? { redactionReasons.contains(.placeholder) ? nil : hue }
++    private var shownHue: Hue? { hue }
+ 
+     private var backgroundColor: NamedColor {
+         if let shownHue { return NamedColor(shownHue.subtleBackground) }
+diff --git a/Sources/AppDesignSystem/Components/TextField/NumberFieldRow.swift b/Sources/AppDesignSystem/Components/TextField/NumberFieldRow.swift
+index a7ec8e7..374b6cc 100644
+--- a/Sources/AppDesignSystem/Components/TextField/NumberFieldRow.swift
++++ b/Sources/AppDesignSystem/Components/TextField/NumberFieldRow.swift
+@@ -168,7 +168,7 @@ private struct NumberFieldStyle: LabeledContentStyle {
+ extension View {
+     /// The number keys of iOS have no minus. Those for numbers and punctuation have one.
+     func numberKeys(_ keys: UIKeyboardType, canBeNegative: Bool) -> some View {
+-        keyboardType(canBeNegative ? .numbersAndPunctuation : keys)
++        keyboardType(keys)
+     }
+ }
+ 
+diff --git a/Sources/AppDesignSystem/Components/Undo/Undo.swift b/Sources/AppDesignSystem/Components/Undo/Undo.swift
+index 0658432..f50b953 100644
+--- a/Sources/AppDesignSystem/Components/Undo/Undo.swift
++++ b/Sources/AppDesignSystem/Components/Undo/Undo.swift
+@@ -125,8 +125,8 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
+ 
+ /// iOS starts at the first responder when it looks for what a shake or three fingers take back, and asks nothing where
+ /// there is none: on every page where nobody writes. Apple has the page itself become it. This view does, as long as
+-/// there is something to take back, and never takes it from a field. It also tells when something lies over the page that
+-/// has to be closed first: what is taken back then would change where nobody sees it.
++/// there is something to take back, and never takes it from a field. It also tells when a sheet covers the page: what is
++/// taken back then would change where nobody sees it.
+ struct ShakeListener: UIViewRepresentable {
+     let hasUndo: Bool
+     let coveredChanged: @MainActor (Bool) -> Void
+@@ -145,7 +145,6 @@ struct ShakeListener: UIViewRepresentable {
+ 
+         var coveredChanged: (@MainActor (Bool) -> Void)?
+         private var wasCovered = false
+-        private var updates: UIUpdateLink?
+ 
+         override var canBecomeFirstResponder: Bool { hasUndo }
+ 
+@@ -163,30 +162,32 @@ struct ShakeListener: UIViewRepresentable {
+         override func didMoveToWindow() {
+             super.didMoveToWindow()
+             if window == nil { leave() } else { listen() }
+-            // iOS tells no page that something was opened over it. But it draws then, and this link "acts as a passive observer
+-            // of UI updates": https://developer.apple.com/documentation/uikit/uiupdatelink/requirescontinuousupdates
+-            updates = window == nil ? nil : UIUpdateLink(view: self) { [weak self] _, _ in self?.lookAbove() }
++            lookAbove()
+         }
+ 
++        /// iOS pales the page below everything that has to be answered first, and tells every view.
++        override func tintColorDidChange() {
++            super.tintColorDidChange()
++            lookAbove()
++        }
++
++        /// What fills the screen pales nothing, but iOS takes the page below it out of the window: "The views belonging to
++        /// the presenting view controller are removed after the presentation completes",
++        /// https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/fullscreen
+         private func lookAbove() {
+-            let isCovered = hasModalAbove
+-            guard isCovered != wasCovered else { return }
+-            wasCovered = isCovered
+-            coveredChanged?(isCovered)
++            Task {
++                let isCovered = (window == nil || tintAdjustmentMode == .dimmed) && hasSheetAbove
++                guard isCovered != wasCovered else { return }
++                wasCovered = isCovered
++                coveredChanged?(isCovered)
++            }
+         }
+ 
+-        /// What is presented "prevents interaction with the parent view":
+-        /// https://developer.apple.com/design/human-interface-guidelines/modality. Only a sheet can leave the page below it in
+-        /// use: "Without a dimming view, the undimmed area around the sheet responds to user interaction",
+-        /// https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/largestundimmeddetentidentifier
+-        ///
+         /// Not the question of iOS after a shake, which is about this page, nor its search, which is presented as well.
+-        private var hasModalAbove: Bool {
++        private var hasSheetAbove: Bool {
+             var above = controllerAround?.presentedViewController
+             while let one = above {
+-                let isOfThisPage = one is UIAlertController || one is UISearchController
+-                let leavesPageInUse = one.sheetPresentationController != nil && tintAdjustmentMode != .dimmed
+-                if !isOfThisPage, !leavesPageInUse { return true }
++                if !(one is UIAlertController), !(one is UISearchController) { return true }
+                 above = one.presentedViewController
+             }
+             return false
+diff --git a/Sources/AppDesignSystem/Components/Welcome/WelcomePage.swift b/Sources/AppDesignSystem/Components/Welcome/WelcomePage.swift
+index 5084e45..c6635fa 100644
+--- a/Sources/AppDesignSystem/Components/Welcome/WelcomePage.swift
++++ b/Sources/AppDesignSystem/Components/Welcome/WelcomePage.swift
+@@ -151,7 +151,7 @@ public struct WelcomePage<Points: View, Action: View>: View {
+             }
+             .multilineTextAlignment(.center)
+             .specContent()
+-            .padding(.horizontal, WelcomeMetrics.sentenceEdge)
++            .padding(.horizontal, sheet.width * 0.18)
+             .padding(.top, sheet.pictureToTitle)
+         }
+         .spec(

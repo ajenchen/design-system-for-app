@@ -13,6 +13,7 @@ enum UndoExamples: ExampleSet {
         case "sheet": LoanSheet()
         case "behind-sheet": BehindRules(fillScreen: false)
         case "behind-full-screen": BehindRules(fillScreen: true)
+        case "behind-field": TrialField()
         default: MissingExample(id: id)
         }
     }
@@ -210,6 +211,28 @@ private struct BehindRules: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(role: .close) { showsRules = false } }
                 }
+        }
+    }
+}
+
+/// Trial: only iOS. What somebody wrote, and then a page that fills the screen.
+private struct TrialField: View {
+    @State private var name = ""
+    @State private var showsRules = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("名稱", text: $name)
+                Button("查看借用規則") { showsRules = true }
+            }
+            .navigationTitle("器材")
+        }
+        .fullScreenCover(isPresented: $showsRules) {
+            VStack {
+                Text("借用規則")
+                Button("關閉規則") { showsRules = false }
+            }
         }
     }
 }

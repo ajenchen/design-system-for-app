@@ -100,6 +100,34 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Now it is taken back")
     }
 
+    /// Trial: only iOS. What ⌘Z does below a page that fills the screen.
+    func testTrialFieldBehindAFullScreen() throws {
+        try open("behind-field", devices: ["ipad"])
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("abc")
+        let say = { (when: String) in print("WAYS undo-ios \(when): \(field.value as? String ?? "nothing")") }
+        say("written")
+        app.typeKey("z", modifierFlags: .command)
+        pause(1)
+        say("⌘Z while writing")
+        field.typeText("def")
+        say("written again")
+        app.buttons["查看借用規則"].firstMatch.tap()
+        let close = app.buttons["關閉規則"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        pause(1)
+        app.typeKey("z", modifierFlags: .command)
+        pause(1)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10))
+        say("⌘Z below the full screen")
+        app.typeKey("z", modifierFlags: .command)
+        pause(1)
+        say("⌘Z after it was closed")
+    }
+
     /// iOS takes the title bar away during a search, unless the page asks for it.
     func testWhileSearching() throws {
         try open("searching")

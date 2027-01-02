@@ -68,6 +68,16 @@
       "devices": [
         "ipad"
       ]
+    },
+    {
+      "id": "behind-field",
+      "title": "試拍：iOS 自己的欄位被全螢幕的頁蓋住",
+      "detail": "只有 iOS 的。",
+      "only": "test",
+      "fullScreen": true,
+      "devices": [
+        "ipad"
+      ]
     }
   ]
 }

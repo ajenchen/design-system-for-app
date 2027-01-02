@@ -6,7 +6,7 @@ name: iOS compile
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['Sources/**', 'Catalog/**', 'packaging/template/apps/**', 'Package.swift', 'scripts/ios/typecheck.sh', '.github/workflows/ios-compile.yml']
+    paths: ['Sources/**', 'Catalog/**', 'Tests/**', 'packaging/template/apps/**', 'Package.swift', 'scripts/ios/typecheck.sh', '.github/workflows/ios-compile.yml']
   pull_request:
     branches: [main]
 
@@ -32,3 +32,37 @@ jobs:
       - run: scripts/ios/use-ios.sh xcode
 
       - run: npm run ios:typecheck
+
+  test:
+    name: The library does what it says, without a screen
+    runs-on: xcode-27
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - what: as it is
+            model: iPhone 18 Pro
+          # Each test about a correction has to be red here.
+          - what: without the corrections
+            model: iPhone 18 Pro
+            patch: Tests/broken.patch
+          - what: as it is, on iPad
+            model: iPad Air 11-inch (M4)
+            only: -only-testing:LibraryTests/UndoTests -only-testing:LibraryTests/UndoTrialTests -only-testing:LibraryTests/ColumnMarginsTests
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - if: matrix.patch
+        run: git apply "$PATCH"
+        env:
+          PATCH: ${{ matrix.patch }}
+
+      - run: scripts/ios/use-ios.sh xcode
+
+      - run: bash scripts/ios/test.sh
+        env:
+          MODEL: ${{ matrix.model }}
+          ONLY: ${{ matrix.only }}
