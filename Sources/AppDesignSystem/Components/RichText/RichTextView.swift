@@ -49,13 +49,12 @@ struct RichTextView: UIViewRepresentable {
     func updateUIView(_ view: TextView, context: Context) {
         model.openURL = context.environment.openURL
         model.store = store
-        let environment = context.environment
-        model.show(text, at: UITraitCollection {
-            $0.preferredContentSizeCategory = UIContentSizeCategory(environment.dynamicTypeSize)
-            $0.legibilityWeight = UILegibilityWeight(environment.legibilityWeight)
-        })
+        let category = UIContentSizeCategory(context.environment.dynamicTypeSize)
+        model.show(text, at: category)
         view.showPrompt()
-        view.prompt.font = view.plain
+        view.prompt.font = .preferredFont(
+            forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: category)
+        )
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: TextView, context: Context) -> CGSize? {
@@ -66,9 +65,6 @@ struct RichTextView: UIViewRepresentable {
 }
 
 final class TextView: UITextView {
-    /// The font of words without formats, as large and as bold as the phone is set to.
-    var plain = UIFont.preferredFont(forTextStyle: .body)
-
     // MARK: The prompt
 
     /// A text view of iOS has none. In one line that is cut off, as in a `TextField` with `axis: .vertical`.
@@ -194,7 +190,7 @@ final class TextView: UITextView {
     /// What the app keeps. In a line without a list the space is nothing.
     var stored: AttributedString {
         let length = list(of: lastLine) == nil ? endOfWords : textStorage.length
-        return textStorage.attributedSubstring(from: NSRange(location: 0, length: length)).stored(over: plain)
+        return textStorage.attributedSubstring(from: NSRange(location: 0, length: length)).stored
     }
 
     /// The lines of a list that stands right below another one of its kind, and that one. iOS counts them anew.
@@ -355,33 +351,13 @@ final class TextView: UITextView {
     }
 
     override func toggleBoldface(_ sender: Any?) {
-        if plain.isBold { toggle(.stronglyEmphasized) } else { super.toggleBoldface(sender) }
+        super.toggleBoldface(sender)
         delegate?.textViewDidChange?(self)
     }
 
     override func toggleItalics(_ sender: Any?) {
-        if plain.isBold { toggle(.emphasized) } else { super.toggleItalics(sender) }
+        super.toggleItalics(sender)
         delegate?.textViewDidChange?(self)
-    }
-
-    /// With Bold Text all words have a bold font. iOS would take that away from them, and not make them heavier.
-    private func toggle(_ intent: InlinePresentationIntent) {
-        var looks = [(range: selectedRange, look: typingAttributes)]
-        if selectedRange.length > 0 {
-            looks = []
-            textStorage.enumerateAttributes(in: selectedRange) { look, range, _ in looks.append((range, look)) }
-        }
-        let intents = looks.map { NSAttributedString.intent(in: $0.look, over: plain) ?? [] }
-        let isOn = intents.allSatisfy { $0.contains(intent) }
-        let fonts = intents.map { plain.with(isOn ? $0.subtracting(intent) : $0.union(intent)) }
-        if selectedRange.length > 0 {
-            change {
-                textStorage.removeAttribute(.original, range: selectedRange)
-                for (one, font) in zip(looks, fonts) { textStorage.addAttribute(.font, value: font, range: one.range) }
-            }
-        }
-        typingAttributes[.original] = nil
-        typingAttributes[.font] = fonts.first
     }
 
     override func toggleUnderline(_ sender: Any?) {
@@ -433,12 +409,9 @@ final class RichTextModel: NSObject {
         dragged = nil
     }
 
-    func show(_ new: AttributedString, at size: UITraitCollection) {
-        let isSame = size.preferredContentSizeCategory == self.size.preferredContentSizeCategory
-            && size.legibilityWeight == self.size.legibilityWeight
-        guard let view, new != text || !isSame else { return }
-        self.size = size
-        view.plain = .preferredFont(forTextStyle: .body, compatibleWith: size)
+    func show(_ new: AttributedString, at category: UIContentSizeCategory) {
+        guard let view, new != text || category != size.preferredContentSizeCategory else { return }
+        size = UITraitCollection(preferredContentSizeCategory: category)
         let shown = new.shown(at: size)
         let isOther = new != text
         let isFirst = text == nil, cursor = view.selectedRange.location
@@ -458,7 +431,9 @@ final class RichTextModel: NSObject {
         // It may be there already: https://developer.apple.com/documentation/uikit/uitextview/typingattributes
         let end = view.endOfWords, last = (view.text as NSString).paragraphRange(for: NSRange(location: end, length: 0))
         if view.selectedRange.location == end, last.location == end {
-            view.typingAttributes = AttributedString.look(view.plain, .line(of: view.list(of: last)))
+            view.typingAttributes = AttributedString.look(
+                .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: view.list(of: last))
+            )
         }
     }
 
@@ -469,9 +444,10 @@ final class RichTextModel: NSObject {
         ofMarkerBehind shown: NSAttributedString, in text: AttributedString, after last: NSTextList? = nil
     ) -> [NSAttributedString.Key: Any]? {
         let line = String(text.characters.reversed().prefix { !$0.isNewline }.reversed())
-        guard let view, let marker = ListMarker.at(startOf: line), marker.length == line.count else { return nil }
+        guard let marker = ListMarker.at(startOf: line), marker.length == line.count else { return nil }
         let before = shown.length > 0 ? shown.attributes(at: shown.length - 1, effectiveRange: nil).list : last
-        return AttributedString.look(view.plain, .line(of: marker.list(after: before)))
+        let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: size)
+        return AttributedString.look(font, .line(of: marker.list(after: before)))
     }
 
     /// Somebody has typed or pasted a marker: from here on the line belongs to a list, as it does when it is opened again.
@@ -929,8 +905,8 @@ extension RichTextModel: UITextPasteDelegate {
         // What is moved within the text has its own lists.
         let typed = dragged == nil ? self.view?.typingAttributes.list : nil
         let items = itemStrings.map { $0.withWrittenMarkers(in: typed) }
-        guard let view else { return NSAttributedString() }
-        let new = items.reduce(into: AttributedString()) { $0 += $1.stored(over: view.plain) }
+        let new = items.reduce(into: AttributedString()) { $0 += $1.stored }
+        guard let view else { return new.shown(at: size) }
         let before = view.textRange(from: view.beginningOfDocument, to: textRange.start)
         let cursor = before.flatMap { view.text(in: $0) }?.utf16.count ?? 0
         let line = (view.text as NSString).paragraphRange(for: NSRange(location: cursor, length: 0))
@@ -939,7 +915,9 @@ extension RichTextModel: UITextPasteDelegate {
         var look = view.typingAttributes
         if cursor != view.selectedRange.location {
             let there = line.length > 0 ? view.textStorage.attributes(at: line.location, effectiveRange: nil) : [:]
-            look = AttributedString.look(view.plain, .line(of: there.list))
+            look = AttributedString.look(
+                .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: there.list)
+            )
         }
         look[.link] = nil
         let isInList = look.list != nil
@@ -997,7 +975,7 @@ extension RichTextModel: UITextDropDelegate {
         // What it has noted it takes back itself.
         if view.undoManager?.canUndo != true {
             view.arrangeLists()
-            if dragged.words.stored(over: view.plain) != view.stored { view.change(from: dragged) {} }
+            if dragged.words.stored != view.stored { view.change(from: dragged) {} }
         }
         textViewDidChange(view)
     }
