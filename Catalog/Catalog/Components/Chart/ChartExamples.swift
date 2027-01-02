@@ -181,8 +181,8 @@ private struct LoansPerTopic: View {
 
     private static let topics: [(name: String, shape: BasicChartSymbolShape, counts: [Int])] = [
         ("攝影", .circle, [120, 134, 151, 162]), ("露營", .square, [60, 82, 74, 98]),
-        // A part that is too low for its shape, and one that is not there.
-        ("園藝", .triangle, [6, 44, 63, 87]), ("天文", .diamond, [48, 0, 52, 41]),
+        // One that nobody borrowed in the first month, and a part that is too low for its shape.
+        ("園藝", .triangle, [0, 44, 63, 87]), ("天文", .diamond, [48, 6, 52, 41]),
     ]
 
     private static let parts: [Part] = {
@@ -230,6 +230,8 @@ private struct LoansPerTopic: View {
                         let one = (chart.position(forY: 0) ?? 0) - (chart.position(forY: 1) ?? 0)
                         Color.clear.onChange(of: one, initial: true) { heightOfOne = one }
                     }
+                    // Otherwise the colours follow the order in the data, where a topic that begins later comes last.
+                    .chartForegroundStyleScale(domain: Self.topics.map(\.name))
                     .chartSymbolScale(domain: Self.topics.map(\.name), range: Self.topics.map(\.shape))
                 }
             }
