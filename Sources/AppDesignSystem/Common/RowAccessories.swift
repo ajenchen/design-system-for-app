@@ -104,6 +104,7 @@ final class RowAccessoryView: UIView {
         place()
         ticks = cell?.configurationState.isEditing == true ? 60 : ticks - 1
         if ticks <= 0 {
+            guard TrialLog.isOld else { return stop() }
             clock?.invalidate()
             clock = nil
         }
@@ -117,6 +118,8 @@ final class RowAccessoryView: UIView {
         for view in Self.accessories(of: cell) {
             let id = ObjectIdentifier(view)
             let isNew = observations[id] == nil
+            // What is there before or after the editing is no mark of it.
+            if isNew, !TrialLog.isOld, !cell.configurationState.isEditing { continue }
             if abs(view.center.y - head) > 0.1 {
                 TrialLog.say(
                     "MOVES \(type(of: view)) number \(cell.subviews.firstIndex(of: view) ?? -1), content is number "

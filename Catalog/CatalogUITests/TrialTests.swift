@@ -7,7 +7,7 @@ final class TrialTests: XCTestCase {
     private var recorder: ScreenRecorder!
     private var app: XCUIApplication { recorder.app }
     private let environment = ProcessInfo.processInfo.environment
-    private var isDuo: Bool { environment["RECORDING_DEVICE"]?.hasPrefix("duo") == true }
+    private var isDuo: Bool { environment["RECORDING_DEVICE"] == "duo" }
     private var folder: URL { URL(fileURLWithPath: environment["RECORDING_DIR"] ?? "/tmp") }
     private let notes = FileManager.default.temporaryDirectory.appending(path: "trial.txt")
     private var isToldAtLength: Set<String> = []
@@ -22,10 +22,11 @@ final class TrialTests: XCTestCase {
     func testFix() throws {
         try XCTSkipUnless(ScreenRecorder.isWanted("trial-fix", devices: ["ipad", "duo"], iphone: false), "Not this run")
         recorder = try ScreenRecorder("trial-fix", scene: "trial/app")
+        for scene in ["trial/old/reports", "trial/reports"] { try turn(scene, 1) }
         for scene in ["trial/old/app", "trial/app"] {
-            for round in 1...3 { try turn(scene, round) }
+            for round in 1...2 { try turn(scene, round) }
             try scrollAndTurn(scene)
-            for round in 1...2 { try turn(scene, round, .largest) }
+            try turn(scene, 1, .largest)
             try changeSize(scene)
             if isDuo { try fold(scene) } else { try narrow(scene) }
         }
@@ -38,7 +39,7 @@ final class TrialTests: XCTestCase {
         try XCTSkipUnless(ScreenRecorder.isWanted("trial-deleted", devices: ["ipad", "duo"], iphone: false), "Not this run")
         recorder = try ScreenRecorder("trial-deleted", scene: "trial/app")
         for scene in ["trial/app", "trial/split-detail", "trial/split-detail-ours"] {
-            for round in 1...3 {
+            for round in 1...2 {
                 try open(scene)
                 app.segment("留言").tap()
                 wait(1)
@@ -60,7 +61,7 @@ final class TrialTests: XCTestCase {
 
     /// Rows from the top: what iOS puts beside them, and where it is among the views of the cell.
     func testEdit() throws {
-        try XCTSkipUnless(ScreenRecorder.isWanted("trial-edit", devices: ["ipad", "duo"]), "Not this run")
+        try XCTSkipUnless(ScreenRecorder.isWanted("trial-edit", devices: ["ipad", "duo", "duo-folded"]), "Not this run")
         recorder = try ScreenRecorder("trial-edit", scene: "trial/edit")
         for scene in ["trial/old/edit", "trial/edit"] {
             try open(scene)
@@ -85,24 +86,80 @@ final class TrialTests: XCTestCase {
                 withVelocity: .slow, thenHoldForDuration: 0.6
             )
             step("moved")
-            if environment["RECORDING_DEVICE"] != "iphone" {
-                try recorder.turn(isWide: !isDuo)
-                step("turned")
-                try recorder.turn(isWide: isDuo)
-            }
+            try recorder.turn(isWide: !isDuo)
+            step("turned")
+            try recorder.turn(isWide: isDuo)
             app.buttons["完成"].firstMatch.tap()
             step("done")
         }
         try recorder.finish()
     }
 
+    /// What iOS says about a row with an arrow, with a grip, without either, and about its ground behind a menu: in each kind
+    /// of list, upright and on its side, before, while and after it is edited.
+    func testMarks() throws {
+        try XCTSkipUnless(ScreenRecorder.isWanted("trial-marks", devices: ["ipad", "duo", "duo-folded"]), "Not this run")
+        recorder = try ScreenRecorder("trial-marks", scene: "trial/marks-plain")
+        for scene in ["trial/old/marks-plain", "trial/marks-plain", "trial/marks-inset", "trial/marks-sidebar"] {
+            try open(scene)
+            let name = scene.replacingOccurrences(of: "/", with: "-")
+            func step(_ title: String) {
+                wait(1.5)
+                tellMarks("\(scene) \(title)")
+                keep("\(name)-\(title)")
+            }
+            func tap(_ element: XCUIElement) {
+                if element.waitForExistence(timeout: 3) { element.tap() } else { print("TRIAL \(scene): \(element) is not there") }
+            }
+            step("open")
+            try recorder.turn(isWide: !isDuo)
+            step("turned")
+            try recorder.turn(isWide: isDuo)
+            tap(app.buttons["編輯"].firstMatch)
+            step("edited")
+            for row in ["fixed", "fixed-link", "group"] { tap(app.staticTexts[row].firstMatch) }
+            step("chosen")
+            try recorder.turn(isWide: !isDuo)
+            step("chosen-turned")
+            try recorder.turn(isWide: isDuo)
+            step("chosen-back")
+            tap(app.buttons["更多"].firstMatch)
+            step("menu")
+            tap(app.buttons["反過來排"].firstMatch)
+            step("after-menu")
+            tap(app.buttons["完成"].firstMatch)
+            step("done")
+        }
+        try recorder.finish()
+    }
+
+    private func tellMarks(_ title: String) {
+        let lines = ((try? String(contentsOf: log, encoding: .utf8)) ?? "").components(separatedBy: "\n")
+        try? FileManager.default.removeItem(at: log)
+        // Of each cell what was true at the end, and everything that the library did.
+        var marks: [String: String] = [:]
+        var did: [String] = []
+        for line in lines {
+            guard let start = line.range(of: "MARKS ") else {
+                if !line.contains("ROWS"), !line.contains(" row ["), !line.contains("EDITED") { did.append(line) }
+                continue
+            }
+            marks[String(line[start.upperBound...].prefix { $0 != ":" })] = line
+        }
+        print("TRIAL \(title): \(lines.count) lines")
+        let ends: [String] = marks.sorted { $0.key < $1.key }.map(\.value)
+        for line in Array(did.suffix(40)) + ends { print("LOG " + line) }
+    }
+
     /// What the library wrote down since the last time.
     private func tellLog(_ title: String, isLong: Bool) {
         let lines = ((try? String(contentsOf: log, encoding: .utf8)) ?? "").components(separatedBy: "\n")
+            .filter { !$0.contains("MARKS ") }
         try? FileManager.default.removeItem(at: log)
-        let found = lines.filter { line in ["MOVES", "TRAIT", "BODY", "INVALIDATES"].contains { line.contains($0) } }
+        let ours = ["MOVES", "TRAIT", "BODY", "INVALIDATES", "GROUND", "MISSED", "RIGHT AGAIN", "STILL LOOKS"]
+        let found = lines.filter { line in ours.contains { line.contains($0) } }
         print("TRIAL \(title): \(lines.count) lines, \(found.count) of ours")
-        for line in isLong ? lines.suffix(160) : found.suffix(12) { print("LOG " + line) }
+        for line in isLong ? lines.suffix(160) : found.suffix(20) { print("LOG " + line) }
     }
 
     private func open(_ scene: String, _ look: ScreenRecorder.Look = .standard) throws {
@@ -176,7 +233,7 @@ final class TrialTests: XCTestCase {
             try? FileManager.default.removeItem(at: notes)
             plain.launch()
             wait(3)
-            for round in 1...3 {
+            for round in 1...2 {
                 XCUIDevice.shared.orientation = .landscapeLeft
                 wait(4)
                 look("\(scene) without recorder \(round) turned")

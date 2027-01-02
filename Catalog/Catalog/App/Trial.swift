@@ -119,6 +119,79 @@ struct TrialEdit: View {
     }
 }
 
+/// Trial: rows from the top with everything that can stand beside or in them, in the lists of iOS, to see what iOS says
+/// about each of them.
+struct TrialMarks: View {
+    /// `plain`, `inset` or `sidebar`.
+    let style: String
+
+    @State private var chosen: Set<String> = []
+    @State private var names = ["link", "long", "tag", "button"]
+    @State private var isOpen = true
+    private let note = "把投影機、兩條延長線和三顆電池放回活動中心的櫃子裡，再拍一張照片"
+
+    var body: some View {
+        NavigationStack {
+            styled
+                .rows(.fromTop)
+                .navigationTitle("試驗")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem { Menu("更多", systemImage: "ellipsis") { Button("反過來排") { names.reverse() } } }
+                    ToolbarItem { EditButton() }
+                }
+        }
+    }
+
+    @ViewBuilder private var styled: some View {
+        switch style {
+        case "plain": list.listStyle(.plain)
+        case "sidebar": list.listStyle(.sidebar)
+        default: list.listStyle(.insetGrouped)
+        }
+    }
+
+    private var list: some View {
+        List(selection: $chosen) {
+            Section("不能移") {
+                row("fixed").tag("fixed")
+                NavigationLink(value: "fixed-link") { row("fixed-link") }
+                DisclosureGroup(isExpanded: $isOpen) {
+                    Text("inside").tag("inside")
+                } label: {
+                    row("group")
+                }
+                Text("ios").tag("ios")
+                NavigationLink(value: "ios-link") { Text("ios-link") }
+                row("no-choice").selectionDisabled()
+            }
+            Section("可以移") {
+                ForEach(names, id: \.self) { movable($0) }
+                    .onMove { names.move(fromOffsets: $0, toOffset: $1) }
+                    .onDelete { names.remove(atOffsets: $0) }
+            }
+        }
+    }
+
+    @ViewBuilder private func movable(_ name: String) -> some View {
+        switch name {
+        case "link": NavigationLink(value: name) { row(name) }
+        case "tag": ItemRow(name, subtitle: note, tag: Tag("草稿")) { Avatar(.symbol("leaf"), shape: .thing) }
+        case "button":
+            ItemRow(name, subtitle: note) {
+                Avatar(.symbol("leaf"), shape: .thing)
+            } trailing: {
+                Button("回覆") {}
+            }
+        default: row(name)
+        }
+    }
+
+    private func row(_ name: String) -> some View {
+        ItemRow(name, subtitle: note, value: "9:30") { Avatar(.symbol("leaf"), shape: .thing) }
+    }
+}
+
 /// Trial: many links below segments, to see where a tap is not heard.
 struct TrialBar: View {
     /// `none`, `native` or `ours`.
