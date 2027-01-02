@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Keeps the checks themselves few and quick. checks.json has a row for each: how long it takes, and which breakages it finds
+// Keeps the checks themselves few and quick (governance/overlay.md「改東西」). checks.json has a row for each: how long it takes, and which breakages it finds
 // (breakages.mjs). What somebody who looks at the pictures sees needs no check: reading.mjs asks them. A check is named when it
 //
 //   - finds nothing that no other check finds: it goes, or becomes part of the other one
