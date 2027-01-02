@@ -17,7 +17,7 @@ xcodebuild test-without-building "${of[@]}" -collect-test-diagnostics never \
   -destination "platform=iOS Simulator,name=$model,OS=$(cat scripts/ios/ios-version)" > build/test.log 2>&1
 status=$?
 date "+%T Tested"
-grep -E "error:|^RICHTEXT (FOUND|OURS|PLAIN|TIME|[0-9]+ runs)|^Test Case|Restarting after" build/test.log
+grep -E "error:|^RICHTEXT (FOUND|OURS|LOG|PLAIN|TIME|[0-9]+ runs)|^Test Case|Restarting after" build/test.log
 # What came last says where the app stopped.
 [ $status = 0 ] || { grep ^RICHTEXT build/test.log | tail -20; tail -20 build/test.log; }
 exit $status

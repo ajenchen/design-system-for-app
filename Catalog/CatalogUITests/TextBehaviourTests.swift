@@ -268,6 +268,62 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("written")
     }
 
+    /// Trial, not for the work branch: what the keyboard of iOS tells a text while somebody composes letters, chooses a
+    /// character and takes it back, in the text view of iOS alone and in ours. And two items of another app, taken back.
+    func testTrialComposing() throws {
+        let recorder = try show("RichText/lists-swiftui", as: "trial-composing"), app = recorder.app
+        try "file".write(toFile: "/tmp/richtext-way", atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(atPath: "/tmp/richtext-way") }
+        let tap = { (keys: [String]) in for key in keys { app.keys[key].firstMatch.tap() } }
+        let choose = {
+            self.pause(1)
+            let word = app.descendants(matching: .any).matching(NSPredicate(format: "label == '你'")).firstMatch
+            guard !word.exists else { return word.tap() }
+            print("TRIAL no candidate\n\(app.keyboards.firstMatch.debugDescription)")
+            app.keys.matching(NSPredicate(format: "label IN {'空格', '選定', 'space'}")).firstMatch.tap()
+        }
+        let delete = { app.typeKey(.delete, modifierFlags: []) }
+        let composed: [(String, () -> Void)] = [("ㄋ", { tap(["ㄋ"]) }), ("ㄧ", { tap(["ㄧ"]) }), ("ˇ", { tap(["三聲、"]) })]
+        let ways: [(String, [(String, () -> Void)])] = [
+            ("chosen", composed + [("choose", choose)]),
+            ("two characters", composed + [("choose", choose)] + composed + [("choose again", choose)]),
+            ("taken back while composing", composed),
+            ("deleted while composing", composed + [("delete", delete), ("delete", delete), ("delete", delete)]),
+            ("Return while composing", composed + [("Return", { app.typeText("\n") })]),
+            ("pasted", [("paste", {
+                UIPasteboard.general.string = "- 一\n- 二"
+                app.typeKey("v", modifierFlags: .command)
+            })]),
+        ]
+        let places: [(String, String, String)] = [("ios", "RichText/lists-swiftui", ""), ("ours", "RichText/empty", ""), ("ours, an item", "RichText/empty", "- ")]
+        for (who, scene, typed) in places {
+            for (way, acts) in ways {
+                try? FileManager.default.removeItem(atPath: "/tmp/richtext-trial.log")
+                try recorder.restart(scene: scene)
+                let text = app.textViews[who == "ios" ? "text" : "借用須知"]
+                XCTAssertTrue(text.waitForExistence(timeout: 20), app.debugDescription)
+                print("TRIAL === \(who), \(way): writes \(text.startWriting())")
+                app.typeKey(.rightArrow, modifierFlags: [])
+                app.typeKey(.downArrow, modifierFlags: .command)
+                if !typed.isEmpty { app.typeText(typed) }
+                pause(1)
+                let back = (1...5).map { ("back \($0)", { app.typeKey("z", modifierFlags: .command) }) }
+                let again = (1...5).map { ("again \($0)", { app.typeKey("z", modifierFlags: [.command, .shift]) }) }
+                for (name, act) in [("start", {})] + acts + back + again where app.state == .runningForeground {
+                    act()
+                    pause(0.5)
+                    for line in ((try? String(contentsOfFile: "/tmp/richtext-trial.log", encoding: .utf8)) ?? "").split(separator: "\n") {
+                        print("TRIAL   \(line)")
+                    }
+                    try? FileManager.default.removeItem(atPath: "/tmp/richtext-trial.log")
+                    let isThere = app.state == .runningForeground
+                    print("TRIAL \(name): \(isThere ? (text.value as? String ?? "").debugDescription : "the app is gone")")
+                }
+                XCTAssertEqual(app.state, .runningForeground, "\(who) stops: \(way)")
+            }
+        }
+    }
+
     /// A list that a typed marker has begun is a step of its own. ⌘Z brings the marker as it was written, and it stays
     /// one, whatever is typed behind it. Step by step the text gets empty, and ⇧⌘Z does everything again.
     func testTypedListIsTakenBack() throws {
