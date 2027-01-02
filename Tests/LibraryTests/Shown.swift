@@ -22,6 +22,7 @@ final class Shown {
             wait(0.01)
             scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         }
+        if scene?.activationState != .foregroundActive { NSLog("TIMES not in front: \(scene?.activationState.rawValue ?? -9)") }
         return try XCTUnwrap(scene)
     }
 
@@ -48,8 +49,8 @@ final class Shown {
 
     static func wait(_ seconds: TimeInterval) { RunLoop.main.run(until: .now + seconds) }
 
-    /// Waits until it is so, at most some seconds.
-    static func waits(_ seconds: TimeInterval = 5, until isSo: () -> Bool) -> Bool {
+    /// Waits until it is so. A Mac in the cloud can stand still for half a minute, so only what never comes takes this long.
+    static func waits(_ seconds: TimeInterval = 60, until isSo: () -> Bool) -> Bool {
         let end = Date.now + seconds
         while !isSo(), Date.now < end { wait(0.05) }
         return isSo()

@@ -6,8 +6,6 @@ import XCTest
 /// A photo that could not be loaded is asked for again, without anybody doing something.
 @MainActor
 final class PhotoTests: XCTestCase {
-    private let url = URL(string: "https://photos.example/person.png")
-
     override func setUp() async throws {
         URLProtocol.registerClass(Server.self)
     }
@@ -19,53 +17,46 @@ final class PhotoTests: XCTestCase {
     /// iOS 26 stops a photo in a list before anybody sees it. Then it has failed, and `AsyncImage` leaves it so.
     func testStoppedPhotoLoadsAgain() throws {
         try each { view, name in
-            let shown = try failed(.cancelled) { UIHostingController(rootView: view) }
-            XCTAssertTrue(Shown.waits { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
+            let url = Server.newPicture(failsWith: .cancelled)
+            let shown = try Shown(view(url).asksServer())
+            XCTAssertTrue(Shown.waits { Server.asked(for: url) == 2 }, "\(name): asked \(Server.asked(for: url)) times")
             Shown.wait(0.5)
-            XCTAssertEqual(Server.asked, 2, "\(name): what is there is not asked for again")
+            XCTAssertEqual(Server.asked(for: url), 2, "\(name): what is there is not asked for again")
             shown.close()
         }
     }
 
     func testFailedPhotoLoadsAgainWhenThePageComesBack() throws {
         try each { view, name in
-            let shown = try failed(.timedOut) { UINavigationController(rootViewController: UIHostingController(rootView: view)) }
-            let pages = try XCTUnwrap(shown.window.rootViewController as? UINavigationController)
+            let url = Server.newPicture(failsWith: .timedOut)
+            let pages = UINavigationController(rootViewController: UIHostingController(rootView: view(url).asksServer()))
+            let shown = try Shown(page: pages)
+            XCTAssertTrue(Shown.waits { Server.hasAnswered(for: url) }, name)
             Shown.wait(0.5)
-            XCTAssertEqual(Server.asked, 1, "\(name): as long as it is seen, it does not ask by itself")
+            XCTAssertEqual(Server.asked(for: url), 1, "\(name): as long as it is seen, it does not ask by itself")
             pages.pushViewController(UIViewController(), animated: false)
             Shown.wait(0.5)
             pages.popViewController(animated: false)
-            XCTAssertTrue(Shown.waits { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
+            XCTAssertTrue(Shown.waits { Server.asked(for: url) == 2 }, "\(name): asked \(Server.asked(for: url)) times")
             Shown.wait(0.5)
-            XCTAssertEqual(Server.asked, 2, "\(name): once is enough")
+            XCTAssertEqual(Server.asked(for: url), 2, "\(name): once is enough")
             shown.close()
         }
     }
 
     /// iOS alone, the same way. Once this fails, `ImageLoadedAgain` has nothing to do for a photo that was stopped.
     func testStoppedPhotoOfIOSStaysAway() throws {
-        let shown = try failed(.cancelled) { UIHostingController(rootView: AsyncImage(url: url).asksServer()) }
+        let url = Server.newPicture(failsWith: .cancelled)
+        let shown = try Shown(AsyncImage(url: url).asksServer())
+        XCTAssertTrue(Shown.waits { Server.hasAnswered(for: url) })
         Shown.wait(1)
-        XCTAssertEqual(Server.asked, 1)
+        XCTAssertEqual(Server.asked(for: url), 1)
         shown.close()
     }
 
-    /// The page once its photo has failed. About once in 250 times iOS 27.3 does not pass on what `Server` answers, and the photo
-    /// goes on loading. That says nothing about one that failed, so the page is opened again.
-    private func failed(_ code: URLError.Code, _ page: () -> UIViewController) throws -> Shown {
-        for _ in 0..<3 {
-            Server.fail(with: code)
-            let shown = try Shown(page: page())
-            if Shown.waits(until: { Server.hasAnswered }) { return shown }
-            shown.close()
-        }
-        throw URLError(.cannotConnectToHost)
-    }
-
-    private func each(_ check: (AnyView, String) throws -> Void) rethrows {
-        try check(AnyView(Avatar(.url(url, name: "林怡君")).asksServer()), "Avatar")
-        try check(AnyView(Photo("觀星營", url: url, aspectRatio: 1).asksServer()), "Photo")
+    private func each(_ check: ((URL?) -> AnyView, String) throws -> Void) rethrows {
+        try check({ AnyView(Avatar(.url($0, name: "林怡君"))) }, "Avatar")
+        try check({ AnyView(Photo("觀星營", url: $0, aspectRatio: 1)) }, "Photo")
     }
 }
 
@@ -78,12 +69,13 @@ private extension View {
     }
 }
 
-/// Fails once, and has the picture from then on.
+/// Fails once for each picture, and has it from then on. Each has an address of its own, so that what an earlier page still asks for
+/// does not count for the next one.
 private final class Server: URLProtocol {
     private struct State {
+        let failure: URLError.Code
         var asked = 0
         var hasAnswered = false
-        var failure = URLError.Code.cancelled
     }
 
     static let session: URLSession = {
@@ -91,7 +83,7 @@ private final class Server: URLProtocol {
         configuration.protocolClasses = [Server.self]
         return URLSession(configuration: configuration)
     }()
-    private static let state = OSAllocatedUnfairLock(initialState: State())
+    private static let states = OSAllocatedUnfairLock(initialState: [URL: State]())
     /// One blue point.
     private static let picture = Data(
         base64Encoded: """
@@ -100,21 +92,24 @@ private final class Server: URLProtocol {
             """
     )
 
-    static var asked: Int { state.withLock { $0.asked } }
-    /// The answer has reached the one who asked.
-    static var hasAnswered: Bool { state.withLock { $0.hasAnswered } }
-
-    static func fail(with code: URLError.Code) {
-        state.withLock { $0 = State(failure: code) }
+    static func newPicture(failsWith failure: URLError.Code) -> URL? {
+        let url = URL(string: "https://photos.example/\(UUID().uuidString).png")
+        if let url { states.withLock { $0[url] = State(failure: failure) } }
+        return url
     }
+
+    static func asked(for url: URL?) -> Int { states.withLock { states in url.flatMap { states[$0]?.asked } ?? 0 } }
+    /// The answer has reached the one who asked.
+    static func hasAnswered(for url: URL?) -> Bool { states.withLock { states in url.flatMap { states[$0]?.hasAnswered } ?? false } }
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host() == "photos.example" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
-        let failure: URLError.Code? = Self.state.withLock { state in
-            state.asked += 1
-            return state.asked == 1 ? state.failure : nil
+        let failure: URLError.Code? = Self.states.withLock { states in
+            guard let url = request.url, let state = states[url] else { return nil }
+            states[url]?.asked += 1
+            return state.asked == 0 ? state.failure : nil
         }
         if let failure {
             client?.urlProtocol(self, didFailWithError: URLError(failure))
@@ -128,5 +123,9 @@ private final class Server: URLProtocol {
         }
     }
 
-    override func stopLoading() { Self.state.withLock { $0.hasAnswered = true } }
+    override func stopLoading() {
+        Self.states.withLock { states in
+            if let url = request.url { states[url]?.hasAnswered = true }
+        }
+    }
 }

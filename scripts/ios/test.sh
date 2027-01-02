@@ -13,9 +13,11 @@ building=$!
 [ -z "${CI:-}" ] || { scripts/ios/use-ios.sh; xcrun simctl boot "$model" || true; date "+%T The simulator is there"; }
 wait $building || { grep -E "error:" build/test-build.log | sort -u; tail -20 build/test-build.log; exit 1; }
 date "+%T Built"
+for _ in $(seq "${LOAD:-0}"); do yes > /dev/null & done
 xcodebuild test-without-building "${of[@]}" "$@" -collect-test-diagnostics never \
   -destination "platform=iOS Simulator,name=$model,OS=$(cat scripts/ios/ios-version)" 2>&1 | tee build/test.log |
-  grep --line-buffered -E "error:|^Test Case.*(passed|failed)|Restarting after"
+  grep --line-buffered -E "error:|^Test Case.*(passed|failed)|Restarting after|TIMES"
 status=${PIPESTATUS[0]}
 date "+%T Tested"
+pkill yes || true
 exit "$status"
