@@ -127,10 +127,13 @@ private struct ListTop: Equatable {
     }
 }
 
-/// In front of a list, so the list is beside it or beside one of the views around it, on the same screen.
+/// In front of a list, so the list is beside it or beside one of the views around it, on the same screen, and has the
+/// middle of this view in it. Two lists can stand side by side.
 @MainActor func nearestList(to view: UIView) -> UICollectionView? {
-    func search(in view: UIView) -> UICollectionView? {
-        (view as? UICollectionView) ?? view.subviews.lazy.compactMap { search(in: $0) }.first
+    let middle = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+    func search(in place: UIView) -> UICollectionView? {
+        if let list = place as? UICollectionView, list.bounds.contains(view.convert(middle, to: list)) { return list }
+        return place.subviews.lazy.compactMap { search(in: $0) }.first
     }
     var place = view.superview
     while let current = place {

@@ -162,13 +162,21 @@ struct ShakeListener: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window == nil { leave() } else { listen() }
+            lookAbove()
         }
 
         /// iOS pales the page below everything that has to be answered first, and tells every view.
         override func tintColorDidChange() {
             super.tintColorDidChange()
+            lookAbove()
+        }
+
+        /// What fills the screen pales nothing, but iOS takes the page below it out of the window: "The views belonging to
+        /// the presenting view controller are removed after the presentation completes",
+        /// https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/fullscreen
+        private func lookAbove() {
             Task {
-                let isCovered = tintAdjustmentMode == .dimmed && hasSheetAbove
+                let isCovered = (window == nil || tintAdjustmentMode == .dimmed) && hasSheetAbove
                 guard isCovered != wasCovered else { return }
                 wasCovered = isCovered
                 coveredChanged?(isCovered)
