@@ -1,5 +1,9 @@
 import SwiftUI
 
+/// TRIAL: what iOS hands over, in which steps, and which way is tried.
+nonisolated(unsafe) public var trialLog: [String] = []
+public let trialWay = UserDefaults.standard.integer(forKey: "way")
+
 /// What a list beside a page remembers: the open row, the chosen rows, and the columns on the screen. All of it stays when
 /// somebody folds an iPhone Duo, opens it, or makes the window narrow. Rules: List.spec.md.
 ///
@@ -20,7 +24,38 @@ import SwiftUI
 /// Two columns in which nobody chooses several rows: `List(items, selection: $rows.openRow())` and
 /// `.keepsRows($rows, of: items.map(\.id))`.
 public struct RowSelection<ID: Hashable> {
-    public var open: ID? { didSet { if open != nil { waits = false } } }
+    public var open: ID? {
+        didSet {
+            if open != nil { waits = false } else if oldValue != nil, !isWide, isChoosing { leave() }
+        }
+    }
+
+    /// TRIAL: the page on the list is gone while somebody chooses rows.
+    fileprivate var leaves = 0
+    fileprivate var isLeaving = false
+
+    private mutating func leave() {
+        trialLog.append("gone")
+        leaves += 1
+        switch trialWay {
+        case 1, 2, 3: (isLeaving, keepsChosen) = (true, true)
+        case 4: (isLeaving, keepsChosen, editMode) = (true, true, .inactive)
+        case 6: column = .sidebar
+        case 7: column = .detail
+        default: break
+        }
+    }
+
+    fileprivate mutating func arrive() {
+        trialLog.append("arrive")
+        switch trialWay {
+        case 1, 2: isLeaving = false
+        case 4: (isLeaving, editMode) = (false, .active)
+        case 6, 7: column = .content
+        default: break
+        }
+        emptied += 1
+    }
     /// The rows that are chosen in edit mode.
     public var chosen: Set<ID> = []
     public var editMode = EditMode.inactive
@@ -50,8 +85,17 @@ public struct RowSelection<ID: Hashable> {
 
     /// The open row, and in edit mode the chosen ones.
     var selected: Set<ID> {
-        get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
+        get { isChoosing ? (isLeaving ? [] : chosen) : Set([open].compactMap(\.self)) }
         set {
+            trialLog.append("\(isChoosing ? "c" : "o")\(chosen.count)>\(newValue.count)\(isLeaving ? "!" : "")\(keepsChosen ? "k" : "")")
+            if isLeaving {
+                if trialWay == 3 { isLeaving = false }
+                if newValue.isEmpty {
+                    keepsChosen = false
+                    emptied += 1
+                    return
+                }
+            }
             let isEmptiedByIOS = newValue.isEmpty && (keepsChosen || (hasJustBegun && chosen.count > 1))
             (keepsChosen, hasJustBegun) = (false, false)
             if isChoosing, isEmptiedByIOS {
@@ -82,6 +126,7 @@ public struct RowSelection<ID: Hashable> {
         } else {
             // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone is folded meanwhile.
             visibility = .doubleColumn
+            if isChoosing, open == nil { leave() }
         }
     }
 
@@ -100,10 +145,12 @@ public struct RowSelection<ID: Hashable> {
     /// behind it. iOS stays on a page that somebody has tapped, whatever `column` says. One that opened by itself stays because
     /// `column` is `.detail`.
     mutating func follow() {
+        if leaves > 0, trialWay >= 6, open == nil { return }
         if open != nil { column = .detail } else if column == .detail { column = .content }
     }
 
     mutating func stopChoosing() {
+        if isLeaving { return }
         chosen = []
         // Where the list is alone, its page is no longer on the screen.
         if !isWide { open = nil }
@@ -156,6 +203,12 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
         content
             .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
             .onChange(of: rows.open) { rows.follow() }
+            .onChange(of: rows.leaves) {
+                Task {
+                    if trialWay == 1 { await Task.yield() } else { try? await Task.sleep(for: .milliseconds(trialWay == 7 ? 800 : 400)) }
+                    rows.arrive()
+                }
+            }
             .onChange(of: Shown(ids: ids, group: group)) { before, now in
                 rows.show(now.ids, ofAnotherGroup: before.group != now.group)
             }
