@@ -154,13 +154,11 @@ public final class ScreenRecorder {
         let (seen, screen) = (things(in: id), screen)
         let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         for _ in 0..<6 {
-            let moved = try Thing.all(in: app.snapshot().described).filter { $0.isOn(screen) }.compactMap { now in
-                seen.first { $0.label == now.label && $0.isLike(now.frame) }
-                    .map { (frame: now.frame, way: $0.frame.minY - now.frame.minY) }
-            }
-            guard let (frame, way) = moved.first(where: { abs($0.way) > 4 }) else { return }
-            let part = max(-0.4 * screen.height, min(0.4 * screen.height, way))
-            let start = window.withOffset(CGVector(dx: frame.midX, dy: screen.height / 2 - part / 2))
+            guard let (thing, way) = try Thing.moved(from: seen, to: Thing.all(in: app.snapshot().described), on: screen)
+            else { return }
+            // A list moves once the finger has moved 10.
+            let part = max(-0.4 * screen.height, min(0.4 * screen.height, way + (way > 0 ? 10 : -10)))
+            let start = window.withOffset(CGVector(dx: thing.frame.midX, dy: screen.height / 2 - part / 2))
             // Without the speed that would carry it on.
             start.press(
                 forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: part)), withVelocity: .slow,
@@ -174,24 +172,6 @@ public final class ScreenRecorder {
         let file = folder.appending(path: id + ".json")
         let screen = (try? JSONSerialization.jsonObject(with: Data(contentsOf: file))) as? [String: Any]
         return Thing.all(in: screen?["system"] as? [String: Any] ?? [:])
-    }
-
-    private struct Thing {
-        let label: String
-        let frame: CGRect
-
-        /// As large, and as far from the sides.
-        func isLike(_ other: CGRect) -> Bool {
-            abs(frame.minX - other.minX) < 1 && abs(frame.width - other.width) < 1 && abs(frame.height - other.height) < 1
-        }
-
-        func isOn(_ screen: CGRect) -> Bool { screen.contains(CGPoint(x: frame.midX, y: frame.midY)) }
-
-        static func all(in node: [String: Any]) -> [Thing] {
-            let inside = (node["children"] as? [[String: Any]] ?? []).flatMap(all)
-            guard let label = node["label"] as? String, let place = node["frame"] as? [Double], place.count == 4 else { return inside }
-            return [Thing(label: label, frame: CGRect(x: place[0], y: place[1], width: place[2], height: place[3]))] + inside
-        }
     }
 
     /// A step that no control on the screen starts, such as a message that goes away by itself.
