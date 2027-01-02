@@ -60,4 +60,4 @@ private var rows: Binding<Set<Item.ID>> {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 自己打開的那一筆算不算看過 | 還是未讀，點了才算：在 `List(selection:)` 的 `set` 裡改，不看開著的是哪一筆 | 沒有：「聯絡人」在寬螢幕也自己打開一筆，那裡沒有未讀 | 是 app 打開的，沒有人點過 | 從 iOS 推導：`wide-contacts-root`；測試：testOpenRowStaysWhenChoosingIsOver；位置：不放東西 |
+| 自己打開的那一筆算不算看過 | 還是未讀，點了才算：在 `List(selection:)` 的 `set` 裡改，不看開著的是哪一筆。變窄時先關掉它：只有一欄時點開著的列，iOS 打開那一頁，`set` 收不到那一筆 | 沒有：「聯絡人」在寬螢幕也自己打開一筆，那裡沒有未讀 | 是 app 打開的，沒有人點過 | 從 iOS 推導：`wide-contacts-root`；測試：testOpenRowStaysWhenChoosingIsOver；位置：不放東西 |
