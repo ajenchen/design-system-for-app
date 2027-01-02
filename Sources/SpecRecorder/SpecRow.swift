@@ -11,7 +11,7 @@ public extension View {
     @ViewBuilder
     func specRow(placement: String, reason: String?, line: VerticalAlignment) -> some View {
         #if DEBUG
-        if SpecRecorder.isRecording {
+        if SpecRecorder.isRecording, !DragTrial.without.contains("spec") {
             modifier(SpecRowModifier(facts: SpecRowFacts(placement: placement, reason: reason), line: line))
         } else {
             self
@@ -28,7 +28,7 @@ public extension View {
     @ViewBuilder
     func specRowPart(_ kind: String) -> some View {
         #if DEBUG
-        if SpecRecorder.isRecording {
+        if SpecRecorder.isRecording, !DragTrial.without.contains("spec") {
             modifier(SpecRowPartModifier(kind: kind))
         } else {
             self

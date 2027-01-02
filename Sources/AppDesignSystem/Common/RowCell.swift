@@ -1,3 +1,4 @@
+import SpecRecorder
 import SwiftUI
 import UIKit
 
@@ -44,7 +45,7 @@ struct RowCellReader: View {
     @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
-        if list.isList {
+        if list.isList, !DragTrial.without.contains("reader") {
             let line = UIFont.TextStyle.body.font(at: dynamicTypeSize).lineHeight
             Reader(cell: $cell, line: line, prominence: prominence)
                 .accessibilityHidden(true)
@@ -101,14 +102,18 @@ final class RowCellView: UIView {
         }
         // The time has made room for the grip, and the name needs one line less: while a list is edited iOS does not
         // look again by itself, and the row stayed too high: `testEditing`.
-        if height > 0, abs(bounds.height - height) > 0.1, cell.configurationState.isEditing {
-            Task { [weak cell] in cell?.invalidateIntrinsicContentSize() }
+        if height > 0, abs(bounds.height - height) > 0.1, cell.configurationState.isEditing, !DragTrial.without.contains("height") {
+            Task { [weak cell] in
+                if DragTrial.without.contains("whilemoved"), let list = cell?.around(UICollectionView.self),
+                   list.visibleCells.contains(where: { $0.configurationState.isReordering }) { return }
+                cell?.invalidateIntrinsicContentSize()
+            }
         }
         height = bounds.height
         lookAtGround(of: cell)
         var now = last
         if cell.configurationState.isEditing {
-            now.hasGrip = cell.marks.contains { if case .reorder = $0.accessoryType { true } else { false } }
+            now.hasGrip = !DragTrial.without.contains("grip") && cell.marks.contains { if case .reorder = $0.accessoryType { true } else { false } }
         } else {
             let room = isBesideControl(in: cell.contentView) ? 0 : roomOfArrow(in: cell.contentView)
             if abs(room - last.roomOfArrow) > 0.1 { now.roomOfArrow = room }

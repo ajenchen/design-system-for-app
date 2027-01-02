@@ -214,6 +214,7 @@ if ! run_tests; then
     mv build/test-first.log build/test.log
   fi
 fi
+grep "^DRAG" build/test.log || true
 grep -E "error:|Test Case .*(passed|failed)|^recorded " build/test.log | sort -u || true
 # Only the report that macOS writes about a crash says why the app was gone. The start of this run is as old as status-bar.log.
 if [ -n "${failed:-}" ]; then

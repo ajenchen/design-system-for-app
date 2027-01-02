@@ -109,6 +109,20 @@ jobs:
           NAMES: ${{ matrix.part.names }}
           DEVICES: ${{ matrix.part.devices }}
 
+      # Both can be read while this Mac goes on.
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: drag-first
+          path: build/*.log
+
+      - name: Ours without one part at a time
+        if: always()
+        run: |
+          grep -q "^DRAG only ours" build/test.log || exit 0
+          mv build/test.log build/test-drag-first.log
+          npm run ios:record -- --step test --device iphone --only layout-drag-parts
+
       - name: The network as it was
         if: always() && (contains(matrix.part.names, 'system-screens-offline') || contains(matrix.part.names, 'system-screens-unreachable'))
         run: scripts/ios/network.sh stop

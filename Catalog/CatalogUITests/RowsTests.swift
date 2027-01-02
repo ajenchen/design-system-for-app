@@ -296,6 +296,100 @@ final class RowsTests: XCTestCase {
         }
     }
 
+    /// Trial: a finger moves the rows of iOS alone and of ours. Nothing of iOS is changed or listened to.
+    func testTrialDrag() throws {
+        try XCTSkipUnless(try ScreenRecorder.isWanted("layout-drag"), "Not this run")
+        let recorder = try ScreenRecorder("layout-drag", scene: "drag/ios")
+        var faults = ["ios": 0, "ours": 0], right = faults
+        func move(_ kind: String, pages: Int, fingers: Int) {
+            let said = moves(kind, pages: pages, fingers: fingers, with: recorder)
+            faults[kind, default: 0] += said.faults
+            right[kind, default: 0] += said.right
+        }
+        for kind in ["ios", "ours"] { move(kind, pages: 1, fingers: 10) }
+        // It was the second finger after the page had opened.
+        for kind in ["ours", "ios"] where faults[kind] == 0 { move(kind, pages: 8, fingers: 2) }
+        print("DRAG faults \(faults), rows that went where the finger let go \(right)")
+        switch (faults["ios"] ?? 0, faults["ours"] ?? 0) {
+        case (0, 0) where right.values.contains { $0 < 10 }: print("DRAG proves nothing, the rows did not move")
+        case (0, 0): print("DRAG none crashed")
+        case (0, _): print("DRAG only ours")
+        case (_, 0): print("DRAG iOS alone")
+        default: print("DRAG iOS too")
+        }
+    }
+
+    /// Trial: only when ours failed and those of iOS did not. Ours without one part at a time.
+    func testTrialDragParts() throws {
+        try XCTSkipUnless(try ScreenRecorder.isWanted("layout-drag-parts"), "Not this run")
+        let start = Date.now, recorder = try ScreenRecorder("layout-drag-parts", scene: "drag/ios")
+        for kind in ["noHeight", "noWhileMoved", "noReader", "noMarks", "noGrip", "noArrow", "noSpec"]
+        where Date.now.timeIntervalSince(start) < 1_300 {
+            _ = moves(kind, pages: 1, fingers: 10, with: recorder)
+            _ = moves(kind, pages: 4, fingers: 2, with: recorder)
+        }
+    }
+
+    /// How often something was wrong, and how often a row went where the finger let go.
+    private func moves(
+        _ kind: String, pages: Int, fingers: Int, with recorder: ScreenRecorder
+    ) -> (faults: Int, right: Int) {
+        var all: [String] = []
+        for page in 1...pages {
+            let said = drag(kind == "ours" ? "Layout/rows-edit" : "drag/\(kind)", fingers: fingers, with: recorder)
+            print("DRAG \(kind), page \(page): \(said)")
+            all += said
+        }
+        let (faults, right) = (all.filter { $0.hasPrefix("FAULT") }.count, all.filter { $0.hasSuffix(": right") }.count)
+        print("DRAG \(kind), \(pages) pages: \(faults) faults of \(all.count) fingers, \(right) right")
+        return (faults, right)
+    }
+
+    /// What became of each finger. After a fault the page is no longer as it should be, so that is the last.
+    private func drag(_ scene: String, fingers: Int, with recorder: ScreenRecorder) -> [String] {
+        func isWhole(_ rows: [Row]) -> Bool {
+            zip(rows, rows.dropFirst()).allSatisfy { abs($1.cell.minY - $0.cell.maxY) < 1 }
+        }
+        func names(_ rows: [Row]) -> [String] { rows.map { $0.texts.first?.name ?? "-" } }
+        func sorted(_ rows: [Row]) -> [Row] { rows.sorted { $0.cell.minY < $1.cell.minY } }
+        let app = recorder.app
+        var said: [String] = []
+        do {
+            try recorder.restart(scene: scene)
+            app.navigationBars.buttons["編輯"].firstMatch.tap()
+            var before = sorted(try rows(in: app) { $0.count == 3 && $0.allSatisfy(\.hasGrip) && isWhole(sorted($0)) })
+            guard before.count == 3, isWhole(before) else { return ["not ready: \(before.map(\.cell))"] }
+            // To the top, to the bottom, and into the middle from both sides.
+            let ways = [(2, 0), (0, 2), (1, 0), (1, 2), (2, 1), (0, 1)]
+            for finger in 0..<fingers {
+                let (from, to) = ways[finger % ways.count]
+                guard let grip = before[from]["line.horizontal.3"] else { return said + ["no grip"] }
+                let x = before[from].cell.minX + grip.midX, goal = before[to].cell
+                let point = { (y: CGFloat) in
+                    app.window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
+                }
+                point(before[from].cell.minY + grip.midY).press(
+                    forDuration: 0.6, thenDragTo: point(to < from ? goal.minY + 10 : goal.maxY - 10), withVelocity: .slow,
+                    thenHoldForDuration: 0.6
+                )
+                pause(0.5)
+                guard app.state == .runningForeground else { return said + ["FAULT the app is gone, \(from) to \(to)"] }
+                let after = sorted(try rows(in: app) { $0.count == 3 && isWhole(sorted($0)) })
+                let (moved, old, new) = (names(before)[from], names(before), names(after))
+                let places = after.map { "\($0.texts.first?.name ?? "-") \($0.cell.minY)+\($0.cell.height)" }
+                guard after.count == 3, Set(new) == Set(old), isWhole(after), new.filter({ $0 != moved }) == old.filter({ $0 != moved })
+                else { return said + ["FAULT \(from) to \(to): \(old) is \(places)"] }
+                let now = new.firstIndex(of: moved) ?? -1
+                said.append("\(from) to \(to): \(now == to ? "right" : now == from ? "stays" : "at \(now)")")
+                before = after
+            }
+        } catch {
+            guard app.state != .runningForeground else { return said + ["not read: \(error)"] }
+            said.append("FAULT the app is gone: \(error)")
+        }
+        return said
+    }
+
     /// What a menu in such a list offers is drawn by iOS, with the tick of a switch: as in a list without our rows.
     func testMenusStay() throws {
         var menus: [[String]] = []

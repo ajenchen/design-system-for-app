@@ -10,6 +10,7 @@ enum Products {
     static func view(_ name: String) -> AnyView? {
         switch name {
         case "equipment-loan": AnyView(EquipmentLoanApp())
+        case let name where name.hasPrefix("drag/"): AnyView(DragPage(kind: String(name.dropFirst(5))))
         default: nil
         }
     }
