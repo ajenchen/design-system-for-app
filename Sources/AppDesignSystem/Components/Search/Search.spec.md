@@ -42,18 +42,23 @@ List(found) { … }
 清單旁邊還有一頁，又有範圍時（為什麼，見「不是 iOS 給的」；範例：`search-scopes-beside`）：
 
 ```swift
-@Environment(\.horizontalSizeClass) private var width      // 在放 NavigationSplitView 的那一頁讀
+// 在放 NavigationSplitView 的那一頁讀。兩個都是 .regular 的 iPhone，只有打開的 iPhone Duo：橫放的大 iPhone 高是 .compact
+@Environment(\.horizontalSizeClass) private var width
+@Environment(\.verticalSizeClass) private var height
 
 List(found) { … }
     .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
     .searchScopes($scope, activation: .onSearchPresentation) {
-        if width != .regular || UIDevice.current.userInterfaceIdiom != .phone {
+        if width != .regular || height != .regular || UIDevice.current.userInterfaceIdiom != .phone {
             ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
         }
     }
-    .segmentedBar(isPresented: isSearching && width == .regular && UIDevice.current.userInterfaceIdiom == .phone) {
+    .segmentedBar(
+        isPresented: isSearching && width == .regular && height == .regular && UIDevice.current.userInterfaceIdiom == .phone
+    ) {
         Picker("範圍", selection: $scope) { ForEach(Scope.allCases) { Text($0.rawValue).tag($0) } }
     }
+    .onChange(of: isSearching) { if !isSearching { scope = .all } }
 ```
 
 - 提示寫找什麼：「搜尋器材」，不只寫「搜尋」。Search fields：「Use placeholder text to help people know what they can search for」。
