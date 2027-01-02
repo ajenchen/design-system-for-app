@@ -103,38 +103,42 @@ private struct AttachedFiles: View {
     @State private var undos = Undos()
 
     var body: some View {
-        List {
-            Section("工作坊講義") {
-                AttachmentRow("木工入門.pdf", size: 2_400_000, date: ago(minutes: 28), open: {})
-                AttachmentRow("材料清單.xlsx", size: 48_000, date: ago(days: 1), open: {})
-                AttachmentRow(
-                    "第三週：量測、畫線、鋸切與安全須知（春季班最終版）.pdf", size: 8_100_000, date: ago(days: 12), open: {}
-                )
-                AttachmentRow("老師的提醒.m4a", size: 1_300_000, date: ago(days: 14), open: {})
-                AttachmentRow("上課照片.zip", size: 64_000_000, date: ago(days: 14), open: {})
-            }
-            if !own.isEmpty {
-                Section("我附上的") {
-                    ForEach(own) { file in
-                        AttachmentRow(
-                            file.id, size: file.size, date: ago(minutes: 7),
-                            thumbnail: file.picture.map { Image(uiImage: $0) }, open: {}
-                        )
-                        .contextMenu {
-                            Button("移除", systemImage: "minus.circle", role: .destructive) { remove([file.id]) }
+        ScrollViewReader { list in
+            List {
+                Section("工作坊講義") {
+                    AttachmentRow("木工入門.pdf", size: 2_400_000, date: ago(minutes: 28), open: {})
+                    AttachmentRow("材料清單.xlsx", size: 48_000, date: ago(days: 1), open: {})
+                    AttachmentRow(
+                        "第三週：量測、畫線、鋸切與安全須知（春季班最終版）.pdf", size: 8_100_000, date: ago(days: 12), open: {}
+                    )
+                    AttachmentRow("老師的提醒.m4a", size: 1_300_000, date: ago(days: 14), open: {})
+                    AttachmentRow("上課照片.zip", size: 64_000_000, date: ago(days: 14), open: {})
+                }
+                if !own.isEmpty {
+                    Section("我附上的") {
+                        ForEach(own) { file in
+                            AttachmentRow(
+                                file.id, size: file.size, date: ago(minutes: 7),
+                                thumbnail: file.picture.map { Image(uiImage: $0) }, open: {}
+                            )
+                            .contextMenu {
+                                Button("移除", systemImage: "minus.circle", role: .destructive) { remove([file.id], in: list) }
+                            }
+                            // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
+                            .swipeActions { Button("移除", role: .destructive) { remove([file.id], in: list) } }
                         }
-                        // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
-                        .swipeActions { Button("移除", role: .destructive) { remove([file.id]) } }
+                        .onDelete { remove($0.map { own[$0].id }, in: list) }
                     }
-                    .onDelete { remove($0.map { own[$0].id }) }
                 }
             }
+            .undoButton($undos) { EditListButton() }
         }
-        .undoButton($undos) { EditListButton() }
     }
 
-    /// What can be taken back is not asked about.
-    private func remove(_ ids: [File.ID]) { undos.run("移除") { $own.remove(ids) } }
+    /// What can be taken back is not asked about. In large text it comes back below what the screen shows.
+    private func remove(_ ids: [File.ID], in list: ScrollViewProxy) {
+        undos.run("移除") { $own.remove(ids)?.showing { list.scrollTo(ids[0]) } }
+    }
 
     private func ago(days: Double = 0, minutes: Double = 0) -> Date {
         SampleData.today.addingTimeInterval(-(days * 24 * 60 + minutes) * 60)

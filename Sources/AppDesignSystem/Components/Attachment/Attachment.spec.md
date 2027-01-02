@@ -39,7 +39,7 @@ List {
 .quickLookPreview($preview, in: urls)
 .undoButton($undos) { EditListButton() }
 
-func remove(_ ids: [File.ID]) { undos.run("移除") { $files.remove(ids) } }
+func remove(_ ids: [File.ID]) { undos.run("移除") { $files.remove(ids) } }   // 清單比畫面長：加 .showing，見 Undo 規格
 ```
 
 附好的照「檔案」（`files-columns-standard`），其他的照 Safari 的「下載項目」（`system-screens-downloads`）：

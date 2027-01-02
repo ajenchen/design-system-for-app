@@ -4,6 +4,8 @@ import XCTest
 /// What did not arrive is sent again with one tap, as in the downloads of Safari, and asks nothing.
 @MainActor
 final class AttachmentTests: XCTestCase {
+    private var app: XCUIApplication!
+
     func testOneTapSendsAgain() throws {
         try skipUnlessWanted("attachment-uploading", in: "Attachment")
         let app = try ScreenRecorder("attachment-again-test", scene: "Attachment/uploading").app
@@ -42,19 +44,7 @@ final class AttachmentTests: XCTestCase {
     /// Calendar says 移除 for a file of an event, and 刪除 is what `onDelete` would say. The minus of 編輯 shows it too.
     func testFileIsTakenAwayWithTheWordOfCalendar() throws {
         try skipUnlessWanted("attachment-files", in: "Attachment")
-        let app = try ScreenRecorder("attachment-away-test", scene: "Attachment/files").app
-        /// While the list is edited, iOS says 移除 before the name.
-        func file(_ name: String) -> XCUIElement {
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-        }
-        func takeAway(_ name: String, _ open: () -> Void) {
-            open()
-            let button = app.buttons["移除"].firstMatch
-            XCTAssertTrue(button.waitForExistence(timeout: 5), "\(name): \(app.debugDescription)")
-            XCTAssertFalse(app.buttons["刪除"].exists)
-            button.tap()
-            XCTAssertTrue(file(name).waitForNonExistence(timeout: 5), "\(name) is still there")
-        }
+        app = try ScreenRecorder("attachment-away-test", scene: "Attachment/files").app
         XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 10), app.debugDescription)
         let ways: [() -> Void] = [
             { file("筆記.txt").swipeLeft(velocity: .slow) }, { file("筆記.txt").press(forDuration: 1) },
@@ -74,5 +64,39 @@ final class AttachmentTests: XCTestCase {
         XCTAssertTrue(title.waitForNonExistence(timeout: 5), "A title with nothing below it")
         app.navigationBars.buttons["還原移除"].firstMatch.tap()
         XCTAssertTrue(title.waitForExistence(timeout: 5) && file("筆記.txt").exists, app.debugDescription)
+    }
+
+    /// In the largest text these rows come back below what the screen shows.
+    func testFileThatCameBackIsSeen() throws {
+        try skipUnlessWanted("attachment-files", in: "Attachment")
+        let recorder = try ScreenRecorder("attachment-back-test", scene: "Attachment/files")
+        app = recorder.app
+        try recorder.restart(.largest)
+        XCTAssertTrue(app.staticTexts["工作坊講義"].waitForExistence(timeout: 10), app.debugDescription)
+        func isSeen(_ name: String) -> Bool { file(name).exists && app.window.frame.contains(file(name).frame) }
+        let names = ["筆記.txt", "書架草圖.png"]
+        for _ in 0..<5 where !isSeen(names[0]) {
+            app.flickUp()
+            _ = try app.standing()
+        }
+        for name in names { takeAway(name) { file(name).swipeLeft(velocity: .slow) } }
+        for name in names.reversed() {
+            app.navigationBars.buttons["還原移除"].firstMatch.tap()
+            XCTAssertTrue(becomesTrue(every: 0.25) { isSeen(name) }, "\(name): \(app.debugDescription)")
+        }
+    }
+
+    /// While the list is edited, iOS says 移除 before the name.
+    private func file(_ name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+    }
+
+    private func takeAway(_ name: String, _ open: () -> Void) {
+        open()
+        let button = app.buttons["移除"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "\(name): \(app.debugDescription)")
+        XCTAssertFalse(app.buttons["刪除"].exists)
+        button.tap()
+        XCTAssertTrue(file(name).waitForNonExistence(timeout: 5), "\(name) is still there")
     }
 }
