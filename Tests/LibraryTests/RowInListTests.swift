@@ -58,6 +58,8 @@ final class RowInListTests: XCTestCase {
                 let list = try XCTUnwrap(shown.all(UICollectionView.self).first, name)
                 let content = try XCTUnwrap(list.visibleCells.first, name).contentView
                 let edge = content.convert(content.bounds, to: nil).minX
+                print("WAYS start \(name): iOS \((places.frames["iOS"]?.minX ?? -1) - edge), margins \(content.layoutMargins), edge \(edge), "
+                    + "pictures \(places.frames.filter { $0.key != "iOS" }.values.map { $0.minX - edge }), lines \(linesOfIOS(in: list).map { $0.minX - edge })")
                 starts.insert(try XCTUnwrap(places.frames["iOS"], name).minX - edge)
                 for isUnread in [true, false] {
                     let place = try XCTUnwrap(places.frames["\(isUnread)"], name)
@@ -107,7 +109,32 @@ final class RowInListTests: XCTestCase {
 
         var body: some View {
             // Short: the arrow that iOS draws for a link takes room from longer words, and then they need one line more.
-            Text("謝謝你！").onChange(of: prominence == .increased, initial: true) { hears($1) }
+            Text(RowInListTests.trialWords).onChange(of: prominence == .increased, initial: true) { hears($1) }
+        }
+    }
+
+    nonisolated(unsafe) static var trialWords = "謝謝你！"
+
+    /// Trial: how high the longer words are, how far they reach, and what they keep with a wider list.
+    func testTrialLongWords() throws {
+        defer { Self.trialWords = "謝謝你！" }
+        for words in ["謝謝你！", "可以多借兩天嗎？"] {
+            for isLink in [true, false] {
+                Self.trialWords = words
+                let told = Places()
+                let shown = try Shown(Editing(isLink: isLink, places: told) { _, _ in })
+                defer { shown.close() }
+                shown.window.traitOverrides.horizontalSizeClass = .regular
+                Shown.wait(1.5)
+                let list = try XCTUnwrap(shown.all(UICollectionView.self).first)
+                let cells = list.visibleCells.sorted { $0.frame.minY < $1.frame.minY }
+                let rows = cells.map { cell in
+                    let box = cell.contentView.convert(cell.contentView.bounds, to: nil)
+                    let ours = Shown.all(RowCellView.self, in: cell).map { $0.convert($0.bounds, to: nil) }
+                    return "cell \(cell.bounds.height), content \(box.minX) to \(box.maxX), ours \(ours.map { "\($0.minX) to \($0.maxX), \($0.height) high" })"
+                }
+                print("WAYS long \(words), \(isLink ? "a link" : "no link"): \(rows); words \(told.frames.sorted { $0.key < $1.key })")
+            }
         }
     }
 
@@ -133,6 +160,7 @@ final class RowInListTests: XCTestCase {
                 }
             }
             for (number, line) in linesOfIOS(in: list).enumerated() { found["line \(number)"] = line.origin }
+            print("WAYS \(isLink ? "a link" : "no link"): blue \(hears), \(found.sorted { $0.key < $1.key })")
             places.append(found)
             heard.append(hears)
         }

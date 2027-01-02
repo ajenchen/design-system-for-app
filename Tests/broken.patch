@@ -1,0 +1,13 @@
+diff --git a/Sources/AppDesignSystem/Common/RowStack.swift b/Sources/AppDesignSystem/Common/RowStack.swift
+index 1d100a2..9afa329 100644
+--- a/Sources/AppDesignSystem/Common/RowStack.swift
++++ b/Sources/AppDesignSystem/Common/RowStack.swift
+@@ -28,7 +28,7 @@ struct RowStack<Content: View>: View {
+         let arrangement = arrangement
+         // A list takes a row that is no link apart before it makes the cell, and then nobody knows yet in which list it stands:
+         // it had neither its dot nor the room for it. What is in a `ZStack` is asked in the cell, as in `RowOrTitle`.
+-        ZStack {
++        Group {
+             RowLayout(arrangement: arrangement, roomOfArrow: isInRow || isEditing ? 0 : cell.roomOfArrow) {
+                 content
+                     .environment(\.isInRow, true)
