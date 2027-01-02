@@ -213,7 +213,7 @@ private struct SelectWhatArrives: View {
                 return .sections([SelectionSection(SampleData.places)])
             },
             selection: $selection, none: "無"
-        ) { ItemRow($0.name) }
+        ) { (place: Place) in ItemRow(place.name) }
     }
 }
 

@@ -159,14 +159,15 @@ final class CommentTests: XCTestCase {
     final class OpenThread {
         var answered: Int? = 1
         var replies = (1...40).map { Reply(id: $0) }
+        let others = (101...140).map { Reply(id: $0) }
     }
 
     private struct InThread: View {
         @Bindable var thread: OpenThread
 
         var body: some View {
-            List { Text("鑰匙在東館櫃台。") }.replyThread(item: $thread.answered) { _ in
-                CommentThread(thread.replies) { reply in
+            List { Text("鑰匙在東館櫃台。") }.replyThread(item: $thread.answered) { number in
+                CommentThread(number == 1 ? thread.replies : thread.others) { reply in
                     Comment(
                         "第\(reply.id)則", by: PersonItem(id: "1", name: "許家禾"),
                         at: Date(timeIntervalSinceReferenceDate: 800_000_000)
@@ -198,6 +199,21 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(Shown.waits { rows(list) == 42 }, "The reply has not come, so this proves nothing")
         Shown.wait(2)
         XCTAssertEqual(list.contentOffset.y, top.y, accuracy: 1, "The page went away from who reads it")
+    }
+
+    /// A message of iOS opens another thread while this one is still open.
+    func testAnotherThreadBeginsAtItsNewestReply() throws {
+        let thread = OpenThread(), shown = try Shown(InThread(thread: thread))
+        defer { shown.close() }
+        Shown.wait(2)
+        let lists = shown.all(UICollectionView.self)
+        let list = try XCTUnwrap(lists.first { $0.numberOfSections > 0 && $0.numberOfItems(inSection: 0) == 40 }, "No thread")
+        func below() -> CGFloat { list.contentSize.height - list.bounds.inset(by: list.adjustedContentInset).maxY }
+        list.setContentOffset(CGPoint(x: 0, y: -list.adjustedContentInset.top), animated: false)
+        Shown.wait(1)
+        XCTAssertGreaterThan(below(), 500, "The thread has room as a whole, so this proves nothing")
+        thread.answered = 2
+        XCTAssertTrue(Shown.waits { below() < 100 }, "It stays \(below()) above its newest reply")
     }
 
     /// Somebody else deletes the thread while a reply to it is written. Sent now, it would go to everybody.

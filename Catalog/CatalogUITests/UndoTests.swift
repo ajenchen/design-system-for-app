@@ -118,6 +118,9 @@ final class UndoTests: XCTestCase {
             let comes = app.keyboards.firstMatch.waitForExistence(timeout: 3)
             print("UNDO \(place): keyboard \(comes)")
             XCTAssertFalse(comes, "A keyboard with \(place)")
+            // The row of iPad that stands above the keyboard, or alone at the lower edge.
+            let row = app.descendants(matching: .any)["SystemInputAssistantView"].firstMatch
+            XCTAssertFalse(row.exists, "The row above a keyboard with \(place): \(row.frame)")
         }
 
         XCTAssertTrue(undo.waitForExistence(timeout: 20), "The button")
@@ -305,6 +308,9 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(last.waitForExistence(timeout: 5), "⌘Z takes back the last one")
         XCTAssertFalse(first.exists, "Only that one")
 
+        // To scroll a list closes a keyboard. What listens for the shake is none.
+        app.window.swipeUp()
+        app.window.swipeDown()
         takeBackByShaking("投影機")
         XCTAssertTrue(again.waitForExistence(timeout: 5), "It stays")
 

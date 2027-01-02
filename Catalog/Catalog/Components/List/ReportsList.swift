@@ -73,6 +73,9 @@ struct ReportsList: View {
                         reports.removeAll { $0.id == report.id }
                         open = nil
                     }
+                } begin: {
+                    unasked = nil
+                    column = .detail
                 }
                 .id(open)
             } else {
@@ -215,6 +218,8 @@ struct ReportsList: View {
 private struct ReportPage: View {
     let report: Report
     let delete: () -> Void
+    /// Somebody does something here, so the page stays when they fold the phone.
+    let begin: () -> Void
 
     @State private var asks = false
 
@@ -231,7 +236,10 @@ private struct ReportPage: View {
                 )
             }
             Section {
-                Button(role: .destructive) { asks = true } label: {
+                Button(role: .destructive) {
+                    begin()
+                    asks = true
+                } label: {
                     // As wide as the row, so that the question stands above the row and not at the words.
                     Text("刪除通報").frame(maxWidth: .infinity, alignment: .leading)
                 }

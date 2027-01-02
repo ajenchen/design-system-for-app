@@ -82,8 +82,8 @@ private struct EndsAtNewest: ViewModifier {
                 } action: { room = $1 }
                 .backgroundPreferenceValue(NewestReplyKey.self) { newest in
                     Color.clear
-                        // The list has to know its rows first.
-                        .onChange(of: newest != nil, initial: true) { Task { newest?.show(list) } }
+                        // The list has to know its rows first. Another thread begins at its newest reply as well.
+                        .onChange(of: newest?.thread, initial: true) { Task { newest?.show(list) } }
                         .onChange(of: followed) { Task { withAnimation { newest?.show(list) } } }
                         .onChange(of: room) { before, now in
                             if now < before { Task { withAnimation { newest?.show(list) } } }

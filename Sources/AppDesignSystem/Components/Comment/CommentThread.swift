@@ -28,16 +28,19 @@ public struct CommentThread<Comments: RandomAccessCollection, Row: View>: View w
 
     /// Every row says it, because a list makes only those that are seen.
     private var newest: NewestReply? {
-        comments.last.map { last in NewestReply(id: last.id) { $0.scrollTo(last.id, anchor: .bottom) } }
+        guard let first = comments.first, let last = comments.last else { return nil }
+        return NewestReply(id: last.id, thread: first.id) { $0.scrollTo(last.id, anchor: .bottom) }
     }
 }
 
 /// The last comment of a thread, and how the list around it scrolls there.
 struct NewestReply: Equatable {
     let id: AnyHashable
+    /// The comment that it answers.
+    let thread: AnyHashable
     let show: (ScrollViewProxy) -> Void
 
-    static func == (one: NewestReply, other: NewestReply) -> Bool { one.id == other.id }
+    static func == (one: NewestReply, other: NewestReply) -> Bool { (one.id, one.thread) == (other.id, other.thread) }
 }
 
 struct NewestReplyKey: PreferenceKey {
