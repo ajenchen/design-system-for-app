@@ -34,6 +34,78 @@
       "detail": "提示關掉以後，頁面要跟這裡一樣：沒有空的卡片，也沒有空白。",
       "only": "test",
       "waitFor": "借用中"
+    },
+    {
+      "id": "trial-bar-image",
+      "title": "試驗：trial-bar-image",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-outside",
+      "title": "試驗：trial-bar-outside",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-inside",
+      "title": "試驗：trial-bar-inside",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-own",
+      "title": "試驗：trial-bar-own",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-system",
+      "title": "試驗：trial-bar-system",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-plain",
+      "title": "試驗：trial-bar-plain",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-full-image",
+      "title": "試驗：trial-full-image",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-full-outside",
+      "title": "試驗：trial-full-outside",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-full-inside",
+      "title": "試驗：trial-full-inside",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-full-own",
+      "title": "試驗：trial-full-own",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-full-system",
+      "title": "試驗：trial-full-system",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-full-plain",
+      "title": "試驗：trial-full-plain",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
     }
   ]
 }
