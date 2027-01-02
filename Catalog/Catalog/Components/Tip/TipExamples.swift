@@ -7,6 +7,7 @@ enum TipExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "inline": InlineTip()
+        case "without": InlineTip(hasTip: false)
         case "popover": PopoverTip()
         case "title-bar": TitleBarTip()
         default: MissingExample(id: id)
@@ -37,19 +38,25 @@ private struct FilterTip: Tip {
 }
 
 private struct InlineTip: View {
+    private let hasTip: Bool
     @State private var tip = ReminderTip()
 
-    init() { _ = TipStore.isReady }
+    init(hasTip: Bool = true) {
+        self.hasTip = hasTip
+        _ = TipStore.isReady
+    }
 
     var body: some View {
         List {
-            Section {
-                // The list draws the card. In light the tip itself has the grey of the page: “use the grouped background
-                // colors … when you have a grouped table view”,
-                // https://developer.apple.com/design/human-interface-guidelines/color
-                TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
-                    .tipBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+            if hasTip {
+                Section {
+                    // The list draws the card. In light the tip itself has the grey of the page: “use the grouped
+                    // background colors … when you have a grouped table view”,
+                    // https://developer.apple.com/design/human-interface-guidelines/color
+                    TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
+                        .tipBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
             }
             Section("借用中") {
                 ForEach(SampleData.onLoan("projector", "tripod", "microphone")) { EquipmentRow(item: $0) }

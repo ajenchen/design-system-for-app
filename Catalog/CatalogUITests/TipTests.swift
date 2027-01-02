@@ -1,7 +1,7 @@
 import SpecRecorderTesting
 import XCTest
 
-/// A tip on a button in the title bar, and a page whose tip somebody has closed.
+/// A tip on a button in the title bar, and one in a list, until somebody closes it.
 @MainActor
 final class TipTests: XCTestCase {
     override func setUp() async throws {
@@ -20,17 +20,28 @@ final class TipTests: XCTestCase {
         XCTAssertTrue(app.window.frame.insetBy(dx: -1, dy: -1).contains(tip.frame), "\(tip.frame) is not all on the screen")
     }
 
-    /// The list draws the card of a tip. Nobody may see that card empty.
+    /// The list draws the card of a tip, and the tip fills it. Once it is closed the page is as one that never had a tip:
+    /// no empty card, and no room between the title and the first list.
     func testClosedTipLeavesNoRow() throws {
         try skipUnlessWanted("tip-inline", in: "Tip")
-        let app = try ScreenRecorder("tip-inline-test", scene: "Tip/inline").app
+        let recorder = try ScreenRecorder("tip-inline-test", scene: "Tip/without"), app = recorder.app
+        let title = app.staticTexts["借用中"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 20), app.debugDescription)
+        pause(1)
+        let without = title.frame, rows = app.cells.count
+        try recorder.restart(scene: "Tip/inline")
         let tip = app.cells.containing(.any, identifier: "TipView").firstMatch
         XCTAssertTrue(tip.waitForExistence(timeout: 30), "There is no tip")
-        let place = tip.frame, rows = app.cells.count
+        pause(1)
+        let words = tip.descendants(matching: .any).matching(identifier: "TipView").firstMatch.frame
+        print("TIP in a list \(words), its card \(tip.frame), title below \(title.frame), without a tip \(without)")
+        XCTAssertEqual(words.minX, tip.frame.minX, accuracy: 0.5, "The card has a margin of its own")
+        XCTAssertEqual(words.width, tip.frame.width, accuracy: 0.5, "The card has a margin of its own")
         tip.buttons["關閉"].firstMatch.tap()
         XCTAssertTrue(tip.waitForNonExistence(timeout: 10), "The tip stays")
         pause(1)
-        XCTAssertEqual(app.cells.count, rows - 1, app.debugDescription)
-        XCTAssertLessThan(app.staticTexts["借用中"].firstMatch.frame.minY, place.midY, "There is still room for the tip")
+        print("TIP closed, title \(title.frame)")
+        XCTAssertEqual(app.cells.count, rows, app.debugDescription)
+        XCTAssertEqual(title.frame.minY, without.minY, accuracy: 0.5, "There is still room for the tip")
     }
 }

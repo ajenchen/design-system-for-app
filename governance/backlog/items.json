@@ -117,7 +117,7 @@
       "title": "發版前的最後清理",
       "status": "done",
       "evidence": ["npm run ios:clean -- --release 在 PR 1 的最後一個提交：0 處，不是就不合併", "node scripts/ios/account.mjs --measure：每一種弄壞的都找到，量得到的檢查都至少有一種只有它找得到；檢查在 a93147a6 從 23 道收成 11 道，後來沒有再拿掉"],
-      "notes": "沒看過的人答了規則的題目；暫時的試驗拿掉了；搖一搖在清單、面板裡、搜尋結束後都會問；iosfaults 看完：拿掉 sorted-table，改寫 small-button，加 tip-in-toolbar，其他還是壞的，留著。每道檢查留著的理由在 scripts/ios/checks.json。",
+      "notes": "沒看過的人答了規則的題目；暫時的試驗拿掉了；搖一搖在清單、面板裡、搜尋結束後都會問；iosfaults 看完：拿掉 sorted-table，改寫 small-button，其他還是壞的，留著。每道檢查留著的理由在 scripts/ios/checks.json。",
       "doneRef": "https://github.com/ajenchen/design-system-for-app/pull/1"
     },
     {
