@@ -12,7 +12,7 @@
 | 一列的動作 | `.contextMenu`，長按 | Context menus：「A context menu provides access to functionality that’s directly related to an item, without cluttering the interface」 |
 | 一列最常用的動作 | `.swipeActions`，哪一邊放什麼見 `List.spec.md` | 模擬器的畫面：`messages-swipe-right` |
 | 主要動作 | 直接放按鈕 | Pull-down buttons：「A view’s primary actions need to be easily discoverable, so you don’t want to hide them in a pull-down button」 |
-| 只有一兩個動作 | 直接放按鈕，標題列也是，不為了它們放「更多」 | Pull-down buttons：「listing a minimum of three items can help the interaction feel worthwhile. If you need to list only one or two items, consider using alternative components to present them, such as buttons」；[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Try to include all actions in the toolbar if possible, and only add this menu if you really need it」 |
+| 只有一兩個動作 | 直接放按鈕，標題列也是，不為了它們放「更多」。每一列後面的「⋯」見 Comment 規格 | Pull-down buttons：「listing a minimum of three items can help the interaction feel worthwhile. If you need to list only one or two items, consider using alternative components to present them, such as buttons」；[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Try to include all actions in the toolbar if possible, and only add this menu if you really need it」 |
 | 選項多到要捲 | 見 `SelectionList.spec.md` | Pull-down buttons：「listing too many items in a pull-down button’s menu can slow people down」 |
 
 ## 怎麼用
@@ -70,7 +70,7 @@ List { … }
 // 從一列：記住是哪一筆，確認框加在那一列上，不加在整份清單。
 ItemRow(item.name)
     .contextMenu { Button("刪除", systemImage: "trash", role: .destructive) { deleting = item } }
-    .swipeActions { Button("刪除", systemImage: "trash") { deleting = item }.tint(.red) }   // 沒有 role，那一列才會留著等人回答
+    .swipeActions { Button("刪除", systemImage: "trash") { deleting = item }.tint(.red) }   // 沒有 role，確認框才會出現
     .confirmationDialog("要刪除\(item.name)嗎？", isPresented: isDeleting(item), titleVisibility: .visible) { … }
 ```
 
