@@ -72,6 +72,8 @@ export type Fault = Example & {
   native: string
   /** What the library does instead. */
   instead: string
+  /** What Apple writes about the way of the library, with the page. Also what of it does not fit. */
+  apple?: string
   /** The components that do. */
   usedBy: string[]
   /** The version of iOS in which somebody saw it. */

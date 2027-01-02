@@ -386,9 +386,14 @@ const unnamed = ofFaults((set) => faultsOf(set).flatMap(({ id, usedBy, still }) 
   ...usedBy.filter((name) => !named.get(name)?.has(exampleName(faultSet, id))).map((name) => ({ id, fault: `${name} 的規格和程式都沒有寫 ${exampleName(faultSet, id)}` })),
   ...(still?.what || hasTest(still ?? '') ? [] : [{ id, fault: still ? `沒有 ${still} 這個測試` : '沒有 still：iOS 修好了，也沒有東西會紅' }]),
 ]))
-/** What the user decided is about faults that are there. What a specification says instead stands in the row with the fault. */
+/**
+ * What the user decided is about faults that are there. What a specification says instead stands in the row with the fault.
+ * He keeps our way where it fits what Apple writes, so its sentence stands there too. Whether Apple says it: `--quotes`.
+ */
 const wrongDecisions = ofFaults(({ examples, decided = [] }) => decided.flatMap(({ for: ids, words, date, spec }) => ids.flatMap((id) => {
-  if (!examples.some((one) => one.id === id)) return [{ id, fault: `使用者決定的是 ${id}，沒有這一個` }]
+  const fault = examples.find((one) => one.id === id)
+  if (!fault) return [{ id, fault: `使用者決定的是 ${id}，沒有這一個` }]
+  if (words && !/\]\(https:[^「」]+\)「/.test(fault.apple)) return [{ id, fault: '使用者說符合 iOS 定義才保留，沒有寫 Apple 的原句（apple）' }]
   const isSaid = spec ? specifications.get(spec)?.some((line) => line.includes(exampleName(faultSet, id)) && /使用者 \d{4}-\d\d-\d\d：「/.test(line)) : words && date
   return isSaid ? [] : [{ id, fault: spec ? `${spec} 規格那一列沒有使用者的話和日期` : '沒有使用者的話或日期' }]
 })))
@@ -481,7 +486,12 @@ function report(files, wanted) {
   if (old.length > 0) console.log(`basis-read.json 有 ${old.length} 行已經不在規格裡，或已經有依據，拿掉：\n${old.map((text) => `  ${text.slice(0, 100)}`).join('\n')}`)
   if (isRequired && faults.length > 0) process.exitCode = 1
 }
-const specs = (files, wanted) => files.filter(isSpec).filter(({ path }) => wanted.length === 0 || wanted.includes(owner(path)))
+const isWanted = (wanted) => ({ path }) => wanted.length === 0 || wanted.includes(owner(path))
+const specs = (files, wanted) => files.filter(isSpec).filter(isWanted(wanted))
+/** What Apple writes about each fault, on the lines where it stands. */
+const sentencesOf = ({ lines, ...file }) => ({
+  ...file, lines: lines.map((line) => /^\s*"apple": /.test(line) ? JSON.parse(`{${line.trim().replace(/,$/, '')}}`).apple : ''),
+})
 
 // The proof that it finds them
 
@@ -623,7 +633,7 @@ function breakFaults(files) {
     return faultsIn([{ path, lines: JSON.stringify(set, undefined, 2).split('\n') }])
   }
   const cases = [[() => {}, 0], [(one) => { one.seen = '27.2' }, 1], [(one) => { one.usedBy.push('Tag') }, 1], [(one) => { delete one.still }, 1], [(one) => { one.still = 'testNothing' }, 1],
-    [(_, set) => { set.decided.push({ for: ['nothing'], words: '好', date: '2027-01-02' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], words: '好' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], spec: 'Tag' }) }, 1]]
+    [(_, set) => { set.decided.push({ for: ['nothing'], words: '好', date: '2027-01-02' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], words: '好' }) }, 1], [(one, set) => { set.decided.push({ for: [one.id], spec: 'Tag' }) }, 1], [(one) => { one.apple = 'Apple 有寫' }, 1]]
   const line = '| 名稱 | iosfaults-nothing、iosfaults-field-name |'
   return [
     ...cases.flatMap(([change, wanted], index) => (wrong(change).length === wanted ? [] : [`The places where iOS is broken, ${index}: ${wrong(change).length} instead of ${wanted}`])),
@@ -671,5 +681,8 @@ function breakRealRows(files) {
 
 const wanted = process.argv.slice(2).filter((one) => !one.startsWith('--'))
 if (process.argv.includes('--selftest')) selftest()
-else if (process.argv.includes('--quotes')) await checkQuotes(specs(readFiles(), wanted))
+else if (process.argv.includes('--quotes')) {
+  const files = readFiles()
+  await checkQuotes([...specs(files, wanted), ...files.filter(isFaultSet).filter(isWanted(wanted)).map(sentencesOf)])
+}
 else report(readFiles(), wanted)

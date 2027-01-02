@@ -59,7 +59,7 @@ List(found) { … }
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 打開的 iPhone Duo，分割畫面裡縮小範圍 | SegmentedControl 固定在清單上面，開始打字才出現；iPhone 和 iPad 照用 `.searchScopes` | 有：`.searchScopes` | iOS 把它排得比清單寬，左右兩邊被切掉 | iOS 壞掉：iosfaults-search-scopes |
+| 打開的 iPhone Duo，分割畫面裡縮小範圍 | SegmentedControl 固定在清單上面，開始搜尋才出現；iPhone 和 iPad 照用 `.searchScopes` | 有：`.searchScopes` | iOS 把它排得比清單寬，左右兩邊被切掉 | iOS 壞掉：iosfaults-search-scopes |
 
 ## 無障礙
 

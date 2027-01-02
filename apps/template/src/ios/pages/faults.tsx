@@ -1,7 +1,7 @@
 import type { StoryObj } from '@storybook/react-vite'
 import { aboutStoryId, devices, devicesOf, exampleStoryId, faultSet, isProof, isFromTest, isRepair, repairOf, walkOf, type Decided, type Example, type Fault } from '../graph.ts'
 import { components } from './library.ts'
-import { Facts, JumpLink, Page, Picture, StoryLink } from './parts.tsx'
+import { Facts, JumpLink, Page, Picture, StoryLink, type Fact } from './parts.tsx'
 import { Inline } from './Prose.tsx'
 
 const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後', written: '打完字以後', chosen: '選了三列以後' }
@@ -16,7 +16,7 @@ function Decision({ of: decision }: { of?: Decided }) {
 /** One place where iOS is broken: how it looks there, and what the library does instead. */
 function FaultSection({ fault }: { fault: Fault }) {
   const repair = examples.find(({ id }) => id === repairOf(fault.id))
-  const { id, title, detail, native, instead, usedBy, seen, look = 'standard' } = fault
+  const { id, title, detail, native, instead, apple, usedBy, seen, look = 'standard' } = fault
   return (
     <section id={id} data-document-level={2} className="document-flow">
       <h2 className="document-h2">{title}</h2>
@@ -41,6 +41,7 @@ function FaultSection({ fault }: { fault: Fault }) {
         facts={[
           ['iOS 的寫法', <Inline about="iOS">{native}</Inline>],
           ['我們改用', <Inline>{instead}</Inline>],
+          ...(apple ? [['Apple 怎麼寫', <Inline>{apple}</Inline>] as Fact] : []),
           ['使用者的決定', <Decision of={set?.decided?.find(({ for: ids }) => ids.includes(id))} />],
           ['看到的版本', `iOS ${seen}`],
           ['用在', usedBy.map((name, index) => (
