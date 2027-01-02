@@ -94,4 +94,48 @@ final class CommentTests: XCTestCase {
         shown.close()
         return places.frames
     }
+
+    @Observable
+    final class Talk {
+        var answered: String?
+        var drafts: [String?: String] = [:]
+    }
+
+    private struct Answering: View {
+        @Bindable var talk: Talk
+
+        var body: some View {
+            List { Text("鑰匙在東館櫃台。") }
+                .replyThread(item: $talk.answered) { _ in Text("還需要帶什麼嗎？") }
+                .safeAreaBar(edge: .bottom) {
+                    let draft = Binding { [answered = talk.answered] in
+                        talk.drafts[answered] ?? ""
+                    } set: { [answered = talk.answered] in
+                        talk.drafts[answered] = $0
+                    }
+                    CommentComposer(text: draft, isReply: talk.answered != nil) {}
+                }
+        }
+    }
+
+    /// Somebody goes back while letters are still composed, such as those of 注音. They are no new comment for everybody,
+    /// also when the keyboard ends them later.
+    func testLettersStayInTheirReply() throws {
+        let talk = Talk(), shown = try Shown(Answering(talk: talk))
+        defer { shown.close() }
+        talk.answered = "1"
+        func field() -> UITextView? { shown.all(UITextView.self).first(where: \.isFirstResponder) }
+        XCTAssertTrue(Shown.waits { field() != nil }, "Nobody can write a reply")
+        let view = try XCTUnwrap(field())
+        view.insertText("帶")
+        view.setMarkedText("ㄧㄢ", selectedRange: NSRange(location: 2, length: 0))
+        XCTAssertTrue(Shown.waits { talk.drafts["1"]?.hasPrefix("帶") == true }, "\(talk.drafts)")
+        talk.answered = nil
+        Shown.wait(0.5)
+        view.unmarkText()
+        Shown.wait(0.5)
+        XCTAssertEqual(talk.drafts[nil] ?? "", "", "A new comment begins with letters of the reply")
+        XCTAssertEqual(view.text, "", "The field still shows them")
+        XCTAssertTrue(talk.drafts["1"]?.hasPrefix("帶") == true, "\(talk.drafts)")
+    }
 }
