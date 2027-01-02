@@ -136,12 +136,10 @@ struct ReportsList: View {
                 }
             } else {
                 MoreMenu {
-                    ForEach(Order.allCases) { one in
-                        Toggle(isOn: Binding { order == one } set: { _ in withAnimation { choose(one) } }) {
-                            Text(one.rawValue)
-                            if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
-                        }
+                    Picker("排序方式", selection: $order.animation()) {
+                        ForEach(Order.allCases) { Text($0.rawValue) }
                     }
+                    .pickerStyle(.inline)
                 }
                 // In the middle column iOS puts the field above the list on iPhone too, and hides it when the app opens.
                 // Settings has it at the bottom on iPhone and iPhone Duo, and above the list on iPad: signin-settings.
@@ -199,6 +197,7 @@ struct ReportsList: View {
             reports.removeAll { chosen.contains($0.id) }
             editMode = .inactive
         }
+        undos = []
     }
 
     private func finish() {
