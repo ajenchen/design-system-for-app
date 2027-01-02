@@ -34,7 +34,6 @@ private struct ReplyThread<Item, Thread: View>: ViewModifier {
                             .environment(\.isReplyThread, true)
                             .onTapGesture {}
                     }
-                    .columnMargins()
                     .modifier(EndsAtNewest())
                     // A blurred page behind the thread: https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios
                     .scrollContentBackground(.hidden)

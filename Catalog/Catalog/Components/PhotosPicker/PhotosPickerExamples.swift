@@ -135,9 +135,6 @@ private struct PhotoMessage: View {
             }
         }
         .columnMargins()
-        .safeAreaPadding(.bottom)
-        .scrollDismissesKeyboard(.interactively)
-        .modifier(GoesToNewest(newest: sent.last?.id))
         .safeAreaBar(edge: .bottom) {
             CommentComposer(text: $text, send: send) {
                 AddPhotosMenu("加入照片") { files in

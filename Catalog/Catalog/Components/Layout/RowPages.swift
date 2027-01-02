@@ -55,7 +55,6 @@ struct RowsFromTop: View {
     var chosen: Binding<Set<String>>?
 
     @State private var messages = RowMessage.all
-    @State private var undos: [Undo] = []
 
     var body: some View {
         NavigationStack {
@@ -67,7 +66,7 @@ struct RowsFromTop: View {
                 }
             }
             .navigationTitle("訊息")
-            .undoButton($undos) { EditListButton() }
+            .toolbar { EditListButton() }
         }
         .environment(\.layoutDirection, direction)
     }
@@ -83,19 +82,7 @@ struct RowsFromTop: View {
             }
         }
         .onMove { messages.move(fromOffsets: $0, toOffset: $1) }
-        .onDelete(perform: delete)
-    }
-
-    /// Nobody is asked, because it can be taken back: Alert.spec.md. The rows that were moved meanwhile stay where they
-    /// are.
-    private func delete(_ places: IndexSet) {
-        let gone = places.map { (place: $0, message: messages[$0]) }
-        messages.remove(atOffsets: places)
-        undos.append(Undo("刪除") {
-            withAnimation {
-                for one in gone { messages.insert(one.message, at: min(one.place, messages.count)) }
-            }
-        })
+        .onDelete { messages.remove(atOffsets: $0) }
     }
 }
 

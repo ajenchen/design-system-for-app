@@ -8,8 +8,8 @@ enum SheetExamples: ExampleSet {
         switch id {
         case "form": Behind { BookingForm() }
         case "next-page": Behind { SharedBookingForm() }
-        case "popover": BesideItsButton { SizedHours(canClose: $0) }
-        case "popover-ios": BesideItsButton { RoomHours(canClose: $0) }
+        case "popover": BesideItsButton { $0.frame(idealWidth: 320, idealHeight: 240) }
+        case "popover-ios": BesideItsButton { $0 }
         case "pulled-ios": Behind { AskingForm() }
         default: MissingExample(id: id)
         }
@@ -72,10 +72,8 @@ private struct BookingForm: View {
 private struct SharedBookingForm: View {
     private enum Page { case people }
 
-    private static let start = [Volunteers.all[1]]
-
     @Environment(\.dismiss) private var dismiss
-    @State private var people = SharedBookingForm.start
+    @State private var people = [Volunteers.all[1]]
 
     var body: some View {
         NavigationStack {
@@ -93,7 +91,7 @@ private struct SharedBookingForm: View {
                 PeoplePicker(Volunteers.all, selection: $people, isEnabled: { $0.id != Volunteers.gone })
                     .navigationTitle("一起借的人")
             }
-            .sheetCancelButton(hasChanges: people != Self.start, question: "確定要捨棄這次借用嗎？")
+            .sheetCancelButton(hasChanges: !people.isEmpty, question: "確定要捨棄這次借用嗎？")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("確認借用", systemImage: "checkmark", role: .confirm) { dismiss() }
@@ -109,7 +107,7 @@ private struct BesideItsButton<Content: View>: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
     @State private var isShown = false
-    @ViewBuilder let card: (_ canClose: Bool) -> Content
+    @ViewBuilder let sized: (RoomHours) -> Content
 
     var body: some View {
         NavigationStack {
@@ -118,28 +116,16 @@ private struct BesideItsButton<Content: View>: View {
                 .toolbar {
                     Button("開放時間", systemImage: "clock") { isShown = true }
                         .popover(isPresented: $isShown) {
-                            card(width == .compact || height == .compact).specSurface()
+                            sized(RoomHours(canClose: width == .compact || height == .compact)).specSurface()
                         }
                 }
         }
     }
 }
 
-/// As high as its list. The title, the rows and what iOS leaves around them differ between an iPad and an iPhone Duo.
-private struct SizedHours: View {
-    let canClose: Bool
-    /// More than it needs, until the list has put its rows.
-    @State private var height: CGFloat = 400
-
-    var body: some View {
-        RoomHours(canClose: canClose) { height = $0 }.frame(idealWidth: 320, idealHeight: height)
-    }
-}
-
 private struct RoomHours: View {
     @Environment(\.dismiss) private var dismiss
     let canClose: Bool
-    var onHeightChange: (CGFloat) -> Void = { _ in }
 
     var body: some View {
         NavigationStack {
@@ -148,9 +134,6 @@ private struct RoomHours: View {
                 LabeledContent("週六", value: "10:00–16:00")
                 LabeledContent("週日", value: "休息")
             }
-            .onScrollGeometryChange(for: CGFloat.self) {
-                $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom
-            } action: { onHeightChange($1) }
             .navigationTitle("器材室")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -32,41 +32,12 @@ private func ago(minutes: Int) -> Date {
     SampleData.today.addingTimeInterval(TimeInterval(-60 * minutes))
 }
 
-/// What everybody can do with a comment, and what only its author can: Comment.spec.md.
-private struct CommentActions: View {
-    var reply: () -> Void = {}
-    var edit: (() -> Void)?
-    var delete: (() -> Void)?
-
-    var body: some View {
-        Button("回覆", systemImage: "arrowshape.turn.up.left", action: reply)
-        if let edit { Button("編輯", systemImage: "pencil", action: edit) }
-        Button("拷貝", systemImage: "document.on.document") {}
-        if let delete {
-            Divider()
-            Button("刪除", systemImage: "trash", role: .destructive, action: delete)
-        }
-    }
-}
-
-private extension View {
-    /// 「刪除」 asks at the comment. The replies to it go with it.
-    func asksToDelete(_ asks: Binding<Bool>, hasReplies: Bool = false, delete: @escaping () -> Void) -> some View {
-        let question = hasReplies ? "要刪除這則留言和它的回覆嗎？" : "要刪除這則留言嗎？"
-        return confirmationDialog(question, isPresented: asks, titleVisibility: .visible) {
-            Button("刪除留言", role: .destructive) { withAnimation(.default, delete) }
-        }
-    }
-}
-
-/// None of these has replies.
+/// 「刪除」 asks at the comment and takes it away. None of these has replies, which would go too.
 private struct MyComment: View {
     let text: AttributedString
     let date: Date
     var status = CommentStatus.posted
     var photos: [String] = []
-    /// What goes with it, such as the group that it is alone in. By itself the comment goes.
-    var delete: (() -> Void)?
 
     @State private var asks = false
     @State private var isDeleted = false
@@ -74,7 +45,11 @@ private struct MyComment: View {
     var body: some View {
         if !isDeleted {
             Comment(text, by: he, at: date, status: status) {
-                CommentActions(edit: {}, delete: { asks = true })
+                Button("回覆", systemImage: "arrowshape.turn.up.left") {}
+                Button("編輯", systemImage: "pencil") {}
+                Button("拷貝", systemImage: "document.on.document") {}
+                Divider()
+                Button("刪除", systemImage: "trash", role: .destructive) { asks = true }
             } attachments: {
                 if !photos.isEmpty {
                     AttachmentGrid {
@@ -82,8 +57,17 @@ private struct MyComment: View {
                     }
                 }
             }
-            .asksToDelete($asks) { if let delete { delete() } else { isDeleted = true } }
+            .confirmationDialog("要刪除這則留言嗎？", isPresented: $asks, titleVisibility: .visible) {
+                Button("刪除留言", role: .destructive) { withAnimation { isDeleted = true } }
+            }
         }
+    }
+}
+
+private struct OtherActions: View {
+    var body: some View {
+        Button("回覆", systemImage: "arrowshape.turn.up.left") {}
+        Button("拷貝", systemImage: "document.on.document") {}
     }
 }
 
@@ -105,38 +89,28 @@ private struct Said: Identifiable {
     }
 }
 
-/// The list goes to each new comment, as in Messages.
-struct GoesToNewest<ID: Hashable>: ViewModifier {
-    let newest: ID?
-
-    func body(content: Content) -> some View {
-        ScrollViewReader { list in
-            content.onChange(of: newest) { _, id in
-                guard let id else { return }
-                // The list has to know the new row first.
-                Task { withAnimation { list.scrollTo(id, anchor: .bottom) } }
-            }
-        }
-    }
-}
-
-/// The comments of a page, then those that somebody sends there.
+/// The comments of a page, then those that somebody sends there. The list goes to each new one, as in Messages.
 private struct Conversation<Before: View>: View {
     let sent: [Said]
     @ViewBuilder let before: Before
     var status: (Said) -> CommentStatus = { _ in .posted }
 
     var body: some View {
-        List {
-            before
-            ForEach(sent) { said in
-                MyComment(text: said.text, date: said.date, status: status(said), photos: said.photos)
+        ScrollViewReader { list in
+            List {
+                before
+                ForEach(sent) { said in
+                    MyComment(text: said.text, date: said.date, status: status(said), photos: said.photos)
+                }
+            }
+            .columnMargins()
+            .safeAreaPadding(.bottom)
+            .onChange(of: sent.last?.id) { _, id in
+                guard let id else { return }
+                // The list has to know the new row first.
+                Task { withAnimation { list.scrollTo(id, anchor: .bottom) } }
             }
         }
-        .columnMargins()
-        .safeAreaPadding(.bottom)
-        .scrollDismissesKeyboard(.interactively)
-        .modifier(GoesToNewest(newest: sent.last?.id))
     }
 }
 
@@ -167,10 +141,10 @@ private struct OneThread: View {
                 if said.author == he {
                     MyComment(text: said.text, date: said.date)
                 } else {
-                    Comment(said.text, by: said.author, at: said.date) { CommentActions() }
+                    Comment(said.text, by: said.author, at: said.date) { OtherActions() }
                 }
             }
-            Comment("場地先看好了，屋頂比中庭暗很多。", by: mu, at: ago(minutes: 32)) { CommentActions() }
+            Comment("場地先看好了，屋頂比中庭暗很多。", by: mu, at: ago(minutes: 32)) { OtherActions() }
         }
     }
 
@@ -186,12 +160,12 @@ private struct CommentPhotos: View {
     var body: some View {
         List {
             Comment("場地先看好了，屋頂比中庭暗很多。", by: mu, at: ago(minutes: 32)) {
-                CommentActions()
+                OtherActions()
             } attachments: {
                 AttachmentGrid { photo("屋頂的夜空", "moon.stars", .indigo, 4 / 3) }
             }
             Comment("上去的路這樣走。", by: cheng, at: ago(minutes: 20)) {
-                CommentActions()
+                OtherActions()
             } attachments: {
                 AttachmentGrid {
                     photo("上去的樓梯", "stairs", .amber, 3 / 4)
@@ -212,7 +186,7 @@ private struct EarlierVersions: View {
     var body: some View {
         List {
             MyComment(text: "改成星期四下午兩點集合。", date: ago(minutes: 95), status: .edited(earlier: earlier))
-            Comment("收到，我下午去確認。", by: mu, at: ago(minutes: 5)) { CommentActions() }
+            Comment("收到，我下午去確認。", by: mu, at: ago(minutes: 5)) { OtherActions() }
         }
     }
 
@@ -224,7 +198,7 @@ private struct CommentMenu: View {
         List {
             MyComment(text: "投影機的線我放回活動中心了。", date: ago(minutes: 12))
             Comment("收到，我下午去確認。", by: mu, at: ago(minutes: 5)) {
-                CommentActions()
+                OtherActions()
             }
         }
     }
@@ -232,21 +206,18 @@ private struct CommentMenu: View {
 
 private struct CommentStates: View {
     @State private var again: CommentStatus?
-    /// A group that lost its only comment goes too, or its title would stand there alone.
-    @State private var deleted: Set<String> = []
 
     var body: some View {
         List {
-            group("改過", "改成星期四下午兩點集合。", ago(minutes: 95), .edited())
-            group("傳送中", "我也去，順便拿之前借的梯子。", SampleData.today, .sending)
-            group("尚未送達", "那我負責開門。", SampleData.today, again ?? .failed(retry: sendAgain))
-        }
-    }
-
-    @ViewBuilder
-    private func group(_ title: String, _ text: AttributedString, _ date: Date, _ status: CommentStatus) -> some View {
-        if !deleted.contains(title) {
-            Section(title) { MyComment(text: text, date: date, status: status) { deleted.insert(title) } }
+            Section("改過") {
+                MyComment(text: "改成星期四下午兩點集合。", date: ago(minutes: 95), status: .edited())
+            }
+            Section("傳送中") {
+                MyComment(text: "我也去，順便拿之前借的梯子。", date: SampleData.today, status: .sending)
+            }
+            Section("尚未送達") {
+                MyComment(text: "那我負責開門。", date: SampleData.today, status: again ?? .failed(retry: sendAgain))
+            }
         }
     }
 
@@ -262,19 +233,19 @@ private struct CommentStates: View {
 private struct ChairTalk: View {
     var body: some View {
         Comment("星期五有人可以幫忙搬椅子嗎？大概二十張。", by: mu, at: ago(minutes: 50)) {
-            CommentActions()
+            OtherActions()
         }
         Comment("我可以，下班以後過去。", by: cheng, at: ago(minutes: 41)) {
-            CommentActions()
+            OtherActions()
         }
         Comment("椅子在西館櫃台後面的倉庫，鑰匙跟櫃台拿。", by: mu, at: ago(minutes: 38)) {
-            CommentActions()
+            OtherActions()
         }
-        Comment("推車我借好了，一次可以放八張。", by: cheng, at: ago(minutes: 33)) { CommentActions() }
+        Comment("推車我借好了，一次可以放八張。", by: cheng, at: ago(minutes: 33)) { OtherActions() }
         MyComment(text: "那我們走後面的斜坡，不要走樓梯。", date: ago(minutes: 30))
-        Comment("後門六點會鎖，要先跟管理員說。", by: mu, at: ago(minutes: 27)) { CommentActions() }
-        Comment("我去說，順便借延長線。", by: cheng, at: ago(minutes: 21)) { CommentActions() }
-        Comment("椅子擺成四排，中間留走道。", by: mu, at: ago(minutes: 16)) { CommentActions() }
+        Comment("後門六點會鎖，要先跟管理員說。", by: mu, at: ago(minutes: 27)) { OtherActions() }
+        Comment("我去說，順便借延長線。", by: cheng, at: ago(minutes: 21)) { OtherActions() }
+        Comment("椅子擺成四排，中間留走道。", by: mu, at: ago(minutes: 16)) { OtherActions() }
         MyComment(text: "好，我把位置畫在白板上。", date: ago(minutes: 8))
     }
 }
@@ -291,6 +262,7 @@ private struct SendingComment: View {
         } status: { said in
             states[said.id] ?? .sending
         }
+        .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom) {
             CommentComposer(text: $text) {
                 let said = Said.now(text), fails = !sent.count.isMultiple(of: 2)
@@ -319,6 +291,7 @@ private struct WritingComment: View {
         Conversation(sent: sent) {
             ChairTalk()
         }
+        .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom) {
             CommentComposer(text: $text) {
                 sent.append(.now(text, photos: photos))
@@ -364,7 +337,7 @@ private struct OwnComment: View {
 
     var body: some View {
         Conversation(sent: sent) {
-            Comment("星期六要準備什麼？", by: mu, at: ago(minutes: 15)) { CommentActions() }
+            Comment("星期六要準備什麼？", by: mu, at: ago(minutes: 15)) { OtherActions() }
         }
         .safeAreaBar(edge: .bottom) {
             CommentComposer(text: $text) {
@@ -387,29 +360,21 @@ private struct Answering: View {
         ],
         [Said(id: "3", author: mu, date: ago(minutes: 9), text: "鑰匙在東館櫃台，找值班的人拿。")],
     ]
-    /// What is written for everybody, and for each thread what is written there. In one place for both, words for
-    /// everybody would be sent as a reply.
-    @State private var drafts: [String?: String] = [:]
-    /// The first comment of the thread.
+    @State private var text = ""
     @State private var answered: String?
-    @State private var newest: String?
     @State private var edited: String?
     @State private var words = ""
-    @State private var asked: String?
 
     var body: some View {
         List {
             ForEach(talks, id: \.first?.id) { talk in
                 CommentThread(talk) { said in
                     Comment(said.text, by: said.author, at: said.date, status: status(of: said)) {
-                        let isOwn = said.author == he
-                        CommentActions(
-                            reply: { answered = talk.first?.id }, edit: isOwn ? { edit(said) } : nil,
-                            delete: isOwn ? { asked = said.id } : nil
-                        )
-                    }
-                    .asksToDelete(asks(about: said), hasReplies: talk.count > 1 && talk.first?.id == said.id) {
-                        delete(said)
+                        if said.author == he {
+                            Button("編輯", systemImage: "pencil") { edit(said) }
+                        } else {
+                            Button("回覆", systemImage: "arrowshape.turn.up.left") { answered = said.id }
+                        }
                     }
                     .disabled(edited != nil && edited != said.id)
                 }
@@ -417,15 +382,12 @@ private struct Answering: View {
         }
         .columnMargins()
         .replyThread(item: $answered) { id in
-            CommentThread(talks.first { $0.first?.id == id } ?? []) { said in
+            CommentThread(talks.first { talk in talk.contains { $0.id == id } } ?? []) { said in
                 Comment(said.text, by: said.author, at: said.date, status: said.status)
             }
         }
-        .safeAreaPadding(.bottom)
-        .scrollDismissesKeyboard(.interactively)
-        .modifier(GoesToNewest(newest: newest))
         .safeAreaBar(edge: .bottom) {
-            CommentComposer(text: $drafts[answered, default: ""], isReply: answered != nil, send: send) {
+            CommentComposer(text: $text, isReply: answered != nil, send: send) {
                 Button("加入照片", systemImage: "plus") {}
             }
             .disabled(edited != nil)
@@ -436,20 +398,6 @@ private struct Answering: View {
     private func status(of said: Said) -> CommentStatus {
         guard said.id == edited else { return said.status }
         return .editing($words, earlier: said.earlier, send: saveEdit) { edited = nil }
-    }
-
-    private func asks(about said: Said) -> Binding<Bool> {
-        Binding { asked == said.id } set: { if !$0 { asked = nil } }
-    }
-
-    /// With the first one the whole thread goes.
-    private func delete(_ said: Said) {
-        guard let talk = talks.firstIndex(where: { talk in talk.contains { $0.id == said.id } }) else { return }
-        if talks[talk].first?.id == said.id {
-            talks.remove(at: talk)
-        } else {
-            talks[talk].removeAll { $0.id == said.id }
-        }
     }
 
     private func edit(_ said: Said) {
@@ -470,16 +418,14 @@ private struct Answering: View {
 
     /// A reply goes below the others, everything else to the end.
     private func send() {
-        let said = Said.now(drafts[answered, default: ""])
         withAnimation {
-            if let talk = talks.firstIndex(where: { $0.first?.id == answered }) {
-                talks[talk].append(said)
+            if let talk = talks.firstIndex(where: { talk in talk.contains { $0.id == answered } }) {
+                talks[talk].append(.now(text))
             } else {
-                talks.append([said])
+                talks.append([.now(text)])
             }
         }
-        drafts[answered] = nil
+        text = ""
         answered = nil
-        newest = said.id
     }
 }

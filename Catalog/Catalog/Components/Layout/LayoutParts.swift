@@ -18,7 +18,7 @@ struct RowsOfIOS: View {
             } icon: {
                 Image(systemName: "videoprojector")
             }
-            Label("三腳架", systemImage: "camera.aperture")
+            Label("三腳架", systemImage: "videoprojector")
             Toggle(isOn: $isOn) {
                 Text("到期提醒")
                 Text("前一天\(SampleData.time(9))")
@@ -56,14 +56,14 @@ struct RowsOfLibrary: View {
 
     var body: some View {
         List {
-            ItemRow("投影機", subtitle: "東館櫃台") { symbol("videoprojector") }
-            ItemRow("三腳架") { symbol("camera.aperture") }
+            ItemRow("投影機", subtitle: "東館櫃台") { symbol }
+            ItemRow("三腳架") { symbol }
             Toggle(isOn: $isOn) { ItemRow("到期提醒", subtitle: "前一天\(SampleData.time(9))") }
             Toggle(isOn: $isOn) { ItemRow(longText) }
         }
     }
 
-    private func symbol(_ name: String) -> some View { Avatar(.symbol(name), shape: .thing, size: .inline) }
+    private var symbol: some View { Avatar(.symbol("videoprojector"), shape: .thing, size: .inline) }
 }
 
 struct FieldAtBottom: View {
