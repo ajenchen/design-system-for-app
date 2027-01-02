@@ -14,7 +14,6 @@ struct RowStack<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.editMode) private var editMode
     @Environment(\.isInRow) private var isInRow
-    @ListAround private var list
     @Environment(\.isRowEndHidden) private var isRowEndHidden
 
     /// - Parameter isUnread: In a list of what people receive and have to read: every row leaves room for the dot, and
@@ -33,10 +32,7 @@ struct RowStack<Content: View>: View {
                 // The grip stands at the end alone, as in iOS.
                 .environment(\.isRowEndHidden, isRowEndHidden || isEditing && cell.hasGrip)
         }
-        .overlay(alignment: Alignment(horizontal: .leading, vertical: .rowTouch)) {
-            if isUnread == true, UnreadDot.inset(in: list) > 0 { UnreadDot() }
-        }
-        .padding(.leading, isUnread == nil ? 0 : UnreadDot.inset(in: list))
+        .modifier(UnreadRoom(isUnread: isUnread))
         .onGround(of: $cell)
         .specRow(placement: "\(arrangement)", reason: reason, line: .rowName)
         .rowAccessories(at: arrangement == .centered || isInRow ? nil : .rowTouch)

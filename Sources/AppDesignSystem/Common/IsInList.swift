@@ -19,10 +19,11 @@ struct ListAround: DynamicProperty {
     @Environment(\.listEnvironment) private var said
     @State private var last = Answer()
 
-    var wrappedValue: UIListEnvironment { last.list }
-
-    func update() {
+    /// Not in `update()`: what is only read there does not reach a row that a list takes apart before it makes the cell, and
+    /// that row had no dot and no room for it: `testRowIsTheSameWithoutALink`.
+    var wrappedValue: UIListEnvironment {
         if said != .unspecified { last.list = said }
+        return last.list
     }
 }
 
