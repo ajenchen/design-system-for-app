@@ -89,6 +89,34 @@ final class FirstRowTests: XCTestCase {
         XCTAssertFalse(app.buttons["標示為已處理"].exists, "Somebody can change what they no longer see")
     }
 
+    /// What was done to other reports before can be taken back after something was deleted, and brings nothing back that is
+    /// gone.
+    func testDeletingKeepsWhatCanBeTakenBack() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad"], iphone: false)
+        let app = try ScreenRecorder("list-reports-taken-back", scene: "List/reports").app
+        let marked = app.row("大門關不緊"), deleted = app.row("樓梯的燈一直閃")
+        let says = { (words: String) in
+            marked.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.exists
+        }
+        XCTAssertTrue(marked.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(says("還沒處理"), app.debugDescription)
+        for (row, button) in [(marked, "標示為已處理"), (deleted, "刪除")] {
+            app.buttons["編輯"].firstMatch.tap()
+            row.tap()
+            XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
+            app.buttons[button].firstMatch.tap()
+            if row == marked { XCTAssertTrue(becomesTrue { says("已處理") }, app.debugDescription) }
+        }
+        XCTAssertTrue(app.staticTexts["要刪除1件通報嗎？"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons.matching(NSPredicate(format: "label == '刪除'")).onTop.tap()
+        XCTAssertTrue(becomesTrue { !deleted.exists }, app.debugDescription)
+        let undo = app.buttons["還原標示"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "Deleting took the way back: \(app.debugDescription)")
+        undo.tap()
+        XCTAssertTrue(becomesTrue { says("還沒處理") }, app.debugDescription)
+        XCTAssertFalse(deleted.exists, "What was deleted for good is back")
+    }
+
     private func fold(_ recorder: ScreenRecorder, around page: XCUIElement) throws {
         let app = recorder.app
         // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
