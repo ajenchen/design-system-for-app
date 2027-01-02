@@ -109,6 +109,15 @@ jobs:
           NAMES: ${{ matrix.part.names }}
           DEVICES: ${{ matrix.part.devices }}
 
+      # Temporary: on a Mac that is there already.
+      - name: What only iOS can tell without a screen
+        if: always() && matrix.part.artifact == 'now'
+        run: |
+          [ ! -f build/test.log ] || mv build/test.log build/test-recorded.log
+          bash scripts/ios/test.sh -only-testing:LibraryTests/UndoTests -only-testing:LibraryTests/ComposingTrial || failed=1
+          grep -hE "COVERED|COMPOSING" build/test.log || true
+          exit ${failed:-0}
+
       - name: The network as it was
         if: always() && (contains(matrix.part.names, 'system-screens-offline') || contains(matrix.part.names, 'system-screens-unreachable'))
         run: scripts/ios/network.sh stop

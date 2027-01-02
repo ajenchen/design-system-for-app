@@ -54,6 +54,8 @@ final class UndoTests: XCTestCase {
         XCTAssertFalse(again.exists, "A tap opens no menu")
         undo.press(forDuration: 1)
         XCTAssertTrue(again.waitForExistence(timeout: 5), "A long press opens the menu")
+        print("TRIAL undo-menu: \(app.buttons.allElementsBoundByIndex.map { "\($0.label) \($0.frame) \($0.isHittable)" })")
+        try recorder.shoot("long-press")
         again.tap()
         XCTAssertTrue(last.waitForNonExistence(timeout: 5), "It is done again")
         undo.tap()
@@ -61,8 +63,11 @@ final class UndoTests: XCTestCase {
         undo.tap()
         XCTAssertTrue(first.waitForExistence(timeout: 5), "So is the first one")
         XCTAssertTrue(again.waitForExistence(timeout: 5) && again.isEnabled, "What was taken back can be done again")
+        try recorder.shoot("only-again")
         again.tap()
         pause(1)
+        print("TRIAL undo-menu, only again: \(app.buttons.allElementsBoundByIndex.map { "\($0.label) \($0.frame) \($0.isHittable)" })")
+        try recorder.shoot("only-again-tapped")
         // What is in the menu that opened has the name of the button, and lies on top.
         app.buttons.matching(identifier: "重做移除").onTop.tap()
         XCTAssertTrue(first.waitForNonExistence(timeout: 5), "The first one is done again first")
@@ -93,10 +98,12 @@ final class UndoTests: XCTestCase {
         let (before, place) = (share.frame, undo.frame)
         let isApart = place.maxX + 8 < before.minX || place.maxY + 8 < before.minY
         XCTAssertTrue(isApart, "Before the other one, and apart from it: \(place), \(before)")
+        for one in [undo, share] { print("TRIAL undo-reads: \(try one.snapshot().dictionaryRepresentation)") }
         XCTAssertEqual(undo.value as? String, share.value as? String, "It reads as the other one does")
         undo.tap()
         let again = app.buttons["重做歸還"].firstMatch
         XCTAssertTrue(again.waitForExistence(timeout: 5), "It stays")
+        print("TRIAL undo-reads, only again: \(try again.snapshot().dictionaryRepresentation)")
         for (now, was) in [(again.frame, place), (share.frame, before)] {
             XCTAssertEqual(now.midX, was.midX, accuracy: 1, "Both stay where they are")
             XCTAssertEqual(now.midY, was.midY, accuracy: 1, "Both stay where they are")
