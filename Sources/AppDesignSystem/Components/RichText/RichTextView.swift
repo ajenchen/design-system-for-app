@@ -40,6 +40,9 @@ struct RichTextView: UIViewRepresentable {
         NotificationCenter.default.addObserver(
             view, selector: #selector(TextView.stepBegins), name: .NSUndoManagerDidOpenUndoGroup, object: nil
         )
+        for name in [Notification.Name.NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
+            NotificationCenter.default.addObserver(view, selector: #selector(TextView.stepEnds), name: name, object: nil)
+        }
         return view
     }
 
@@ -278,7 +281,6 @@ final class TextView: UITextView {
             guard let self else { return }
             let all = NSRange(location: 0, length: textStorage.length)
             change { self.put(words, in: all, cursor: cursor, look: look) }
-            delegate?.textViewDidChange?(self)
         }
         // Only now: when the text changes and no step is open, iOS forgets all of them.
         edit()
@@ -296,6 +298,12 @@ final class TextView: UITextView {
         guard takesTextAlong, step.object as? UndoManager === undoManager else { return }
         takesTextAlong = false
         change(isNext: true) {}
+    }
+
+    /// Something was taken back or done again, and all of it is there.
+    @objc func stepEnds(_ step: Notification) {
+        guard step.object as? UndoManager === undoManager else { return }
+        (delegate as? RichTextModel)?.stepEnds()
     }
 
     /// - Parameter look: How what is typed next looks. It does not belong to a link.
@@ -767,22 +775,33 @@ extension RichTextModel: UITextViewDelegate {
         view.addSpace()
     }
 
+    /// What comes back is arranged already, and a marker in it stays as it was written. On the way the text is one that
+    /// nobody has written: told of it, the app gives it back, and then iOS has no step left in the middle of one and stops
+    /// the app. So `stepEnds` tells it.
     func textViewDidChange(_ view: UITextView) {
-        guard let view = self.view, !isRewritten else { return }
+        guard let view = self.view, !isRewritten, !isStep else { return }
         if view.markedTextRange == nil {
             view.forgetHiddenLook()
-            // Outside of a step it would make iOS forget all of them, and what comes back is arranged already.
-            if !isStep, view.undoManager?.groupingLevel != 0 { view.arrangeLists(isOurs: false) }
+            // Outside of a step it would make iOS forget all of them.
+            if view.undoManager?.groupingLevel != 0 { view.arrangeLists(isOurs: false) }
         }
         isPaste = false
-        if let bare, !isStep { begin(bare.look, rest: bare.rest) }
+        if let bare { begin(bare.look, rest: bare.rest) }
         bare = nil
-        var stored = view.stored
-        // Only what somebody types or pastes begins a list. A marker that an undo brings back stays as it was written.
-        if !isStep, pasted != nil || stored.characters.count > text?.characters.count ?? 0 {
-            beginList()
-            stored = view.stored
-        }
+        // Only what somebody types or pastes begins a list.
+        if pasted != nil || view.stored.characters.count > text?.characters.count ?? 0 { beginList() }
+        tell()
+    }
+
+    func stepEnds() {
+        guard let view, !isRewritten else { return }
+        if view.markedTextRange == nil { view.forgetHiddenLook() }
+        tell()
+    }
+
+    /// Gives the app what is there now.
+    private func tell() {
+        guard let stored = view?.stored else { return }
         let new = stored == start?.stored ? start?.given ?? stored : stored
         guard new != text else { return }
         text = new
