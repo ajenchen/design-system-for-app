@@ -42,8 +42,7 @@ private struct GroupedList: View {
                     let row = NavigationLink(value: item) { EquipmentRow(item: item) }
                     if item.status == .onLoan {
                         row
-                            .swipeActions(edge: .leading) { QueueButton(isQueued: isQueued(for: item)) }
-                            .contextMenu { QueueButton(isQueued: isQueued(for: item)) }
+                            .swipeActions { QueueButton(isQueued: isQueued(for: item)) }
                     } else {
                         row
                     }

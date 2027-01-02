@@ -10,13 +10,13 @@ enum TipExamples: ExampleSet {
         case "without": InlineTip(hasTip: false)
         case "popover": PopoverTip()
         case "title-bar": TitleBarTip()
-        default: MissingExample(id: id)
+        default: if id.hasPrefix("trial-") { TipTrial(way: id) } else { MissingExample(id: id) }
         }
     }
 }
 
 /// An app does this once, in the `init` of its `App`, with `.daily`. Here every example shows its own tip at once.
-private enum TipStore {
+enum TipStore {
     static let isReady: Bool = (try? Tips.configure([.displayFrequency(.immediate)])) != nil
 }
 
@@ -30,7 +30,7 @@ private struct ReminderTip: Tip {
     var actions: [Action] { Action(id: "turn-on", title: "開啟提醒") }
 }
 
-private struct FilterTip: Tip {
+struct FilterTip: Tip {
     let id = UUID().uuidString
 
     var title: Text { Text("只看附近的器材") }
@@ -55,7 +55,6 @@ private struct InlineTip: View {
                     // https://developer.apple.com/design/human-interface-guidelines/color
                     TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
                         .tipBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
                 }
             }
             Section("借用中") {
@@ -93,9 +92,8 @@ private struct TitleBarTip: View {
                     // On the symbol: on a `Button(_:systemImage:)` iOS 27.3 shows no tip here. With its name as well: “Check
                     // that each toolbar and tab bar item that isn’t text-only has both an icon and a title”,
                     // https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo
-                    Button { tip.invalidate(reason: .actionPerformed) } label: {
-                        Label { Text("選取件地點") } icon: { Image(systemName: "mappin.and.ellipse").popoverTip(tip) }
-                    }
+                    Button("選取件地點", systemImage: "mappin.and.ellipse") { tip.invalidate(reason: .actionPerformed) }
+                        .popoverTip(tip)
                 }
             }
     }

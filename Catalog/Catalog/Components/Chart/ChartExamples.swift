@@ -231,7 +231,6 @@ private struct LoansPerTopic: View {
                         Color.clear.onChange(of: one, initial: true) { heightOfOne = one }
                     }
                     // Otherwise the colours follow the order in the data, where a topic that begins later comes last.
-                    .chartForegroundStyleScale(domain: Self.topics.map(\.name))
                     .chartSymbolScale(domain: Self.topics.map(\.name), range: Self.topics.map(\.shape))
                 }
             }

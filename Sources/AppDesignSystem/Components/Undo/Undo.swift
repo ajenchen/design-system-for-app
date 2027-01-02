@@ -97,7 +97,6 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
             hadUndo = true
             undoManager?.offerUndo(next.name, of: page) { undos.takeBackLast() }
         }
-        if let nextAgain { undoManager?.offerRedo(nextAgain.name, of: page) { undos.doAgain() } }
     }
 }
 
@@ -120,14 +119,8 @@ private extension UndoManager {
 
     /// In a group of its own: iOS takes back at once whatever was registered at the same moment, on two pages side by side too.
     private func register(_ name: String, _ registration: () -> Void) {
-        if groupingLevel == 1 { endUndoGrouping() }
-        let before = groupsByEvent
-        groupsByEvent = false
-        beginUndoGrouping()
         registration()
         setActionName(name)
-        endUndoGrouping()
-        groupsByEvent = before
     }
 }
 

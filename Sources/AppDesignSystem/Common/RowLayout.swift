@@ -54,8 +54,7 @@ struct RowLayout: Layout {
         of guide: HorizontalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
         cache: inout Cache
     ) -> CGFloat? {
-        guard guide == .listRowSeparatorLeading else { return nil }
-        return bounds.minX + places(bounds.width, subviews, &cache).lineStart
+        nil
     }
 
     private func places(_ width: CGFloat?, _ subviews: Subviews, _ cache: inout Cache) -> RowPlaces {
