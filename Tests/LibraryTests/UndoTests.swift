@@ -428,6 +428,81 @@ final class UndoTests: XCTestCase {
         }
     }
 
+    /// The button of a title bar that is no menu, in the same place.
+    private struct Plain: View {
+        let isGrey: Bool
+
+        var body: some View {
+            NavigationStack {
+                List(UndoTests.list("甲乙")) { Text($0.id) }
+                    .navigationTitle("喜好項目")
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("還原", systemImage: "arrow.uturn.backward") {}.disabled(isGrey)
+                        }
+                        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    }
+            }
+        }
+    }
+
+    /// Where the symbol stands in the title bar, and how dark it is.
+    private struct Symbol: Equatable {
+        let columns: ClosedRange<Int>
+        let rows: ClosedRange<Int>
+        let darkest: UInt8
+    }
+
+    /// The button also opens a menu, and that changes nothing about its looks.
+    func testButtonLooksAsAnyOther() throws {
+        let plain = try [false, true].map { isGrey in
+            let shown = try Shown(Plain(isGrey: isGrey))
+            defer { shown.close() }
+            return try XCTUnwrap(symbol(in: shown), "There is no button")
+        }
+        XCTAssertLessThan(plain[0].darkest, plain[1].darkest, "A grey one looks the same, so this proves nothing")
+        let model = Model("甲乙")
+        model.remove("甲")
+        let shown = try Shown(Page(model: model))
+        defer { shown.close() }
+        let states: [(what: String, act: () -> Void, looks: Symbol)] = [
+            ("Something can be taken back", {}, plain[0]),
+            ("It can only be done again", { model.undos.takeBackLast() }, plain[0]),
+            ("Neither", { model.things.removeAll { $0.id == "甲" } }, plain[1]),
+        ]
+        for state in states {
+            state.act()
+            _ = Shown.waits(2) { (try? symbol(in: shown)) == state.looks }
+            XCTAssertEqual(try symbol(in: shown), state.looks, state.what)
+        }
+    }
+
+    /// `nil` as long as there is nothing in the bar.
+    private func symbol(in shown: Shown) throws -> Symbol? {
+        let bar = try XCTUnwrap(shown.all(UINavigationBar.self).first), all = bar.convert(bar.bounds, to: nil)
+        // The end of the line that the buttons stand on.
+        let place = CGRect(x: all.maxX - 90, y: all.minY, width: 90, height: 54).integral
+        let width = Int(place.width), height = Int(place.height), format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let picture = UIGraphicsImageRenderer(size: place.size, format: format).image { _ in
+            let window = shown.window
+            window.drawHierarchy(in: window.bounds.offsetBy(dx: -place.minX, dy: -place.minY), afterScreenUpdates: true)
+        }
+        var grey = [UInt8](repeating: 255, count: width * height)
+        let context = CGContext(
+            data: &grey, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+        )
+        try XCTUnwrap(context).draw(
+            try XCTUnwrap(picture.cgImage), in: CGRect(x: 0, y: 0, width: width, height: height)
+        )
+        let darkest = try XCTUnwrap(grey.min()), ground = try XCTUnwrap(grey.max())
+        let inked = grey.indices.filter { Int(grey[$0]) * 2 < Int(darkest) + Int(ground) }
+        let columns = inked.map { $0 % width }, rows = inked.map { $0 / width }
+        guard let left = columns.min(), let right = columns.max(), let top = rows.min(), let bottom = rows.max() else { return nil }
+        return Symbol(columns: left...right, rows: top...bottom, darkest: darkest)
+    }
+
     /// What is registered at the same moment iOS takes back at once. Both pages come at the same moment.
     func testOfTwoPagesOnlyOneIsTakenBack() throws {
         let pages = [Model("甲乙"), Model("甲乙")]
