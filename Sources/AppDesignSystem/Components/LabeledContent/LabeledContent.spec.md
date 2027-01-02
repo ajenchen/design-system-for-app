@@ -6,7 +6,7 @@
 
 ```swift
 LabeledContent("狀態", value: item.status.name)
-LabeledContent("歸還日", value: dueDate?.formatted(.dateTime.year().month().day()) ?? "未設定")
+LabeledContent("歸還日", value: dueDate?.dayText() ?? "未設定")
 LabeledContent("幫忙的人", value: names.formatted(.list(type: .and)))   // 「許家禾、林以澄和葉沐恩」
 
 NavigationLink { PurposeEditor(text: $purpose) } label: {             // 到下一頁改

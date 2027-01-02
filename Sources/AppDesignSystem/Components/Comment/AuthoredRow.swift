@@ -26,7 +26,7 @@ struct AuthoredRow<Trailing: View, Content: View>: View {
             }
             Text(name)
                 .font(.headline)
-                .accessibilityLabel(Text(verbatim: "\(name)，\(details)"))
+                .accessibilityLabel(word("\(name)，\(details)", in: "Attachment"))
                 // People who use VoiceOver can jump from one entry to the next with the rotor.
                 .accessibilityAddTraits(.isHeader)
                 .spec("Text", label: name, tokens: [.font(.headline), .foreground(.label)])

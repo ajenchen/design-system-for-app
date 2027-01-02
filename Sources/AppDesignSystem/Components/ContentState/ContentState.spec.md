@@ -13,8 +13,8 @@
 | 過濾後沒有 | `.empty("沒有符合的器材", …)` | 移除過濾條件 |
 | 搜尋不到 | `.noSearchResults(文字)` | 沒有，字由 iOS 提供。給得出下一步的，例如到貨時通知我，改用 `.empty(…)` |
 | 寬螢幕的右邊，沒有打開任何一筆 | `NoSelection("未選取器材")`，什麼時候會這樣見 NavigationBar 規格的「寬螢幕」 | 沒有，也不加圖示和說明 |
-| 沒有網路，而且沒有存過的資料 | `.offline` | 元件放「再試一次」 |
-| 載入失敗 | `.failed("無法載入器材")` | 元件放「再試一次」 |
+| 沒有網路，而且沒有存過的資料：`URLError` 的 `.notConnectedToInternet`、`.dataNotAllowed`、`.internationalRoamingOff`、`.callIsActive` | `.offline` | 元件放「再試一次」 |
+| 載入失敗，其他的錯誤 | `.failed("無法載入器材")` | 元件放「再試一次」 |
 | 沒有權限 | `.noPermission("只有櫃台人員看得到")` | 「請求取用權」；app 送不出要求，就在說明裡寫找誰 |
 | 被移除，或連結是錯的 | `.notFound("找不到這件器材")` | 回清單 |
 

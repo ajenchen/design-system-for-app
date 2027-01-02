@@ -49,7 +49,7 @@ public struct Notice<Actions: View>: View {
     }
 
     /// The title alone can be only the name of the thing.
-    private var failure: String { [title, state].compactMap(\.self).joined(separator: "，") }
+    private var failure: String { state.map { word("\(title)，\($0)", in: "Attachment") } ?? title }
 
     private var words: some View {
         RowStack(.fromTop) {

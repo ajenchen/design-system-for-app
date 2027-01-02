@@ -75,7 +75,7 @@ public struct AttachmentRow: View {
                     .rowPart(.content)
             } else {
                 title
-                    .accessibilityLabel(note.isEmpty ? name : "\(name)，\(note)")
+                    .accessibilityLabel(note.isEmpty ? name : word("\(name)，\(note)", in: "Attachment"))
                     .rowPart(.name)
                 if !note.isEmpty {
                     StateText(words: note, style: noteStyle, hasFailed: status.failure != nil)

@@ -2,7 +2,7 @@
   "sourceLanguage" : "zh-Hant",
   "strings" : {
     "%@%@" : {
-      "comment" : "Two parts of one sentence: how a field is compared and the value, 「不是維修中」, a number and its unit, 「7天」, or who it was and what they changed, 「林以澄將狀態從「可借用」改為「借出中」」.",
+      "comment" : "Two parts of one sentence: how a field is compared and the value, 「不是維修中」, or who it was and what they changed, 「林以澄將狀態從「可借用」改為「借出中」」.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

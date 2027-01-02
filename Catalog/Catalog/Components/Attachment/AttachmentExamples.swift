@@ -268,7 +268,7 @@ private struct UploadingAttachments: View {
         }
     }
 
-    private func remove(_ file: File) { files.removeAll { $0.id == file.id } }
+    private func remove(_ file: File) { withAnimation { files.removeAll { $0.id == file.id } } }
 }
 
 private struct AttachmentPreview: View {

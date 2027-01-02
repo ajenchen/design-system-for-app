@@ -11,7 +11,7 @@
 | 不連續的好幾天 | 系統的 [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/multidatepicker)，加 `.tint(.accentColor)` |
 | 可以沒有日期 | `OptionalDatePicker("歸還日", selection: $date)`，`date` 是 `Date?` |
 | 開始和結束 | 兩列，跟[行事曆](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)一樣。改開始時，結束用 `following(_:to:)` 一起移動；app 自己設了日曆或時區，照 Writing「日期和數字」傳 |
-| 唯讀 | `LabeledContent("歸還日", value: date, format: .dateTime.year().month().day())`：跟上面的日期一樣有年份，今年的也寫，「行事曆」的行程也是（`calendar-event`）。清單裡用 `date.dayText(.numeric)`，見 Writing |
+| 唯讀，跟上面的日期放在一起 | `LabeledContent("歸還日", value: date, format: .dateTime.year().month().day())`：跟它們一樣有年份，今年的也寫，「行事曆」的行程也是（`calendar-event`）。其他地方用 `date.dayText()`，見 Writing |
 
 ```swift
 DatePickerRow("開始", selection: $start, displayedComponents: .date)

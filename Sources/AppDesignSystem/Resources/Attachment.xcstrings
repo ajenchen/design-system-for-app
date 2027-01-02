@@ -13,7 +13,7 @@
       }
     },
     "%@，%@" : {
-      "comment" : "What VoiceOver says when an upload fails: the name of the file and the reason, or the name and 「再試一次」.",
+      "comment" : "What VoiceOver says of one thing: its name and what follows, such as why an upload failed, 「再試一次」 or the day of a comment.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

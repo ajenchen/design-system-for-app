@@ -41,8 +41,8 @@ struct EquipmentDetail: View {
             }
             if let loan {
                 Section("這次借用") {
-                    LabeledContent("取件日", value: loan.startDate, format: .dateTime.year().month().day())
-                    LabeledContent("歸還日", value: loan.dueDate, format: .dateTime.year().month().day())
+                    LabeledContent("取件日", value: loan.startDate.dayText(today: SampleData.today))
+                    LabeledContent("歸還日", value: loan.dueDate.dayText(today: SampleData.today))
                     LabeledContent("用途", value: loan.purpose.isEmpty ? "未設定" : loan.purpose)
                 }
                 // Somebody writes the purpose, and it stands nowhere else in full.

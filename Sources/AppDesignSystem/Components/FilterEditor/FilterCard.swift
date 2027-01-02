@@ -64,7 +64,9 @@ struct FilterCard<Item>: View {
 
     private var rules: [FilterCondition] { conditions.filter { $0.field == field.id } }
 
-    private func remove(_ ids: [FilterCondition.ID]) { conditions.removeAll { ids.contains($0.id) } }
+    private func remove(_ ids: [FilterCondition.ID]) {
+        withAnimation { conditions.removeAll { ids.contains($0.id) } }
+    }
 }
 
 /// Lists the fields that have no rule yet.

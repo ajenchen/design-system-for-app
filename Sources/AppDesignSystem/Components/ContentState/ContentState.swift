@@ -238,10 +238,12 @@ public struct ContentStateRow<Actions: View>: View {
                 // It is this colour of iOS: `contentstate-empty-ground`. It has to be the last: the list does not see
                 // it behind the two above.
                 .listRowBackground(isEmptySection ? Color(.tertiarySystemFill) : nil)
-            if !state.canRetry {
+            if state.canRetry {
+                if let retry {
+                    RetryButton(failure: state.title, isOffline: state.kind == .offline, retry: retry)
+                }
+            } else if ![.loading, .noSearchResults].contains(state.kind) {
                 actions
-            } else if let retry {
-                RetryButton(failure: state.title, isOffline: state.kind == .offline, retry: retry)
             }
         }
     }
@@ -251,7 +253,7 @@ public struct ContentStateRow<Actions: View>: View {
     private var isEmptySection: Bool { !isBelowOtherRows && [.empty, .loading].contains(state.kind) }
 
     /// The words say what did not load, as in Settings. Only a lock stands before them.
-    private var systemImage: String? { state.canRetry || state.kind == .empty ? nil : state.systemImage }
+    var systemImage: String? { state.kind == .noPermission ? state.systemImage : nil }
 
     private var tokens: [SpecToken] {
         switch state.kind {

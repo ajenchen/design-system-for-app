@@ -11,7 +11,7 @@ private let fields: [FilterField<Equipment>] = [
     .choice("狀態", id: "status", options: statuses) { [$0.status.id] },
     .people("保管人", id: "keeper", people: members, suggestions: [me]) { $0.keepers },
     .date("歸還日", id: "returned") { $0.dueDate },
-    .number("最長天數", id: "days", unit: "天") { $0.longestLoan },
+    .number("最長天數", id: "days", unit: "天") { Double($0.longestLoan) },
     .text("名稱", id: "name") { $0.name },
     .yesNo("有說明書", id: "manual") { $0.hasManual },
 ]
@@ -40,7 +40,7 @@ let found = equipment.filter { filter.matches($0, fields) }
 | 欄位不在了的規則 | 不過濾、不列出來，也不算在 `activeCount` 和 `limit` 裡，所以按鈕只在真的有過濾時亮 | 從 iOS 推導：[Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)「The app adds a blue highlight to indicate when the toggle is active, and removes it when the toggle is inactive.」；測試：testRowSaysWhatIsGone |
 | 全部關掉 | 第一張卡片的「過濾清單」。條件都留著，再打開就回來 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「你可以關閉表格的所有過濾條件，但不刪除它們」；測試：testFilterButtonStaysAsItIs |
 | 符合所有、任一 | 有兩個以上的欄位才出現 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「請點一下「所有過濾條件」或「任一過濾條件」」；測試：testConditionsArePutTogether |
-| 刪除 | 往左滑、長按，或點「編輯」；三個地方都要有，原因見 Menu 規格。最後一條規則刪掉，卡片也跟著不見 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「若要刪除過濾條件，請刪除其規則」；測試：testConditionsArePutTogether |
+| 刪除 | 往左滑、長按，或點「編輯」；三個地方都要有，原因見 Menu 規格。最後一條規則刪掉，卡片也跟著不見 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)「若要刪除過濾條件，請刪除其規則」；測試：testConditionsArePutTogether、testOneOfSeveralRulesIsEnough、testNoMoreRulesThanTheLimit |
 | 生效 | 改了馬上生效，標題列只有關閉 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的圖：只有一個叉叉，沒有打勾 |
 | 規則的名字 | 是、不是、包含、不包含、大於、大於或等於、小於、小於或等於。沒有值寫「沒有」加欄位名：「沒有保管人」 | [過濾資料](https://support.apple.com/zh-tw/guide/numbers-iphone/tan28bd63a8a/ios)的「不是」，圖裡有「小於」；測試：testWordsOfFilterEditor；[智慧型列表的條件](https://support.apple.com/zh-tw/guide/reminders/remnd9793a3d/mac)有「沒有日期」「沒有重要性」 |
 | 存起來的代號 | 跟捷徑過濾 app 資料時用的名稱一樣：`equalTo`、`greaterThanOrEqualTo` ⋯ | App Intents 的 [`EntityQueryComparator`](https://developer.apple.com/documentation/appintents/entityquerycomparator) |

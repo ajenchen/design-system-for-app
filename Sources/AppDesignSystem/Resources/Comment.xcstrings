@@ -35,7 +35,7 @@
       }
     },
     "傳送中" : {
-      "comment" : "Instead of the time while a comment is on its way.",
+      "comment" : "Below a comment that is on its way. The time stays.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -90,7 +90,7 @@
       }
     },
     "尚未送達" : {
-      "comment" : "Beside the name on a comment that was not sent.",
+      "comment" : "Below a comment that was not sent. VoiceOver says it for the mark beside the name too.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

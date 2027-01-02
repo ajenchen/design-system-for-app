@@ -387,7 +387,7 @@ final class ChoosingTests: XCTestCase {
         let words = app.staticTexts.matching(NSPredicate(format: "label == %@", "符合其中一條規則即可。"))
         XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(words.count, 1, "Only 「名稱」 has more than one rule")
-        delete(app.row("包含「架」"), in: app)
+        delete(app.row("包含「架」"), in: app, by: { $0.press(forDuration: 1) })
         XCTAssertTrue(words.firstMatch.waitForNonExistence(timeout: 5), "One rule is left")
     }
 
@@ -398,7 +398,11 @@ final class ChoosingTests: XCTestCase {
         let most = app.staticTexts["最多3條規則。"].firstMatch
         XCTAssertTrue(most.waitForExistence(timeout: 10), app.debugDescription)
         for one in adding { XCTAssertFalse(one.isEnabled, one.label) }
-        delete(app.row("包含「燈」"), in: app)
+        let minus = app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill")).firstMatch
+        delete(minus, in: app) {
+            app.buttons["編輯"].firstMatch.tap()
+            $0.tap()
+        }
         for one in adding { XCTAssertTrue(becomesTrue { one.isEnabled }, one.label) }
         XCTAssertTrue(most.exists)
     }
@@ -435,9 +439,11 @@ final class ChoosingTests: XCTestCase {
         try recorder.finish()
     }
 
-    /// A long swipe deletes at once.
-    private func delete(_ rule: XCUIElement, in app: XCUIApplication) {
-        rule.swipeLeft()
+    /// A swipe, a long press and the minus of 編輯 all delete, and a test uses each of them. A long swipe deletes at once.
+    private func delete(
+        _ rule: XCUIElement, in app: XCUIApplication, by way: (XCUIElement) -> Void = { $0.swipeLeft() }
+    ) {
+        way(rule)
         let button = app.buttons["刪除"].firstMatch
         if button.waitForExistence(timeout: 2) { button.tap() }
     }
