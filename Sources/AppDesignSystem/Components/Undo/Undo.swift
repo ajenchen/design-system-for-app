@@ -61,9 +61,10 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
         }
 
         /// When the page is closed, and not when another one covers it. A moment later: it may come back at once in another
-        /// place, as where an iPhone Duo is folded.
+        /// place, as where an iPhone Duo is folded. SwiftUI makes one each time it makes the page, and keeps only the first.
         deinit {
-            Task { @MainActor [undos] in undos?.pages -= 1 }
+            guard let undos else { return }
+            Task { @MainActor in undos.pages -= 1 }
         }
     }
 
