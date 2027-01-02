@@ -26,11 +26,16 @@ public struct RowSelection<ID: Hashable> {
     /// The list and the page. A button in the corner brings the groups, as in Contacts.
     public var visibility = NavigationSplitViewVisibility.doubleColumn
     /// The column of three that a small display shows. People start with the list.
-    public var column: NavigationSplitViewColumn
+    public var column: NavigationSplitViewColumn {
+        didSet { if isChoosing, !isWide, column == .content, oldValue == .detail { returns = true } }
+    }
 
     private var isWide = false
     /// There was room for a page beside the list when the list was still empty.
     private var waits = false
+    /// Somebody who is choosing goes back from the page to the list. iOS then empties what is chosen, as it takes the mark off
+    /// the row that was open.
+    private var returns = false
     /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
     fileprivate var emptied = 0
 
@@ -45,7 +50,9 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
-            if isChoosing {
+            if isChoosing, newValue.isEmpty, returns {
+                emptied += 1
+            } else if isChoosing {
                 chosen = newValue
             } else if newValue.count > 1 {
                 // With a keyboard or a trackpad people choose several rows without edit mode.
@@ -56,6 +63,7 @@ public struct RowSelection<ID: Hashable> {
             } else {
                 open = newValue.first
             }
+            returns = false
         }
     }
 
@@ -87,19 +95,17 @@ public struct RowSelection<ID: Hashable> {
         if let open, !ids.contains(open) { self.open = nil }
     }
 
-    /// Whoever folds an iPhone Duo stays on the page that is open.
+    /// Whoever folds an iPhone Duo stays on the page that is open, also while they choose rows: iOS stays there, whatever it is
+    /// told. The list with the chosen rows is behind it.
     mutating func follow() {
-        if open != nil, !isChoosing || isWide { column = .detail } else if column == .detail { column = .content }
+        if open != nil { column = .detail } else if column == .detail { column = .content }
     }
 
     mutating func stopChoosing() {
         chosen = []
-        // The page that was open beside the list is not on the screen here, and a tap on its row would open nothing.
+        // Where the list is alone, its page is no longer on the screen.
         if !isWide { open = nil }
     }
-
-    /// With nothing open there is only the list, and whoever is choosing goes on with it.
-    var needsList: Bool { isChoosing || open == nil }
 }
 
 public extension Binding {
@@ -146,14 +152,7 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: width, initial: true) { before, width in
-                rows.has(room: width == .regular, for: ids)
-                guard before == .regular, width != .regular, rows.needsList else { return }
-                // iOS stays on the page of a row that somebody has tapped on the large display, whatever `column` said there.
-                // It goes to the list when that changes after the phone is folded.
-                rows.column = .detail
-                Task { rows.column = .content }
-            }
+            .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
             .onChange(of: rows.open) { rows.follow() }
             // Another group has other rows as well. What is open has to go first, or its first row opens.
             .onChange(of: Shown(ids: ids, group: group)) { before, now in

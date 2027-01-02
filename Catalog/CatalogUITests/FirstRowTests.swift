@@ -238,8 +238,8 @@ final class FirstRowTests: XCTestCase {
         }
     }
 
-    /// Whoever chooses rows goes on with them when they fold the phone, also the second time. No page lies on the list, and what was
-    /// open beside it still is when they open the phone.
+    /// Whoever folds the phone while they choose rows stays on the page that is open, as always. Behind it is the list with what
+    /// they chose, which they can still change, and both are there when they open the phone.
     func testChoosingGoesOnOnAFoldedPhone() throws {
         try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("list-reports-choosing", scene: "List/reports"), app = recorder.app
@@ -252,19 +252,29 @@ final class FirstRowTests: XCTestCase {
             row.tap()
             XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
         }
-        func foldChoosing(_ when: String) throws {
+        func fold(_ when: String, on page: XCUIElement) throws {
             try recorder.turnHinge(to: 0)
-            XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable }, "\(when), a page lies on the list: \(app.debugDescription)")
+            XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "\(when): \(app.debugDescription)")
+        }
+        func goBack(_ when: String) {
+            app.back.tap()
+            XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable }, "\(when), there is no list: \(app.debugDescription)")
             XCTAssertTrue(bar.exists, "\(when), nothing is chosen any more: \(app.debugDescription)")
+            row.tap()
+            XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "\(when), a chosen row stays chosen: \(app.debugDescription)")
+            row.tap()
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
         }
         XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
         opened.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
         choose()
-        try foldChoosing("Folded")
+        try fold("Folded", on: page)
         try recorder.turnHinge(to: 180)
         XCTAssertTrue(page.waitForExistence(timeout: 5), "Another page is open than before: \(app.debugDescription)")
-        try foldChoosing("Folded again")
+        XCTAssertTrue(bar.exists, "Opened again, nothing is chosen any more: \(app.debugDescription)")
+        try fold("Folded again", on: page)
+        goBack("Folded again")
         func finish(_ when: String) {
             done.tap()
             XCTAssertTrue(bar.waitForNonExistence(timeout: 5), app.debugDescription)
@@ -273,7 +283,6 @@ final class FirstRowTests: XCTestCase {
                 becomesTrue(every: 0.5) { page.exists && page.isHittable }, "\(when), the row opens nothing: \(app.debugDescription)"
             )
         }
-        // Its page was the one beside the list.
         finish("Folded again")
 
         // Begun on the small display, where nothing is open.
@@ -281,7 +290,8 @@ final class FirstRowTests: XCTestCase {
         XCTAssertTrue(page.waitForNonExistence(timeout: 5), app.debugDescription)
         choose()
         try recorder.turnHinge(to: 180)
-        try foldChoosing("Begun on the small display")
+        try fold("Begun on the small display", on: app.staticTexts["水滴在小說那一排的書架上，先用水桶接著。"].firstMatch)
+        goBack("Begun on the small display")
         finish("Begun on the small display")
     }
 

@@ -19,7 +19,6 @@ final class RowSelectionTests: XCTestCase {
         let before = rows.open
         rows.has(room: beside, for: ids)
         if rows.open != before { rows.follow() }
-        if !beside, rows.needsList { rows.column = .content }
     }
 
     private func tap(_ id: Int, in rows: inout Rows) {
@@ -55,7 +54,6 @@ final class RowSelectionTests: XCTestCase {
             turn(&rows, beside: beside)
             XCTAssertEqual(rows.open, 2, "Beside: \(beside)")
             XCTAssertEqual(rows.column, .detail, "Beside: \(beside), the list lies on the page")
-            XCTAssertFalse(rows.needsList, "Beside: \(beside), the phone goes back to the list")
         }
     }
 
@@ -89,8 +87,7 @@ final class RowSelectionTests: XCTestCase {
         rows.fill(with: [1, 3])
         XCTAssertNil(rows.open, "Another page opens by itself")
         turn(&rows, beside: false, [1, 3])
-        XCTAssertTrue(rows.needsList, "An empty page lies on the list")
-        XCTAssertEqual(rows.column, .content)
+        XCTAssertEqual(rows.column, .content, "An empty page lies on the list")
     }
 
     /// A page that somebody opened while the list had nothing in it stays when the list fills.
@@ -141,18 +138,24 @@ final class RowSelectionTests: XCTestCase {
         }
     }
 
-    /// Whoever is choosing goes on with the list on a folded phone, and has the same page beside it when they open the phone.
+    /// Whoever folds the phone while they choose stays on the open page, and finds what they chose when they go back to the list.
+    /// There they can still take it back.
     func testChoosingGoesOnWhenThePhoneIsFolded() {
         var rows = list(beside: true, tapped: 2)
         rows.editMode = .active
         rows.selected = [3]
         for beside in [false, true, false] {
             turn(&rows, beside: beside)
-            XCTAssertTrue(rows.needsList, "Beside: \(beside), a page lies on the list")
             XCTAssertEqual(rows.chosen, [3], "Beside: \(beside)")
             XCTAssertEqual(rows.open, 2, "Beside: \(beside)")
-            XCTAssertEqual(rows.column, beside ? .detail : .content, "Beside: \(beside)")
+            XCTAssertEqual(rows.column, .detail, "Beside: \(beside)")
         }
+        // iOS does both when somebody goes back.
+        rows.column = .content
+        rows.selected = []
+        XCTAssertEqual(rows.chosen, [3], "Going back takes away what was chosen")
+        rows.selected = []
+        XCTAssertEqual(rows.chosen, [], "The last chosen row stays chosen")
     }
 
     /// Whoever begins to choose on a small display, opens the phone, finishes and folds it again sees the page that was
