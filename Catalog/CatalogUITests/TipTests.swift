@@ -20,7 +20,7 @@ final class TipTests: XCTestCase {
         XCTAssertTrue(app.window.frame.insetBy(dx: -1, dy: -1).contains(tip.frame), "\(tip.frame) is not all on the screen")
     }
 
-    /// The tip is a row without a card, so nobody would see what an empty row is there for.
+    /// The list draws the card of a tip. Nobody may see that card empty.
     func testClosedTipLeavesNoRow() throws {
         try skipUnlessWanted("tip-inline", in: "Tip")
         let app = try ScreenRecorder("tip-inline-test", scene: "Tip/inline").app
