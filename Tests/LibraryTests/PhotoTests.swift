@@ -19,8 +19,7 @@ final class PhotoTests: XCTestCase {
     /// iOS 26 stops a photo in a list before anybody sees it. Then it has failed, and `AsyncImage` leaves it so.
     func testStoppedPhotoLoadsAgain() throws {
         try each { view, name in
-            Server.fail(with: .cancelled)
-            let shown = try Shown(view)
+            let shown = try failed(.cancelled) { UIHostingController(rootView: view) }
             XCTAssertTrue(Shown.waits { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
             Shown.wait(0.5)
             XCTAssertEqual(Server.asked, 2, "\(name): what is there is not asked for again")
@@ -30,10 +29,8 @@ final class PhotoTests: XCTestCase {
 
     func testFailedPhotoLoadsAgainWhenThePageComesBack() throws {
         try each { view, name in
-            Server.fail(with: .timedOut)
-            let pages = UINavigationController(rootViewController: UIHostingController(rootView: view))
-            let shown = try Shown(page: pages)
-            XCTAssertTrue(Shown.waits { Server.asked == 1 }, name)
+            let shown = try failed(.timedOut) { UINavigationController(rootViewController: UIHostingController(rootView: view)) }
+            let pages = try XCTUnwrap(shown.window.rootViewController as? UINavigationController)
             Shown.wait(0.5)
             XCTAssertEqual(Server.asked, 1, "\(name): as long as it is seen, it does not ask by itself")
             pages.pushViewController(UIViewController(), animated: false)
@@ -48,12 +45,22 @@ final class PhotoTests: XCTestCase {
 
     /// iOS alone, the same way. Once this fails, `ImageLoadedAgain` has nothing to do for a photo that was stopped.
     func testStoppedPhotoOfIOSStaysAway() throws {
-        Server.fail(with: .cancelled)
-        let shown = try Shown(AsyncImage(url: url).asksServer())
-        XCTAssertTrue(Shown.waits { Server.asked == 1 })
+        let shown = try failed(.cancelled) { UIHostingController(rootView: AsyncImage(url: url).asksServer()) }
         Shown.wait(1)
         XCTAssertEqual(Server.asked, 1)
         shown.close()
+    }
+
+    /// The page once its photo has failed. About once in 250 times iOS 27.3 does not pass on what `Server` answers, and the photo
+    /// goes on loading. That says nothing about one that failed, so the page is opened again.
+    private func failed(_ code: URLError.Code, _ page: () -> UIViewController) throws -> Shown {
+        for _ in 0..<3 {
+            Server.fail(with: code)
+            let shown = try Shown(page: page())
+            if Shown.waits(until: { Server.hasAnswered }) { return shown }
+            shown.close()
+        }
+        throw URLError(.cannotConnectToHost)
     }
 
     private func each(_ check: (AnyView, String) throws -> Void) rethrows {
@@ -75,6 +82,7 @@ private extension View {
 private final class Server: URLProtocol {
     private struct State {
         var asked = 0
+        var hasAnswered = false
         var failure = URLError.Code.cancelled
     }
 
@@ -93,6 +101,8 @@ private final class Server: URLProtocol {
     )
 
     static var asked: Int { state.withLock { $0.asked } }
+    /// The answer has reached the one who asked.
+    static var hasAnswered: Bool { state.withLock { $0.hasAnswered } }
 
     static func fail(with code: URLError.Code) {
         state.withLock { $0 = State(failure: code) }
@@ -118,5 +128,5 @@ private final class Server: URLProtocol {
         }
     }
 
-    override func stopLoading() {}
+    override func stopLoading() { Self.state.withLock { $0.hasAnswered = true } }
 }

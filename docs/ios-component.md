@@ -13,7 +13,7 @@
    - 只有測試會打開的頁加 `"only": "test"`：不拍，也不列。下表的由工具拍，不另開一頁。
    - iOS 另外畫的畫面（快速查看、分享面板）還在載入時是空的：用 `"waitFor"` 寫上面一定會有的標籤或識別碼，看到了才拍。
    - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。
-4. 沒有先便宜地跑過的，不進貴的那一步。錄影前：同一種寫法整個 repo 一起改，沒參與做的人先讀；新的或改過的測試用 `Record now` 單獨跑，連三次都綠才一起錄。檢查改了，先拿上次錄的畫面，把發佈最後的那幾步跑完。推送：`node scripts/ios/plan-recordings.mjs plan` 列出會重錄哪些。
+4. 先便宜後貴：沒參與的人先讀，找什麼操作順序會錯；跑 `Tests/` 快測試；新的和改過的測試用 `Record now` 單獨連綠三次，才整輪錄（`plan-recordings.mjs plan` 列出哪些）。同樣寫法一起改。
 5. 沒參與做的人看過才算完成：`packaging/skills/ios-app/SKILL.md` 的第 7 步，`node scripts/ios/reading.mjs --ask`。
 
 | 拍什麼 | 在哪裡 | 哪些範例 |
@@ -56,7 +56,7 @@
 | `模擬器量不到：<為什麼>` | 模擬器沒有那個 app 或硬體 |
 | `位置：<iOS 放在哪裡>` | 從 iOS 推導的，和「一列的排法」，沒有實測就一定要寫：`跟「訊息」一樣，<在哪裡>（<畫面或圖的連結>）`、`跟「訊息」不一樣，<為什麼>`，或 `不放東西` |
 
-照 `scripts/ios/ios-version` 那一版 iOS，它是最新的。換版只改那個檔，一次全部重錄、重量，壞掉的地方再看一次。
+照 `scripts/ios/ios-version` 那版 iOS。換版只改那個檔，全部重錄、重量，`iosfaults-*` 再看一次。
 
 只要說了放在哪裡（上面、旁邊、離多遠），依據又是 Apple 的 app 或只有 iOS 的錄影，就要有一項量從哪裡到哪裡的實測（`gap`、`inset`、`middle`）。距離是 iOS 的零件自己留的，在同一行寫「由 `Label` 排」。
 
