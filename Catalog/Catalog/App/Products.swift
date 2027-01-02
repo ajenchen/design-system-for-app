@@ -48,6 +48,8 @@ enum Products {
         case "trial/app-low": AnyView(WorkApp(selection: "MEM-121"))
         case "trial/read-only": AnyView(WorkApp(store: WorkStore(canEdit: false), selection: "MEM-128"))
         case "trial/edit": AnyView(TrialEdit())
+        case "trial/reports": AnyView(CatalogScene("List/reports"))
+        case let name where name.hasPrefix("trial/marks-"): AnyView(TrialMarks(style: String(name.dropFirst(12))))
         case let name where name.hasPrefix("trial/split"):
             AnyView(TrialSplit(Set(name.split(separator: "-").dropFirst().map(String.init))))
         case let name where name.hasPrefix("trial/bar-"): AnyView(TrialBar(bar: String(name.dropFirst(10))))
