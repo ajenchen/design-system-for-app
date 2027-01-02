@@ -57,7 +57,7 @@ Button { … } label: { Image(systemName: "mappin.and.ellipse") }
     .popoverTip(filterTip)
 ```
 
-- 標題列上只有圖示的按鈕，圖示寫成 `Image`，名稱寫在 `.accessibilityLabel`。寫成 `Button(_:systemImage:)` 或 `Label`，iOS 27.3 會拿圖示和名稱另外做一顆自己的按鈕，提示不出現，也不報錯；iOS 修好，測試就會紅：testTipInTheTitleBarComesOnlyOnAnImage。測試：testTipPointsAtTitleBarButton。
+- 標題列上只有圖示的按鈕，圖示寫成 `Image`，名稱寫在 `.accessibilityLabel`。寫成 `Button(_:systemImage:)` 或 `Label`，iOS 27.3 會拿圖示和名稱另外做一顆自己的按鈕，提示不出現，也不報錯；iOS 修好，測試就會紅：testTipInTheTitleBarComesOnlyOnAnImage。按鈕多到要收進「更多」的標題列不能這樣寫：收進去的那一顆會整個不見。測試：testTipPointsAtTitleBarButton。
 - 一定要有條件（`rules`）：借過東西的人才需要知道提醒，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「Define rules to help ensure your tips reach the intended audience」。
 - 人做了那件事，就用 `invalidate(reason: .actionPerformed)` 收掉，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「people who’ve already used a feature won’t appreciate viewing a tip that describes it」。
 - 有好幾則時設定多久出現一次，`.displayFrequency(.daily)`，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「for example, once every 24 hours」。

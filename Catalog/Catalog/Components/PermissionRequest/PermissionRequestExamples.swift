@@ -75,6 +75,8 @@ private struct NearestPlace: View {
                 LocationButton(.currentLocation) {}
                     // Without it the button has the blue of iOS. 使用者：主色
                     .tint(.accentColor)
+                    // Without it the words keep one size, whatever somebody has set.
+                    .font(.body)
                     .labelStyle(.titleAndIcon)
                     .symbolVariant(.fill)
             } footer: {

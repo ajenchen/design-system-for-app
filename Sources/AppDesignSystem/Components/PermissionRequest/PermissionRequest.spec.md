@@ -8,7 +8,7 @@
 |---|---|---|
 | 選照片 | `PhotosPicker`，不用權限 | Selecting photos：「Displaying the photo library doesn’t need user permission」 |
 | 選一位聯絡人 | `CNContactPickerViewController`，不用權限 | CNContactPickerViewController：「The app using contact picker view does not need access to the user’s contacts」 |
-| 用一次目前位置 | `LocationButton`，按了只給這一次。加 `.tint(.accentColor)`，不加就是系統的藍，不跟著主色 | Privacy：「Consider using the location button to give people a lightweight way to share their location for specific app features」 |
+| 用一次目前位置 | `LocationButton`，按了只給這一次。加 `.tint(.accentColor)`，不加就是系統的藍，不跟著主色；加 `.font(.body)`，不加字就不跟著文字大小變（測試：testLocationButtonGrowsWithTheText） | Privacy：「Consider using the location button to give people a lightweight way to share their location for specific app features」 |
 | 收提醒、在 app 裡拍照、掃描 | 要權限，見下 | Requesting authorization to capture：「the user must explicitly grant permission for each app to access the camera and microphone」 |
 
 ## 怎麼問
