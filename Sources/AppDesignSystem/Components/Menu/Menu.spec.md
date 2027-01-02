@@ -12,7 +12,7 @@
 | 一列的動作 | `.contextMenu`，長按 | Context menus：「A context menu provides access to functionality that’s directly related to an item, without cluttering the interface」 |
 | 一列最常用的動作 | `.swipeActions`，哪一邊放什麼見 `List.spec.md` | 模擬器的畫面：`messages-swipe-right` |
 | 主要動作 | 直接放按鈕 | Pull-down buttons：「A view’s primary actions need to be easily discoverable, so you don’t want to hide them in a pull-down button」 |
-| 只有一兩個動作 | 直接放按鈕 | Pull-down buttons：「If you need to list only one or two items, consider using alternative components to present them, such as buttons」 |
+| 只有一兩個動作 | 直接放按鈕，標題列也是，不為了它們放「更多」 | Pull-down buttons：「listing a minimum of three items can help the interaction feel worthwhile. If you need to list only one or two items, consider using alternative components to present them, such as buttons」；[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)「Try to include all actions in the toolbar if possible, and only add this menu if you really need it」 |
 | 選項多到要捲 | 見 `SelectionList.spec.md` | Pull-down buttons：「listing too many items in a pull-down button’s menu can slow people down」 |
 
 ## 怎麼用
@@ -32,7 +32,7 @@ MoreMenu {
 | 要決定的事 | 規則 | 依據 |
 |---|---|---|
 | 長按和滑動的動作 | 別的地方也要有：下一頁，或「更多」 | Context menus：「Always make context menu items available in the main interface, too」 |
-| 有滑動又有長按 | 滑動的動作放在長按選單最前面 | Adopting Liquid Glass：「make sure the actions you surface at the top of your contextual menu match the swipe actions you provide for the same item」 |
+| 有滑動又有長按 | 滑動的動作放在長按選單最前面，會刪除東西的除外，照下一列 | Adopting Liquid Glass：「make sure the actions you surface at the top of your contextual menu match the swipe actions you provide for the same item」 |
 | 順序 | 最常用的在最上面；會刪除東西的自己一組，放最後 | Menus：「Prefer listing important or frequently used menu items first」；Context menus：「list them at the end of the menu and identify them as destructive」 |
 | 分組 | 用 `Section`，最多三組左右 | Context menus：「In general, you don’t want more than about three groups in a context menu」 |
 | 圖示 | 同一組要嘛都有，要嘛都沒有 | Menus：「provide icons for all menu items in a group, or none of them」 |
@@ -62,7 +62,7 @@ MoreMenu {
 見 `Alert.spec.md`。
 
 ```swift
-// 從「更多」：選單收起來以後，沒有東西可以指，所以用 .alert，在畫面中間。
+// 從「更多」用 .alert。
 List { … }
     .toolbar { MoreMenu { … Button("刪除", …, role: .destructive) { asks = true } } }
     .alert("要刪除投影機的預約嗎？", isPresented: $asks) { … }

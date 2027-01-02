@@ -27,7 +27,7 @@ private struct PlaceActions: View {
             MoreMenu {
                 Section {
                     Button("編輯", systemImage: "pencil") {}
-                    Button("分享", systemImage: "square.and.arrow.up") {}
+                    ShareLink(item: "攝影棚")
                     Menu("搬移到", systemImage: "folder") {
                         ForEach(SampleData.places.prefix(5)) { place in
                             Button(place.name) {}
@@ -35,7 +35,7 @@ private struct PlaceActions: View {
                     }
                 }
                 Section {
-                    Button("回報損壞", systemImage: "exclamationmark.bubble") {}
+                    Button("回報損壞⋯", systemImage: "exclamationmark.bubble") {}
                 }
                 Section {
                     Button("刪除", systemImage: "trash", role: .destructive) { asks = true }
@@ -71,7 +71,8 @@ private struct ConfirmDelete: View {
         }
         .toolbar {
             MoreMenu {
-                Button("改日期", systemImage: "calendar") {}
+                Button("改日期⋯", systemImage: "calendar") {}
+                Button("加入行事曆", systemImage: "calendar.badge.plus") {}
                 Section {
                     Button("刪除", systemImage: "trash", role: .destructive) { asks = true }
                 }

@@ -42,7 +42,11 @@ private struct NotePage: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { ShareLink(item: title) }
-            MoreMenu { Button("複製", systemImage: "plus.square.on.square") {} }
+            MoreMenu {
+                Button("複製", systemImage: "plus.square.on.square") {}
+                Button("搬移⋯", systemImage: "folder") {}
+                Button("回報損壞⋯", systemImage: "exclamationmark.bubble") {}
+            }
             if isWriting {
                 if #available(iOS 27, *) { done.visibilityPriority(.high) } else { done }
             }
