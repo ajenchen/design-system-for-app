@@ -41,6 +41,8 @@ final class AttachmentTests: XCTestCase {
         }
         XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 10), app.debugDescription)
         takeAway("筆記.txt") { file("筆記.txt").swipeLeft(velocity: .slow) }
+        app.navigationBars.buttons["還原移除"].firstMatch.tap()
+        XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 5), "Nobody is asked, so it has to come back")
         takeAway("書架草圖.png") {
             app.navigationBars.buttons["編輯"].firstMatch.tap()
             app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill")).firstMatch.tap()

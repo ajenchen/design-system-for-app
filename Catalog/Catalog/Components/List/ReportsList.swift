@@ -176,12 +176,17 @@ struct ReportsList: View {
     }
 
     private func finish() {
-        let before = reports
+        let before = Dictionary(uniqueKeysWithValues: reports.filter { chosen.contains($0.id) }.map { ($0.id, $0.status) })
         withAnimation {
             for index in reports.indices where chosen.contains(reports[index].id) { reports[index].status = .done }
             editMode = .inactive
         }
-        undos.append(Undo("標示") { withAnimation { reports = before } })
+        // Only what this step has changed: a report that was deleted since then, or read, stays as it is.
+        undos.append(Undo("標示") {
+            withAnimation {
+                for index in reports.indices { reports[index].status = before[reports[index].id] ?? reports[index].status }
+            }
+        })
     }
 }
 

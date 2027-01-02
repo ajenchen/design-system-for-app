@@ -61,6 +61,10 @@ final class FirstRowTests: XCTestCase {
         let edit = app.buttons["編輯"].firstMatch
         XCTAssertTrue((device == "iphone" ? edit : page).waitForExistence(timeout: 20), app.debugDescription)
         XCTAssertTrue(isUnread("冷氣在滴水", in: app), "It opened by itself, and nobody has read it")
+        if device == "ipad" {
+            app.row("冷氣在滴水").tap()
+            XCTAssertTrue(becomesTrue { !isUnread("冷氣在滴水", in: app) }, "Somebody has tapped it, though it was open already")
+        }
         edit.tap()
         app.row("大門關不緊").tap()
         XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)

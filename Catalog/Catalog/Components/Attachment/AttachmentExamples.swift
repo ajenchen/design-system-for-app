@@ -92,6 +92,7 @@ private struct PhotoFile: Identifiable {
 private struct AttachedFiles: View {
     private let sketch = DrawnPhoto("books.vertical", .magenta).image
     @State private var own = ["書架草圖.png", "筆記.txt"]
+    @State private var undos: [Undo] = []
 
     var body: some View {
         List {
@@ -111,12 +112,19 @@ private struct AttachedFiles: View {
                         thumbnail: name.hasSuffix("png") ? Image(uiImage: sketch) : nil, open: {}
                     )
                     // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
-                    .swipeActions { Button("移除", role: .destructive) { own.removeAll { $0 == name } } }
+                    .swipeActions { Button("移除", role: .destructive) { remove([name]) } }
                 }
-                .onDelete { own.remove(atOffsets: $0) }
+                .onDelete { remove($0.map { own[$0] }) }
             }
         }
-        .toolbar { EditListButton() }
+        .undoButton($undos) { EditListButton() }
+    }
+
+    /// What can be taken back is not asked about.
+    private func remove(_ names: [String]) {
+        let before = own
+        withAnimation { own.removeAll { names.contains($0) } }
+        undos.append(Undo("移除") { withAnimation { own = before } })
     }
 
     private func ago(days: Double = 0, minutes: Double = 0) -> Date {
