@@ -61,7 +61,7 @@ private struct SearchTab: View {
             Tab(role: .search) {
                 NavigationStack {
                     SearchOfApp(query: $query)
-                        // Without a place iOS 27.1 shows no field on iPhone.
+                        // Without a place iOS shows no field on iPhone: testSearchTabNeedsAPlaceForItsField.
                         .searchable(
                             text: $query, placement: .navigationBarDrawer(displayMode: .always),
                             prompt: "器材、課程、場地"

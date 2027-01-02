@@ -87,7 +87,7 @@ final class SystemWordTests: XCTestCase {
         let names = try XCTUnwrap(table as? [String: Any])
         for (symbol, name) in [
             ("star", "喜好項目"), ("star.slash", "移除喜好項目"), ("bell", "通知"), ("bell.slash", "關閉通知"),
-            ("arrowshape.turn.up.left", "回覆"), ("person.crop.circle", "帳號"), ("link", "連結"),
+            ("arrowshape.turn.up.backward", "回覆"), ("person.crop.circle", "帳號"), ("link", "連結"),
             ("list.bullet", "項目符號列表"), ("envelope.open", "標示為已讀"),
         ] {
             print("SYMBOL \(symbol): \(names[symbol] ?? "not there")")

@@ -39,7 +39,7 @@ private struct CommentActions: View {
     var delete: (() -> Void)?
 
     var body: some View {
-        Button("回覆", systemImage: "arrowshape.turn.up.left", action: reply)
+        Button("回覆", systemImage: "arrowshape.turn.up.backward", action: reply)
         if let edit { Button("編輯", systemImage: "pencil", action: edit) }
         Button("拷貝", systemImage: "document.on.document") {}
         if let delete {

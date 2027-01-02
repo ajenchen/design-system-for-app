@@ -55,7 +55,7 @@ TabView {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 搜尋分頁的欄位放哪裡 | 寫明在最上面：`placement: .navigationBarDrawer(displayMode: .always)` | 有：不寫就由 iOS 決定 | iPhone 上不寫就沒有欄位，寫在 `TabView` 上也一樣（iOS 27.1 模擬器看到的） | Apple 規範：[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「Tapping the search tab navigates people to a search landing page with a search field at the top」；實測：search-tab-field-width、search-tab-field-height |
+| 搜尋分頁的欄位放哪裡 | 寫明在最上面：`placement: .navigationBarDrawer(displayMode: .always)` | 有：不寫就由 iOS 決定 | iPhone 上不寫就沒有欄位。寫在 `TabView` 上也沒有，除非像上面那樣加 `.tabViewSearchActivation(.searchTabSelection)`（`tabbar-search-at-once`） | Apple 規範：[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「Tapping the search tab navigates people to a search landing page with a search field at the top」；測試：testSearchTabNeedsAPlaceForItsField；實測：search-tab-field-width、search-tab-field-height |
 | 附屬列的字最大到哪裡 | 一般字級最大的一級（`xxxLarge`）。輔助使用的字級，長按再看放大的 | 有：一直放大到最大字級 | 附屬列的高度不會跟著變，輔助使用的字級最大時，字和符號的上下都被切掉 | iOS 壞掉：iosfaults-tab-accessory；測試：testWordsOfAccessoryGrow |
 
 ## 無障礙

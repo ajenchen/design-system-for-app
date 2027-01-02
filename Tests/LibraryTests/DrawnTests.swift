@@ -15,6 +15,19 @@ final class DrawnTests: XCTestCase {
         XCTAssertEqual(try tag(.green, true), try tag(nil, true))
     }
 
+    /// The arrow of 回覆 points to where a line began, and that is the other side where people read from right to left.
+    /// The symbol that is named after the left stays as it is.
+    func testReplyTurnsWithTheLanguage() throws {
+        let arrow = { (symbol: String, direction: LayoutDirection) throws -> Data? in
+            let view = Image(systemName: symbol).font(.largeTitle).environment(\.layoutDirection, direction)
+            return try XCTUnwrap(ImageRenderer(content: view).uiImage, symbol).pngData()
+        }
+        let (left, backward) = ("arrowshape.turn.up.left", "arrowshape.turn.up.backward")
+        XCTAssertEqual(try arrow(left, .rightToLeft), try arrow(left, .leftToRight), "Then the other name is not needed")
+        XCTAssertEqual(try arrow(backward, .leftToRight), try arrow(left, .leftToRight), "It is another arrow")
+        XCTAssertNotEqual(try arrow(backward, .rightToLeft), try arrow(backward, .leftToRight))
+    }
+
     /// A `ProgressView` alone begins every line of its words at the left, and the circle above them stands in the middle.
     func testWordsBelowTheCircleStandInTheMiddle() throws {
         let words = "正在載入東館櫃台的器材"

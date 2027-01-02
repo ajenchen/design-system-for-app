@@ -14,7 +14,7 @@ List {
     ForEach(threads) { thread in
         CommentThread(thread.comments) { comment in
             Comment(comment.text, by: comment.author, at: comment.date, status: status(of: comment)) {
-                Button("回覆", systemImage: "arrowshape.turn.up.left") { answered = thread.id }
+                Button("回覆", systemImage: "arrowshape.turn.up.backward") { answered = thread.id }
                 Button("編輯", systemImage: "pencil") { edited = comment.id }
                 Button("拷貝", systemImage: "document.on.document") { … }
                 Divider()
