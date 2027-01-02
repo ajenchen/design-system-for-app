@@ -115,19 +115,22 @@ final class ItemRowTests: XCTestCase {
         let rows = [
             ("冷氣在滴水", ["圖書室"]), ("投影機開不了", ["活動中心", "昨天"]), ("樓梯的燈一直閃", ["東館"]),
         ]
-        for (name, _) in rows {
-            // The buttons at the bottom of an open iPhone Duo lie on the last rows, and would take the tap.
-            let hidden = app.row(name).frame.maxY - (recorder.screen.height - 80)
-            if hidden > 0 {
-                let start = title(rows[0].0, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                let end = start.withOffset(CGVector(dx: 0, dy: -hidden - 10))
-                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        func choose() {
+            for (name, _) in rows {
+                // The buttons at the bottom of an open iPhone Duo lie on the last rows, and would take the tap.
+                let hidden = app.row(name).frame.maxY - (recorder.screen.height - 80)
+                if hidden > 0 {
+                    let start = title(rows[0].0, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                    let end = start.withOffset(CGVector(dx: 0, dy: -hidden - 10))
+                    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+                }
+                title(name, in: app).tap()
             }
-            title(name, in: app).tap()
+            // Scrolled and with four buttons, the bar of the list on an iPhone Duo has no room for its title. It keeps the name.
+            let bar = app.navigationBars["已選取\(rows.count)件"].firstMatch
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
         }
-        // Scrolled and with four buttons, the bar of the list on an iPhone Duo has no room for its title. It keeps the name.
-        let bar = app.navigationBars["已選取\(rows.count)件"].firstMatch
-        XCTAssertTrue(bar.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
+        choose()
         try recorder.shoot("chosen")
         try checkWords(rows, in: recorder)
         // Behind a question iOS makes that blue grey, and SwiftUI goes on saying to the row that was chosen last that it is
@@ -152,6 +155,17 @@ final class ItemRowTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label == '刪除'")).onTop.tap()
         for (name, _) in rows {
             XCTAssertTrue(app.row(name).waitForNonExistence(timeout: 5), "\(name) is still there")
+        }
+        // Whoever writes takes the focus from the rows. iOS makes all of them grey and says so only to the last one.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            try recorder.restart(.standard, scene: "List/reports")
+            XCTAssertTrue(app.buttons["編輯"].waitForExistence(timeout: 20), app.debugDescription)
+            app.buttons["編輯"].firstMatch.tap()
+            choose()
+            app.searchFields.firstMatch.tap()
+            pause(1)
+            try recorder.shoot("chosen-search")
+            try checkWords(rows, in: recorder)
         }
         // In a table a tag and a symbol stand in a cell without a row of ours. In dark mode a tint lets the blue through.
         for look in [ScreenRecorder.Look.standard, .dark] {

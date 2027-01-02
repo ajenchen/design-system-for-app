@@ -55,7 +55,12 @@ struct ReportsList: View {
             list
         } detail: {
             if let report = reports.first(where: { $0.id == open }) {
-                ReportPage(report: report)
+                ReportPage(report: report) {
+                    withAnimation {
+                        reports.removeAll { $0.id == report.id }
+                        open = nil
+                    }
+                }
             } else {
                 NoSelection("未選取通報")
             }
@@ -182,6 +187,9 @@ struct ReportsList: View {
 
 private struct ReportPage: View {
     let report: Report
+    let delete: () -> Void
+
+    @State private var asks = false
 
     var body: some View {
         List {
@@ -194,6 +202,17 @@ private struct ReportPage: View {
                 LabeledContent(
                     "負責人", value: report.people.isEmpty ? "未設定" : report.people.formatted(.list(type: .and))
                 )
+            }
+            Section {
+                Button(role: .destructive) { asks = true } label: {
+                    // As wide as the row, so that the question stands above the row and not at the words.
+                    Text("刪除通報").frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .confirmationDialog("要刪除這筆通報嗎？", isPresented: $asks, titleVisibility: .visible) {
+                    Button("刪除通報", role: .destructive, action: delete)
+                } message: {
+                    Text("此動作無法還原。")
+                }
             }
         }
         .navigationTitle(report.name)

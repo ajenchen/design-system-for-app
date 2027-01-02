@@ -1,12 +1,32 @@
 import SwiftUI
 import UIKit
 
-extension EnvironmentValues {
-    /// Whether this view stands in a list: in a row, or in the title or the note of a section. `RowOrTitle` tells them
-    /// apart.
-    var isInList: Bool { listEnvironment != .none && listEnvironment != .unspecified }
+extension UIListEnvironment {
+    /// In a row, or in the title or the note of a section. `RowOrTitle` tells them apart.
+    var isList: Bool { self != .none && self != .unspecified }
+}
 
-    /// Which kind of list this view stands in.
+/// Which kind of list this view stands in.
+///
+/// `.none` is an answer, `.unspecified` is none: 「the absence of information about a containing list」. While a question opens
+/// or goes, SwiftUI says the second for a moment to rows whose cell knows its list all the while. Taken for 「no list」 it cost
+/// them the room for their dot, and iOS left the row too low and the line below it too far in front: `testAQuestionMovesNoRow`.
+/// So without an answer the last one stays.
+@propertyWrapper
+struct ListAround: DynamicProperty {
+    private final class Answer { var list = UIListEnvironment.unspecified }
+
+    @Environment(\.listEnvironment) private var said
+    @State private var last = Answer()
+
+    var wrappedValue: UIListEnvironment { last.list }
+
+    func update() {
+        if said != .unspecified { last.list = said }
+    }
+}
+
+private extension EnvironmentValues {
     var listEnvironment: UIListEnvironment { self[ListEnvironment.self] }
 }
 
@@ -27,18 +47,18 @@ struct RowOrTitle<Row: View, Title: View>: View {
     var isOurs = true
     /// Where the arrow of a link stands, or `nil` in the middle.
     var arrow: RowStackPlacement? = .asInList
-    @Environment(\.isInList) private var isInList
+    @ListAround private var list
     @State private var isInTitle = false
 
     var body: some View {
-        // A list takes a switch or a value that is a row by itself apart before it makes the row, and there `isInList`
-        // is not known yet. What stands in a `ZStack` is asked in the row:
+        // A list takes a switch or a value that is a row by itself apart before it makes the row, and there nobody
+        // knows yet in which list it stands. What stands in a `ZStack` is asked in the row:
         // `testWhatIsTouchedStandsBesideThePicture`.
         ZStack {
             Choice(row: row, title: title, isOurs: isOurs, isAsked: isOurs || arrow != nil, isInTitle: $isInTitle)
         }
         // Around the choice. In one side of an `if` the arrow does not hear it: `testWhatIsReadStandsOnTheFirstLine`.
-        .linkArrow(as: isInList && !isInTitle ? arrow : nil)
+        .linkArrow(as: list.isList && !isInTitle ? arrow : nil)
     }
 
     private struct Choice: View {
@@ -48,12 +68,12 @@ struct RowOrTitle<Row: View, Title: View>: View {
         /// Whether it makes a difference where this stands.
         let isAsked: Bool
         @Binding var isInTitle: Bool
-        @Environment(\.isInList) private var isInList
+        @ListAround private var list
 
         var body: some View {
-            Group { if isOurs, isInList, !isInTitle { row } else { title } }
+            Group { if isOurs, list.isList, !isInTitle { row } else { title } }
                 .background {
-                    if isInList, isAsked {
+                    if list.isList, isAsked {
                         SectionTitleReader(isInTitle: $isInTitle).accessibilityHidden(true).allowsHitTesting(false)
                     }
                 }

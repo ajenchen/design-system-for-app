@@ -36,9 +36,6 @@ final class UndoTests: XCTestCase {
             XCTAssertTrue(Shown.waits { undo.canUndo }, "\(name): iOS does not know what can be taken back")
             if cover { model.hasCover = true } else { model.hasSheet = true }
             Shown.wait(2)
-            let listener = shown.window.rootViewController.flatMap { Shown.all(ShakeListener.Responder.self, in: $0.view).first }
-            print("WAYS undo \(name): can undo \(undo.canUndo), in the window \(listener?.window != nil),",
-                  "first responder \(listener?.isFirstResponder == true), dimmed \(listener?.tintAdjustmentMode == .dimmed)")
             XCTAssertFalse(undo.canUndo, "\(name): ⌘Z would change the page behind it")
             undo.undo()
             Shown.wait(0.5)
@@ -46,8 +43,7 @@ final class UndoTests: XCTestCase {
             model.hasCover = false
             model.hasSheet = false
             Shown.wait(2)
-            print("WAYS undo \(name), closed: can undo \(undo.canUndo), left \(model.undos.count)")
-            if model.taken == 0 { XCTAssertTrue(Shown.waits { undo.canUndo }, "\(name): it is offered again") }
+            XCTAssertTrue(Shown.waits { undo.canUndo }, "\(name): it is not offered again")
         }
     }
 }

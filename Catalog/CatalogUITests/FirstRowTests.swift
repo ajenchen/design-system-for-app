@@ -34,6 +34,22 @@ final class FirstRowTests: XCTestCase {
         XCTAssertFalse(hoursOfFirst(in: app).exists, "What was open is still there")
     }
 
+    /// While a question opens or goes, SwiftUI says for a moment that the rows stand in no list. They lost the room for their
+    /// dot, and a name that needs three lines beside it had two from then on.
+    func testAQuestionMovesNoRow() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad"], iphone: false)
+        let app = try ScreenRecorder("list-reports-question", scene: "List/reports").app
+        let row = app.row("投影機開不了"), delete = app.buttons.matching(identifier: "刪除通報")
+        XCTAssertTrue(delete.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        let height = row.frame.height
+        delete.firstMatch.tap()
+        pause(1)
+        delete.onTop.tap()
+        XCTAssertTrue(app.staticTexts["未選取通報"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        pause(1)
+        XCTAssertEqual(row.frame.height, height, accuracy: 0.5, "The row has another height than before the question")
+    }
+
     /// When choosing is over iOS empties the selection. Nobody has closed the page beside the list: it stays, and its row
     /// is marked again. Where the list is alone, it stays too. Another group ends the choosing, because nobody sees any more
     /// what they chose. And what opened by itself is unread until somebody taps it.

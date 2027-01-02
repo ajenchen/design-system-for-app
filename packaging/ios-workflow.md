@@ -81,7 +81,7 @@
 1. 每個流程一個資料夾，放畫面和 `<流程>.flow.json`；共用的放外面。flow.json 寫畫面（`nodes`）、從哪裡來、做什麼，和要展示的路線（`journeys`）。`settingsOf` 是也要錄深色和最大字級的畫面，`order` 是第幾個，`links` 是不在路線上的動作，例如「取消」。
 2. 每個流程都加上 `"devices": ["ipad", "duo", "duo-folded"]`，做不到的寫 `"without": { "duo": "原因" }`。寬螢幕上清單和內容並排，不用返回：那一步不一樣的欄位寫在 `"wide"` 裡：`action`、`detail`。摺手機的流程寫 `"iphone": false`，測試裡用 `turnHinge`、`turn`。其中一條走過 `half`（110 度）、`upright`（打開直拿）、`sideways`（摺著橫拿）。
 3. 在 `apps/<app>/<App>UITests/` 用 `ScreenRecorder.flow("<流程>")` 走一遍，畫面名稱跟 flow.json 一樣。`.sheet`、`.fullScreenCover` 裡的畫面加 `.specSurface()`（在 `SpecRecorder`），不然 Dev Mode 會連後面的畫面一起量。
-   清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。轉橫、搜尋、返回、拉下 sheet、選照片也不用自己寫，都在 `SpecRecorderTesting` 的 `ForTests.swift`。
+   清單的列，編輯時也用 `app.row("…")` 找；打字用 `write("…")`，拍過一張鍵盤會收走。轉向、搜尋、照片在 `ForTests.swift`。
 4. 錄影，打開 Storybook。每個畫面跟第 3 步的 iOS 並排看，使用者沒要求的差別就改掉。
 
 錄影的語言是 `app-design-system.json` 的 `language`，例如 `"en-US"`；沒寫就是繁體中文。
@@ -119,12 +119,12 @@
 沒有 Mac，app 可以公開，就借 GitHub 的，免費：
 
 1. 在產品的 repo 做好 app。網頁的程式不送去。
-2. `npm run ios:record`：第一次說怎麼準備。送出前列出會公開的字、圖和註解，使用者看過、答應才送，AI 不能替他回答。沒變的不再問。
+2. `npm run ios:record`：第一次說怎麼準備。送出前列出會公開的字、圖和註解，使用者看過、答應才送，AI 不能替他回答。
 3. 它等錄完、帶回來、刪分支。中斷了再執行一次。
 
 ## plan.md
 
-標題和欄位照抄。每一格都要寫，沒有就寫 `—`。
+每一格都要寫，沒有就寫 `—`。
 
 ```markdown
 # 社區活動中心

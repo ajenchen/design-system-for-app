@@ -12,12 +12,12 @@ extension View {
 }
 
 private struct RowAccessoryPoint: View {
-    @Environment(\.isInList) private var isInList
+    @ListAround private var list
     @Environment(\.editMode) private var editMode
     @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
-        if isInList {
+        if list.isList {
             // As wide as the row: it becomes narrower when the circles come in, and that is when they have to move.
             RowAccessoryMover(isEditing: editMode?.wrappedValue.isEditing == true, prominence: prominence)
                 // Nobody sees it. It only says how high: `testMarksStayWhenARowIsMoved`.
@@ -38,8 +38,9 @@ private struct RowAccessoryMover: UIViewRepresentable {
     func updateUIView(_ view: RowAccessoryView, context: Context) { view.follow() }
 }
 
-/// Finds the cell of the list around it and keeps what iOS put beside the content of that cell at its own height. It
-/// uses only `subviews`, sizes and positions. When it finds nothing, everything stays where iOS puts it.
+/// Finds the cell of the list around it and, while the list is edited, keeps what iOS put beside the content of that cell at
+/// its own height. iOS has no way to say so, and what is in a cell can change with every iOS: this uses only `subviews`,
+/// sizes and positions, and when it finds nothing, everything stays where iOS puts it. Why: 「一列的排法」 in Layout.spec.md.
 final class RowAccessoryView: UIView {
     /// All in each cell: a row in a row has one too, and when a row is drawn anew the old one is there a little longer.
     private static let all = NSMapTable<UICollectionViewCell, NSHashTable<RowAccessoryView>>.weakToStrongObjects()
@@ -89,8 +90,9 @@ final class RowAccessoryView: UIView {
         let all = Self.all.object(forKey: cell)?.allObjects ?? []
         guard Self.first(of: all) === self else { return stop() }
         for other in all where other !== self { other.stop() }
+        // A list that nobody has edited has nothing beside its rows.
+        guard !cell.marks.isEmpty || !observations.isEmpty else { return }
         place()
-        guard cell.configurationState.isEditing || !observations.isEmpty else { return }
         ticks = 60
         guard clock == nil else { return }
         let clock = CADisplayLink(target: self, selector: #selector(tick))
@@ -100,11 +102,8 @@ final class RowAccessoryView: UIView {
 
     @objc private func tick() {
         place()
-        ticks = cell?.configurationState.isEditing == true ? 60 : ticks - 1
-        if ticks <= 0 {
-            clock?.invalidate()
-            clock = nil
-        }
+        ticks = cell?.marks.isEmpty == false ? 60 : ticks - 1
+        if ticks <= 0 { stop() }
     }
 
     private func place() {
@@ -115,6 +114,8 @@ final class RowAccessoryView: UIView {
         for view in Self.accessories(of: cell) {
             let id = ObjectIdentifier(view)
             let isNew = observations[id] == nil
+            // Once the editing is over, what comes is no mark of it.
+            if isNew, cell.marks.isEmpty { continue }
             if abs(view.center.y - head) > 0.1 {
                 // A new one is on its way in from the side. It does not come down from the middle as well.
                 if isNew { UIView.performWithoutAnimation { view.center.y = head } } else { view.center.y = head }
@@ -154,11 +155,17 @@ final class RowAccessoryView: UIView {
         views.max { ($0.bounds.width, $0.number) < ($1.bounds.width, $1.number) }
     }
 
-    /// What stands beside the content: small, and neither the content nor a background nor a line.
+    /// What stands beside the content: small, and neither the content nor a line nor the ground, which iOS puts behind the
+    /// content. A new ground is small at first, and one that was taken for a circle stood too high: `leftBehind` in look.mjs.
     static func accessories(of cell: UICollectionViewCell) -> [UIView] {
-        cell.subviews.filter {
-            $0 !== cell.contentView && $0 !== cell.backgroundView && $0 !== cell.selectedBackgroundView
-                && (4...80).contains($0.bounds.width) && $0.bounds.height > 8
-        }
+        let content = cell.subviews.firstIndex(of: cell.contentView).map { $0 + 1 } ?? 0
+        return cell.subviews.dropFirst(content).filter { (4...80).contains($0.bounds.width) && $0.bounds.height > 8 }
+    }
+}
+
+extension UICollectionViewCell {
+    /// What iOS has put beside the content while the list is edited.
+    var marks: [UICellAccessory] {
+        configurationState.isEditing ? (self as? UICollectionViewListCell)?.accessories ?? [] : []
     }
 }

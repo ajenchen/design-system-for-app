@@ -14,7 +14,7 @@ struct RowStack<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.editMode) private var editMode
     @Environment(\.isInRow) private var isInRow
-    @Environment(\.listEnvironment) private var list
+    @ListAround private var list
     @Environment(\.isRowEndHidden) private var isRowEndHidden
 
     /// - Parameter isUnread: In a list of what people receive and have to read: every row leaves room for the dot, and
