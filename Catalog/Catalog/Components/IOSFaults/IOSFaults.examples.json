@@ -18,6 +18,7 @@
         "swipe-largest",
         "writing-in-title",
         "search-scopes",
+        "tab-accessory",
         "apple-button",
         "list-beside-sidebar",
         "list-beside-picture",
@@ -412,8 +413,8 @@
       "title": "附屬列的字被切掉",
       "detail": "最大字級時，分頁列上面那一條沒有變高，字的上下被切掉。",
       "native": "`TabView { … }.tabViewBottomAccessory { Label(…) }`",
-      "instead": "字最大到特大，按住可以看放大的。",
-      "apple": "[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」。我們還有一段不符合：放大的字[只有輔助使用的字級才有](https://developer.apple.com/videos/play/wwdc2019/261/)「it's only enabled for the Accessibility text sizes」，所以比特大再大的兩級，字不再變大，按住也沒有。",
+      "instead": "字最大到一般字級最大的一級（`xxxLarge`），輔助使用的字級按住再看放大的。",
+      "apple": "[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」；按住才放大，[Large Content Viewer](https://developer.apple.com/videos/play/wwdc2019/261/)「it's only enabled for the Accessibility text sizes」。我們本來最大到特大（`xLarge`），再大的兩級字不變大，按住也沒有，不符合；2027-01-02 已照 iOS 改。",
       "usedBy": [
         "TabBar"
       ],
@@ -428,7 +429,7 @@
     },
     {
       "id": "tab-accessory-ours",
-      "title": "字最大到特大",
+      "title": "字最大到一般字級最大的一級",
       "detail": "按住那一條，會出現放大的字。",
       "look": "largest"
     },

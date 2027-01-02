@@ -9,6 +9,7 @@ enum TabBarExamples: ExampleSet {
         case "search": SearchTab()
         case "search-at-once": SearchAtOnce()
         case "accessory": Accessory()
+        case "accessory-sizes": AccessoryAtSizes()
         default: MissingExample(id: id)
         }
     }
@@ -140,6 +141,28 @@ private struct Accessory: View {
     }
 }
 
+/// The same page with one size of text after the other, as the settings of the phone change it.
+/// `testWordsOfAccessoryGrow` opens it.
+private struct AccessoryAtSizes: View {
+    private static let sizes: [UIContentSizeCategory] = [
+        .extraLarge, .extraExtraLarge, .extraExtraExtraLarge, .accessibilityMedium,
+    ]
+
+    @State private var step = 0
+
+    var body: some View {
+        Accessory().overlay(alignment: .trailing) {
+            Button("下一個字級") {
+                let size = Self.sizes[step % Self.sizes.count]
+                for scene in UIApplication.shared.connectedScenes {
+                    (scene as? UIWindowScene)?.traitOverrides.preferredContentSizeCategory = size
+                }
+                step += 1
+            }
+        }
+    }
+}
+
 /// The audio guide that goes on while people look at something else.
 private struct AudioGuide: View {
     @State private var isPlaying = true
@@ -156,8 +179,9 @@ private struct AudioGuide: View {
             .labelStyle(.iconOnly)
             .touchTarget()
         }
-        // iOS does not make the accessory higher, so larger words would be cut off.
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        // iOS does not make the accessory higher, so larger words would be cut off. From the next size on, iOS shows
+        // them large while somebody holds them.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal)
     }
 }

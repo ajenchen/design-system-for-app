@@ -72,7 +72,7 @@ struct AccessoryOfTabs: View {
         .tabViewBottomAccessory {
             let guide = Label("語音導覽：認識月球", systemImage: "headphones")
             if isOurs {
-                guide.dynamicTypeSize(...DynamicTypeSize.xLarge).accessibilityShowsLargeContentViewer()
+                guide.dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityShowsLargeContentViewer()
             } else {
                 guide
             }

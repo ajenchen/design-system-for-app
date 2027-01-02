@@ -56,12 +56,12 @@ TabView {
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 搜尋分頁的欄位放哪裡 | 寫明在最上面：`placement: .navigationBarDrawer(displayMode: .always)` | 有：不寫就由 iOS 決定 | iPhone 上不寫就沒有欄位，寫在 `TabView` 上也一樣（iOS 27.1 模擬器看到的） | Apple 規範：[Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)「Tapping the search tab navigates people to a search landing page with a search field at the top」；實測：search-tab-field-width、search-tab-field-height |
-| 附屬列的字最大到哪裡 | 特大（`xLarge`），長按再看放大的 | 有：一直放大到最大字級 | 附屬列的高度不會跟著變，字和符號的上下都被切掉 | iOS 壞掉：iosfaults-tab-accessory |
+| 附屬列的字最大到哪裡 | 一般字級最大的一級（`xxxLarge`）。輔助使用的字級，長按再看放大的 | 有：一直放大到最大字級 | 附屬列的高度不會跟著變，輔助使用的字級最大時，字和符號的上下都被切掉 | iOS 壞掉：iosfaults-tab-accessory；測試：testWordsOfAccessoryGrow |
 
 ## 無障礙
 
 - 分頁列的字不會跟著內文一起放大，不用另外處理，Typography：「when people increase text size to read the content in a tabbed window, they don’t expect the tab titles to increase in size」。
-- 附屬列的字加 `.dynamicTypeSize(...DynamicTypeSize.xLarge)` 和 `.accessibilityShowsLargeContentViewer()`，長按就看得到大字，[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())：「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」。
+- 附屬列的字加 `.dynamicTypeSize(...DynamicTypeSize.xxxLarge)` 和 `.accessibilityShowsLargeContentViewer()`，輔助使用的字級長按就看得到大字，[accessibilityShowsLargeContentViewer()](https://developer.apple.com/documentation/swiftui/view/accessibilityshowslargecontentviewer())：「Rely on the large content viewer only in situations where items must remain small due to unavoidable design constraints」。
 
 ## 參考
 
