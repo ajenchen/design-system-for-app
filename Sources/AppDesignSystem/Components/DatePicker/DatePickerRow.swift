@@ -2,8 +2,8 @@ import SpecRecorder
 import SwiftUI
 
 /// The native date picker for a `Form` or `List`, which keeps to its row at every text size. It takes what `DatePicker`
-/// takes. At the largest text sizes iOS draws the date wider than the row and over its edges; there this row takes the
-/// other style of iOS, the open calendar. Rules: DatePicker.spec.md.
+/// takes. At the largest text sizes iOS draws the date over the edges of a row that is too narrow for it; such a row takes
+/// the other style of iOS, the open calendar. Rules: DatePicker.spec.md.
 public struct DatePickerRow: View {
     private let title: String
     private let range: ClosedRange<Date>
@@ -11,7 +11,6 @@ public struct DatePickerRow: View {
     @Binding private var selection: Date
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.horizontalSizeClass) private var width
 
     /// - Parameter range: Which dates can be chosen, such as `today...`.
     public init(
@@ -40,12 +39,15 @@ public struct DatePickerRow: View {
 
     public var body: some View {
         Group {
-            if fits {
+            if isUsual {
                 picker
             } else {
-                VStack(alignment: .leading) {
-                    Text(title)
-                    picker.datePickerStyle(.graphical)
+                ViewThatFits(in: .horizontal) {
+                    picker.frame(idealWidth: longest, maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading) {
+                        Text(title)
+                        picker.datePickerStyle(.graphical)
+                    }
                 }
             }
         }
@@ -57,9 +59,11 @@ public struct DatePickerRow: View {
     }
 
     /// From the third accessibility size the longest date, such as 「2027年12月28日」, is wider than its place on an iPhone.
-    private var fits: Bool {
-        dynamicTypeSize <= .accessibility2 || width == .regular || !components.contains(.date)
-    }
+    private var isUsual: Bool { dynamicTypeSize <= .accessibility2 || !components.contains(.date) }
+
+    /// How wide that date is at the largest size; a time goes below it. A sheet on an iPad has room for it, although its
+    /// `horizontalSizeClass` is that of an iPhone: `sheet-form-ipad`.
+    private var longest: CGFloat { 432 }
 }
 
 extension DatePicker {
