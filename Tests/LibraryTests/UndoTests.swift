@@ -16,6 +16,8 @@ final class UndoTests: XCTestCase {
         var undos = Undos()
         var things: [Thing]
         var chosen: Set<String> = []
+        var text = ""
+        var isCovered = false
         @ObservationIgnored var list: ScrollViewProxy?
         var names: String { things.map(\.id).joined() }
 
@@ -236,6 +238,39 @@ final class UndoTests: XCTestCase {
             Shown.wait(0.3)
             XCTAssertEqual(isAtTheTop(), isShown, "After step \(index)")
         }
+    }
+
+    private struct Covered: View {
+        @Bindable var model: Model
+
+        var body: some View {
+            VStack {
+                TextField("備註", text: $model.text, axis: .vertical)
+                Page(model: model)
+            }
+            .fullScreenCover(isPresented: $model.isCovered) { Text("上面的頁") }
+        }
+    }
+
+    /// Below a page that fills the screen iOS still takes back what was written in its own field, and so does this page.
+    func testTakesBackBelowAPageThatFillsTheScreen() throws {
+        let model = Model("甲乙"), shown = try Shown(Covered(model: model))
+        defer { shown.close() }
+        let field = try XCTUnwrap(shown.all(UITextView.self).first)
+        XCTAssertTrue(field.becomeFirstResponder(), "Nobody can write")
+        field.insertText("字")
+        model.remove("乙")
+        XCTAssertTrue(Shown.waits { model.text == "字" && field.undoManager?.canUndo == true }, "iOS would not take it back")
+        let ofField = try XCTUnwrap(field.undoManager), ofPage = try XCTUnwrap(shown.window.undoManager)
+        model.isCovered = true
+        XCTAssertTrue(Shown.waits { shown.window.rootViewController?.presentedViewController != nil }, "Nothing lies above")
+        Shown.wait(1)
+        XCTAssertTrue(ofField.canUndo, "iOS no longer takes back what was written")
+        ofField.undo()
+        XCTAssertTrue(Shown.waits { model.text.isEmpty }, "iOS took back something else: \(model.text)")
+        XCTAssertTrue(ofPage.canUndo, "This page no longer takes back what was done")
+        ofPage.undo()
+        XCTAssertTrue(Shown.waits { model.names == "甲乙" }, model.names)
     }
 
     /// What is registered at the same moment iOS takes back at once. Both pages come at the same moment.
