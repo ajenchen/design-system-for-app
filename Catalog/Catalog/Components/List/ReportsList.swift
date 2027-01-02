@@ -66,6 +66,15 @@ struct ReportsList: View {
             }
         }
         .keepsRows($rows, of: shown.map(\.id), in: group)
+        .overlay(alignment: .bottom) {
+            TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+                Text("log " + trialLog.joined(separator: " ")).font(.caption2).allowsHitTesting(false)
+            }
+        }
+        .overlay(alignment: .center) {
+            // TRIAL: what another device deletes goes, and nobody here says that the page is closed.
+            Button("TRIAL") { withAnimation { reports.removeAll { $0.id == rows.open } } }
+        }
     }
 
     private var list: some View {

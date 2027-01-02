@@ -5,6 +5,10 @@ import SwiftUI
 /// NavigationBar.spec.md.
 public struct NoSelection: View {
     private let title: String
+    @Environment(\.leaveEmptyPage) private var leave
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.isPresented) private var isPresented
+    @Environment(\.horizontalSizeClass) private var width
 
     public init(_ title: LocalizedStringResource) {
         self.init(String(localized: title))
@@ -20,5 +24,10 @@ public struct NoSelection: View {
         // its colour when one opens here.
         ContentUnavailableView { Text(title) }.background(Color(.systemGroupedBackground))
             .spec("NavigationBar", label: title, usage: "NoSelection(\"\(title)\")")
+            .onDisappear { trialLog.append("gone") }
+            .onChange(of: isPresented && width == .compact, initial: true) { _, liesOnTheList in
+                trialLog.append("empty\(width == .compact ? "S" : "L")\(isPresented ? "P" : "")")
+                if liesOnTheList, leave?() == true { dismiss() }
+            }
     }
 }

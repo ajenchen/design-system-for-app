@@ -1,5 +1,9 @@
 import SwiftUI
 
+/// TRIAL: what iOS hands over, in which steps.
+nonisolated(unsafe) public var trialLog: [String] = []
+nonisolated(unsafe) public var trialWay = 10
+
 /// What a list beside a page remembers: the open row, the chosen rows, and the columns on the screen. All of it stays when
 /// somebody folds an iPhone Duo, opens it, or makes the window narrow. Rules: List.spec.md.
 ///
@@ -52,6 +56,7 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
+            trialLog.append("\(isChoosing ? "c" : "o")\(chosen.count)>\(newValue.count)\(keepsChosen ? "k" : "")")
             let isEmptiedByIOS = newValue.isEmpty && (keepsChosen || (hasJustBegun && chosen.count > 1))
             (keepsChosen, hasJustBegun) = (false, false)
             if isChoosing, isEmptiedByIOS {
@@ -103,6 +108,9 @@ public struct RowSelection<ID: Hashable> {
         if open != nil { column = .detail } else if column == .detail { column = .content }
     }
 
+    /// The page that lies on the list has nothing to show any more, and goes back to the list by itself.
+    mutating func leaveEmptyPage() { keepsChosen = isChoosing }
+
     mutating func stopChoosing() {
         chosen = []
         // Where the list is alone, its page is no longer on the screen.
@@ -141,6 +149,11 @@ public extension View {
     }
 }
 
+extension EnvironmentValues {
+    /// For `NoSelection`. Says whether nothing is open at this moment too.
+    @Entry var leaveEmptyPage: (@MainActor () -> Bool)? = nil
+}
+
 private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
     private struct Shown: Equatable {
         let ids: [ID]
@@ -154,6 +167,13 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .environment(\.leaveEmptyPage, { [drawn = rows.open] in
+                // As somebody taps a row, iOS shows its page for a moment as it was before, which is empty.
+                trialLog.append("drawn=\(drawn == nil ? "nil" : "one") now=\(rows.open == nil ? "nil" : drawn == rows.open ? "same" : "other")")
+                guard trialWay == 10, drawn == rows.open else { return false }
+                rows.leaveEmptyPage()
+                return true
+            })
             .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
             .onChange(of: rows.open) { rows.follow() }
             .onChange(of: Shown(ids: ids, group: group)) { before, now in
