@@ -85,7 +85,18 @@ function needless(all) {
 }
 
 export const check = () => ({ '多餘的範例，併進後面那幾個': existsSync(folder) ? needless(pages()) : [] })
-export const notes = ({ isRelease }) => (isRelease && existsSync(folder) ? { 錄影程式自動加拍的圖: [`${needless(pages().flatMap(({ pictures }) => pictures)).length} 張，別的圖都看得到`] } : {})
+/** What takes longest: it is worth a look whether all of it needs a screen. What is named in the sources is what it proves. */
+function slowest(taken, texts) {
+  const namedIn = (name) => texts.filter((text) => RegExp(`(?<![\\w-])${name}(?![a-z])`).test(text)).length
+  return Object.entries(taken).filter(([, { seconds }]) => seconds > 120).sort(([, a], [, b]) => b.seconds - a.seconds)
+    .map(([name, { seconds, tests }]) => `${name}｜${Math.round(seconds)} 秒，${Object.keys(tests ?? {}).length} 支測試、${namedIn(name.replace(/-(?:ipad|duo.*)$/, ''))} 份規格和實測用到`)
+}
+const timesOf = () => slowest(readJson(join(folder, 'sources.json')), filesOfGit('Sources').filter((one) => /\.(?:md|json)$/.test(one)).map((one) => readFileSync(join(root, one), 'utf8')))
+
+export const notes = ({ isRelease }) => ({
+  ...(existsSync(join(folder, 'sources.json')) ? { '錄超過 120 秒，想一想能不能不開畫面量': timesOf() } : {}),
+  ...(isRelease && existsSync(folder) ? { 錄影程式自動加拍的圖: [`${needless(pages().flatMap(({ pictures }) => pictures)).length} 張，別的圖都看得到`] } : {}),
+})
 
 export function selftest() {
   const page = (name, { code = 'Tag("可借用", hue: .green)', label = '可借用', place = 'Cell', isSelected, ...more } = {}) => ({
@@ -96,5 +107,6 @@ export function selftest() {
   assert.deepEqual(saidIn('Text("無").tag(0)\nText("三腳架")', 'Tag', new Set(['無'])), ['Tag 無'])
   const red = (change) => needless([page('tag-one', { isFree: false }), page('tag-two', change)]).join()
   assert.deepEqual([red({ code: 'Tag("借出中", hue: .green)', label: '借出中' }), ...own.map(red)], ['tag-two｜樣子都在 tag-one', ...own.map(() => '')])
+  assert.deepEqual(slowest({ 'tag-one-ipad': { seconds: 121, tests: { a: 1 } }, 'tag-two': { seconds: 120 } }, ['`tag-one`', '`tag-one-walk`', 'tag-onere']), ['tag-one-ipad｜121 秒，1 支測試、2 份規格和實測用到'])
   return `自我檢查：只有字不一樣的範例說多餘，也說在哪一個看得到；${own.length} 種不一樣的都留著`
 }
