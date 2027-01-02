@@ -45,7 +45,7 @@
       "same": {
         "Text(木工入門.pdf)": "Text(10Gb.dat)",
         "Text(1.2 MB/2.7 MB)": "Text(…/10.74 GB…)",
-        "ProgressView(木工入門.pdf、1.2 MB/2.7 MB) 的符號": "符號",
+        "ProgressView(木工入門.pdf、1.2 MB/2.7 MB) 的符號": "ProgressView(進度) 的符號",
         "Button(取消上傳木工入門.pdf) 的符號": "Button(取消) 的符號",
         "線 1": "線 2",
         "線 2": "線 3"
@@ -83,7 +83,7 @@
       "same": {
         "Text(老師的提醒.m4a)": "Text(10Gb.dat)",
         "Text(沒有網際網路連線) 1": "Text(…/10.74 GB…)",
-        "ProgressView(老師的提醒.m4a、沒有網際網路連線) 的符號": "符號",
+        "ProgressView(老師的提醒.m4a、沒有網際網路連線) 的符號": "ProgressView(進度) 的符號",
         "Button(老師的提醒.m4a，再試一次) 的符號": "Button(繼續下載) 的符號",
         "Image 3": "Image 2"
       },
@@ -189,6 +189,7 @@
           "AttachmentThumbnail(量尺和鉛筆)",
           "AttachmentThumbnail(上漆) 1",
           "Button(移除剛鋸好的木板) 的符號",
+          "Button(移除量尺和鉛筆) 的符號",
           "Button(移除上漆) 的符號"
         ],
         "很寬的照片": [
