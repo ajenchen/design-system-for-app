@@ -58,6 +58,7 @@ undos.run("歸還") {
 - 只寫那件事：「移除」「狀態」「3件」。「還原」「重做」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。按鈕上只有符號，旁白讀「還原移除」；沒有可以還原的，就讀「重做移除」，因為點下去只有它。選單裡、搖一搖以後 iOS 問的，看得到的也是這幾個字；測試：testTakingBackWithoutTheButton。
 - 手機第一次搖、按了「還原」，iOS 先不收回，出現一頁教人用三根手指點兩下，按「OK」關掉；在面板裡搖，連那一頁也不會出現。這是 iOS 的，每支手機只有一次，不用另外做：還沒收回就再搖一次；測試：testTakingBackWithoutTheButton。
 - 還原後要看得到：那一列可能不在畫面上時，加 `.showing`，收回和重做以後都捲過去；自己寫 `return` 的，寫成 `undos.run("歸還", showing: { list.scrollTo(id) }) { … }`，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」；測試：testRowThatCameBackIsSeen。
+- 包了 `ScrollViewReader`，清單的資料在它外面先讀一次：`let items = items`。在裡面才讀，又放在 TabView 裡，分頁剛出現時改的那一次 iOS 27.3 會漏掉，移除的那一列還留著，到下一次改才不見；測試：testListMissesWhatChangesAsTheTabsAppear。
 - 要告訴伺服器的，還原是再送一個反過來的要求，[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)：「a networking library can undo a request by sending another request that invalidates the previous one」。寫在 `return` 裡，送到了才改畫面。送不到，Apple 沒寫怎麼辦，照別的要求失敗時一樣：用 `.alert` 說「無法還原」，裡面有「再試一次」和「取消」。「再試一次」要放在那裡，因為還原按鈕不會再收回它：一按，那一步就移到重做那一邊，不等結果，跟 iOS 一樣，[undoNestedGroup()](https://developer.apple.com/documentation/foundation/undomanager/undonestedgroup())：「recording the operations on the redo stack as a single group」。
 
 不用錄「最長的字」：按鈕只有圖示；選單只有一行，寫的是剛做的那件事，都很短。

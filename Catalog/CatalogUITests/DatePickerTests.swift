@@ -46,14 +46,17 @@ final class DatePickerTests: XCTestCase {
         }
     }
 
-    /// At the largest text a sheet has room for the date of iOS, where an iPhone has none.
+    /// At the largest text a sheet on a wide screen has room for the date of iOS. An iPhone has none, and a folded iPhone Duo
+    /// neither: there the calendar is open.
     func testDateOfIOSWhereItFits() throws {
-        try skipUnlessWanted("sheet-form", in: "Sheet", devices: ["ipad", "duo"])
+        try skipUnlessWanted("sheet-form", in: "Sheet", devices: ["ipad", "duo", "duo-folded"])
         let recorder = try ScreenRecorder("sheet-form-date-test", scene: "Sheet/form")
         try recorder.restart(.largest)
         let app = recorder.app, name = app.staticTexts["取件日"].firstMatch, next = app.staticTexts["借3天"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(app.buttons["DatePicker.NextMonth"].firstMatch.exists, "The calendar is open although the date fits")
+        XCTAssertEqual(
+            app.buttons["DatePicker.NextMonth"].firstMatch.exists, !["ipad", "duo"].contains(device), "Whether the calendar is open"
+        )
         XCTAssertEqual(name.frame.minX, next.frame.minX, accuracy: 1, "It does not begin where the next row does")
     }
 

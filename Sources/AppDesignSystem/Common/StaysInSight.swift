@@ -12,23 +12,37 @@ public extension View {
 
 extension View {
     /// A `TextField` with `axis: .vertical` that got wider keeps the lines it needed before, as after an iPhone Duo was
-    /// opened and folded. iOS counts them again when their limit changes, so another width is another limit.
+    /// opened and folded, or a phone was turned. iOS counts them again when their limit changes, so another width is another
+    /// limit.
     func heightFollowsWidth() -> some View { modifier(HeightFollowsWidth()) }
 }
 
 private struct HeightFollowsWidth: ViewModifier {
-    @State private var width: CGFloat = 0
-    @State private var counted: CGFloat = 0
+    @State private var counted = 0
+    @State private var widened = Date.distantPast
+    /// Another width, and what the keyboard does after it.
+    @State private var moves = 0
 
     func body(content: Content) -> some View {
         // More lines than anybody writes.
         content
-            .lineLimit(1...(10_000 + Int(counted)))
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .task(id: width) {
-                // Counted while the page still goes to the other display, a field that somebody writes in keeps its lines.
-                try? await Task.sleep(for: .seconds(0.5))
-                if !Task.isCancelled { counted = width }
+            .lineLimit(1...(10_000 + counted))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
+                widened = .now
+                moves += 1
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)) { _ in
+                // On a slow machine it comes back two seconds after the phone was turned. Later it moves for other reasons.
+                if widened.timeIntervalSinceNow > -3 { moves += 1 }
+            }
+            .task(id: moves) {
+                // Counted before the keyboard stands still, or while the page still goes to the other display, a field that
+                // somebody writes in keeps its lines. So once early, for the eye, and once when everything has ended.
+                for wait in [0.1, 0.4] {
+                    try? await Task.sleep(for: .seconds(wait))
+                    guard !Task.isCancelled else { return }
+                    counted += 1
+                }
             }
             // Or the row of a list keeps the height it had, and the field fills it.
             .fixedSize(horizontal: false, vertical: true)

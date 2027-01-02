@@ -258,7 +258,7 @@
     "undo-detail/standard NavigationBar": {
       "iOS 的 `.navigationTitle` 和 `.navigationSubtitle`": [
         "Text(投影機)",
-        "Text(今天歸還)"
+        "Text(2027年3月12日到期)"
       ],
       "`ShareLink` 的符號，由 iOS 畫": [
         "Button(分享⋯) 的符號"
