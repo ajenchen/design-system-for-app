@@ -26,6 +26,21 @@
       ]
     },
     {
+      "words": "確認按照iOS 定義就保留我們的",
+      "date": "2027-01-02",
+      "for": [
+        "chosen-rows"
+      ]
+    },
+    {
+      "words": "照你建議",
+      "date": "2027-01-02",
+      "for": [
+        "number-keys",
+        "slider-bounds"
+      ]
+    },
+    {
       "spec": "Menu",
       "for": [
         "swipe-question",
