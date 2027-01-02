@@ -6,10 +6,10 @@ import { Inline } from './Prose.tsx'
 
 const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後', written: '打完字以後', chosen: '選了三列以後' }
 
-/** What the user said about it. One that is about one component stands in its specification. */
+/** What the user said about it, and first what that means: alone, the words do not say it. One about one component stands in its specification. */
 function Decision({ of: decision }: { of: Decided }) {
-  if ('words' in decision) return `「${decision.words}」（${decision.date}）`
-  return <>寫在 <StoryLink story={aboutStoryId(decision.spec)}>{decision.spec}</StoryLink> 的「不是 iOS 給的」</>
+  if ('words' in decision) return `保留我們的做法：「${decision.words}」（${decision.date}）`
+  return <>保留我們的做法：寫在 <StoryLink story={aboutStoryId(decision.spec)}>{decision.spec}</StoryLink> 的「不是 iOS 給的」</>
 }
 
 /** One place where iOS is broken: how it looks there, and what the library does instead. */
