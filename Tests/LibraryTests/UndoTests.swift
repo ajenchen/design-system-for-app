@@ -16,6 +16,7 @@ final class UndoTests: XCTestCase {
         var undos = Undos()
         var things: [Thing]
         var chosen: Set<String> = []
+        @ObservationIgnored var list: ScrollViewProxy?
         var names: String { things.map(\.id).joined() }
 
         init(_ names: String) { things = UndoTests.list(names) }
@@ -36,6 +37,8 @@ final class UndoTests: XCTestCase {
             }
         }
 
+        func markFirst() -> TakingBack? { Bindable(self).things.set(\.note, to: "好了", of: ["第1列"]) }
+
         func markChosen() {
             let marked = chosen
             undos.run("標示") { Bindable(self).things.set(\.note, to: "好了", of: marked) }
@@ -48,9 +51,12 @@ final class UndoTests: XCTestCase {
 
         var body: some View {
             NavigationStack {
-                List(model.things) { Text($0.id) }
-                    .navigationTitle("喜好項目")
-                    .undoButton($model.undos)
+                ScrollViewReader { list in
+                    List(model.things) { Text($0.id) }
+                        .navigationTitle("喜好項目")
+                        .undoButton($model.undos)
+                        .onAppear { model.list = list }
+                }
             }
         }
     }
@@ -202,6 +208,33 @@ final class UndoTests: XCTestCase {
             // What comes a moment too late counts too.
             Shown.wait(0.2)
             XCTAssertEqual(now(), expected, "\(step.what): the list, what iOS takes back, and what it does again")
+        }
+    }
+
+    /// What was marked at the top of a long list is taken back, and done again, while somebody reads its end.
+    func testRowThatCameBackIsSeen() throws {
+        let model = Model("")
+        model.things = (1...60).map { Thing(id: "第\($0)列") }
+        let shown = try Shown(Page(model: model))
+        defer { shown.close() }
+        let rows = try XCTUnwrap(shown.all(UICollectionView.self).first)
+        func isAtTheTop() -> Bool { rows.contentOffset.y < 100 }
+        let steps: [() -> Void] = [
+            { model.undos.run("移除") { Bindable(model).things.remove(["第1列"])?.showing { model.list?.scrollTo("第1列") } } },
+            { model.undos.takeBackLast() },
+            { model.undos.run("標示") { model.markFirst()?.showing { model.list?.scrollTo("第1列") } } },
+            { model.undos.takeBackLast() },
+            { model.undos.doAgain() },
+        ]
+        for (index, step) in steps.enumerated() {
+            model.list?.scrollTo("第60列")
+            XCTAssertTrue(Shown.waits { !isAtTheTop() }, "The list does not scroll, so this proves nothing")
+            step()
+            // What is done at first is done to a row that somebody sees.
+            let isShown = index != 0 && index != 2
+            _ = Shown.waits(2) { isAtTheTop() == isShown }
+            Shown.wait(0.3)
+            XCTAssertEqual(isAtTheTop(), isShown, "After step \(index)")
         }
     }
 

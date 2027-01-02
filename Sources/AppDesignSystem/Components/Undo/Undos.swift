@@ -88,6 +88,7 @@ public struct Undos {
         let step = done[index]
         done.removeSubrange(index...)
         step.back.act()
+        step.back.show()
         undone.append(step)
     }
 
@@ -97,6 +98,7 @@ public struct Undos {
         var step = undone[index]
         undone.removeSubrange(index...)
         guard let back = step.action() else { return }
+        back.show()
         step.back = back
         done.append(step)
     }
@@ -107,6 +109,18 @@ public struct TakingBack {
     let act: @MainActor () -> Void
     var isPossible: @MainActor () -> Bool = { true }
     var isPossibleAgain: @MainActor () -> Bool = { true }
+    fileprivate(set) var show: @MainActor () -> Void = {}
+
+    /// Runs each time it was taken back or done again, and not when it is done at first: “you might scroll the document to
+    /// show the restored paragraph”, https://developer.apple.com/design/human-interface-guidelines/undo-and-redo
+    ///
+    ///     undos.run("移除") { $items.remove([id])?.showing { list.scrollTo(id) } }
+    public func showing(_ result: @escaping @MainActor () -> Void) -> TakingBack {
+        var one = self
+        // The list has to know the row first.
+        one.show = { Task { withAnimation { result() } } }
+        return one
+    }
 }
 
 @MainActor

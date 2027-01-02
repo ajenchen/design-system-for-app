@@ -26,18 +26,20 @@ private struct Favorites: View {
         TabView {
             Tab("喜好項目", systemImage: "star") {
                 NavigationStack(path: $path) {
-                    List {
-                        ForEach(items) { item in
-                            NavigationLink(value: item) { EquipmentRow(item: item) }
+                    ScrollViewReader { list in
+                        List {
+                            ForEach(items) { item in
+                                NavigationLink(value: item) { EquipmentRow(item: item) }
+                            }
+                            .onDelete { remove($0.map { items[$0].id }, from: list) }
                         }
-                        .onDelete { remove($0.map { items[$0].id }) }
-                    }
-                    .navigationTitle("喜好項目")
-                    .undoButton($undos)
-                    .navigationDestination(for: Equipment.self) { item in
-                        EquipmentPage(item: item) {
-                            path = []
-                            remove([item.id])
+                        .navigationTitle("喜好項目")
+                        .undoButton($undos)
+                        .navigationDestination(for: Equipment.self) { item in
+                            EquipmentPage(item: item) {
+                                path = []
+                                remove([item.id], from: list)
+                            }
                         }
                     }
                 }
@@ -48,7 +50,10 @@ private struct Favorites: View {
         .onAppear { remove(["projector"]) }
     }
 
-    private func remove(_ ids: [Equipment.ID]) { undos.run("移除") { $items.remove(ids) } }
+    /// Once it is back, the list goes where it stands.
+    private func remove(_ ids: [Equipment.ID], from list: ScrollViewProxy? = nil) {
+        undos.run("移除") { $items.remove(ids)?.showing { list?.scrollTo(ids[0]) } }
+    }
 }
 
 private struct EquipmentPage: View {

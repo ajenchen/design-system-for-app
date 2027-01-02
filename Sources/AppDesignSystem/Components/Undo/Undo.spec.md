@@ -32,6 +32,9 @@ undos.run("移除") { $items.remove([item.id]) }
 let marked = chosen                                            // 選了哪幾個：重做時選取已經清空了
 undos.run("標示") { $items.set(\.status, to: .done, of: marked) }
 
+// 那一列可能不在畫面上：清單外面包 ScrollViewReader { list in … }，收回、重做以後就捲過去
+undos.run("移除") { $items.remove([item.id])?.showing { list.scrollTo(item.id) } }
+
 // 別的事：做完以後，用 return 交出怎麼收回
 undos.run("歸還") {
     let before = loan
@@ -54,7 +57,7 @@ undos.run("歸還") {
 - 搖一搖、三指和鍵盤不用另外接，收回的跟按鈕一樣。正在打字（搜尋欄也算）時先收回打的字：欄位有自己的 [undoManager](https://developer.apple.com/documentation/uikit/uiresponder/undomanager)。去了別的頁就不收回，也不重做，[Using Undo on iPhone](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/iPhoneUndo.html)：「It might seem peculiar if an undo operation in the list view undid a change to the author’s name that was made two screens away」；測試：testTakingBackWithoutTheButton。上面蓋著面板或全螢幕的頁時照樣收回，跟 iOS 的文字欄位一樣。
 - 只寫那件事：「移除」「狀態」「3件」。「還原」「重做」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀，搖一搖以後 iOS 問的也是這幾個字。
 - 手機第一次搖、按了「還原」，iOS 先不收回，出現一頁教人用三根手指點兩下，按「OK」關掉；在面板裡搖，連那一頁也不會出現。這是 iOS 的，每支手機只有一次，不用另外做：還沒收回就再搖一次；測試：testTakingBackWithoutTheButton。
-- 還原後要看得到：那一列可能不在畫面上時，在還原的那段程式裡也捲過去，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」。
+- 還原後要看得到：那一列可能不在畫面上時，加 `.showing`，收回和重做以後都捲過去；自己寫 `return` 的，捲的那一行寫在 `return` 裡，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」；測試：testRowThatCameBackIsSeen。
 - 要告訴伺服器的，還原是再送一個反過來的要求，[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)：「a networking library can undo a request by sending another request that invalidates the previous one」。送不出去怎麼辦，Apple 沒寫，所以跟別的要求一樣：畫面留著沒收回的樣子，照 ContentState 規格「何時不用」裡人按下去卻失敗的，說「無法還原」。
 
 不用錄「最長的字」：按鈕只有圖示，名稱只給旁白讀。
