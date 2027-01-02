@@ -17,6 +17,16 @@
       "devices": [
         "ipad"
       ]
+    },
+    {
+      "id": "title-bar",
+      "title": "指著標題列的按鈕",
+      "detail": "只有圖示的按鈕，圖示寫成 `Image`，提示才會出現。",
+      "waitFor": "只看附近的器材",
+      "devices": [
+        "ipad",
+        "duo"
+      ]
     }
   ]
 }

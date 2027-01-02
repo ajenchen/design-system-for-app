@@ -342,37 +342,6 @@
       }
     },
     {
-      "id": "tip-in-toolbar",
-      "title": "標題列按鈕的提示不出現",
-      "detail": "提示掛在標題列只有圖示的按鈕上，iPhone、iPad 和打開的 iPhone Duo 都沒有出現。",
-      "native": "`ToolbarItem { Button(…, systemImage:) {}.popoverTip(…) }`",
-      "instead": "提示放在內容裡。",
-      "usedBy": [
-        "Tip"
-      ],
-      "seen": "27.3",
-      "devices": [
-        "ipad",
-        "duo"
-      ],
-      "still": {
-        "on": [
-          "iphone",
-          "ipad",
-          "duo"
-        ],
-        "what": "count",
-        "under": 1,
-        "from": "Text(只看附近的器材)"
-      }
-    },
-    {
-      "id": "tip-in-toolbar-ours",
-      "title": "提示在內容的最上面",
-      "detail": "`TipView` 自己一個 `Section`，不蓋住東西。",
-      "waitFor": "只看附近的器材"
-    },
-    {
       "id": "search-scopes",
       "title": "縮小範圍的按鈕被切掉",
       "detail": "打開的 iPhone Duo，左邊那一欄的範圍比清單寬，兩邊被切掉。",
