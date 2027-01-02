@@ -46,11 +46,14 @@ function seenWords(text) {
     Object.entries(localizations).filter(([one]) => one === sourceLanguage || language.startsWith(one))]))
 }
 
+/** The files that a plan depends on. */
+const counted = new Set()
 /** The code of a file. `changes` holds other texts for some files, to ask what a change in them would cost. */
 const reader = (changes) => {
   const texts = new Map()
   return (path) => {
     if (!texts.has(path)) {
+      counted.add(relative(root, path))
       const text = changes.get(relative(root, path)) ?? read(path)
       texts.set(path, path.endsWith('.swift') ? withoutComments(text, '//+') : path.endsWith('.sh') ? withoutComments(text, '#(?!!)')
         : path.endsWith('.xcstrings') ? seenWords(text) : text)
@@ -108,14 +111,14 @@ function testsIn(file, text, pages) {
 
 /**
  * Whether a recording shows something else than the code now: other code, or a state or a test of its page is another or is
- * missing. One too many is no fault. The earliest do not say what their tests were, nor what they show of a product.
+ * missing. One too many is no fault. The earliest do not say what their tests were, nor what else they show.
  */
-const isOld = (before, now) => before?.all !== now.all || (before.products ?? now.products) !== now.products || [[before.states, now.states], [before.tests ?? now.tests, now.tests]]
+const isOld = (before, now) => before?.all !== now.all || (before.also ?? now.also) !== now.also || [[before.states, now.states], [before.tests ?? now.tests, now.tests]]
   .some(([then, today]) => Object.entries(today).some(([name, code]) => then?.[name] !== code))
 
 /** What the next runs have to know when this one does not get to a recording: that a test of its page failed, and what it showed. */
 const remembered = (before, now, failed) => Object.fromEntries(Object.entries(before).map(([name, print]) =>
-  [name, { ...print, ...(failed.includes(name) && { all: 'failed' }), tests: print.tests ?? now[name]?.tests, products: print.products ?? now[name]?.products }]))
+  [name, { ...print, ...(failed.includes(name) && { all: 'failed' }), tests: print.tests ?? now[name]?.tests, also: print.also ?? now[name]?.also }]))
 
 let states
 function sources(changes = new Map()) {
@@ -172,8 +175,14 @@ function sources(changes = new Map()) {
     }
     return blocks.filter((block) => found.has(block))
   }
-  /** `own` is what belongs to it, `all` also what it uses, and `products` what it shows of a product. */
-  const fingerprint = (own, starts, isOwn = () => false) => {
+  /** The colours and photos of the catalog, its name in the bar of an iPad, and its language. */
+  const resources = [
+    ...readdirSync(join(root, 'Catalog/Catalog/Assets.xcassets'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name)).sort(),
+    join(root, 'Catalog/Catalog.xcodeproj/project.pbxproj'),
+  ].map(code).concat(language)
+  /** `own` is what belongs to it, `all` also what it uses, and `also` what it shows of a product and of the whole app. */
+  const fingerprint = (own, starts, { isOwn = () => false, look = [] } = {}) => {
     const found = used(starts, false)
     const shown = used(starts, true).filter((one) => !found.includes(one))
     const textsOf = (blocks) => {
@@ -183,7 +192,7 @@ function sources(changes = new Map()) {
     return {
       own: hash([...own, ...found.filter(isOwn).map(({ text }) => text)]),
       all: hash([...own, ...shared, ...textsOf(found)]),
-      products: hash(textsOf(shown)),
+      also: hash([...textsOf(shown), ...resources, ...look]),
     }
   }
 
@@ -207,7 +216,9 @@ function sources(changes = new Map()) {
       for (const step of [example.pull, example.thenTap]) if (step) steps.push(step)
       const line = listOf(text, example.id)
       if (!line.includes(inList(example.id))) throw Error(`${component} has no line for ${example.id}, so nothing would make its picture old`)
-      const print = fingerprint([line, JSON.stringify(steps)], namedIn(line, file), (one) => basename(dirname(one.file)) === component)
+      const print = fingerprint([line, JSON.stringify(steps)], namedIn(line, file), {
+        isOwn: (one) => basename(dirname(one.file)) === component, look: [String(example.fullScreen), String(example.only)],
+      })
       for (const device of devicesOf(example)) {
         const name = `${component.toLowerCase()}-${example.id}${device === 'iphone' ? '' : `-${device}`}`
         if (!names.has(name) && !isOnlyForTests(example)) throw Error(`plan-recordings and graph.ts disagree about the name ${name}`)
@@ -423,14 +434,18 @@ function outdatedBy(changes, before = sources()) {
   return Object.keys(before).filter((name) => isOld(before[name], now[name]))
 }
 
-/** Every declaration of a file, changed; one more text in a list of texts. */
+/** Every declaration of a file, changed; one more text in a list of texts; one more letter in another file. */
 const oneMoreText = (text) => text.replace('"strings" : {', '$& "多一句" : {},')
-const changed = (text) => /^\s*\{/.test(text) ? oneMoreText(text) : text.replace(/^(?: {4})?\S.*$/gm, '$& /* changed */')
+const changed = (text) => text.includes('"strings" : {') ? oneMoreText(text) : /^(?:\s*\{|\/\/ !)/.test(text) ? `+${text}` : text.replace(/^(?: {4})?\S.*$/gm, '$& /* changed */')
 
 function cost(paths) {
   const before = sources()
   const screensOf = (names) => names.reduce((sum, name) => sum + before[name].screens, 0)
   for (const path of paths) {
+    if (!counted.has(path)) {
+      console.log(`${path}｜not asked here: no picture depends on it, or the list of the examples does`)
+      continue
+    }
     const names = outdatedBy([[path, changed(read(join(root, path)))]], before)
     console.log(`${path}｜${names.length} of ${Object.keys(before).length} recordings, ${screensOf(names)} screens`)
   }
@@ -447,6 +462,10 @@ function selftest() {
   assert.ok(byLayout.includes('itemrow-open-ipad') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
   // What a page gets from `.segmentedBar` is called there without a dot: `barAboveList(…)`.
   assert.ok(change('Sources/AppDesignSystem/Common/BarAboveList.swift', (text) => text.replace('toCard: CGFloat = 35', 'toCard: CGFloat = 36')).includes('segmentedcontrol-views'))
+  // What the whole app looks like: its colour, its photos, its name.
+  for (const file of ['Assets.xcassets/AccentColor.colorset/Contents.json', '../Catalog.xcodeproj/project.pbxproj']) {
+    assert.equal(change(join('Catalog/Catalog', file), changed).length, all.length, file)
+  }
   // The list beside a page is one of a product, and the bar of filters above it is shown with it.
   const byProduct = change('Catalog/Catalog/Products/EquipmentLoan/EquipmentDetail.swift', (text) => text.replace('NoSelection(', 'Group {}; NoSelection('))
   assert.ok(byProduct.includes('filterbar-editor-ipad') && !byProduct.includes('filterbar-menu'), byProduct.join())
