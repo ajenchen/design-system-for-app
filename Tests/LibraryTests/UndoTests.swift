@@ -15,6 +15,7 @@ final class UndoTests: XCTestCase {
     final class Model {
         var undos = Undos()
         var things: [Thing]
+        var chosen: Set<String> = []
         var names: String { things.map(\.id).joined() }
 
         init(_ names: String) { things = UndoTests.list(names) }
@@ -23,6 +24,12 @@ final class UndoTests: XCTestCase {
 
         func mark(_ names: String) {
             undos.run("標示") { Bindable(self).things.set(\.note, to: "好了", of: names.map { String($0) }) }
+        }
+
+        func markChosen() {
+            let marked = chosen
+            undos.run("標示") { Bindable(self).things.set(\.note, to: "好了", of: marked) }
+            chosen = []
         }
     }
 
@@ -108,6 +115,22 @@ final class UndoTests: XCTestCase {
         XCTAssertNil(model.undos.nextAgain, "It is gone, so it cannot be removed again")
         model.undos.doAgain()
         XCTAssertEqual(model.names, "甲")
+    }
+
+    /// Nothing is chosen any more once it is marked, or something else is. Done again, it marks the rows of then.
+    func testDoingAgainMarksTheSameRows() {
+        let model = Model("甲乙丙")
+        model.chosen = ["甲", "乙"]
+        model.markChosen()
+        XCTAssertEqual(model.chosen, [])
+        model.undos.takeBackLast()
+        for chosen in [[], ["丙"]] as [Set<String>] {
+            model.chosen = chosen
+            model.undos.doAgain()
+            XCTAssertEqual(model.things.map(\.note), ["好了", "好了", ""], "With \(chosen) chosen")
+            model.undos.takeBackLast()
+            XCTAssertEqual(model.things.map(\.note), ["", "", ""], "With \(chosen) chosen")
+        }
     }
 
     /// What was changed again after a step is no longer about that step.

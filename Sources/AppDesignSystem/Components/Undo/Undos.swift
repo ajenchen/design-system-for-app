@@ -9,7 +9,11 @@ import SwiftUI
 ///         .undoButton($undos)
 ///
 ///     undos.run("移除") { $items.remove([item.id]) }
-///     undos.run("標示") { $items.set(\.status, to: .done, of: chosen) }
+///
+///     let marked = chosen
+///     undos.run("標示") { $items.set(\.status, to: .done, of: marked) }
+///
+/// What is in the braces runs once more when it is done again, and by then nothing may be chosen any more.
 ///
 /// Anything else is done in the braces, which return what takes it back:
 ///
