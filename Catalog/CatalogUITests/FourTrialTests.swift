@@ -9,7 +9,7 @@ final class FourTrialTests: XCTestCase {
         continueAfterFailure = true
         let recorder = try ScreenRecorder("four-trial-comment", scene: "Comment/editing"), app = recorder.app
         let send = app.buttons["傳送編輯項目"].firstMatch, plus = app.buttons["加入照片"].firstMatch
-        for (round, wait) in [0, 1, 4].enumerated() {
+        for (round, wait) in [0.0, 1, 4].enumerated() {
             if round > 0 {
                 app.putUpright()
                 app.terminate()
