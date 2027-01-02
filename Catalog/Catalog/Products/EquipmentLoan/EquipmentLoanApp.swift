@@ -4,20 +4,16 @@ import SwiftUI
 
 /// A small product made with the library: find a piece of equipment and borrow it.
 struct EquipmentLoanApp: View {
-    private enum Order: String, CaseIterable, Identifiable {
+    private enum Order: String, CaseIterable {
         case name = "名稱"
         case status = "狀態"
-
-        var id: Self { self }
     }
 
     @State private var items = SampleData.equipment
-    @State private var selection: Equipment.ID?
-    @Environment(\.horizontalSizeClass) private var width
+    @State private var rows = RowSelection<Equipment.ID>()
     @State private var query = ""
     @FocusState private var isTyping: Bool
-    @State private var order = Order.name
-    @State private var isAscending = true
+    @State private var order = RowOrder(Order.name)
     @State private var isAvailable = false
     @State private var place: Place?
 
@@ -26,35 +22,20 @@ struct EquipmentLoanApp: View {
             list
         } detail: {
             NavigationStack {
-                if let item = items.first(where: { $0.id == selection }) {
-                    EquipmentDetail(item: item, in: $items).id(selection)
+                if let item = items.first(where: { $0.id == rows.open }) {
+                    EquipmentDetail(item: item, in: $items).id(rows.open)
                 } else {
                     NoSelection("未選取器材")
                 }
             }
         }
-        // Beside the list the app opens the first one by itself, and a search leaves what is open, as in Contacts:
-        // wide-contacts-root, wide-contacts-search. A search or a filter may have left nothing when there was room for it.
-        .onChange(of: width, initial: true) { openFirst() }
-        .onChange(of: found.isEmpty) { openFirst() }
-    }
-
-    /// Where the pages come one after the other, people start with the list.
-    private func openFirst() {
-        if width == .regular, selection == nil { selection = found.first?.id }
-    }
-
-    /// The open row, as people choose it.
-    private var row: Binding<Equipment.ID?> {
-        Binding { selection } set: { new in
-            // Next to the list the keyboard would cover what was just tapped, also when that is open already.
-            isTyping = false
-            selection = new
-        }
+        // A search leaves what is open, as in Contacts: wide-contacts-search.
+        .keepsRows($rows, of: found.map(\.id))
     }
 
     private var list: some View {
-        List(found, selection: row) { item in
+        // Next to the list the keyboard would cover what was just tapped, also when that is open already.
+        List(found, selection: $rows.openRow { _ in isTyping = false }) { item in
             NavigationLink(value: item.id) { EquipmentRow(item: item, showsReturn: true) }
         }
         .contentState(state) {
@@ -74,22 +55,8 @@ struct EquipmentLoanApp: View {
         .searchable(text: $query, prompt: "搜尋器材")
         .searchFocused($isTyping)
         .toolbar {
-            // The order is in 更多, as in Files: files-menu.
-            MoreMenu {
-                ForEach(Order.allCases) { one in
-                    Toggle(isOn: Binding { order == one } set: { _ in withAnimation { choose(one) } }) {
-                        Text(one.rawValue)
-                        if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
-                    }
-                }
-            }
+            MoreMenu { RowOrderMenu(order: $order.animation()) }
         }
-    }
-
-    /// Choosing the same order again turns it round, as in Files.
-    private func choose(_ new: Order) {
-        isAscending = order == new ? !isAscending : true
-        order = new
     }
 
     private var isFiltered: Bool { isAvailable || place != nil }
@@ -108,7 +75,7 @@ struct EquipmentLoanApp: View {
             (!isAvailable || item.status == .available) && (place == nil || item.place == place)
                 && (words.isEmpty || item.name.localizedStandardContains(words))
         }
-        let ascending = switch order {
+        let ascending = switch order.key {
         case .name: matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         case .status:
             LoanStatus.allCases.flatMap { status in
@@ -117,7 +84,7 @@ struct EquipmentLoanApp: View {
                 }
             }
         }
-        return isAscending ? ascending : ascending.reversed()
+        return order.turned(ascending)
     }
 
     private var state: ContentState {

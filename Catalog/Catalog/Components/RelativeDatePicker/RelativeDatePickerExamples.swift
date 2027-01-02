@@ -14,9 +14,7 @@ enum RelativeDatePickerExamples: ExampleSet {
         }
     }
 
-    fileprivate static func day(_ days: Int) -> Date {
-        Calendar.current.date(byAdding: .day, value: days, to: SampleData.today) ?? SampleData.today
-    }
+    fileprivate static func day(_ days: Int) -> Date { SampleData.today.later(days: days) }
 }
 
 private struct LoanFilter: View {

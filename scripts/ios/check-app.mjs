@@ -25,7 +25,7 @@ import { drawnByApp, faultsOfPlan, takenByScreens } from './plan-of-app.mjs'
 import { app, build, definitions, root, specs } from './project.mjs'
 import { notRead, reading } from './reading.mjs'
 import { missingStates } from './states.mjs'
-import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, taughtBy, withoutTaught } from './swift-rules.mjs'
+import { faultsInSwift, linesNotForProducts, lookNotTaught, madeAgain, rowsKeptByHand, taughtBy, withoutTaught } from './swift-rules.mjs'
 import { webReasonIn, withoutNamesOfColours } from './web-names.mjs'
 
 const answer = reading(process.argv.slice(2))
@@ -166,6 +166,8 @@ const reasons = webReasons(sources)
 const webPages = isLibrary ? [] : globSync('**/*.{html,css,jsx,tsx}', { cwd: join(root, app), exclude: (name) => /^(?:\.storybook|build|node_modules)$/.test(name) })
 // All of the library compiles, so everything in it is looked at. No push of it waits for Apple's server.
 const everything = isLibrary ? ['Catalog', 'packaging/template/apps'].flatMap((folder) => swiftIn(join(root, folder))) : [...sources, ...tests]
+// An example is what people copy.
+if (isLibrary) left.push(...rowsKeptByHand(everything.filter(({ file }) => !sources.some((one) => one.file === file))))
 const readsApple = !isLibrary || process.argv.includes('--apple')
 const names = readsApple ? await namesOfApple() : undefined
 const calls = [...faultsInCalls(everything, library), ...(names ? unknownNames(everything, library, [...names, ...namesOfAssets(definitions)]) : [])].map(({ file, index, fault }) => `${file}:${index + 1}｜${fault}`)

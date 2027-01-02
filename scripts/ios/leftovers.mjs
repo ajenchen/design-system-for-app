@@ -5,7 +5,7 @@
 //   2. a second type with the same name, which only a Mac would refuse, and a merge that nobody finished
 //   3. trials: words such as 「量完就拿掉」, `Temporary:` or TODO, and code in a comment
 //   4. the same long sentence in two specifications or documents, the same number for the same distance in two Swift files,
-//      and the same words of ours in two `.xcstrings`
+//      the same words of ours in two `.xcstrings`, the same lines of code, and in Swift the same decision or function with other names
 //   5. a pointer to a part of a document, to a file, to a picture or to an `npm run …` that does not exist. `ios:basis` looks at the ones from
 //      one specification to another; this also reads the documents, the scripts and what the Swift files say about themselves
 //   6. what the user decided, when the document and the tools say it differently, and a picture without its source (origins.mjs)
@@ -17,6 +17,7 @@ import { basename, dirname, extname, join, posix } from 'node:path'
 import { devices, faultSet, isOnlyForTests } from '../../apps/template/src/ios/graph.ts'
 import { allowedByUser, jobHeading } from '../../apps/template/src/ios/not-native.ts'
 import { ownScripts } from '../../packaging/cli/product.mjs'
+import { bare } from './library-calls.mjs'
 import { withoutSource } from './origins.mjs'
 import { filesOfGit, root } from './project.mjs'
 import { hasMeasure, hasScreen, shownIn } from './proofs.mjs'
@@ -337,6 +338,68 @@ function codeTwice(all) {
   })
 }
 
+/** A word of Swift. A name that somebody chose may also be `SampleData.places`. Behind a point, before a bracket and before a colon it is none. */
+const wordOfSwift = /(?<name>(?<![.\w])(?!(?:if|else|guard|let|var|func|nil|true|false|return|in|switch|case|for|while|try|await|some|init)\b)(?:[A-Z]\w*\.)?[$a-z_]\w*(?![\w(:]))|"\s*"|\w+|[=!<>]=|&&|\|\||\?\?|->|\S/g
+const turn = (one) => '{(['.includes(one) - '})]'.includes(one)
+/** To the end of the first braces, and of every `else` behind them. */
+function toEnd(words) {
+  let depth = 0
+  return words.slice(0, 1 + words.findIndex(({ says }, at) => (depth += turn(says)) <= 0 && says === '}' && words[at + 1]?.says !== 'else'))
+}
+/** `guard a else { return }` with what follows is `if a { … }`. */
+function asIf(words) {
+  const end = words.findIndex(({ says }) => says === 'else')
+  return [{ says: 'if' }, ...words.slice(1, end), { says: '{' }, ...words.slice(end + toEnd(words.slice(end)).length)]
+}
+/** What a function or a property does. What is only kept, as `var query = ""`, does nothing. */
+function bodyOf(words) {
+  let depth = 0
+  const open = words.findIndex(({ says }, at) => {
+    const isHere = at > 0 && depth === 0 && /^(?:[{}=@]|var|let|func|init)$/.test(says)
+    depth += turn(says)
+    return isHere
+  })
+  return words[open]?.says === '{' ? toEnd(words.slice(open)) : []
+}
+const changed = /^(?:append|insert|remove|removeAll|toggle|formUnion|formIntersection|subtract)$/
+/** Whether it changes something, and makes no view: what is on a page, SwiftUI says in the same words everywhere. */
+const changes = (words) => !words.some(({ says }, at) => /^[A-Z]/.test(says) && /^[({]$/.test(words[at + 1]?.says))
+  && words.some(({ says }, at) => (says === '=' && words[at - 1].isName && !/^(?:let|var)$/.test(words[at - 2].says)) || (changed.test(says) && words[at - 1].says === '.'))
+
+/** A function that only hands its own values on, as to a view of iOS, decides nothing: it is a call. */
+const decides = (words) => words.slice(1).some(({ says }) => /^(?:[{=?<>+*/-]|[=!<>]=|&&|\|\||\?\?|guard|switch)$/.test(says))
+
+/** From so many words on, what was the same in two places was a copy each time. Shorter is only how Swift is written: `if !isOpen { query = "" }`. */
+const decided = 12
+/** What stays in these files for now: how it begins. Anything else in them, once more in another file, or repaired in one of them, it is red again. */
+const decidedFor = [
+  // CatalogApp is on every recorded screen, so this waits until all of them are recorded anyway: TASK-24.
+  'CatalogApp.swift ↔ AddPhotosMenu.swift｜{ Binding { fullScreen != nil }',
+]
+/** What is decided with `if` or `guard` and changes something, and what a function does, in two places. Names may differ. */
+function decidedTwice(all) {
+  const homes = new Map()
+  for (const { file, text } of all) {
+    const words = [...bare(text).matchAll(wordOfSwift)].map(({ index, 0: { length }, groups }) => ({ index, says: text.slice(index, index + length), isName: Boolean(groups.name) }))
+    for (const [at, { says, index }] of words.entries()) {
+      if (!/^(?:if|guard|func|var)$/.test(says)) continue
+      const isBody = says === 'func' || says === 'var'
+      const rest = words.slice(at)
+      const part = isBody ? bodyOf(rest) : toEnd(says === 'guard' ? asIf(rest) : rest).slice(0, decided)
+      if (part.length < decided || !(isBody ? decides(part) : changes(part))) continue
+      const names = [...new Set(part.filter(({ isName }) => isName).map((one) => one.says))]
+      const key = part.map((one) => (one.isName ? `$${names.indexOf(one.says)}` : one.says)).join(' ')
+      homes.set(key, [...homes.get(key) ?? [], { place: `${file}:${lineOf(text, index)}`, code: part.map((one) => one.says).join(' ') }])
+    }
+  }
+  const found = [...homes.values()].filter((list) => list.length > 1).map((list) => ({ where: list.map(({ place }) => place).join(' ↔ '), code: list[0].code.slice(0, 100) }))
+  const isFor = (decision) => ({ where, code }) => `${where.replace(/[^ ]*\/|:\d+/g, '')}｜${code}`.startsWith(decision)
+  return [
+    ...found.filter((one) => !decidedFor.some((decision) => isFor(decision)(one))).map(({ where, code }) => `${where}｜${code}`),
+    ...decidedFor.filter((decision) => !found.some(isFor(decision))).map((decision) => `leftovers.mjs｜decidedFor 的「${decision}」不用了，拿掉`),
+  ]
+}
+
 // All of it
 
 const always = {
@@ -351,6 +414,7 @@ const always = {
   '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': (all) => numbersTwice(all.filter(({ file }) => isOwnSwift(file))),
   '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': (all) => wordsTwice(all.filter(({ file }) => /^Sources\/.*\.xcstrings$/.test(file))),
   '同一段程式寫在兩個地方：做成一個，兩邊都用它': (all) => codeTwice(all.filter(({ file }) => isOwnSwift(file) || isTestOrRun(file) || (isScript(file) && !file.endsWith('.json')))),
+  '同一個判斷或函式寫在兩個地方，名稱不同也算：做成一個，兩邊都用它': (all) => decidedTwice(all.filter(({ file }) => isOwnSwift(file) || /^packaging\/template\/.*\.swift$/.test(file))),
   '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': tooLong,
   '指到不存在的地方': pointsNowhere,
   '使用者決定的，兩個地方寫得不一樣': (all) => decidedElsewhere(all.find(({ file }) => file === 'governance/overlay.md').text, allowedByUser),
@@ -396,6 +460,11 @@ export function selftest() {
     '同一段程式寫在兩個地方：做成一個，兩邊都用它': [
       ['Sources/AppDesignSystem/Example.swift', textOf('/Tag.swift'), 'Sources'], ...['Tests/Example', 'Catalog/CatalogUITests/Example'].map((name) => [`${name}.swift`, textOf('/Tag.swift')]), ['.github/workflows/example.yml', textOf('workflows/ios.yml')],
     ],
+    // Once with `if` and once with `guard`, and a function. All of the names are others.
+    '同一個判斷或函式寫在兩個地方，名稱不同也算：做成一個，兩邊都用它': [
+      ['if width == .compact, picked == nil { picked = rooms.last?.id }', 'guard size == .compact, open == nil else { return }\n        open = Room.all.last?.id'],
+      ['times = now == new ? times + 1 : 0\n        now = new', 'taps = key == one ? taps + 1 : 0\n        key = one'],
+    ].map((twins) => ['Sources/AppDesignSystem/Example.swift', twins.map((code, at) => `struct Example${at} {\n    func example${at}() {\n        ${code}\n    }\n}\n`).join('')]),
     '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': [[twin, `# Example\n\n${'很長'.repeat(2200)}\n`]],
     '指到不存在的地方': [`見 Layout 規格的「${'沒有這一段'}」。`, `見 governance/overlay.md「${'沒有這一段'}」。`, `見 docs/${'ios-nothing'}.md。`, `見[說明](${'nothing'}.md)。`, `跑 npm run ${'ios:nothing'}。`, `看得到（\`tag-${'nobody'}\`）。`].map((text) => [twin, text]),
     '使用者決定的，兩個地方寫得不一樣': [['governance/overlay.md', textOf('governance/overlay.md').replace('分類色、', '')]],
@@ -408,5 +477,6 @@ export function selftest() {
       assert.ok(news.length > 0, `${title}: ${file} with „${text.trim().slice(0, 60)}“ is not found`)
     }
   }
+  assert.equal(decidedTwice([]).length, decidedFor.length, 'what is excused and not twice any more has to go')
   return `每一種多出來的東西都找得到（${Object.values(broken).flat().length} 種）`
 }

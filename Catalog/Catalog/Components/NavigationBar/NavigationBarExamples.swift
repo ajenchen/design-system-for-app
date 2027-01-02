@@ -20,11 +20,11 @@ enum NavigationBarExamples: ExampleSet {
 }
 
 private struct FirstScreen: View {
-    @State private var order = EquipmentOrder()
+    @State private var order = RowOrder(EquipmentOrder.name)
 
     var body: some View {
         NavigationStack {
-            List(order.items) { item in
+            List(order.equipment) { item in
                 NavigationLink {
                     EquipmentFacts(item: item)
                 } label: {
@@ -40,7 +40,7 @@ private struct FirstScreen: View {
                 ToolbarItem {
                     Button("過濾條件", systemImage: "line.3.horizontal.decrease") {}
                 }
-                MoreMenu { EquipmentOrderMenu(order: $order) }
+                MoreMenu { RowOrderMenu(order: $order) }
             }
         }
     }
@@ -63,17 +63,13 @@ private struct PushedScreen: View {
                     .toolbar {
                         ToolbarItemGroup {
                             Toggle(
-                                "喜好項目", systemImage: saved.contains(item.id) ? "star.fill" : "star", isOn: isSaved(item.id)
+                                "喜好項目", systemImage: saved.contains(item.id) ? "star.fill" : "star", isOn: $saved.holds(item.id)
                             )
                             ShareLink(item: item.name)
                         }
                     }
             }
         }
-    }
-
-    private func isSaved(_ id: Equipment.ID) -> Binding<Bool> {
-        Binding { saved.contains(id) } set: { if $0 { saved.insert(id) } else { saved.remove(id) } }
     }
 
     private func subtitle(of item: Equipment) -> String {
@@ -134,12 +130,11 @@ private struct MoreActions: View {
 }
 
 private struct SplitScreen: View {
-    @State private var selection: Equipment.ID?
-    @Environment(\.horizontalSizeClass) private var width
+    @State private var rows = RowSelection<Equipment.ID>()
 
     var body: some View {
         NavigationSplitView {
-            List(SampleData.equipment, selection: $selection) { item in
+            List(SampleData.equipment, selection: $rows.openRow()) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .navigationTitle("器材")
@@ -149,7 +144,7 @@ private struct SplitScreen: View {
                 }
             }
         } detail: {
-            if let item = SampleData.equipment.first(where: { $0.id == selection }) {
+            if let item = SampleData.equipment.first(where: { $0.id == rows.open }) {
                 EquipmentFacts(item: item)
                     .toolbar {
                         ToolbarItem {
@@ -160,10 +155,7 @@ private struct SplitScreen: View {
                 NoSelection("未選取器材")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
-        .onChange(of: width, initial: true) {
-            if width == .regular, selection == nil { selection = SampleData.equipment.first?.id }
-        }
+        .keepsRows($rows, of: SampleData.equipment.map(\.id))
     }
 }
 

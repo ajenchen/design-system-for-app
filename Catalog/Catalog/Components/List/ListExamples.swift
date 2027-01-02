@@ -67,8 +67,7 @@ private struct GroupedList: View {
     }
 
     private func isQueued(for item: Equipment) -> Binding<Bool>? {
-        guard taken.contains(item.id) else { return nil }
-        return Binding { queued.contains(item.id) } set: { if $0 { queued.insert(item.id) } else { queued.remove(item.id) } }
+        taken.contains(item.id) ? $queued.holds(item.id) : nil
     }
 }
 
@@ -171,13 +170,12 @@ private struct SidebarList: View {
     }
 
     @State private var equipment = SampleData.equipment
-    @State private var group: Group?
+    @State private var rows = RowSelection<Group>()
     @State private var showsPlaces = true
-    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $group) {
+            List(selection: $rows.openRow()) {
                 NavigationLink(value: Group.all) { Label("全部器材", systemImage: "shippingbox") }
                 NavigationLink(value: Group.mine) {
                     LabeledContent {
@@ -198,7 +196,7 @@ private struct SidebarList: View {
             .navigationTitle("器材借用")
         } detail: {
             NavigationStack {
-                let items = items(in: group ?? .all)
+                let items = items(in: rows.open ?? .all)
                 List(items) { item in
                     NavigationLink(value: item) { EquipmentRow(item: item) }
                 }
@@ -207,16 +205,13 @@ private struct SidebarList: View {
                 .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0, in: $equipment) }
             }
             // Another group begins with its own list, also when something of the one before is open.
-            .id(group)
+            .id(rows.open)
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
-        .onChange(of: width, initial: true) {
-            if width == .regular, group == nil { group = .all }
-        }
+        .keepsRows($rows, of: [.all])
     }
 
     private var title: String {
-        switch group ?? .all {
+        switch rows.open ?? .all {
         case .all: "全部器材"
         case .mine: "我的借用"
         case .saved: "喜好項目"
@@ -249,13 +244,11 @@ private struct MiddleList: View {
 
     @State private var equipment = SampleData.equipment
     @State private var group: Group? = .all
-    @State private var open: Equipment.ID?
-    @State private var column = NavigationSplitViewColumn.content
-    @State private var visibility = NavigationSplitViewVisibility.doubleColumn
+    @State private var rows = RowSelection<Equipment.ID>()
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $visibility, preferredCompactColumn: $column) {
+        NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {
             List(selection: $group) {
                 NavigationLink(value: Group.all) { Label(Group.all.name, systemImage: "shippingbox") }
                 Section("狀態") {
@@ -266,7 +259,7 @@ private struct MiddleList: View {
             }
             .navigationTitle("器材借用")
         } content: {
-            List(items, selection: $open) { item in
+            List(items, selection: $rows.openRow()) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .contentState(items.isEmpty ? .empty("這裡沒有器材", systemImage: "shippingbox") : .ready)
@@ -275,24 +268,13 @@ private struct MiddleList: View {
             .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         } detail: {
             // Not `items`: what is given back leaves its group, and its page stays.
-            if let item = equipment.first(where: { $0.id == open }) {
-                EquipmentDetail(item: item, in: $equipment).id(open)
+            if let item = equipment.first(where: { $0.id == rows.open }) {
+                EquipmentDetail(item: item, in: $equipment).id(rows.open)
             } else {
                 NoSelection("未選取器材")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
-        .onChange(of: width, initial: true) {
-            // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
-            if width == .compact { visibility = .doubleColumn }
-            if width == .regular, open == nil { open = items.first?.id }
-        }
-        // Whoever folds an iPhone Duo stays on the page that is open.
-        .onChange(of: open) {
-            if open != nil { column = .detail } else if column == .detail { column = .content }
-        }
-        .onChange(of: group) { visibility = .doubleColumn }
-        .onChange(of: group) { if !items.contains(where: { $0.id == open }) { open = nil } }
+        .keepsRows($rows, of: items.map(\.id), in: group)
     }
 
     private var items: [Equipment] {

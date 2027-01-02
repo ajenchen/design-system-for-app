@@ -15,12 +15,10 @@ struct ReportsList: View {
         }
     }
 
-    private enum Order: String, CaseIterable, Identifiable {
+    private enum Order: String, CaseIterable {
         case reported = "通報時間"
         case due = "期限"
         case place = "地點"
-
-        var id: Self { self }
 
         func isInOrder(_ first: Report, _ second: Report) -> Bool {
             switch self {
@@ -34,25 +32,15 @@ struct ReportsList: View {
 
     @State private var reports = Report.all
     @State private var group: Group? = .all
-    @State private var open: Report.ID?
-    @State private var order = Order.reported
-    @State private var isAscending = true
+    @State private var rows = RowSelection<Report.ID>()
+    @State private var order = RowOrder(Order.reported)
     @State private var query = ""
-    @State private var editMode = EditMode.inactive
-    @State private var chosen: Set<Report.ID> = []
-    /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
-    @State private var emptied = 0
     @State private var undos = Undos()
     @State private var asksToDelete = false
-    /// A phone opens with the reports. The groups are the page before.
-    @State private var column = NavigationSplitViewColumn.content
-    @State private var visibility = NavigationSplitViewVisibility.doubleColumn
     @Environment(\.horizontalSizeClass) private var width
 
-    private var isEditing: Bool { editMode.isEditing }
-
     var body: some View {
-        NavigationSplitView(columnVisibility: $visibility, preferredCompactColumn: $column) {
+        NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {
             List(selection: $group) {
                 NavigationLink(value: Group.all) { Label(Group.all.name, systemImage: "tray.full") }
                 Section("狀態") {
@@ -65,73 +53,49 @@ struct ReportsList: View {
         } content: {
             list
         } detail: {
-            if let report = reports.first(where: { $0.id == open }) {
+            if let report = reports.first(where: { $0.id == rows.open }) {
                 ReportPage(report: report) {
                     withAnimation {
                         reports.removeAll { $0.id == report.id }
-                        open = nil
+                        rows.open = nil
                     }
                 }
-                .id(open)
+                .id(rows.open)
             } else {
                 NoSelection("未選取通報")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
-        .onChange(of: width, initial: true) {
-            // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
-            if width == .compact { visibility = .doubleColumn }
-            if width == .regular, open == nil { open = shown.first?.id }
-        }
-        // Whoever folds an iPhone Duo stays on the page that is open, or with the rows that they are choosing.
-        .onChange(of: open) {
-            if open != nil, !isEditing { column = .detail } else if column == .detail { column = .content }
-        }
-        .onChange(of: group) {
-            visibility = .doubleColumn
-            open = nil
-            editMode = .inactive
-        }
+        .keepsRows($rows, of: shown.map(\.id), in: group)
     }
 
     private var list: some View {
         let shown = shown
-        return List(selection: rows) {
+        // What opened by itself beside the list nobody has asked for, so it stays unread.
+        return List(selection: $rows.openOrChosenRows(onTap: read)) {
             ForEach(shown) { report in
                 NavigationLink(value: report.id) { ReportRow(report: report) }
             }
         }
         .rows(.fromTop)
         .contentState(state(isEmpty: shown.isEmpty))
-        .navigationTitle(isEditing && !chosen.isEmpty ? "已選取\(chosen.count)件" : (group ?? .all).name)
+        .navigationTitle(rows.isChoosing && !rows.chosen.isEmpty ? "已選取\(rows.chosen.count)件" : (group ?? .all).name)
         // As in Contacts on iPad: wide-contacts-root.
         .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         .saysHowManyFound(shown.map(\.id), isSearching: !query.isEmpty)
         .searchable(text: $query, prompt: "搜尋通報")
-        .toolbar(removing: isEditing ? .search : nil)
-        // Nobody can change what they no longer see. While they choose, a row can go because of the field above the list on
-        // iPad, of the page beside it and of the undo button.
-        .onChange(of: shown.map(\.id)) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
-        .onChange(of: editMode) {
-            if !isEditing {
-                chosen = []
-                // The page that was open beside the list is not on the screen here, and a tap on its row would open nothing.
-                if width == .compact { open = nil }
-            }
-            if width == .regular { column = isEditing || open == nil ? .content : .detail }
-        }
+        .toolbar(removing: rows.isChoosing ? .search : nil)
         .undoButton($undos) {
             EditListButton()
-            if isEditing {
+            if rows.isChoosing {
                 ToolbarItem(placement: .bottomBar) {
-                    Button("標示為已處理", systemImage: "checkmark.circle", action: finish).disabled(chosen.isEmpty)
+                    Button("標示為已處理", systemImage: "checkmark.circle", action: finish).disabled(rows.chosen.isEmpty)
                 }
                 ToolbarSpacer(.flexible, placement: .bottomBar)
                 ToolbarItem(placement: .bottomBar) {
                     Button("刪除", systemImage: "trash", role: .destructive) { asksToDelete = true }
-                        .disabled(chosen.isEmpty)
+                        .disabled(rows.chosen.isEmpty)
                         .confirmationDialog(
-                            "要刪除\(chosen.count)件通報嗎？", isPresented: $asksToDelete, titleVisibility: .visible
+                            "要刪除\(rows.chosen.count)件通報嗎？", isPresented: $asksToDelete, titleVisibility: .visible
                         ) {
                             Button("刪除", role: .destructive, action: delete)
                         } message: {
@@ -139,14 +103,7 @@ struct ReportsList: View {
                         }
                 }
             } else {
-                MoreMenu {
-                    ForEach(Order.allCases) { one in
-                        Toggle(isOn: Binding { order == one } set: { _ in withAnimation { choose(one) } }) {
-                            Text(one.rawValue)
-                            if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
-                        }
-                    }
-                }
+                MoreMenu { RowOrderMenu(order: $order.animation()) }
                 // In the middle column iOS puts the field above the list on iPhone too, and hides it when the app opens.
                 // Settings has it at the bottom on iPhone and iPhone Duo, and above the list on iPad: signin-settings.
                 if UIDevice.current.userInterfaceIdiom == .phone {
@@ -154,23 +111,12 @@ struct ReportsList: View {
                 }
             }
         }
-        .environment(\.editMode, $editMode)
+        .environment(\.editMode, $rows.editMode)
     }
 
-    /// The open row, and in edit mode the chosen ones: List.spec.md.
-    private var rows: Binding<Set<Report.ID>> {
-        _ = emptied
-        return Binding { isEditing ? chosen : Set([open].compactMap(\.self)) } set: { ids in
-            if isEditing {
-                chosen = ids
-            } else if ids.isEmpty, width == .regular {
-                emptied += 1
-            } else {
-                open = ids.first
-                // What opened by itself beside the list nobody has asked for, so it stays unread.
-                if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
-            }
-        }
+    private func read(_ id: Report.ID) {
+        guard let index = reports.firstIndex(where: { $0.id == id }) else { return }
+        reports[index].isUnread = false
     }
 
     private var shown: [Report] {
@@ -179,14 +125,7 @@ struct ReportsList: View {
             let isInGroup = if case .status(let status) = group { report.status == status } else { true }
             return isInGroup && (words.isEmpty || report.name.localizedStandardContains(words))
         }
-        let ascending = found.sorted(by: order.isInOrder)
-        return isAscending ? ascending : ascending.reversed()
-    }
-
-    /// The same one again turns the order round: Menu.spec.md.
-    private func choose(_ new: Order) {
-        isAscending = order == new ? !isAscending : true
-        order = new
+        return order.turned(found.sorted(by: order.key.isInOrder))
     }
 
     private func state(isEmpty: Bool) -> ContentState {
@@ -196,16 +135,16 @@ struct ReportsList: View {
 
     private func delete() {
         withAnimation {
-            if let open, chosen.contains(open) { self.open = nil }
-            reports.removeAll { chosen.contains($0.id) }
-            editMode = .inactive
+            if let open = rows.open, rows.chosen.contains(open) { rows.open = nil }
+            reports.removeAll { rows.chosen.contains($0.id) }
+            rows.editMode = .inactive
         }
     }
 
     private func finish() {
-        let finished = chosen
+        let finished = rows.chosen
         undos.run("標示") { $reports.set(\.status, to: .done, of: finished) }
-        withAnimation { editMode = .inactive }
+        withAnimation { rows.editMode = .inactive }
     }
 }
 
@@ -361,9 +300,7 @@ private struct Report: Identifiable {
     /// Many reports have the same one, so it is small.
     @MainActor var mark: Avatar { Avatar(.symbol(symbol, hue: hue), shape: .thing, size: .inline, label: kind) }
 
-    private static func day(_ days: Int) -> Date? {
-        Calendar.current.date(byAdding: .day, value: days, to: SampleData.today)
-    }
+    private static func day(_ days: Int) -> Date { SampleData.today.later(days: days) }
 
     static let all: [Report] = [
         Report(

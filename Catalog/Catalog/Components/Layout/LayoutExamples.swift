@@ -88,17 +88,16 @@ private struct Margins: View {
 
 /// Every column has its own margins.
 private struct Columns: View {
-    @State private var selection = SampleData.places.first?.id
-    /// On an iPhone the page of the place has more to measure than the list before it.
-    @State private var column = NavigationSplitViewColumn.detail
+    /// Open from the start: on an iPhone the page of the place has more to measure than the list before it.
+    @State private var rows = RowSelection(open: SampleData.places.first?.id)
     @State private var status = LoanStatus.available
 
-    private var place: Place? { SampleData.places.first { $0.id == selection } }
-    private var items: [Equipment] { SampleData.equipment.filter { $0.place.id == selection && $0.status == status } }
+    private var place: Place? { SampleData.places.first { $0.id == rows.open } }
+    private var items: [Equipment] { SampleData.equipment.filter { $0.place.id == rows.open && $0.status == status } }
 
     var body: some View {
-        NavigationSplitView(preferredCompactColumn: $column) {
-            List(SampleData.places, selection: $selection) { place in
+        NavigationSplitView(preferredCompactColumn: $rows.column) {
+            List(SampleData.places, selection: $rows.openRow()) { place in
                 ItemRow(place.name, subtitle: place.hours)
             }
             .overlay { MarginGuides() }
@@ -122,6 +121,7 @@ private struct Columns: View {
             .navigationTitle(place?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
         }
+        .keepsRows($rows, of: SampleData.places.map(\.id))
     }
 }
 

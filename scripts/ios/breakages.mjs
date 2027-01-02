@@ -72,6 +72,8 @@ export const breakages = [
   ['check-app', '改外觀的寫法，規格沒有教過', loan, inProduct('Text("可借").blur(radius: 1)')],
   ['check-app', '流程少了說明', 'Catalog/Catalog/Products/EquipmentLoan/equipment-loan-borrow.flow.json', (text) => text.replace(/"detail": "[^"]*"/, '"detail": ""')],
   ['check-app', '沒有人寫過的元件', examples, inList('EmptyTag("草稿")')],
+  ['check-app', '範例自己記摺起來看哪一欄', 'Catalog/Catalog/Components/Layout/LayoutExamples.swift', put('$rows.column', '$column')],
+  ['clean', '同一個判斷又自己寫一次', 'Catalog/Catalog/Components/Toggle/ToggleExamples.swift', put('$chosen.holds(day)', 'Binding { chosen.contains(day) } set: { if $0 { chosen.insert(day) } else { chosen.remove(day) } }')],
   ['clean', '同一句話寫在兩份規格', `${tag}.spec.md`, add('- 做清單的人，看這一組會放哪種東西，不看現在有幾個字。')],
   ['clean', '說的檔案不存在', 'docs/ios-component.md', put('scripts/ios/', 'scripts/ios-')],
   ['clean', '規則多了一條，沒有人問過', 'governance/overlay.md', add('- 新的元件先給兩個人看過，再開始寫。')],

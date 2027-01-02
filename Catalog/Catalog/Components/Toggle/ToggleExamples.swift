@@ -81,16 +81,10 @@ private struct ToggleCheckmarks: View {
         Form {
             Section("方便取件的日子") {
                 ForEach(Self.days, id: \.self) { day in
-                    Toggle(day, isOn: isChosen(day))
+                    Toggle(day, isOn: $chosen.holds(day))
                 }
                 .toggleStyle(.checkmark)
             }
-        }
-    }
-
-    private func isChosen(_ day: String) -> Binding<Bool> {
-        Binding { chosen.contains(day) } set: { isOn in
-            if isOn { chosen.insert(day) } else { chosen.remove(day) }
         }
     }
 }

@@ -181,13 +181,17 @@ const notForProducts = [
   [/\bicon: \{\s*Avatar\([^{}]*size: \.bar/, '標題列上人的照片直接放 `Avatar(…, size: .bar)`：包進 `Label`，iOS 只拿走裡面的圖，變成方的'],
   [/\b(?:WKWebView|WebView)\(/, '網頁包成 app，App Review 4.2 不收'],
 ]
-export const linesNotForProducts = (sources) => sources.flatMap(({ file, text }) => {
+/** Which row is open beside a list, and which column a small display shows, in the app's own lines, which may be several. */
+const rowsByHand = /\bpreferredCompactColumn: \$(?!\w+\.column\b)|(?:(?<=== \.regular\b[^]{0,120})|(?=[^{}]*== \.regular\b))(?<![\w.])([\w.]+) == nil\b[^{}]*\{\s*(?:return\s*\}\s*)?\1 = [^\n}]*(?:\.first\b|\[0\])/g
+export const rowsKeptByHand = (sources) => sources.flatMap(({ file, text }) => [...bare(text).matchAll(rowsByHand)]
+  .map(({ index }) => ({ file, index: lineAt(text, index), fault: '清單旁邊開著哪一筆、摺起來看哪一欄，由元件庫記：用 `RowSelection` 和 `.keepsRows`（List.spec.md）' })))
+export const linesNotForProducts = (sources) => [...rowsKeptByHand(sources), ...sources.flatMap(({ file, text }) => {
   const code = bare(text).split('\n')
   return text.split('\n').flatMap((line, index) => notForProducts
     // What stands in a string only counts where the rule asks for it.
     .filter(([rule]) => rule.test(code[index]) || (/"/.test(rule.source) && !/^\s*\/\//.test(line) && rule.test(line)))
     .map(([, fault, more]) => ({ file, index, fault, ...more })))
-})
+})]
 
 const saysNot = /不(?:寫|用|要|准|加)[^。；|\n]*/g
 /** The code of a specification, but for a sentence or a line that says not to. */

@@ -196,12 +196,13 @@
     },
     {
       "id": "TASK-24",
-      "title": "下次全部重錄時，兩個小地方搬家",
+      "title": "下次全部重錄時，十一個小地方一起改",
       "status": "open",
       "evidence": [
-        "讀者讀 88d4c16：英文的旁白夾著中文的逗號；app 沒有辦法照元件庫的方法分出沒有網路和載入失敗"
+        "讀者讀 88d4c16：英文的旁白夾著中文的逗號；app 沒有辦法照元件庫的方法分出沒有網路和載入失敗",
+        "試拍 53283539586：七支紅的，有四支只是因為前一支失敗後手機還摺著；改了以後 53289437092 都過"
       ],
-      "notes": "行為這一版都對了，只差放的地方：1. 「%@，%@」現在在 Attachment.xcstrings，Comment 和 Notice 也用，該在 Common.xcstrings。2. NetworkReturn.swift 的 isOffline 設成 public，ContentState.spec.md 就不用列四種錯誤。兩個各讓四百多份錄影過期，所以等下次本來就要全部重錄時一起做。"
+      "notes": "行為這一版都對了：1. 「%@，%@」現在在 Attachment.xcstrings，Comment 和 Notice 也用，該在 Common.xcstrings。2. NetworkReturn.swift 的 isOffline 設成 public，ContentState.spec.md 就不用列四種錯誤。3. ScreenRecorder.swift 的 isTurned 一開始就當成轉過：一支測試失敗，XCTest 會重開跑測試的程式，它忘了 iPhone Duo 還摺著，後面幾支就跟著紅。4. CatalogApp.swift 和 AddPhotosMenu.swift 各寫一次「有沒有值」的 Binding，做成一個；ios:clean 現在放過這一處，理由寫在 leftovers.mjs 的 decidedFor，改好就拿掉。5. 跟著畫面更新的 CADisplayLink 在 RowPages.swift 和 RowAccessories.swift 各寫一次。6. RowLayout.swift 把一列分給文字和列尾的算法寫了兩次。7. Spec 的 usage 怎麼加上標籤，ItemRow.swift、Tag.swift、Notice.swift 各寫一次。8. 測試裡有六段寫了兩次：Finding.swift 和 Shown.swift、FirstRowTests.swift 和 UndoTests.swift、DayTextTests.swift 和 RelativeDatePickerTests.swift 各一段，CommentTests.swift 兩段，RichTextTests.swift 一段。9. SelectionChoices.swift 的「這一層有沒有展開」改用 `$expanded.holds(item.id)`；FilterBarExamples.swift 選地點的那個 Binding 也是。10. 「幾天以後」還有八處沒有用 `later(days:)`：SampleData.swift 三處，TabBarExamples.swift、ChangeHistoryExamples.swift、ChartExamples.swift、ItemHeaderExamples.swift、TableExamples.swift 各一處。11. 往外找 view controller，ViewsAround.swift 和 PageMargins.swift 各寫一次。前四個各讓四百多份以上的錄影過期，第九個 55 份，其他的沒有量，所以等下次本來就要全部重錄時一起做。"
     },
     {
       "id": "TASK-25",
@@ -211,6 +212,15 @@
         "Catalog/Catalog/App/CatalogApp.swift:98，讀程式看到的，還沒有在畫面上看過"
       ],
       "notes": "下一版。關掉時 fullScreen 先變成 nil，蓋住的那一頁還在往下滑，裡面就找不到範例了。改用 .fullScreenCover(item:)，關的時候範例的名字還在。只有範例 app 有，元件庫沒有。CatalogApp.swift 一改，506 份錄影全部過期，所以跟 TASK-24 一樣，等下次本來就要全部重錄時一起做。"
+    },
+    {
+      "id": "TASK-26",
+      "title": "摺起 iPhone Duo 時，旁邊那一頁開著的問句不要收掉",
+      "status": "open",
+      "evidence": [
+        "試拍 53292523333：只有 iOS 的 `NavigationSplitView` 加 `confirmationDialog` 也會收掉，再點一次又會問；「聯絡人」的問句留著"
+      ],
+      "notes": "下一版。什麼都沒有刪掉，只要再點一次。"
     }
   ],
   "dsUpgrade": {
