@@ -59,9 +59,11 @@ const reader = (changes) => {
   }
 }
 
+/** With `-ours` behind it a page of a fault of iOS has our way in it. Both are one line of the list. */
+const inList = (id) => `"${id.replace(/-ours$/, '')}"`
 /** The list of the examples without the lines of the others. */
 const listOf = (text, id) => text.replace(/^( +)switch id \{\n([\s\S]*?)^\1\}/gm, (all, indent, list) => list.split(new RegExp(`^(?=${indent}(?:case|default))`, 'm'))
-  .filter((one) => !one.trimStart().startsWith('case') || one.slice(0, one.indexOf(':')).includes(`"${id}"`)).join(''))
+  .filter((one) => !one.trimStart().startsWith('case') || one.slice(0, one.indexOf(':')).includes(inList(id))).join(''))
 
 /** The version of iOS that draws every recording. */
 const iOSFile = 'scripts/ios/ios-version'
@@ -198,6 +200,7 @@ function sources(changes = new Map()) {
       const steps = [example.tap, example.press, example.swipe, example.waitFor]
       for (const step of [example.pull, example.thenTap]) if (step) steps.push(step)
       const line = listOf(text, example.id)
+      if (!line.includes(inList(example.id))) throw Error(`${component} has no line for ${example.id}, so nothing would make its picture old`)
       const print = fingerprint([line, JSON.stringify(steps)], namedIn(line, file), (one) => basename(dirname(one.file)) === component)
       for (const device of devicesOf(example)) {
         const name = `${component.toLowerCase()}-${example.id}${device === 'iphone' ? '' : `-${device}`}`
@@ -461,6 +464,9 @@ function selftest() {
   const usedIn = (text) => names.filter((name) => RegExp(`(?:[\\w)\\]]\\.|\\b(?=[A-Z]))${name}\\b`).test(withoutComments(text, '//+')))
   const recorder = files('Sources/SpecRecorderTesting').filter((file) => !file.endsWith(forTests)).map(read).join('\n')
   assert.deepEqual([usedIn(recorder), usedIn(`${recorder}\napp.window.tap()\nPhotoLibrary.fill()\n`)], [[], ['window', 'PhotoLibrary']], `${forTests} counts for recordings too`)
+  // A fault of iOS and our way around it are one page.
+  const byFault = change('Catalog/Catalog/Components/IOSFaults/ChartFaults.swift', changed)
+  assert.deepEqual(byFault.sort(), ['iosfaults-chart-height', 'iosfaults-chart-height-ours'])
   // A test that compares a page with the one of iOS opens that one first.
   const byOther = change('Catalog/Catalog/Components/Layout/LayoutExamples.swift', (text) => text.replace('case "rows-swipe": ', '$&Group {} '))
   assert.deepEqual(byOther.sort(), ['layout-rows-swipe', 'layout-rows-swipe-ios'])
