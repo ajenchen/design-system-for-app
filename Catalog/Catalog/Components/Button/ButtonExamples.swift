@@ -214,9 +214,7 @@ private struct IconButtons: View {
         }
         .toolbar {
             ToolbarItem { ShareLink(item: workshop) }
-            MoreMenu {
-                Button("複製", systemImage: "plus.square.on.square") {}
-            }
+            ToolbarItem { Button("加入行事曆", systemImage: "calendar.badge.plus") {} }
         }
     }
 }

@@ -18,8 +18,18 @@ struct ReportsList: View {
     private enum Order: String, CaseIterable, Identifiable {
         case reported = "通報時間"
         case due = "期限"
+        case place = "地點"
 
         var id: Self { self }
+
+        func isInOrder(_ first: Report, _ second: Report) -> Bool {
+            switch self {
+            // The numbers go up with the time.
+            case .reported: first.id < second.id
+            case .due: (first.due ?? .distantFuture) < (second.due ?? .distantFuture)
+            case .place: first.place.localizedStandardCompare(second.place) == .orderedAscending
+            }
+        }
     }
 
     @State private var reports = Report.all
@@ -28,6 +38,7 @@ struct ReportsList: View {
     /// What opened by itself beside the list, until somebody taps a row.
     @State private var unasked: Report.ID?
     @State private var order = Order.reported
+    @State private var isAscending = true
     @State private var query = ""
     @State private var editMode = EditMode.inactive
     @State private var chosen: Set<Report.ID> = []
@@ -125,10 +136,12 @@ struct ReportsList: View {
                 }
             } else {
                 MoreMenu {
-                    Picker("排序方式", selection: $order.animation()) {
-                        ForEach(Order.allCases) { Text($0.rawValue) }
+                    ForEach(Order.allCases) { one in
+                        Toggle(isOn: Binding { order == one } set: { _ in withAnimation { choose(one) } }) {
+                            Text(one.rawValue)
+                            if order == one { Text(isAscending ? "升冪排序" : "降冪排序") }
+                        }
                     }
-                    .pickerStyle(.inline)
                 }
                 // In the middle column iOS puts the field above the list on iPhone too, and hides it when the app opens.
                 // Settings has it at the bottom on iPhone and iPhone Duo, and above the list on iPad: signin-settings.
@@ -165,8 +178,14 @@ struct ReportsList: View {
             let isInGroup = if case .status(let status) = group { report.status == status } else { true }
             return isInGroup && (words.isEmpty || report.name.localizedStandardContains(words))
         }
-        guard order == .due else { return found }
-        return found.sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
+        let ascending = found.sorted(by: order.isInOrder)
+        return isAscending ? ascending : ascending.reversed()
+    }
+
+    /// The same one again turns the order round: Menu.spec.md.
+    private func choose(_ new: Order) {
+        isAscending = order == new ? !isAscending : true
+        order = new
     }
 
     private func state(isEmpty: Bool) -> ContentState {
