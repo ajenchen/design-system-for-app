@@ -22,6 +22,8 @@ import SwiftUI
 ///         loan = nil
 ///         return { loan = before }
 ///     }
+///
+/// Where the thing that it is about can go, `isPossible:` says whether it is still there.
 public struct Undos {
     struct Step {
         let id = UUID()
@@ -40,19 +42,24 @@ public struct Undos {
     /// - Parameters:
     ///   - name: What is done, without 還原: 移除, 狀態, 3件. The button writes 還原 before it, and iOS writes 還原 or 重做
     ///     when it asks after a shake.
+    ///   - isPossible: Whether what it is about is still there. Otherwise this is passed over, and nothing else.
     ///   - action: Does it, now and each time it is done again. Returns what takes back this and nothing that was done
     ///     later, or `nil` where nothing has changed.
     @MainActor
     public mutating func run(
-        _ name: LocalizedStringResource, action: @escaping @MainActor () -> (@MainActor () -> Void)?
+        _ name: LocalizedStringResource, isPossible: @escaping @MainActor () -> Bool = { true },
+        action: @escaping @MainActor () -> (@MainActor () -> Void)?
     ) {
-        run(String(localized: name), action: action)
+        run(String(localized: name), isPossible: isPossible, action: action)
     }
 
     @MainActor
     @_disfavoredOverload
-    public mutating func run(_ name: String, action: @escaping @MainActor () -> (@MainActor () -> Void)?) {
-        run(name) { action().map { TakingBack(act: $0) } }
+    public mutating func run(
+        _ name: String, isPossible: @escaping @MainActor () -> Bool = { true },
+        action: @escaping @MainActor () -> (@MainActor () -> Void)?
+    ) {
+        run(name) { action().map { TakingBack(act: $0, isPossible: isPossible, isPossibleAgain: isPossible) } }
     }
 
     /// For what a list does itself: `$items.remove(…)`, `$items.set(…)`.

@@ -26,6 +26,16 @@ final class UndoTests: XCTestCase {
             undos.run("標示") { Bindable(self).things.set(\.note, to: "好了", of: names.map { String($0) }) }
         }
 
+        func write(_ note: String, on id: String) {
+            func place() -> Int? { things.firstIndex { $0.id == id } }
+            undos.run("備註", isPossible: { place() != nil }) {
+                guard let index = place() else { return nil }
+                let before = self.things[index].note
+                self.things[index].note = note
+                return { if let index = place() { self.things[index].note = before } }
+            }
+        }
+
         func markChosen() {
             let marked = chosen
             undos.run("標示") { Bindable(self).things.set(\.note, to: "好了", of: marked) }
@@ -115,6 +125,23 @@ final class UndoTests: XCTestCase {
         XCTAssertNil(model.undos.nextAgain, "It is gone, so it cannot be removed again")
         model.undos.doAgain()
         XCTAssertEqual(model.names, "甲")
+    }
+
+    /// A step that says itself how it is taken back also says whether that is still possible. The others stay.
+    func testOnlyTheStepOfWhatIsGoneIsPassedOver() {
+        let model = Model("甲乙丙")
+        model.remove("丙")
+        model.write("寫過的", on: "乙")
+        XCTAssertEqual(model.undos.next?.name, "備註")
+        model.undos.takeBackLast()
+        XCTAssertEqual(model.undos.nextAgain?.name, "備註")
+        model.undos.doAgain()
+        XCTAssertEqual(model.things.map(\.note), ["", "寫過的"])
+
+        model.things.removeAll { $0.id == "乙" }
+        XCTAssertEqual(model.undos.next?.name, "移除丙", "What it was written on is gone, and the other step is not")
+        model.undos.takeBackLast()
+        XCTAssertEqual(model.names, "甲丙")
     }
 
     /// Nothing is chosen any more once it is marked, or something else is. Done again, it marks the rows of then.
