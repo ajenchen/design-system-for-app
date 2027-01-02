@@ -251,6 +251,8 @@ final class TextBehaviourTests: XCTestCase {
         let editor = app.textViews["借用須知"], panel = app.navigationBars["格式"]
         begin(editor, in: app)
         app.typeText("手套")
+        // XCTest waits for the app only, and not for the keyboard, which takes the button along when it moves.
+        _ = try app.standing()
         app.toolbars.buttons["格式"].tap()
         let list = app.descendants(matching: .any)["list.bullet"].firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 5), app.debugDescription)
