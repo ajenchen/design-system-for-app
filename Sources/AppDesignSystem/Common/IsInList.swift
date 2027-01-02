@@ -22,7 +22,7 @@ struct ListAround: DynamicProperty {
     var wrappedValue: UIListEnvironment { last.list }
 
     func update() {
-        if said != .unspecified { last.list = said }
+        last.list = said
     }
 }
 
