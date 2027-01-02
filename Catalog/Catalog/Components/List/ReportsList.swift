@@ -52,16 +52,15 @@ struct ReportsList: View {
     private var isEditing: Bool { editMode.isEditing }
 
     // TRIAL
-    private let way = ProcessInfo.processInfo.environment["WAY"] ?? "1"
+    private let way = ProcessInfo.processInfo.environment["WAY"] ?? "7"
     @State private var log = ""
-    @State private var aside: Report.ID?
+    @State private var keepsChosen = false
     private func note(_ words: String) { log += words + "; " }
     private func named(_ one: NavigationSplitViewColumn) -> String { one == .detail ? "detail" : one == .content ? "content" : "sidebar" }
     private var compactColumn: Binding<NavigationSplitViewColumn> {
-        Binding { way == "4" && isEditing ? .content : column } set: { new in
+        Binding { column } set: { new in
             let words = "iOS sets \(named(new)) \(width == .compact ? "compact" : "regular")\(isEditing ? " choosing" : "")"
             Task { @MainActor in note(words) }
-            if way == "3" || way == "4", isEditing { return }
             column = new
         }
     }
@@ -103,15 +102,19 @@ struct ReportsList: View {
             // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
             note(width == .compact ? "compact with \(named(column))" : "regular with \(named(column))")
             if width == .compact { visibility = .doubleColumn }
-            if way == "2", width == .compact, isEditing { (aside, open) = (open, nil) }
-            if way == "1" || way == "5", width == .compact, isEditing { column = .content }
-            if width == .regular, open == nil { open = aside ?? shown.first?.id }
-            if width == .regular { aside = nil }
+            if width == .regular, open == nil { open = shown.first?.id }
+            if width == .regular, isEditing { column = open == nil ? .content : .detail }
+            // 6: in the same update. 7 and 8: in the next one. 7 and 9 keep what is chosen when iOS empties it. 9 leaves the page.
+            if width == .compact, isEditing {
+                keepsChosen = way == "7" || way == "9"
+                if way == "6" { column = .content }
+                if way == "7" || way == "8" { Task { column = .content } }
+            }
         }
         .onChange(of: column) { note("column \(named(column))") }
         // Whoever folds an iPhone Duo stays on the page that is open, or with the rows that they are choosing.
         .onChange(of: open) {
-            if open != nil, !isEditing { column = .detail } else if column == .detail { column = .content }
+            if open == nil { if column == .detail { column = .content } } else if !isEditing || width == .regular { column = .detail }
         }
         .onChange(of: group) {
             visibility = .doubleColumn
@@ -142,10 +145,8 @@ struct ReportsList: View {
             if !isEditing {
                 chosen = []
                 // The page that was open beside the list is not on the screen here, and a tap on its row would open nothing.
-                if width == .compact, way != "5" { open = nil }
-                aside = nil
+                if width == .compact, way != "8" { open = nil }
             }
-            if width == .regular { column = isEditing || open == nil ? .content : .detail }
         }
         .undoButton($undos) {
             EditListButton()
@@ -189,7 +190,10 @@ struct ReportsList: View {
         _ = emptied
         return Binding { isEditing ? chosen : Set([open].compactMap(\.self)) } set: { ids in
             note("rows \(ids.count)\(isEditing ? " choosing" : "")")
-            if isEditing {
+            if isEditing, ids.isEmpty, keepsChosen {
+                keepsChosen = false
+                emptied += 1
+            } else if isEditing {
                 chosen = ids
             } else if ids.isEmpty, width == .regular {
                 emptied += 1
