@@ -277,7 +277,7 @@ final class FirstRowTests: XCTestCase {
         finish("Folded again")
 
         // Begun on the small display, where nothing is open.
-        app.navigationBars.buttons.firstMatch.tap()
+        app.back.tap()
         XCTAssertTrue(page.waitForNonExistence(timeout: 5), app.debugDescription)
         choose()
         try recorder.turnHinge(to: 180)
@@ -338,7 +338,7 @@ final class FirstRowTests: XCTestCase {
         let row = app.row(name)
         try recorder.turnHinge(to: 0)
         XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page: \(app.debugDescription)")
-        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        app.back.tap()
         XCTAssertTrue(becomesTrue(every: 0.5) { row.exists && row.isHittable }, "Behind the page is no list: \(app.debugDescription)")
         row.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)

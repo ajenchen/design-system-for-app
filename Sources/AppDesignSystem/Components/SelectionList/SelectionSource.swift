@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Choices that belong together, such as 「最近用過」 and 「其他」.
+/// Choices that belong together, such as 「最近借過」 and 「其他」.
 public struct SelectionSection<Item: Identifiable> {
     public let title: String?
     public let items: [Item]
