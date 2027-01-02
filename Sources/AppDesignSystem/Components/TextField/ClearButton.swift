@@ -17,7 +17,16 @@ private struct ClearButton: ViewModifier {
             .background { PlaceInWindow(view: place) }
             .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) {
                 guard let field = $0.object as? UITextField, isHere(field) else { return }
+                ButtonTrace.say("begins \(field.text?.count ?? 0), turning \(ButtonTrace.isTurning)")
                 field.clearButtonMode = .whileEditing
+                ButtonTrace.follow(field)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidChangeNotification)) {
+                guard let field = $0.object as? UITextField, isHere(field) else { return }
+                ButtonTrace.say("changed \(field.text?.count ?? 0)")
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)) { _ in
+                ButtonTrace.say("keyboard did")
             }
     }
 
@@ -45,5 +54,51 @@ private extension UIView {
     /// What stands directly in the window: one view for each sheet, and one for what is behind them.
     var page: UIView? {
         sequence(first: self as UIView) { $0.superview }.first { $0.superview is UIWindow }
+    }
+}
+
+@MainActor
+enum ButtonTrace {
+    static let began = Date.now
+    static var lines: [String] = []
+
+    static func say(_ line: String) {
+        lines.append(String(format: "%.2f ", Date.now.timeIntervalSince(began)) + line)
+        window?.accessibilityIdentifier = lines.suffix(70).joined(separator: " | ")
+    }
+
+    static var window: UIWindow? {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+    }
+
+    static var isTurning: Bool { window?.rootViewController?.transitionCoordinator != nil }
+
+    static func follow(_ field: UITextField) {
+        Task {
+            var last = ""
+            for _ in 0..<300 {
+                let now = state(field)
+                if now != last { say(now) }
+                last = now
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+    }
+
+    private static func state(_ field: UITextField) -> String {
+        func buttons(_ view: UIView) -> [UIView] {
+            view.subviews.flatMap { ($0 is UIButton ? [$0] : []) + buttons($0) }
+        }
+        let all = buttons(field).map { button in
+            var views: [String] = [], view: UIView? = button
+            while let one = view, one !== field {
+                let shown = one.layer.presentation()?.opacity ?? -1
+                views.append("\(type(of: one)) a\(one.alpha) s\(shown) h\(one.isHidden) \(one.frame.integral) \(one.layer.animationKeys() ?? [])")
+                view = one.superview
+            }
+            let picture = (button as? UIButton)?.imageView
+            return views.joined(separator: " < ") + " image \(picture?.image != nil) a\(picture?.alpha ?? -1) h\(picture?.isHidden ?? true)"
+        }
+        return "mode \(field.clearButtonMode.rawValue) editing \(field.isEditing) \(field.frame.integral) \(all)"
     }
 }
