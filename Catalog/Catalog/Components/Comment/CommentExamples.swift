@@ -441,7 +441,7 @@ private struct Answering: View {
         .scrollDismissesKeyboard(.interactively)
         .modifier(GoesToNewest(newest: newest))
         .safeAreaBar(edge: .bottom) {
-            // Of this thread also when iOS writes once more while it closes.
+            // Of this thread also when a photo comes after somebody has gone back.
             let draft = Binding { [answered] in
                 drafts[answered] ?? Draft()
             } set: { [answered] in

@@ -154,6 +154,30 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(talk.drafts["1"]?.text.hasPrefix("帶") == true, "\(talk.drafts)")
     }
 
+    /// Somebody sends a reply while letters are still composed. Nothing of it is left to be sent once more, also when the
+    /// keyboard ends them later.
+    func testSentLettersDoNotComeBack() throws {
+        let talk = Talk(), shown = try Shown(Answering(talk: talk))
+        defer { shown.close() }
+        talk.answered = "1"
+        func field() -> UITextView? { shown.all(UITextView.self).first(where: \.isFirstResponder) }
+        XCTAssertTrue(Shown.waits { field() != nil }, "Nobody can write a reply")
+        let view = try XCTUnwrap(field())
+        view.insertText("帶")
+        view.setMarkedText("ㄧㄢ", selectedRange: NSRange(location: 2, length: 0))
+        XCTAssertTrue(Shown.waits { talk.drafts["1"]?.text == "帶ㄧㄢ" }, "\(talk.drafts)")
+        XCTAssertNotNil(view.markedTextRange, "Nothing is composed, so this proves nothing")
+        // As the example does when it sends.
+        talk.drafts[talk.answered] = nil
+        talk.answered = nil
+        for when in ["sent", "the keyboard has ended them"] {
+            Shown.wait(0.5)
+            XCTAssertEqual(talk.drafts.values.map(\.text).joined(), "", when)
+            XCTAssertEqual(view.text, "", "The field still shows them: \(when)")
+            view.unmarkText()
+        }
+    }
+
     /// The photos of a reply are no new comment for everybody either, also when one comes from iCloud after somebody has
     /// gone back.
     func testPhotosStayInTheirReply() throws {
