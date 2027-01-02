@@ -27,6 +27,8 @@ private struct Favorites: View {
         TabView {
             Tab("喜好項目", systemImage: "star") {
                 NavigationStack(path: $path) {
+                    // Read here, or iOS 27.3 misses what changes as the tabs appear: Undo.spec.md.
+                    let items = items
                     ScrollViewReader { list in
                         List {
                             ForEach(items) { item in

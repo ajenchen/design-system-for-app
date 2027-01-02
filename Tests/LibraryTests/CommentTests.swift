@@ -146,11 +146,11 @@ final class CommentTests: XCTestCase {
         view.setMarkedText("ㄧㄢ", selectedRange: NSRange(location: 2, length: 0))
         XCTAssertTrue(Shown.waits { talk.drafts["1"]?.text.hasPrefix("帶") == true }, "\(talk.drafts)")
         talk.answered = nil
-        Shown.wait(0.5)
+        XCTAssertTrue(Shown.waits { view.text == "" }, "The field still shows them")
         view.unmarkText()
         Shown.wait(0.5)
         XCTAssertEqual(talk.drafts[nil]?.text ?? "", "", "A new comment begins with letters of the reply")
-        XCTAssertEqual(view.text, "", "The field still shows them")
+        XCTAssertEqual(view.text, "", "The field shows them again")
         XCTAssertTrue(talk.drafts["1"]?.text.hasPrefix("帶") == true, "\(talk.drafts)")
     }
 
@@ -170,12 +170,11 @@ final class CommentTests: XCTestCase {
         // As the example does when it sends.
         talk.drafts[talk.answered] = nil
         talk.answered = nil
-        for when in ["sent", "the keyboard has ended them"] {
-            Shown.wait(0.5)
-            XCTAssertEqual(talk.drafts.values.map(\.text).joined(), "", when)
-            XCTAssertEqual(view.text, "", "The field still shows them: \(when)")
-            view.unmarkText()
-        }
+        XCTAssertTrue(Shown.waits { view.text == "" }, "The field still shows them")
+        view.unmarkText()
+        Shown.wait(0.5)
+        XCTAssertEqual(talk.drafts.values.map(\.text).joined(), "", "They can be sent once more")
+        XCTAssertEqual(view.text, "", "The field shows them again")
     }
 
     /// The photos of a reply are no new comment for everybody either, also when one comes from iCloud after somebody has
