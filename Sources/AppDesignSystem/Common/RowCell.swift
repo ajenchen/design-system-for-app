@@ -80,7 +80,17 @@ final class RowCellView: UIView {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        NotificationCenter.default.removeObserver(self, name: UIFocusSystem.didUpdateNotification, object: nil)
+        if window != nil {
+            let name = UIFocusSystem.didUpdateNotification
+            NotificationCenter.default.addObserver(self, selector: #selector(focusHasMoved), name: name, object: nil)
+        }
         setNeedsLayout()
+    }
+
+    /// Of several chosen rows only the one with the focus hears from SwiftUI that iOS has made them grey, or blue again.
+    @objc private func focusHasMoved() {
+        if let cell, cell.isSelected { lookAtGround(of: cell) }
     }
 
     override func tintColorDidChange() {
@@ -140,7 +150,7 @@ final class RowCellView: UIView {
                 var now = last
                 (now.isFilled, now.isDimmed) = (isFilled(cell), cell.tintAdjustmentMode == .dimmed)
                 tell(now)
-                guard cell.isSelected || look < 6 else { return }
+                guard cell.tintAdjustmentMode == .dimmed || look < 6 else { return }
             }
         }
     }
