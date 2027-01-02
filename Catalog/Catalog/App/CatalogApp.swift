@@ -6,11 +6,16 @@ import SwiftUI
 struct CatalogApp: App {
     var body: some Scene {
         WindowGroup {
-            RecordingStage { scene in
-                Group {
-                    if let scene { CatalogScene(scene) } else { CatalogHome() }
+            // Trial: the same page without anything of the recorder around it.
+            if let scene = ProcessInfo.processInfo.environment["TRIAL_SCENE"] {
+                CatalogScene(scene).environment(\.today, SampleData.today)
+            } else {
+                RecordingStage { scene in
+                    Group {
+                        if let scene { CatalogScene(scene) } else { CatalogHome() }
+                    }
+                    .environment(\.today, SampleData.today)
                 }
-                .environment(\.today, SampleData.today)
             }
         }
     }
