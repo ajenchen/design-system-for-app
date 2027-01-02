@@ -49,7 +49,6 @@ Button("取消預約", role: .destructive) { asks = true }
 | 說明 | 標題沒說的後果才寫，寫完整的句子 | 此動作無法還原。 | 請確認是否刪除 | Alerts：「Include informative text only if it adds value」 |
 | 按鈕 | 一兩個詞的動詞，看按鈕就知道會怎樣 | 刪除、取消預約 | 是、否、確定 | Alerts：「Aim for a one- or two-word title that describes the result of selecting the button」 |
 | 不做的按鈕 | 一律「取消」 | 取消 | 我再想想 | Alerts：「Always use “Cancel” to title a button that cancels the alert’s action」 |
-| 只有一顆按鈕 | 「好」 | 好 | 我知道了 | Alerts：「In informational alerts only, you can use “OK” for acceptance」 |
 
 ## 在 iOS 哪裡做同一件事
 

@@ -5,7 +5,9 @@ import SwiftUI
 ///
 ///     .toolbar {
 ///         MoreMenu {
-///             Button("選取", systemImage: "checkmark.circle") { … }
+///             Button("複製", systemImage: "plus.square.on.square") { … }
+///             Button("搬移⋯", systemImage: "folder") { … }
+///             Button("刪除", systemImage: "trash", role: .destructive) { … }
 ///         }
 ///     }
 ///

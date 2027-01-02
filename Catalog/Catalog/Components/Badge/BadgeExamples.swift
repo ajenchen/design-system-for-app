@@ -61,9 +61,6 @@ private struct RowBadges: View {
                     .badge(5)
                     .badgeProminence(.increased)
             }
-            Section("工作坊") {
-                Label("春季工作坊", systemImage: "hammer").badge("新")
-            }
         }
     }
 }
