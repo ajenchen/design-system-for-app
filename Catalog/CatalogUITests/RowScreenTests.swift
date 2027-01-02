@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import XCTest
 
 /// Rows and heads of pages in Apple's own apps that `SystemScreenTests` does not pass: the dot of what is not read,

@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import XCTest
 
 /// A conversation in Messages of iOS: the field that grows with its text, the button to send, and a photo that is about

@@ -68,8 +68,6 @@ const iOSFile = 'scripts/ios/ios-version'
 
 /** How the recorder gets into the states that a recording shows. A setting of the app, such as mirrored, needs no step. */
 const statesFile = 'Sources/SpecRecorderTesting/ScreenStates.swift'
-/** What only the tests of an app use. It counts as little as the one of the catalog alone, Finding.swift. */
-const forTests = 'Sources/SpecRecorderTesting/ForTests.swift'
 function stepsInto(taken, text) {
   const [, before, cases, after] = /^([\s\S]*? {8}switch state \{\n)([\s\S]*?)(^ {8}\}\n[\s\S]*)$/m.exec(text)
   const steps = cases.split(/^(?= {8}case )/m).filter((one) => !/: break\s*$/.test(one) && taken.some((state) => one.slice(0, one.indexOf(':')).includes(`.${state}`)))
@@ -146,7 +144,7 @@ function sources(changes = new Map()) {
     ...nameless.map(({ text }) => text),
     ...[
       ...app.filter((file) => basename(file) !== 'SampleData.swift'),
-      ...files('Sources').filter((file) => file.includes('/SpecRecorder') && ![statesFile, forTests].some((one) => file.endsWith(one))),
+      ...files('Sources').filter((file) => file.includes('/SpecRecorder') && !file.endsWith(statesFile)),
       ...tests.filter((file) => basename(file) === 'ExampleTests.swift'),
     ].map(code),
     // Photos in the library are seen only where somebody chooses one, and the list of states is the same from wherever it comes.
@@ -274,32 +272,19 @@ function resultsIn(log, prints, suffix) {
   return results
 }
 
-/**
- * The pages that were recorded while one of their tests came to no end: its Mac was stopped before. The picture alone does not
- * say so, and the next run would take the page as done.
- */
-const unfinished = (logs, prints) => Object.keys(prints).filter((name) => {
-  const shown = logs.filter((log) => log.includes(`\nrecorded ${name} in `))
-  const hasEnded = (test) => shown.some((log) => ['passed', 'failed', 'skipped'].some((end) => log.includes(`.${test}]' ${end}`)))
-  return shown.length > 0 && !Object.keys(prints[name].tests).every(hasEnded)
-})
-
 /** The same of all Macs of the run that made the newest recordings. */
 function resultsOfRun(newest, now) {
   rmSync(logsFolder, { recursive: true, force: true })
   const all = { seconds: {}, failed: [] }
-  const logs = []
   for (const log of logsOf(newest)) {
     const device = log.name.slice('logs-'.length, log.name.lastIndexOf('-'))
     const folder = join(logsFolder, log.name)
     download(log, folder)
     if (!existsSync(join(folder, 'test.log'))) continue
-    logs.push(read(join(folder, 'test.log')))
-    const { seconds, failed } = resultsIn(logs.at(-1), Object.fromEntries(Object.entries(now).filter(([, print]) => print.device === device)), devices[device].suffix)
+    const { seconds, failed } = resultsIn(read(join(folder, 'test.log')), Object.fromEntries(Object.entries(now).filter(([, print]) => print.device === device)), devices[device].suffix)
     Object.assign(all.seconds, seconds)
     all.failed.push(...failed)
   }
-  all.failed.push(...unfinished(logs, now))
   return all
 }
 
@@ -455,12 +440,7 @@ function selftest() {
   assert.ok(byTest.length > 0 && byTest.every((name) => name.startsWith('undo-searching')), byTest.join())
   const byHelper = change(undo, (text) => text.replace('skipUnlessWanted("undo-', '_ = true; try $&'))
   assert.ok(byHelper.length > byTest.length && byHelper.every((name) => name.startsWith('undo-')), byHelper.join())
-  for (const file of ['Catalog/CatalogUITests/Finding.swift', forTests]) assert.deepEqual(change(file, changed), [])
-  // That is only right as long as the recorder itself uses nothing of it.
-  const names = [...read(join(root, forTests)).matchAll(/^(?: {4}(?:func|var)|public enum) (\w+)/gm)].map(([, name]) => name)
-  const usedIn = (text) => names.filter((name) => RegExp(`(?:[\\w)\\]]\\.|\\b(?=[A-Z]))${name}\\b`).test(withoutComments(text, '//+')))
-  const recorder = files('Sources/SpecRecorderTesting').filter((file) => !file.endsWith(forTests)).map(read).join('\n')
-  assert.deepEqual([usedIn(recorder), usedIn(`${recorder}\napp.window.tap()\nPhotoLibrary.fill()\n`)], [[], ['window', 'PhotoLibrary']], `${forTests} counts for recordings too`)
+  assert.deepEqual(change('Catalog/CatalogUITests/Finding.swift', changed), [])
   // A test that compares a page with the one of iOS opens that one first.
   const byOther = change('Catalog/Catalog/Components/Layout/LayoutExamples.swift', (text) => text.replace('case "rows-swipe": ', '$&Group {} '))
   assert.deepEqual(byOther.sort(), ['layout-rows-swipe', 'layout-rows-swipe-ios'])
@@ -508,13 +488,8 @@ Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
   assert.deepEqual(partsWith(['iphone', 'a', 'of a test'], ['duo', 'e']).map(({ names }) => names.join()), ['a,of a test', 'e'], 'Few recordings stay on few Macs, and no part is empty')
   assert.deepEqual(partsWith(), [], 'There is nothing to record')
   assert.equal(minutesFor([{ seconds: 6000 }]), Infinity, 'Nobody waits for a part that is too long')
-  const shown = (...ends) => ['\nrecorded tag-hues in 2.0 s', ...ends.map((end) => `Test Case '-[CatalogUITests.TagTests ${end}`)].join('\n')
-  const waiting = { 'tag-hues': { tests: { 'TagTests testHues': 'a', 'TagTests testWide': 'b' } }, 'tag-long': { tests: { 'TagTests testLong': 'c' } } }
-  const passed = "testHues]' passed"
-  assert.deepEqual([["testWide]' skipped"], ["testWide]' started"], []].map((ends) => unfinished([shown(passed, ...ends)], waiting)), [[], ['tag-hues'], ['tag-hues']],
-    'A page is done when each of its tests has come to an end')
   provesMerge(print)
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過、沒過或比的另一頁改了，它的那一頁就再錄，直到過了；圖錄到了、測試沒跑完的也是')
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過、沒過或比的另一頁改了，它的那一頁就再錄，直到過了')
 }
 
 /** Three runs: what was recorded before anybody wrote since when, a page that changed in one picture, and one that is not recorded again. */

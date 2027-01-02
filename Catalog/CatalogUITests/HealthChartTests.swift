@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import XCTest
 
 /// How high the chart of a page in Health is, how it shows the bar that somebody touches, and where the

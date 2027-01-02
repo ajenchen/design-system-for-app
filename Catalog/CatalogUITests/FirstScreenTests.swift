@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import XCTest
 
 /// The page with which an app of iOS begins, 「歡迎使用⋯」 or 「⋯的新功能」, for the measures of Welcome. In front of

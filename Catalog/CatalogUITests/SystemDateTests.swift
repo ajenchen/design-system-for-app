@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import XCTest
 
 /// What Reminders and Calendar do with a date near today, with a start and an end, and with several days of the week.

@@ -27,6 +27,7 @@ struct RowStack<Content: View>: View {
 
     var body: some View {
         let arrangement = arrangement
+        let _ = tellList()
         RowLayout(arrangement: arrangement, roomOfArrow: isInRow || isEditing ? 0 : cell.roomOfArrow) {
             content
                 .environment(\.isInRow, true)
@@ -42,6 +43,12 @@ struct RowStack<Content: View>: View {
         .rowAccessories(at: arrangement == .centered || isInRow ? nil : .rowTouch)
         // iOS puts the arrow of a link at the middle of its label, so this says where the middle is.
         .alignmentGuide(VerticalAlignment.center) { $0[.rowName] }
+    }
+
+    private func tellList() {
+        guard isUnread != nil, !isInRow else { return }
+        let inset = UnreadDot.inset(in: list)
+        if inset == 0 { TrialLog.say("BODY without a list: kind \(list.rawValue), dimmed \(cell.isDimmed), filled \(cell.isFilled)") }
     }
 
     /// For the check of the rows: who said that this one does not stand in the middle.

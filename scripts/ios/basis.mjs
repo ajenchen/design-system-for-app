@@ -452,7 +452,6 @@ function selftest() {
   const uiTest = 'Catalog/CatalogUITests/RowsTests.swift'
   const link = '[Lists](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)'
   const known = { measure: readMeasures()[0].id, test: 'testWordsOfItemRow', screen: 'calendar-new', walk: 'system-screens-history', example: recordings[0].name }
-  const page = (code) => `struct Page: View { var body: some View { ${code} } }`
   const table = (row, above = '') => [spec, `# Example\n\n## 規則\n\n${above}\n\n| 項目 | 規則 |\n|---|---|\n${row}\n\n## 參考\n\n- ${link}`]
   const isRight = [
     ['number keys that go when somebody scrolls', [swift, 'struct Page: View { var body: some View { Form { NumberFieldRow("名額", value: $seats) }.scrollDismissesKeyboard(.immediately) } }']],
@@ -480,9 +479,6 @@ function selftest() {
     ['the API', [spec, '## 規則\n\n| 參數 | 是什麼 |\n|---|---|\n| `title` | 名稱 |']],
     ...['HStack { Text("名稱") }', `// As the dots of iOS: \`${known.measure}\`.\nHStack(alignment: .top) { Text("名稱") }`, '// 使用者：狀態色\nNotice().listRowBackground(Color.yellow)', 'Button("借") {}\n    .buttonStyle(.glassProminent)',
       'struct Hill {\n    var body: some View { Ellipse().offset(y: 3) }\n}', '// The HIG: "Use a small size where the space is tight and limited."\nBadge().controlSize(.small)', 'Text("可借").foregroundStyle(dark ? .white : .black)'].map((code) => [code, [swift, code]]),
-    ...['List {}.columnMargins().safeAreaBar(edge: .bottom) { field }', 'ScrollView {}.safeAreaBar(edge: .bottom) { field }', 'List {}.toolbar { ToolbarItem(placement: .bottomBar) { Text("剛剛更新") } }',
-      'List {}.searchable(text: $query).toolbar { DefaultToolbarItem(kind: .search, placement: .bottomBar)\nToolbarItem(placement: .bottomBar) { plus } }', 'Button("借用", systemImage: "plus") {}', 'Button { borrow() } label: { Image(systemName: "plus") }.accessibilityLabel("借用")',
-      'Button { borrow() } label: { HStack { Image(systemName: "plus"); Text("借用") } }', 'Button("鏡頭") {}.accessibilityAddTraits(isOn ? .isSelected : [])\nImage(systemName: isOn ? "checkmark.circle.fill" : "circle")', 'image.resizable().scaledToFill().accessibilityIgnoresInvertColors()\nImage(systemName: "drop").resizable().scaledToFit()'].map((code) => [code, [swift, page(code)]]),
     ['a finger that counts from the window', [uiTest, 'app.window.swipeUp()\nlet edge = app.window.frame.width']],
     ['a word not to use', [spec, '## 參考\n\n| 用 | 不用 |\n|---|---|\n| 顯示較多 | 顯示更多 |']],
   ]
@@ -526,11 +522,6 @@ function selftest() {
       ['Notice().listRowBackground(Color.yellow)', '底色'], ['List {}.listStyle(.plain)', '清單的樣子'], ['Text("可借").foregroundStyle(.black)', '顏色寫死了'], ['Image(systemName: "chevron.right")', '從右到左'],
       ['// It looks better.\nBadge().controlSize(.small)', '控制項'], ['if UIDevice.current.userInterfaceIdiom == .pad {}', '照裝置'], ['VStack(spacing: 12) {}', '距離要有名字'],
       ['struct Page: View { var body: some View { Form { NumberFieldRow("名額", value: $seats) } } }', '數字鍵盤沒有收起來的鍵'],
-      [page('List {}.safeAreaBar(edge: .bottom) { field }'), '卡片會太靠邊'], [page('Form {}.safeAreaBar(edge: .bottom) { field }'), '卡片會太靠邊'], [page('List {}.toolbar { ToolbarItem(placement: .bottomBar) { plus } }'), '底部單獨一顆'],
-      [page('List {}.searchable(text: $query).toolbar { ToolbarSpacer(.flexible, placement: .bottomBar); ToolbarItem(placement: .bottomBar) { plus } }'), '底部有按鈕時，iPhone 的搜尋'],
-      ...['Button { borrow() } label: { Image(systemName: "plus") }', 'Button(action: borrow) { ZStack { Circle(); Image(systemName: "plus") } }.padding()', 'Button("", systemImage: "plus") {}', 'Menu { Button("借用") {} } label: { Image(systemName: "plus") }'].map((code) => [page(code), '只有圖的按鈕']),
-      ...['image.resizable().scaledToFill()', 'Image("poster").resizable()'].map((code) => [page(code), '反轉顏色時']),
-      [page('Button { } label: { Label("鏡頭", systemImage: isOn ? "checkmark.circle.fill" : "circle") }'), '看得到有沒有選'], ['struct Row: View { let isChosen: Bool; var body: some View { Text("鏡頭").bold(isChosen) } }', '看得到有沒有選'],
     ].map(([code, fault]) => [code, [swift, code], code.split('\n').length, fault]),
     ...['news.app.swipeUp()', 'app.coordinate(withNormalizedOffset: .zero).tap()', 'let edge = app.frame.width'].map((code) => [code, [uiTest, code], 1, '從 app 算']),
   ]

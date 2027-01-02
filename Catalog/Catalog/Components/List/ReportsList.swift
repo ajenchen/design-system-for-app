@@ -32,7 +32,6 @@ struct ReportsList: View {
     /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
     @State private var emptied = 0
     @State private var undos: [Undo] = []
-    @State private var asksToDelete = false
     /// A phone opens with the reports. The groups are the page before.
     @State private var column = NavigationSplitViewColumn.content
     @State private var visibility = NavigationSplitViewVisibility.doubleColumn
@@ -66,6 +65,8 @@ struct ReportsList: View {
         }
         .onChange(of: open) {
             if open == nil, column == .detail { column = .content }
+            // Whatever opened it: beside the list its first row opens by itself.
+            if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
         }
         .onChange(of: group) {
             visibility = .doubleColumn
@@ -98,18 +99,6 @@ struct ReportsList: View {
                 ToolbarItem(placement: .bottomBar) {
                     Button("標示為已處理", systemImage: "checkmark.circle", action: finish).disabled(chosen.isEmpty)
                 }
-                ToolbarSpacer(.flexible, placement: .bottomBar)
-                ToolbarItem(placement: .bottomBar) {
-                    Button("刪除", systemImage: "trash", role: .destructive) { asksToDelete = true }
-                        .disabled(chosen.isEmpty)
-                        .confirmationDialog(
-                            "要刪除\(chosen.count)件通報嗎？", isPresented: $asksToDelete, titleVisibility: .visible
-                        ) {
-                            Button("刪除", role: .destructive, action: delete)
-                        } message: {
-                            Text("寫下的經過會一起刪除。此動作無法還原。")
-                        }
-                }
             } else {
                 MoreMenu {
                     Picker("排序方式", selection: $order.animation()) {
@@ -137,8 +126,6 @@ struct ReportsList: View {
                 emptied += 1
             } else {
                 open = ids.first
-                // What opened by itself beside the list nobody has asked for, so it stays unread.
-                if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
                 // Whoever folds an iPhone Duo stays on the page that they chose. What opened by itself leaves them the list.
                 if open != nil { column = .detail }
             }
@@ -158,16 +145,6 @@ struct ReportsList: View {
     private func state(isEmpty: Bool) -> ContentState {
         guard isEmpty else { return .ready }
         return query.isEmpty ? .empty("沒有通報", systemImage: "tray") : .noSearchResults(query)
-    }
-
-    private func delete() {
-        withAnimation {
-            if let open, chosen.contains(open) { self.open = nil }
-            reports.removeAll { chosen.contains($0.id) }
-            editMode = .inactive
-        }
-        // A step from before would bring them back.
-        undos = []
     }
 
     private func finish() {

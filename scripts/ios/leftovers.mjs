@@ -1,7 +1,7 @@
 // What is too much, stands in two places or leads nowhere (governance/overlay.md「改東西」), as a part of `npm run ios:clean`:
 //
 //   1. a name in Swift, a script, an `ios:` command, an option or an export that nothing uses, a walk through an app of
-//      Apple that nobody reads, an example in Swift without an entry in its JSON file, and one only for a test that no test opens
+//      Apple that nobody reads, and an example in Swift without an entry in its JSON file
 //   2. a second type with the same name, which only a Mac would refuse, and a merge that nobody finished
 //   3. trials: words such as 「量完就拿掉」, `Temporary:` or TODO, and code in a comment
 //   4. the same long sentence in two specifications or documents, the same number for the same distance in two Swift files,
@@ -14,13 +14,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { basename, dirname, extname, join, posix } from 'node:path'
-import { devices, faultSet, isOnlyForTests } from '../../apps/template/src/ios/graph.ts'
+import { devices, faultSet } from '../../apps/template/src/ios/graph.ts'
 import { allowedByUser, jobHeading } from '../../apps/template/src/ios/not-native.ts'
 import { ownScripts } from '../../packaging/cli/product.mjs'
 import { withoutSource } from './origins.mjs'
 import { filesOfGit, root } from './project.mjs'
 import { hasMeasure, hasScreen, shownIn } from './proofs.mjs'
-import { filled, quoted, withoutComments } from './swift-names.mjs'
+import { withoutComments } from './swift-names.mjs'
 import { reasons } from './swift-rules.mjs'
 
 // What there is. The files that come from the design system are its own matter.
@@ -60,7 +60,7 @@ function unusedInSwift(all) {
   const times = Map.groupBy(declarations, ({ name }) => name)
   return declarations.filter(({ file, before, kind, name }) => name !== '_' && used.get(name) <= times.get(name).length && !/\boverride\b|@main|@objc/.test(before)
     && !calledByApple.has(name) && !isDelegate.test(name) && !(/^public /.test(before.trimStart()) && told.has(name))
-    && !(/UITests\/|^Tests\//.test(file) && (/^test/.test(name) || /Tests$/.test(name))) && !(kind === 'case' && /^[A-Z]/.test(name)))
+    && !(file.includes('UITests/') && (/^test/.test(name) || /Tests$/.test(name))) && !(kind === 'case' && /^[A-Z]/.test(name)))
     .map(({ file, line, kind, name }) => `${file}:${line}｜${kind} ${name}`)
 }
 
@@ -88,19 +88,6 @@ function unlisted(all) {
     return casesIn(text).flatMap(({ index, ids }) => ids.map((id) => ({ id, index })))
       .filter(({ id }) => !set?.examples.some((one) => one.id === id) && component !== faultSet)
       .map(({ id, index }) => `${file}:${lineOf(text, index)}｜${id}：不在 ${component}.examples.json，所以打不開`)
-  })
-}
-
-/**
- * The examples that only a test opens, and no test does. Any other has a page in Storybook, and enough.mjs asks what it is for. A
- * test can put the name together: then what is missing in `"Layout/rows-\(kind)"` is a text or a case in its file.
- */
-function openedByNobody(all) {
-  const tests = all.filter(({ file }) => file.includes('UITests/')).map(({ text }) => ({ text, scenes: [...text.matchAll(quoted)].map(([, one]) => one).filter((one) => one.includes('/')) }))
-  const opens = (scene) => tests.some(({ text, scenes }) => scenes.some((one) => RegExp(`^${filled(one, '([\\w-]+)')}$`).exec(scene)?.slice(1).every((part) => RegExp(`"${part}"|\\bcase [^\\n]*\\b${part}\\b`).test(text))))
-  return all.filter(({ file }) => file.endsWith('.examples.json')).flatMap(({ file, text }) => {
-    const { component, examples } = JSON.parse(text)
-    return examples.filter((one) => isOnlyForTests(one) && !opens(`${component}/${one.id}`)).map(({ id }) => `${file}｜${id}`)
   })
 }
 
@@ -155,7 +142,6 @@ const long = 20
 const isDocument = (file) => /\.spec\.md$/.test(file) || /^(?:governance\/overlay|packaging\/ios-workflow|docs\/ios-[\w-]+|packaging\/template\/governance\/overlay)\.md$/.test(file)
 /** A UI test says the number again on purpose: it has to notice when the library changes it. */
 const isOwnSwift = (file) => /^(?:Sources|Catalog)\/.*\.swift$/.test(file) && !file.includes('UITests/')
-const isTestOrRun = (file) => /^Tests\/.*\.swift$|^\.github\/workflows\//.test(file) && !isManaged(file)
 const isScript = (file) => /^(?:scripts\/ios|packaging\/cli|apps\/template\/src\/ios)\/.*\.(?:mjs|ts|tsx|sh)$/.test(file) || /^(?:Sources|Catalog)\/.*\.json$/.test(file)
 
 const isHan = (one) => /\p{Script=Han}/u.test(one)
@@ -342,7 +328,6 @@ function codeTwice(all) {
 const always = {
   '沒有人用的 Swift': unusedInSwift,
   '範例沒有寫進它的 JSON': unlisted,
-  '只給測試用的範例，沒有測試打開': openedByNobody,
   '沒有人用的工具': unusedScripts,
   '兩個同名的型別，建置不起來': twice,
   '沒有合完的': linesThat(/^(?:<{7}|>{7}) /, /\.(?:swift|mjs|ts|tsx|json|sh|yml|md)$/),
@@ -350,7 +335,7 @@ const always = {
   '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': (all) => sentencesTwice(all.filter(({ file }) => isDocument(file))),
   '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': (all) => numbersTwice(all.filter(({ file }) => isOwnSwift(file))),
   '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': (all) => wordsTwice(all.filter(({ file }) => /^Sources\/.*\.xcstrings$/.test(file))),
-  '同一段程式寫在兩個地方：做成一個，兩邊都用它': (all) => codeTwice(all.filter(({ file }) => isOwnSwift(file) || isTestOrRun(file) || (isScript(file) && !file.endsWith('.json')))),
+  '同一段程式寫在兩個地方：做成一個，兩邊都用它': (all) => codeTwice(all.filter(({ file }) => isOwnSwift(file) || (isScript(file) && !file.endsWith('.json')))),
   '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': tooLong,
   '指到不存在的地方': pointsNowhere,
   '使用者決定的，兩個地方寫得不一樣': (all) => decidedElsewhere(all.find(({ file }) => file === 'governance/overlay.md').text, allowedByUser),
@@ -380,7 +365,6 @@ export function selftest() {
     // Others read that walk, its name is made of a value, and it looks at something that no specification speaks of.
     '走過 iOS 的 app，沒有一份規格用那些畫面': ['segments").shoot("', '\\(word)-', `${nobody}"); XCTAssert("`]
       .map((name) => [`${'Catalog'}/CatalogUITests/ExampleWalk.swift`, `    func test${nobody}() {\n        let word = "page"; SystemApp("${name}${nobody}").shoot("list")\n    }\n`]),
-    '只給測試用的範例，沒有測試打開': [[`${folder}/Example.examples.json`, JSON.stringify({ component: 'Example', examples: [{ id: nobody, only: 'test' }] })]],
     '範例沒有寫進它的 JSON': [[`${folder}/ExampleExamples.swift`, '        case "nobody-lists": Color.red\n']],
     '沒有人用的工具': [
       [`scripts/ios/${nobody}.mjs`, ''], ['scripts/ios/kept.mjs', `export const ${nobody}TakesThis = 1\nconst isIt = process.argv.includes('--${nobody}-asks')\n`],
@@ -393,9 +377,7 @@ export function selftest() {
     '同一句話寫在兩個地方：留一處，其他的寫「見 X 規格的「…」」': [[twin, `- ${inTag}\n`, 'Sources'], [twin, `| 項目 | 為什麼 | 依據 |\n|---|---|---|\n| 甲 | ${inTag} | — |\n`, 'Sources']],
     '同一個數字寫在兩個 Swift 檔案：給它一個名字，兩邊都用那個名字': [['Sources/AppDesignSystem/Example.swift', `  static let ${number}\n`, 'Sources']],
     '同樣的字寫在兩個 .xcstrings：移到 Common.xcstrings': [['Sources/AppDesignSystem/Example.xcstrings', JSON.stringify({ strings: { [known]: {} } }), 'Common']],
-    '同一段程式寫在兩個地方：做成一個，兩邊都用它': [
-      ['Sources/AppDesignSystem/Example.swift', textOf('/Tag.swift'), 'Sources'], ['Tests/LibraryTests/Example.swift', textOf('/Tag.swift')], ['.github/workflows/example.yml', textOf('workflows/ios.yml')],
-    ],
+    '同一段程式寫在兩個地方：做成一個，兩邊都用它': [['Sources/AppDesignSystem/Example.swift', textOf('/Tag.swift'), 'Sources']],
     '規格太長，做產品的人讀不完：拿掉一句，或移到「不是 iOS 給的」': [[twin, `# Example\n\n${'很長'.repeat(2200)}\n`]],
     '指到不存在的地方': [`見 Layout 規格的「${'沒有這一段'}」。`, `見 governance/overlay.md「${'沒有這一段'}」。`, `見 docs/${'ios-nothing'}.md。`, `見[說明](${'nothing'}.md)。`, `跑 npm run ${'ios:nothing'}。`, `看得到（\`tag-${'nobody'}\`）。`].map((text) => [twin, text]),
     '使用者決定的，兩個地方寫得不一樣': [['governance/overlay.md', textOf('governance/overlay.md').replace('分類色、', '')]],

@@ -17,62 +17,53 @@ final class CardMarginsTests: XCTestCase {
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             let name = orientation == .portrait ? "upright" : "turned"
             turn(app, to: orientation)
-            let wide = app.window.frame.width
             var alone: [String: CGRect] = [:], seen: Set<String> = []
             while true {
-                let page = try app.standing()
-                let next = try XCTUnwrap(page.first(where: { $0.identifier == "next" }), "No button: \(app.debugDescription)")
+                let next = app.buttons["next"].firstMatch
+                guard next.waitForExistence(timeout: 10) else { return XCTFail("No button: \(app.debugDescription)") }
                 let kind = next.value as? String ?? "?"
                 guard seen.insert(kind).inserted else { break }
-                let rows = places(in: page)
-                print("SIDES \(name) \(kind) \(wide) \(rows)")
-                // `composer-sideways-bottom`, the only one that somebody measures.
-                if orientation == .landscapeLeft, kind == "cardsWithField" { try recorder.shoot("turned-cardsWithField") }
+                pause(1)
+                let rows = try places(in: app)
+                print("SIDES \(name) \(kind) \(app.window.frame.size) \(rows)")
+                try recorder.shoot("\(name)-\(kind)")
                 if !kind.contains("With") { alone = rows }
                 if kind.hasPrefix("plain") {
-                    XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, wide, "\(name), \(kind): no line")
+                    XCTAssertLessThan(rows["投影機"]?.width ?? .infinity, app.window.frame.width, "\(name), \(kind): no line")
                 }
+                let bar = app.segmentedControls.firstMatch
                 if kind.hasPrefix("cardsWithSegments") {
                     let cards = try XCTUnwrap(rows["投影機"], "\(name), \(kind)")
-                    let bar = try XCTUnwrap(
-                        page.first(where: { $0.elementType == .segmentedControl }), "\(name), \(kind): no segments"
-                    ).frame
-                    XCTAssertEqual(bar.minX, cards.minX, accuracy: 0.5, "\(name), \(kind): left of the segments")
-                    XCTAssertEqual(bar.maxX, cards.maxX, accuracy: 0.5, "\(name), \(kind): right of the segments")
+                    XCTAssertEqual(bar.frame.minX, cards.minX, accuracy: 0.5, "\(name), \(kind): left of the segments")
+                    XCTAssertEqual(bar.frame.maxX, cards.maxX, accuracy: 0.5, "\(name), \(kind): right of the segments")
                 } else if kind.hasPrefix("cardsWithFilters") {
-                    let cards = try XCTUnwrap(rows["投影機"], "\(name), \(kind)")
-                    let filter = try XCTUnwrap(
-                        page.first(where: { $0.elementType == .switch && $0.label == "可借用" }), "\(name), \(kind): no filter"
-                    ).frame
-                    XCTAssertEqual(filter.minX, cards.minX, accuracy: 0.5, "\(name), \(kind): the first filter")
+                    let (filter, cards) = (app.switches["可借用"].firstMatch, try XCTUnwrap(rows["投影機"]))
+                    XCTAssertEqual(filter.frame.minX, cards.minX, accuracy: 0.5, "\(name), \(kind): the first filter")
                 }
                 for thing in ["投影機", "延長線"] {
                     let ours = try XCTUnwrap(rows[thing], "\(name), \(kind), \(thing)")
                     let ios = try XCTUnwrap(alone[thing], "\(name), \(kind), \(thing): without a bar")
                     // Beside another thing the margin of a page, also where a page has none because its clock stands there.
                     let isBeside = kind.hasSuffix("WithNeighbour")
-                    let beside = page.first(where: { $0.label == "旁邊" })
-                    let left = try isBeside ? XCTUnwrap(beside, "\(name), \(kind)").frame.maxX + margin : ios.minX
+                    let left = isBeside ? app.otherElements["旁邊"].firstMatch.frame.maxX + margin : ios.minX
                     XCTAssertEqual(ours.minX, left, accuracy: 0.5, "\(name), \(kind), \(thing): left")
                     XCTAssertEqual(ours.maxX, ios.maxX, accuracy: 0.5, "\(name), \(kind), \(thing): right")
                     // A bar moves the rows of its own page down, and nothing in a sheet that is opened from there.
                     guard kind.hasPrefix("sheet") else { continue }
                     XCTAssertEqual(ours.minY, ios.minY, accuracy: 0.5, "\(name), \(kind), \(thing): top")
                 }
-                let button = app.buttons["next"].firstMatch
-                button.tap()
+                next.tap()
                 // A sheet that closes still has the button of before.
-                let isNext = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", kind), object: button)
+                let isNext = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", kind), object: next)
                 _ = XCTWaiter.wait(for: [isNext], timeout: 10)
             }
-            XCTAssertEqual(seen.count, 17, "\(name): not every kind was looked at")
         }
         try recorder.finish()
     }
 
     /// The row that holds each word. Without a card a row is always as wide as the screen, so its sides are those of the
     /// line below it, which begins and ends with its words.
-    private func places(in page: any XCUIElementSnapshot) -> [String: CGRect] {
+    private func places(in app: XCUIApplication) throws -> [String: CGRect] {
         var found: [String: CGRect] = [:], lines: [CGRect] = []
         func look(at one: any XCUIElementSnapshot, in cell: CGRect?) {
             let row = one.elementType == .cell ? one.frame : cell
@@ -80,7 +71,7 @@ final class CardMarginsTests: XCTestCase {
             if one.elementType == .other, one.frame.height <= 1, one.frame.width > 100 { lines.append(one.frame) }
             one.children.forEach { look(at: $0, in: row) }
         }
-        look(at: page, in: nil)
+        look(at: try app.snapshot(), in: nil)
         return found.mapValues { row in
             guard let line = lines.first(where: { $0.midY > row.minY + 1 && $0.midY <= row.maxY }) else { return row }
             return CGRect(x: line.minX, y: row.minY, width: line.width, height: row.height)

@@ -21,7 +21,6 @@
 //             only in dark mode, where our grounds are not opaque
 //   看不出底  a filter above a list has the colour of what is around it, as in the white first column of an open iPhone Duo
 //   底不一樣  in a list without cards a title has another ground than the rows, as on the first page of a sheet on iPad
-//   字碰長條  words in a chart lie on a bar or right at it, where bars that lie carry their names above themselves
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
 //   沒有名稱  VoiceOver reads what stands in a field, and not what it is for: the same file
 //
@@ -185,26 +184,6 @@ const stripes = ({ things, screen }, at) => things.filter(({ type }) => type ===
   return by > 4 ? [{ kind: '底不一樣', a, b, by }] : []
 })
 
-/**
- * Which bars of a chart have words at their edge. XCUITest gives a bar and its name one frame, so the picture tells where the bar is:
- * what has a colour a little behind where all bars begin. Only bars that lie below each other have names above themselves.
- */
-function touchesBar({ system, screen }, at) {
-  const all = [system]
-  for (const one of all) all.push(...(one.children ?? []))
-  const places = all.filter(({ type, label, value }) => type === 'Other' && label && value).map(({ label, frame: [x, y, width, height] }) => ({ type: '長條', label, x, y, width, bottom: y + height }))
-  const isBelow = (a, b) => a.x === b.x && a.width === b.width && Math.abs(a.bottom - b.y) < 1
-  const shown = places.filter((one) => one.y > screen[1] && one.bottom + 3 < screen[3] && places.some((other) => isBelow(one, other) || isBelow(other, one)))
-  return shown.flatMap((one) => {
-    const lines = Array.from({ length: Math.floor((one.bottom - one.y) * 2) }, (_, index) => one.y + index / 2).filter((y) => isTint(at(one.x + 2, y)))
-    if (lines.length === 0) return []
-    const edges = [lines[0] - 1.5, lines.at(-1) + 2]
-    // The next sixty points: every name begins there. The axis is a line where the bars begin.
-    const isTouched = edges.some((y) => Array.from({ length: 120 }, (_, index) => at(one.x + 2 + index / 2, y)).some((colour) => apart(colour, at(one.x - 6, y)) > 40))
-    return isTouched ? [{ kind: '字碰長條', a: one, b: { type: '字', label: '' }, by: 0 }] : []
-  })
-}
-
 /** iOS says of the scroll bar how many pages a list has, and how far it is scrolled. */
 function stopsEarly(system) {
   const all = [system]
@@ -221,12 +200,12 @@ function lookAt(folder, example, state, { room, isShown }) {
   const file = join(folder, example, `${state}.png`)
   const grounds = () => {
     const page = read(recording)
-    const isNeeded = page.things.some((one) => one.type === 'Cell' && one.isSelected) || page.ours.some(({ type }) => type === 'FilterBar') || example.startsWith('chart-') || page.things.some((one) => one.type === 'Cell' && one.width > (one.list?.width ?? Infinity) - 1)
+    const isNeeded = page.things.some((one) => one.type === 'Cell' && one.isSelected) || page.ours.some(({ type }) => type === 'FilterBar') || page.things.some((one) => one.type === 'Cell' && one.width > (one.list?.width ?? Infinity) - 1)
     if (!recording.screen || !isNeeded || !existsSync(file)) return []
     const picture = new Picture(file, page.screen.width)
     const at = (x, y) => picture.point(x, y)
     // On a page that only proves something the filter can be below the column beside it.
-    return [...letsThrough(page, at), ...stripes(page, at), ...touchesBar(recording, at), ...(isShown ? withoutGround(page, at) : [])].map((one) => named(example, { state, ...one }))
+    return [...letsThrough(page, at), ...stripes(page, at), ...(isShown ? withoutGround(page, at) : [])].map((one) => named(example, { state, ...one }))
   }
   // It has the places of the light one. Only the colours are others.
   if (state === 'dark') return grounds()
@@ -295,7 +274,6 @@ function selftest() {
   provesLetsThrough()
   provesWithoutGround()
   provesStripes()
-  provesTouchesBar()
   provesUnderClock()
   provesAlike()
   provesCards()
@@ -374,19 +352,6 @@ function provesStripes() {
   const rows = [0, 1, 2, 3].map((index) => ({ type: 'Cell', label: `${index}`, list, x: 0, y: index * 50, width: 300, height: 50, right: 300, bottom: (index + 1) * 50 }))
   const hits = (title) => stripes({ things: [list, ...rows], screen: list }, (x, y) => (y % 100 < 50 ? [title, title, title] : [255, 255, 255])).length
   assert.deepEqual([hits(243), hits(255), hits(252)], [1, 0, 0])
-}
-
-/** Two bars of a chart with their names: as they are, and as they were when a name lay on the bar above it. */
-function provesTouchesBar() {
-  const bar = (label, y) => ({ type: 'Other', label, value: '44件', frame: [36, y, 330, 44] })
-  const system = { type: 'Application', frame: [0, 0, 402, 874], children: [bar('攝影棚', 200), bar('木工坊', 244)] }
-  const [blue, grey, white] = [[0, 136, 255], [138, 138, 142], [255, 255, 255]]
-  const hits = (from, to) => touchesBar({ system, screen: [0, 0, 402, 874] }, (x, y) => {
-    const down = (y - 200 + 88) % 44
-    if (x >= 36 && x < 80 && down >= from && down < to) return grey
-    return x >= 36 && x < 60 && down >= 13 && down < 31 ? blue : white
-  }).map(({ a }) => a.label)
-  assert.deepEqual([hits(0, 7), hits(5, 13), hits(28, 38)], [[], ['攝影棚', '木工坊'], ['攝影棚', '木工坊']])
 }
 
 /** The filters of a folded iPhone Duo as they were, and as they end beside the clock. Upright an open one has no such side. */

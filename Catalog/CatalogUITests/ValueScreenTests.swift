@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import XCTest
 
 /// How Apple's apps write values, on pages with details and on forms: words, symbols, people and colours, what stands

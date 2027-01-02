@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import XCTest
 
 /// Where Apple's own apps have a segmented control: in the place of the title and always there, or below the title and

@@ -28,20 +28,12 @@ public struct NameField: View {
             .focused($isFocused)
             .staysInSight()
             .onChange(of: text) { old, new in
-                guard let (name, isReturn) = Self.inOneParagraph(new, after: old) else { return }
-                text = name
+                // In a field that grows, iOS writes a line break for Return.
+                guard new.contains(where: \.isNewline) else { return }
+                let isReturn = new.count == old.count + 1
+                text = new.split(whereSeparator: \.isNewline).joined(separator: isReturn ? "" : " ")
                 if isReturn { isFocused = false }
             }
             .spec("NameField", label: title, usage: "NameField(\"\(title)\", text: $text)")
-    }
-
-    /// In a field that grows, iOS writes a line break for Return, in the place of what is selected. In a field with one
-    /// line Return takes nothing away. Breaks that were pasted become spaces. `nil` without a break.
-    static func inOneParagraph(_ new: String, after old: String) -> (name: String, isReturn: Bool)? {
-        guard let place = new.firstIndex(where: \.isNewline) else { return nil }
-        let (before, behind) = (new[..<place], new[new.index(after: place)...])
-        let isReturn = !old.contains(where: \.isNewline) && before.count + behind.count <= old.count
-            && old.hasPrefix(before) && old.hasSuffix(behind)
-        return (isReturn ? old : new.split(whereSeparator: \.isNewline).joined(separator: " "), isReturn)
     }
 }

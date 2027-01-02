@@ -1,4 +1,3 @@
-import SpecRecorderTesting
 import UIKit
 import XCTest
 
@@ -44,9 +43,45 @@ struct SystemApp {
         options.issueMatcher = { !$0.compactDescription.contains(isCovered) }
         XCTExpectFailure("The apps of iOS may look different", options: options)
         system.open()
-        test.addTeardownBlock { @MainActor in SystemApps.goHome() }
-        try XCTSkipIf(SystemApps.missing.contains(system.bundle), "\(system.device) has no \(system.bundle)")
+        test.addTeardownBlock { @MainActor in goHome() }
+        try XCTSkipIf(missing.contains(system.bundle), "\(system.device) has no \(system.bundle)")
         return system
+    }
+
+    /// The apps that this simulator turned out not to have.
+    private static var missing: Set<String> = []
+    private static var hasWaitedForApps = false
+
+    /// Launches an app of iOS and says whether it is there, because not every simulator has every one. Only this tells:
+    /// the files of a missing one are there all the same.
+    static func launch(_ app: XCUIApplication, _ bundle: String) -> Bool {
+        guard !missing.contains(bundle) else { return false }
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        return XCTExpectFailure("\(bundle) may be missing", options: options) {
+            app.launch()
+            if !isRunning(app), !hasWaitedForApps {
+                // Just after its first start a simulator does not know its own apps yet.
+                hasWaitedForApps = true
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 20))
+                app.launch()
+            }
+            guard !isRunning(app) else { return true }
+            missing.insert(bundle)
+            print("NOT HERE \(bundle), on \(ProcessInfo.processInfo.environment["RECORDING_DEVICE"] ?? "iphone")")
+            return false
+        }
+    }
+
+    private static func isRunning(_ app: XCUIApplication) -> Bool {
+        app.state != .notRunning && app.state != .unknown
+    }
+
+    /// An app that opens while another one is in front gets a link back to it below the clock.
+    static func goHome() {
+        if XCUIDevice.shared.orientation == .landscapeLeft { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.press(.home)
+        _ = XCUIApplication(bundleIdentifier: "com.apple.springboard").wait(for: .runningForeground, timeout: 10)
     }
 
     /// In light, as the phone is: the simulators do not turn dark for `XCUIDevice.shared.appearance`, and a picture that
@@ -54,13 +89,13 @@ struct SystemApp {
     /// - Parameter leavesWelcome: iOS shows the page with 「繼續」 until somebody taps that button.
     func open(largest: Bool = false, leavesWelcome: Bool = true) {
         app.terminate()
-        SystemApps.goHome()
+        Self.goHome()
         // The phone itself may still speak English. The app does what it is told.
         app.launchArguments = ["-AppleLanguages", "(zh-Hant-TW)", "-AppleLocale", "zh_TW"]
         if largest {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }
-        guard SystemApps.launch(app, bundle) else { return }
+        guard Self.launch(app, bundle) else { return }
         pause(4)
         guard leavesWelcome else { return }
         for _ in 0..<3 {

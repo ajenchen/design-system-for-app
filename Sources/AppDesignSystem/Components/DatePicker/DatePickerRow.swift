@@ -78,15 +78,14 @@ public extension Date {
 }
 
 extension RangeExpression<Date> {
-    /// The first and the last date that can be chosen. The native pickers know no other kind of range. They choose whole
-    /// minutes, so a second less is the last one before an end that is not included.
+    /// The first and the last date that can be chosen. The native pickers know no other kind of range.
     var bounds: ClosedRange<Date> {
         switch self {
         case let range as ClosedRange<Date>: range
-        case let range as Range<Date>: range.lowerBound...max(range.lowerBound, range.upperBound - 1)
+        case let range as Range<Date>: range.lowerBound...range.upperBound
         case let range as PartialRangeFrom<Date>: range.lowerBound...Date.distantFuture
         case let range as PartialRangeThrough<Date>: Date.distantPast...range.upperBound
-        case let range as PartialRangeUpTo<Date>: Date.distantPast...(range.upperBound - 1)
+        case let range as PartialRangeUpTo<Date>: Date.distantPast...range.upperBound
         default: Date.distantPast...Date.distantFuture
         }
     }
