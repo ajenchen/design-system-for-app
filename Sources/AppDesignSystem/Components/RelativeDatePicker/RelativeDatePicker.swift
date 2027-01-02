@@ -37,7 +37,7 @@ public struct RelativeDatePicker: View {
             ForEach(Choice.allCases.filter { $0 != .notSet || isNotSet != nil }, id: \.self) { Text(name($0)) }
         }
         .spec("RelativeDatePicker", label: title, usage: "RelativeDatePicker(\"\(title)\", selection: $filter)")
-        switch selection {
+        switch ordered {
         case nil, .today:
             EmptyView()
         case .on(let date):
@@ -64,6 +64,12 @@ public struct RelativeDatePicker: View {
         )
     }
 
+    /// The earlier day is the start, in whatever order the app has the two: what passes does not depend on it either.
+    private var ordered: DateFilter? {
+        guard case .between(let one, let other) = selection, other < one else { return selection }
+        return .between(other, one)
+    }
+
     private var isPast: Bool { if case .last = selection { true } else { false } }
 
     private func row(_ range: RelativeRange) -> some View {
@@ -85,7 +91,7 @@ public struct RelativeDatePicker: View {
 
     /// What the date starts with. The one that is there stays when people only change how to compare with it.
     private var day: Date {
-        switch selection {
+        switch ordered {
         case .on(let date), .before(let date), .after(let date), .between(let date, _): date
         case nil, .today, .next, .last: today
         }

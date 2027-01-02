@@ -8,6 +8,7 @@ public extension Date {
     ///     Messages writes it: `messages-list`.
     ///   - withTime: The time of the day too. iOS joins the two, and not in every language with a blank.
     ///   - today: Only for previews and tests.
+    ///   - calendar: The one of the page with its time zone, when it has others than the phone.
     func dayText(
         _ form: Date.FormatStyle.DateStyle = .long, withTime: Bool = false, today: Date = .now,
         calendar: Calendar = .current

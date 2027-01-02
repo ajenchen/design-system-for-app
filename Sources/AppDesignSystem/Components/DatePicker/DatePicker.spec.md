@@ -10,7 +10,7 @@
 | 月曆要一直開著 | 系統的 `DatePicker` 加 [`.datePickerStyle(.graphical)`](https://developer.apple.com/documentation/swiftui/graphicaldatepickerstyle)。放在 `.rows(.fromTop)` 的清單裡，再加 `.labeledContentStyle(.automatic)`，不然月曆會往下掉出那一列；`DatePickerRow` 和 `OptionalDatePicker` 自己會加（測試：testDatesStayInTheirRows） |
 | 不連續的好幾天 | 系統的 [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/multidatepicker)，加 `.tint(.accentColor)` |
 | 可以沒有日期 | `OptionalDatePicker("歸還日", selection: $date)`，`date` 是 `Date?` |
-| 開始和結束 | 兩列，跟[行事曆](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)一樣。改開始時，結束用 `following(_:to:)` 一起移動 |
+| 開始和結束 | 兩列，跟[行事曆](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)一樣。改開始時，結束用 `following(_:to:)` 一起移動；app 自己設了日曆或時區，照 Writing「日期和數字」傳 |
 | 唯讀 | `LabeledContent("歸還日", value: date, format: .dateTime.year().month().day())`：跟上面的日期一樣有年份，今年的也寫，「行事曆」的行程也是（`calendar-event`）。清單裡用 `date.dayText(.numeric)`，見 Writing |
 
 ```swift
@@ -36,4 +36,4 @@ DatePickerRow("結束", selection: $end, in: start..., displayedComponents: .dat
 | 可以沒有日期 | `OptionalDatePicker`：系統的 `Toggle`，選好的日期是它的第二行，用主色；點那一列，下面打開月曆，只選時間的是滾輪。日期的字是 `footnote`，高 16，離名稱 2，名稱到那一列的下緣 33 | 沒有：`DatePicker` 一定要有日期 | 到期日常常是選填 | 從 iOS 推導：「提醒事項」的日期和時間；測試：testDateThatMayBeMissing；實測：optional-date-height、optional-date-below-name、optional-date-name-to-row-end；位置：跟「提醒事項」一樣，日期在名稱下面，開關在最後面（[圖](https://support.apple.com/zh-tw/guide/iphone/iph88463e18/ios)） |
 | 開始和結束 | 兩列，改開始時結束一起移動。RelativeDatePicker 的「指定範圍」也是 | 沒有：沒有選一段日期的月曆 | 長度不變，也不會顛倒 | 從 iOS 推導：「行事曆」的新增行程也是兩列，改了開始的日子，結束就跟著到同一天；測試：testCalendarMovesTheEnd、testEndMovesWithStart；位置：跟「行事曆」一樣，開始在上、結束在下，日期在列尾（`dates-calendar-start-moved`） |
 
-iPhone 上第一級輔助使用字級時，寫成短的日期（2027/3/9）會往內縮，不跟名稱對齊。那一級是系統的 `DatePicker` 自己排的，我們沒有加東西，所以不改（模擬器的畫面：`datepicker-form`）。
+iPhone 上第一級輔助使用字級時，寫成短的日期（2027/3/9）會往內縮，不跟名稱對齊。那一級是系統的 `DatePicker` 自己排的，我們沒有加東西，所以不改（模擬器的畫面：`datepicker-longest`）。

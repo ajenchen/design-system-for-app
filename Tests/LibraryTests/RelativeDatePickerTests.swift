@@ -36,10 +36,12 @@ final class RelativeDatePickerTests: XCTestCase {
                         (.last(3, .day), -3...0 ~= other),
                     ]
                     for (filter, passes) in expected {
-                        XCTAssertEqual(
-                            filter.contains(moment, today: chosen, calendar: calendar), passes,
-                            "\(filter), \(zone), \(day), \(other) days later at \(hour)"
-                        )
+                        let which = "\(filter), \(zone), \(day), \(other) days later at \(hour)"
+                        XCTAssertEqual(filter.contains(moment, today: chosen, calendar: calendar), passes, which)
+                        // What a query finds that is written with the limits.
+                        let (from, before) = filter.limits(today: chosen, calendar: calendar)
+                        let isFound = from.map { moment >= $0 } ?? true && before.map { moment < $0 } ?? true
+                        XCTAssertEqual(isFound, passes, "With the limits: \(which)")
                     }
                 }
             }
@@ -58,8 +60,8 @@ final class RelativeDatePickerTests: XCTestCase {
         ]
         for (filter, today, first, last) in expected {
             let limits = filter.limits(today: try date(today, calendar), calendar: calendar)
-            XCTAssertEqual(limits.first, try date(first, hour: 0, calendar), "\(filter)")
-            XCTAssertEqual(limits.last, try date(last, hour: 0, calendar), "\(filter)")
+            XCTAssertEqual(limits.from, try date(first, hour: 0, calendar), "\(filter)")
+            XCTAssertEqual(limits.before, try date(last, plus: 1, hour: 0, calendar), "\(filter)")
         }
     }
 
