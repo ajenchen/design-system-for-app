@@ -241,7 +241,7 @@ final class FirstRowTests: XCTestCase {
     /// Whoever folds the phone while they choose rows stays on the page that is open, as always. Behind it is the list with what
     /// they chose, which they can still change, and both are there when they open the phone.
     func testChoosingGoesOnOnAFoldedPhone() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("list-reports-choosing", scene: "List/reports"), app = recorder.app
         let edit = app.buttons["編輯"].firstMatch, done = app.buttons["完成"].firstMatch
         let bar = app.navigationBars["已選取2件"].firstMatch, one = app.navigationBars["已選取1件"].firstMatch
@@ -298,7 +298,7 @@ final class FirstRowTests: XCTestCase {
 
     /// Whoever opens a page on the large display and deletes it there has the list on the small one, and no empty page.
     func testDeletedPageLeavesTheListOnAFoldedPhone() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("list-reports-deleted", scene: "List/reports"), app = recorder.app
         let opened = app.row("大門關不緊"), row = app.row("水管漏水")
         XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
@@ -313,7 +313,7 @@ final class FirstRowTests: XCTestCase {
     /// Whoever folds the phone while they choose, and deletes the page before or after that, has the list with what they chose.
     /// One tap takes it back.
     func testPageDeletedWhileChoosingLeavesWhatIsChosen() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)
         for isFoldedFirst in [true, false] {
             let recorder = try ScreenRecorder("list-reports-deleted-choosing", scene: "List/reports"), app = recorder.app
             let opened = app.row("大門關不緊"), row = app.row("水管漏水"), bar = app.navigationBars["已選取1件"].firstMatch
@@ -332,6 +332,46 @@ final class FirstRowTests: XCTestCase {
             XCTAssertTrue(bar.exists, "Nothing is chosen any more: \(app.debugDescription)")
             row.tap()
             XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "The row stays chosen: \(app.debugDescription)")
+            try recorder.turnHinge(to: 180)
+        }
+    }
+
+    /// Trial: what the app hears from iOS and from the finger after the empty page has gone back, and what comes of it.
+    func testTrialTapsAfterTheEmptyPage() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        continueAfterFailure = true
+        let file = URL(filePath: "/tmp/rows-log.txt")
+        func now() -> String { String(format: "%.2f", Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000)) }
+        for (turn, wait) in [0, 0, 0, 0.3, 0, 0.6, 0, 1.2, 0, 3].enumerated() {
+            let isFoldedFirst = turn % 4 != 3
+            try? FileManager.default.removeItem(at: file)
+            let recorder = try ScreenRecorder("list-reports-trial", scene: "List/reports"), app = recorder.app
+            let opened = app.row("大門關不緊"), row = app.row("水管漏水"), bar = app.navigationBars["已選取1件"].firstMatch
+            XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
+            opened.tap()
+            app.buttons["編輯"].firstMatch.tap()
+            row.tap()
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
+            if !isFoldedFirst { deletePage(in: app) }
+            try recorder.turnHinge(to: 0)
+            if isFoldedFirst { deletePage(in: app) }
+            print("TURN \(now()) deleted")
+            _ = becomesTrue(every: 0.05) { row.exists && row.isHittable }
+            print("TURN \(now()) the row is there")
+            pause(wait)
+            row.tap()
+            print("TURN \(now()) tapped")
+            let first = bar.waitForNonExistence(timeout: 3)
+            var second = first
+            if !first {
+                row.tap()
+                print("TURN \(now()) tapped again")
+                second = bar.waitForNonExistence(timeout: 3)
+            }
+            let said = (try? String(contentsOf: file, encoding: .utf8)) ?? "no log"
+            print("TURN \(turn), folded first \(isFoldedFirst), waited \(wait): first tap \(first ? "takes it back" : "DOES NOTHING"), second \(second)")
+            for line in said.split(separator: "\n").suffix(14) { print("LOG \(line)") }
+            XCTAssertTrue(first, "Turn \(turn): the row stays chosen")
             try recorder.turnHinge(to: 180)
         }
     }

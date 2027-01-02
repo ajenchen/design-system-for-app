@@ -27,5 +27,6 @@ public struct NoSelection: View {
             .onChange(of: isPresented && width == .compact && page?.hasNothingOpen == true, initial: true) { _, liesOnTheList in
                 if liesOnTheList, page?.leave() == true { dismiss() }
             }
+            .onDisappear { RowLog.say("the empty page has left") }
     }
 }

@@ -59,6 +59,7 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
+            RowLog.say("set \(newValue.count), was \(chosen.count), keeps \(keepsChosen), choosing \(isChoosing), open \(open != nil)")
             let isEmptiedByIOS = newValue.isEmpty && (keepsChosen || (hasJustBegun && chosen.count > 1))
             (keepsChosen, hasJustBegun) = (false, false)
             if isChoosing, isEmptiedByIOS {
@@ -80,6 +81,7 @@ public struct RowSelection<ID: Hashable> {
     /// Beside the list its first row is open, as in Contacts. Where the pages come one after the other, people start with
     /// the list.
     mutating func has(room: Bool, for ids: [ID]) {
+        RowLog.say("room \(room), choosing \(isChoosing), open \(open != nil), chosen \(chosen.count)")
         isWide = room
         waits = room && open == nil
         // An empty page can have been left before this.
@@ -123,6 +125,7 @@ public struct RowSelection<ID: Hashable> {
     mutating func leaveEmptyPage() -> Bool {
         // As somebody taps a row, iOS first shows the page as it was before, which is empty.
         guard hasNothingOpen else { return false }
+        RowLog.say("leaves the empty page, choosing \(isChoosing), chosen \(chosen.count)")
         (keepsChosen, open) = (isChoosing, nil)
         return isChoosing
     }
@@ -192,10 +195,27 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
             .environment(\.emptyPage, EmptyPage(hasNothingOpen: rows.hasNothingOpen) { rows.leaveEmptyPage() })
             .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
             .onChange(of: rows.open) { rows.follow() }
+            .onChange(of: rows.column) { RowLog.say("column \(rows.column)") }
+            .onChange(of: rows.chosen) { RowLog.say("chosen is \(rows.chosen.count)") }
             .onChange(of: Shown(ids: ids, group: group)) { before, now in
                 rows.compare(before.ids, with: now.ids)
                 rows.show(now.ids, ofAnotherGroup: before.group != now.group)
             }
             .onChange(of: rows.isChoosing) { if !rows.isChoosing { rows.stopChoosing() } }
+    }
+}
+
+/// Trial: what happens in which order, in a file that the test reads.
+enum RowLog {
+    static func say(_ text: String) {
+        let line = Data(String(format: "%.2f app: %@\n", Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000), text).utf8)
+        let url = URL(filePath: "/tmp/rows-log.txt")
+        if let file = try? FileHandle(forWritingTo: url) {
+            _ = try? file.seekToEnd()
+            try? file.write(contentsOf: line)
+            try? file.close()
+        } else {
+            try? line.write(to: url)
+        }
     }
 }
