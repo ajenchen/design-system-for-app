@@ -21,10 +21,15 @@ jobs:
   # Macs in the cloud are few, so only what changed is recorded again.
   plan:
     name: What has to be recorded
-    # A push to claude/** has checked this commit already.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
+    # A push to a work branch records everything only when its newest commit says so in a line of its message: `Record all`.
+    # Each push did it before, and of 150 such runs in a day not one came to its end. A pull request of a work branch shows
+    # commits that were pushed there.
+    if: >-
+      ${{ github.event_name == 'pull_request'
+      && (github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/'))
+      || github.event_name == 'push' && (github.ref_name == 'main' || contains(github.event.head_commit.message, 'Record all')) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read
@@ -39,15 +44,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 100
 
-      - id: commit
-        run: |
-          commit=$GITHUB_SHA
-          [ "$GITHUB_EVENT_NAME" != push ] || [ "$GITHUB_REF_NAME" = main ] || commit=$(bash scripts/ios/newest-compiled-commit.sh)
-          git checkout -q "$commit"
-          git log -1 --format='Recording %h %s'
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'push' && github.ref_name != 'main'
+        run: bash scripts/ios/wait-until-proven.sh
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - id: commit
+        run: |
+          git log -1 --format='Recording %h %s'
+          echo "commit=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
