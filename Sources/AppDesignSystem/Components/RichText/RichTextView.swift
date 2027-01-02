@@ -50,9 +50,10 @@ struct RichTextView: UIViewRepresentable {
         model.openURL = context.environment.openURL
         model.store = store
         let environment = context.environment
+        RichTextTrial.find(in: environment.fontResolutionContext)
         model.show(text, at: UITraitCollection {
             $0.preferredContentSizeCategory = UIContentSizeCategory(environment.dynamicTypeSize)
-            $0.legibilityWeight = UILegibilityWeight(environment.legibilityWeight)
+            if RichTextTrial.way != 1 { $0.legibilityWeight = UILegibilityWeight(environment.legibilityWeight) }
         })
         view.showPrompt()
         view.prompt.font = view.plain
@@ -355,12 +356,12 @@ final class TextView: UITextView {
     }
 
     override func toggleBoldface(_ sender: Any?) {
-        if plain.isBold { toggle(.stronglyEmphasized) } else { super.toggleBoldface(sender) }
+        if plain.isBold, RichTextTrial.way != 1 { toggle(.stronglyEmphasized) } else { super.toggleBoldface(sender) }
         delegate?.textViewDidChange?(self)
     }
 
     override func toggleItalics(_ sender: Any?) {
-        if plain.isBold { toggle(.emphasized) } else { super.toggleItalics(sender) }
+        if plain.isBold, RichTextTrial.way != 1 { toggle(.emphasized) } else { super.toggleItalics(sender) }
         delegate?.textViewDidChange?(self)
     }
 
@@ -439,6 +440,7 @@ final class RichTextModel: NSObject {
         guard let view, new != text || !isSame else { return }
         self.size = size
         view.plain = .preferredFont(forTextStyle: .body, compatibleWith: size)
+        if RichTextTrial.way == 2, let font = RichTextTrial.fonts[0] { view.plain = font }
         let shown = new.shown(at: size)
         let isOther = new != text
         let isFirst = text == nil, cursor = view.selectedRange.location

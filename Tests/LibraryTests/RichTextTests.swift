@@ -203,6 +203,158 @@ final class RichTextTests: XCTestCase {
         }
     }
 
+    // MARK: Trial, not for the work branch: how iOS makes words bold with Bold Text
+
+    private func say(_ words: String) {
+        FileHandle.standardOutput.write(Data("\nBOLD \(words.replacing("\n", with: "/"))\n".utf8))
+    }
+
+    /// The simulator has the setting from its own file. If it does not listen to that, it is told here.
+    private func wantBoldText() {
+        let round = (try? String(contentsOfFile: "/tmp/richtext-round", encoding: .utf8)) ?? ""
+        guard round.hasPrefix("on"), !UIAccessibility.isBoldTextEnabled else { return }
+        let library = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW)
+        for name in ["_AXSSetEnhanceTextLegibilityEnabled", "_AXSEnhanceTextLegibilitySetEnabled"] {
+            guard let call = dlsym(library, name) else { say("PHONE has no \(name)"); continue }
+            unsafeBitCast(call, to: (@convention(c) (UInt8) -> Void).self)(1)
+            Shown.wait(1)
+            say("PHONE was told by \(name): \(UIAccessibility.isBoldTextEnabled)")
+        }
+    }
+
+    private func told(_ font: UIFont?) -> String {
+        guard let font else { return "none" }
+        let traits = font.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any]
+        let weight = (traits?[.weight] as? NSNumber)?.doubleValue ?? -9, all = font.fontDescriptor.symbolicTraits
+        return "[\(font.fontName) \(font.pointSize) weight \(weight) isBold \(all.contains(.traitBold)) "
+            + "isItalic \(all.contains(.traitItalic)) line \(font.lineHeight) leading \(font.leading)]"
+    }
+
+    private func told(_ text: NSAttributedString) -> String {
+        var parts: [String] = []
+        text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { look, range, _ in
+            let words = (text.string as NSString).substring(with: range), original = look[NSAttributedString.Key("NSOriginalFont")] as? UIFont
+            parts.append("\(words.debugDescription) \(told(look[.font] as? UIFont)) from \(told(original))")
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    private func changed(_ font: UIFont, _ change: (UIFontDescriptor.SymbolicTraits) -> UIFontDescriptor.SymbolicTraits) -> UIFont? {
+        font.fontDescriptor.withSymbolicTraits(change(font.fontDescriptor.symbolicTraits)).map { UIFont(descriptor: $0, size: 0) }
+    }
+
+    /// The body font of UIKit for a page with this weight, or for the phone.
+    private func body(_ weight: UILegibilityWeight?) -> UIFont {
+        UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection {
+            $0.preferredContentSizeCategory = .large
+            if let weight { $0.legibilityWeight = weight }
+        })
+    }
+
+    func testTrialFonts() throws {
+        wantBoldText()
+        say("PHONE has Bold Text \(UIAccessibility.isBoldTextEnabled), traits \(UITraitCollection.current.legibilityWeight.rawValue)")
+        let weights: [(String, UILegibilityWeight?, LegibilityWeight?)] = [
+            ("of the phone", nil, nil), ("regular", .regular, .regular), ("bold", .bold, .bold),
+        ]
+        for (name, weight, ofPage) in weights {
+            let plain = body(weight)
+            say("UIKIT \(name), body: \(told(plain))")
+            say("UIKIT \(name), body with traitBold: \(told(changed(plain) { $0.union(.traitBold) }))")
+            say("UIKIT \(name), body without traitBold: \(told(changed(plain) { $0.subtracting(.traitBold) }))")
+            say("UIKIT \(name), body with traitItalic: \(told(changed(plain) { $0.union(.traitItalic) }))")
+            say("UIKIT \(name), body with both: \(told(changed(plain) { $0.union([.traitBold, .traitItalic]) }))")
+            let heavy = UIFont.systemFont(ofSize: plain.pointSize, weight: .heavy)
+            say("UIKIT \(name), ours heavy: \(told(heavy)), italic \(told(changed(heavy) { $0.union([.traitBold, .traitItalic]) }))")
+            let found = Found(), shown = try Shown(FontsView(found: found, weight: ofPage))
+            _ = Shown.waits { found.context != nil }
+            shown.close()
+            guard let context = found.context else { say("SWIFTUI \(name): no context"); continue }
+            let fonts: [(String, Font)] = [
+                ("body", .body), ("bold", .body.bold()), ("italic", .body.italic()), ("bold italic", .body.bold().italic()),
+                ("semibold", .body.weight(.semibold)), ("weight bold", .body.weight(.bold)), ("headline", .headline),
+            ]
+            for (kind, font) in fonts {
+                let resolved = font.resolve(in: context)
+                say("SWIFTUI \(name), \(kind): \(told(resolved.ctFont as UIFont)) says \(resolved.weight) isBold \(resolved.isBold)")
+            }
+        }
+    }
+
+    /// A text view of iOS alone, with words in the body font that iOS gives for Bold Text.
+    func testTrialIOSAlone() throws {
+        wantBoldText()
+        let weights: [(String, UILegibilityWeight?)] = [("of the phone", nil), ("regular", .regular), ("bold", .bold)]
+        for (name, weight) in weights {
+            let page = UIViewController(), shown = try Shown(page: page), view = UITextView(frame: page.view.bounds.insetBy(dx: 20, dy: 120))
+            defer { shown.close() }
+            view.allowsEditingTextAttributes = true
+            view.inputView = UIView()
+            if let weight { view.traitOverrides.legibilityWeight = weight }
+            page.view.addSubview(view)
+            view.attributedText = NSAttributedString(string: "手套a", attributes: [.font: body(weight)])
+            XCTAssertTrue(view.becomeFirstResponder(), "Nobody can write")
+            let acts: [(String, () -> Void)] = [
+                ("shown", {}), ("bold", { view.toggleBoldface(nil) }), ("bold again", { view.toggleBoldface(nil) }),
+                ("bold a third time", { view.toggleBoldface(nil) }), ("italic", { view.toggleItalics(nil) }),
+            ]
+            for (act, does) in acts {
+                view.selectedRange = NSRange(location: 0, length: view.textStorage.length)
+                does()
+                Shown.wait(0.1)
+                let fonts = UITextFormattingViewController.FormattingDescriptor(string: view.textStorage, range: view.selectedRange).fonts
+                say("ALONE \(name), \(act): \(told(view.textStorage)) | the panel gets \(fonts.map { told($0) })")
+                if ["shown", "bold", "bold again"].contains(act) {
+                    shootPanel(of: view, on: page, "\(name)-\(act)".replacing(" ", with: "-"))
+                }
+            }
+        }
+    }
+
+    /// The panel of iOS for these words, as a picture.
+    private func shootPanel(of view: UITextView, on page: UIViewController, _ name: String) {
+        let panel = UITextFormattingViewController(configuration: .init(groups: [.group([.component(.fontAttributes, .automatic)])]))
+        panel.formattingDescriptor = .init(string: view.textStorage, range: view.selectedRange)
+        page.present(panel, animated: false)
+        Shown.wait(1.5)
+        let wish = "/tmp/richtext-shoot-\(name)"
+        try? Data().write(to: URL(filePath: wish))
+        _ = Shown.waits(15) { !FileManager.default.fileExists(atPath: wish) }
+        page.dismiss(animated: false)
+        Shown.wait(0.5)
+        view.becomeFirstResponder()
+    }
+
+    /// Our editor, when the page and when the phone says it: before, now, and with the fonts of SwiftUI.
+    func testTrialEditor() throws {
+        wantBoldText()
+        defer { RichTextTrial.way = 0 }
+        for way in [1, 0, 2] {
+            for isPhone in [false, true] {
+                close()
+                RichTextTrial.way = way
+                let editor = try Editor(Self.texts)
+                self.editor = editor
+                let name = "way \(way), \(isPhone ? "of the phone" : "of the page")"
+                for text in [AttributedString(""), Self.texts[3]] {
+                    editor.begin(text)
+                    if isPhone { editor.page.weight = nil } else { editor.page.weight = .bold }
+                    Shown.wait(0.3)
+                    say("EDITOR \(name), plain \(told(editor.view.plain))")
+                    let acts: [Act] = text == "" ? [
+                        .type("手套a"), .select(0, 3), .bold, .bold, .italic, .bold, .back, .back, .again,
+                    ] : [.type("a")]
+                    for act in acts {
+                        let problem = editor.perform(act), kept = editor.view.stored
+                        let runs = kept.runs.map { "\(String(kept[$0.range].characters).debugDescription) \($0.inlinePresentationIntent?.rawValue ?? 0)" }
+                        say("EDITOR \(name), \(act): kept \(runs), problem \(problem ?? "none") | \(told(editor.view.textStorage))")
+                    }
+                }
+            }
+        }
+        close()
+    }
+
     private struct Run {
         var acts: [Act] = [], trace: [String] = []
         var problem: String?
@@ -360,7 +512,8 @@ private struct Numbers: RandomNumberGenerator {
 private final class Page {
     var text: AttributedString
     var size = DynamicTypeSize.large
-    var weight = LegibilityWeight.regular
+    /// Without one it is that of the phone.
+    var weight: LegibilityWeight? = .regular
 
     init(_ text: AttributedString) { self.text = text }
 }
@@ -371,7 +524,31 @@ private struct PageView: View {
     var body: some View {
         ScrollView { RichTextEditor("Text", text: $page.text) }
             .dynamicTypeSize(page.size)
-            .environment(\.legibilityWeight, page.weight)
+            .transformEnvironment(\.legibilityWeight) { if let weight = page.weight { $0 = weight } }
+    }
+}
+
+@MainActor
+private final class Found {
+    var context: Font.Context?
+}
+
+private struct FontsView: View {
+    let found: Found, weight: LegibilityWeight?
+
+    var body: some View {
+        ContextView(found: found)
+            .transformEnvironment(\.legibilityWeight) { if let weight { $0 = weight } }
+            .dynamicTypeSize(.large)
+    }
+}
+
+private struct ContextView: View {
+    let found: Found
+    @Environment(\.fontResolutionContext) private var context
+
+    var body: some View {
+        Text("手套").onAppear { found.context = context }
     }
 }
 

@@ -160,7 +160,7 @@ extension NSAttributedString {
     static func intent(in look: [NSAttributedString.Key: Any], over plain: UIFont) -> InlinePresentationIntent? {
         let fonts = [look[.original], look[.font]].compactMap { $0 as? UIFont }
         let isItalic = fonts.contains { $0.fontDescriptor.symbolicTraits.contains(.traitItalic) }
-        let isBold = plain.isBold
+        let isBold = plain.isBold && RichTextTrial.way != 1
             ? fonts.first.map { $0.weight > plain.with(isItalic ? .emphasized : []).weight } ?? false
             : fonts.contains(where: \.isBold)
         var intent: InlinePresentationIntent = []
@@ -193,11 +193,24 @@ extension UIFont {
 
     /// This font of words without formats, with what is emphasised. When those are bold already, bold ones are heavier.
     func with(_ intent: InlinePresentationIntent) -> UIFont {
-        let isHeavier = isBold && intent.contains(.stronglyEmphasized)
+        if RichTextTrial.way == 2, let font = RichTextTrial.fonts[intent.rawValue & 3] { return font }
+        let isHeavier = isBold && intent.contains(.stronglyEmphasized) && RichTextTrial.way != 1
         let font: UIFont = isHeavier ? .systemFont(ofSize: pointSize, weight: .heavy) : self
         var traits = font.fontDescriptor.symbolicTraits
         if intent.contains(.stronglyEmphasized) { traits.insert(.traitBold) }
         if intent.contains(.emphasized) { traits.insert(.traitItalic) }
         return font.fontDescriptor.withSymbolicTraits(traits).map { UIFont(descriptor: $0, size: 0) } ?? font
+    }
+}
+
+/// Trial, not for the work branch: 0 is as it is now, 1 as before Bold Text was looked at, 2 with the fonts of SwiftUI.
+enum RichTextTrial {
+    nonisolated(unsafe) static var way = (try? String(contentsOfFile: "/tmp/richtext-way", encoding: .utf8))
+        .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+    nonisolated(unsafe) static var fonts: [UInt: UIFont] = [:]
+
+    static func find(in context: Font.Context) {
+        let all: [(UInt, Font)] = [(0, .body), (1, .body.italic()), (2, .body.bold()), (3, .body.bold().italic())]
+        for (intent, font) in all { fonts[intent] = font.resolve(in: context).ctFont as UIFont }
     }
 }

@@ -13,9 +13,34 @@ building=$!
 [ -z "${CI:-}" ] || { scripts/ios/use-ios.sh; xcrun simctl boot "$model" || true; date "+%T The simulator is there"; }
 wait $building || { grep -E "error:" build/test-build.log | sort -u; tail -20 build/test-build.log; exit 1; }
 date "+%T Built"
-xcodebuild test-without-building "${of[@]}" "$@" -collect-test-diagnostics never \
-  -destination "platform=iOS Simulator,name=$model,OS=$(cat scripts/ios/ios-version)" 2>&1 | tee build/test.log |
-  grep --line-buffered -E "error:|^Test Case.*(passed|failed)|Restarting after"
-status=${PIPESTATUS[0]}
+# Trial, not for the work branch: first what iOS does, without and with Bold Text on the phone, then the test without the
+# correction, and then all orders.
+mkdir -p build/trial
+( while sleep 0.3; do for wish in /tmp/richtext-shoot-*; do [ -e "$wish" ] || continue
+    xcrun simctl io booted screenshot "build/trial/$(cat /tmp/richtext-round)-${wish##*shoot-}.png" > /dev/null 2>&1; rm -f "$wish"; done; done ) &
+shooting=$!
+run() {
+  echo "$1" > /tmp/richtext-round; echo "== $1"; shift
+  xcodebuild test-without-building "${of[@]}" "$@" -collect-test-diagnostics never \
+    -destination "platform=iOS Simulator,name=$model,OS=$(cat scripts/ios/ios-version)" 2>&1 | tee -a build/test.log |
+    grep --line-buffered -aE "^BOLD|error:|^Test Case.*(passed|failed)|Restarting after"
+  return "${PIPESTATUS[0]}"
+}
+T=-only-testing:LibraryTests/RichTextTests
+trial=("$T/testTrialFonts" "$T/testTrialIOSAlone" "$T/testTrialEditor")
+xcrun simctl ui booted 2>&1 | grep -i bold
+run off "${trial[@]}"
+xcrun simctl spawn booted defaults write com.apple.Accessibility EnhancedTextLegibilityEnabled -bool true
+xcrun simctl terminate booted dev.example.host 2> /dev/null
+run on "${trial[@]}"
+xcrun simctl spawn booted defaults write com.apple.Accessibility EnhancedTextLegibilityEnabled -bool false
+echo 1 > /tmp/richtext-way
+run without "$T/testBoldTextOfThePhoneIsNotKept"
+rm -f /tmp/richtext-way
+run with "$T/testBoldTextOfThePhoneIsNotKept"
+skip=(); for one in "${trial[@]}" "$T/testBoldTextOfThePhoneIsNotKept"; do skip+=("${one/only-testing/skip-testing}"); done
+run all "$T" "${skip[@]}"
+status=$?
+kill "$shooting"
 date "+%T Tested"
 exit "$status"
