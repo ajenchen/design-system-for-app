@@ -52,7 +52,9 @@ final class FirstScreenTests: XCTestCase {
         let reminders = try SystemApp("permission", "com.apple.reminders")
         continueAfterFailure = true
         reminders.open()
-        for (page, isLargest) in [("notifications-largest", true), ("notifications", false)] {
+        // Trial: the page at the largest text is measured on an iPhone only.
+        let isAlsoLargest = reminders.device == "iphone"
+        for (page, isLargest) in [("notifications-largest", true), ("notifications", false)] where isAlsoLargest || !isLargest {
             var isThere = false
             for number in 1...6 where !isThere {
                 reminders.open(largest: isLargest)

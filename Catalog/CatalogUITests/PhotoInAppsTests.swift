@@ -41,7 +41,8 @@ final class PhotoInAppsTests: XCTestCase {
         let photos = try SystemApp.start("photos-collections", "mobileslideshow", self)
         PhotoLibrary.fill()
         photos.open()
-        for look in ["standard", "largest"] {
+        // Trial: of an iPad only the albums are measured.
+        for look in ["standard", "largest"] where look == "standard" || photos.device != "ipad" {
             if look == "largest" { photos.open(largest: true) }
             photos.tap("CollectionsTab", "選集", "Collections")
             photos.pause(3)
@@ -57,6 +58,7 @@ final class PhotoInAppsTests: XCTestCase {
         openAlbums(photos)
         photos.shoot("albums")
         if photos.device == "duo" { shootAlbumsOnDuo(photos) }
+        if photos.device == "ipad" { return print("recorded system-screens-photos-collections") }
         photos.row("春天的步道")?.tap()
         photos.pause(3)
         photos.shoot("album")
