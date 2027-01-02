@@ -543,7 +543,7 @@ function selftest() {
     ...['List {}.columnMargins().safeAreaBar(edge: .bottom) { field }', 'ScrollView {}.safeAreaBar(edge: .bottom) { field }', 'List {}.toolbar { ToolbarItem(placement: .bottomBar) { Text("剛剛更新") } }',
       'List {}.searchable(text: $query).toolbar { DefaultToolbarItem(kind: .search, placement: .bottomBar)\nToolbarItem(placement: .bottomBar) { plus } }', 'Button("借用", systemImage: "plus") {}', 'Button { borrow() } label: { Image(systemName: "plus") }.accessibilityLabel("借用")',
       'Button { borrow() } label: { HStack { Image(systemName: "plus"); Text("借用") } }', 'Button("鏡頭") {}.accessibilityAddTraits(isOn ? .isSelected : [])\nImage(systemName: isOn ? "checkmark.circle.fill" : "circle")', 'image.resizable().scaledToFill().accessibilityIgnoresInvertColors()\nImage(systemName: "drop").resizable().scaledToFit()',
-      'List { Button("地點", systemImage: "mappin") {}.popoverTip(tip) }.toolbar { Button {} label: { Image(systemName: "mappin") }.accessibilityLabel("地點").popoverTip(tip) }'].map((code) => [code, [swift, page(code)]]),
+      'List { Button("地點", systemImage: "mappin") {}.popoverTip(tip) }.toolbar { Button {} label: { Label { Text("地點") } icon: { Image(systemName: "mappin").popoverTip(tip) } } }'].map((code) => [code, [swift, page(code)]]),
     ['a button says that what is in it is chosen', [swift, `${day}\n${page('Button {} label: { HStack { Day(isChosen: isOn) } }.accessibilityAddTraits(isOn ? .isSelected : [])')}`]],
     ['a finger that counts from the window', [uiTest, 'app.window.swipeUp()\nlet edge = app.window.frame.width']],
     ['a word not to use', [spec, '## 參考\n\n| 用 | 不用 |\n|---|---|\n| 顯示較多 | 顯示更多 |']],
