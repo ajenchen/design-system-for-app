@@ -425,7 +425,8 @@ private struct Answering: View {
         .scrollDismissesKeyboard(.interactively)
         .modifier(GoesToNewest(newest: newest))
         .safeAreaBar(edge: .bottom) {
-            let draft = Binding { drafts[answered] ?? "" } set: { drafts[answered] = $0 }
+            // Of this thread also when iOS writes once more while it closes.
+            let draft = Binding { [answered] in drafts[answered] ?? "" } set: { [answered] in drafts[answered] = $0 }
             CommentComposer(text: draft, isReply: answered != nil, send: send) {
                 Button("加入照片", systemImage: "plus") {}
             }
