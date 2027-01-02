@@ -36,7 +36,7 @@ final class RichTextTests: XCTestCase {
         // Return goes on with a list, and ends it on a line without words.
         ("return", [.type("- 手套\n鞋子\n"), .sees("- 手套\n- 鞋子\n- "), .type("\n最後"), .sees("- 手套\n- 鞋子\n最後")]),
         ("between", [
-            .type("01. 手套\n- 鞋子\n雨衣"), .select(5, 5), .type("\n帽子"), .sees("01. 手套\n- 鞋子\n- 帽子\n- 雨衣"),
+            .type("01. 手套\n- 鞋子\n雨衣"), .select(9, 9), .type("\n帽子"), .sees("01. 手套\n- 鞋子\n- 帽子\n- 雨衣"),
         ]),
         // A typed marker that comes back is words, and what is done again is a list.
         ("marker back", [.type("- "), .back, .type("手套"), .sees("- 手套"), .select(0, 0), .type("好"), .sees("好- 手套")]),
