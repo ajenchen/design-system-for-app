@@ -171,6 +171,21 @@ final class RowsTests: XCTestCase {
         XCTAssertGreaterThan(arrows, 1, "Behind a symbol, and behind a value")
     }
 
+    /// The line below a row begins where the text does and not at the picture, in iOS by itself. `ItemRow` says so too.
+    func testLineBeginsAtTheText() throws {
+        for scene in ["rows-ios", "rows-library"] {
+            let app = try open(scene)
+            for name in ["東館櫃台", "三腳架"] {
+                let text = app.staticTexts[name].firstMatch
+                XCTAssertTrue(text.waitForExistence(timeout: 10), "\(scene): \(name)")
+                let thin = app.collectionViews.firstMatch.otherElements.allElementsBoundByIndex.map(\.frame)
+                    .filter { $0.height <= 1 && $0.width > 60 && $0.minY > text.frame.maxY }
+                let line = try XCTUnwrap(thin.min { $0.minY < $1.minY }, "\(scene): no line below \(name)")
+                XCTAssertEqual(line.minX, text.frame.minX, accuracy: 0.5, "\(scene): the line below \(name)")
+            }
+        }
+    }
+
     /// Only an arrow gives a note more room. What is free before a row that begins further in, such as a reply, does
     /// not, and neither does the switch of iOS beside a row.
     func testRowFurtherInKeepsItsWords() throws {

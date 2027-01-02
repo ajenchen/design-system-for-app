@@ -267,6 +267,28 @@ final class ItemRowTests: XCTestCase {
         }
     }
 
+    /// What a second tap takes back is swiped from the leading side, and a long press does it too: with the largest text
+    /// iOS shows nothing behind a row that has one button, iosfaults-swipe-largest.
+    func testQueueIsBesideTheRow() throws {
+        try skipUnlessWanted("list-grouped", in: "List")
+        let app = try ScreenRecorder("list-grouped-queue", scene: "List/grouped").app
+        let row = app.row("投影機")
+        XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: 150, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        let wait = app.buttons["候補"].firstMatch
+        XCTAssertTrue(wait.waitForExistence(timeout: 5), "Nothing behind the row on the leading side")
+        wait.tap()
+        let note = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '正在候補投影機'")).firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 5), app.debugDescription)
+        row.press(forDuration: 1)
+        let stop = app.buttons["取消候補"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 5), "A long press does not do what the swipe does")
+        stop.tap()
+        XCTAssertTrue(note.waitForNonExistence(timeout: 5), app.debugDescription)
+    }
+
     /// The button is 28 high. A touch five points above it or below it presses it all the same, and what helps people
     /// to touch gets a place of 44.
     func testButtonIsEasyToTouch() throws {

@@ -39,10 +39,14 @@ private struct GroupedList: View {
             }
             Section {
                 ForEach(others) { item in
-                    NavigationLink(value: item) { EquipmentRow(item: item) }
-                        .swipeActions {
-                            if item.status == .onLoan { QueueButton(isQueued: isQueued(for: item)) }
-                        }
+                    let row = NavigationLink(value: item) { EquipmentRow(item: item) }
+                    if item.status == .onLoan {
+                        row
+                            .swipeActions(edge: .leading) { QueueButton(isQueued: isQueued(for: item)) }
+                            .contextMenu { QueueButton(isQueued: isQueued(for: item)) }
+                    } else {
+                        row
+                    }
                 }
             } header: {
                 Text("暫時不能借")
