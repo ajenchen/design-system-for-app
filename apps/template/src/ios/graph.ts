@@ -34,7 +34,7 @@ export const repairOf = (id: string) => `${id}-ours`
 export const isRepair = ({ id }: { id: string }) => id.endsWith(repairOf(''))
 /** What the test of a fault recorded besides the looks of its page, and what that shows: `look` of a fault. */
 export const walkOf = (name: string) => `${name}-walk`
-export const isFromTest = (look?: string) => look === 'end' || look === 'written'
+export const isFromTest = (look?: string) => ['end', 'written', 'chosen'].includes(look ?? '')
 /** The set of whole screens that iOS draws alone. The measures of the specifications compare our screens with them. */
 export const layoutSet = 'IOSLayout'
 /** Proof for the components, and nothing that somebody could choose. */
@@ -70,8 +70,8 @@ export type Fault = Example & {
   usedBy: string[]
   /** The version of iOS in which somebody saw it. */
   seen: string
-  /** The look that shows it, when the standard one does not. Its own test scrolled to the `end`, or has `written`: `walkOf`. */
-  look?: 'dark' | 'largest' | 'end' | 'written'
+  /** The look that shows it, when the standard one does not. Its own test scrolled to the `end`, has `written` or `chosen`: `walkOf`. */
+  look?: 'dark' | 'largest' | 'end' | 'written' | 'chosen'
 }
 
 type Step = Flow['nodes'][string]

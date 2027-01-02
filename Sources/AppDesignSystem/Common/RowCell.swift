@@ -3,8 +3,9 @@ import UIKit
 
 /// What iOS does with the cell of a row in a list. SwiftUI does not say it.
 struct RowCell: Equatable {
-    /// Whether iOS fills it with the accent colour. SwiftUI says so only to the row with the focus, which a row that is
-    /// open from the start has not, and makes the words of all of them white.
+    /// Whether iOS fills it with the accent colour. SwiftUI says so to none of several that are chosen
+    /// (`iosfaults-chosen-rows`), else only to the row with the focus, which a row that is open from the start has
+    /// not, and makes the words of all of them white.
     var isFilled = false
     /// Whether iOS makes all accents grey, and with them that ground, behind a question. To the row with the focus
     /// SwiftUI goes on saying that the ground is strong.

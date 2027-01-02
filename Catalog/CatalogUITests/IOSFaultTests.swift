@@ -75,9 +75,10 @@ final class IOSFaultTests: XCTestCase {
         try recorder.finish()
     }
 
-    /// Does every chosen row hear that its ground is blue now? "Views like `List` and `Table` [...] will automatically update
-    /// the background prominence of foreground views." When Apple has repaired it, the expected failure does not come and
-    /// this test fails: then `RowCell` does not have to look at the ground of each row.
+    /// Does a chosen row hear that its ground is blue now? "Views like `List` and `Table` [...] will automatically
+    /// update the background prominence of foreground views." With three chosen none of them hears it, neither on iPad
+    /// nor on an open iPhone Duo. As soon as one does, this test fails: then look again at what `RowCell` has to find
+    /// out by itself.
     func testChosenRows() throws {
         let name = "iosfaults-chosen-rows"
         try skipUnlessWanted(name, in: "IOSFaults", devices: ["ipad", "duo"], iphone: false)
@@ -92,12 +93,14 @@ final class IOSFaultTests: XCTestCase {
             let ground = CGRect(x: row.frame.midX, y: row.frame.maxY - 8, width: 20, height: 4)
             XCTAssertTrue(picture.isColored(in: ground), "iOS has not made it blue, so this proves nothing")
         }
-        let isOnBlue = NSPredicate(format: "label CONTAINS '底色深'")
-        let heard = rows.filter { $0.descendants(matching: .any).matching(isOnBlue).firstMatch.exists }.count
-        print("CHOSEN \(heard) of \(rows.count) rows hear it")
-        XCTAssertGreaterThan(heard, 0, "None of them hears it")
-        let all = { XCTAssertEqual(heard, rows.count, "A row on blue hears nothing of it") }
-        XCTExpectFailure("iOS tells only the one that was tapped last", failingBlock: all)
+        // What a row hears is part of its name: 「底色深」 or 「底色淺」.
+        let hears = { (words: String) in
+            rows.filter { $0.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.exists }.count
+        }
+        let (dark, light) = (hears("底色深"), hears("底色淺"))
+        print("CHOSEN \(dark) of \(rows.count) rows hear it")
+        XCTAssertEqual(dark + light, rows.count, "A row does not say what it hears, so this proves nothing")
+        XCTAssertEqual(dark, 0, "iOS tells \(dark) of them now, and told none: look at iosfaults-chosen-rows again")
         try recorder.finish()
     }
 

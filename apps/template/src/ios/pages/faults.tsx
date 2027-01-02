@@ -4,7 +4,7 @@ import { components } from './library.ts'
 import { Facts, JumpLink, Page, Picture, StoryLink } from './parts.tsx'
 import { Inline } from './Prose.tsx'
 
-const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後', written: '打完字以後' }
+const looks = { standard: '標準', dark: '深色', largest: '最大字級', end: '滑到底以後', written: '打完字以後', chosen: '選了三列以後' }
 
 /** One place where iOS is broken: how it looks there, and what the library does instead. */
 function FaultSection({ fault }: { fault: Fault }) {
