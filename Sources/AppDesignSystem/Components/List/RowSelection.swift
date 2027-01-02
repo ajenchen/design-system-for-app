@@ -1,5 +1,9 @@
 import SwiftUI
 
+/// TRIAL
+nonisolated(unsafe) public var trialLog: [String] = []
+nonisolated(unsafe) public var trialWay = 10
+
 /// What a list beside a page remembers: the open row, the chosen rows, and the columns on the screen. All of it stays when
 /// somebody folds an iPhone Duo, opens it, or makes the window narrow. Rules: List.spec.md.
 ///
@@ -20,7 +24,7 @@ import SwiftUI
 /// Two columns in which nobody chooses several rows: `List(items, selection: $rows.openRow())` and
 /// `.keepsRows($rows, of: items.map(\.id))`.
 public struct RowSelection<ID: Hashable> {
-    public var open: ID? { didSet { if open != nil { waits = false } } }
+    public var open: ID? { didSet { if open == nil { listed = nil } else { waits = false } } }
     /// The rows that are chosen in edit mode.
     public var chosen: Set<ID> = []
     public var editMode = EditMode.inactive
@@ -38,6 +42,8 @@ public struct RowSelection<ID: Hashable> {
     private var keepsChosen = false
     /// The same after several rows were chosen at once, for with that choosing begins. Of these rows one tap takes back only one.
     private var hasJustBegun = false
+    /// The open row, once the list has shown it. What a link or a notification opens can come later than its page.
+    fileprivate var listed: ID?
     /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
     fileprivate var emptied = 0
 
@@ -52,6 +58,7 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
+            trialLog.append("\(isChoosing ? "c" : "o")\(chosen.count)>\(newValue.count)\(keepsChosen ? "k" : "")")
             let isEmptiedByIOS = newValue.isEmpty && (keepsChosen || (hasJustBegun && chosen.count > 1))
             (keepsChosen, hasJustBegun) = (false, false)
             if isChoosing, isEmptiedByIOS {
@@ -75,7 +82,7 @@ public struct RowSelection<ID: Hashable> {
     mutating func has(room: Bool, for ids: [ID]) {
         isWide = room
         waits = room && open == nil
-        keepsChosen = !room && isChoosing && open != nil
+        keepsChosen = !room && (keepsChosen || isChoosing && open != nil)
         if room {
             show(ids)
             column = open == nil ? .content : .detail
@@ -101,6 +108,19 @@ public struct RowSelection<ID: Hashable> {
     /// `column` is `.detail`.
     mutating func follow() {
         if open != nil { column = .detail } else if column == .detail { column = .content }
+    }
+
+    /// What was open is closed, or gone because of an undo or somebody else. What only a search hides has its page all the same.
+    func hasNothingOpen(in ids: [ID]) -> Bool {
+        guard let open else { return true }
+        return open == listed && !ids.contains(open)
+    }
+
+    /// The page that lies on the list is empty. Says whether it has to go back by itself: iOS does that as soon as nothing is
+    /// selected, and while somebody chooses, the chosen rows are.
+    mutating func leaveEmptyPage() -> Bool {
+        (keepsChosen, open) = (isChoosing, nil)
+        return isChoosing
     }
 
     mutating func stopChoosing() {
@@ -141,6 +161,17 @@ public extension View {
     }
 }
 
+/// For `NoSelection`.
+struct EmptyPage {
+    let isMeant: Bool
+    /// Says whether the page has to go back to the list by itself.
+    let leave: @MainActor () -> Bool
+}
+
+extension EnvironmentValues {
+    @Entry var emptyPage: EmptyPage? = nil
+}
+
 private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
     private struct Shown: Equatable {
         let ids: [ID]
@@ -154,6 +185,13 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .environment(\.emptyPage, EmptyPage(isMeant: rows.hasNothingOpen(in: ids)) {
+                // As somebody taps a row, iOS first shows the page as it was before, which is empty. So this asks again.
+                rows.hasNothingOpen(in: ids) && rows.leaveEmptyPage()
+            })
+            .onChange(of: rows.open.flatMap { ids.contains($0) ? $0 : nil }, initial: true) { _, id in
+                if let id { rows.listed = id }
+            }
             .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
             .onChange(of: rows.open) { rows.follow() }
             .onChange(of: Shown(ids: ids, group: group)) { before, now in

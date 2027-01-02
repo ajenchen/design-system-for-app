@@ -15,7 +15,7 @@ wait $building || { grep -E "error:" build/test-build.log | sort -u; tail -20 bu
 date "+%T Built"
 xcodebuild test-without-building "${of[@]}" "$@" -collect-test-diagnostics never \
   -destination "platform=iOS Simulator,name=$model,OS=$(cat scripts/ios/ios-version)" 2>&1 | tee build/test.log |
-  grep --line-buffered -E "error:|^Test Case.*(passed|failed)|Restarting after"
+  grep --line-buffered -E "error:|^Test Case.*(passed|failed)|Restarting after|TRIAL"
 status=${PIPESTATUS[0]}
 date "+%T Tested"
 exit "$status"
