@@ -38,8 +38,8 @@ Chart(months) { month in                                       // 一個月一�
         .foregroundStyle(by: .value("地點", month.place))
         .symbol(by: .value("地點", month.place))
 }
-.chartForegroundStyleScale(domain: places)                     // 有的地點這張圖可能沒有時才加這兩行，見「規則」
-.chartSymbolScale(domain: places)
+.chartForegroundStyleScale(domain: places.map(\.name))         // 有的地點這張圖可能沒有時才加這兩行，見「規則」
+.chartSymbolScale(domain: places.map(\.name))
 .chartXAxis { AxisMarks(format: .dateTime.month(), values: .stride(by: .month, count: isLargeText ? 3 : 2)) }
 .chartBackground { chart in                                    // 月份和圖例要多高就多高，長條和線一直一樣高
     GeometryReader { place in
