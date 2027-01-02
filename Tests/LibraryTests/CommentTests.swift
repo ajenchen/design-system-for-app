@@ -201,7 +201,7 @@ final class CommentTests: XCTestCase {
         XCTAssertEqual(list.contentOffset.y, top.y, accuracy: 1, "The page went away from who reads it")
     }
 
-    /// A message of iOS opens another thread while this one is still open.
+    /// A notification opens another thread while this one is still open.
     func testAnotherThreadBeginsAtItsNewestReply() throws {
         let thread = OpenThread(), shown = try Shown(InThread(thread: thread))
         defer { shown.close() }
