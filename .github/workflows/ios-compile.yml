@@ -6,7 +6,7 @@ name: iOS compile
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['Sources/**', 'Catalog/**', 'packaging/template/apps/**', 'Package.swift', 'scripts/ios/typecheck.sh', '.github/workflows/ios-compile.yml']
+    paths: ['Sources/**', 'Catalog/**', 'Tests/**', 'packaging/template/apps/**', 'Package.swift', 'scripts/ios/typecheck.sh', '.github/workflows/ios-compile.yml']
   pull_request:
     branches: [main]
 
@@ -18,17 +18,34 @@ concurrency:
   group: ios-compile-${{ github.ref }}
 
 jobs:
-  compile:
-    name: Everything compiles
-    # A push to claude/** has checked this commit already.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
+  test:
+    name: The library does what it says, without a screen
     runs-on: xcode-27
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - what: places without a proof
+            model: iPhone 18 Pro
+            only: -only-testing:LibraryTests/SectionTitleTests -only-testing:LibraryTests/StaysInSightTests -only-testing:LibraryTests/RelativeRangeWheelTests -only-testing:LibraryTests/SheetTests -only-testing:LibraryTests/NetworkTests -only-testing:LibraryTests/SelectionTurnTrialTests -only-testing:LibraryTests/UnreadRoomTrialTests
+          # Folded, as it is when it starts.
+          - what: on iPhone Duo
+            model: iPhone Duo
+            only: -only-testing:LibraryTests/SelectionTurnTrialTests -only-testing:LibraryTests/UnreadRoomTrialTests -only-testing:LibraryTests/RowCellTests -only-testing:LibraryTests/ColumnMarginsTests -only-testing:LibraryTests/UndoTests
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
 
+      - if: matrix.patch
+        run: git apply "$PATCH"
+        env:
+          PATCH: ${{ matrix.patch }}
+
       - run: scripts/ios/use-ios.sh xcode
 
-      - run: npm run ios:typecheck
+      - run: bash scripts/ios/test.sh
+        env:
+          MODEL: ${{ matrix.model }}
+          ONLY: ${{ matrix.only }}
