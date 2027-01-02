@@ -16,7 +16,7 @@
 | 沒有網路，而且沒有存過的資料 | `.offline` | 元件放「再試一次」 |
 | 載入失敗，其他的錯誤 | `.failed("無法載入器材")` | 元件放「再試一次」 |
 | 沒有權限 | `.noPermission("只有櫃台人員看得到")` | 「請求取用權」；app 送不出要求，就在說明裡寫找誰 |
-| 被移除，或連結是錯的 | `.notFound("找不到這件器材")` | 回清單 |
+| 連結打開的東西不在了，或連結是錯的 | `.notFound("找不到這件器材")` | 回清單 |
 
 「沒有網路」是 `URLError` 的 `.notConnectedToInternet`、`.dataNotAllowed`、`.internationalRoamingOff` 和 `.callIsActive`，其他的錯誤都是「載入失敗」（測試：testOnlyWithoutNetworkAPageSaysSo）。
 

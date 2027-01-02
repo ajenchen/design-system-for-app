@@ -240,7 +240,7 @@
         "安裝演練 53302853501：新的檢查沒有拿新做的產品跑過，最後一步才紅",
         "快測試 testFailedPhotoLoadsAgainWhenThePageComesBack 連綠四次以後紅：綠一次不算數"
       ],
-      "notes": "發佈後第一件。同一條規則，docs/ios-component.md 第 4 步寫的那一條，只擋沒跑過的那一張，其他照拍。1. 新的或改過的測試，沒有單獨連三次都綠的紀錄，就不排進去。2. 改過的元件沒有人讀過，就不拍；用 reading.mjs 現有的簽名，不另外做一份。3. 檢查改了，「iOS checks」就拿上次錄的畫面，把發佈最後的那幾步跑一遍：新產品 ios:check、做 Storybook、ios:check-storybook，這裡量到一分鐘，不用 Mac。"
+      "notes": "發佈後第一件。docs/ios-component.md 第 4 步寫的那一條，只擋沒跑過的那一張，其他照拍。先讀也要排在試拍前面：空白頁那次先送 Mac，用了 88 分鐘，讀的人三分鐘就列出所有會出錯的順序。1. 新的或改過的測試，沒有單獨連三次都綠的紀錄，就不排進去。2. 改過的元件沒有人讀過，就不拍；用 reading.mjs 現有的簽名，不另外做一份。3. 檢查改了，「iOS checks」就拿上次錄的畫面，把發佈最後的那幾步跑一遍：新產品 ios:check、做 Storybook、ios:check-storybook，這裡量到一分鐘，不用 Mac。"
     },
     {
       "id": "TASK-29",

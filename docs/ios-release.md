@@ -9,7 +9,7 @@
 
 ## 發布一版
 
-1. 改 `packaging/package.json` 的 `version`，開 PR。CI 的「npm package」會用打包好的檔案演練一遍，只差沒有發布。
+1. 改 `packaging/package.json` 的 `version`，開 PR。CI 的「npm package」會用打包好的檔案演練一遍，只差沒有發布。改了檢查或這裡的步驟，推之前先用上次的錄影在 Linux 跑新產品的 `ios:check -- --release`、`build-storybook`、`ios:check-storybook`，大約一分鐘。
 2. 合併到 `main`。那裡的「npm package」這時只問 npm 權杖能不能用，用一行寫出結果，什麼都不送。
 3. 擁有者說「發版」之後，在 `main` 執行發布：`gh workflow run release.yml --ref main -f publish=true`。`main` 的「iOS checks」和「iOS library」要先跑完。每個畫面都要錄過，而且錄的就是這一版；有幾個檢查平常只列出還沒完成的（`release.yml` 的「Nothing waits for a repair, a picture or an answer」），加上 `-- --release` 一個都不能剩；每個改動也要有沒參與做的人看過（`node scripts/ios/reading.mjs --ask`）。少一樣就不會發布。這一項跟其他檢查同時跑，大約 8 分鐘；「哪些檢查還有用」沒有先量好提交（`node scripts/ios/account.mjs --measure`），就多 10 分鐘。之前先跑 `npm run ios:recordings` 和 `npm run ios:private`：錄到的字也不能有私人詞彙，而 CI 沒有名單，不能替你看。
 
