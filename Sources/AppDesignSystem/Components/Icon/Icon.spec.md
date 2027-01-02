@@ -33,7 +33,7 @@ iOS 自己給每個符號一個名字，測試：testNamesOfSymbols。
 | 喜好項目 | `star` | 移除喜好項目 | `star.slash` |
 | 通知 | `bell` | 關閉通知 | `bell.slash` |
 | 回覆 | `arrowshape.turn.up.backward` | 連結 | `link` |
-| 項目符號列表 | `list.bullet` | 標示為已讀 | `envelope.open` |
+| 列表、項目符號列表 | `list.bullet` | 標示為已讀 | `envelope.open` |
 
 ### 其他的
 
