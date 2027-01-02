@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The button that opens all conditions of a list: the first one of a `filterBar`, or in the title bar when there is no
-/// such row. It is on while one of the conditions on its page is. Rules: FilterEditor.spec.md.
+/// The button that opens the page with the conditions of a list: in the title bar all of them, as the first one of a
+/// `filterBar` those that are not in the row. It is on while one of the conditions on its page is. Rules: FilterEditor.spec.md.
 public struct FilterButton: View {
     private let isOn: Bool
     private let open: () -> Void

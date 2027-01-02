@@ -223,9 +223,9 @@
     },
     "selectionlist-none/standard": {
       "搜尋欄由系統的 `.searchable` 排": [
-        "底(搜尋場地)",
+        "底(搜尋地點)",
         "Image(搜尋) 的符號",
-        "SearchField(搜尋場地) 的字"
+        "SearchField(搜尋地點) 的字"
       ],
       "多出來的那一列，自己一組": [
         "Button(無)",

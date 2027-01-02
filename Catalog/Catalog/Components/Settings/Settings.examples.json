@@ -7,7 +7,7 @@
       "id": "entry",
       "devices": ["duo-folded"],
       "title": "入口",
-      "detail": "第一個分頁右上角是自己的照片，點了打開設定。",
+      "detail": "右上角是自己的照片，點了打開設定；有分頁的 app 放在第一個分頁。",
       "fullScreen": true
     },
     {

@@ -265,17 +265,24 @@ final class FirstRowTests: XCTestCase {
         try recorder.turnHinge(to: 180)
         XCTAssertTrue(page.waitForExistence(timeout: 5), "Another page is open than before: \(app.debugDescription)")
         try foldChoosing("Folded again")
+        func finish(_ when: String) {
+            done.tap()
+            XCTAssertTrue(bar.waitForNonExistence(timeout: 5), app.debugDescription)
+            opened.tap()
+            XCTAssertTrue(
+                becomesTrue(every: 0.5) { page.exists && page.isHittable }, "\(when), the row opens nothing: \(app.debugDescription)"
+            )
+        }
+        // Its page was the one beside the list.
+        finish("Folded again")
 
         // Begun on the small display, where nothing is open.
-        done.tap()
-        XCTAssertTrue(bar.waitForNonExistence(timeout: 5), app.debugDescription)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5), app.debugDescription)
         choose()
         try recorder.turnHinge(to: 180)
         try foldChoosing("Begun on the small display")
-        done.tap()
-        XCTAssertTrue(bar.waitForNonExistence(timeout: 5), app.debugDescription)
-        opened.tap()
-        XCTAssertTrue(page.waitForExistence(timeout: 5), "The row opens nothing: \(app.debugDescription)")
+        finish("Begun on the small display")
     }
 
     /// Whoever taps a row on the large display stays on its page when they fold the phone.

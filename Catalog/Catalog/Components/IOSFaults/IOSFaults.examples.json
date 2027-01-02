@@ -334,7 +334,7 @@
     {
       "id": "swipe-question-ours",
       "title": "那一列還在，確認框從它出現",
-      "detail": "按鈕不加 `role`，紅色自己加。",
+      "detail": "按鈕不加 `role`，紅色自己加。字級最大時沒有「刪除」可以按，見「字級最大時少一顆按鈕」。",
       "swipe": "投影機",
       "waitFor": "刪除",
       "thenTap": "刪除"

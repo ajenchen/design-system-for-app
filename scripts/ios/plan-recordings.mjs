@@ -126,7 +126,8 @@ function sources(changes = new Map()) {
   const registry = code(join(root, 'Catalog/Catalog/App/Products.swift'))
   const tests = files('Catalog/CatalogUITests')
 
-  const blocks = [...library, ...files('Catalog/Catalog/Components'), ...app.filter((file) => basename(file) === 'SampleData.swift')]
+  // An example can show a page of a product.
+  const blocks = [...library, ...files('Catalog/Catalog/Components'), ...productFiles, ...app.filter((file) => basename(file) === 'SampleData.swift')]
     .filter((file) => file.endsWith('.swift')).flatMap((file) => blocksIn(file, code(file)))
   const types = new Set(blocks.filter(({ kind, name }) => name && kind !== 'extension').map(({ name }) => name))
   const lists = new Map()
@@ -441,6 +442,9 @@ function selftest() {
   assert.ok(byLayout.includes('itemrow-open-ipad') && !byLayout.some((name) => name.startsWith('slider-')), byLayout.join())
   // What a page gets from `.segmentedBar` is called there without a dot: `barAboveList(…)`.
   assert.ok(change('Sources/AppDesignSystem/Common/BarAboveList.swift', (text) => text.replace('toCard: CGFloat = 35', 'toCard: CGFloat = 36')).includes('segmentedcontrol-views'))
+  // The list beside a page is one of a product, and the bar of filters above it is shown with it.
+  const byProduct = change('Catalog/Catalog/Products/EquipmentLoan/EquipmentDetail.swift', (text) => text.replace('NoSelection(', 'Group {}; NoSelection('))
+  assert.ok(byProduct.includes('filterbar-editor-ipad') && !byProduct.includes('filterbar-menu'), byProduct.join())
   assert.deepEqual(change('scripts/ios/record.sh', (text) => `${text}\ntrue\n`), all)
   assert.deepEqual(change(iOSFile, () => '99.9\n'), all)
   // Whoever takes the last declaration of a file away leaves one line less behind the one before it.

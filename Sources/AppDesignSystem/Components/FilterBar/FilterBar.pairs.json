@@ -1,7 +1,7 @@
 {
   "pairs": [
     {
-      "state": "一排條件，第一顆打開全部條件",
+      "state": "一排條件，第一顆打開其他條件",
       "ours": {
         "example": "filterbar-editor",
         "in": [
@@ -24,7 +24,7 @@
         "ground": "#f3f2f6",
         "parts": [
           {
-            "name": "全部條件",
+            "name": "其他條件",
             "kind": "底",
             "at": [
               15,
@@ -118,7 +118,7 @@
         ]
       },
       "same": {
-        "Toggle(過濾條件)": "全部條件",
+        "Toggle(過濾條件)": "其他條件",
         "Toggle(過濾條件) 的符號": "三條線",
         "Toggle(可借用)": "Most Recent",
         "Toggle(可借用) 的字": "Most Recent 的字",

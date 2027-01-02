@@ -22,7 +22,7 @@ List(found) { … }
         Button("移除過濾條件") { … }
     }
     .filterBar {
-        FilterButton(isOn: filter.activeCount(in: fields) > 0) { showsAll = true }
+        FilterButton(isOn: filter.activeCount(in: others) > 0) { showsOthers = true }
         Toggle("可借用", isOn: $isAvailable)
         FilterMenu("地點", value: place?.name) {
             Picker("地點", selection: $place) {
@@ -42,7 +42,7 @@ List(found) { … }
 | 關著 | 灰底黑字：`.borderedProminent` 換底和字的顏色，見下面「關著的底」和「關著的字」 | 同一張圖；測試：testFilterMenuSaysWhatIsChosen |
 | 開著 | 填滿主色，字是白的，iOS 的 `.borderedProminent` | App Store Connect 的圖上沒有開著的，所以照「提醒事項」的[標籤](https://support.apple.com/zh-tw/guide/iphone/iph474a6685c/ios)：也是清單上面的一排，點一下就過濾，能選好幾個，沒選的一樣是灰底黑字；圓角是現在的 iOS 的：實測：filterbar-corner |
 | 點了開選單的 | 字的後面有小一點的向下箭頭，跟字寫在同一個 `Text` 裡。選了以後，欄位名換成選到的值。能選好幾個的，裡面的 `Toggle` 加 `.menuActionDismissBehavior(.disabled)`，選完才關 | App Store Connect 的「Territories」（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)），由 `Text` 排；測試：testFilterMenuSaysWhatIsChosen、testFilterMenuStaysOpenForSeveralChoices |
-| 打開全部條件的按鈕 | 第一顆，圓的，只有三條線，跟旁邊的一樣高（測試：testFiltersAreAsHighAsEachOther） | App Store Connect 的第一顆（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）；[Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)「use an interface icon that communicates its purpose」 |
+| 打開其他條件的按鈕 | 第一顆，圓的，只有三條線，跟旁邊的一樣高（測試：testFiltersAreAsHighAsEachOther） | App Store Connect 的第一顆（[App Store 的第5張圖](https://apps.apple.com/us/app/id1234793120)）；[Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)「use an interface icon that communicates its purpose」 |
 | 開著好幾個 | 每一個都要符合 | 「照片」：[You can apply multiple filters at the same time](https://support.apple.com/guide/iphone/sort-and-filter-the-photo-library-iph2e66e2f2c/ios) |
 | 放不下 | 往旁邊捲。iPhone Duo 摺起來時，停在時間和按鈕那一欄前面，不排到它底下（測試：testFiltersEndBeforeTheClock），最後一個也捲得出來（測試：testLastFilterCanBeReached） | [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views)「displaying partial content at the edge of a view indicates that there’s more content in that direction」；測試：testFiltersStayWhileTheListScrolls |
 

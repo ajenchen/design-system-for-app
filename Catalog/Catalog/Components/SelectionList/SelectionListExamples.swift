@@ -88,7 +88,7 @@ private struct SelectOneOrNone: View {
 
     var body: some View {
         SelectionList(
-            SampleData.places, selection: $selection, none: "無", prompt: "搜尋場地",
+            SampleData.places, selection: $selection, none: "無", prompt: "搜尋地點",
             matches: { $0.name.localizedStandardContains($1) },
             row: { ItemRow($0.name, subtitle: $0.hours) }
         )
