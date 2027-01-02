@@ -1,6 +1,13 @@
 import SpecRecorder
 import SwiftUI
 
+/// Trial, not for the work branch.
+@MainActor
+public enum ItemHeaderTrial {
+    /// The bar keeps its title while the name is seen.
+    public static var hasNoPlace = false
+}
+
 /// The head of a page about one thing, as on the page of an app in the App Store: its picture, and beside it the name,
 /// one short line and the button for what people come to do. Put it first in a `List` or `Form`, not inside a
 /// `Section`: it is one.
@@ -139,7 +146,7 @@ public struct ItemHeader<Picture: View, Actions: View>: View {
         // The bar shows the name only once this one has scrolled away. The back button and VoiceOver keep it. Until then
         // its place is empty, as in Settings, General. Without a title an open iPhone Duo would take the whole bar away.
         .toolbar {
-            if isNameVisible {
+            if isNameVisible, !ItemHeaderTrial.hasNoPlace {
                 ToolbarItem(placement: .principal) { Color.clear }
             }
         }
