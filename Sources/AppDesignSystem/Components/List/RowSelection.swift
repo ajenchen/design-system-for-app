@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// TRIAL: what iOS hands over, in which steps.
+nonisolated(unsafe) public var trialLog: [String] = []
+
 /// What a list beside a page remembers: the open row, the chosen rows, and the columns on the screen. All of it stays when
 /// somebody folds an iPhone Duo, opens it, or makes the window narrow. Rules: List.spec.md.
 ///
@@ -50,6 +53,7 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
+            if isChoosing { trialLog.append("\(chosen.count)>\(newValue.count)") }
             // One tap takes back one row. So when several go at once, that was iOS.
             let isEmptiedByIOS = newValue.isEmpty && (keepsChosen || chosen.count > 1)
             keepsChosen = false

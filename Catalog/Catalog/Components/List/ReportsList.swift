@@ -66,6 +66,11 @@ struct ReportsList: View {
             }
         }
         .keepsRows($rows, of: shown.map(\.id), in: group)
+        .overlay(alignment: .bottom) {
+            TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+                Text("log " + trialLog.joined(separator: " ")).font(.caption2).allowsHitTesting(false)
+            }
+        }
     }
 
     private var list: some View {
