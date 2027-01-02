@@ -7,8 +7,7 @@ final class UndoTests: XCTestCase {
     private var recorder: ScreenRecorder!
     private var app: XCUIApplication { recorder.app }
     private var undo: XCUIElement { app.buttons["還原移除"].firstMatch }
-    /// The button when nothing is left to take back. It is not grey as long as that can be done again.
-    private var empty: XCUIElement { app.buttons["還原"].firstMatch }
+    /// In the menu, and the button itself when nothing is left to take back.
     private var again: XCUIElement { app.buttons["重做移除"].firstMatch }
 
     private func open(_ example: String, devices: [String]? = nil) throws {
@@ -40,7 +39,7 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(undo.exists, "The one before it can still be taken back")
         undo.tap()
         XCTAssertTrue(app.staticTexts["投影機"].waitForExistence(timeout: 5), "So is the first one")
-        XCTAssertTrue(empty.waitForExistence(timeout: 5), "It stays")
+        XCTAssertTrue(again.waitForExistence(timeout: 5), "It stays")
     }
 
     /// As in Pages a long press opens a menu that does it again. Where nothing is left to take back, a tap does too.
@@ -61,10 +60,11 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(last.waitForExistence(timeout: 5), "And taken back")
         undo.tap()
         XCTAssertTrue(first.waitForExistence(timeout: 5), "So is the first one")
-        XCTAssertTrue(empty.waitForExistence(timeout: 5) && empty.isEnabled, "What was taken back can be done again")
-        empty.tap()
-        XCTAssertTrue(again.waitForExistence(timeout: 5), "A tap opens the menu")
+        XCTAssertTrue(again.waitForExistence(timeout: 5) && again.isEnabled, "What was taken back can be done again")
         again.tap()
+        pause(1)
+        // What is in the menu that opened has the name of the button, and lies on top.
+        app.buttons.matching(identifier: "重做移除").onTop.tap()
         XCTAssertTrue(first.waitForNonExistence(timeout: 5), "The first one is done again first")
         XCTAssertTrue(last.exists, "Only that one")
         XCTAssertTrue(undo.waitForExistence(timeout: 5) && undo.isEnabled, "And the button takes it back")
@@ -95,8 +95,9 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(isApart, "Before the other one, and apart from it: \(place), \(before)")
         XCTAssertEqual(undo.value as? String, share.value as? String, "It reads as the other one does")
         undo.tap()
-        XCTAssertTrue(empty.waitForExistence(timeout: 5), "It stays")
-        for (now, was) in [(empty.frame, place), (share.frame, before)] {
+        let again = app.buttons["重做歸還"].firstMatch
+        XCTAssertTrue(again.waitForExistence(timeout: 5), "It stays")
+        for (now, was) in [(again.frame, place), (share.frame, before)] {
             XCTAssertEqual(now.midX, was.midX, accuracy: 1, "Both stay where they are")
             XCTAssertEqual(now.midY, was.midY, accuracy: 1, "Both stay where they are")
         }
@@ -220,7 +221,7 @@ final class UndoTests: XCTestCase {
         XCTAssertFalse(first.exists, "Only that one")
 
         takeBackByShaking("投影機")
-        XCTAssertTrue(empty.waitForExistence(timeout: 5), "It stays")
+        XCTAssertTrue(again.waitForExistence(timeout: 5), "It stays")
 
         // Now everything can be done again, in the order it was done in.
         shake()
