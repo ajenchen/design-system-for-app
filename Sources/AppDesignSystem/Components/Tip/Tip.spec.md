@@ -20,7 +20,8 @@
 | 項目 | 放在內容裡 `TipView` | 指著按鈕 `.popoverTip` | Apple 怎麼說 |
 |---|---|---|---|
 | 什麼時候 | 盡量用這個，不蓋住東西 | 內容不能被推開 | [TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「Use this style of tip whenever possible to avoid covering UI elements」；[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)「Display a popover tip when you want to preserve the content flow」 |
-| 位置 | 它說的那個功能旁邊，自己一個 `Section`。提示自己就是一張卡片，所以那一列不留邊距也沒有底 | 掛在那顆按鈕上，標題列的也一樣 | [TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「next to the feature to highlight」；[TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「Place the tip on the feature to highlight」 |
+| 位置 | 它說的那個功能旁邊，自己一個 `Section` | 掛在那顆按鈕上，標題列的也一樣 | [TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「next to the feature to highlight」；[TipKit](https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit)「Place the tip on the feature to highlight」 |
+| 底 | 在 `List` 裡用清單的卡片，跟旁邊的一樣（實測：tip-ground）。提示自己的灰色要拿掉：淺色時跟頁面同一個灰，看不出是卡片。不在 `List` 裡就不改 | 不改 | [Color](https://developer.apple.com/design/human-interface-guidelines/color)「use the grouped background colors ⋯ when you have a grouped table view; otherwise, use the system set of background colors」「Secondary for grouping content or elements within the overall view」；[tipBackground(_:)](https://developer.apple.com/documentation/swiftui/view/tipbackground(_:))「Sets the tip’s view background to a style」 |
 | 圖示 | 用實心的 | 按鈕上已經有了就不放 | [Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)「avoid repeating the same image in both the tip and the UI」 |
 | 動作 | 有設定可以改，或有更多可以看，才放 | 同左 | [Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)「Buttons can take people directly to the settings where they make adjustments」 |
 
@@ -38,7 +39,7 @@ struct ReminderTip: Tip {
     var rules: [Rule] { #Rule(Self.$hasBorrowed) { $0 } }
 }
 
-Section { TipView(tip).listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
+Section { TipView(tip).tipBackground(Color.clear).listRowInsets(EdgeInsets()) }
 
 Button("選取件地點", systemImage: "mappin.and.ellipse") { … tip.invalidate(reason: .actionPerformed) }
     .popoverTip(tip)

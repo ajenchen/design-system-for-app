@@ -44,11 +44,12 @@ private struct InlineTip: View {
     var body: some View {
         List {
             Section {
-                // The tip is a card by itself. In the code of Apple it stands before the list, not in a card of it:
-                // https://developer.apple.com/videos/play/wwdc2024/10070/
+                // The list draws the card. In light the tip itself has the grey of the page: “use the grouped background
+                // colors … when you have a grouped table view”,
+                // https://developer.apple.com/design/human-interface-guidelines/color
                 TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
+                    .tipBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
             }
             Section("借用中") {
                 ForEach(SampleData.onLoan("projector", "tripod", "microphone")) { EquipmentRow(item: $0) }
