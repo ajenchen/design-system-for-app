@@ -89,7 +89,7 @@ const right = {
   '照規格寫，條件是 app 自己的': of(view, more(`struct Loans: View {
     @State private var isBeside = false
     var body: some View {
-        List { LoanRow().swipeActions { LoanRow().tint(.red) } }
+        List { LoanRow().contextMenu { LoanRow() }.swipeActions { LoanRow().tint(.red) } }
             .navigationBarTitleDisplayMode(isBeside && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
             .toolbar {
                 if isBeside, UIDevice.current.userInterfaceIdiom == .phone {

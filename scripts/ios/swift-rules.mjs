@@ -123,7 +123,7 @@ function missing(text) {
     }
     // In a list that is always being edited, the minus stands in front of each row, and nothing is swiped.
     const swiped = places(/\.(?:swipeActions|onDelete)(?=\s*[({])/g)[0]
-    if (swiped && !/\.contextMenu\s*[({]|\\\.editMode, \.constant\(\.active\)/.test(inner)) found.push([swiped.index, '只有滑得到，字級最大時滑不出來：同樣的動作也放進那一列的 .contextMenu，下一頁、「更多」或「編輯」也要有'])
+    if (swiped && !/\.contextMenu\s*[({]/.test(inner) && !/\\\.editMode, \.constant\(\.active\)/.test(code)) found.push([swiped.index, '只有滑得到，字級最大時滑不出來：同樣的動作也放進那一列的 .contextMenu，下一頁、「更多」或「編輯」也要有'])
     // A symbol is drawn by us. Whatever else gets another size is somebody's picture, such as `image` or `Image(data)`.
     for (const { index, end } of places(/(?<![\w.])(?:image|photo|picture|thumbnail|Image\((?!systemName:)[^()]*\))\s*(?=\.resizable\()/g)) {
       if (!modifiersBehind(inner, end).some((one) => one.name === 'accessibilityIgnoresInvertColors')) found.push([index, '反轉顏色時，照片會變成底片：加 .accessibilityIgnoresInvertColors()'])
