@@ -58,7 +58,7 @@ undos.run("歸還") {
 - 只寫那件事：「移除」「狀態」「3件」。「還原」「重做」由元件和 iOS 加在前面，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「you might create alert titles such as “Undo Name” or “Redo Address Change.”」。畫面上只有符號，「還原移除」給旁白讀，搖一搖以後 iOS 問的也是這幾個字。
 - 手機第一次搖、按了「還原」，iOS 先不收回，出現一頁教人用三根手指點兩下，按「OK」關掉；在面板裡搖，連那一頁也不會出現。這是 iOS 的，每支手機只有一次，不用另外做：還沒收回就再搖一次；測試：testTakingBackWithoutTheButton。
 - 還原後要看得到：那一列可能不在畫面上時，加 `.showing`，收回和重做以後都捲過去；自己寫 `return` 的，捲的那一行寫在 `return` 裡，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「it’s crucial to highlight the result of each undo and redo to keep people from thinking that the action had no effect」；測試：testRowThatCameBackIsSeen。
-- 要告訴伺服器的，還原是再送一個反過來的要求，[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)：「a networking library can undo a request by sending another request that invalidates the previous one」。送不出去怎麼辦，Apple 沒寫，所以跟別的要求一樣：畫面留著沒收回的樣子，照 ContentState 規格「何時不用」裡人按下去卻失敗的，說「無法還原」。
+- 要告訴伺服器的，還原是再送一個反過來的要求，[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)：「a networking library can undo a request by sending another request that invalidates the previous one」。寫在 `return` 裡，送到了才改畫面。送不到，Apple 沒寫怎麼辦，照別的要求失敗時一樣：用 `.alert` 說「無法還原」，裡面有「再試一次」和「取消」。「再試一次」要放在那裡，因為還原按鈕不會再收回它：一按，那一步就移到重做那一邊，不等結果，跟 iOS 一樣，[undoNestedGroup()](https://developer.apple.com/documentation/foundation/undomanager/undonestedgroup())：「recording the operations on the redo stack as a single group」。
 
 不用錄「最長的字」：按鈕只有圖示，名稱只給旁白讀。
 
