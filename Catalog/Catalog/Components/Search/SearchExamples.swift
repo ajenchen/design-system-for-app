@@ -125,6 +125,7 @@ private struct SearchScopesBeside: View {
     @State private var isSearching = false
     @State private var opened: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         let found = scope.found(query)
@@ -138,12 +139,15 @@ private struct SearchScopesBeside: View {
             .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
             .searchScopes($scope, activation: .onSearchPresentation) {
                 // iOS makes them wider than the list on an open iPhone Duo and cuts them off: iosfaults-search-scopes
-                if width != .regular || UIDevice.current.userInterfaceIdiom != .phone {
+                if width != .regular || height != .regular || UIDevice.current.userInterfaceIdiom != .phone {
                     ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
                 }
             }
-            // There they are segments above the list: iosfaults-search-scopes
-            .segmentedBar(isPresented: isSearching && width == .regular && UIDevice.current.userInterfaceIdiom == .phone) {
+            .segmentedBar(
+                // There they are segments above the list. A large iPhone on its side is as wide, and low: iosfaults-search-scopes
+                isPresented: isSearching && width == .regular && height == .regular
+                    && UIDevice.current.userInterfaceIdiom == .phone
+            ) {
                 Picker("範圍", selection: $scope) { ForEach(Scope.allCases) { Text($0.rawValue).tag($0) } }
             }
             .onChange(of: isSearching) { if !isSearching { scope = .all } }
