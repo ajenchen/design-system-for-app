@@ -116,8 +116,8 @@ struct SystemApp {
         do {
             let screen: [String: Any] = [
                 "id": "\(name)-\(page)",
-                "screen": Self.list(app.window.frame),
-                "system": try describe(element.snapshot()),
+                "screen": app.window.frame.numbers,
+                "system": try element.snapshot().described,
             ]
             let file = folder.appending(path: "\(name)-\(page)")
             try JSONSerialization.data(withJSONObject: screen, options: [.sortedKeys, .prettyPrinted])
@@ -160,7 +160,7 @@ struct SystemApp {
 
     private func places() -> Data? {
         guard let screen = try? app.snapshot() else { return nil }
-        return try? JSONSerialization.data(withJSONObject: describe(screen), options: .sortedKeys)
+        return try? JSONSerialization.data(withJSONObject: screen.described, options: .sortedKeys)
     }
 
     /// Taps the first thing with one of these labels or identifiers. What is missing says so, with a picture, and the
@@ -430,38 +430,4 @@ struct SystemApp {
         format.opaque = true
         return UIGraphicsImageRenderer(size: image.size, format: format).pngData { _ in image.draw(at: .zero) }
     }
-
-    private func describe(_ element: any XCUIElementSnapshot) -> [String: Any] {
-        var result: [String: Any] = [
-            "type": Self.names[element.elementType] ?? "Other",
-            "frame": Self.list(element.frame),
-        ]
-        if !element.label.isEmpty { result["label"] = element.label }
-        if !element.identifier.isEmpty { result["identifier"] = element.identifier }
-        if let value = element.value as? String, !value.isEmpty { result["value"] = value }
-        if element.isSelected { result["isSelected"] = true }
-        if !element.isEnabled { result["isEnabled"] = false }
-        if element.elementType != .keyboard, !element.children.isEmpty {
-            result["children"] = element.children.map(describe)
-        }
-        return result
-    }
-
-    private static func list(_ rect: CGRect) -> [Double] {
-        // What is nowhere is infinitely far away, or almost: a thousand times that is. JSON has no such number.
-        [rect.minX, rect.minY, rect.width, rect.height].map { place in
-            let rounded = (Double(place) * 1000).rounded() / 1000
-            return rounded.isFinite ? rounded : 0
-        }
-    }
-
-    /// The names that a recording of ours uses.
-    private static let names: [XCUIElement.ElementType: String] = [
-        .application: "Application", .window: "Window", .sheet: "Sheet", .alert: "Alert", .button: "Button",
-        .navigationBar: "NavigationBar", .tabBar: "TabBar", .toolbar: "Toolbar", .keyboard: "Keyboard",
-        .staticText: "Text", .image: "Image", .cell: "Cell", .collectionView: "List", .table: "List",
-        .scrollView: "ScrollView", .searchField: "SearchField", .textField: "TextField", .textView: "TextEditor",
-        .switch: "Toggle", .toggle: "Toggle", .segmentedControl: "SegmentedControl", .menu: "Menu",
-        .menuItem: "MenuItem", .popover: "Popover",
-    ]
 }

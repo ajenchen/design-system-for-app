@@ -131,7 +131,7 @@ public final class ScreenRecorder {
         guard element.waitForExistence(timeout: 10) else {
             throw Problem(description: "\(name): \(from) has no control that leads to \(to). On screen:\n\(app.debugDescription)")
         }
-        edges.append(["from": from, "to": to, "frame": Self.list(place(of: element, in: from))])
+        edges.append(["from": from, "to": to, "frame": place(of: element, in: from).numbers])
         // When the app is gone, record.sh says after which of these lines.
         print("going \(name): \(from) → \(to)")
         act(element)
@@ -151,7 +151,7 @@ public final class ScreenRecorder {
         let (seen, screen) = (things(in: id), screen)
         let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         for _ in 0..<6 {
-            let moved = try Thing.all(in: describe(app.snapshot())).filter { $0.isOn(screen) }.compactMap { now in
+            let moved = try Thing.all(in: app.snapshot().described).filter { $0.isOn(screen) }.compactMap { now in
                 seen.first { $0.label == now.label && $0.isLike(now.frame) }
                     .map { (frame: now.frame, way: $0.frame.minY - now.frame.minY) }
             }
@@ -322,10 +322,10 @@ public final class ScreenRecorder {
         }
         let screen: [String: Any] = [
             "id": id,
-            "screen": Self.list(screen),
+            "screen": screen.numbers,
             "own": driver.reported("nodes"),
             "rows": driver.reported("rows"),
-            "system": describe(page),
+            "system": page.described,
             "audit": isAudited ? audit(id) : [],
         ]
         try picture.write(to: folder.appending(path: id + ".png"))
@@ -413,7 +413,7 @@ public final class ScreenRecorder {
                 issues.append([
                     "issue": issue.compactDescription,
                     "element": element?.label ?? "",
-                    "frame": element.map { Self.list($0.frame) } ?? [],
+                    "frame": element.map { $0.frame.numbers } ?? [],
                 ])
                 return true
             }
@@ -439,43 +439,11 @@ public final class ScreenRecorder {
         String(format: "%.1f s", duration / .seconds(1))
     }
 
-    private static func list(_ rect: CGRect) -> [Double] {
-        [rect.minX, rect.minY, rect.width, rect.height].map { (Double($0) * 1000).rounded() / 1000 }
-    }
-
     /// As `Photo` says it to VoiceOver.
     private static func isLoading(_ element: any XCUIElementSnapshot) -> Bool {
         ["正在載入照片", "Loading photo"].contains { "\(element.label) \(element.value ?? "")".contains($0) }
             || element.children.contains(where: isLoading)
     }
-
-    private func describe(_ element: any XCUIElementSnapshot) -> [String: Any] {
-        var result: [String: Any] = [
-            "type": Self.names[element.elementType] ?? "Other",
-            "frame": Self.list(element.frame),
-        ]
-        if !element.label.isEmpty { result["label"] = element.label }
-        if !element.identifier.isEmpty { result["identifier"] = element.identifier }
-        if let value = element.value as? String, !value.isEmpty { result["value"] = value }
-        if element.isSelected { result["isSelected"] = true }
-        if !element.isEnabled { result["isEnabled"] = false }
-        // A keyboard has dozens of keys and none of them is a decision of ours.
-        if element.elementType != .keyboard, !element.children.isEmpty {
-            result["children"] = element.children.map(describe)
-        }
-        return result
-    }
-
-    private static let names: [XCUIElement.ElementType: String] = [
-        .application: "Application", .window: "Window", .sheet: "Sheet", .alert: "Alert", .button: "Button",
-        .navigationBar: "NavigationBar", .tabBar: "TabBar", .toolbar: "Toolbar", .keyboard: "Keyboard",
-        .staticText: "Text", .image: "Image", .cell: "Cell", .collectionView: "List", .table: "List",
-        .scrollView: "ScrollView", .searchField: "SearchField", .textField: "TextField", .secureTextField: "SecureField",
-        .textView: "TextEditor", .switch: "Toggle", .toggle: "Toggle", .slider: "Slider", .stepper: "Stepper",
-        .datePicker: "DatePicker", .picker: "Picker", .pickerWheel: "Picker", .segmentedControl: "SegmentedControl",
-        .menu: "Menu", .menuItem: "MenuItem", .popover: "Popover", .progressIndicator: "ProgressView",
-        .activityIndicator: "ProgressView", .link: "Link", .pageIndicator: "PageControl",
-    ]
 }
 
 /// Starts the app once and tells it what to show (`RecordingStage` in the app).
