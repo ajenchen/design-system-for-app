@@ -38,11 +38,18 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
     runs-on: xcode-27
     timeout-minutes: 20
+    # Each Mac takes other numbers.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
 
-      - run: scripts/ios/use-ios.sh
+      - run: scripts/ios/use-ios.sh xcode
 
       - run: bash scripts/ios/test.sh
+        env:
+          TEST_RUNNER_PART: ${{ matrix.part }}
