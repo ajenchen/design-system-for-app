@@ -201,6 +201,35 @@ extension XCUIApplication {
 }
 
 @MainActor
+extension XCUIApplication {
+    /// All that the page shows, once it stands still: two looks in a row are the same. One look tells everything and
+    /// takes as long as a question about one thing.
+    func standing() throws -> any XCUIElementSnapshot {
+        var page = try snapshot()
+        for _ in 0..<20 {
+            RunLoop.current.run(until: .now + 0.3)
+            let before = page
+            page = try snapshot()
+            let (then, now) = (before.dictionaryRepresentation, page.dictionaryRepresentation)
+            if NSDictionary(dictionary: then).isEqual(to: now) { break }
+        }
+        return page
+    }
+}
+
+@MainActor
+extension XCUIElementSnapshot {
+    /// The first one, here or further in.
+    func first(where isIt: (any XCUIElementSnapshot) -> Bool) -> (any XCUIElementSnapshot)? {
+        if isIt(self) { return self }
+        for child in children {
+            if let found = child.first(where: isIt) { return found }
+        }
+        return nil
+    }
+}
+
+@MainActor
 extension XCUIElementQuery {
     /// A sheet and what lies behind it can hold the same words. Only what is in the sheet can be tapped.
     var onTop: XCUIElement {
