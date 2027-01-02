@@ -21,26 +21,22 @@ public struct CommentThread<Comments: RandomAccessCollection, Row: View>: View w
             let line = ThreadLine(goesUp: comment.id != comments.first?.id, goesDown: comment.id != comments.last?.id)
             row(comment)
                 .environment(\.threadLine, isReplyThread ? ThreadLine() : line)
-                .environment(\.isNewestReply, comment.id == comments.last?.id)
                 .preference(key: NewestReplyKey.self, value: newest)
         }
     }
 
     /// Every row says it, because a list makes only those that are seen.
     private var newest: NewestReply? {
-        guard let first = comments.first, let last = comments.last else { return nil }
-        return NewestReply(id: last.id, thread: first.id) { $0.scrollTo(last.id, anchor: .bottom) }
+        comments.last.map { last in NewestReply(id: last.id) { $0.scrollTo(last.id, anchor: .bottom) } }
     }
 }
 
 /// The last comment of a thread, and how the list around it scrolls there.
 struct NewestReply: Equatable {
     let id: AnyHashable
-    /// The comment that it answers.
-    let thread: AnyHashable
     let show: (ScrollViewProxy) -> Void
 
-    static func == (one: NewestReply, other: NewestReply) -> Bool { (one.id, one.thread) == (other.id, other.thread) }
+    static func == (one: NewestReply, other: NewestReply) -> Bool { one.id == other.id }
 }
 
 struct NewestReplyKey: PreferenceKey {
@@ -58,9 +54,6 @@ struct ThreadLine: Equatable {
 extension EnvironmentValues {
     /// `CommentThread` says so.
     @Entry var threadLine = ThreadLine()
-
-    /// Whether no reply has come after this one. `CommentThread` says so.
-    @Entry var isNewestReply = false
 }
 
 extension View {

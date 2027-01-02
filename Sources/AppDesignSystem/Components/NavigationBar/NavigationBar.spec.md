@@ -58,33 +58,18 @@
 ## 寬螢幕
 
 - 清單和內容怎麼並排、選到的那一列怎麼標、左右留多遠：`List.spec.md` 的「怎麼用」、`Layout.spec.md` 的「左右邊距」。
-- 兩欄都看得到，又沒有打開任何一筆時，打開清單的第一筆，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`）。打開 app、把 iPhone Duo 展開都是；清單那時是空的，例如資料還沒到、過濾到一件都不剩，就等有了東西再打開（測試：testFirstOneOpensWhenTheListFills）。只有一欄時，先看清單，從寬變窄也算，例如把 iPhone Duo 摺起來、把 iPad 的視窗拉窄：自己打開、還沒有人點過的那一筆關掉，回到清單；有人點過，或已經在那一頁開始做事的，留在那一頁，填到一半的都還在（測試：testFirstRowIsOpenBesideTheList、testFoldingLeavesOnlyWhatWasBegun）：
+- 兩欄都看得到，又沒有打開任何一筆時，打開清單的第一筆，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`）。打開 app、把 iPhone Duo 展開都是。只有一欄時，先看清單（測試：testFirstRowIsOpenBesideTheList）：
 
 ```swift
-@State private var selection: Item.ID?
-@State private var unasked: Item.ID?                      // 自己打開的那一筆
 @Environment(\.horizontalSizeClass) private var width
 
-List(items, selection: Binding { selection } set: { selection = $0; unasked = nil }) { … }
-ItemPage(item, begin: { unasked = nil })                  // 在那一頁開始做事就叫它
-
-.onChange(of: width, initial: true) { openFirst() }
-.onChange(of: items.isEmpty) { openFirst() }              // 分好幾組的，只在資料第一次到時叫：換了一組，不自己打開
-
-private func openFirst() {
-    if width == .regular, selection == nil {
-        unasked = items.first?.id
-        selection = unasked
-    } else if width == .compact, selection == unasked {
-        selection = nil
-    }
+.onChange(of: width, initial: true) {
+    if width == .regular, selection == nil { selection = items.first?.id }
 }
 ```
 
-- 一邊搜尋，一邊把 iPhone Duo 展開：旁邊自己打開的那一筆不收鍵盤。點了一列才收，寫在上面那個 `Binding` 的 `set`，不寫在 `.onChange(of: selection)`，那裡分不出是誰打開的（測試：testOpeningThePhoneKeepsTheKeyboard）。
-
 - 換了一組，打開的那一筆不在裡面，或清單是空的，就沒有打開任何一筆。內容那一欄只有一句話，底色跟打開一筆時一樣：`NoSelection("未選取器材")`，跟「聯絡人」的「未選取聯絡人」一樣（模擬器的畫面：`wide-contacts-list-chosen`；測試：testAnotherGroupOpensNothing）。搜尋和過濾只換清單，打開的那一筆留著（模擬器的畫面：`wide-contacts-search`、`wide-contacts-search-nothing`）。
-- 三欄的，一開始排清單和內容兩欄，第一欄由左上角的按鈕叫出來，選了以後收回去，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`、`wide-contacts-root-turned`、`wide-contacts-lists`、`wide-contacts-list-chosen`）。寫 `NavigationSplitView(columnVisibility: $visibility, …)`，`visibility` 一開始是 `.doubleColumn`，第一欄選了以後、變窄時各再設一次：直拿打開的 iPhone Duo，iOS 27.3 收起清單，摺起來再打開也不回來（測試：testListComesBackWhenThePhoneOpens）。不要寫 `.automatic`，它比 iOS 自己排的少一欄，打開的 iPhone Duo 看不到清單。
+- 三欄的，一開始排清單和內容兩欄，第一欄由左上角的按鈕叫出來，選了以後收回去，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`、`wide-contacts-root-turned`、`wide-contacts-lists`、`wide-contacts-list-chosen`）。寫 `NavigationSplitView(columnVisibility: $visibility, …)`，`visibility` 一開始是 `.doubleColumn`，第一欄選了以後再設一次。不要寫 `.automatic`，它比 iOS 自己排的少一欄，打開的 iPhone Duo 看不到清單。
 - 窄的時候先看哪一欄由 iOS 決定，不用寫（[NavigationSplitView](https://developer.apple.com/documentation/swiftui/navigationsplitview)「Typically SwiftUI automatically chooses the view to show on top of this single stack, based on the content of the split view’s columns」）。三欄時要先看中間那一欄，才給 `preferredCompactColumn`（同一頁「For custom navigation experiences, you can provide more information to help SwiftUI choose the right column」）。
 
 ## 在 iOS 哪裡做同一件事

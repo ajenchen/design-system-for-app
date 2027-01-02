@@ -66,8 +66,6 @@ public struct FilterPage<Item>: View {
     }
 
     private func add(to field: FilterField<Item>) {
-        // Whoever taps twice wants one rule: the first tap opens its page.
-        guard added == nil else { return }
         let condition = field.newCondition
         withAnimation {
             filter.isOn = true

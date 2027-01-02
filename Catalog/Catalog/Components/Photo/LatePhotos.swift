@@ -21,7 +21,7 @@ struct LatePhotos: View {
                     AsyncImage(url: url) { phase in
                         Text(verbatim: phase.error == nil ? "iOS alone: loads" : "iOS alone: failed")
                     }
-                    Photo("等不到的照片", url: LateServer.neverThere, aspectRatio: 1)
+                    Photo("等不到的照片", url: URL(string: "https://\(LateServer.silent)/studio.png"), aspectRatio: 1)
                         .frame(width: 64)
                     Photo("刪掉的照片", url: .temporaryDirectory.appending(path: "gone.png"), aspectRatio: 1)
                         .frame(width: 64)
@@ -41,7 +41,7 @@ struct LatePhotos: View {
     }
 }
 
-extension View {
+private extension View {
     @ViewBuilder
     func loading(with session: URLSession) -> some View {
         if #available(iOS 27, *) {
@@ -53,15 +53,12 @@ extension View {
 }
 
 /// Says that there is no network until somebody puts a picture on it.
-final class LateServer: URLProtocol {
-    private static let silent = "silent.example.com"
-    static let neverThere = URL(string: "https://\(silent)/studio.png")
+private final class LateServer: URLProtocol {
+    static let silent = "silent.example.com"
     static let pictures = Mutex<[String: URL]>([:])
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [LateServer.self]
-        // What never answers is still loading after a minute too.
-        configuration.timeoutIntervalForRequest = 3600
         return URLSession(configuration: configuration)
     }()
 

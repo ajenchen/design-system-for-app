@@ -123,24 +123,20 @@ private struct SearchScopesBeside: View {
     @State private var query = "機"
     @State private var scope = Scope.all
     @State private var isSearching = false
-    @FocusState private var isTyping: Bool
     @State private var opened: Equipment.ID?
-    /// What opened by itself beside the list, until somebody taps a row.
-    @State private var unasked: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         let found = scope.found(query)
         NavigationSplitView {
-            List(found, selection: row) { item in
+            List(found, selection: $opened) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .contentState(found.isEmpty ? .noSearchResults(query) : .ready)
             .navigationTitle("器材")
             .saysHowManyFound(found.map(\.id), isSearching: found.count < SampleData.equipment.count)
             .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
-            .searchFocused($isTyping)
             .searchScopes($scope, activation: .onSearchPresentation) {
                 // iOS makes them wider than the list on an open iPhone Duo and cuts them off: iosfaults-search-scopes
                 if width != .regular || height != .regular || UIDevice.current.userInterfaceIdiom != .phone {
@@ -162,32 +158,13 @@ private struct SearchScopesBeside: View {
                 NoSelection("未選取器材")
             }
         }
-        // NavigationBar.spec.md 「寬螢幕」. The search may have found nothing when there was room beside the list.
-        .onChange(of: width, initial: true) { openFirst() }
-        .onChange(of: found.isEmpty) { openFirst() }
+        .onChange(of: width, initial: true) {
+            if width == .regular, opened == nil { opened = found.first?.id }
+        }
         .task {
             // A field that is not on the screen yet cannot be opened.
             try? await Task.sleep(for: .milliseconds(100))
             isSearching = true
-        }
-    }
-
-    private func openFirst() {
-        if width == .regular, opened == nil {
-            unasked = scope.found(query).first?.id
-            opened = unasked
-        } else if width == .compact, opened == unasked {
-            opened = nil
-        }
-    }
-
-    /// The open row, as people choose it.
-    private var row: Binding<Equipment.ID?> {
-        Binding { opened } set: { new in
-            // Next to the list the keyboard would cover what was just opened.
-            if new != opened { isTyping = false }
-            opened = new
-            unasked = nil
         }
     }
 }

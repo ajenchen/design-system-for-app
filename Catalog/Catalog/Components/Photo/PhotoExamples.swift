@@ -33,8 +33,8 @@ private struct PhotoStates: View {
             VStack(alignment: .leading) {
                 LazyVGrid(columns: Array(repeating: GridItem(alignment: .top), count: 2)) {
                     captioned("正在載入") {
-                        // From a server that never answers. iOS would redact the name that VoiceOver says too.
-                        Photo("木工坊的工作桌", url: LateServer.neverThere, aspectRatio: 1)
+                        Photo("木工坊的工作桌", url: Painting.workshop.file(), aspectRatio: 1)
+                            .redacted(reason: .placeholder)
                     }
                     captioned("照片來了") {
                         Photo(Painting.workshop.description, url: Painting.workshop.file(), aspectRatio: 1)
@@ -53,7 +53,6 @@ private struct PhotoStates: View {
             .scenePadding(.vertical)
             .pageMargins()
         }
-        .loading(with: LateServer.session)
     }
 
     private func captioned(_ caption: String, @ViewBuilder photo: () -> some View) -> some View {

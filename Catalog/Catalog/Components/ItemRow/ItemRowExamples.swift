@@ -22,12 +22,10 @@ enum ItemRowExamples: ExampleSet {
 }
 
 private struct ItemRowLines: View {
-    @State private var equipment = SampleData.equipment
-
     var body: some View {
         List {
             Section("要帶的器材") {
-                ForEach(equipment.prefix(3)) { item in
+                ForEach(SampleData.equipment.prefix(3)) { item in
                     NavigationLink(value: item) { EquipmentRow(item: item) }
                 }
             }
@@ -41,7 +39,7 @@ private struct ItemRowLines: View {
                 ItemRow("把三腳架搬到活動中心，星期五晚上的星空講座要用")
             }
         }
-        .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0, in: $equipment) }
+        .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0) { _, _ in } }
     }
 }
 
@@ -335,9 +333,12 @@ private struct UnavailableByIOS: View {
 }
 
 private struct ItemRowOpen: View {
+    @State private var open: Equipment.ID?
+    @Environment(\.horizontalSizeClass) private var width
+
     var body: some View {
-        EquipmentBesideList { equipment, open in
-            List(equipment, selection: open) { item in
+        NavigationSplitView {
+            List(SampleData.equipment, selection: $open) { item in
                 // The link gives the row its arrow where the pages come one after the other.
                 NavigationLink(value: item.id) {
                     ItemRow(item.name, subtitle: item.place.name, tag: item.status.tag) {
@@ -349,6 +350,17 @@ private struct ItemRowOpen: View {
                     }
                 }
             }
+            .navigationTitle("器材")
+        } detail: {
+            if let item = SampleData.equipment.first(where: { $0.id == open }) {
+                EquipmentDetail(item: item) { _, _ in }
+            } else {
+                NoSelection("未選取器材")
+            }
+        }
+        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
+        .onChange(of: width, initial: true) {
+            if width == .regular, open == nil { open = SampleData.equipment.first?.id }
         }
     }
 }

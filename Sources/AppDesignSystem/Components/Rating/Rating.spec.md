@@ -30,7 +30,7 @@ ItemRow(item.name) { … } details: { Rating(4.3) }   // 清單裡，在名稱�
 |---|---|---|
 | 給評分的星 | iOS 請人給 app 評分的視窗（`rating-ios`）：主色，沒給的是空心；實測：rating-star-width、rating-star-gap | `title` 的 `star` 和 `star.fill`，`.imageScale(.small)`：寬24，相隔20 |
 | 星最大到多大 | 同一個視窗：字放到最大，星只到 `accessibility4`，五顆還在同一行；實測：rating-star-width | 寬46。給和顯示都一樣 |
-| 只有整顆 | Apple 的規則：[不顯示半顆，四捨五入成整顆](https://developer.apple.com/design/human-interface-guidelines/rating-indicators) | 照寫出來的那個數字：4.3 顯示四顆；4.46 寫「4.5」，所以五顆 |
+| 只有整顆 | Apple 的規則：[不顯示半顆，四捨五入成整顆](https://developer.apple.com/design/human-interface-guidelines/rating-indicators) | 4.3 顯示四顆 |
 | 平均分的數字 | App Store 的 app 頁面：一定寫數字，「4.2」（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)）；模擬器量不到：模擬器裡沒有 App Store | 一位小數，剛好整數也寫「4.0」；旁白讀「4.3顆星」。一個人給的本來就是整顆，不寫 |
 | 名稱和星 | iOS 的[步進器](https://developer.apple.com/documentation/swiftui/stepper)：名稱在前，按得到的東西在列尾；測試：testStarsAreButtonsWithNames | 照「一列的排法」。名稱長就換行，不截斷；字很大時星在名稱下面 |
 | 顯示的星 | App Store 的 app 頁面（[圖](https://support.apple.com/zh-tw/guide/iphone/iphc90580097/ios)）：灰色，沒給的是空心。放在 [`Text`](https://developer.apple.com/documentation/swiftui/text) 裡的符號，大小和顏色跟著字 | 跟著那一列的字：`ItemRow` 名稱下面的是灰字。App Store Connect 不一樣，沒給的是淡灰色的實心星；兩種都是 Apple 的，我們跟大家看得到的 App Store |

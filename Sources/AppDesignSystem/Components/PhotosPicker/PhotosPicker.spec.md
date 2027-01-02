@@ -21,12 +21,10 @@ Section {
 } footer: {
     if photos.count >= 5 { Text("選取最多5張照片。") }
 }
-if !photos.isEmpty {   // 沒有照片時整段不放，不然會多一列空的
-    Section {
-        AttachmentGrid { ForEach(photos) { … } }
-    }
-    .listSectionSpacing(.photos)
+Section {
+    AttachmentGrid { ForEach(photos) { … } }
 }
+.listSectionSpacing(.photos)
 
 CommentComposer(text: $draft) { send() } buttons: { AddPhotosMenu("加入照片") { … } }   // 留言列：只剩圖示
 AddPhotosMenu("加入照片") { … }.fixedSize()               // 不在清單裡，不然會佔滿寬度

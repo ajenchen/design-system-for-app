@@ -17,12 +17,6 @@ enum TabBarExamples: ExampleSet {
 
 private struct Sidebar: View {
     @State private var customization = TabViewCustomization()
-    /// It should have been back yesterday.
-    private let loans = SampleData.equipment.filter { $0.status == .onLoan }.map { item in
-        var late = item
-        late.dueDate = Calendar.current.date(byAdding: .day, value: -1, to: SampleData.today)
-        return late
-    }
 
     var body: some View {
         TabView {
@@ -31,10 +25,10 @@ private struct Sidebar: View {
             }
             .customizationID("equipment")
             Tab("我的借用", systemImage: "clock") {
-                Screen("我的借用") { LoanList(items: loans) }
+                Screen("我的借用") { LoanList() }
             }
             .customizationID("loans")
-            .badge(loans.filter(\.isOverdue).count)
+            .badge(1)
             TabSection("課程") {
                 ForEach(Course.all) { course in
                     Tab(course.topic, systemImage: course.symbol) {
@@ -220,20 +214,13 @@ private struct EquipmentList: View {
 }
 
 private struct LoanList: View {
-    var items = SampleData.equipment.filter { $0.status == .onLoan }
-
     var body: some View {
-        ForEach(items) { item in
-            let day = item.dueDate?.dayText(.numeric, today: SampleData.today)
-            ItemRow(item.name, subtitle: day.map { $0 + (item.isOverdue ? "到期" : "歸還") }) {
+        ForEach(SampleData.equipment.filter { $0.status == .onLoan }) { item in
+            ItemRow(item.name, subtitle: item.dueDate.map { $0.dayText(.numeric, today: SampleData.today) + "歸還" }) {
                 Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
             }
         }
     }
-}
-
-private extension Equipment {
-    var isOverdue: Bool { dueDate.map { $0 < Calendar.current.startOfDay(for: SampleData.today) } ?? false }
 }
 
 private struct Course: Identifiable {

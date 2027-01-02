@@ -28,9 +28,7 @@ public struct CommentComposer<Buttons: View, Attachments: View>: View {
     ///   - text: One for a new comment, and one of its own for each thread that is answered, with its photos:
     ///     Comment.spec.md.
     ///   - prompt: 「留言」, and 「回覆」 for a reply, unless you say something better.
-    ///   - isReply: While `replyThread(item:thread:)` shows a comment. The keyboard opens when somebody begins to answer. A
-    ///     page that opens with a thread leaves it closed: "Avoid changing focus without people’s interaction."
-    ///     (https://developer.apple.com/design/human-interface-guidelines/focus-and-selection)
+    ///   - isReply: While `replyThread(item:thread:)` shows a comment. The keyboard opens by itself.
     ///   - send: Runs when there is something to send. Empty the text yourself.
     ///   - buttons: Before the field: a `Button`, a `Menu` or an `AddPhotosMenu`.
     ///   - attachments: What is going to be sent along, above the text: `AttachmentThumbnail`s.

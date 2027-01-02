@@ -1,23 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// Behind a comment: what was just sent stays above the composer, as in Messages, and so does the newest reply.
+/// Behind a comment: what was just sent stays above the composer, as in Messages.
 ///
 /// A comment gets lower when it has arrived, because 「傳送中」 is gone. An iPhone Duo then puts the title of the page back
 /// above the list, and that pushes the comment under the composer. To scroll there once more is too early, so this looks
 /// where the comment really is until nothing moves. Whoever has scrolled away from it stays there.
 struct SentInSight: UIViewRepresentable {
     let isSending: Bool
-    @Environment(\.isNewestReply) private var isNewest
-    @Environment(\.followReplies) private var follow
 
     func makeUIView(context: Context) -> SentView { SentView(isSending: isSending) }
 
-    func updateUIView(_ view: SentView, context: Context) {
-        view.isSending = isSending
-        view.follow = follow
-        view.isNewest = isNewest
-    }
+    func updateUIView(_ view: SentView, context: Context) { view.isSending = isSending }
 
     final class SentView: UIView {
         var isSending: Bool {
@@ -27,12 +21,6 @@ struct SentInSight: UIViewRepresentable {
                 ways = 0
                 sight.look { [weak self] in self?.show() }
             }
-        }
-
-        var follow: (@MainActor () -> Void)?
-        /// The row of the reply that came after it may not be there yet, so this one says that it was seen until then.
-        var isNewest = false {
-            didSet { if oldValue, !isNewest, isSeen { Task { follow?() } } }
         }
 
         private let sight = UntilStill()

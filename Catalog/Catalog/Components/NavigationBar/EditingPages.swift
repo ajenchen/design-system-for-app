@@ -47,7 +47,7 @@ struct EditedInPlace: View {
 struct EditedAsAWhole: View {
     fileprivate struct Booking: Equatable {
         var title = "星空觀察社聚會"
-        var start = SampleData.today.addingTimeInterval(8 * 86400 + 10 * 3600)
+        var start = SampleData.today.addingTimeInterval(8 * 86400)
         var place = SampleData.places[2]
         var note = "會用到投影機和延長線。"
     }

@@ -67,7 +67,7 @@ private struct SettingsSheet: View {
     private func next(_ page: Page) -> some View {
         switch page {
         case .account: AccountPage(account: account ?? Account())
-        case .deletion: DeletionPage(email: (account ?? Account()).email)
+        case .deletion: DeletionPage()
         case .signIn: SignInPage()
         case .help: TextPage(title: "使用說明", text: "器材最多借14天，到期前一天會提醒你。")
         case .news: NewsPage()
@@ -212,7 +212,7 @@ private struct AccountPage: View {
 }
 
 private struct DeletionPage: View {
-    let email: String
+    private let email = "he@example.com"
     @State private var asks = false
 
     var body: some View {

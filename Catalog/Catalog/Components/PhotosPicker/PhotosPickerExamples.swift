@@ -110,12 +110,11 @@ private struct PhotoMessage: View {
     private struct Sent: Identifiable {
         let id = UUID()
         let text: String
-        let photos: Set<ChosenPhoto.ID>
+        let photos: [ChosenPhoto]
     }
 
     private let people = SampleData.people.map(\.item)
     @State private var text = ""
-    /// Those in the field and those that were sent. One that is still on its way then, or has failed, arrives in the comment.
     @State private var photos: [ChosenPhoto] = []
     @State private var sent: [Sent] = []
 
@@ -127,8 +126,8 @@ private struct PhotoMessage: View {
                 Comment(message.text, by: people[0], at: SampleData.today, attachments: {
                     if !message.photos.isEmpty {
                         AttachmentGrid {
-                            ForEach(photos.filter { message.photos.contains($0.id) }) { photo in
-                                AttachmentThumbnail(photo.name, status: photo.status) { picture(of: photo) }
+                            ForEach(message.photos) { photo in
+                                AttachmentThumbnail(photo.name) { picture(of: photo) }
                             }
                         }
                     }
@@ -145,7 +144,7 @@ private struct PhotoMessage: View {
                     for file in files { $photos.add(file) }
                 }
             } attachments: {
-                ForEach(inField) { photo in
+                ForEach(photos) { photo in
                     AttachmentThumbnail(
                         photo.name, status: photo.status, remove: { photos.removeAll { $0.id == photo.id } }
                     ) {
@@ -156,18 +155,16 @@ private struct PhotoMessage: View {
         }
     }
 
-    private var inField: [ChosenPhoto] {
-        photos.filter { photo in !sent.contains { $0.photos.contains(photo.id) } }
-    }
-
     private func picture(of photo: ChosenPhoto) -> some View {
         Photo(nil, url: photo.url, aspectRatio: photo.proportions, isRounded: false)
     }
 
     private func send() {
-        // Everything that the button to send is there for. Only spaces beside a photo are no words.
-        let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        sent.append(Sent(text: words, photos: Set(inField.map(\.id))))
+        // What is still on its way stays in the field.
+        let arrived = photos.filter { $0.url != nil }
+        guard !arrived.isEmpty || !text.isEmpty else { return }
+        sent.append(Sent(text: text, photos: arrived))
         text = ""
+        photos.removeAll { $0.url != nil }
     }
 }

@@ -26,12 +26,11 @@ private struct FilteredEquipment: View {
     var others: [FilterField<Equipment>] = []
     @State var filter = FilterQuery()
     @State var showsOthers = false
-    var equipment = SampleData.equipment
     /// What is open beside the list, where a row opens something.
     var open: Binding<Equipment.ID?>?
 
     private var found: [Equipment] {
-        equipment.filter { item in
+        SampleData.equipment.filter { item in
             (!isAvailable || item.status == .available) && (!isLong || item.longestLoan >= 7)
                 && (place == nil || item.place == place) && filter.matches(item, others)
         }
@@ -80,15 +79,8 @@ private struct FilteredEquipment: View {
 private struct SeveralPlaces: View {
     @State private var chosen: Set<Place> = []
 
-    private var found: [Equipment] { SampleData.equipment.filter { chosen.isEmpty || chosen.contains($0.place) } }
-
     var body: some View {
-        List(found) { EquipmentRow(item: $0) }
-            .contentState(
-                found.isEmpty ? .empty("沒有符合的器材", systemImage: "line.3.horizontal.decrease") : .ready
-            ) {
-                Button("移除過濾條件") { chosen = [] }
-            }
+        List(SampleData.equipment.filter { chosen.isEmpty || chosen.contains($0.place) }) { EquipmentRow(item: $0) }
             .filterBar {
                 FilterMenu("地點", value: chosen.isEmpty ? nil : "\(chosen.count)個地點") {
                     ForEach(SampleData.places) { place in
@@ -149,9 +141,23 @@ private struct EquipmentWithEditor: View {
         .number("最長天數", id: "days", unit: "天") { Double($0.longestLoan) },
     ]
 
+    @State private var open: Equipment.ID?
+    @Environment(\.horizontalSizeClass) private var width
+
     var body: some View {
-        EquipmentBesideList { equipment, open in
-            FilteredEquipment(isAvailable: true, others: others, equipment: equipment, open: open)
+        NavigationSplitView {
+            FilteredEquipment(isAvailable: true, others: others, open: $open)
+                .navigationTitle("器材")
+        } detail: {
+            if let item = SampleData.equipment.first(where: { $0.id == open }) {
+                EquipmentDetail(item: item) { _, _ in }
+            } else {
+                NoSelection("未選取器材")
+            }
+        }
+        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
+        .onChange(of: width, initial: true) {
+            if width == .regular, open == nil { open = SampleData.equipment.first?.id }
         }
     }
 }

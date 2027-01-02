@@ -43,7 +43,7 @@ private struct NoticeKinds: View {
             Section {
                 Notice(
                     "借用紀錄", state: "尚未同步", message: "昨天之後的借用還沒存到伺服器。",
-                    retry: { try? await Task.sleep(for: .seconds(5)) }
+                    retry: { try? await Task.sleep(for: .seconds(2)) }
                 )
             }
             Section {

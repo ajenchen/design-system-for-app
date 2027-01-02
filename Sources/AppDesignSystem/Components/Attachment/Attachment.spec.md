@@ -27,16 +27,14 @@ List {
     Section("照片") {
         AddPhotosMenu("加入照片", remaining: 5 - photos.count) { … }
     }
-    if !photos.isEmpty {   // 沒有照片時整段不放，不然會多一列空的
-        Section {
-            AttachmentGrid {
-                ForEach(photos) { photo in
-                    AttachmentThumbnail(photo.name, status: photo.status, remove: { … }) { photo.image }
-                }
+    Section {
+        AttachmentGrid {
+            ForEach(photos) { photo in
+                AttachmentThumbnail(photo.name, status: photo.status, remove: { … }) { photo.image }
             }
         }
-        .listSectionSpacing(.photos)   // TestFlight 的照片也靠近那一列
     }
+    .listSectionSpacing(.photos)   // TestFlight 的照片也靠近那一列
 }
 .quickLookPreview($preview, in: urls)
 .undoButton($undos) { EditListButton() }

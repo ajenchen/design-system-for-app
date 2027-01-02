@@ -73,11 +73,7 @@ struct ReportsList: View {
                         reports.removeAll { $0.id == report.id }
                         open = nil
                     }
-                } begin: {
-                    unasked = nil
-                    column = .detail
                 }
-                .id(open)
             } else {
                 NoSelection("未選取通報")
             }
@@ -85,8 +81,6 @@ struct ReportsList: View {
         // Beside the list its first row is open. Where the pages come one after the other, people start with the list: nothing
         // is open there, because iOS shows the page of an open row that somebody taps without giving that row to `rows`.
         .onChange(of: width, initial: true) {
-            // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
-            if width == .compact { visibility = .doubleColumn }
             if width == .regular, open == nil {
                 unasked = shown.first?.id
                 open = unasked
@@ -118,10 +112,9 @@ struct ReportsList: View {
         .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         .saysHowManyFound(shown.map(\.id), isSearching: !query.isEmpty)
         .searchable(text: $query, prompt: "搜尋通報")
+        // On iPad the field above the list stays, so whoever searches now has chosen only what they still see.
         .toolbar(removing: isEditing ? .search : nil)
-        // Nobody can change what they no longer see. While they choose, a row can go because of the field above the list on
-        // iPad, of the page beside it and of the undo button.
-        .onChange(of: shown.map(\.id)) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
+        .onChange(of: query) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
         .onChange(of: editMode) { if !isEditing { chosen = [] } }
         .undoButton($undos) {
             EditListButton()
@@ -218,8 +211,6 @@ struct ReportsList: View {
 private struct ReportPage: View {
     let report: Report
     let delete: () -> Void
-    /// Somebody does something here, so the page stays when they fold the phone.
-    let begin: () -> Void
 
     @State private var asks = false
 
@@ -236,10 +227,7 @@ private struct ReportPage: View {
                 )
             }
             Section {
-                Button(role: .destructive) {
-                    begin()
-                    asks = true
-                } label: {
+                Button(role: .destructive) { asks = true } label: {
                     // As wide as the row, so that the question stands above the row and not at the words.
                     Text("刪除通報").frame(maxWidth: .infinity, alignment: .leading)
                 }

@@ -83,9 +83,7 @@ private struct FilterButtons: View {
     @State private var filter = FilterQuery([FilterCondition("status", .equalTo, .anyOf(["可借用"]))])
     @State private var isShown = false
 
-    private var found: [Equipment] {
-        SampleData.equipment.filter { filter.matches($0, EquipmentFields.usual, today: SampleData.today) }
-    }
+    private var found: [Equipment] { SampleData.equipment.filter { filter.matches($0, EquipmentFields.usual) } }
 
     var body: some View {
         NavigationStack {

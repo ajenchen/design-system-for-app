@@ -86,8 +86,7 @@ private struct RemoveButton: View {
 
 /// A small title with something else beside it.
 private struct BorrowedItem: View {
-    /// From the start, because iOS 27.3 misses what changes as the page appears and is read only there: Undo.spec.md.
-    @State private var isReturned = true
+    @State private var isReturned = false
     @State private var undos = Undos()
     @State private var path = [SampleData.equipment[2]]
 
