@@ -21,7 +21,7 @@
 ## 何時不用
 
 - 沒有網路，但有存過的資料 → 留著內容，標題下面一行說沒有連線、是什麼時候的資料：`.navigationSubtitle("離線 · \(saved.formatted(.relative(presentation: .named)))更新")`。[Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)：「you could show cached or placeholder data and a nonintrusive label that describes the problem」。
-- 內容還在，頁面自己做的事失敗了，例如無法同步 → 留著內容，用 `Notice`；人按下去的失敗了，例如送出 → 見 Alert 規格。[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「display it as close to the problem as possible」。
+- 內容還在，頁面自己做的事失敗了，例如無法同步 → 留著內容，用 `Notice`；人按下去的失敗了，例如送出 → 見 Alert 規格的「選哪一種」。[Writing](https://developer.apple.com/design/human-interface-guidelines/writing)：「display it as close to the problem as possible」。
 - 表單送出了 → 關掉面板，新的那一筆出現在畫面上，跟「行事曆」（`calendar-saved` 的畫面）和「聯絡人」（`contacts-new-saved` 的畫面）一樣，不另外給一頁「完成了」。
 - 一台裝置輪流用的，例如櫃台的平板 → 送出以後換成一頁「已留下電話」和一顆「完成」，因為他看不到新的那一筆（[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「When it makes sense, confirm that a significant action or task has completed」）。按了「完成」就回到第一頁，打過的字、選過的、搜尋過的都清掉，也不能返回，下一個人才看不到。沒有人動時先問還在不在，沒有回答才這樣清掉，等多久問使用者（[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Minimize use of time-boxed interface elements」）。
 - 剛做完一件事 → 不用說，[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)：「they only need to know when it doesn’t」。要能還原用 `Undo`。
