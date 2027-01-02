@@ -16,6 +16,24 @@ extension View {
     func heightFollowsWidth() -> some View { modifier(HeightFollowsWidth()) }
 }
 
+@MainActor
+enum LineTrace {
+    static let began = Date.now
+    static var lines: [String] = []
+    static var height: CGFloat = 0
+
+    static func say(_ line: String) {
+        lines.append(String(format: "%.2f ", Date.now.timeIntervalSince(began)) + line)
+        window?.accessibilityIdentifier = lines.suffix(60).joined(separator: " | ")
+    }
+
+    static var window: UIWindow? {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+    }
+
+    static var isTurning: Bool { window?.rootViewController?.transitionCoordinator != nil }
+}
+
 private struct HeightFollowsWidth: ViewModifier {
     @State private var width: CGFloat = 0
     @State private var counted: CGFloat = 0
@@ -24,11 +42,26 @@ private struct HeightFollowsWidth: ViewModifier {
         // More lines than anybody writes.
         content
             .lineLimit(1...(10_000 + Int(counted)))
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: {
+                if $0.width != width || $0.height != LineTrace.height { LineTrace.say("size \($0), turning \(LineTrace.isTurning)") }
+                width = $0.width
+                LineTrace.height = $0.height
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { _ in
+                LineTrace.say("keyboard will")
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)) { _ in
+                LineTrace.say("keyboard did")
+            }
             .task(id: width) {
-                // Counted while the page still goes to the other display, a field that somebody writes in keeps its lines.
-                try? await Task.sleep(for: .seconds(0.5))
-                if !Task.isCancelled { counted = width }
+                for time in 1...8 {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    guard !Task.isCancelled else { return LineTrace.say("cancelled at \(time)") }
+                    let before = LineTrace.height, isTurning = LineTrace.isTurning
+                    counted = width + CGFloat(time)
+                    try? await Task.sleep(for: .seconds(0.1))
+                    LineTrace.say("count \(time) for \(Int(width)): \(before) to \(LineTrace.height), turning \(isTurning)")
+                }
             }
             // Or the row of a list keeps the height it had, and the field fills it.
             .fixedSize(horizontal: false, vertical: true)

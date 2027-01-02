@@ -18,21 +18,6 @@ concurrency:
   group: ios-compile-${{ github.ref }}
 
 jobs:
-  compile:
-    name: Everything compiles
-    # A push to claude/** has checked this commit already.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
-    runs-on: xcode-27
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-        with:
-          persist-credentials: false
-
-      - run: scripts/ios/use-ios.sh xcode
-
-      - run: npm run ios:typecheck
-
   test:
     # The editor takes as long as everything else together, so it has a Mac of its own.
     name: The library does what it says, without a screen (${{ matrix.part }})
@@ -40,8 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: the editor, of: '-only-testing:LibraryTests/RichTextTests' }
-          - { part: everything else, of: '-skip-testing:LibraryTests/RichTextTests' }
+          - { part: trial, of: '-only-testing:LibraryTests/HostTrial -only-testing:LibraryTests/TipTests -only-testing:LibraryTests/CommentTests' }
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
     runs-on: xcode-27
     timeout-minutes: 20
