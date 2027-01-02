@@ -16,22 +16,76 @@ extension View {
     func heightFollowsWidth() -> some View { modifier(HeightFollowsWidth()) }
 }
 
+@MainActor
+enum LineTrace {
+    static let began = Date.now
+    static var lines: [String] = []
+    /// 0: once half a second after the last width, as until now. 1: once after half a second without another width and without
+    /// a movement of the keyboard. 2: four times.
+    static let way: Int = {
+        let way = UserDefaults.standard.integer(forKey: "LineTrace.way")
+        UserDefaults.standard.set((way + 1) % 3, forKey: "LineTrace.way")
+        return way
+    }()
+
+    static func say(_ line: String) {
+        lines.append(String(format: "%.2f ", Date.now.timeIntervalSince(began)) + line)
+        window?.accessibilityIdentifier = "way \(way) | " + lines.suffix(40).joined(separator: " | ")
+    }
+
+    static var window: UIWindow? {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+    }
+}
+
+@MainActor
+private final class Seen {
+    var height: CGFloat = 0
+    var moved = Date.distantPast
+    let name = String(UUID().uuidString.prefix(3))
+}
+
 private struct HeightFollowsWidth: ViewModifier {
     @State private var width: CGFloat = 0
     @State private var counted: CGFloat = 0
+    @State private var seen = Seen()
 
     func body(content: Content) -> some View {
         // More lines than anybody writes.
         content
             .lineLimit(1...(10_000 + Int(counted)))
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: {
+                if $0.width != width || $0.height != seen.height { LineTrace.say("\(seen.name) \(Int($0.width))x\(Int($0.height))") }
+                width = $0.width
+                seen.height = $0.height
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)) { _ in
+                seen.moved = .now
+                LineTrace.say("\(seen.name) keyboard did")
+            }
             .task(id: width) {
-                // Counted while the page still goes to the other display, a field that somebody writes in keeps its lines.
-                try? await Task.sleep(for: .seconds(0.5))
-                if !Task.isCancelled { counted = width }
+                switch LineTrace.way {
+                case 0:
+                    try? await Task.sleep(for: .seconds(0.5))
+                    if !Task.isCancelled { count(0) }
+                case 1:
+                    repeat { try? await Task.sleep(for: .seconds(0.5)) } while !Task.isCancelled && Date.now < seen.moved + 0.5
+                    if !Task.isCancelled { count(0) }
+                default:
+                    for time in 1...4 {
+                        try? await Task.sleep(for: .seconds(0.5))
+                        guard !Task.isCancelled else { return }
+                        count(time)
+                    }
+                }
             }
             // Or the row of a list keeps the height it had, and the field fills it.
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func count(_ more: Int) {
+        LineTrace.say("\(seen.name) counts \(more) for \(Int(width)), is \(Int(seen.height))")
+        counted = width + CGFloat(more)
     }
 }
 
