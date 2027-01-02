@@ -91,13 +91,22 @@ function modifiersBehind(code, at) {
   }
   return names
 }
+/** The views that are chosen from outside: in `Button { … } label: { DayNumber(isChosen: isOn) }.accessibilityAddTraits(…)` the button says so. */
+const chosenOutside = (sources) => new Set(sources.flatMap(({ text, whole = text }) => {
+  const code = bare(whole)
+  return [...code.matchAll(/(?<![\w.])[A-Z]\w*(?=\s*[({])/g)].flatMap(({ index, 0: name }) => {
+    const { parts, end } = partsOfCall(code, index + name.length)
+    if (!modifiersBehind(code, end).some(({ name, given }) => name === 'accessibilityAddTraits' && given.includes('.isSelected'))) return []
+    return [name, ...parts.flatMap(({ text }) => text.match(/(?<![\w.])[A-Z]\w*(?=\s*\()/g) ?? [])]
+  })
+}))
 const onlyPicture = /^(?:Image|[HVZ]Stack|Group|Color|Circle|Capsule|Rectangle|RoundedRectangle|Spacer)$/
 
 /**
  * What a page or a control needs as a whole, so that no line alone shows it: what iOS does with a bar at the bottom (Layout.spec.md,
  * NavigationBar.spec.md, Search.spec.md), with a tip in the title bar (Tip.spec.md) or with a swipe (Menu.spec.md), and what VoiceOver does not hear. A specification teaches each half, so this too reads the code as it was before `withoutTaught`.
  */
-function missing(text) {
+function missing(text, outside) {
   const [code, spoken] = [bare(text), said(text)]
   return blocksOf(code).filter(({ around }) => around.length === 0).flatMap(({ opener, at: start, inner }) => {
     const words = spoken.slice(start, start + inner.length)
@@ -129,7 +138,7 @@ function missing(text) {
       if (!modifiersBehind(inner, end).some((one) => one.name === 'accessibilityIgnoresInvertColors')) found.push([index, '反轉顏色時，照片會變成底片：加 .accessibilityIgnoresInvertColors()'])
     }
     const chosen = places(/\blet is(?:Chosen|Selected|Checked): Bool\b|\? "[\w.]*(?:checkmark|circle\.fill)[\w.]*" : "(?:circle|square)?"/g, words)[0]
-    if (chosen && /:[^{]*\bView\b/.test(opener) && !/\.isSelected\b|\.accessibilityValue\(|(?<![\w.])(?:Toggle|Picker)\(/.test(inner)) found.push([chosen.index, '看得到有沒有選，旁白聽不到：加 .accessibilityAddTraits(.isSelected)'])
+    if (chosen && /:[^{]*\bView\b/.test(opener) && !/\.isSelected\b|\.accessibilityValue\(|(?<![\w.])(?:Toggle|Picker)\(/.test(inner) && !outside.has(/\bstruct (\w+)/.exec(opener)?.[1])) found.push([chosen.index, '看得到有沒有選，旁白聽不到：加 .accessibilityAddTraits(.isSelected)'])
     return found.map(([index, fault]) => ({ index: lineAt(text, start + index), fault }))
   })
 }
@@ -140,7 +149,7 @@ function missing(text) {
  * what an example has around it and nobody sees as its code.
  */
 export function faultsInSwift(sources, hasReason) {
-  const stay = keysThatStay(sources)
+  const [stay, outside] = [keysThatStay(sources), chosenOutside(sources)]
   return sources.flatMap(({ file, text, whole = text, isShown = () => true }) => {
     const lines = text.split('\n')
     const code = said(text)
@@ -151,7 +160,7 @@ export function faultsInSwift(sources, hasReason) {
     const isDrawn = (index) => drawings.some(({ from, to }) => from <= index && index <= to)
     const found = chosen.flatMap(([rule, fault, more]) => [...new Set([...code.matchAll(rule)].map(({ index, 0: found }) => lineAt(text, index + found.search(/\S/))))].map((index) => ({ file, index, fault, ...more })))
     const stays = stay.filter((one) => one.file === file).map((one) => ({ ...one, fault: '數字鍵盤沒有收起來的鍵：`Form` 加 `.scrollDismissesKeyboard(.immediately)`' }))
-    return [...[...found, ...stays].filter(({ index }) => !isDrawn(index)), ...missing(whole).map((one) => ({ file, ...one }))]
+    return [...[...found, ...stays].filter(({ index }) => !isDrawn(index)), ...missing(whole, outside).map((one) => ({ file, ...one }))]
       .filter(({ index }) => !isReasoned(index) && isShown(lines.slice(index, index + 2).join('\n')))
   })
 }

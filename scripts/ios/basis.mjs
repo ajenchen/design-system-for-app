@@ -512,6 +512,7 @@ function selftest() {
   const link = '[Lists](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)'
   const known = { measure: readMeasures()[0].id, test: 'testWordsOfItemRow', screen: 'calendar-new', walk: 'system-screens-history', example: recordings[0].name }
   const page = (code) => `struct Page: View { var body: some View { ${code} } }`
+  const day = 'struct Day: View { let isChosen: Bool; var body: some View { Text("一").bold(isChosen) } }'
   const table = (row, above = '') => [spec, `# Example\n\n## 規則\n\n${above}\n\n| 項目 | 規則 |\n|---|---|\n${row}\n\n## 參考\n\n- ${link}`]
   const isRight = [
     ['number keys that go when somebody scrolls', [swift, 'struct Page: View { var body: some View { Form { NumberFieldRow("名額", value: $seats) }.scrollDismissesKeyboard(.immediately) } }']],
@@ -543,6 +544,7 @@ function selftest() {
       'List {}.searchable(text: $query).toolbar { DefaultToolbarItem(kind: .search, placement: .bottomBar)\nToolbarItem(placement: .bottomBar) { plus } }', 'Button("借用", systemImage: "plus") {}', 'Button { borrow() } label: { Image(systemName: "plus") }.accessibilityLabel("借用")',
       'Button { borrow() } label: { HStack { Image(systemName: "plus"); Text("借用") } }', 'Button("鏡頭") {}.accessibilityAddTraits(isOn ? .isSelected : [])\nImage(systemName: isOn ? "checkmark.circle.fill" : "circle")', 'image.resizable().scaledToFill().accessibilityIgnoresInvertColors()\nImage(systemName: "drop").resizable().scaledToFit()',
       'List { Button("地點", systemImage: "mappin") {}.popoverTip(tip) }.toolbar { Button {} label: { Image(systemName: "mappin") }.accessibilityLabel("地點").popoverTip(tip) }'].map((code) => [code, [swift, page(code)]]),
+    ['a button says that what is in it is chosen', [swift, `${day}\n${page('Button {} label: { HStack { Day(isChosen: isOn) } }.accessibilityAddTraits(isOn ? .isSelected : [])')}`]],
     ['a finger that counts from the window', [uiTest, 'app.window.swipeUp()\nlet edge = app.window.frame.width']],
     ['a word not to use', [spec, '## 參考\n\n| 用 | 不用 |\n|---|---|\n| 顯示較多 | 顯示更多 |']],
   ]
@@ -593,6 +595,7 @@ function selftest() {
       [page('List {}.toolbar { ToolbarItem { Button("地點", systemImage: "mappin") {}.popoverTip(tip) } }'), '標題列上這樣寫，提示不會出現'],
       ...['.swipeActions { Button("移除", role: .destructive) {} }', '.swipeActions(edge: .leading) { QueueButton() }', '.onDelete { remove($0) }'].map((code) => [page(`List { row${code} }`), '只有滑得到']),
       [page('Button { } label: { Label("鏡頭", systemImage: isOn ? "checkmark.circle.fill" : "circle") }'), '看得到有沒有選'], ['struct Row: View { let isChosen: Bool; var body: some View { Text("鏡頭").bold(isChosen) } }', '看得到有沒有選'],
+      [`${page('Button {} label: { Day(isChosen: isOn) }; Button("鏡頭") {}.accessibilityAddTraits(isOn ? .isSelected : [])')}\n${day}`, '看得到有沒有選'],
     ].map(([code, fault]) => [code, [swift, code], code.split('\n').length, fault]),
     ...['news.app.swipeUp()', 'app.coordinate(withNormalizedOffset: .zero).tap()', 'let edge = app.frame.width'].map((code) => [code, [uiTest, code], 1, '從 app 算']),
   ]
