@@ -11,7 +11,8 @@ enum UndoExamples: ExampleSet {
         case "searching": Searching(keepsBar: true)
         case "searching-ios": Searching(keepsBar: false)
         case "sheet": LoanSheet()
-        case "behind-sheet": BehindSheet()
+        case "behind-sheet": BehindRules(fillScreen: false)
+        case "behind-full-screen": BehindRules(fillScreen: true)
         default: MissingExample(id: id)
         }
     }
@@ -178,8 +179,11 @@ private struct LoanSheet: View {
     }
 }
 
-/// Something was taken out, and then a sheet covers the list.
-private struct BehindSheet: View {
+/// Something was taken out, and then something else covers the list.
+private struct BehindRules: View {
+    /// Instead of a sheet.
+    let fillScreen: Bool
+
     @State private var items = SampleData.equipment.filter { $0.id != "projector" }
     @State private var undos: [Undo] = []
     @State private var showsRules = false
@@ -193,16 +197,19 @@ private struct BehindSheet: View {
             .navigationTitle("喜好項目")
             .undoButton($undos)
         }
-        .sheet(isPresented: $showsRules) {
-            NavigationStack {
-                List { Text("一次最多借7天，逾期每天扣\(SampleData.price(50))。") }
-                    .navigationTitle("借用規則")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button(role: .close) { showsRules = false } }
-                    }
-            }
-        }
+        .sheet(isPresented: Binding { showsRules && !fillScreen } set: { showsRules = $0 }) { rules }
+        .fullScreenCover(isPresented: Binding { showsRules && fillScreen } set: { showsRules = $0 }) { rules }
         .onAppear { undos = [Undo("移除") { items = SampleData.equipment }] }
+    }
+
+    private var rules: some View {
+        NavigationStack {
+            List { Text("一次最多借7天，逾期每天扣\(SampleData.price(50))。") }
+                .navigationTitle("借用規則")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(role: .close) { showsRules = false } }
+                }
+        }
     }
 }

@@ -77,18 +77,22 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(state.waitForExistence(timeout: 5), "The page says what was taken back")
     }
 
-    /// What a sheet covers does not change behind it.
-    func testNothingIsTakenBackBehindASheet() throws {
-        try open("behind-sheet")
+    /// What something covers does not change behind it.
+    func testNothingIsTakenBackBehindASheet() throws { try takeBackBehindTheRules(on: "behind-sheet") }
+
+    func testNothingIsTakenBackBehindAFullScreen() throws { try takeBackBehindTheRules(on: "behind-full-screen") }
+
+    private func takeBackBehindTheRules(on example: String) throws {
+        try open(example, devices: ["ipad"])
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
         app.buttons["查看借用規則"].firstMatch.tap()
-        let sheet = app.navigationBars["借用規則"].firstMatch
-        XCTAssertTrue(sheet.waitForExistence(timeout: 10), "The sheet")
+        let rules = app.navigationBars["借用規則"].firstMatch
+        XCTAssertTrue(rules.waitForExistence(timeout: 10), "The rules")
         app.typeKey("z", modifierFlags: .command)
         shake()
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "iOS asks nothing about the page behind")
-        sheet.buttons.firstMatch.tap()
-        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "The sheet is gone")
+        rules.buttons.firstMatch.tap()
+        XCTAssertTrue(rules.waitForNonExistence(timeout: 10), "The rules are gone")
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "Nothing was taken back behind it")
         let row = app.staticTexts["投影機"].firstMatch
         XCTAssertFalse(row.exists, "Nothing came back behind it")
