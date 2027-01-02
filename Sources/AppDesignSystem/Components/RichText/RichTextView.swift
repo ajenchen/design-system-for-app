@@ -261,6 +261,38 @@ final class TextView: UITextView {
 
     // MARK: Undo
 
+    func trial(_ what: String) { RichTextTrial.say(what, in: self) }
+
+    override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
+        trial("marks \(markedText.debugDescription) \(selectedRange)")
+        super.setMarkedText(markedText, selectedRange: selectedRange)
+        trial("has marked")
+    }
+
+    override func unmarkText() {
+        trial("unmarks")
+        super.unmarkText()
+        trial("has unmarked")
+    }
+
+    override func insertText(_ text: String) {
+        trial("inserts \(text.debugDescription)")
+        super.insertText(text)
+        trial("has inserted")
+    }
+
+    override func replace(_ range: UITextRange, withText text: String) {
+        trial("replaces \(text.debugDescription)")
+        super.replace(range, withText: text)
+        trial("has replaced")
+    }
+
+    override func deleteBackward() {
+        trial("deletes")
+        super.deleteBackward()
+        trial("has deleted")
+    }
+
     /// iOS takes back what it has done in the text itself, and stops the app when the text is not as it was after that. So
     /// what we do takes the whole text along, and what iOS does not take back exactly we do ourselves.
     ///
@@ -271,6 +303,7 @@ final class TextView: UITextView {
     ///   - isNext: Whether it is taken back together with what iOS has just done or does next.
     ///   - before: The text that comes back then, when it has changed already.
     func change(isNext: Bool = false, from before: Moment? = nil, _ edit: () -> Void) {
+        trial("ours, isNext \(isNext)")
         if !isNext, let undoManager, undoManager.groupingLevel == 1, !undoManager.isUndoing, !undoManager.isRedoing {
             undoManager.endUndoGrouping()
             undoManager.beginUndoGrouping()
@@ -280,6 +313,7 @@ final class TextView: UITextView {
         undoManager?.registerUndo(withTarget: words) { [weak self, words] _ in
             guard let self else { return }
             let all = NSRange(location: 0, length: textStorage.length)
+            trial("ours goes back to \(words.string.debugDescription)")
             change { self.put(words, in: all, cursor: cursor, look: look) }
             if RichTextTrial.isOld { delegate?.textViewDidChange?(self) }
         }
@@ -403,12 +437,14 @@ final class RichTextModel: NSObject {
     func use(_ view: TextView) {
         self.view = view
         text = nil
+        RichTextTrial.watch(view)
         isRewritten = false
         dragged = nil
     }
 
     func show(_ new: AttributedString, at category: UIContentSizeCategory) {
         guard let view, new != text || category != size.preferredContentSizeCategory else { return }
+        view.trial("shows \(String(new.characters).debugDescription)")
         size = UITraitCollection(preferredContentSizeCategory: category)
         let shown = new.shown(at: size)
         let isOther = new != text
@@ -735,6 +771,7 @@ extension RichTextModel: UITextViewDelegate {
     /// What touches one line is left to iOS. Of several lines it does not give back which list each of them was in: there
     /// Return, Delete and Cut are ours, and what is typed or pasted takes the text along as it was.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
+        view?.trial("asks \(words) \(typed.debugDescription)")
         guard let view, view.markedTextRange == nil, !isStep, !isPaste, !isRewritten else { return true }
         if typed == "\n", view.typingAttributes.list != nil {
             // Return ends the list in an item without words, and begins the next item everywhere else.
@@ -780,6 +817,7 @@ extension RichTextModel: UITextViewDelegate {
     /// nobody has written: told of it, the app gives it back, and then iOS has no step left in the middle of one and stops
     /// the app. So `stepEnds` tells it.
     func textViewDidChange(_ view: UITextView) {
+        self.view?.trial("changed")
         guard let view = self.view, !isRewritten else { return }
         if RichTextTrial.isOld {
             oldTextViewDidChange(view)
@@ -825,6 +863,7 @@ extension RichTextModel: UITextViewDelegate {
         guard new != text else { return }
         text = new
         store(new)
+        view?.trial("stores \(String(new.characters).debugDescription)")
     }
 
     func textViewWritingToolsWillBegin(_ textView: UITextView) {
@@ -985,11 +1024,4 @@ extension RichTextModel: UITextDropDelegate {
         }
         textViewDidChange(view)
     }
-}
-
-/// Trial, not for the work branch.
-@MainActor
-enum RichTextTrial {
-    /// Whether the app is told of a text that is only half taken back, as before.
-    static var isOld = false
 }

@@ -228,7 +228,9 @@ private struct TextOfSystem: UIViewRepresentable {
     let text: (UIFont) -> NSAttributedString
 
     func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
+        let view = RichTextTrialPlain()
+        RichTextTrial.watch(view)
+        view.delegate = view
         view.isEditable = isEditable
         view.isScrollEnabled = false
         view.backgroundColor = .clear
