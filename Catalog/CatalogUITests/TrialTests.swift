@@ -95,6 +95,36 @@ final class TrialTests: XCTestCase {
         try recorder.finish()
     }
 
+    /// A tap of the test on a row that is off the screen: the framework brings it back first. In a list of iOS alone, below
+    /// segments of iOS, below ours, and on the page where such a tap went nowhere.
+    func testOffscreen() throws {
+        try XCTSkipUnless(ScreenRecorder.isWanted("trial-offscreen", devices: ["ipad", "duo", "duo-folded"]), "Not this run")
+        recorder = try ScreenRecorder("trial-offscreen", scene: "trial/bar-none")
+        for scene in ["trial/bar-none", "trial/bar-native", "trial/bar-ours", "trial/read-only"] {
+            for round in 1...3 {
+                try open(scene)
+                let isApp = scene == "trial/read-only"
+                let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", isApp ? "負責人" : "列20")).firstMatch
+                for _ in 0..<12 where !row.exists || row.frame.minY > -20 { drag(by: !row.exists || row.frame.minY > 200 ? -0.3 : -0.1) }
+                let before = row.exists ? row.frame : .zero
+                try? FileManager.default.removeItem(at: log)
+                row.tap()
+                wait(3)
+                let came = isApp ? !app.segment("詳細資訊").exists : app.staticTexts["頁20"].firstMatch.exists
+                print("TRIAL \(scene) \(round): off the screen at \(before), came \(came), row now \(row.exists ? row.frame : .zero)")
+                let lines = ((try? String(contentsOf: log, encoding: .utf8)) ?? "").components(separatedBy: "\n")
+                for line in lines where line.contains("TOUCH") { print("LOG " + line) }
+            }
+        }
+        try recorder.finish()
+    }
+
+    private func drag(by way: CGFloat) {
+        let start = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.7))
+        let end = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.7 + way))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
     /// What iOS says about a row with an arrow, with a grip, without either, and about its ground behind a menu: in each kind
     /// of list, upright and on its side, before, while and after it is edited.
     func testMarks() throws {

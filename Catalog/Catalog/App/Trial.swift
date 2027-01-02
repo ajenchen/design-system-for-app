@@ -1,6 +1,7 @@
 import AppDesignSystem
 import SwiftUI
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// Trial: the list of the sample product beside a page, built with more and more of what the product has, to see from
 /// which part on the ground of the open row stays behind when an iPad is turned.
@@ -252,6 +253,9 @@ enum TrialProbe {
     static func watch() async {
         guard let folder else { return }
         last = ""
+        for window in scenes.flatMap(\.windows) where !(window.gestureRecognizers ?? []).contains(where: { $0 is TouchLog }) {
+            window.addGestureRecognizer(TouchLog())
+        }
         for scene in scenes { change(scene, "large") }
         while !Task.isCancelled {
             let request = folder.appending(path: "trial-command.txt")
@@ -380,5 +384,34 @@ enum TrialProbe {
     private static func keys(_ layer: CALayer) -> String {
         let keys = layer.animationKeys() ?? []
         return keys.isEmpty ? "" : "moving " + keys.joined(separator: "+")
+    }
+}
+
+/// Trial: writes down where and when a finger arrives, and what the list under it does at that moment. It takes nothing.
+final class TouchLog: UIGestureRecognizer {
+    convenience init() {
+        self.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesEnded = false
+    }
+
+    override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { tell("began", touches) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { tell("ended", touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { tell("cancelled", touches) }
+
+    private func tell(_ what: String, _ touches: Set<UITouch>) {
+        guard let window = view, let touch = touches.first else { return }
+        let point = touch.location(in: window)
+        var under = touch.view
+        while let current = under, !(current is UIScrollView) { under = current.superview }
+        var list = "no list"
+        if let scroll = under as? UIScrollView {
+            let shown = scroll.layer.presentation()?.bounds.minY ?? 0
+            list = "list at \(scroll.contentOffset.y), shown \(shown), dragging \(scroll.isDragging), slowing \(scroll.isDecelerating)"
+                + ", moving \(scroll.layer.animationKeys() ?? [])"
+        }
+        TrialLog.say("TOUCH \(what) at \(point.x), \(point.y) on \(touch.view.map { "\(type(of: $0))" } ?? "nothing"), \(list)")
     }
 }
