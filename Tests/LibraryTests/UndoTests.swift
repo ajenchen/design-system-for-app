@@ -227,7 +227,7 @@ final class UndoTests: XCTestCase {
                 [model.names, iOS.canUndo ? iOS.undoActionName : "", iOS.canRedo ? iOS.redoActionName : ""]
             }
             let expected = [step.names, step.back, step.again]
-            _ = Shown.waits(2) { now() == expected }
+            _ = Shown.waits { now() == expected }
             // What comes a moment too late counts too.
             Shown.wait(0.2)
             XCTAssertEqual(now(), expected, "\(step.what): the list, what iOS takes back, and what it does again")
@@ -287,7 +287,7 @@ final class UndoTests: XCTestCase {
             step()
             // What is done at first is done to a row that somebody sees.
             let isShown = ![0, 2, 5].contains(index)
-            _ = Shown.waits(2) { isAtTheTop() == isShown }
+            _ = Shown.waits { isAtTheTop() == isShown }
             Shown.wait(0.3)
             XCTAssertEqual(isAtTheTop(), isShown, "After step \(index)")
         }
@@ -385,7 +385,7 @@ final class UndoTests: XCTestCase {
             let model = Model("甲乙"), shown = try Shown(Covered(model: model))
             defer { shown.close() }
             try openAndClose(cover, of: model, in: shown) { model.remove("乙") }
-            let listens = Shown.waits(2) { shown.all(ShakeListener.Responder.self).contains(where: \.isFirstResponder) }
+            let listens = Shown.waits { shown.all(ShakeListener.Responder.self).contains(where: \.isFirstResponder) }
             XCTAssertTrue(listens, "\(cover): nobody is asked after a shake")
         }
     }
@@ -586,7 +586,7 @@ final class UndoTests: XCTestCase {
         ]
         for state in states {
             state.act()
-            _ = Shown.waits(2) { (try? symbol(in: shown)) == state.looks }
+            _ = Shown.waits { (try? symbol(in: shown)) == state.looks }
             XCTAssertEqual(try symbol(in: shown), state.looks, state.what)
         }
     }

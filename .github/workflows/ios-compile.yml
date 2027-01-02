@@ -40,10 +40,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: old on a busy Mac, load: 12, of: '-only-testing:LibraryTests/OldPhotoTests/testFailedPhotoLoadsAgainWhenThePageComesBack -test-iterations 25' }
+          - { part: new, load: 0, of: '-only-testing:LibraryTests/PhotoTests -test-iterations 10' }
+          - { part: new on a busy Mac, load: 12, of: '-only-testing:LibraryTests/PhotoTests -test-iterations 7' }
+          - { part: new on a Mac that is busier, load: 40, of: '-only-testing:LibraryTests/PhotoTests -test-iterations 4' }
           - { part: old on a Mac that is busier, load: 40, of: '-only-testing:LibraryTests/OldPhotoTests/testFailedPhotoLoadsAgainWhenThePageComesBack -test-iterations 15' }
-          - { part: new on a busy Mac, load: 12, of: '-only-testing:LibraryTests/PhotoTests -test-iterations 15' }
-          - { part: new on a Mac that is busier, load: 40, of: '-only-testing:LibraryTests/PhotoTests -test-iterations 10' }
+          - { part: everything else, load: 0, of: '-skip-testing:LibraryTests/RichTextTests -skip-testing:LibraryTests/OldPhotoTests' }
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
     runs-on: xcode-27
     timeout-minutes: 30

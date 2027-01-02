@@ -17,13 +17,9 @@ final class Shown {
     }
 
     private static func scene() throws -> UIWindowScene {
-        var scene: UIWindowScene?
-        for _ in 0..<1000 where scene?.activationState != .foregroundActive {
-            wait(0.01)
-            scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        }
-        if scene?.activationState != .foregroundActive { NSLog("TIMES not in front: \(scene?.activationState.rawValue ?? -9)") }
-        return try XCTUnwrap(scene)
+        func first() -> UIWindowScene? { UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first }
+        XCTAssertTrue(waits { first()?.activationState == .foregroundActive }, "The app is not in front")
+        return try XCTUnwrap(first())
     }
 
     /// Turns the phone. Turn it back before the next test.
@@ -47,12 +43,17 @@ final class Shown {
         Self.wait(0.2)
     }
 
-    static func wait(_ seconds: TimeInterval) { RunLoop.main.run(until: .now + seconds) }
+    static func wait(_ seconds: TimeInterval) { _ = waits(seconds) { false } }
 
-    /// Waits until it is so. A Mac in the cloud can stand still for half a minute, so only what never comes takes this long.
+    /// Waits until it is so. In steps, and not up to a time of the day: a Mac in the cloud can stand still for half a minute, and that
+    /// is only one step then.
     static func waits(_ seconds: TimeInterval = 60, until isSo: () -> Bool) -> Bool {
-        let end = Date.now + seconds
-        while !isSo(), Date.now < end { wait(0.05) }
+        let step = 0.05
+        var steps = (seconds / step).rounded(.up)
+        while steps > 0, !isSo() {
+            RunLoop.main.run(until: .now + step)
+            steps -= 1
+        }
         return isSo()
     }
 

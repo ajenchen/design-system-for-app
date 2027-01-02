@@ -22,8 +22,8 @@ final class OldPhotoTests: XCTestCase {
     func testStoppedPhotoLoadsAgain() throws {
         try each { view, name in
             let shown = try failed(.cancelled) { UIHostingController(rootView: view) }
-            XCTAssertTrue(Shown.waits(5) { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
-            Shown.wait(0.5)
+            XCTAssertTrue(OldShown.waits(5) { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
+            OldShown.wait(0.5)
             XCTAssertEqual(Server.asked, 2, "\(name): what is there is not asked for again")
             shown.close()
         }
@@ -33,13 +33,13 @@ final class OldPhotoTests: XCTestCase {
         try each { view, name in
             let shown = try failed(.timedOut) { UINavigationController(rootViewController: UIHostingController(rootView: view)) }
             let pages = try XCTUnwrap(shown.window.rootViewController as? UINavigationController)
-            Shown.wait(0.5)
+            OldShown.wait(0.5)
             XCTAssertEqual(Server.asked, 1, "\(name): as long as it is seen, it does not ask by itself")
             pages.pushViewController(UIViewController(), animated: false)
-            Shown.wait(0.5)
+            OldShown.wait(0.5)
             pages.popViewController(animated: false)
-            XCTAssertTrue(Shown.waits(5) { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
-            Shown.wait(0.5)
+            XCTAssertTrue(OldShown.waits(5) { Server.asked == 2 }, "\(name): asked \(Server.asked) times")
+            OldShown.wait(0.5)
             XCTAssertEqual(Server.asked, 2, "\(name): once is enough")
             shown.close()
         }
@@ -60,7 +60,7 @@ final class OldPhotoTests: XCTestCase {
             NSLog("TIMES opens")
             Server.fail(with: code)
             let shown = try Shown(page: page())
-            if Shown.waits(5, until: { Server.hasAnswered }) { return shown }
+            if OldShown.waits(5, until: { Server.hasAnswered }) { return shown }
             NSLog("TIMES no answer, closes")
             shown.close()
             NSLog("TIMES closed")
@@ -162,5 +162,16 @@ private enum Lag {
                 Thread.sleep(forTimeInterval: 0.1)
             }
         }
+    }
+}
+
+@MainActor
+private enum OldShown {
+    static func wait(_ seconds: TimeInterval) { RunLoop.main.run(until: .now + seconds) }
+
+    static func waits(_ seconds: TimeInterval, until isSo: () -> Bool) -> Bool {
+        let end = Date.now + seconds
+        while !isSo(), Date.now < end { wait(0.05) }
+        return isSo()
     }
 }

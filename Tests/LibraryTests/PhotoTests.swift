@@ -19,8 +19,8 @@ final class PhotoTests: XCTestCase {
         try each { view, name in
             let url = Server.newPicture(failsWith: .cancelled)
             let shown = try Shown(view(url).asksServer())
-            XCTAssertTrue(Shown.waits { Server.asked(for: url) == 2 }, "\(name): asked \(Server.asked(for: url)) times")
-            Shown.wait(0.5)
+            XCTAssertTrue(Shown.waits { Server.asked(for: url) >= 2 }, "\(name): asked \(Server.asked(for: url)) times")
+            Shown.wait(1.5)
             XCTAssertEqual(Server.asked(for: url), 2, "\(name): what is there is not asked for again")
             shown.close()
         }
@@ -37,10 +37,33 @@ final class PhotoTests: XCTestCase {
             pages.pushViewController(UIViewController(), animated: false)
             Shown.wait(0.5)
             pages.popViewController(animated: false)
-            XCTAssertTrue(Shown.waits { Server.asked(for: url) == 2 }, "\(name): asked \(Server.asked(for: url)) times")
-            Shown.wait(0.5)
+            XCTAssertTrue(Shown.waits { Server.asked(for: url) >= 2 }, "\(name): asked \(Server.asked(for: url)) times")
+            // Longer than the answer takes, so that nobody asks again meanwhile either.
+            Shown.wait(1.5)
             XCTAssertEqual(Server.asked(for: url), 2, "\(name): once is enough")
             shown.close()
+        }
+    }
+
+    /// One that never comes is not asked for again and again.
+    func testPhotoThatNeverComesIsLeftAlone() throws {
+        let failures: [(URLError.Code, Int)] = [(.cancelled, 2), (.timedOut, 1)]
+        for (failure, times) in failures {
+            try each { view, name in
+                let url = Server.newPicture(failsWith: failure, times: .max)
+                let pages = UINavigationController(rootViewController: UIHostingController(rootView: view(url).asksServer()))
+                let shown = try Shown(page: pages)
+                XCTAssertTrue(Shown.waits { Server.asked(for: url) >= times }, "\(name): asked \(Server.asked(for: url)) times")
+                Shown.wait(1.5)
+                XCTAssertEqual(Server.asked(for: url), times, "\(name), \(failure): while it is seen")
+                pages.pushViewController(UIViewController(), animated: false)
+                Shown.wait(0.5)
+                pages.popViewController(animated: false)
+                XCTAssertTrue(Shown.waits { Server.asked(for: url) > times }, "\(name): asked \(Server.asked(for: url)) times")
+                Shown.wait(1.5)
+                XCTAssertEqual(Server.asked(for: url), times + 1, "\(name), \(failure): when its page is back")
+                shown.close()
+            }
         }
     }
 
@@ -69,11 +92,12 @@ private extension View {
     }
 }
 
-/// Fails once for each picture, and has it from then on. Each has an address of its own, so that what an earlier page still asks for
-/// does not count for the next one.
+/// Fails at once the first time, and has the picture from then on, after a second. Each picture has an address of its own, so that
+/// what an earlier page still asks for does not count for the next one.
 private final class Server: URLProtocol {
     private struct State {
         let failure: URLError.Code
+        let failures: Int
         var asked = 0
         var hasAnswered = false
     }
@@ -81,6 +105,8 @@ private final class Server: URLProtocol {
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [Server.self]
+        // So that only this server says that it failed.
+        configuration.timeoutIntervalForRequest = 3600
         return URLSession(configuration: configuration)
     }()
     private static let states = OSAllocatedUnfairLock(initialState: [URL: State]())
@@ -92,40 +118,52 @@ private final class Server: URLProtocol {
             """
     )
 
-    static func newPicture(failsWith failure: URLError.Code) -> URL? {
+    static func newPicture(failsWith failure: URLError.Code, times failures: Int = 1) -> URL? {
         let url = URL(string: "https://photos.example/\(UUID().uuidString).png")
-        if let url { states.withLock { $0[url] = State(failure: failure) } }
+        if let url { states.withLock { $0[url] = State(failure: failure, failures: failures) } }
         return url
     }
 
-    static func asked(for url: URL?) -> Int { states.withLock { states in url.flatMap { states[$0]?.asked } ?? 0 } }
+    static func asked(for url: URL?) -> Int { state(of: url)?.asked ?? 0 }
     /// The answer has reached the one who asked.
-    static func hasAnswered(for url: URL?) -> Bool { states.withLock { states in url.flatMap { states[$0]?.hasAnswered } ?? false } }
+    static func hasAnswered(for url: URL?) -> Bool { state(of: url)?.hasAnswered ?? false }
+
+    private static func state(of url: URL?) -> State? {
+        guard let url else { return nil }
+        return states.withLock { $0[url] }
+    }
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host() == "photos.example" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        guard let url = request.url else { return }
         let failure: URLError.Code? = Self.states.withLock { states in
-            guard let url = request.url, let state = states[url] else { return nil }
             states[url]?.asked += 1
-            return state.asked == 0 ? state.failure : nil
+            return states[url].flatMap { $0.asked <= $0.failures ? $0.failure : nil }
         }
         if let failure {
             client?.urlProtocol(self, didFailWithError: URLError(failure))
-        } else if let url = request.url, let picture = Self.picture,
-                  let answer = HTTPURLResponse(
-                      url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "image/png"]
-                  ) {
-            client?.urlProtocol(self, didReceive: answer, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: picture)
-            client?.urlProtocolDidFinishLoading(self)
+        } else {
+            let modes: [RunLoop.Mode] = [.default, RunLoop.current.currentMode ?? .default]
+            perform(#selector(sendPicture), with: nil, afterDelay: 1, inModes: modes)
         }
     }
 
+    @objc private func sendPicture() {
+        guard let url = request.url, let picture = Self.picture,
+              let answer = HTTPURLResponse(
+                  url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "image/png"]
+              )
+        else { return }
+        client?.urlProtocol(self, didReceive: answer, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: picture)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
     override func stopLoading() {
-        Self.states.withLock { states in
-            if let url = request.url { states[url]?.hasAnswered = true }
-        }
+        NSObject.cancelPreviousPerformRequests(withTarget: self)
+        guard let url = request.url else { return }
+        Self.states.withLock { $0[url]?.hasAnswered = true }
     }
 }
