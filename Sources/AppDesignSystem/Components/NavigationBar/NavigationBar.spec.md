@@ -72,7 +72,7 @@ private func openFirst() {
 }
 ```
 
-- 一邊搜尋，一邊把 iPhone Duo 展開：旁邊自己打開的那一筆不收鍵盤。點了一列才收：在 `List(selection:)` 的 `set` 裡寫 `if new != selection { isTyping = false }`，不寫在 `.onChange(of: selection)`，那裡分不出是誰打開的（測試：testOpeningThePhoneKeepsTheKeyboard）。
+- 一邊搜尋，一邊把 iPhone Duo 展開：旁邊自己打開的那一筆不收鍵盤。點了一列才收，點的是已經開著的那一列也收：在 `List(selection:)` 的 `set` 裡寫 `isTyping = false`（`.searchFocused($isTyping)`，範例：`Search` 的 `scopes-beside`），不寫在 `.onChange(of: selection)`，那裡分不出是誰打開的（測試：testOpeningThePhoneKeepsTheKeyboard）。
 
 - 換了一組，打開的那一筆不在裡面，或清單是空的，就沒有打開任何一筆。內容那一欄只有一句話，底色跟打開一筆時一樣：`NoSelection("未選取器材")`，跟「聯絡人」的「未選取聯絡人」一樣（模擬器的畫面：`wide-contacts-list-chosen`；測試：testAnotherGroupOpensNothing）。搜尋和過濾只換清單，打開的那一筆留著（模擬器的畫面：`wide-contacts-search`、`wide-contacts-search-nothing`）。
 - 三欄的，一開始排清單和內容兩欄，第一欄由左上角的按鈕叫出來，選了以後收回去，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`、`wide-contacts-root-turned`、`wide-contacts-lists`、`wide-contacts-list-chosen`）。寫 `NavigationSplitView(columnVisibility: $visibility, …)`，`visibility` 一開始是 `.doubleColumn`，第一欄選了以後、變窄時各再設一次：直拿打開的 iPhone Duo，iOS 27.3 收起清單，摺起來再打開也不回來（測試：testListComesBackWhenThePhoneOpens）。不要寫 `.automatic`，它比 iOS 自己排的少一欄，打開的 iPhone Duo 看不到清單。

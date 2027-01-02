@@ -47,8 +47,8 @@ struct EquipmentLoanApp: View {
     /// The open row, as people choose it.
     private var row: Binding<Equipment.ID?> {
         Binding { selection } set: { new in
-            // Next to the list the keyboard would cover what was just opened.
-            if new != selection { isTyping = false }
+            // Next to the list the keyboard would cover what was just tapped, also when that is open already.
+            isTyping = false
             selection = new
         }
     }

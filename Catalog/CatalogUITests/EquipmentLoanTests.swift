@@ -162,7 +162,7 @@ final class EquipmentLoanTests: XCTestCase {
             try recorder.turnHinge(to: 0)
             try recorder.restart(scene: scene)
             app.search.startWriting()
-            app.searchFields.firstMatch.write("燈")
+            app.searchFields.firstMatch.write("補光燈")
             XCTAssertTrue(app.keyboards.firstMatch.exists, app.debugDescription)
             try recorder.turnHinge(to: 180)
             pause(3)
@@ -172,6 +172,11 @@ final class EquipmentLoanTests: XCTestCase {
         print("KEYBOARD iOS keeps it: \(isKeptByIOS), the app keeps it: \(isKept)")
         XCTAssertTrue(app.row("補光燈").exists, "The search is gone: \(app.debugDescription)")
         XCTAssertTrue(isKept || !isKeptByIOS, "The app takes the keyboard away")
+        // Whoever taps the row wants to see its page, also when it is open already.
+        if !isKept { app.searchFields.firstMatch.tap() }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        app.row("補光燈").tap()
+        XCTAssertTrue(becomesTrue(every: 0.5) { !app.keyboards.firstMatch.exists }, "The keyboard covers the page that somebody asked for")
     }
 
     /// 「歸還」 asks nothing, so one tap brings back all that was written.
