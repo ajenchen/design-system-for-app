@@ -878,7 +878,34 @@ final class TextBehaviourTests: XCTestCase {
                 sayTrial("tapped in the second line")
             }
         }
-        for name in cases.map(\.name) { print("TRIAL dropped, \(name): \(dropped[name] ?? [])") }
+        // What `testDraggedLinesAreTakenBack` drags: two items, far from both ends. Its first drag came to nothing once.
+        let lines = "the first drag of two items"
+        for round in 1...6 {
+            print("TRIAL === \(lines), \(round)")
+            try? FileManager.default.removeItem(atPath: "/tmp/drag-trial.log")
+            try lines.write(toFile: "/tmp/drag-trial-flags", atomically: true, encoding: .utf8)
+            try recorder.restart(scene: "RichText/empty")
+            let text = app.textViews["借用須知"]
+            begin(text, in: app)
+            app.typeText("手套\n雨衣\n鞋子\n帽子\n- 圍巾\n外套\n口罩")
+            pause(1)
+            app.typeKey(.upArrow, modifierFlags: .command)
+            for _ in 0..<4 { app.typeKey(.downArrow, modifierFlags: []) }
+            for _ in 0..<2 { app.typeKey(.downArrow, modifierFlags: .shift) }
+            pause(1)
+            let before = text.value as? String
+            sayTrial("selected")
+            place(CGVector(dx: 110, dy: 112), in: text).press(
+                forDuration: 1.2, thenDragTo: place(CGVector(dx: 150, dy: 50), in: text), withVelocity: .slow,
+                thenHoldForDuration: 1
+            )
+            pause(1)
+            let isDropped = text.value as? String != before
+            dropped[lines, default: []].append(isDropped)
+            sayTrial("dropped \(isDropped), \((text.value as? String).debugDescription)")
+            if !isDropped { try recorder.shoot("lines-\(round)") }
+        }
+        for name in cases.map(\.name) + [lines] { print("TRIAL dropped, \(name): \(dropped[name] ?? [])") }
     }
 
     private func sayTrial(_ what: String) {
