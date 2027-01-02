@@ -14,11 +14,12 @@ final class ThingTests: XCTestCase {
         ]
     }
 
-    /// The facts of one thing, and the mark of each comment below them.
+    /// The mark of each comment, and the facts of the thing above them.
     private func page(at offset: Double, marks: [Double] = []) -> [Thing] {
-        [("取件地點", 191.0), ("開放時間", 243), ("借用人", 295), ("歸還日", 503), ("用途", 555)].map { name, top in
-            Thing(label: name, frame: CGRect(x: 380, y: top + offset, width: 90, height: 22))
-        } + marks.map { Thing(label: "未讀", frame: CGRect(x: 360, y: $0, width: 11, height: 11)) }
+        marks.map { Thing(label: "未讀", frame: CGRect(x: 360, y: $0, width: 11, height: 11)) }
+            + [("取件地點", 191.0), ("開放時間", 243), ("借用人", 295), ("歸還日", 503), ("用途", 555)].map { name, top in
+                Thing(label: name, frame: CGRect(x: 380, y: top + offset, width: 90, height: 22))
+            }
     }
 
     /// The mark of the second row once counted as that of the first, and the list that stood still was scrolled.
