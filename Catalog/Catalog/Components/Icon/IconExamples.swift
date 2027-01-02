@@ -31,11 +31,12 @@ enum IconExamples: ExampleSet {
     private static let moreActions = [
         SymbolGroup("Apple的標準圖示", [
             ("搬移、檔案夾", "folder"), ("列印", "printer"), ("分享、輸出", "square.and.arrow.up"), ("日期", "calendar"),
+            ("帳號", "person.crop.circle"),
         ]),
         SymbolGroup("iOS的旁白唸的就是這個意思", [
             ("喜好項目", "star"), ("移除喜好項目", "star.slash"), ("通知", "bell"), ("關閉通知", "bell.slash"),
-            ("回覆", "arrowshape.turn.up.left"), ("帳號", "person.crop.circle"), ("連結", "link"),
-            ("項目符號列表", "list.bullet"), ("標示為已讀", "envelope.open"),
+            ("回覆", "arrowshape.turn.up.left"), ("連結", "link"), ("項目符號列表", "list.bullet"),
+            ("標示為已讀", "envelope.open"),
         ]),
     ]
 
@@ -51,7 +52,7 @@ enum IconExamples: ExampleSet {
 
     private static let things = [
         SymbolGroup("東西和人", [
-            ("一個人", "person"), ("很多人", "person.2"), ("候補", "person.badge.clock"), ("時間、紀錄", "clock"),
+            ("很多人", "person.2"), ("候補", "person.badge.clock"), ("時間、紀錄", "clock"),
             ("地點", "mappin.and.ellipse"), ("設定", "gearshape"), ("照片", "photo"), ("照片圖庫", "photo.on.rectangle"),
             ("電子郵件", "envelope"), ("訊息", "message"), ("留言", "text.bubble"), ("有新的通知", "bell.badge"),
         ]),
@@ -145,16 +146,13 @@ private struct SymbolsWithText: View {
                 Text("平常用外框，自己一列的狀態也是。灰色的字前面、有顏色的狀態符號，和已經開啟的開關用實心，例如右上角的喜好項目。分頁列和滑動按鈕會自己換成實心。")
             }
             Section("只有圖示") {
-                Text("右上角的喜好項目、分享和更多，每個人都認得，所以不放文字。旁白還是會讀出名稱。")
+                Text("標題列的按鈕只顯示圖示，例如右上角的喜好項目和分享。旁白還是會讀出名稱。")
             }
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Toggle("喜好項目", systemImage: isSaved ? "star.fill" : "star", isOn: $isSaved)
-                Button("分享", systemImage: "square.and.arrow.up") {}
-            }
-            MoreMenu {
-                Button("複製", systemImage: "plus.square.on.square") {}
+                ShareLink(item: "東館櫃台")
             }
         }
     }

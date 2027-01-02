@@ -39,7 +39,7 @@ private struct TabBadges: View {
                 .badge(3)
             Tab("訊息", systemImage: "message") { Color.clear }
                 .badge(128)
-            Tab("我的", systemImage: "person") { Color.clear }
+            Tab("我的", systemImage: "person.crop.circle") { Color.clear }
                 .badge(0)
         }
     }
