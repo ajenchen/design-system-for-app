@@ -199,8 +199,6 @@ struct ReportsList: View {
             reports.removeAll { chosen.contains($0.id) }
             editMode = .inactive
         }
-        // A step from before would bring them back.
-        undos = []
     }
 
     private func finish() {
