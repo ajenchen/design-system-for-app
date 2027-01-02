@@ -78,8 +78,27 @@ final class RowCellView: UIView {
     private var looking: Task<Void, Never>?
     private var height: CGFloat = 0
 
+    private var traits: (any UITraitChangeRegistration)?
+
+    private func tellTraits(_ when: String) {
+        let cell = around(UICollectionViewCell.self)
+        TrialLog.say(
+            "\(when), list kind \(traitCollection.listEnvironment.rawValue), in the cell "
+                + "\(cell?.traitCollection.listEnvironment.rawValue ?? -1), window \(window != nil), "
+                + "tint \(tintAdjustmentMode.rawValue), cell \(TrialLog.place(cell?.frame ?? .zero)), content "
+                + "\(TrialLog.place(cell?.contentView.frame ?? .zero)), row \(TrialLog.place(cell.map { convert(bounds, to: $0) } ?? .zero))",
+            of: "ROW \(TrialLog.name(self)) of \(TrialLog.name(cell))"
+        )
+    }
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        if traits == nil {
+            traits = registerForTraitChanges([UITraitListEnvironment.self]) { (view: RowCellView, before: UITraitCollection) in
+                TrialLog.say("TRAIT \(TrialLog.name(view)): \(before.listEnvironment.rawValue) to \(view.traitCollection.listEnvironment.rawValue)")
+            }
+        }
+        tellTraits("window")
         setNeedsLayout()
     }
 
@@ -90,6 +109,7 @@ final class RowCellView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        tellTraits("layout")
         guard let cell = around(UICollectionViewCell.self), bounds.width > 0 else { return }
         if cell !== self.cell {
             self.cell = cell
@@ -100,6 +120,7 @@ final class RowCellView: UIView {
         // The time has made room for the grip, and the name needs one line less: while a list is edited iOS does not
         // look again by itself, and the row stayed too high: `testEditing`.
         if height > 0, abs(bounds.height - height) > 0.1, cell.configurationState.isEditing {
+            TrialLog.say("INVALIDATES \(TrialLog.name(cell)) from \(height) to \(bounds.height)")
             Task { [weak cell] in cell?.invalidateIntrinsicContentSize() }
         }
         height = bounds.height
