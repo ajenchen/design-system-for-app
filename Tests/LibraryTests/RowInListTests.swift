@@ -26,16 +26,17 @@ final class RowInListTests: XCTestCase {
                         }
                     }
                     .listRowInsets(.leading, margin)
+                    Text("iOS").told("iOS", to: places).listRowInsets(.leading, margin).listRowSeparator(.hidden, edges: .bottom)
                 }
                 .listStyle(.plain)
             }
         }
 
+        /// Nothing around it: what stands around a row keeps the list from taking it apart.
         private func row(isUnread: Bool) -> some View {
             ItemRow("林以澄", subtitle: "可以多借兩天嗎？", isUnread: isUnread) {
                 Circle().frame(width: RowInListTests.picture, height: RowInListTests.picture).told("\(isUnread)", to: places)
             }
-            .told("row", to: places)
         }
     }
 
@@ -44,7 +45,9 @@ final class RowInListTests: XCTestCase {
     func testRoomAndLineWhateverMarginIOSGives() throws {
         defer { try? Shown.turn(sideways: false) }
         var starts: Set<CGFloat> = []
-        for (isSideways, margin) in [(false, nil), (false, 0), (true, nil)] as [(Bool, CGFloat?)] {
+        // An app cannot turn an iPad.
+        let canTurn = UIDevice.current.userInterfaceIdiom != .pad
+        for (isSideways, margin) in [(false, nil), (false, 0), (true, nil)] as [(Bool, CGFloat?)] where canTurn || !isSideways {
             try Shown.turn(sideways: isSideways)
             for isLink in [true, false] {
                 let name = "\(isSideways ? "sideways" : "upright"), \(margin.map { "\($0) before it" } ?? "as iOS gives it"), "
@@ -55,7 +58,7 @@ final class RowInListTests: XCTestCase {
                 let list = try XCTUnwrap(shown.all(UICollectionView.self).first, name)
                 let content = try XCTUnwrap(list.visibleCells.first, name).contentView
                 let edge = content.convert(content.bounds, to: nil).minX
-                starts.insert(try XCTUnwrap(places.frames["row"], name).minX - edge)
+                starts.insert(try XCTUnwrap(places.frames["iOS"], name).minX - edge)
                 for isUnread in [true, false] {
                     let place = try XCTUnwrap(places.frames["\(isUnread)"], name)
                     XCTAssertEqual(place.minX - edge, Self.room, accuracy: 0.5, "\(name), unread \(isUnread)")
@@ -65,7 +68,7 @@ final class RowInListTests: XCTestCase {
                 for line in lines { XCTAssertEqual(line.minX - edge, words, accuracy: 0.5, "\(name): the line") }
             }
         }
-        XCTAssertGreaterThan(starts.count, 1, "Every row begins as far in, so this proves nothing: \(starts)")
+        XCTAssertGreaterThan(starts.count, 1, "A row of iOS begins as far in each time, so this proves nothing: \(starts)")
     }
 
     private struct Editing: View {
@@ -103,11 +106,12 @@ final class RowInListTests: XCTestCase {
         @Environment(\.backgroundProminence) private var prominence
 
         var body: some View {
-            Text("可以多借兩天嗎？").onChange(of: prominence == .increased, initial: true) { hears($1) }
+            // Short: the arrow that iOS draws for a link takes room from longer words, and then they need one line more.
+            Text("謝謝你！").onChange(of: prominence == .increased, initial: true) { hears($1) }
         }
     }
 
-    /// A list takes a row that is no link apart before it makes the cell, and then nobody knows yet in which list it stands.
+    /// A list takes only a row that is no link apart before it makes the cell.
     func testRowIsTheSameWithoutALink() throws {
         var places: [[String: CGPoint]] = [], heard: [[Int: Bool]] = []
         for isLink in [true, false] {

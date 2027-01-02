@@ -26,14 +26,18 @@ struct RowStack<Content: View>: View {
 
     var body: some View {
         let arrangement = arrangement
-        RowLayout(arrangement: arrangement, roomOfArrow: isInRow || isEditing ? 0 : cell.roomOfArrow) {
-            content
-                .environment(\.isInRow, true)
-                // The grip stands at the end alone, as in iOS.
-                .environment(\.isRowEndHidden, isRowEndHidden || isEditing && cell.hasGrip)
+        // A list takes a row that is no link apart before it makes the cell, and then nobody knows yet in which list it stands:
+        // it had neither its dot nor the room for it. What is in a `ZStack` is asked in the cell, as in `RowOrTitle`.
+        ZStack {
+            RowLayout(arrangement: arrangement, roomOfArrow: isInRow || isEditing ? 0 : cell.roomOfArrow) {
+                content
+                    .environment(\.isInRow, true)
+                    // The grip stands at the end alone, as in iOS.
+                    .environment(\.isRowEndHidden, isRowEndHidden || isEditing && cell.hasGrip)
+            }
+            .modifier(UnreadRoom(isUnread: isUnread))
+            .onGround(of: $cell)
         }
-        .modifier(UnreadRoom(isUnread: isUnread))
-        .onGround(of: $cell)
         .specRow(placement: "\(arrangement)", reason: reason, line: .rowName)
         .rowAccessories(at: arrangement == .centered || isInRow ? nil : .rowTouch)
         // iOS puts the arrow of a link at the middle of its label, so this says where the middle is.
