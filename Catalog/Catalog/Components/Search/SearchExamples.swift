@@ -124,14 +124,15 @@ private struct SearchScopesBeside: View {
     @State private var scope = Scope.all
     @State private var isSearching = false
     @FocusState private var isTyping: Bool
-    @State private var opened: Equipment.ID?
+    @State private var rows = RowSelection<Equipment.ID>()
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         let found = scope.found(query)
         NavigationSplitView {
-            List(found, selection: row) { item in
+            // Next to the list the keyboard would cover what was just tapped, also when that is open already.
+            List(found, selection: $rows.one { _ in isTyping = false }) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .contentState(found.isEmpty ? .noSearchResults(query) : .ready)
@@ -154,32 +155,17 @@ private struct SearchScopesBeside: View {
             }
             .onChange(of: isSearching) { if !isSearching { scope = .all } }
         } detail: {
-            if let item = SampleData.equipment.first(where: { $0.id == opened }) {
+            if let item = SampleData.equipment.first(where: { $0.id == rows.open }) {
                 EquipmentFacts(item: item)
             } else {
                 NoSelection("未選取器材")
             }
         }
-        // NavigationBar.spec.md 「寬螢幕」. The search may have found nothing when there was room beside the list.
-        .onChange(of: width, initial: true) { openFirst() }
-        .onChange(of: found.isEmpty) { openFirst() }
+        .keepsRows($rows, of: found.map(\.id))
         .task {
             // A field that is not on the screen yet cannot be opened.
             try? await Task.sleep(for: .milliseconds(100))
             isSearching = true
-        }
-    }
-
-    private func openFirst() {
-        if width == .regular, opened == nil { opened = scope.found(query).first?.id }
-    }
-
-    /// The open row, as people choose it.
-    private var row: Binding<Equipment.ID?> {
-        Binding { opened } set: { new in
-            // Next to the list the keyboard would cover what was just tapped, also when that is open already.
-            isTyping = false
-            opened = new
         }
     }
 }

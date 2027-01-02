@@ -34,8 +34,8 @@ List {
 | 重新整理 | `.refreshable`，不另外放按鈕 | [`refreshable`](https://developer.apple.com/documentation/swiftui/view/refreshable(action:))「the list enables a standard pull-to-refresh gesture」 |
 | 滑動動作 | 刪除放右邊的最外面，寫法見 Menu 規格的「刪除」；切換的放左邊；同一個動作長按和看得到的地方也有，見 Menu 規格的「長按和滑動的動作」 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))「toggle a message as unread on a swipe from the leading edge, and actions to delete or flag messages on a trailing edge swipe」 |
 | 選好幾列 | `List(selection:)` 加 `.toolbar { EditListButton() }`。選到的列的底色由 iOS 給，不指定 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「people must enter an edit mode before they can select table items」 |
-| 選好的列不見了 | 不再算選好的：`.onChange(of: items.map(\.id)) { chosen.formIntersection(items.map(\.id)) }`。搜尋、旁邊那一頁的刪除、還原和重做都會拿走列。不拿掉的話，標題會多算，底部的動作會改到看不到的東西 | `Set` 是 app 自己的，列不見了要自己拿掉：[`List`](https://developer.apple.com/documentation/swiftui/list)「To make members of a list selectable, provide a binding to a selection variable」；測試：testRowsThatGoAreNotChosen、testWhatIsRemovedAgainIsNotChosen |
-| 旁邊開著一筆，又能選好幾筆 | 兩種用同一個 `List(selection:)`，綁一個 `Set`，寫法在下面。選完時 iOS 會把它清空：照著清空，開著的那一筆會關掉；不理它，那一列就不再標出來 | [`List`](https://developer.apple.com/documentation/swiftui/list)「creates a list that supports multiple selections」；留在開著的那一筆，測試：testOpenRowStaysWhenChoosingIsOver |
+| 選好的列不見了 | 不再算選好的：旁邊有一頁的由 `keepsRows` 拿掉，只有一欄的寫 `.onChange(of: items.map(\.id)) { chosen.formIntersection(items.map(\.id)) }`。搜尋、旁邊那一頁的刪除、還原和重做都會拿走列。不拿掉的話，標題會多算，底部的動作會改到看不到的東西 | `Set` 是 app 自己的，列不見了要自己拿掉：[`List`](https://developer.apple.com/documentation/swiftui/list)「To make members of a list selectable, provide a binding to a selection variable」；測試：testRowsThatGoAreNotChosen、testWhatIsRemovedAgainIsNotChosen |
+| 旁邊開著一筆，又能選好幾筆 | 兩種用同一個 `List(selection: $rows.several())`，寫法在下面。選完時 iOS 會把它清空，`RowSelection` 讓開著的那一筆留著，也再標出那一列。用鍵盤或觸控板一次選好幾列，就進入編輯 | [`List`](https://developer.apple.com/documentation/swiftui/list)「creates a list that supports multiple selections」；留在開著的那一筆，測試：testOpenRowStaysWhenChoosingIsOver |
 | 有的列不能選 | `.selectionDisabled(…)`，用 `Section` 的說明寫為什麼。iOS 不在那一列畫圓圈，也不留空位，照它的；選東西的 `SelectionList` 才留著圓圈 | 只有 iOS 的列，測試：testRowsThatIOSDoesNotChoose |
 | 「編輯」和 ✓ | `EditListButton`：iOS 的 `EditButton`，按鈕排在旁邊的 iPhone Duo 上，兩個都留在上面 | [Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「keep both states in horizontal bars by setting the item’s axis behavior」 |
 | 排序、刪除 | `ForEach` 加 `.onMove`、`.onDelete` | [EditMode](https://developer.apple.com/documentation/swiftui/editmode)「provides controls to delete or move list items while in edit mode」 |
@@ -45,17 +45,21 @@ List {
 | 旁邊那一頁換成另一筆 | 那一頁加 `.id(opened)`，它記著的東西才重新開始：上一筆的「還原歸還」不留在這一筆上 | [`id`](https://developer.apple.com/documentation/swiftui/view/id(_:))「When the proxy value specified by the `id` parameter changes, the identity of the view — for example, its state — is reset」；測試：testTakingBackStaysWithItsPage |
 | 三欄，把打開的 iPhone Duo 摺起來 | 開著的那一頁留著：在 `.onChange(of: opened)` 裡，打開了就把 `preferredCompactColumn` 設成 `.detail`，沒有打開的設回 `.content`。正在選取好幾筆時一直是 `.content`；選完時只有一欄，就把打開的清掉，不然再點那一列沒有反應（從 iOS 推導；範例：`list-reports`） | [`preferredCompactColumn`](https://developer.apple.com/documentation/swiftui/navigationsplitview)「provide more information to help SwiftUI choose the right column」；測試：testChosenPageStaysOnAFoldedPhone、testChoosingGoesOnOnAFoldedPhone |
 
-打開的一筆和勾選的好幾筆，用同一個 `List`：
+`RowSelection` 記開著哪一筆、選了哪幾筆、窄的時候看哪一欄：
 
 ```swift
-@State private var emptied = 0      // 有變，清單才會再標出開著的那一列
+@State private var rows = RowSelection<Item.ID>()
 
-private var rows: Binding<Set<Item.ID>> {
-    _ = emptied
-    return Binding { editMode.isEditing ? chosen : Set([opened].compactMap(\.self)) } set: { ids in
-        if editMode.isEditing { chosen = ids } else if ids.isEmpty, width == .regular { emptied += 1 } else { opened = ids.first }
-    }
+NavigationSplitView(columnVisibility: $rows.visibility, preferredCompactColumn: $rows.column) {     // 兩欄的，括號裡不用寫
+    List(groups, selection: $group) { … }
+} content: {
+    List(items, selection: $rows.several()) { … }      // 不能選好幾筆的：$rows.one()
+        .toolbar { EditListButton() }
+        .environment(\.editMode, $rows.editMode)
+} detail: {
+    if let item = items.first(where: { $0.id == rows.open }) { ItemPage(item).id(rows.open) } else { NoSelection("未選取器材") }
 }
+.keepsRows($rows, of: items.map(\.id), in: group)        // 清單現在的列；三欄的再給第一欄選的那一組
 ```
 
 空的、載入中、失敗 → `ContentState`。一頁一頁載入 → `LoadMoreRow`。一個裝著另一個 → `DisclosureGroup`。

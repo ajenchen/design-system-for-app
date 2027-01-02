@@ -4,12 +4,11 @@ import SwiftUI
 /// The workshops of a community centre. One list beside one workshop on a wide screen, one after the other on a phone.
 struct WorkshopsView: View {
     @State private var workshops = Workshop.examples
-    @State private var selection: Workshop.ID?
-    @Environment(\.horizontalSizeClass) private var width
+    @State private var rows = RowSelection<Workshop.ID>()
 
     var body: some View {
         NavigationSplitView {
-            List(workshops, selection: $selection) { workshop in
+            List(workshops, selection: $rows.one()) { workshop in
                 NavigationLink(value: workshop.id) {
                     ItemRow(workshop.title, tag: workshop.status.tag) {
                         Avatar(.symbol(workshop.symbol, hue: workshop.hue), shape: .thing)
@@ -18,16 +17,13 @@ struct WorkshopsView: View {
             }
             .navigationTitle("工作坊")
         } detail: {
-            if let index = workshops.firstIndex(where: { $0.id == selection }) {
-                WorkshopDetail(workshop: $workshops[index]).id(selection)
+            if let index = workshops.firstIndex(where: { $0.id == rows.open }) {
+                WorkshopDetail(workshop: $workshops[index]).id(rows.open)
             } else {
                 NoSelection("未選取工作坊")
             }
         }
-        // Beside the list the first one is open, as in Contacts.
-        .onChange(of: width, initial: true) {
-            if width == .regular, selection == nil { selection = workshops.first?.id }
-        }
+        .keepsRows($rows, of: workshops.map(\.id))
     }
 }
 

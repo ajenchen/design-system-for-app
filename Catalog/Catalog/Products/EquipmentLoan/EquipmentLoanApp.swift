@@ -12,8 +12,7 @@ struct EquipmentLoanApp: View {
     }
 
     @State private var items = SampleData.equipment
-    @State private var selection: Equipment.ID?
-    @Environment(\.horizontalSizeClass) private var width
+    @State private var rows = RowSelection<Equipment.ID>()
     @State private var query = ""
     @FocusState private var isTyping: Bool
     @State private var order = Order.name
@@ -26,35 +25,20 @@ struct EquipmentLoanApp: View {
             list
         } detail: {
             NavigationStack {
-                if let item = items.first(where: { $0.id == selection }) {
-                    EquipmentDetail(item: item, in: $items).id(selection)
+                if let item = items.first(where: { $0.id == rows.open }) {
+                    EquipmentDetail(item: item, in: $items).id(rows.open)
                 } else {
                     NoSelection("未選取器材")
                 }
             }
         }
-        // Beside the list the app opens the first one by itself, and a search leaves what is open, as in Contacts:
-        // wide-contacts-root, wide-contacts-search. A search or a filter may have left nothing when there was room for it.
-        .onChange(of: width, initial: true) { openFirst() }
-        .onChange(of: found.isEmpty) { openFirst() }
-    }
-
-    /// Where the pages come one after the other, people start with the list.
-    private func openFirst() {
-        if width == .regular, selection == nil { selection = found.first?.id }
-    }
-
-    /// The open row, as people choose it.
-    private var row: Binding<Equipment.ID?> {
-        Binding { selection } set: { new in
-            // Next to the list the keyboard would cover what was just tapped, also when that is open already.
-            isTyping = false
-            selection = new
-        }
+        // A search leaves what is open, as in Contacts: wide-contacts-search.
+        .keepsRows($rows, of: found.map(\.id))
     }
 
     private var list: some View {
-        List(found, selection: row) { item in
+        // Next to the list the keyboard would cover what was just tapped, also when that is open already.
+        List(found, selection: $rows.one { _ in isTyping = false }) { item in
             NavigationLink(value: item.id) { EquipmentRow(item: item, showsReturn: true) }
         }
         .contentState(state) {

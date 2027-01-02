@@ -285,6 +285,22 @@ final class FirstRowTests: XCTestCase {
         finish("Begun on the small display")
     }
 
+    /// Whoever opens a page on the large display and deletes it there has the list on the small one, and no empty page.
+    func testDeletedPageLeavesTheListOnAFoldedPhone() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("list-reports-deleted", scene: "List/reports"), app = recorder.app
+        let opened = app.row("大門關不緊"), row = app.row("水管漏水"), delete = app.buttons.matching(identifier: "刪除通報")
+        XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
+        opened.tap()
+        XCTAssertTrue(app.navigationBars["大門關不緊"].waitForExistence(timeout: 5), app.debugDescription)
+        delete.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["要刪除這筆通報嗎？"].waitForExistence(timeout: 5), app.debugDescription)
+        delete.onTop.tap()
+        XCTAssertTrue(app.staticTexts["未選取通報"].waitForExistence(timeout: 5), "Something is open, so this proves nothing")
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(becomesTrue(every: 0.5) { row.exists && row.isHittable }, "An empty page lies on the list: \(app.debugDescription)")
+    }
+
     /// Whoever taps a row on the large display stays on its page when they fold the phone.
     func testChosenPageStaysOnAFoldedPhone() throws {
         try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)

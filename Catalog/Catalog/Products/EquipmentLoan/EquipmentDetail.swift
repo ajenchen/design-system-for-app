@@ -112,21 +112,19 @@ extension EquipmentDetail {
 struct EquipmentSplitView<Rows: View>: View {
     @ViewBuilder let list: ([Equipment], Binding<Equipment.ID?>) -> Rows
     @State private var equipment = SampleData.equipment
-    @State private var open: Equipment.ID?
-    @Environment(\.horizontalSizeClass) private var width
+    @State private var rows = RowSelection<Equipment.ID>()
 
     var body: some View {
         NavigationSplitView {
-            list(equipment, $open).navigationTitle("器材")
+            list(equipment, $rows.one()).navigationTitle("器材")
         } detail: {
-            if let item = equipment.first(where: { $0.id == open }) {
-                EquipmentDetail(item: item, in: $equipment).id(open)
+            if let item = equipment.first(where: { $0.id == rows.open }) {
+                EquipmentDetail(item: item, in: $equipment).id(rows.open)
             } else {
                 NoSelection("未選取器材")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
-        .onChange(of: width, initial: true) { if width == .regular, open == nil { open = equipment.first?.id } }
+        .keepsRows($rows, of: equipment.map(\.id))
     }
 }
 

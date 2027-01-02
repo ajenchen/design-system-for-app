@@ -196,12 +196,13 @@
     },
     {
       "id": "TASK-24",
-      "title": "下次全部重錄時，兩個小地方搬家",
+      "title": "下次全部重錄時，三個小地方一起改",
       "status": "open",
       "evidence": [
-        "讀者讀 88d4c16：英文的旁白夾著中文的逗號；app 沒有辦法照元件庫的方法分出沒有網路和載入失敗"
+        "讀者讀 88d4c16：英文的旁白夾著中文的逗號；app 沒有辦法照元件庫的方法分出沒有網路和載入失敗",
+        "試拍 53283539586：七支紅的，有四支只是因為前一支失敗後手機還摺著；改了以後 53289437092 都過"
       ],
-      "notes": "行為這一版都對了，只差放的地方：1. 「%@，%@」現在在 Attachment.xcstrings，Comment 和 Notice 也用，該在 Common.xcstrings。2. NetworkReturn.swift 的 isOffline 設成 public，ContentState.spec.md 就不用列四種錯誤。兩個各讓四百多份錄影過期，所以等下次本來就要全部重錄時一起做。"
+      "notes": "行為這一版都對了：1. 「%@，%@」現在在 Attachment.xcstrings，Comment 和 Notice 也用，該在 Common.xcstrings。2. NetworkReturn.swift 的 isOffline 設成 public，ContentState.spec.md 就不用列四種錯誤。3. ScreenRecorder.swift 的 isTurned 一開始就當成轉過：一支測試失敗，XCTest 會重開跑測試的程式，它忘了 iPhone Duo 還摺著，後面幾支就跟著紅。三個各讓四百多份以上的錄影過期，所以等下次本來就要全部重錄時一起做。"
     },
     {
       "id": "TASK-25",
