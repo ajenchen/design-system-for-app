@@ -22,6 +22,14 @@ final class FirstRowTests: XCTestCase {
         expectList(in: recorder.app)
         try recorder.turnHinge(to: 180)
         expectFirstRow(in: recorder.app)
+        // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
+        let row = recorder.app.row("三腳架"), page = hoursOfFirst(in: recorder.app)
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable && !page.exists }, "The page that opened by itself lies on the list")
+        row.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 10), recorder.app.debugDescription)
+        for angle in [180.0, 0] { try recorder.turnHinge(to: angle) }
+        XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page that was chosen")
     }
 
     /// As in Contacts, where another list has been chosen: `wide-contacts-list-chosen`.
@@ -76,7 +84,7 @@ final class FirstRowTests: XCTestCase {
         let marked = XCTNSPredicateExpectation(predicate: isMarked, object: app.row("冷氣在滴水"))
         XCTAssertEqual(XCTWaiter().wait(for: [marked], timeout: 10), .completed, "The row of the open page is not marked")
         XCTAssertTrue(isUnread("冷氣在滴水", in: app), "Nobody has tapped it yet, only chosen another row")
-        if device == "duo" { try fold(recorder, around: page) } else { app.row("冷氣在滴水").tap() }
+        if device == "duo" { try fold(recorder, from: "冷氣在滴水", around: page) } else { app.row("冷氣在滴水").tap() }
         XCTAssertTrue(becomesTrue { !isUnread("冷氣在滴水", in: app) }, "Somebody has tapped it, though it was open already")
         app.row("樓梯的燈一直閃").tap()
         XCTAssertTrue(becomesTrue { !isUnread("樓梯的燈一直閃", in: app) }, "Somebody has opened it")
@@ -152,10 +160,130 @@ final class FirstRowTests: XCTestCase {
         }
     }
 
-    private func fold(_ recorder: ScreenRecorder, around page: XCUIElement) throws {
+    /// While somebody chooses, a row can go without them: it is deleted on its page, or what was done to it is taken back
+    /// and it leaves its group. What they then delete is only what they still see.
+    func testRowsThatGoAreNotChosen() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad"], iphone: false)
+        let recorder = try ScreenRecorder("list-reports-gone", scene: "List/reports"), app = recorder.app
+        func tick(_ row: XCUIElement) {
+            app.buttons["編輯"].firstMatch.tap()
+            row.tap()
+            XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
+        }
+        func expectNothingChosen() {
+            XCTAssertTrue(app.navigationBars["已選取1件"].waitForNonExistence(timeout: 5), "A row that is gone still counts")
+            XCTAssertFalse(app.buttons["刪除"].firstMatch.isEnabled, "Somebody can delete what they no longer see")
+        }
+        let opened = app.row("冷氣在滴水"), delete = app.buttons.matching(identifier: "刪除通報")
+        XCTAssertTrue(delete.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        tick(opened)
+        delete.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["要刪除這筆通報嗎？"].waitForExistence(timeout: 5), app.debugDescription)
+        delete.onTop.tap()
+        XCTAssertTrue(opened.waitForNonExistence(timeout: 5), app.debugDescription)
+        expectNothingChosen()
+
+        try recorder.restart()
+        let marked = app.row("大門關不緊"), undo = app.buttons["還原標示"].firstMatch
+        XCTAssertTrue(marked.waitForExistence(timeout: 20), app.debugDescription)
+        tick(marked)
+        app.buttons["標示為已處理"].firstMatch.tap()
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), app.debugDescription)
+        choose(group: "已處理", in: app)
+        XCTAssertTrue(app.navigationBars["已處理"].waitForExistence(timeout: 10), app.debugDescription)
+        tick(marked)
+        undo.tap()
+        XCTAssertTrue(marked.waitForNonExistence(timeout: 5), app.debugDescription)
+        expectNothingChosen()
+    }
+
+    /// What is done on the page of a thing shows in its row, beside the page and behind it. The page stays when its row leaves
+    /// the group, so that it can be taken back there.
+    func testGivingBackShowsInTheRow() throws {
+        try skipUnlessWanted("list-middle", in: "List", devices: ["ipad"], iphone: false)
+        let recorder = try ScreenRecorder("list-middle-given-back", scene: "List/middle"), app = recorder.app
+        let row = app.row("投影機"), giveBack = app.buttons["歸還"].firstMatch, borrow = app.buttons["借用"].firstMatch
+        func says(_ words: String) -> Bool {
+            row.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.exists
+        }
+        for scene in ["List/middle", "ContentState/kept"] {
+            try recorder.restart(scene: scene)
+            XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+            if scene == "List/middle" { choose(group: "借出中", in: app) }
+            XCTAssertTrue(becomesTrue { row.isHittable && says("借出中") }, app.debugDescription)
+            row.tap()
+            XCTAssertTrue(giveBack.waitForExistence(timeout: 10), app.debugDescription)
+            giveBack.tap()
+            XCTAssertTrue(borrow.waitForExistence(timeout: 5), "\(scene): the page still says that somebody has it")
+            XCTAssertFalse(giveBack.exists, "\(scene): it can be given back twice")
+            if scene == "List/middle" {
+                XCTAssertTrue(app.staticTexts["這裡沒有器材"].waitForExistence(timeout: 5), "It is still among what is lent out")
+                choose(group: "全部器材", in: app)
+            } else {
+                app.back.tap()
+            }
+            XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertTrue(becomesTrue { says("可借用") }, "\(scene): its row does not say so")
+        }
+    }
+
+    /// The button that takes something back belongs to the thing that it was done to.
+    func testTakingBackStaysWithItsPage() throws {
+        try skipUnlessWanted("list-middle", in: "List", devices: ["ipad"], iphone: false)
+        let recorder = try ScreenRecorder("list-middle-another", scene: "List/middle"), app = recorder.app
+        for scene in ["List/middle", "ItemRow/open"] {
+            try recorder.restart(scene: scene)
+            let row = app.row("投影機"), undo = app.buttons["還原歸還"].firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+            row.tap()
+            let giveBack = app.buttons["歸還"].firstMatch
+            XCTAssertTrue(giveBack.waitForExistence(timeout: 10), app.debugDescription)
+            giveBack.tap()
+            XCTAssertTrue(undo.waitForExistence(timeout: 5), app.debugDescription)
+            app.row("露營燈").tap()
+            XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "\(scene): nobody has given that one back")
+        }
+    }
+
+    /// Whoever taps a row on the large display stays on its page when they fold the phone.
+    func testChosenPageStaysOnAFoldedPhone() throws {
+        try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("list-middle-folded", scene: "List/middle"), app = recorder.app
+        let row = app.row("露營燈"), page = app.buttons["借用"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+        row.tap()
+        pause(1)
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page that was chosen")
+        try recorder.turnHinge(to: 180)
+        try recorder.restart()
+        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
+        try fold(recorder, from: "三腳架", around: page)
+    }
+
+    /// Held upright an open iPhone Duo has room only for the page. Folded and opened again it has both, and iOS left the list out.
+    func testListComesBackWhenThePhoneOpens() throws {
+        try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("list-middle-upright", scene: "List/middle"), app = recorder.app
+        for (scene, name) in [("List/middle", "投影機"), ("List/reports", "大門關不緊")] {
+            try recorder.restart(scene: scene)
+            let row = app.row(name)
+            XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+            try recorder.turn(isWide: false)
+            XCTAssertTrue(row.waitForNonExistence(timeout: 10), "\(scene): it has room upright too, so this proves nothing")
+            try recorder.turnHinge(to: 0)
+            for isWide in [true, false] { try recorder.turn(isWide: isWide) }
+            try recorder.turnHinge(to: 180)
+            XCTAssertTrue(becomesTrue(every: 0.5) { row.exists && row.isHittable }, "\(scene): the list is gone. \(app.debugDescription)")
+            try recorder.turn(isWide: true)
+        }
+    }
+
+    /// The page of this row has opened by itself.
+    private func fold(_ recorder: ScreenRecorder, from name: String, around page: XCUIElement) throws {
         let app = recorder.app
         // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
-        let row = app.row("冷氣在滴水")
+        let row = app.row(name)
         try recorder.turnHinge(to: 0)
         let isThere = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: row)
         XCTAssertEqual(XCTWaiter().wait(for: [isThere], timeout: 10), .completed, "The page that opened by itself lies on the list")

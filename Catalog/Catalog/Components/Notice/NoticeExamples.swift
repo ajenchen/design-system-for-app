@@ -43,7 +43,7 @@ private struct NoticeKinds: View {
             Section {
                 Notice(
                     "借用紀錄", state: "尚未同步", message: "昨天之後的借用還沒存到伺服器。",
-                    retry: { try? await Task.sleep(for: .seconds(2)) }
+                    retry: { try? await Task.sleep(for: .seconds(5)) }
                 )
             }
             Section {
@@ -71,7 +71,11 @@ private struct LongestNotice: View {
                 }
             }
             Section("借用中") {
-                ForEach(SampleData.onLoan("telescope", "tripod")) { EquipmentRow(item: $0) }
+                ForEach(SampleData.onLoan("telescope", "tripod")) { item in
+                    ItemRow(item.name, tag: Tag("逾期", hue: .red)) {
+                        Avatar(.symbol(item.symbol, hue: item.hue), shape: .thing)
+                    }
+                }
             }
         }
     }

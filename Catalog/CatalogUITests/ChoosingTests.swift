@@ -77,8 +77,7 @@ final class ChoosingTests: XCTestCase {
     /// The level itself cannot be chosen, so its name leads to what is in it.
     func testSearchShowsWhatIsInsideALevel() throws {
         let app = try start("near-end", of: "SelectionList")
-        app.search.tap()
-        app.searchFields.onTop.typeText("屋頂")
+        search("屋頂", in: app)
         let garden = row("菜園", in: app)
         XCTAssertTrue(garden.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(row("屋頂", in: app).exists)
@@ -96,8 +95,7 @@ final class ChoosingTests: XCTestCase {
         let suggested = row("屋頂觀星夜", in: app), found = row("親子木工課", in: app)
         XCTAssertTrue(suggested.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(found.exists)
-        app.search.tap()
-        app.searchFields.onTop.typeText("親子")
+        search("親子", in: app)
         XCTAssertTrue(found.waitForExistence(timeout: 5), app.debugDescription)
         found.tap()
         XCTAssertTrue(becomesTrue { found.isSelected })
@@ -144,8 +142,7 @@ final class ChoosingTests: XCTestCase {
         other.tap()
         XCTAssertTrue(becomesTrue { other.isSelected && !chosen.isSelected }, app.debugDescription)
         XCTAssertFalse(chosen.waitForNonExistence(timeout: 2), "Its levels stay open")
-        app.search.tap()
-        app.searchFields.onTop.typeText("木工")
+        search("木工", in: app)
         XCTAssertTrue(found.waitForExistence(timeout: 5), app.debugDescription)
         found.tap()
         XCTAssertTrue(becomesTrue { found.isSelected })
@@ -459,6 +456,13 @@ final class ChoosingTests: XCTestCase {
         let name = "\(component.lowercased())-\(example)"
         try skipUnlessWanted(name, in: component, devices: devices)
         return try ScreenRecorder("\(name)-test", scene: "\(component)/\(example)").app
+    }
+
+    /// Opens the search and writes into it once the keyboard is there: what is typed before that ends the test.
+    private func search(_ words: String, in app: XCUIApplication) {
+        app.search.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        app.searchFields.onTop.typeText(words)
     }
 
     /// The row, whether it can be chosen or not.

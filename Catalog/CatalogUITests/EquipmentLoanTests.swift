@@ -7,6 +7,7 @@ import XCTest
 final class EquipmentLoanTests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
+        allowSlowEnd()
     }
 
     func testBorrow() throws {
@@ -30,6 +31,8 @@ final class EquipmentLoanTests: XCTestCase {
         let purpose = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "選填")).firstMatch
         try recorder.step(from: "form", to: "purpose", on: purpose) {
             $0.write("看月全食")
+            // The first clear button after a Mac has started is there up to two seconds before iOS draws its symbol.
+            self.pause(3)
         }
         let bar = app.navigationBars["借用天文望遠鏡"].firstMatch
         let discard = app.buttons["捨棄所作更動"].firstMatch
@@ -104,6 +107,71 @@ final class EquipmentLoanTests: XCTestCase {
         try recorder.turnHinge(to: 0)
         let borrow = app.buttons["借用"].firstMatch
         XCTAssertTrue(borrow.waitForExistence(timeout: 10) && borrow.isHittable, "Folding the phone leaves the page")
+    }
+
+    /// Nobody has asked for the page that opened by itself beside the list, so whoever folds the phone has the list. Once they
+    /// have begun to borrow it, the page and the form stay.
+    func testFoldingLeavesOnlyWhatWasBegun() throws {
+        try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("equipment-loan-begun", scene: "equipment-loan"), app = recorder.app
+        let borrow = app.buttons["借用"].firstMatch, first = app.row("三腳架")
+        XCTAssertTrue(borrow.waitForExistence(timeout: 20), "Nothing is open beside the list: \(app.debugDescription)")
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(becomesTrue(every: 0.5) { first.isHittable && !borrow.exists }, "The page lies on the list: \(app.debugDescription)")
+        try recorder.turnHinge(to: 180)
+        XCTAssertTrue(borrow.waitForExistence(timeout: 10), "Nothing is open beside the list: \(app.debugDescription)")
+        borrow.tap()
+        let confirm = app.buttons["確認借用"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), app.debugDescription)
+        let purpose = app.textFields.matching(NSPredicate(format: "label == %@ OR placeholderValue == %@", "用途", "選填")).firstMatch
+        purpose.write("夜拍")
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(becomesTrue(every: 0.5) { confirm.isHittable }, "Folding the phone closes the form: \(app.debugDescription)")
+        XCTAssertEqual(purpose.value as? String, "夜拍", "What was written is gone")
+        confirm.tap()
+        let giveBack = app.buttons["歸還"].firstMatch
+        XCTAssertTrue(becomesTrue(every: 0.5) { giveBack.isHittable }, "The page of what was borrowed is gone: \(app.debugDescription)")
+    }
+
+    /// Nothing is left of a list on a folded phone, and then somebody opens it. As soon as there is something again, its first
+    /// one is open beside it.
+    func testFirstOneOpensWhenTheListFills() throws {
+        try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("equipment-loan-filled", scene: "equipment-loan"), app = recorder.app
+        try recorder.turnHinge(to: 0)
+        try recorder.restart()
+        XCTAssertTrue(app.row("三腳架").waitForExistence(timeout: 20), app.debugDescription)
+        available(in: app).tap()
+        app.buttons["取件地點"].firstMatch.tap()
+        let place = app.buttons["木工坊"].firstMatch, clear = app.buttons["移除過濾條件"].firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 5), app.debugDescription)
+        place.tap()
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "The drill is being repaired: \(app.debugDescription)")
+        try recorder.turnHinge(to: 180)
+        XCTAssertTrue(app.staticTexts["未選取器材"].waitForExistence(timeout: 10), app.debugDescription)
+        clear.tap()
+        XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 10), "Nothing is open beside the list: \(app.debugDescription)")
+    }
+
+    /// What opens by itself beside the list takes the keyboard from nobody who is searching. Whether iOS leaves it there when the
+    /// phone is opened shows a page that does nothing with it.
+    func testOpeningThePhoneKeepsTheKeyboard() throws {
+        try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("equipment-loan-searched", scene: "equipment-loan"), app = recorder.app
+        func keepsKeyboard(_ scene: String) throws -> Bool {
+            try recorder.turnHinge(to: 0)
+            try recorder.restart(scene: scene)
+            app.search.startWriting()
+            app.searchFields.firstMatch.write("燈")
+            XCTAssertTrue(app.keyboards.firstMatch.exists, app.debugDescription)
+            try recorder.turnHinge(to: 180)
+            pause(3)
+            return app.keyboards.firstMatch.exists
+        }
+        let isKeptByIOS = try keepsKeyboard("Search/scopes-beside"), isKept = try keepsKeyboard("equipment-loan")
+        print("KEYBOARD iOS keeps it: \(isKeptByIOS), the app keeps it: \(isKept)")
+        XCTAssertTrue(app.row("補光燈").exists, "The search is gone: \(app.debugDescription)")
+        XCTAssertTrue(isKept || !isKeptByIOS, "The app takes the keyboard away")
     }
 
     /// 「歸還」 asks nothing, so one tap brings back all that was written.

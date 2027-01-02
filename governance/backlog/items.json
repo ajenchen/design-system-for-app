@@ -202,6 +202,15 @@
         "讀者讀 88d4c16：英文的旁白夾著中文的逗號；app 沒有辦法照元件庫的方法分出沒有網路和載入失敗"
       ],
       "notes": "行為這一版都對了，只差放的地方：1. 「%@，%@」現在在 Attachment.xcstrings，Comment 和 Notice 也用，該在 Common.xcstrings。2. NetworkReturn.swift 的 isOffline 設成 public，ContentState.spec.md 就不用列四種錯誤。兩個各讓四百多份錄影過期，所以等下次本來就要全部重錄時一起做。"
+    },
+    {
+      "id": "TASK-25",
+      "title": "範例 app 關掉全螢幕的範例時，不閃出「沒有這個範例」",
+      "status": "open",
+      "evidence": [
+        "Catalog/Catalog/App/CatalogApp.swift:98，讀程式看到的，還沒有在畫面上看過"
+      ],
+      "notes": "下一版。關掉時 fullScreen 先變成 nil，蓋住的那一頁還在往下滑，裡面就找不到範例了。改用 .fullScreenCover(item:)，關的時候範例的名字還在。只有範例 app 有，元件庫沒有。CatalogApp.swift 一改，506 份錄影全部過期，所以跟 TASK-24 一樣，等下次本來就要全部重錄時一起做。"
     }
   ],
   "dsUpgrade": {

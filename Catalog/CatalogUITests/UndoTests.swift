@@ -16,14 +16,10 @@ final class UndoTests: XCTestCase {
         recorder = try ScreenRecorder("undo-\(example)-measured", scene: "Undo/\(example)")
     }
 
-    /// Not `swipeLeft()`: a swipe across the whole row deletes it at once.
     private func delete(_ name: String) {
         let row = app.cells.containing(.staticText, identifier: name).firstMatch
-        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
-        let end = start.withOffset(CGVector(dx: -150, dy: 0))
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         let button = app.buttons["刪除"].firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "The button behind the row")
+        XCTAssertTrue(row.pullAside(by: -150, until: button), "The button behind the row")
         button.tap()
     }
 
@@ -94,6 +90,10 @@ final class UndoTests: XCTestCase {
         let isApart = place.maxX + 8 < before.minX || place.maxY + 8 < before.minY
         XCTAssertTrue(isApart, "Before the other one, and apart from it: \(place), \(before)")
         XCTAssertEqual(undo.value as? String, share.value as? String, "It reads as the other one does")
+        func says(_ words: String) -> Bool {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.exists
+        }
+        XCTAssertTrue(becomesTrue { says("已歸還") } && !says("借出中"), "The page says what was done: \(app.debugDescription)")
         undo.tap()
         let again = app.buttons["重做歸還"].firstMatch
         XCTAssertTrue(again.waitForExistence(timeout: 5), "It stays")
@@ -101,8 +101,70 @@ final class UndoTests: XCTestCase {
             XCTAssertEqual(now.midX, was.midX, accuracy: 1, "Both stay where they are")
             XCTAssertEqual(now.midY, was.midY, accuracy: 1, "Both stay where they are")
         }
-        let state = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '借出中'")).firstMatch
-        XCTAssertTrue(state.waitForExistence(timeout: 5), "The page says what was taken back")
+        XCTAssertTrue(becomesTrue { says("借出中") && !says("已歸還") }, "The page says what was taken back: \(app.debugDescription)")
+    }
+
+    /// While there is something to take back the page is the first responder, for the shake. That alone brought the
+    /// keyboard with a menu, `undo-redo`, where nobody can write.
+    func testNoKeyboardWhereNobodyWrites() throws {
+        try open("list", devices: ["ipad"])
+        // Each place tells for itself, from a new start, because the keyboard stays once it is there.
+        continueAfterFailure = true
+        func startAgain(_ scene: String) throws {
+            app.terminate()
+            try recorder.restart(scene: scene)
+        }
+        func checkKeyboard(with place: String) {
+            let comes = app.keyboards.firstMatch.waitForExistence(timeout: 3)
+            print("UNDO \(place): keyboard \(comes)")
+            XCTAssertFalse(comes, "A keyboard with \(place)")
+        }
+
+        XCTAssertTrue(undo.waitForExistence(timeout: 20), "The button")
+        undo.tap()
+        XCTAssertTrue(again.waitForExistence(timeout: 5), "It can be done again")
+        again.tap()
+        checkKeyboard(with: "the menu of the button")
+        app.buttons.matching(identifier: "重做移除").onTop.tap()
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "That was no menu: \(app.debugDescription)")
+
+        try startAgain("Undo/list")
+        XCTAssertTrue(undo.waitForExistence(timeout: 20), "The button")
+        app.staticTexts["三腳架"].firstMatch.press(forDuration: 1)
+        XCTAssertTrue(app.buttons["移除"].firstMatch.waitForExistence(timeout: 5), "The menu of a row: \(app.debugDescription)")
+        checkKeyboard(with: "the menu of a row")
+
+        try startAgain("Undo/detail")
+        let share = app.button(beginningWith: "分享")
+        XCTAssertTrue(app.buttons["還原歸還"].firstMatch.waitForExistence(timeout: 20), "The button")
+        share.tap()
+        let sharing = app.otherElements["ActivityListView"].firstMatch
+        XCTAssertTrue(sharing.waitForExistence(timeout: 10) || !share.isHittable, "分享 opens nothing: \(app.debugDescription)")
+        checkKeyboard(with: "分享")
+
+        try startAgain("List/reports")
+        let edit = app.buttons["編輯"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 20), "The reports: \(app.debugDescription)")
+        edit.tap()
+        app.row("大門關不緊").tap()
+        app.buttons["標示為已處理"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["還原標示"].firstMatch.waitForExistence(timeout: 5), "The button: \(app.debugDescription)")
+        app.buttons["更多"].firstMatch.tap()
+        let order = app.button(beginningWith: "通報時間")
+        XCTAssertTrue(order.waitForExistence(timeout: 5), "The menu of 更多: \(app.debugDescription)")
+        checkKeyboard(with: "更多")
+
+        try startAgain("equipment-loan")
+        let lent = app.row("投影機")
+        XCTAssertTrue(lent.waitForExistence(timeout: 20), "The list: \(app.debugDescription)")
+        lent.tap()
+        let giveBack = app.buttons["歸還"].firstMatch
+        XCTAssertTrue(giveBack.waitForExistence(timeout: 10), "The page: \(app.debugDescription)")
+        giveBack.tap()
+        XCTAssertTrue(app.buttons["還原歸還"].firstMatch.waitForExistence(timeout: 5), "The button: \(app.debugDescription)")
+        app.buttons["借用"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["確認借用"].firstMatch.waitForExistence(timeout: 5), "The form: \(app.debugDescription)")
+        checkKeyboard(with: "a sheet")
     }
 
     /// iOS takes the title bar away during a search, unless the page asks for it.
@@ -196,6 +258,29 @@ final class UndoTests: XCTestCase {
         let all = ["補光燈", "三腳架", "露營燈", "投影機", "無線麥克風", "充電電鑽"]
         _ = becomesTrue { order(of: all) == all }
         XCTAssertEqual(order(of: all), all, "The rows do not stand where somebody put them")
+    }
+
+    /// What is removed once more is not chosen any more, though nobody took its tick away.
+    func testWhatIsRemovedAgainIsNotChosen() throws {
+        continueAfterFailure = false
+        try skipUnlessWanted("list-edit", in: "List")
+        recorder = try ScreenRecorder("undo-chosen-test", scene: "List/edit")
+        // 露營燈 and 無線麥克風 are chosen when the page opens.
+        let remove = app.buttons["從喜好項目中移除"].firstMatch, gone = app.staticTexts["露營燈"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 20), app.debugDescription)
+        remove.tap()
+        XCTAssertTrue(gone.waitForNonExistence(timeout: 5), "The chosen rows are still there")
+        XCTAssertFalse(remove.isEnabled, "What is gone is still chosen")
+        undo.tap()
+        XCTAssertTrue(gone.waitForExistence(timeout: 5), "It is back")
+        app.buttons["全選"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["已選取6件"].waitForExistence(timeout: 5), app.debugDescription)
+        again.tap()
+        pause(1)
+        app.buttons.matching(identifier: "重做移除").onTop.tap()
+        XCTAssertTrue(gone.waitForNonExistence(timeout: 5), "It is removed again")
+        XCTAssertTrue(app.navigationBars["已選取4件"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["取消全選"].exists, "All that is left is chosen")
     }
 
     /// iOS takes back the same as the button, as long as the button is there, and does it again. Three fingers go the same

@@ -81,6 +81,8 @@ struct ReportsList: View {
         // Beside the list its first row is open. Where the pages come one after the other, people start with the list: nothing
         // is open there, because iOS shows the page of an open row that somebody taps without giving that row to `rows`.
         .onChange(of: width, initial: true) {
+            // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
+            if width == .compact { visibility = .doubleColumn }
             if width == .regular, open == nil {
                 unasked = shown.first?.id
                 open = unasked
@@ -112,9 +114,10 @@ struct ReportsList: View {
         .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         .saysHowManyFound(shown.map(\.id), isSearching: !query.isEmpty)
         .searchable(text: $query, prompt: "搜尋通報")
-        // On iPad the field above the list stays, so whoever searches now has chosen only what they still see.
         .toolbar(removing: isEditing ? .search : nil)
-        .onChange(of: query) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
+        // Nobody can change what they no longer see. While they choose, a row can go because of the field above the list on
+        // iPad, of the page beside it and of the undo button.
+        .onChange(of: shown.map(\.id)) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
         .onChange(of: editMode) { if !isEditing { chosen = [] } }
         .undoButton($undos) {
             EditListButton()

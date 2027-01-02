@@ -60,8 +60,10 @@ struct SheetPull: UIViewRepresentable {
             question.addAction(UIAlertAction(title: word("捨棄所作更動", in: "Sheet"), style: .destructive) { _ in discard() })
             question.addAction(UIAlertAction(title: word("取消", in: "Sheet"), style: .cancel))
             let bar: UIView = controllerAround?.navigationController?.navigationBar ?? top.view
+            // Without a rectangle it stays at the bar when somebody turns or folds the phone: "The controller observes changes
+            // to this frame and updates the popover accordingly",
+            // https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/sourcerect
             question.popoverPresentationController?.sourceView = bar
-            question.popoverPresentationController?.sourceRect = bar.bounds
             top.present(question, animated: true)
         }
     }

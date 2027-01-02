@@ -27,6 +27,8 @@ private struct Favorites: View {
         TabView {
             Tab("喜好項目", systemImage: "star") {
                 NavigationStack(path: $path) {
+                    // Read here, or iOS 27.3 misses what changes as the tabs appear: Undo.spec.md.
+                    let items = items
                     ScrollViewReader { list in
                         List {
                             ForEach(items) { item in
@@ -84,7 +86,8 @@ private struct RemoveButton: View {
 
 /// A small title with something else beside it.
 private struct BorrowedItem: View {
-    @State private var isReturned = false
+    /// From the start, because iOS 27.3 misses what changes as the page appears and is read only there: Undo.spec.md.
+    @State private var isReturned = true
     @State private var undos = Undos()
     @State private var path = [SampleData.equipment[2]]
 

@@ -149,12 +149,13 @@ private struct NativeSectionStates: View {
 
 /// Without a connection people still see what was saved, and how old it is, until there is one again.
 private struct KeptContent: View {
+    @State private var equipment = SampleData.equipment
     @State private var isOffline = true
 
     var body: some View {
         NavigationStack {
-            List(SampleData.equipment) { item in NavigationLink(value: item) { EquipmentRow(item: item) } }
-                .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0) { _, _ in } }
+            List(equipment) { item in NavigationLink(value: item) { EquipmentRow(item: item) } }
+                .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0, in: $equipment) }
                 .navigationTitle("器材")
                 .navigationSubtitle(isOffline ? "離線 · \(SampleData.ago(hours: 1))更新" : "")
                 .refreshable { await load() }

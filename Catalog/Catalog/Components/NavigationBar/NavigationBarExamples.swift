@@ -135,11 +135,13 @@ private struct MoreActions: View {
 
 private struct SplitScreen: View {
     @State private var selection: Equipment.ID?
+    /// What opened by itself beside the list, until somebody taps a row.
+    @State private var unasked: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         NavigationSplitView {
-            List(SampleData.equipment, selection: $selection) { item in
+            List(SampleData.equipment, selection: row) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .navigationTitle("器材")
@@ -160,9 +162,23 @@ private struct SplitScreen: View {
                 NoSelection("未選取器材")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
+        // Beside the list its first row is open. Where the pages come one after the other, people start with the list: what
+        // nobody has asked for closes there.
         .onChange(of: width, initial: true) {
-            if width == .regular, selection == nil { selection = SampleData.equipment.first?.id }
+            if width == .regular, selection == nil {
+                unasked = SampleData.equipment.first?.id
+                selection = unasked
+            } else if width == .compact, selection == unasked {
+                selection = nil
+            }
+        }
+    }
+
+    /// The open row, as people choose it.
+    private var row: Binding<Equipment.ID?> {
+        Binding { selection } set: {
+            selection = $0
+            unasked = nil
         }
     }
 }

@@ -109,6 +109,7 @@ extension XCTestCase {
         )
         try XCTSkipUnless(isWanted, "This run does not record it")
         testOfThisRun = self.name
+        allowSlowEnd()
     }
 
     /// For when nothing on the page tells that iOS is done.
@@ -123,6 +124,44 @@ extension XCTestCase {
             pause(seconds)
         }
         return condition()
+    }
+}
+
+extension XCTestCase {
+    /// Now and then XCTest waits a minute for an app that does not end, and calls that a failure. `ScreenRecorder` then
+    /// asks the app for its page, ends it once more when it does not answer, and fails when the page does not come. So the
+    /// first one is no failure yet. Everything else still is: `ExpectedFailureTests` is about what such a test does next.
+    func allowSlowEnd() {
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        options.issueMatcher = { $0.compactDescription.contains("Failed to terminate") }
+        XCTExpectFailure("The app may take long to end", options: options)
+    }
+}
+
+/// Here and not in its file, because that one counts for every recording.
+extension ExampleTests {
+    override func setUp() {
+        super.setUp()
+        allowSlowEnd()
+    }
+}
+
+@MainActor
+extension XCUIElement {
+    /// Pulls a row aside until what is behind it is there. Not `swipeLeft()`: a swipe across the whole row already does the
+    /// first action. A simulator that is still busy does not notice the finger every time, so it pulls again.
+    func pullAside(by way: CGFloat, until action: XCUIElement) -> Bool {
+        for go in 1...3 {
+            let start = coordinate(withNormalizedOffset: CGVector(dx: way < 0 ? 0.8 : 0.3, dy: 0.5))
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: way, dy: 0)), withVelocity: .slow,
+                thenHoldForDuration: 0.1
+            )
+            if action.waitForExistence(timeout: 5) { return true }
+            print("PULLED ASIDE \(go) times, and nothing is there")
+        }
+        return false
     }
 }
 

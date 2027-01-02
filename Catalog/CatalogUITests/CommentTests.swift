@@ -3,6 +3,7 @@ import XCTest
 
 /// The field for a comment: it grows with what somebody writes, as far as the title, as in Messages
 /// (`ConversationTests`). Answering and editing open the keyboard. What was not delivered asks when its mark is tapped.
+/// Nobody types before the keyboard stands still (`standing`): what comes earlier may be lost.
 @MainActor
 final class CommentTests: XCTestCase {
     private func open(_ example: String, of component: String = "Comment") throws -> XCUIApplication {
@@ -166,6 +167,7 @@ final class CommentTests: XCTestCase {
         app.buttons["林以澄的留言選項"].firstMatch.tap()
         app.buttons["回覆"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        _ = try app.standing()
         app.typeText("好")
         app.buttons["傳送回覆"].firstMatch.tap()
         let reply = app.staticTexts["好"].firstMatch, next = app.staticTexts["鑰匙在東館櫃台，找值班的人拿。"].firstMatch
@@ -215,6 +217,7 @@ final class CommentTests: XCTestCase {
         menu.tap()
         app.buttons["編輯"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        _ = try app.standing()
         app.typeText("還有燈。")
         return app
     }
@@ -237,6 +240,7 @@ final class CommentTests: XCTestCase {
         app.buttons["許家禾的留言選項"].firstMatch.tap()
         app.buttons["編輯"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), "「編輯」 opens the keyboard")
+        _ = try app.standing()
         app.typeText("還有燈。")
         // The field for a new comment is still below, dimmed.
         let comment = app.descendants(matching: .any).matching(NSPredicate(format: "value == '帶延長線，兩條。還有燈。'"))
@@ -356,19 +360,20 @@ final class CommentTests: XCTestCase {
 
     /// Back in a draft, a tap behind its words goes on writing there, as in a field of iOS.
     func testTapBehindTheWordsWritesThere() throws {
-        func text(of field: XCUIElement, in app: XCUIApplication) -> String? {
+        func text(of field: XCUIElement, in app: XCUIApplication) throws -> String? {
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             field.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)).tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+            _ = try app.standing()
             app.typeText("好")
             return field.value as? String
         }
         let ours = try open("typing")
-        let written = text(of: field(ours), in: ours)
+        let written = try text(of: field(ours), in: ours)
         let ios = try ScreenRecorder("comment-field-of-ios-measured", scene: "NavigationBar/edit-as-a-whole").app
         ios.buttons["編輯"].firstMatch.tap()
         let note = ios.descendants(matching: .any).matching(NSPredicate(format: "value BEGINSWITH '會用到'")).firstMatch
-        XCTAssertEqual(text(of: note, in: ios), "會用到投影機和延長線。好", "A field of iOS")
+        XCTAssertEqual(try text(of: note, in: ios), "會用到投影機和延長線。好", "A field of iOS")
         XCTAssertEqual(written, "明天好", "Ours")
     }
 
@@ -393,6 +398,7 @@ final class CommentTests: XCTestCase {
         try recorder.restart(.largest)
         let app = recorder.app
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+        _ = try app.standing()
         app.typeText("還有燈和工具箱。")
         let send = app.buttons["傳送編輯項目"].firstMatch, plus = app.buttons["加入照片"].firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 5))
@@ -440,6 +446,7 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 10))
         words.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+        _ = try app.standing()
         app.typeText("好")
         try recorder.shoot("written")
         // A `defer` does not run when an assertion ends the test, and all pictures after it would be on their side.
@@ -489,6 +496,27 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["ㄋㄧˇ"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         app.keys["ㄅ"].firstMatch.tap()
         XCTAssertTrue(becomesTrue { field.value as? String == "ㄅ" }, "The field says \(field.value ?? "nothing")")
+    }
+
+    /// Nor those of a reply: whoever sends it, or goes back, has the field for everybody again.
+    func testLettersOfAReplyStayInIt() throws {
+        let app = try open("answering"), menu = app.buttons["林以澄的留言選項"].firstMatch
+        for (way, keys) in [("關閉", ["ㄋ", "ㄧ", "三聲、"]), ("傳送回覆", ["ㄇ", "ㄚ"])] {
+            XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+            menu.tap()
+            app.buttons["回覆"].firstMatch.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+            pause(1)
+            for key in keys { app.keys[key].firstMatch.tap() }
+            app.buttons[way].firstMatch.tap()
+            pause(1)
+            field(app).startWriting()
+            app.keys["ㄅ"].firstMatch.tap()
+            let isOnlyThat = becomesTrue { field(app).value as? String == "ㄅ" }
+            XCTAssertTrue(isOnlyThat, "After \(way) everybody would get \(field(app).value ?? "nothing")")
+            app.keys["刪除"].firstMatch.tap()
+        }
+        XCTAssertTrue(app.staticTexts["ㄋㄧˇㄇㄚ"].exists, "The reply has not both, what was there and what came")
     }
 
     func testFieldForACommentGrows() throws {

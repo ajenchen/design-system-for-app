@@ -86,6 +86,8 @@ struct RoundGlass: ButtonStyle {
 /// The comment that is being changed: its words in the field, × before it and ✓ behind it.
 struct EditedComment: View {
     @Binding var words: String
+    /// Somebody has just chosen to change it.
+    @Binding var begins: Bool
     let send: @MainActor () -> Void
     let cancel: @MainActor () -> Void
 
@@ -116,7 +118,12 @@ struct EditedComment: View {
                 .disabled(words.allSatisfy(\.isWhitespace))
         }
         .padding(.leading, -beforeWords)
-        .task { isFocused = true }
+        // A list runs this again when the row is scrolled back. Whoever had closed the keyboard got it once more.
+        .task(id: begins) {
+            guard begins else { return }
+            isFocused = true
+            begins = false
+        }
     }
 
     /// When × or ✓ has taken the words away, iOS writes that into them once more, and the change would begin again.

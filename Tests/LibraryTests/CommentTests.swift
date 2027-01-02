@@ -95,6 +95,123 @@ final class CommentTests: XCTestCase {
         return places.frames
     }
 
+    /// An app writes the same for every comment, with photos and without.
+    func testNoPhotosTakeNoRoom() throws {
+        let places = Places(), author = PersonItem(id: "1", name: "許家禾"), words = "我帶延長線。\n還有補光燈。"
+        let date = Date(timeIntervalSinceReferenceDate: 800_000_000), photos: [String] = []
+        let shown = try Shown(List {
+            Comment(words, by: author, at: date).told("words", to: places)
+            Comment(words, by: author, at: date, attachments: {
+                AttachmentGrid { ForEach(photos, id: \.self) { AttachmentThumbnail($0) { Color.gray } } }
+            })
+            .told("no photos", to: places)
+        })
+        defer { shown.close() }
+        Shown.wait(1)
+        let usual = try XCTUnwrap(places.frames["words"]), empty = try XCTUnwrap(places.frames["no photos"])
+        XCTAssertEqual(empty.height, usual.height, accuracy: 0.5)
+    }
+
+    @Observable
+    final class Change {
+        var isChanging = false
+        var words = "帶延長線，兩條。"
+    }
+
+    private struct Changing: View {
+        @Bindable var change: Change
+
+        var body: some View {
+            List {
+                Comment(
+                    change.words, by: PersonItem(id: "1", name: "許家禾"), at: Date(timeIntervalSinceReferenceDate: 800_000_000),
+                    status: change.isChanging ? .editing($change.words, send: {}, cancel: {}) : .posted
+                )
+                ForEach(0..<80, id: \.self) { Text("第\($0)列") }
+            }
+        }
+    }
+
+    /// Somebody begins to change a comment, closes the keyboard, and looks for something further down.
+    func testKeyboardStaysClosedWhenTheRowComesBack() throws {
+        let change = Change(), shown = try Shown(Changing(change: change))
+        defer { shown.close() }
+        func isWriting() -> Bool { shown.all(UITextView.self).contains(where: \.isFirstResponder) }
+        change.isChanging = true
+        XCTAssertTrue(Shown.waits { isWriting() }, "The keyboard does not open when somebody begins")
+        shown.window.endEditing(true)
+        XCTAssertTrue(Shown.waits { !isWriting() }, "It does not close")
+        let list = try XCTUnwrap(shown.all(UICollectionView.self).first), top = list.contentOffset
+        list.setContentOffset(CGPoint(x: 0, y: list.contentSize.height / 2), animated: false)
+        func isRowSeen() -> Bool { list.indexPathsForVisibleItems.contains { $0.item == 0 } }
+        XCTAssertTrue(Shown.waits { !isRowSeen() }, "The row is still there, so this proves nothing")
+        Shown.wait(1)
+        list.setContentOffset(top, animated: false)
+        XCTAssertTrue(Shown.waits { isRowSeen() }, "The row does not come back")
+        XCTAssertFalse(Shown.waits(2) { isWriting() }, "The keyboard opens by itself")
+    }
+
+    struct Reply: Identifiable {
+        let id: Int
+    }
+
+    @Observable
+    final class OpenThread {
+        var answered: Int? = 1
+        var replies = (1...40).map { Reply(id: $0) }
+    }
+
+    private struct InThread: View {
+        @Bindable var thread: OpenThread
+
+        var body: some View {
+            List { Text("鑰匙在東館櫃台。") }.replyThread(item: $thread.answered) { _ in
+                CommentThread(thread.replies) { reply in
+                    Comment(
+                        "第\(reply.id)則", by: PersonItem(id: "1", name: "許家禾"),
+                        at: Date(timeIntervalSinceReferenceDate: 800_000_000)
+                    )
+                }
+            }
+        }
+    }
+
+    /// Whoever sees the newest reply sees the next one too. Whoever has scrolled away to read stays there.
+    func testReaderStaysWhenAnotherReplyComes() throws {
+        let thread = OpenThread(), shown = try Shown(InThread(thread: thread))
+        defer { shown.close() }
+        Shown.wait(2)
+        func rows(_ list: UICollectionView) -> Int { list.numberOfSections > 0 ? list.numberOfItems(inSection: 0) : 0 }
+        let list = try XCTUnwrap(shown.all(UICollectionView.self).first { rows($0) == 40 }, "There is no thread")
+        /// What is left below what is seen.
+        func below() -> CGFloat { list.contentSize.height - list.bounds.inset(by: list.adjustedContentInset).maxY }
+        let end = below()
+        XCTAssertLessThan(end, 100, "It does not begin at the newest reply")
+        thread.replies.append(Reply(id: 41))
+        XCTAssertTrue(Shown.waits { rows(list) == 41 && abs(below() - end) < 5 }, "The next one is \(below()) below")
+        Shown.wait(1)
+        let top = CGPoint(x: 0, y: -list.adjustedContentInset.top)
+        list.setContentOffset(top, animated: false)
+        Shown.wait(1)
+        XCTAssertGreaterThan(below(), 500, "The thread has room as a whole, so this proves nothing")
+        thread.replies.append(Reply(id: 42))
+        XCTAssertTrue(Shown.waits { rows(list) == 42 }, "The reply has not come, so this proves nothing")
+        Shown.wait(2)
+        XCTAssertEqual(list.contentOffset.y, top.y, accuracy: 1, "The page went away from who reads it")
+    }
+
+    /// Somebody else deletes the thread while a reply to it is written. Sent now, it would go to everybody.
+    func testDeletedThreadIsNoLongerAnswered() throws {
+        let thread = OpenThread(), shown = try Shown(InThread(thread: thread))
+        defer { shown.close() }
+        Shown.wait(1)
+        thread.replies.removeLast()
+        Shown.wait(1)
+        XCTAssertEqual(thread.answered, 1, "Only one reply is gone")
+        thread.replies = []
+        XCTAssertTrue(Shown.waits { thread.answered == nil }, "It is still answered")
+    }
+
     struct Draft {
         var text = ""
         var photos: [String] = []
@@ -146,11 +263,11 @@ final class CommentTests: XCTestCase {
         view.setMarkedText("ㄧㄢ", selectedRange: NSRange(location: 2, length: 0))
         XCTAssertTrue(Shown.waits { talk.drafts["1"]?.text.hasPrefix("帶") == true }, "\(talk.drafts)")
         talk.answered = nil
-        Shown.wait(0.5)
+        XCTAssertTrue(Shown.waits { view.text == "" }, "The field still shows them")
         view.unmarkText()
         Shown.wait(0.5)
         XCTAssertEqual(talk.drafts[nil]?.text ?? "", "", "A new comment begins with letters of the reply")
-        XCTAssertEqual(view.text, "", "The field still shows them")
+        XCTAssertEqual(view.text, "", "The field shows them again")
         XCTAssertTrue(talk.drafts["1"]?.text.hasPrefix("帶") == true, "\(talk.drafts)")
     }
 
@@ -170,12 +287,11 @@ final class CommentTests: XCTestCase {
         // As the example does when it sends.
         talk.drafts[talk.answered] = nil
         talk.answered = nil
-        for when in ["sent", "the keyboard has ended them"] {
-            Shown.wait(0.5)
-            XCTAssertEqual(talk.drafts.values.map(\.text).joined(), "", when)
-            XCTAssertEqual(view.text, "", "The field still shows them: \(when)")
-            view.unmarkText()
-        }
+        XCTAssertTrue(Shown.waits { view.text == "" }, "The field still shows them")
+        view.unmarkText()
+        Shown.wait(0.5)
+        XCTAssertEqual(talk.drafts.values.map(\.text).joined(), "", "They can be sent once more")
+        XCTAssertEqual(view.text, "", "The field shows them again")
     }
 
     /// The photos of a reply are no new comment for everybody either, also when one comes from iCloud after somebody has

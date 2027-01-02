@@ -390,7 +390,8 @@ private struct Draft {
 }
 
 private struct Answering: View {
-    var isEditing = false
+    /// Whether somebody begins to change a comment at once.
+    @State var isEditing = false
     @State private var talks = [
         [
             Said(id: "1", author: cheng, date: ago(minutes: 26), text: "星期五我先去開門，還需要帶什麼嗎？"),
@@ -426,6 +427,7 @@ private struct Answering: View {
                         delete(said)
                     }
                     .disabled(edited != nil && edited != said.id)
+                    .onAppear { beginEditing(said) }
                 }
             }
         }
@@ -459,7 +461,8 @@ private struct Answering: View {
             }
             .disabled(edited != nil)
         }
-        .onAppear { if isEditing { edit(talks[0][1]) } }
+        // Somebody else may delete the one that is being changed. Everything else would stay disabled.
+        .onChange(of: talks.joined().contains { $0.id == edited }) { _, isThere in if !isThere { edited = nil } }
     }
 
     private func status(of said: Said) -> CommentStatus {
@@ -479,6 +482,13 @@ private struct Answering: View {
         } else {
             talks[talk].removeAll { $0.id == said.id }
         }
+    }
+
+    /// The keyboard opens when a comment that is there already begins to be changed.
+    private func beginEditing(_ said: Said) {
+        guard isEditing, said.id == "2" else { return }
+        isEditing = false
+        edit(said)
     }
 
     private func edit(_ said: Said) {

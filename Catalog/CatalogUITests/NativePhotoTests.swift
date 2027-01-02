@@ -13,6 +13,7 @@ final class NativePhotoTests: XCTestCase {
         try skipUnlessWanted("photo-states", in: "Photo")
         let app = try ScreenRecorder("photo-states-test", scene: "Photo/states").app
         XCTAssertTrue(app.buttons["Photo.retry"].firstMatch.waitForExistence(timeout: 20), "No photo has failed")
+        XCTAssertTrue(photo("木工坊的工作桌", "正在載入照片", in: app).exists, "VoiceOver says which photo is still loading")
         for (one, beside) in [("正在載入", "照片來了"), ("沒有照片", "無法載入")] {
             let tops = [one, beside].map { app.staticTexts[$0].firstMatch.frame.minY }
             XCTAssertEqual(tops[0], tops[1], accuracy: 0.4, "\(one), \(beside)")

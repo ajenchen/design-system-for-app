@@ -19,6 +19,7 @@ public struct Comment<Actions: View, Attachments: View>: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsEarlier = false
+    @State private var beginsEditing = false
 
     /// - Parameters:
     ///   - text: The name of a person in it is bold, as in Messages: `inlinePresentationIntent = .stronglyEmphasized`.
@@ -70,6 +71,8 @@ public struct Comment<Actions: View, Attachments: View>: View {
         .contextMenu { if hasMenu { actions } }
         .accessibilityElement(children: .contain)
         .announcesFailure(hasFailed ? notDelivered : nil)
+        // Not where a row is made that is being changed already: a list does that whenever it is scrolled back.
+        .onChange(of: isEdited) { beginsEditing = isEdited }
         .spec(
             "Comment",
             label: author.name,
@@ -80,7 +83,7 @@ public struct Comment<Actions: View, Attachments: View>: View {
     @ViewBuilder
     private var words: some View {
         if case .editing(let words, _, let send, let cancel) = status {
-            EditedComment(words: words, send: send, cancel: cancel)
+            EditedComment(words: words, begins: $beginsEditing, send: send, cancel: cancel)
         } else if !text.characters.isEmpty {
             VStack(alignment: .leading, spacing: betweenBubbles) {
                 if showsEarlier {

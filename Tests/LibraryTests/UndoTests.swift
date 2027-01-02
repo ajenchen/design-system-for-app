@@ -342,6 +342,119 @@ final class UndoTests: XCTestCase {
         return Shown.waits(2) { ours ? model.names == "甲乙" : model.text.isEmpty }
     }
 
+    /// iOS gives the keyboard back to a field when the page above it closes. Whether it still does where something can be
+    /// taken back: then this page would like to be the first responder too, for the shake.
+    func testFieldWritesOnAfterAnotherPage() throws {
+        for cover in [\Model.hasFullScreen, \.hasSheet] {
+            let iOS = try writesOn(after: cover, hasUndo: false), ours = try writesOn(after: cover, hasUndo: true)
+            print("WRITES ON \(cover): iOS \(iOS), with something to take back \(ours)")
+            XCTAssertEqual(ours, iOS, "\(cover)")
+        }
+    }
+
+    private func writesOn(after cover: ReferenceWritableKeyPath<Model, Bool>, hasUndo: Bool) throws -> Bool {
+        let model = Model("甲乙"), shown = try Shown(Covered(model: model))
+        defer { shown.close() }
+        if hasUndo { model.remove("乙") }
+        Shown.wait(0.5)
+        let field = try XCTUnwrap(shown.all(UITextView.self).first)
+        XCTAssertTrue(field.becomeFirstResponder(), "Nobody can write")
+        field.insertText("字")
+        Shown.wait(0.5)
+        try openAndClose(cover, of: model, in: shown)
+        return Shown.waits(2) { field.isFirstResponder }
+    }
+
+    private func openAndClose(
+        _ cover: ReferenceWritableKeyPath<Model, Bool>, of model: Model, in shown: Shown, meanwhile: () -> Void = {}
+    ) throws {
+        let page = try XCTUnwrap(shown.window.rootViewController)
+        model[keyPath: cover] = true
+        XCTAssertTrue(Shown.waits { page.presentedViewController != nil }, "Nothing lies above")
+        Shown.wait(1)
+        meanwhile()
+        Shown.wait(0.5)
+        model[keyPath: cover] = false
+        XCTAssertTrue(Shown.waits { page.presentedViewController == nil }, "It still lies above")
+        Shown.wait(0.5)
+    }
+
+    /// What is done in a sheet is often for the page below it, where a shake takes it back once the sheet is closed.
+    func testShakeFindsWhatWasDoneInASheet() throws {
+        for cover in [\Model.hasFullScreen, \.hasSheet] {
+            let model = Model("甲乙"), shown = try Shown(Covered(model: model))
+            defer { shown.close() }
+            try openAndClose(cover, of: model, in: shown) { model.remove("乙") }
+            let listens = Shown.waits(2) { shown.all(ShakeListener.Responder.self).contains(where: \.isFirstResponder) }
+            XCTAssertTrue(listens, "\(cover): nobody is asked after a shake")
+        }
+    }
+
+    private struct Tabs: View {
+        let isReadOutside: Bool
+        @State private var things = UndoTests.list("甲乙丙")
+
+        var body: some View {
+            TabView {
+                Tab("喜好項目", systemImage: "star") {
+                    if isReadOutside {
+                        let things = things
+                        ScrollViewReader { _ in List(things) { Text($0.id) } }
+                    } else {
+                        ScrollViewReader { _ in List(things) { Text($0.id) } }
+                    }
+                }
+            }
+            .onAppear { things.removeAll { $0.id == "乙" } }
+        }
+    }
+
+    /// When iOS sees it in there too, a page reads it where it likes: take the line out of Undo.spec.md and its example.
+    func testListMissesWhatChangesAsTheTabsAppear() throws {
+        for isReadOutside in [true, false] {
+            let shown = try Shown(Tabs(isReadOutside: isReadOutside))
+            Shown.wait(0.5)
+            let rows = shown.all(UICollectionView.self).map { $0.numberOfItems(inSection: 0) }
+            XCTAssertEqual(rows, [isReadOutside ? 2 : 3], "Read \(isReadOutside ? "outside" : "inside")")
+            shown.close()
+        }
+    }
+
+    private struct Opening: View {
+        let isReadOutside: Bool
+        @State private var things = UndoTests.list("甲乙丙")
+        @State private var path = ["投影機"]
+
+        var body: some View {
+            if isReadOutside {
+                let things = things
+                NavigationStack(path: $path) {
+                    Text("器材").navigationDestination(for: String.self) { _ in List(things) { Text($0.id) } }
+                }
+                .onAppear(perform: change)
+            } else {
+                NavigationStack(path: $path) {
+                    Text("器材").navigationDestination(for: String.self) { _ in List(things) { Text($0.id) } }
+                }
+                .onAppear(perform: change)
+            }
+        }
+
+        private func change() { things.removeAll { $0.id == "乙" } }
+    }
+
+    /// The same on a page that is open from the start, as `undo-detail`. When iOS sees it there too, take that out of
+    /// Undo.spec.md.
+    func testPageMissesWhatChangesAsItOpens() throws {
+        for isReadOutside in [true, false] {
+            let shown = try Shown(Opening(isReadOutside: isReadOutside))
+            Shown.wait(0.5)
+            let rows = shown.all(UICollectionView.self).map { $0.numberOfItems(inSection: 0) }
+            XCTAssertEqual(rows, [isReadOutside ? 2 : 3], "Read \(isReadOutside ? "outside" : "inside")")
+            shown.close()
+        }
+    }
+
     private final class Kept {}
 
     /// A page with something in `@State` that tells whether iOS still holds it.

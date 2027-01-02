@@ -107,7 +107,8 @@ final class ItemRowTests: XCTestCase {
         app.buttons["更多"].firstMatch.tap()
         app.button(beginningWith: "通報時間").tap()
         XCTAssertTrue(
-            becomesTrue { last.exists && (!first.exists || last.frame.minY < first.frame.minY) }, app.debugDescription
+            becomesTrue(every: 0.5) { last.exists && (!first.exists || last.frame.minY < first.frame.minY) },
+            app.debugDescription
         )
         app.buttons["更多"].firstMatch.tap()
         XCTAssertTrue(app.button(beginningWith: "通報時間, 降冪排序").waitForExistence(timeout: 5), app.debugDescription)
@@ -274,11 +275,8 @@ final class ItemRowTests: XCTestCase {
         let app = try ScreenRecorder("list-grouped-queue", scene: "List/grouped").app
         let row = app.row("投影機")
         XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
-        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
-        let end = start.withOffset(CGVector(dx: 150, dy: 0))
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         let wait = app.buttons["候補"].firstMatch
-        XCTAssertTrue(wait.waitForExistence(timeout: 5), "Nothing behind the row on the leading side")
+        XCTAssertTrue(row.pullAside(by: 150, until: wait), "Nothing behind the row on the leading side")
         wait.tap()
         let note = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '正在候補投影機'")).firstMatch
         XCTAssertTrue(note.waitForExistence(timeout: 5), app.debugDescription)

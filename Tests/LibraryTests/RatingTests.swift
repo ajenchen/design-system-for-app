@@ -11,4 +11,10 @@ final class RatingTests: XCTestCase {
         }
         XCTAssertNotEqual("\(Rating(4.0))", "\(Rating(0.0))")
     }
+
+    /// Both say 4.5, and so both show as many stars. What is a little less says 4.4.
+    func testStarsGoWithWhatIsWritten() {
+        XCTAssertEqual("\(Rating(4.46))", "\(Rating(4.5))")
+        XCTAssertNotEqual("\(Rating(4.44))", "\(Rating(4.5))")
+    }
 }

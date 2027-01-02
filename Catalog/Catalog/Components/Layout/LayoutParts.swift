@@ -93,7 +93,7 @@ struct FieldInTabs: View {
                     List { NavigationLink("投影機", value: "投影機") }
                         .navigationTitle("器材")
                         .navigationDestination(for: String.self) { name in
-                            List { LabeledContent("取件地點", value: "東館櫃台") }
+                            List { LabeledContent("取件地點", value: "活動中心") }
                                 .columnMargins()
                                 .safeAreaBar(edge: .bottom) {
                                     CommentComposer(text: $draft) {} buttons: {

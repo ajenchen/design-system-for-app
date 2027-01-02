@@ -262,11 +262,9 @@ final class RowsTests: XCTestCase {
         let app = try open("rows-top"), name = "週末木工班"
         let before = try rows(in: app).map { $0.texts.first?.name }
         let row = app.cells.containing(.staticText, identifier: name).firstMatch
-        // Not `swipeLeft()`: a swipe across the whole row deletes it at once.
-        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
-        let end = start.withOffset(CGVector(dx: -150, dy: 0))
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
-        app.buttons["刪除"].firstMatch.tap()
+        let delete = app.buttons["刪除"].firstMatch
+        XCTAssertTrue(row.pullAside(by: -150, until: delete), "The button behind the row")
+        delete.tap()
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "The row is still there")
         let undo = app.buttons["還原刪除"].firstMatch
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "It went without a question, and nothing takes that back")

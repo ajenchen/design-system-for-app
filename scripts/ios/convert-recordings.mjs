@@ -435,12 +435,13 @@ function convertScreen(story, id, recording, canvas) {
   const depth = (element) => (element.parent ? depth(element.parent) + 1 : 0)
   /** What is in something else counts as no larger than that, also when it scrolls there or iOS rounds them differently. */
   const size = ({ rect, parent }) => Math.min(area(rect), parent ? size(parent) : Infinity)
-  // The first area that contains the pointer wins: what lies on top, then what is smaller, then what is deeper.
+  // The first area that contains the pointer wins: what lies on top, then what is smaller, then what is deeper. Of equals that lie
+  // over each other, as the photos of several people do, SwiftUI draws the next one over the one before.
   const hits = elements
     .map((element, position) => ({ element, position }))
     .sort((a, b) =>
       b.element.level - a.element.level || Boolean(b.element.isPinned) - Boolean(a.element.isPinned) || size(a.element) - size(b.element) || depth(b.element) - depth(a.element) ||
-      a.element.kind.localeCompare(b.element.kind))
+      a.element.kind.localeCompare(b.element.kind) || b.element.rect.x - a.element.rect.x)
     .map(({ element: { rect, visible = screen }, position }) => [
       Math.max(screen.x, visible.x, rect.x), Math.max(screen.y, visible.y, rect.y),
       Math.min(right(screen), right(visible), right(rect)), Math.min(bottom(screen), bottom(visible), bottom(rect)), position,

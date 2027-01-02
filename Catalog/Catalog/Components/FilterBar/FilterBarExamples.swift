@@ -26,11 +26,12 @@ private struct FilteredEquipment: View {
     var others: [FilterField<Equipment>] = []
     @State var filter = FilterQuery()
     @State var showsOthers = false
+    var equipment = SampleData.equipment
     /// What is open beside the list, where a row opens something.
     var open: Binding<Equipment.ID?>?
 
     private var found: [Equipment] {
-        SampleData.equipment.filter { item in
+        equipment.filter { item in
             (!isAvailable || item.status == .available) && (!isLong || item.longestLoan >= 7)
                 && (place == nil || item.place == place) && filter.matches(item, others)
         }
@@ -141,23 +142,9 @@ private struct EquipmentWithEditor: View {
         .number("最長天數", id: "days", unit: "天") { Double($0.longestLoan) },
     ]
 
-    @State private var open: Equipment.ID?
-    @Environment(\.horizontalSizeClass) private var width
-
     var body: some View {
-        NavigationSplitView {
-            FilteredEquipment(isAvailable: true, others: others, open: $open)
-                .navigationTitle("器材")
-        } detail: {
-            if let item = SampleData.equipment.first(where: { $0.id == open }) {
-                EquipmentDetail(item: item) { _, _ in }
-            } else {
-                NoSelection("未選取器材")
-            }
-        }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
-        .onChange(of: width, initial: true) {
-            if width == .regular, open == nil { open = SampleData.equipment.first?.id }
+        EquipmentBesideList { equipment, open in
+            FilteredEquipment(isAvailable: true, others: others, equipment: equipment, open: open)
         }
     }
 }

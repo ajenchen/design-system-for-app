@@ -17,10 +17,14 @@ enum ListExamples: ExampleSet {
 }
 
 private struct GroupedList: View {
-    private let available = SampleData.equipment.filter { $0.status == .available }
-    private let others = SampleData.equipment.filter { $0.status != .available }
+    /// What somebody else has. What people borrow here themselves they can give back.
+    private let taken = Set(SampleData.equipment.filter { $0.status == .onLoan }.map(\.id))
+    @State private var equipment = SampleData.equipment
     /// What this person waits for.
     @State private var queued: Set<Equipment.ID> = []
+
+    private var available: [Equipment] { equipment.filter { $0.status == .available } }
+    private var others: [Equipment] { equipment.filter { $0.status != .available } }
 
     var body: some View {
         List {
@@ -40,10 +44,10 @@ private struct GroupedList: View {
             Section {
                 ForEach(others) { item in
                     let row = NavigationLink(value: item) { EquipmentRow(item: item) }
-                    if item.status == .onLoan {
+                    if let waits = isQueued(for: item) {
                         row
-                            .swipeActions(edge: .leading) { QueueButton(isQueued: isQueued(for: item)) }
-                            .contextMenu { QueueButton(isQueued: isQueued(for: item)) }
+                            .swipeActions(edge: .leading) { QueueButton(isQueued: waits) }
+                            .contextMenu { QueueButton(isQueued: waits) }
                     } else {
                         row
                     }
@@ -58,12 +62,13 @@ private struct GroupedList: View {
             }
         }
         .navigationDestination(for: Equipment.self) { item in
-            EquipmentDetail(item: item, isQueued: isQueued(for: item)) { _, _ in }
+            EquipmentDetail(item: item, in: $equipment, isQueued: isQueued(for: item))
         }
     }
 
-    private func isQueued(for item: Equipment) -> Binding<Bool> {
-        Binding { queued.contains(item.id) } set: { if $0 { queued.insert(item.id) } else { queued.remove(item.id) } }
+    private func isQueued(for item: Equipment) -> Binding<Bool>? {
+        guard taken.contains(item.id) else { return nil }
+        return Binding { queued.contains(item.id) } set: { if $0 { queued.insert(item.id) } else { queued.remove(item.id) } }
     }
 }
 
@@ -127,6 +132,8 @@ private struct EditList: View {
             )
             .navigationTitle(editMode.isEditing && !selection.isEmpty ? "已選取\(selection.count)件" : "喜好項目")
             .onChange(of: editMode) { if !editMode.isEditing { selection = [] } }
+            // Removed, or removed once more from the menu of the undo button: what is gone is not chosen any more.
+            .onChange(of: items.map(\.id)) { selection.formIntersection(items.map(\.id)) }
             .undoButton($undos) {
                 ToolbarItem(placement: .topBarLeading) {
                     if editMode.isEditing {
@@ -155,7 +162,6 @@ private struct EditList: View {
     private func remove() {
         let gone = selection
         undos.run("移除") { $items.remove(gone) }
-        selection = []
     }
 }
 
@@ -164,6 +170,7 @@ private struct SidebarList: View {
         case all, mine, saved, place(Place.ID)
     }
 
+    @State private var equipment = SampleData.equipment
     @State private var group: Group?
     @State private var showsPlaces = true
     @Environment(\.horizontalSizeClass) private var width
@@ -197,7 +204,7 @@ private struct SidebarList: View {
                 }
                 .contentState(items.isEmpty ? .empty("這裡沒有器材", systemImage: "shippingbox") : .ready)
                 .navigationTitle(title)
-                .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0) { _, _ in } }
+                .navigationDestination(for: Equipment.self) { EquipmentDetail(item: $0, in: $equipment) }
             }
             // Another group begins with its own list, also when something of the one before is open.
             .id(group)
@@ -219,10 +226,10 @@ private struct SidebarList: View {
 
     private func items(in group: Group) -> [Equipment] {
         switch group {
-        case .all: SampleData.equipment
-        case .mine: SampleData.equipment.filter { $0.status == .onLoan }
-        case .saved: Array(SampleData.equipment.prefix(3))
-        case .place(let id): SampleData.equipment.filter { $0.place.id == id }
+        case .all: equipment
+        case .mine: equipment.filter { $0.status == .onLoan }
+        case .saved: Array(equipment.prefix(3))
+        case .place(let id): equipment.filter { $0.place.id == id }
         }
     }
 }
@@ -240,6 +247,7 @@ private struct MiddleList: View {
         }
     }
 
+    @State private var equipment = SampleData.equipment
     @State private var group: Group? = .all
     @State private var open: Equipment.ID?
     @State private var column = NavigationSplitViewColumn.content
@@ -258,28 +266,47 @@ private struct MiddleList: View {
             }
             .navigationTitle("器材借用")
         } content: {
-            List(items, selection: $open) { item in
+            List(items, selection: row) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
+            .contentState(items.isEmpty ? .empty("這裡沒有器材", systemImage: "shippingbox") : .ready)
             .navigationTitle((group ?? .all).name)
             // As in Contacts on iPad: wide-contacts-root.
             .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
         } detail: {
-            if let item = items.first(where: { $0.id == open }) {
-                EquipmentDetail(item: item) { _, _ in }
+            // Not `items`: what is given back leaves its group, and its page stays.
+            if let item = equipment.first(where: { $0.id == open }) {
+                EquipmentDetail(item: item, in: $equipment, begin: { column = .detail }).id(open)
             } else {
                 NoSelection("未選取器材")
             }
         }
         // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
         .onChange(of: width, initial: true) {
-            if width == .regular, open == nil { open = items.first?.id }
+            // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
+            if width == .compact { visibility = .doubleColumn }
+            if width == .regular, open == nil {
+                open = items.first?.id
+            } else if width == .compact, column != .detail {
+                // Nobody has chosen what opened by itself, and iOS tells nobody about a tap on a row that is open.
+                open = nil
+            }
         }
+        .onChange(of: open) { if open == nil, column == .detail { column = .content } }
         .onChange(of: group) { visibility = .doubleColumn }
+        .onChange(of: group) { if !items.contains(where: { $0.id == open }) { open = nil } }
+    }
+
+    /// Whoever folds an iPhone Duo stays on the page that they chose. What opened by itself leaves them the list.
+    private var row: Binding<Equipment.ID?> {
+        Binding { open } set: { id in
+            open = id
+            if id != nil { column = .detail }
+        }
     }
 
     private var items: [Equipment] {
-        guard case .status(let status) = group else { return SampleData.equipment }
-        return SampleData.equipment.filter { $0.status == status }
+        guard case .status(let status) = group else { return equipment }
+        return equipment.filter { $0.status == status }
     }
 }

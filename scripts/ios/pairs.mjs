@@ -236,10 +236,10 @@ function lineSpace({ ink }, picture) {
   return spaces[Math.floor(spaces.length / 2)]
 }
 
-/** How far the ink of a line goes above and below the line on which the letters stand, as a share of their size: 國 is higher than To and lower than Type. */
+/** How far the ink of a line goes above and below the line on which the letters stand, as a share of their size: 國 and ★ are higher than To and lower than Type. */
 function reachOf({ name, is }) {
   const words = (is?.words ?? is?.label ?? name).replace(/ 的字(?: \d+)?$/, '')
-  if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(words)) return { up: 0.84, down: 0.07 }
+  if (/[\u3040-\u30ff\u4e00-\u9fff★☆]/.test(words)) return { up: 0.84, down: 0.07 }
   return { up: /[A-Zbdfhklt\d]/.test(words) ? 0.73 : 0.53, down: /[gjpqy(),;]/.test(words) ? 0.21 : 0 }
 }
 const shareOf = (part) => reachOf(part).up + reachOf(part).down

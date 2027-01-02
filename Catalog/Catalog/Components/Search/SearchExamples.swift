@@ -124,13 +124,15 @@ private struct SearchScopesBeside: View {
     @State private var scope = Scope.all
     @State private var isSearching = false
     @State private var opened: Equipment.ID?
+    /// What opened by itself beside the list, until somebody taps a row.
+    @State private var unasked: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         let found = scope.found(query)
         NavigationSplitView {
-            List(found, selection: $opened) { item in
+            List(found, selection: row) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .contentState(found.isEmpty ? .noSearchResults(query) : .ready)
@@ -158,13 +160,30 @@ private struct SearchScopesBeside: View {
                 NoSelection("未選取器材")
             }
         }
-        .onChange(of: width, initial: true) {
-            if width == .regular, opened == nil { opened = found.first?.id }
-        }
+        // NavigationBar.spec.md 「寬螢幕」. The search may have found nothing when there was room beside the list.
+        .onChange(of: width, initial: true) { openFirst() }
+        .onChange(of: found.isEmpty) { openFirst() }
         .task {
             // A field that is not on the screen yet cannot be opened.
             try? await Task.sleep(for: .milliseconds(100))
             isSearching = true
+        }
+    }
+
+    private func openFirst() {
+        if width == .regular, opened == nil {
+            unasked = scope.found(query).first?.id
+            opened = unasked
+        } else if width == .compact, opened == unasked {
+            opened = nil
+        }
+    }
+
+    /// The open row, as people choose it.
+    private var row: Binding<Equipment.ID?> {
+        Binding { opened } set: {
+            opened = $0
+            unasked = nil
         }
     }
 }

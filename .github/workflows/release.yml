@@ -19,6 +19,9 @@ on:
       - 'scripts/ios/on-mac.sh'
       - 'scripts/ios/open.*'
       - 'scripts/ios/serve.*'
+      # They make the Storybook and the pictures in the packages, and look at them.
+      - 'scripts/ios/convert-recordings.mjs'
+      - 'scripts/ios/check-storybook.mjs'
       - '.github/workflows/release.yml'
       # The version of the design system and the security pins of a new product.
       - 'package.json'

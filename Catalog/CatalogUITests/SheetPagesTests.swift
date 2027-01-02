@@ -61,11 +61,50 @@ final class SheetPagesTests: XCTestCase {
         XCTAssertTrue(app.searchFields.firstMatch.waitForNonExistence(timeout: 5), "The sheet is still there")
     }
 
-    private func openSecondPage(_ name: String) throws {
+    /// The question is open while somebody turns the phone. It stays below the middle of the title bar.
+    func testQuestionFollowsThePhoneThatTurns() throws {
+        try openSecondPage("sheet-next-page-turned", devices: nil)
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        choose("林以澄")
+        app.pullDown(bar)
+        expectQuestionInTheMiddle("upright")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(becomesTrue(every: 0.25) { app.window.frame.width > app.window.frame.height }, "The phone does not turn")
+        expectQuestionInTheMiddle("on its side")
+        app.putUpright()
+        expectQuestionInTheMiddle("upright again")
+    }
+
+    /// The same while somebody folds an iPhone Duo, where the sheet is narrower.
+    func testQuestionFollowsThePhoneThatFolds() throws {
+        let recorder = try openSecondPage("sheet-next-page-folded", devices: ["duo"], iphone: false)
+        choose("林以澄")
+        app.pullDown(bar)
+        expectQuestionInTheMiddle("open")
+        try recorder.turnHinge(to: 0)
+        expectQuestionInTheMiddle("folded")
+        try recorder.turnHinge(to: 180)
+        expectQuestionInTheMiddle("open again")
+    }
+
+    /// The sheet is in the middle of the screen, and so is its title bar. While a question is open, iOS names only the question.
+    private func expectQuestionInTheMiddle(_ moment: String) {
+        let discard = app.buttons["捨棄所作更動"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5), "\(moment): there is no question. \(app.debugDescription)")
+        let isThere = becomesTrue(every: 0.25) { discard.isHittable && abs(discard.frame.midX - app.window.frame.midX) < 10 }
+        XCTAssertTrue(isThere, "\(moment): the question is at \(discard.frame) on a screen of \(app.window.frame)")
+    }
+
+    @discardableResult
+    private func openSecondPage(
+        _ name: String, devices: [String]? = ["ipad", "duo", "duo-folded"], iphone: Bool = true
+    ) throws -> ScreenRecorder {
         continueAfterFailure = false
-        try skipUnlessWanted("sheet-next-page", in: "Sheet", devices: ["ipad", "duo", "duo-folded"])
-        app = try ScreenRecorder(name, scene: "Sheet/next-page").app
+        try skipUnlessWanted("sheet-next-page", in: "Sheet", devices: devices, iphone: iphone)
+        let recorder = try ScreenRecorder(name, scene: "Sheet/next-page")
+        app = recorder.app
         goToSecondPage()
+        return recorder
     }
 
     private func goToSecondPage() {

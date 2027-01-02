@@ -195,6 +195,12 @@ struct ShakeListener: UIViewRepresentable {
 
         override var canBecomeFirstResponder: Bool { hasUndo }
 
+        /// Nobody can write here, and still iOS 27.3 brings the keyboard with a menu while this is the first responder:
+        /// `testNoKeyboardWhereNobodyWrites`. This is there “to replace the system-supplied keyboard”:
+        /// https://developer.apple.com/documentation/uikit/uiresponder/inputview
+        override var inputView: UIView? { nothing }
+        private let nothing = UIView()
+
         override init(frame: CGRect) {
             super.init(frame: frame)
             let endings = [UITextField.textDidEndEditingNotification, UITextView.textDidEndEditingNotification]

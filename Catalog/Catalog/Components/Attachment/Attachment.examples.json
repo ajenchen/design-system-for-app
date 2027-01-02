@@ -26,6 +26,7 @@
       "title": "點開來看",
       "detail": "用系統的快速查看，縮放、分享、上下一個都是現成的。",
       "waitFor": "QLMarkupImageItemViewControllerMarkupImageViewAccessibilityIdentifier",
+      "thenTap": "QLMarkupImageItemViewControllerMarkupImageViewAccessibilityIdentifier",
       "fullScreen": true,
       "proof": true
     }

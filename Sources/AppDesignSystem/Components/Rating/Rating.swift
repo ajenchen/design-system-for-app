@@ -13,7 +13,8 @@ public struct Rating: View {
     /// Shows the average of what several people gave, from 0 to 5: the number, and behind it whole stars. Divided by
     /// nobody it is no number, and counts as 0.
     public init(_ average: Double) {
-        let average = average.isFinite ? average : 0
+        // The stars round what is written: two rows that both say 4.5 have as many.
+        let average = average.isFinite ? (average * 10).rounded() / 10 : 0
         content = .shown(Int(average.rounded()), average: average)
     }
 

@@ -248,8 +248,9 @@ struct PhotosInLines: Layout {
 }
 
 /// Photos next to each other. In a `List` or a `Form` give it a `Section` of its own, below the one with the row that
-/// adds photos, with `.listSectionSpacing(.photos)`: they stand on the page, without a card. Works in a `ScrollView`
-/// too. In a `Comment` several photos are squares, as many as fit the width, and a single one keeps its proportions.
+/// adds photos, with `.listSectionSpacing(.photos)`: they stand on the page, without a card. Without photos leave the
+/// section out, because a row is never lower than iOS wants. Works in a `ScrollView` too. In a `Comment` several photos
+/// are squares, as many as fit the width, and a single one keeps its proportions.
 ///
 /// Put `quickLookPreview` on the list or on the photos: behind it the list does not see that there is no card.
 public struct AttachmentGrid<Content: View>: View {
@@ -264,7 +265,12 @@ public struct AttachmentGrid<Content: View>: View {
     public var body: some View {
         if place == .comment {
             Group(subviews: content) { photos in
-                if photos.count == 1 { content.environment(\.photoPlace, .aloneInComment) } else { squares }
+                // An empty grid would still push the words down.
+                if photos.count == 1 {
+                    content.environment(\.photoPlace, .aloneInComment)
+                } else if !photos.isEmpty {
+                    squares
+                }
             }
             .spec("AttachmentGrid", usage: usage)
         } else {

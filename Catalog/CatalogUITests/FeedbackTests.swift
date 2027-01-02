@@ -87,7 +87,8 @@ final class FeedbackTests: XCTestCase {
         XCTAssertTrue(retry.waitForExistence(timeout: 10))
         XCTAssertGreaterThan(retry.frame.width, app.window.frame.width * 0.8, "The whole row")
         retry.tap()
-        XCTAssertTrue(app.buttons["重試中⋯"].firstMatch.waitForExistence(timeout: 2), "It is working")
+        // Not `waitForExistence`: that looks for the first time after a second, and on a slow Mac it is done by then.
+        XCTAssertTrue(becomesTrue { app.buttons["重試中⋯"].firstMatch.exists }, "It is working")
         XCTAssertTrue(retry.waitForExistence(timeout: 10), "It can be tried once more")
     }
 
@@ -119,7 +120,8 @@ final class FeedbackTests: XCTestCase {
         let step = app.buttons["看借用中的器材"].firstMatch
         XCTAssertGreaterThan(step.frame.width, app.window.frame.width * 0.8, "The whole row")
         app.buttons["再試一次"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["重試中⋯"].firstMatch.waitForExistence(timeout: 2), "It is working")
+        // Not `waitForExistence`: that looks for the first time after a second, and on a slow Mac it is done by then.
+        XCTAssertTrue(becomesTrue { app.buttons["重試中⋯"].firstMatch.exists }, "It is working")
     }
 
     /// A page that Screen Time does not allow, and what Safari says after somebody asked for it.
