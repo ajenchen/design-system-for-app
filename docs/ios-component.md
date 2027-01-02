@@ -13,7 +13,7 @@
    - 只有測試會打開的頁加 `"only": "test"`：不拍，也不列。下表的由工具拍，不另開一頁。
    - iOS 另外畫的畫面（快速查看、分享面板）還在載入時是空的：用 `"waitFor"` 寫上面一定會有的標籤或識別碼，看到了才拍。
    - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。
-4. 錄影前找完讀得出的錯：同一種寫法整個 repo 一起改，沒參與做的人先讀，沒把握的用 `Record now` 先拍。推送：`node scripts/ios/plan-recordings.mjs plan` 列出會重錄哪些。
+4. 沒有先便宜地跑過的，不進貴的那一步。錄影前：同一種寫法整個 repo 一起改，沒參與做的人先讀；新的或改過的測試用 `Record now` 單獨跑，連三次都綠才一起錄。檢查改了，先拿上次錄的畫面，把發佈最後的那幾步跑完。推送：`node scripts/ios/plan-recordings.mjs plan` 列出會重錄哪些。
 5. 沒參與做的人看過才算完成：`packaging/skills/ios-app/SKILL.md` 的第 7 步，`node scripts/ios/reading.mjs --ask`。
 
 | 拍什麼 | 在哪裡 | 哪些範例 |

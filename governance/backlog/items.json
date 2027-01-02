@@ -196,13 +196,13 @@
     },
     {
       "id": "TASK-24",
-      "title": "下次全部重錄時，十一個小地方一起改",
+      "title": "下次全部重錄時，十二個小地方一起改",
       "status": "open",
       "evidence": [
         "讀者讀 88d4c16：英文的旁白夾著中文的逗號；app 沒有辦法照元件庫的方法分出沒有網路和載入失敗",
         "試拍 53283539586：七支紅的，有四支只是因為前一支失敗後手機還摺著；改了以後 53289437092 都過"
       ],
-      "notes": "行為這一版都對了：1. 「%@，%@」現在在 Attachment.xcstrings，Comment 和 Notice 也用，該在 Common.xcstrings。2. NetworkReturn.swift 的 isOffline 設成 public，ContentState.spec.md 就不用列四種錯誤。3. ScreenRecorder.swift 的 isTurned 一開始就當成轉過：一支測試失敗，XCTest 會重開跑測試的程式，它忘了 iPhone Duo 還摺著，後面幾支就跟著紅。4. CatalogApp.swift 和 AddPhotosMenu.swift 各寫一次「有沒有值」的 Binding，做成一個；ios:clean 現在放過這一處，理由寫在 leftovers.mjs 的 decidedFor，改好就拿掉。5. 跟著畫面更新的 CADisplayLink 在 RowPages.swift 和 RowAccessories.swift 各寫一次。6. RowLayout.swift 把一列分給文字和列尾的算法寫了兩次。7. Spec 的 usage 怎麼加上標籤，ItemRow.swift、Tag.swift、Notice.swift 各寫一次。8. 測試裡有六段寫了兩次：Finding.swift 和 Shown.swift、FirstRowTests.swift 和 UndoTests.swift、DayTextTests.swift 和 RelativeDatePickerTests.swift 各一段，CommentTests.swift 兩段，RichTextTests.swift 一段。9. SelectionChoices.swift 的「這一層有沒有展開」改用 `$expanded.holds(item.id)`；FilterBarExamples.swift 選地點的那個 Binding 也是。10. 「幾天以後」還有八處沒有用 `later(days:)`：SampleData.swift 三處，TabBarExamples.swift、ChangeHistoryExamples.swift、ChartExamples.swift、ItemHeaderExamples.swift、TableExamples.swift 各一處。11. 往外找 view controller，ViewsAround.swift 和 PageMargins.swift 各寫一次。前四個各讓四百多份以上的錄影過期，第九個 55 份，其他的沒有量，所以等下次本來就要全部重錄時一起做。"
+      "notes": "行為這一版都對了：1. 「%@，%@」現在在 Attachment.xcstrings，Comment 和 Notice 也用，該在 Common.xcstrings。2. NetworkReturn.swift 的 isOffline 設成 public，ContentState.spec.md 就不用列四種錯誤。3. ScreenRecorder.swift 的 isTurned 一開始就當成轉過：一支測試失敗，XCTest 會重開跑測試的程式，它忘了 iPhone Duo 還摺著，後面幾支就跟著紅。4. CatalogApp.swift 和 AddPhotosMenu.swift 各寫一次「有沒有值」的 Binding，做成一個；ios:clean 現在放過這一處，理由寫在 leftovers.mjs 的 decidedFor，改好就拿掉。5. 跟著畫面更新的 CADisplayLink 在 RowPages.swift 和 RowAccessories.swift 各寫一次。6. RowLayout.swift 把一列分給文字和列尾的算法寫了兩次。7. Spec 的 usage 怎麼加上標籤，ItemRow.swift、Tag.swift、Notice.swift 各寫一次。8. 測試裡有六段寫了兩次：Finding.swift 和 Shown.swift、FirstRowTests.swift 和 UndoTests.swift、DayTextTests.swift 和 RelativeDatePickerTests.swift 各一段，CommentTests.swift 兩段，RichTextTests.swift 一段。9. SelectionChoices.swift 的「這一層有沒有展開」改用 `$expanded.holds(item.id)`；FilterBarExamples.swift 選地點的那個 Binding 也是。10. 「幾天以後」還有八處沒有用 `later(days:)`：SampleData.swift 三處，TabBarExamples.swift、ChangeHistoryExamples.swift、ChartExamples.swift、ItemHeaderExamples.swift、TableExamples.swift 各一處。11. 往外找 view controller，ViewsAround.swift 和 PageMargins.swift 各寫一次。12. iPad 的窄視窗，RecordingStage 先放好頁面才縮窄，所以拍到的是開著的那一筆，不是在窄視窗打開 app 先看到的清單；先讓視窗變窄、等一個畫面再放頁面（試拍 53306556606：這樣三頁都先看到清單）。前四個各讓四百多份以上的錄影過期，第九個 55 份，其他的沒有量，所以等下次本來就要全部重錄時一起做。"
     },
     {
       "id": "TASK-25",
@@ -230,6 +230,26 @@
         "沒參與做的人只看規則答 106 題，全部答對；這四句是他說讀起來不確定的"
       ],
       "notes": "下一版。1. governance/overlay.md：使用者說過可以不同的六樣，裡面再改（標籤改成圓的）要不要再問他，現在要從「只管它說的那一樣」推。2. 同一份和 docs/ios-component.md：iOS 沒有地方做同一件事時，接下來照什麼推，只有 ios-app/SKILL.md 第 3 步寫了（《人機介面指南》和元件的規格）。3. SKILL.md 的流程圖：「兩種不畫在同一張」沒有說是哪兩種（做好的和還沒做的）。4. SKILL.md 第 6 步：某一種裝置做不到，什麼原因才算。"
+    },
+    {
+      "id": "TASK-28",
+      "title": "沒有先便宜地跑過的，機器不讓它進整輪錄影和發佈",
+      "status": "open",
+      "evidence": [
+        "整輪 53300787513：寫好後沒有單獨跑過的測試，拍完 76 份才紅",
+        "安裝演練 53302853501：新的檢查沒有拿新做的產品跑過，最後一步才紅",
+        "快測試 testFailedPhotoLoadsAgainWhenThePageComesBack 連綠四次以後紅：綠一次不算數"
+      ],
+      "notes": "發佈後第一件。同一條規則，docs/ios-component.md 第 4 步寫的那一條，只擋沒跑過的那一張，其他照拍。1. 新的或改過的測試，沒有單獨連三次都綠的紀錄，就不排進去。2. 改過的元件沒有人讀過，就不拍；用 reading.mjs 現有的簽名，不另外做一份。3. 檢查改了，「iOS checks」就拿上次錄的畫面，把發佈最後的那幾步跑一遍：新產品 ios:check、做 Storybook、ios:check-storybook，這裡量到一分鐘，不用 Mac。"
+    },
+    {
+      "id": "TASK-29",
+      "title": "iOS 的檢查沒有過，就不能合併",
+      "status": "open",
+      "evidence": [
+        "規則集 main 只要求 Verify consumer；「Everything without a recording」紅了也能合併"
+      ],
+      "notes": "跟 TASK-28 一起做。那個工作對 claude/** 的 PR 會跳過，跳過的在 GitHub 上算通過，所以先拿掉那個 if，再給使用者在規則集加這一個檢查的步驟。"
     }
   ],
   "dsUpgrade": {
