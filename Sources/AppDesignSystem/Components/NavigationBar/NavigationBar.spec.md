@@ -58,7 +58,7 @@
 ## 寬螢幕
 
 - 清單和內容怎麼並排、選到的那一列怎麼標、左右留多遠：`List.spec.md` 的「怎麼用」、`Layout.spec.md` 的「左右邊距」。
-- 兩欄都看得到，又沒有打開任何一筆時，打開清單的第一筆，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`）。打開 app、把 iPhone Duo 展開都是；清單那時是空的，例如資料還沒到、過濾到一件都不剩，就等有了東西再打開（測試：testFirstOneOpensWhenTheListFills）。只有一欄時，打開 app 先看清單。從寬變窄，例如把 iPhone Duo 摺起來、把 iPad 的視窗拉窄，開著的那一頁留著，自己打開的也是，跟「聯絡人」「設定」「訊息」「檔案」一樣（[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Keep functionality and the state of elements the same between displays」；測試：testFirstRowIsOpenBesideTheList、testFoldingKeepsWhatIsOpen）。正在選取好幾筆的，留在清單（從這一句推導；測試：testChoosingGoesOnOnAFoldedPhone，範例：`List` 的 `reports`）：
+- 兩欄都看得到，又沒有打開任何一筆時，打開清單的第一筆，跟「聯絡人」一樣（模擬器的畫面：`wide-contacts-root`）。打開 app、把 iPhone Duo 展開都是；清單那時是空的，例如資料還沒到、過濾到一件都不剩，就等有了東西再打開（測試：testFirstOneOpensWhenTheListFills）。只有一欄時，打開 app 先看清單。從寬變窄，例如把 iPhone Duo 摺起來、把 iPad 的視窗拉窄，開著的那一頁留著，自己打開的也是，跟「聯絡人」「設定」「訊息」「檔案」一樣（[iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)「Keep functionality and the state of elements the same between displays」；測試：testFirstRowIsOpenBesideTheList、testFoldingKeepsWhatIsOpen）。正在選取好幾筆的，留在清單（推導；測試：testChoosingGoesOnOnAFoldedPhone，範例：`List` 的 `reports`）：
 
 ```swift
 @State private var selection: Item.ID?
