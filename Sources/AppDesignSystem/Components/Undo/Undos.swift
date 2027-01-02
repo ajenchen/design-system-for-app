@@ -68,8 +68,8 @@ public struct Undos {
     }
 
     /// What is taken back next. Something that is gone for good in the meantime has nothing left to take back.
-    @MainActor var next: Step? { done.last }
-    @MainActor var nextAgain: Step? { undone.last }
+    @MainActor var next: Step? { done.last { $0.back.isPossible() } }
+    @MainActor var nextAgain: Step? { undone.last { $0.back.isPossibleAgain() } }
 
     @MainActor
     mutating func takeBackLast() {
@@ -147,6 +147,11 @@ extension Array where Element: Identifiable {
     ///
     /// Each one comes behind what it stood behind. Where none of that is left, it comes before the others that were there.
     mutating func putBack(_ ids: Set<Element.ID>, from before: [Element]) {
-        self = before
+        func place(of one: Element) -> Int? { firstIndex { $0.id == one.id } }
+        for (index, one) in before.enumerated() where ids.contains(one.id) && place(of: one) == nil {
+            let above = before[..<index].last { place(of: $0) != nil }.flatMap(place)
+            let others = firstIndex { now in before.contains { $0.id == now.id } }
+            insert(one, at: above.map { $0 + 1 } ?? others ?? 0)
+        }
     }
 }

@@ -163,7 +163,7 @@ private struct LoanSheet: View {
             NavigationStack {
                 List {
                     ForEach(items) { item in
-                        EquipmentRow(item: item)
+                        EquipmentRow(item: item).contextMenu { RemoveButton { remove([item.id]) } }
                     }
                     .onDelete { remove($0.map { items[$0].id }) }
                 }

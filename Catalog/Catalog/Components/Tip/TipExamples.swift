@@ -55,6 +55,7 @@ private struct InlineTip: View {
                     // https://developer.apple.com/design/human-interface-guidelines/color
                     TipView(tip) { _ in tip.invalidate(reason: .actionPerformed) }
                         .tipBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                 }
             }
             Section("借用中") {
@@ -92,8 +93,9 @@ private struct TitleBarTip: View {
                     // On the symbol: on a `Button(_:systemImage:)` iOS 27.3 shows no tip here. With its name as well: “Check
                     // that each toolbar and tab bar item that isn’t text-only has both an icon and a title”,
                     // https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo
-                    Button("選取件地點", systemImage: "mappin.and.ellipse") { tip.invalidate(reason: .actionPerformed) }
-                        .popoverTip(tip)
+                    Button { tip.invalidate(reason: .actionPerformed) } label: {
+                        Label { Text("選取件地點") } icon: { Image(systemName: "mappin.and.ellipse").popoverTip(tip) }
+                    }
                 }
             }
     }

@@ -1,0 +1,69 @@
+diff --git b/Sources/AppDesignSystem/Common/RowLayout.swift a/Sources/AppDesignSystem/Common/RowLayout.swift
+index ed04a9e..6835906 100644
+--- b/Sources/AppDesignSystem/Common/RowLayout.swift
++++ a/Sources/AppDesignSystem/Common/RowLayout.swift
+@@ -54,8 +54,7 @@ struct RowLayout: Layout {
+         of guide: HorizontalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
+         cache: inout Cache
+     ) -> CGFloat? {
+-        guard guide == .listRowSeparatorLeading else { return nil }
+-        return bounds.minX + places(bounds.width, subviews, &cache).lineStart
++        nil
+     }
+ 
+     private func places(_ width: CGFloat?, _ subviews: Subviews, _ cache: inout Cache) -> RowPlaces {
+diff --git b/Sources/AppDesignSystem/Components/Undo/Undo.swift a/Sources/AppDesignSystem/Components/Undo/Undo.swift
+index d6fb7df..770842c 100644
+--- b/Sources/AppDesignSystem/Components/Undo/Undo.swift
++++ a/Sources/AppDesignSystem/Components/Undo/Undo.swift
+@@ -97,7 +97,6 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
+             hadUndo = true
+             undoManager?.offerUndo(next.name, of: page) { undos.takeBackLast() }
+         }
+-        if let nextAgain { undoManager?.offerRedo(nextAgain.name, of: page) { undos.doAgain() } }
+     }
+ }
+ 
+@@ -120,14 +119,8 @@ private extension UndoManager {
+ 
+     /// In a group of its own: iOS takes back at once whatever was registered at the same moment, on two pages side by side too.
+     private func register(_ name: String, _ registration: () -> Void) {
+-        if groupingLevel == 1 { endUndoGrouping() }
+-        let before = groupsByEvent
+-        groupsByEvent = false
+-        beginUndoGrouping()
+         registration()
+         setActionName(name)
+-        endUndoGrouping()
+-        groupsByEvent = before
+     }
+ }
+ 
+diff --git b/Sources/AppDesignSystem/Components/Undo/Undos.swift a/Sources/AppDesignSystem/Components/Undo/Undos.swift
+index 3258769..ffa7fe6 100644
+--- b/Sources/AppDesignSystem/Components/Undo/Undos.swift
++++ a/Sources/AppDesignSystem/Components/Undo/Undos.swift
+@@ -68,8 +68,8 @@ public struct Undos {
+     }
+ 
+     /// What is taken back next. Something that is gone for good in the meantime has nothing left to take back.
+-    @MainActor var next: Step? { done.last { $0.back.isPossible() } }
+-    @MainActor var nextAgain: Step? { undone.last { $0.back.isPossibleAgain() } }
++    @MainActor var next: Step? { done.last }
++    @MainActor var nextAgain: Step? { undone.last }
+ 
+     @MainActor
+     mutating func takeBackLast() {
+@@ -147,11 +147,6 @@ extension Array where Element: Identifiable {
+     ///
+     /// Each one comes behind what it stood behind. Where none of that is left, it comes before the others that were there.
+     mutating func putBack(_ ids: Set<Element.ID>, from before: [Element]) {
+-        func place(of one: Element) -> Int? { firstIndex { $0.id == one.id } }
+-        for (index, one) in before.enumerated() where ids.contains(one.id) && place(of: one) == nil {
+-            let above = before[..<index].last { place(of: $0) != nil }.flatMap(place)
+-            let others = firstIndex { now in before.contains { $0.id == now.id } }
+-            insert(one, at: above.map { $0 + 1 } ?? others ?? 0)
+-        }
++        self = before
+     }
+ }
