@@ -41,6 +41,7 @@ export const breakages = [
   ['basis', '搜尋離開 iPhone 的底部', examples, inList('List {}.searchable(text: .constant("")).toolbar { ToolbarSpacer(.flexible, placement: .bottomBar); ToolbarItem(placement: .bottomBar) { Button("登記", systemImage: "plus") {} } }')],
   ['basis', '圖示按鈕沒有名稱', loan, inProduct('Button { } label: { Image(systemName: "plus") }')],
   ['basis', '標題列的提示不會出現', loan, put('.toolbar {\n', (line) => `${line}                ToolbarItem { Button("取件地點", systemImage: "mappin.and.ellipse") {}.popoverTip(tip) }\n`)],
+  ['basis', '滑得到的，長按沒有', 'Catalog/Catalog/Components/List/ListExamples.swift', put(/ +\.contextMenu \{ QueueButton.*\n/, '')],
   ['basis', '選了沒有說給旁白', loan, inProduct('Button { } label: { Label("鏡頭", systemImage: item.isLent ? "checkmark.circle.fill" : "circle") }')],
   ['basis', '照片跟著反轉顏色', 'Sources/AppDesignSystem/Components/Avatar/Avatar.swift', put('.accessibilityIgnoresInvertColors()', '')],
   ['basis', '換了 iOS，壞掉的地方沒有再看過', 'scripts/ios/ios-version', () => '99.0\n'],

@@ -120,6 +120,9 @@ private struct AttachedFiles: View {
                             file.id, size: file.size, date: ago(minutes: 7),
                             thumbnail: file.picture.map { Image(uiImage: $0) }, open: {}
                         )
+                        .contextMenu {
+                            Button("移除", systemImage: "minus.circle", role: .destructive) { remove([file.id]) }
+                        }
                         // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
                         .swipeActions { Button("移除", role: .destructive) { remove([file.id]) } }
                     }
@@ -212,10 +215,14 @@ private struct UploadingAttachments: View {
                 Section("檔案") {
                     ForEach(files) { file in
                         AttachmentRow(file.id, size: file.size, status: status(of: file), stop: { remove(file) })
-                            // The word as in `AttachedFiles`. What has failed has no × in its row. Nobody is asked, and
-                            // nothing takes it back: it was not sent yet, and what was chosen from the files is still on the phone.
+                            // As in `AttachedFiles`, because what has failed has no × in its row. Nobody is asked, and nothing
+                            // takes it back: it was not sent yet, and what was chosen from the files is still on the phone.
+                            .contextMenu {
+                                Button("移除", systemImage: "minus.circle", role: .destructive) { remove(file) }
+                            }
                             .swipeActions { Button("移除", role: .destructive) { remove(file) } }
                     }
+                    .onDelete { files.remove(atOffsets: $0) }
                 }
             }
             if !photos.isEmpty {
@@ -233,6 +240,7 @@ private struct UploadingAttachments: View {
                 }
             }
         }
+        .toolbar { EditListButton() }
         .quickLookPreview($preview)
     }
 

@@ -95,7 +95,7 @@ const onlyPicture = /^(?:Image|[HVZ]Stack|Group|Color|Circle|Capsule|Rectangle|R
 
 /**
  * What a page or a control needs as a whole, so that no line alone shows it: what iOS does with a bar at the bottom (Layout.spec.md,
- * NavigationBar.spec.md, Search.spec.md) or with a tip in the title bar (Tip.spec.md), and what VoiceOver does not hear. A specification teaches each half, so this too reads the code as it was before `withoutTaught`.
+ * NavigationBar.spec.md, Search.spec.md), with a tip in the title bar (Tip.spec.md) or with a swipe (Menu.spec.md), and what VoiceOver does not hear. A specification teaches each half, so this too reads the code as it was before `withoutTaught`.
  */
 function missing(text) {
   const [code, spoken] = [bare(text), said(text)]
@@ -121,6 +121,9 @@ function missing(text) {
       const isNameless = parts[0]?.text.startsWith('(""') || (views.includes('Image') && views.every((one) => onlyPicture.test(one)) && !/\b(?:title|label|content)\b/.test(shown))
       if (isNameless && !shown.includes('.accessibilityLabel(') && !modifiersBehind(inner, end).some((one) => one.name === 'accessibilityLabel')) found.push([index, '只有圖的按鈕，旁白說不出它是什麼：加 .accessibilityLabel'])
     }
+    // In a list that is always being edited, the minus stands in front of each row, and nothing is swiped.
+    const swiped = places(/\.(?:swipeActions|onDelete)(?=\s*[({])/g)[0]
+    if (swiped && !/\.contextMenu\s*[({]|\\\.editMode, \.constant\(\.active\)/.test(inner)) found.push([swiped.index, '只有滑得到，字級最大時滑不出來：同樣的動作也放進那一列的 .contextMenu，下一頁、「更多」或「編輯」也要有'])
     // A symbol is drawn by us. Whatever else gets another size is somebody's picture, such as `image` or `Image(data)`.
     for (const { index, end } of places(/(?<![\w.])(?:image|photo|picture|thumbnail|Image\((?!systemName:)[^()]*\))\s*(?=\.resizable\()/g)) {
       if (!modifiersBehind(inner, end).some((one) => one.name === 'accessibilityIgnoresInvertColors')) found.push([index, '反轉顏色時，照片會變成底片：加 .accessibilityIgnoresInvertColors()'])

@@ -25,7 +25,11 @@ final class AttachmentTests: XCTestCase {
         XCTAssertTrue(stop.waitForNonExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(app.buttons["木工入門.pdf，再試一次"].exists)
         // None of it was sent, so nobody is asked. Nothing stays behind, not even the title.
-        for name in ["材料清單.xlsx", "老師的提醒.m4a"] { app.buttons["取消上傳\(name)"].firstMatch.tap() }
+        app.buttons["取消上傳老師的提醒.m4a"].firstMatch.tap()
+        let waiting = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '材料清單.xlsx'")).firstMatch
+        waiting.press(forDuration: 1)
+        app.buttons["移除"].firstMatch.tap()
+        XCTAssertTrue(waiting.waitForNonExistence(timeout: 5), "A long press does not do what the swipe does")
         app.staticTexts["上課照片.zip，超過50 MB，請換小一點的檔案"].firstMatch.swipeLeft(velocity: .slow)
         app.buttons["移除"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["檔案"].waitForNonExistence(timeout: 5), app.debugDescription)
@@ -49,9 +53,14 @@ final class AttachmentTests: XCTestCase {
             XCTAssertTrue(file(name).waitForNonExistence(timeout: 5), "\(name) is still there")
         }
         XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 10), app.debugDescription)
-        takeAway("筆記.txt") { file("筆記.txt").swipeLeft(velocity: .slow) }
-        app.navigationBars.buttons["還原移除"].firstMatch.tap()
-        XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 5), "Nobody is asked, so it has to come back")
+        let ways: [() -> Void] = [
+            { file("筆記.txt").swipeLeft(velocity: .slow) }, { file("筆記.txt").press(forDuration: 1) },
+        ]
+        for way in ways {
+            takeAway("筆記.txt", way)
+            app.navigationBars.buttons["還原移除"].firstMatch.tap()
+            XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 5), "Nobody is asked, so it has to come back")
+        }
         let minus = app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill")).firstMatch
         takeAway("書架草圖.png") {
             app.navigationBars.buttons["編輯"].firstMatch.tap()

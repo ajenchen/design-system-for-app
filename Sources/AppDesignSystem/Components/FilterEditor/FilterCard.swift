@@ -51,17 +51,20 @@ struct FilterCard<Item>: View {
                     Text(rule.text(field, calendar: calendar))
                 }
             }
+            // A long press does what a swipe does: Menu.spec.md.
+            .contextMenu {
+                Button(word("刪除", in: "FilterEditor"), systemImage: "trash", role: .destructive) { remove([rule.id]) }
+            }
         }
-        .onDelete { offsets in
-            let ids = offsets.map { rules[$0].id }
-            conditions.removeAll { ids.contains($0.id) }
-        }
+        .onDelete { remove($0.map { rules[$0].id }) }
         if field.takesSeveralRules {
             Button(word("加入規則", in: "FilterEditor"), action: add).disabled(isFull)
         }
     }
 
     private var rules: [FilterCondition] { conditions.filter { $0.field == field.id } }
+
+    private func remove(_ ids: [FilterCondition.ID]) { conditions.removeAll { ids.contains($0.id) } }
 }
 
 /// Lists the fields that have no rule yet.

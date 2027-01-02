@@ -30,6 +30,7 @@ private struct Favorites: View {
                         List {
                             ForEach(items) { item in
                                 NavigationLink(value: item) { EquipmentRow(item: item) }
+                                    .contextMenu { RemoveButton { remove([item.id], from: list) } }
                             }
                             .onDelete { remove($0.map { items[$0].id }, from: list) }
                         }
@@ -58,6 +59,8 @@ private struct Favorites: View {
 
 private struct EquipmentPage: View {
     let item: Equipment
+    var list = "喜好項目"
+    var symbol = "star.slash"
     let remove: () -> Void
 
     var body: some View {
@@ -67,11 +70,11 @@ private struct EquipmentPage: View {
         }
         .navigationTitle(item.name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("從喜好項目中移除", systemImage: "star.slash", action: remove) }
+        .toolbar { Button("從\(list)中移除", systemImage: symbol, action: remove) }
     }
 }
 
-/// Where a row has no page of its own, a long press does what a swipe does: Menu.spec.md.
+/// A long press does what a swipe does, and so does the page of the thing: Menu.spec.md.
 private struct RemoveButton: View {
     let action: () -> Void
 
@@ -118,6 +121,7 @@ private struct Searching: View {
     @State private var items = SampleData.equipment
     @State private var text = ""
     @State private var isSearching = false
+    @State private var path: [Equipment] = []
     @State private var undos = Undos()
 
     private var found: [Equipment] {
@@ -126,7 +130,7 @@ private struct Searching: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             if keepsBar { searchable(list).undoButton($undos) } else { searchable(list.undoButton($undos)) }
         }
         .onChange(of: isSearching) {
@@ -137,12 +141,19 @@ private struct Searching: View {
     private var list: some View {
         List {
             ForEach(found) { item in
-                EquipmentRow(item: item).contextMenu { RemoveButton { remove([item.id]) } }
+                NavigationLink(value: item) { EquipmentRow(item: item) }
+                    .contextMenu { RemoveButton { remove([item.id]) } }
             }
             .onDelete { remove($0.map { found[$0].id }) }
         }
         .navigationTitle("喜好項目")
         .navigationSubtitle("剛剛更新")
+        .navigationDestination(for: Equipment.self) { item in
+            EquipmentPage(item: item) {
+                path = []
+                remove([item.id])
+            }
+        }
     }
 
     private func searchable(_ content: some View) -> some View {
@@ -157,6 +168,7 @@ private struct LoanSheet: View {
     private static let start = SampleData.equipment.filter { $0.status == .available }
     @State private var isShown = true
     @State private var items = start
+    @State private var path: [Equipment] = []
     @State private var undos = Undos()
 
     var body: some View {
@@ -165,10 +177,11 @@ private struct LoanSheet: View {
                 .navigationTitle("器材")
         }
         .sheet(isPresented: $isShown) {
-            NavigationStack {
+            NavigationStack(path: $path) {
                 List {
                     ForEach(items) { item in
-                        EquipmentRow(item: item).contextMenu { RemoveButton { remove([item.id]) } }
+                        NavigationLink(value: item) { EquipmentRow(item: item) }
+                            .contextMenu { RemoveButton { remove([item.id]) } }
                     }
                     .onDelete { remove($0.map { items[$0].id }) }
                 }
@@ -178,6 +191,12 @@ private struct LoanSheet: View {
                 .undoButton($undos) {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("借用", systemImage: "checkmark", role: .confirm) {}
+                    }
+                }
+                .navigationDestination(for: Equipment.self) { item in
+                    EquipmentPage(item: item, list: "借用清單", symbol: "minus.circle") {
+                        path = []
+                        remove([item.id])
                     }
                 }
             }

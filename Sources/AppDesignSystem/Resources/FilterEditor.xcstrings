@@ -330,6 +330,17 @@
         }
       }
     },
+    "刪除" : {
+      "comment" : "Takes a rule away, after a long press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
     "加入規則" : {
       "comment" : "Another rule for the same field.",
       "localizations" : {

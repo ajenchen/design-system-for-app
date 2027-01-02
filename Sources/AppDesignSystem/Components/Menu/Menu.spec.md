@@ -31,7 +31,7 @@ MoreMenu {
 
 | 要決定的事 | 規則 | 依據 |
 |---|---|---|
-| 長按和滑動的動作 | 別的地方也要有：下一頁，或「更多」 | Context menus：「Always make context menu items available in the main interface, too」 |
+| 長按和滑動的動作 | 滑得到的，`.onDelete` 給的也算，長按那一列都要有；看得到的地方也要有：下一頁、「更多」或「編輯」 | Context menus：「Support context menus consistently throughout your app」「Always make context menu items available in the main interface, too」；字級最大時滑不出來，見「不是 iOS 給的」 |
 | 有滑動又有長按 | 滑動的動作放在長按選單最前面，會刪除東西的除外，照下一列 | Adopting Liquid Glass：「make sure the actions you surface at the top of your contextual menu match the swipe actions you provide for the same item」 |
 | 順序 | 最常用的在最上面；會刪除東西的自己一組，放最後 | Menus：「Prefer listing important or frequently used menu items first」；Context menus：「list them at the end of the menu and identify them as destructive」 |
 | 分組 | 用 `Section`，最多三組左右 | Context menus：「In general, you don’t want more than about three groups in a context menu」 |
@@ -81,7 +81,7 @@ ItemRow(item.name)
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 會先問的滑動刪除 | 一般的按鈕，加系統的紅色 `.tint(.red)` | 有：`role: .destructive`，紅色由它給 | 掛在那一列的確認框不出現；改掛整份清單，就指著清單最上面。使用者 2027-01-02：「保留我們的，但只有「刪了不能復原」的刪除才先問，能復原的直接刪」 | iOS 壞掉：iosfaults-swipe-question、iosfaults-swipe-question-list |
-| 字級最大時往左滑 | 不改；同樣的動作長按那一列也有，下一頁或「更多」也有 | 有：`swipeActions` | 最後一顆按鈕不出現，只有一顆就一顆都沒有 | iOS 壞掉：iosfaults-swipe-largest |
+| 字級最大時往左滑 | 不改；同樣的動作別的地方都有，見「長按和滑動的動作」 | 有：`swipeActions` | 最後一顆按鈕不出現，只有一顆就一顆都沒有 | iOS 壞掉：iosfaults-swipe-largest |
 
 ## 參考
 

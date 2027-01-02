@@ -75,7 +75,7 @@ final class SystemWordTests: XCTestCase {
     func testWordsOfFilterEditor() throws {
         try check([
             "過濾條件", "任何", "是", "不是", "否", "包含", "不包含", "大於", "大於或等於", "小於", "小於或等於",
-            "沒有重要性",
+            "沒有重要性", "刪除",
         ], in: "FilterEditor", "filtereditor-conditions")
     }
 

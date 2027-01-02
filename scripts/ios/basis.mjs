@@ -591,6 +591,7 @@ function selftest() {
       ...['Button { borrow() } label: { Image(systemName: "plus") }', 'Button(action: borrow) { ZStack { Circle(); Image(systemName: "plus") } }.padding()', 'Button("", systemImage: "plus") {}', 'Menu { Button("借用") {} } label: { Image(systemName: "plus") }'].map((code) => [page(code), '只有圖的按鈕']),
       ...['image.resizable().scaledToFill()', 'Image("poster").resizable()'].map((code) => [page(code), '反轉顏色時']),
       [page('List {}.toolbar { ToolbarItem { Button("地點", systemImage: "mappin") {}.popoverTip(tip) } }'), '標題列上這樣寫，提示不會出現'],
+      ...['.swipeActions { Button("移除", role: .destructive) {} }', '.swipeActions(edge: .leading) { QueueButton() }', '.onDelete { remove($0) }'].map((code) => [page(`List { row${code} }`), '只有滑得到']),
       [page('Button { } label: { Label("鏡頭", systemImage: isOn ? "checkmark.circle.fill" : "circle") }'), '看得到有沒有選'], ['struct Row: View { let isChosen: Bool; var body: some View { Text("鏡頭").bold(isChosen) } }', '看得到有沒有選'],
     ].map(([code, fault]) => [code, [swift, code], code.split('\n').length, fault]),
     ...['news.app.swipeUp()', 'app.coordinate(withNormalizedOffset: .zero).tap()', 'let edge = app.frame.width'].map((code) => [code, [uiTest, code], 1, '從 app 算']),
