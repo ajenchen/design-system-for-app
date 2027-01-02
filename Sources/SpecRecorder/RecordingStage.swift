@@ -101,10 +101,13 @@ private final class RecordingRemote {
             } else {
                 window.traitOverrides.remove(UITraitLayoutDirection.self)
             }
-            resize(window, isNarrow: command.isNarrow)
+            resize(window, isNarrow: command.isNarrow || UserDefaults.standard.bool(forKey: "narrowed"))
         }
         // After a tip the windows once stayed light although their scene was dark.
         for window in windows.flatMap(\.windows) { window.overrideUserInterfaceStyle = style }
+        // TRIAL: the page comes when the window has been narrow for a while, as in an app that opens in a narrow window.
+        let settles = UserDefaults.standard.integer(forKey: "settles")
+        if settles > 0 { try? await Task.sleep(for: .milliseconds(settles)) }
         SpecRecorder.begin(turn: command.turn)
         scene = command.scene
         turn = command.turn
