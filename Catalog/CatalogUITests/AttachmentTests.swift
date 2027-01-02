@@ -24,6 +24,15 @@ final class AttachmentTests: XCTestCase {
         stop.tap()
         XCTAssertTrue(stop.waitForNonExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(app.buttons["木工入門.pdf，再試一次"].exists)
+        // None of it was sent, so nobody is asked. Nothing stays behind, not even the title.
+        for name in ["材料清單.xlsx", "老師的提醒.m4a"] { app.buttons["取消上傳\(name)"].firstMatch.tap() }
+        app.staticTexts["上課照片.zip，超過50 MB，請換小一點的檔案"].firstMatch.swipeLeft(velocity: .slow)
+        app.buttons["移除"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["檔案"].waitForNonExistence(timeout: 5), app.debugDescription)
+        // A photo that cannot be sent is still on this phone. A tap opens it, and sends it again only where that helps.
+        app.buttons["完成的書架"].firstMatch.tap()
+        let preview = app.otherElements["QLPreviewControllerView"].firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 20), app.debugDescription)
     }
 
     /// Calendar says 移除 for a file of an event, and 刪除 is what `onDelete` would say. The minus of 編輯 shows it too.
@@ -43,9 +52,15 @@ final class AttachmentTests: XCTestCase {
         takeAway("筆記.txt") { file("筆記.txt").swipeLeft(velocity: .slow) }
         app.navigationBars.buttons["還原移除"].firstMatch.tap()
         XCTAssertTrue(file("筆記.txt").waitForExistence(timeout: 5), "Nobody is asked, so it has to come back")
+        let minus = app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill")).firstMatch
         takeAway("書架草圖.png") {
             app.navigationBars.buttons["編輯"].firstMatch.tap()
-            app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill")).firstMatch.tap()
+            minus.tap()
         }
+        takeAway("筆記.txt") { minus.tap() }
+        let title = app.staticTexts["我附上的"].firstMatch
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5), "A title with nothing below it")
+        app.navigationBars.buttons["還原移除"].firstMatch.tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 5) && file("筆記.txt").exists, app.debugDescription)
     }
 }

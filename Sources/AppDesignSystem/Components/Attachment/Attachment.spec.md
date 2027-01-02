@@ -10,6 +10,7 @@
 
 ```swift
 @State private var preview: URL?
+@State private var undos: [Undo] = []
 
 List {
     Section("講義") {
@@ -18,9 +19,9 @@ List {
                 file.name, size: file.size, date: file.date, status: file.status,
                 open: { preview = file.url }, stop: { … }
             )
-            .swipeActions { Button("移除", role: .destructive) { … } }
+            .swipeActions { Button("移除", role: .destructive) { remove([file.id]) } }
         }
-        .onDelete { … }
+        .onDelete { remove($0.map { files[$0].id }) }
     }
     Section("照片") {
         AddPhotosMenu("加入照片", remaining: 5 - photos.count) { … }
@@ -35,6 +36,13 @@ List {
     .listSectionSpacing(.photos)   // TestFlight 的照片也靠近那一列
 }
 .quickLookPreview($preview, in: urls)
+.undoButton($undos) { EditListButton() }
+
+func remove(_ ids: [File.ID]) {
+    let before = files
+    withAnimation { files.removeAll { ids.contains($0.id) } }
+    undos.append(Undo("移除") { withAnimation { files = before } })
+}
 ```
 
 附好的照「檔案」（`files-columns-standard`），其他的照 Safari 的「下載項目」（`system-screens-downloads`）：
@@ -52,7 +60,8 @@ List {
 | 規則 | 依據 |
 |---|---|
 | 沒傳成就寫原因和怎麼辦，不只變紅：「超過50 MB，請換小一點的檔案」。這時再試一次也沒用，所以不給 `retry` | [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「When an error message is necessary, display it as close to the problem as possible, avoid blame, and be clear about what someone can do to fix it.」；[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Convey information with more than color alone.」 |
-| 移除一張照片：照片角落的叉叉。還沒送出的直接拿掉；已經存檔的回不來，先問，見 Alert 規格的「選哪一種」 | 表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`photo-messages-field`） |
+| 移除：照片按角落的叉叉，檔案見「移除一個檔案」。還沒送出的直接拿掉，原來的還在手機裡；已經存檔的，這一頁有 `.undoButton` 就直接做，沒有就先問，見 Alert 規格的「選哪一種」 | 還沒送出的：表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`photo-messages-field`），檔案是 Safari 的「下載項目」的叉叉（`downloads-list`）；測試：testOneTapSendsAgain、testFileIsTakenAwayWithTheWordOfCalendar |
+| 點照片就打開來看，還在上傳的、再試也沒用的也一樣：照片就在這支手機裡。只有能再傳的，點照片是再傳一次 | 從 iOS 推導：「照片」把沒傳成的也放在相簿裡，跟別的照片一樣（[「無法上傳」相簿](https://support.apple.com/zh-tw/101984)）；測試：testOneTapSendsAgain |
 
 ## 在 iOS 哪裡做同一件事
 
@@ -71,7 +80,7 @@ List {
 |---|---|---|
 | 正在傳的列 | Safari 的「下載項目」（`system-screens-downloads`）：檔名、進度條、「傳了多少/全部」由上往下，後面是取消；[`ProgressView`](https://developer.apple.com/documentation/swiftui/progressview) 的 `label` 和 `currentValueLabel`；實測：transfer-row-height、transfer-name-start、transfer-bar-place、transfer-amount-gap、transfer-amount-height、transfer-amount-colour、transfer-bar-end、transfer-cancel-width | 高78。檔名、進度條和下面那一行由系統自己排：檔名的中間到進度條的中間16，檔名到下面那一行12；下面那一行是灰色的 `caption`，高14。進度條離叉叉26。叉叉是主色的 `xmark`，`subheadline` 加 `imageScale(.large)`，寬15，沒有底色 |
 | 沒傳成的列 | Safari 的「下載項目」（`system-screens-downloads`）：停下來的，進度條和傳了多少都留著，進度條變成灰色，後面換成箭頭，點一下就繼續；實測：transfer-again-width、transfer-again-height；測試：testOneTapSendsAgain | 進度條的顏色見「不是 iOS 給的」；主色的 `arrow.clockwise`，跟叉叉同一個大小，17×20 |
-| 移除一個檔案 | 「行事曆」行程的附件（[加入附件](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)）：「若要移除附件，請點一下行程，點一下「編輯」，向左滑過附件，然後點一下「移除」。」；編輯時的紅色減號來自 [`onDelete(perform:)`](https://developer.apple.com/documentation/swiftui/dynamicviewcontent/ondelete(perform:)) 和 [`EditButton`](https://developer.apple.com/documentation/swiftui/editbutton)；測試：testFileIsTakenAwayWithTheWordOfCalendar | 左滑，按「移除」。也可以先按標題列的「編輯」。`onDelete` 自己的按鈕寫「刪除」，所以加 [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))。那一頁有 `.undoButton` 收得回來，所以不問；收不回來的先問，見 Alert 規格的「選哪一種」 |
+| 移除一個檔案 | 「行事曆」行程的附件（[加入附件](https://support.apple.com/zh-tw/guide/iphone/iph3d110f84/ios)）：「若要移除附件，請點一下行程，點一下「編輯」，向左滑過附件，然後點一下「移除」。」；編輯時的紅色減號來自 [`onDelete(perform:)`](https://developer.apple.com/documentation/swiftui/dynamicviewcontent/ondelete(perform:)) 和 [`EditButton`](https://developer.apple.com/documentation/swiftui/editbutton)；測試：testFileIsTakenAwayWithTheWordOfCalendar | 左滑，按「移除」。也可以先按標題列的「編輯」。`onDelete` 自己的按鈕寫「刪除」，所以加 [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))。要不要先問，見「規則」 |
 | 檔名、第二行的字 | 「檔案」的清單（`files-columns-standard`）；那裡沒有：見「檔案列的排法」；實測：file-name-height、file-note-height、file-note-colour | `body`，高20；灰色的 `footnote`（`secondaryLabel`），高16；「日期 - 大小」：今天的是時間，前一天是「昨天」，更早是「2018/9/10」；檔名太長用「…」截掉，點開看得到全名。清單加了 `.rows(.fromTop)` 就不截，往下折 |
 | 圖示到檔名、檔名到第二行 | 「檔案」的清單；那裡沒有：見「檔案列的排法」；實測：file-name-start、file-note-gap | 12、2.67 |
 | 沒有進度條的列（等待中、再試也沒用），檔名到第二行、第二行的字 | Safari 的「下載項目」（`system-screens-downloads`）；實測：transfer-note-gap | 4、`caption` |
