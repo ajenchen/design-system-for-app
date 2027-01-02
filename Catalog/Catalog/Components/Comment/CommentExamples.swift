@@ -425,7 +425,8 @@ private struct Answering: View {
         .scrollDismissesKeyboard(.interactively)
         .modifier(GoesToNewest(newest: newest))
         .safeAreaBar(edge: .bottom) {
-            CommentComposer(text: $drafts[answered, default: ""], isReply: answered != nil, send: send) {
+            let draft = Binding { drafts[answered] ?? "" } set: { drafts[answered] = $0 }
+            CommentComposer(text: draft, isReply: answered != nil, send: send) {
                 Button("加入照片", systemImage: "plus") {}
             }
             .disabled(edited != nil)
@@ -470,7 +471,7 @@ private struct Answering: View {
 
     /// A reply goes below the others, everything else to the end.
     private func send() {
-        let said = Said.now(drafts[answered, default: ""])
+        let said = Said.now(drafts[answered] ?? "")
         withAnimation {
             if let talk = talks.firstIndex(where: { $0.first?.id == answered }) {
                 talks[talk].append(said)

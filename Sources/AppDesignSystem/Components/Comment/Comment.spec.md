@@ -32,7 +32,8 @@ List {
 .scrollDismissesKeyboard(.interactively)
 .safeAreaBar(edge: .bottom) {
     // drafts 是 [Thread.ID?: String]：新留言一份，每一串回覆各一份
-    CommentComposer(text: $drafts[answered, default: ""], isReply: answered != nil) { send() } buttons: { AddPhotosMenu(…) }
+    let draft = Binding { drafts[answered] ?? "" } set: { drafts[answered] = $0 }
+    CommentComposer(text: draft, isReply: answered != nil) { send() } buttons: { AddPhotosMenu(…) }
         .disabled(edited != nil)
 }
 ```
