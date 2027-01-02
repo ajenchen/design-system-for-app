@@ -7,9 +7,6 @@ import XCTest
 @MainActor
 final class RowCellTests: XCTestCase {
     private struct Page: View {
-        /// Where something takes room beside the list, as the camera of an iPhone Duo does. Rows without a card have no margin
-        /// of their own on that side.
-        let taken: Edge.Set
         let places: Places
 
         var body: some View {
@@ -19,7 +16,6 @@ final class RowCellTests: XCTestCase {
                     NavigationLink { Text("星空觀察社") } label: { row("link") }
                 }
                 .listStyle(.plain)
-                .safeAreaPadding(taken, 84)
             }
         }
 
@@ -38,7 +34,12 @@ final class RowCellTests: XCTestCase {
     func testNoteEndsInTheSamePlaceWithAnArrow() throws {
         let sides: [(Edge.Set, String)] = [([], "nothing"), (.trailing, "the end"), (.leading, "the start")]
         for (taken, name) in sides {
-            let places = Places(), shown = try Shown(Page(taken: taken, places: places))
+            let places = Places(), page = UIHostingController(rootView: Page(places: places))
+            // Where something takes room beside the list, as the camera of an iPhone Duo does, rows without a card have no
+            // margin of their own. They keep it beside what SwiftUI adds with `safeAreaPadding`.
+            page.additionalSafeAreaInsets.left = taken == .leading ? 84 : 0
+            page.additionalSafeAreaInsets.right = taken == .trailing ? 84 : 0
+            let shown = try Shown(page: page)
             defer { shown.close() }
             Shown.wait(1)
             let cell = try XCTUnwrap(shown.all(UICollectionView.self).first?.visibleCells.first, "\(name) taken")
