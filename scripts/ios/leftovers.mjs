@@ -373,7 +373,9 @@ const decides = (words) => words.slice(1).some(({ says }) => /^(?:[{=?<>+*/-]|[=
 const decided = 12
 /** What stays in these files for now, and why. Once more in another file, or repaired in one of them, it is red again. */
 const decidedFor = {
-  'CatalogApp.swift ↔ AddPhotosMenu.swift': 'CatalogApp is on every recorded screen, so the repair waits until all of them are recorded again.',
+  // CatalogApp is on every recorded screen, and SelectionChoices on 55: both wait until everything is recorded anyway (TASK-24).
+  'CatalogApp.swift ↔ AddPhotosMenu.swift': 'whether there is a value',
+  'SetBinding.swift ↔ SelectionChoices.swift': 'whether something is in a set',
 }
 /** What is decided with `if` or `guard` and changes something, and what a function does, in two places. Names may differ. */
 function decidedTwice(all) {

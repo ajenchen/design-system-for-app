@@ -125,7 +125,7 @@ struct SelectionBranch<Item: Identifiable, Content: View>: View {
 
     var body: some View {
         if let inside = item[keyPath: children] {
-            DisclosureGroup(isExpanded: $expanded.holds(item.id)) {
+            DisclosureGroup(isExpanded: isOpen) {
                 ForEach(inside) { item in
                     SelectionBranch(item: item, children: children, expanded: $expanded, content: content)
                 }
@@ -134,6 +134,12 @@ struct SelectionBranch<Item: Identifiable, Content: View>: View {
             }
         } else {
             content(item, false)
+        }
+    }
+
+    private var isOpen: Binding<Bool> {
+        Binding { expanded.contains(item.id) } set: {
+            if $0 { expanded.insert(item.id) } else { expanded.remove(item.id) }
         }
     }
 }
