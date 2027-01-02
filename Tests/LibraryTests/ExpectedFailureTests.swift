@@ -16,15 +16,9 @@ final class ExpectedFailureTests: XCTestCase {
     }
 }
 
-/// Some of them expect it before the test begins.
+/// The one that takes all pictures expects it before the test begins. In a `setUp` that is `async` it would not count.
 final class ExpectedBeforeTests: XCTestCase {
     override func setUp() { expectSlowEnd() }
-
-    func testCountsInTheTest() { endSlowly() }
-}
-
-final class ExpectedBeforeAsyncTests: XCTestCase {
-    override func setUp() async throws { expectSlowEnd() }
 
     func testCountsInTheTest() { endSlowly() }
 }

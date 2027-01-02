@@ -22,14 +22,7 @@ final class FirstRowTests: XCTestCase {
         expectList(in: recorder.app)
         try recorder.turnHinge(to: 180)
         expectFirstRow(in: recorder.app)
-        // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
-        let row = recorder.app.row("三腳架"), page = hoursOfFirst(in: recorder.app)
-        try recorder.turnHinge(to: 0)
-        XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable && !page.exists }, "The page that opened by itself lies on the list")
-        row.tap()
-        XCTAssertTrue(page.waitForExistence(timeout: 10), recorder.app.debugDescription)
-        for angle in [180.0, 0] { try recorder.turnHinge(to: angle) }
-        XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page that was chosen")
+        try fold(recorder, from: "三腳架", around: hoursOfFirst(in: recorder.app))
     }
 
     /// As in Contacts, where another list has been chosen: `wide-contacts-list-chosen`.
@@ -245,6 +238,46 @@ final class FirstRowTests: XCTestCase {
         }
     }
 
+    /// Whoever chooses rows goes on with them when they fold the phone, also the second time. No page lies on the list, and what was
+    /// open beside it still is when they open the phone.
+    func testChoosingGoesOnOnAFoldedPhone() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("list-reports-choosing", scene: "List/reports"), app = recorder.app
+        let edit = app.buttons["編輯"].firstMatch, done = app.buttons["完成"].firstMatch
+        let bar = app.navigationBars["已選取1件"].firstMatch
+        let row = app.row("水管漏水"), opened = app.row("大門關不緊")
+        let page = app.staticTexts["要用力推才扣得上，晚上會被風吹開。"].firstMatch
+        func choose() {
+            edit.tap()
+            row.tap()
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
+        }
+        func foldChoosing(_ when: String) throws {
+            try recorder.turnHinge(to: 0)
+            XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable }, "\(when), a page lies on the list: \(app.debugDescription)")
+            XCTAssertTrue(bar.exists, "\(when), nothing is chosen any more: \(app.debugDescription)")
+        }
+        XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
+        opened.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
+        choose()
+        try foldChoosing("Folded")
+        try recorder.turnHinge(to: 180)
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "Another page is open than before: \(app.debugDescription)")
+        try foldChoosing("Folded again")
+
+        // Begun on the small display, where nothing is open.
+        done.tap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 5), app.debugDescription)
+        choose()
+        try recorder.turnHinge(to: 180)
+        try foldChoosing("Begun on the small display")
+        done.tap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 5), app.debugDescription)
+        opened.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "The row opens nothing: \(app.debugDescription)")
+    }
+
     /// Whoever taps a row on the large display stays on its page when they fold the phone.
     func testChosenPageStaysOnAFoldedPhone() throws {
         try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)
@@ -259,6 +292,18 @@ final class FirstRowTests: XCTestCase {
         try recorder.restart()
         XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
         try fold(recorder, from: "三腳架", around: page)
+    }
+
+    /// Whoever asks to delete what is open has the question after that too.
+    func testQuestionStaysOnAFoldedPhone() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("list-reports-asked", scene: "List/reports"), app = recorder.app
+        let delete = app.buttons["刪除通報"].firstMatch, question = app.staticTexts["要刪除這筆通報嗎？"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 20), "Nothing is open beside the list: \(app.debugDescription)")
+        delete.tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(becomesTrue(every: 0.5) { question.isHittable }, "Folding the phone closes the question: \(app.debugDescription)")
     }
 
     /// Held upright an open iPhone Duo has room only for the page. Folded and opened again it has both, and iOS left the list out.
@@ -279,14 +324,15 @@ final class FirstRowTests: XCTestCase {
         }
     }
 
-    /// The page of this row has opened by itself.
+    /// What is open stays, as in Contacts and Settings, also when it has opened by itself, as the page of this row. Behind it is
+    /// the list.
     private func fold(_ recorder: ScreenRecorder, from name: String, around page: XCUIElement) throws {
         let app = recorder.app
-        // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
         let row = app.row(name)
         try recorder.turnHinge(to: 0)
-        let isThere = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: row)
-        XCTAssertEqual(XCTWaiter().wait(for: [isThere], timeout: 10), .completed, "The page that opened by itself lies on the list")
+        XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page: \(app.debugDescription)")
+        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(becomesTrue(every: 0.5) { row.exists && row.isHittable }, "Behind the page is no list: \(app.debugDescription)")
         row.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
         for angle in [180.0, 0] { try recorder.turnHinge(to: angle) }

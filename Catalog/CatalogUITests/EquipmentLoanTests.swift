@@ -7,10 +7,10 @@ import XCTest
 final class EquipmentLoanTests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
-        allowSlowEnd()
     }
 
     func testBorrow() throws {
+        allowSlowEnd()
         let recorder = try ScreenRecorder.flow("equipment-loan-borrow", product: "equipment-loan")
         let app = recorder.app
         try recorder.shoot("list")
@@ -70,6 +70,7 @@ final class EquipmentLoanTests: XCTestCase {
 
     /// Folded, opened, half folded and turned. Whatever somebody has filled in stays, and so does the page.
     func testFold() throws {
+        allowSlowEnd()
         let recorder = try ScreenRecorder.flow("equipment-loan-fold", product: "equipment-loan")
         let app = recorder.app
         let purpose = app.textFields.matching(NSPredicate(format: "label == %@ OR placeholderValue == %@", "用途", "選填")).firstMatch
@@ -109,17 +110,16 @@ final class EquipmentLoanTests: XCTestCase {
         XCTAssertTrue(borrow.waitForExistence(timeout: 10) && borrow.isHittable, "Folding the phone leaves the page")
     }
 
-    /// Nobody has asked for the page that opened by itself beside the list, so whoever folds the phone has the list. Once they
-    /// have begun to borrow it, the page and the form stay.
-    func testFoldingLeavesOnlyWhatWasBegun() throws {
+    /// The page that opened by itself beside the list, and what somebody has filled in there.
+    func testFoldingKeepsWhatIsOpen() throws {
         try skipUnlessWanted("equipment-loan-borrow", in: "equipment-loan", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("equipment-loan-begun", scene: "equipment-loan"), app = recorder.app
-        let borrow = app.buttons["借用"].firstMatch, first = app.row("三腳架")
+        let borrow = app.buttons["借用"].firstMatch
         XCTAssertTrue(borrow.waitForExistence(timeout: 20), "Nothing is open beside the list: \(app.debugDescription)")
         try recorder.turnHinge(to: 0)
-        XCTAssertTrue(becomesTrue(every: 0.5) { first.isHittable && !borrow.exists }, "The page lies on the list: \(app.debugDescription)")
+        XCTAssertTrue(becomesTrue(every: 0.5) { borrow.exists && borrow.isHittable }, "The page is gone: \(app.debugDescription)")
         try recorder.turnHinge(to: 180)
-        XCTAssertTrue(borrow.waitForExistence(timeout: 10), "Nothing is open beside the list: \(app.debugDescription)")
+        XCTAssertTrue(becomesTrue(every: 0.5) { borrow.exists && borrow.isHittable }, "The page is gone: \(app.debugDescription)")
         borrow.tap()
         let confirm = app.buttons["確認借用"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), app.debugDescription)
@@ -162,7 +162,7 @@ final class EquipmentLoanTests: XCTestCase {
             try recorder.turnHinge(to: 0)
             try recorder.restart(scene: scene)
             app.search.startWriting()
-            app.searchFields.firstMatch.write("燈")
+            app.searchFields.firstMatch.write("補光燈")
             XCTAssertTrue(app.keyboards.firstMatch.exists, app.debugDescription)
             try recorder.turnHinge(to: 180)
             pause(3)
@@ -172,6 +172,11 @@ final class EquipmentLoanTests: XCTestCase {
         print("KEYBOARD iOS keeps it: \(isKeptByIOS), the app keeps it: \(isKept)")
         XCTAssertTrue(app.row("補光燈").exists, "The search is gone: \(app.debugDescription)")
         XCTAssertTrue(isKept || !isKeptByIOS, "The app takes the keyboard away")
+        // Whoever taps the row wants to see its page, also when it is open already.
+        if !isKept { app.searchFields.firstMatch.tap() }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        app.row("補光燈").tap()
+        XCTAssertTrue(becomesTrue(every: 0.5) { !app.keyboards.firstMatch.exists }, "The keyboard covers the page that somebody asked for")
     }
 
     /// 「歸還」 asks nothing, so one tap brings back all that was written.
