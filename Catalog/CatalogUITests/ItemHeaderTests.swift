@@ -82,9 +82,14 @@ final class ItemHeaderTests: XCTestCase {
             let top = row.frame.minY
             var place = top, steps: [CGFloat] = [], hadName = false
             func move(by distance: CGFloat) {
-                pull(app, by: distance)
-                pause(0.5)
-                let new = row.frame.minY
+                var new = place
+                // A simulator that stops for a moment loses a whole pull, on a page of iOS alone too. A page that holds on to
+                // its place does so the second time as well.
+                for _ in 0..<2 where new == place {
+                    pull(app, by: distance)
+                    pause(0.5)
+                    new = row.frame.minY
+                }
                 // With the finger, whichever way that goes.
                 steps.append(distance < 0 ? place - new : new - place)
                 place = new
@@ -228,8 +233,10 @@ final class ItemHeaderTests: XCTestCase {
     private func pull(_ app: XCUIApplication, by distance: CGFloat) {
         let finger = app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let end = finger.withOffset(CGVector(dx: 0, dy: distance))
-        // It rests at the end, so the list does not go on by itself.
-        finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
+        // It rests at the end, so the list does not go on by itself. That alone is not enough: after a `.slow` finger, 164 points
+        // a second, the list stands still, but where the simulator stops for a moment iOS takes the same finger for 263 and lets
+        // the list glide on by 131. This one is so slow that it stays below 164 then too.
+        finger.press(forDuration: 0.05, thenDragTo: end, withVelocity: 50, thenHoldForDuration: 1)
     }
 
     private func nameInBar(of app: XCUIApplication, _ moment: String) -> Bool {
