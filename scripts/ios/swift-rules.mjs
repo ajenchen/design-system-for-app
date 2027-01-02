@@ -66,6 +66,8 @@ const chosen = [
   [/\.frame\((?:min|ideal|max)?[hH]eight: (?!\.?[a-z])/g, decides('高度'), ownDrawing],
   // Apple's own apps follow the size of the words, light and dark, and the width of every window.
   [/(?<!" "\)\.font\()\.system\(size: [\d.]+\b|(?<!\bvalue\w*\)?)\.lineLimit\(1\)(?!\s*\.(?:minimumScaleFactor|accessibilityShowsLargeContentViewer))|\bGridItem\(\.fixed\b|\bisAccessibilitySize\b.*\[GridItem\(\)\]|\.frame\(width: \d{3}/g, '大小寫死了：人把字調大、手機轉向或打開時不會跟著變'],
+  // The lines of a field are counted again when their limit changes, and only the library knows when: `staysInSight`.
+  [/\.lineLimit\([^()]*\)(?=(?:\s*\.\w+(?:\((?:[^()]|\([^()]*\))*\))?)*\s*\.staysInSight\()|\.staysInSight\(\)(?=(?:\s*\.\w+(?:\((?:[^()]|\([^()]*\))*\))?)*\s*\.lineLimit\()/g, '行數寫死了：欄位變寬以後不會重算。`.staysInSight()` 自己數'],
   [/(?<!\? |: |\w)(?:\b(?:UI)?Color)?\.black\b(?!\.opacity)|\.(?:background|fill|tint|listRowBackground)\((?:Color)?\.white\)/g, '顏色寫死了：深色時看不見。用 iOS 的系統色'],
   [/"(?:chevron|arrow)(?:\.compact)?\.(?:left|right)"/g, '從右到左的語言不會翻過來：用 backward、forward'],
   [/\buserInterfaceIdiom\b|\bUIScreen\.main\b|\bUIDevice\.current\.orientation\b|\b[iI]nterfaceOrientation\b|\bonHingeChange\b/g, '照裝置、方向或摺的角度決定。照這一塊有多寬：horizontalSizeClass、ViewThatFits'],

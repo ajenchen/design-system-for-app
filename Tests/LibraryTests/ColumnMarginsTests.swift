@@ -47,7 +47,6 @@ final class ColumnMarginsTests: XCTestCase {
         shown.close()
         for name in places.frames.keys.sorted() {
             let place = places.frames[name] ?? .zero
-            print("WAYS columns \(left)|\(right) \(name): \(place.minX) to \(place.maxX)")
         }
         return places.frames
     }

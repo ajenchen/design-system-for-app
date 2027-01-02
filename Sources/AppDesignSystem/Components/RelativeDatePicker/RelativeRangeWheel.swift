@@ -42,6 +42,9 @@ struct RelativeRangeWheel: UIViewRepresentable {
 
     func updateUIView(_ wheel: UIPickerView, context: Context) {
         context.coordinator.range = $range
+        // What a column has just told comes back here, and iOS would stop another one that still turns.
+        guard context.coordinator.shown != range else { return }
+        context.coordinator.shown = range
         for (column, row) in Column.rows(of: range).enumerated() where wheel.selectedRow(inComponent: column) != row {
             wheel.selectRow(row, inComponent: column, animated: false)
         }
@@ -85,6 +88,8 @@ struct RelativeRangeWheel: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, UIPickerViewDataSource, UIPickerViewDelegate {
         fileprivate var range: Binding<RelativeRange>
+        /// Where the columns stand, or where those that turn stood before.
+        fileprivate var shown: RelativeRange?
         private let titles = Column.allCases.map(\.titles)
 
         fileprivate init(range: Binding<RelativeRange>) {
@@ -100,7 +105,12 @@ struct RelativeRangeWheel: UIViewRepresentable {
         }
 
         func pickerView(_ wheel: UIPickerView, didSelectRow row: Int, inComponent column: Int) {
-            range.wrappedValue = Column.range(at: titles.indices.map(wheel.selectedRow(inComponent:)))
+            // Only this one stands. What iOS says of the others can be where they just come by.
+            var rows = Column.rows(of: shown ?? range.wrappedValue)
+            rows[column] = row
+            let chosen = Column.range(at: rows)
+            shown = chosen
+            range.wrappedValue = chosen
         }
     }
 }

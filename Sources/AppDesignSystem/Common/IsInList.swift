@@ -72,17 +72,29 @@ private struct SectionTitleReader: UIViewRepresentable {
 
 private final class SectionTitleView: UIView {
     var found: (@MainActor () -> Void)?
+    private var looking: Task<Void, Never>?
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        // The list knows its titles only when the layout that brings them is over.
-        Task { [weak self] in self?.look() }
+        looking?.cancel()
+        guard window != nil else { return }
+        // The list knows its parts only when the layout that brings them is over, and later than that when they come with
+        // an animation. What it never knows stays a row.
+        looking = Task { [weak self] in
+            for _ in 0..<20 {
+                if Task.isCancelled || self?.isAnswered != false { return }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
     }
 
-    private func look() {
-        guard let list = around(UICollectionView.self) else { return }
+    /// Whether the list knows by now what this stands in.
+    private var isAnswered: Bool {
+        guard let part = around(UICollectionReusableView.self), let list = part.around(UICollectionView.self) else { return false }
+        if let row = part as? UICollectionViewCell, list.indexPath(for: row) != nil { return true }
         let kinds = [UICollectionView.elementKindSectionHeader, UICollectionView.elementKindSectionFooter]
-        let titles = kinds.flatMap { list.visibleSupplementaryViews(ofKind: $0) }
-        if titles.contains(where: { isDescendant(of: $0) }) { found?() }
+        guard kinds.contains(where: { list.visibleSupplementaryViews(ofKind: $0).contains(part) }) else { return false }
+        found?()
+        return true
     }
 }

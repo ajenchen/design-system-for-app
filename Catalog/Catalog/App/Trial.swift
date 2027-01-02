@@ -62,6 +62,7 @@ enum TrialNotes {
             for cell in list.visibleCells.sorted(by: { $0.frame.minY < $1.frame.minY }) {
                 write(words(of: cell, in: window).joined(separator: " "))
             }
+            thin(in: list, to: window)
             return
         }
         for part in view.subviews { look(in: part, window) }
@@ -85,6 +86,17 @@ enum TrialNotes {
         words += ["safe", edges(cell.safeAreaInsets), "content", across(content.convert(content.bounds, to: window))]
         words += ["style", "\(cell.traitCollection.listEnvironment.rawValue)", "line"]
         return words + lines.map { across($0) }
+    }
+
+    /// Whatever is as thin as a line, with its class: nobody says what iOS calls the line below a row.
+    private static func thin(in view: UIView, to window: UIWindow) {
+        for part in view.subviews {
+            if part.bounds.height > 0, part.bounds.height <= 1.1, part.bounds.width > 40, !part.isHidden {
+                let frame = part.convert(part.bounds, to: window)
+                write("    THIN \(across(frame)) y \(number(frame.minY)) \(type(of: part))")
+            }
+            thin(in: part, to: window)
+        }
     }
 
     private static func separators(in view: UIView, to window: UIWindow, _ found: inout [CGRect]) {
@@ -137,22 +149,24 @@ private struct TrialWalk: View {
 
 private struct MarginCase {
     enum Side: String { case plain, cards, photos, wide, color, nothing }
+    /// `ours`: `columnMargins`. `around`: `listRowInsets` of 20 around the list, on the side of the neighbour.
+    enum Way: String { case ios, ours, around }
 
-    let left: Side, right: Side, hasBar: Bool, isOurs: Bool
+    let left: Side, right: Side, hasBar: Bool, way: Way
 
-    var name: String { "margins \(left)|\(right)\(hasBar ? " bar" : "") \(isOurs ? "ours" : "ios")" }
+    var name: String { "margins \(left)|\(right)\(hasBar ? " bar" : "") \(way)" }
 
     static let all: [MarginCase] = {
-        let pairs: [(Side, Side, Bool)] = [
-            (.plain, .nothing, false), (.photos, .nothing, false), (.wide, .nothing, false), (.cards, .nothing, false),
-            (.plain, .nothing, true), (.photos, .nothing, true), (.wide, .nothing, true), (.cards, .nothing, true),
+        let ours: [(Side, Side, Bool)] = [
+            (.plain, .nothing, true), (.photos, .nothing, true), (.cards, .nothing, true),
             (.plain, .color, false), (.photos, .color, false), (.wide, .color, false), (.cards, .color, false),
-            (.color, .plain, false), (.color, .photos, false), (.color, .wide, false), (.color, .cards, false),
+            (.color, .plain, false), (.color, .photos, false), (.color, .cards, false),
             (.plain, .cards, false), (.cards, .plain, false), (.plain, .plain, false), (.cards, .cards, false),
         ]
-        return pairs.flatMap { pair in
-            [false, true].map { MarginCase(left: pair.0, right: pair.1, hasBar: pair.2, isOurs: $0) }
-        }
+        let around: [(Side, Side, Bool)] = [(.plain, .color, false), (.photos, .color, false), (.wide, .color, false)]
+        let other: [(Side, Side, Bool)] = [(.color, .plain, false), (.color, .photos, false)]
+        return ours.map { MarginCase(left: $0.0, right: $0.1, hasBar: $0.2, way: .ours) }
+            + (around + other).map { MarginCase(left: $0.0, right: $0.1, hasBar: $0.2, way: .around) }
     }()
 }
 
@@ -180,7 +194,11 @@ private struct MarginPage: View {
     }
 
     @ViewBuilder private func margins(_ list: List<Never, some View>) -> some View {
-        if one.isOurs { list.columnMargins() } else { list }
+        switch one.way {
+        case .ios: list
+        case .ours: list.columnMargins()
+        case .around: list.listRowInsets(one.left == .color ? .leading : .trailing, 20)
+        }
     }
 
     @ViewBuilder private func withBar(_ list: some View) -> some View {
@@ -208,17 +226,21 @@ private struct MarginPage: View {
 // MARK: The room before what is not read
 
 private struct UnreadCase {
-    enum Place: String, CaseIterable { case plain, cards, sidebar, column }
-    /// `row`: our row. `insets`: `listRowInsets` around a row of iOS. `inside`: the same, written in the row. `inStack`: in
-    /// a `ZStack` in the row. `ios`: nothing.
-    enum Way: String, CaseIterable { case ios, row, insets, inside, inStack }
+    /// `start`: the middle column with the style that iOS chooses.
+    enum Place: String, CaseIterable { case plain, cards, sidebar, column, start }
+    /// `ours`: our row as it is. `insets`: `listRowInsets` written in a row, `read`: what is missing is read from where
+    /// the row stands, `line`: the same, and the row says where its line begins. `Link`, `Button`: in one. `beside`: a
+    /// button with our label.
+    enum Way: String, CaseIterable {
+        case ours, oursLink, insets, insetsLink, insetsValue, insetsButton, read, readLink, line, lineLink, beside
+    }
 
-    let place: Place, way: Way, hasBar: Bool
+    let place: Place, way: Way
 
-    var name: String { "unread \(place) \(way)\(hasBar ? " bar" : "")" }
+    var name: String { "unread \(place) \(way)" }
 
-    static let all: [UnreadCase] = [false, true].flatMap { hasBar in
-        Place.allCases.flatMap { place in Way.allCases.map { UnreadCase(place: place, way: $0, hasBar: hasBar) } }
+    static let all: [UnreadCase] = Place.allCases.flatMap { place in
+        Way.allCases.map { UnreadCase(place: place, way: $0) }
     }
 }
 
@@ -227,38 +249,49 @@ private struct UnreadPage: View {
 
     var body: some View {
         switch one.place {
-        case .plain: NavigationStack { withBar(list.columnMargins().listStyle(.plain)).navigationTitle("試驗") }
-        case .cards: NavigationStack { withBar(list.columnMargins().listStyle(.insetGrouped)).navigationTitle("試驗") }
-        case .sidebar:
-            NavigationSplitView { withBar(list.listStyle(.sidebar)).navigationTitle("試驗") } detail: { Color.gray }
-        case .column:
-            NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.content)) {
-                Color.gray
-            } content: {
-                withBar(list.columnMargins().listStyle(.plain)).navigationTitle("試驗")
-            } detail: {
-                Color.gray
-            }
+        case .plain: NavigationStack { list.columnMargins().listStyle(.plain).navigationTitle("試驗") }
+        case .cards: NavigationStack { list.columnMargins().listStyle(.insetGrouped).navigationTitle("試驗") }
+        case .sidebar: NavigationSplitView { list.listStyle(.sidebar).navigationTitle("試驗") } detail: { Color.gray }
+        case .column: middle(list.columnMargins().listStyle(.plain))
+        case .start: middle(list.columnMargins())
         }
     }
 
-    @ViewBuilder private func withBar(_ list: some View) -> some View {
-        if one.hasBar { list.safeAreaBar(edge: .bottom) { Text("橫條").padding() } } else { list }
+    private func middle(_ list: some View) -> some View {
+        NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.content)) {
+            Color.gray
+        } content: {
+            list.navigationTitle("試驗")
+        } detail: {
+            Color.gray
+        }
     }
 
     private var list: List<Never, some View> {
         List {
             ForEach(0..<3) { number in
                 switch one.way {
-                case .row:
-                    ItemRow("林以澄", subtitle: "望遠鏡可以多借兩天嗎？", isUnread: number == 0) { picture(number) }
-                case .ios: plain(number)
-                case .insets: plain(number).listRowInsets(.leading, 26)
-                case .inside: InsetInside(content: plain(number))
-                case .inStack: InsetInStack(content: plain(number))
+                case .ours: ItemRow("林以澄", subtitle: "可以多借兩天嗎？", isUnread: number == 0) { picture(number) }
+                case .oursLink:
+                    NavigationLink { Text("頁") } label: {
+                        ItemRow("林以澄", subtitle: "可以多借兩天嗎？", isUnread: number == 0) { picture(number) }
+                    }
+                case .insets: InsetInside(content: plain(number))
+                case .insetsLink: NavigationLink { Text("頁") } label: { InsetInside(content: plain(number)) }
+                case .insetsValue: NavigationLink(value: number) { InsetInside(content: plain(number)) }
+                case .insetsButton: Button {} label: { InsetInside(content: plain(number)) }
+                case .read: plain(number).modifier(RoomRead(saysLine: false))
+                case .readLink: NavigationLink { Text("頁") } label: { plain(number).modifier(RoomRead(saysLine: false)) }
+                case .line: plain(number).modifier(RoomRead(saysLine: true))
+                case .lineLink: NavigationLink { Text("頁") } label: { plain(number).modifier(RoomRead(saysLine: true)) }
+                case .beside:
+                    Button {} label: {
+                        Label { Text("新增").noted("words \(number)") } icon: { Image(systemName: "plus").noted("plus \(number)") }
+                    }
+                    .labelStyle(.besideUnread)
                 }
             }
-            NavigationLink("沒有點的一列") { Text("頁") }
+            Text("沒有點的一列")
         }
     }
 
@@ -267,7 +300,7 @@ private struct UnreadPage: View {
     }
 
     private func plain(_ number: Int) -> some View {
-        Label { Text("林以澄").noted("words \(number)") } icon: { picture(number) }
+        HStack(spacing: 8) { picture(number); Text("林以澄").noted("words \(number)") }
     }
 }
 
@@ -277,10 +310,27 @@ private struct InsetInside<Content: View>: View {
     var body: some View { content.listRowInsets(.leading, 26) }
 }
 
-private struct InsetInStack<Content: View>: View {
-    let content: Content
+/// What is missing to 26, as soon as the cell says where the row stands. Before, what is missing on an iPhone.
+private struct RoomRead: ViewModifier {
+    let saysLine: Bool
+    @State private var margin: CGFloat?
 
-    var body: some View { ZStack(alignment: .leading) { InsetInside(content: content) } }
+    func body(content: Content) -> some View {
+        let missing = max(0, 26 - (margin ?? 16))
+        let row = content
+            .padding(.leading, missing)
+            .background { SystemReader(read: placeInCell, changed: { margin = $0 }) }
+        if saysLine {
+            row.alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + missing + 48 }
+        } else {
+            row
+        }
+    }
+}
+
+@MainActor private func placeInCell(_ view: UIView) -> CGFloat? {
+    guard let cell = view.around(UICollectionViewCell.self), view.bounds.width > 0 else { return nil }
+    return view.convert(view.bounds, to: cell.contentView).minX
 }
 
 // MARK: A page below one that fills the screen

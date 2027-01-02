@@ -33,7 +33,6 @@ final class SheetTests: XCTestCase {
             model.page = page
             Shown.wait(1)
             let delegate = sheet?.delegate
-            print("WAYS sheet, made again \(page): \(delegate.map { "\(type(of: $0))" } ?? "nobody")")
             XCTAssertTrue(delegate is SheetPull.Listener, "Made again \(page): nobody asks")
         }
     }

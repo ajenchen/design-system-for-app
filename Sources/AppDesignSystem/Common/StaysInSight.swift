@@ -98,8 +98,13 @@ struct StaysInSight: UIViewRepresentable {
         }
 
         private let sight = UntilStill()
+        /// How often the page went there for the same change. iOS, or the app, has the last word.
+        private var ways = 0
 
-        @objc private func showSoon() { sight.look { [weak self] in self?.show() } }
+        @objc private func showSoon() {
+            ways = 0
+            sight.look { [weak self] in self?.show() }
+        }
 
         private func show() -> [CGRect]? {
             let (list, row) = listAround()
@@ -107,7 +112,7 @@ struct StaysInSight: UIViewRepresentable {
             guard let list, let text = written(in: row ?? list),
                   bounds.contains(convert(text.center, from: text.superview))
             else { return nil }
-            guard !list.isTracking, !list.isDecelerating else { return nil }
+            guard !list.isTracking, !list.isDecelerating, ways < 5 else { return nil }
             list.layoutIfNeeded()
             let seen = list.bounds.inset(by: list.adjustedContentInset)
             let field = convert(bounds, to: list)
@@ -121,6 +126,7 @@ struct StaysInSight: UIViewRepresentable {
             let isTurning = window?.rootViewController?.transitionCoordinator != nil
             let way = place.maxY > seen.maxY ? place.maxY - seen.maxY : min(0, place.minY - seen.minY)
             if abs(way) > 0.5, !isTurning, !list.isScrollAnimating {
+                ways += 1
                 // A field that scrolls inside does so at once, as a `UITextView` does.
                 let offset = CGPoint(x: list.contentOffset.x, y: list.contentOffset.y + way)
                 list.setContentOffset(offset, animated: row != nil)

@@ -29,6 +29,7 @@ struct SheetPull: UIViewRepresentable {
         init() {
             super.init(frame: .zero)
             isUserInteractionEnabled = false
+            NotificationCenter.default.addObserver(self, selector: #selector(listen), name: Listener.hasLeft, object: nil)
         }
 
         @available(*, unavailable)
@@ -39,8 +40,9 @@ struct SheetPull: UIViewRepresentable {
             listen()
         }
 
-        /// A later page takes this one out of the window. The sheet is still the same, so it goes on listening.
-        func listen() {
+        /// A later page takes this one out of the window. The sheet is still the same, so it goes on listening. When the
+        /// page is made again, the old one still listens while the new one comes, so this asks again when it has left.
+        @objc func listen() {
             guard window != nil else { return }
             var top = controllerAround
             while let parent = top?.parent { top = parent }
@@ -66,6 +68,8 @@ struct SheetPull: UIViewRepresentable {
 
     /// Stands in front of the delegate that SwiftUI has set, and passes everything on to it.
     final class Listener: NSObject, UIAdaptivePresentationControllerDelegate {
+        static let hasLeft = Notification.Name("AppDesignSystem.SheetPull.hasLeft")
+
         var hasChanges: @MainActor () -> Bool = { false }
         var action: @MainActor () -> Void = {}
         private(set) weak var sheet: UIPresentationController?
@@ -80,7 +84,9 @@ struct SheetPull: UIViewRepresentable {
         }
 
         func stop() {
-            if sheet?.delegate === self { sheet?.delegate = original }
+            guard let sheet, sheet.delegate === self else { return }
+            sheet.delegate = original
+            NotificationCenter.default.post(name: Self.hasLeft, object: nil)
         }
 
         /// `interactiveDismissDisabled` is only sure to hold for the page that it stands on.

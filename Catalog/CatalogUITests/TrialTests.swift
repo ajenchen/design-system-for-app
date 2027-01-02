@@ -18,7 +18,6 @@ final class TrialTests: XCTestCase {
         try XCTSkipUnless(isWanted, "Not this run")
         recorder = try ScreenRecorder("trial-ways", scene: "trial/undo")
         try undo()
-        try wheel()
         try walk("trial/unread", turned: false)
         try walk("trial/margins", turned: false)
         try walk("trial/unread", turned: true)
@@ -75,25 +74,5 @@ final class TrialTests: XCTestCase {
         app.typeKey("z", modifierFlags: .command)
         wait(2)
         tell("undo, after it was closed: on the page \(app.staticTexts["投影機"].firstMatch.exists)")
-    }
-
-    private func wheel() throws {
-        try open("trial/wheel")
-        let columns = app.pickerWheels
-        XCTAssertTrue(columns.firstMatch.waitForExistence(timeout: 10))
-        wait(1)
-        for round in 1...2 {
-            let (side, numbers) = (columns.element(boundBy: 0), columns.element(boundBy: 1))
-            let start = numbers.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            let first = side.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            let way = CGVector(dx: 0, dy: round == 1 ? -34 : 34)
-            start.press(
-                forDuration: 0.02, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -90)), withVelocity: .fast,
-                thenHoldForDuration: 0
-            )
-            first.press(forDuration: 0.02, thenDragTo: first.withOffset(way), withVelocity: .fast, thenHoldForDuration: 0)
-            wait(4)
-            tell("wheel \(round): \(columns.allElementsBoundByIndex.map { $0.value as? String ?? "-" })")
-        }
     }
 }

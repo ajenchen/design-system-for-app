@@ -36,7 +36,6 @@ final class StaysInSightTests: XCTestCase {
         Shown.wait(5)
         let before = list.ways
         Shown.wait(3)
-        print("WAYS sight: \(before) times after 5 seconds, \(list.ways) after 8")
         XCTAssertEqual(list.ways, before, "It scrolls for ever")
     }
 
@@ -86,7 +85,6 @@ final class StaysInSightTests: XCTestCase {
             Shown.wait(1.5)
             heights[kind] = [narrow, wide, fresh.height]
             again.close()
-            print("WAYS lines \(kind): narrow \(narrow), then wide \(wide), wide from the start \(fresh.height)")
         }
         for kind in [Kind.ours, .limitInside] {
             let (wide, fresh) = (heights[kind]?[1] ?? 0, heights[kind]?[2] ?? -1)
