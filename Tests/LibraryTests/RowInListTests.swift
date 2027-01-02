@@ -11,6 +11,8 @@ final class RowInListTests: XCTestCase {
 
     private struct Page: View {
         let isLink: Bool
+        /// What the row keeps before it, or `nil` for what iOS gives.
+        let margin: CGFloat?
         let places: Places
 
         var body: some View {
@@ -23,6 +25,7 @@ final class RowInListTests: XCTestCase {
                             row(isUnread: isUnread)
                         }
                     }
+                    .listRowInsets(.leading, margin)
                 }
                 .listStyle(.plain)
             }
@@ -32,37 +35,37 @@ final class RowInListTests: XCTestCase {
             ItemRow("林以澄", subtitle: "可以多借兩天嗎？", isUnread: isUnread) {
                 Circle().frame(width: RowInListTests.picture, height: RowInListTests.picture).told("\(isUnread)", to: places)
             }
+            .told("row", to: places)
         }
     }
 
-    /// An iPhone keeps 16 before such a row, a larger screen 20, and next to the camera of one that lies on its side iOS keeps
-    /// nothing. The row always begins at the same place, and the line of iOS below its words.
+    /// An iPhone keeps 16 before such a row, an iPad 20, and an iPhone Duo beside its camera nothing. What is in the row always
+    /// begins at the same place, and the line of iOS below its words.
     func testRoomAndLineWhateverMarginIOSGives() throws {
         defer { try? Shown.turn(sideways: false) }
-        var margins: [CGFloat] = []
-        for isSideways in [false, true] {
+        var starts: Set<CGFloat> = []
+        for (isSideways, margin) in [(false, nil), (false, 0), (true, nil)] as [(Bool, CGFloat?)] {
             try Shown.turn(sideways: isSideways)
             for isLink in [true, false] {
-                let name = "\(isSideways ? "sideways" : "upright")\(isLink ? ", a link" : "")"
-                let places = Places(), shown = try Shown(Page(isLink: isLink, places: places))
+                let name = "\(isSideways ? "sideways" : "upright"), \(margin.map { "\($0) before it" } ?? "as iOS gives it"), "
+                    + (isLink ? "a link" : "no link")
+                let places = Places(), shown = try Shown(Page(isLink: isLink, margin: margin, places: places))
                 defer { shown.close() }
                 Shown.wait(1)
                 let list = try XCTUnwrap(shown.all(UICollectionView.self).first, name)
                 let content = try XCTUnwrap(list.visibleCells.first, name).contentView
-                margins.append(content.layoutMargins.left)
                 let edge = content.convert(content.bounds, to: nil).minX
+                starts.insert(try XCTUnwrap(places.frames["row"], name).minX - edge)
                 for isUnread in [true, false] {
                     let place = try XCTUnwrap(places.frames["\(isUnread)"], name)
                     XCTAssertEqual(place.minX - edge, Self.room, accuracy: 0.5, "\(name), unread \(isUnread)")
                 }
-                let lines = linesOfIOS(in: list)
+                let words = Self.room + Self.picture + RowMetrics.pictureToText, lines = linesOfIOS(in: list)
                 XCTAssertFalse(lines.isEmpty, "\(name): no line")
-                for line in lines {
-                    XCTAssertEqual(line.minX - edge, Self.room + Self.picture + RowMetrics.pictureToText, accuracy: 0.5, "\(name): the line")
-                }
+                for line in lines { XCTAssertEqual(line.minX - edge, words, accuracy: 0.5, "\(name): the line") }
             }
         }
-        XCTAssertGreaterThan(Set(margins).count, 1, "iOS keeps the same everywhere, so this proves nothing: \(margins)")
+        XCTAssertGreaterThan(starts.count, 1, "Every row begins as far in, so this proves nothing: \(starts)")
     }
 
     private struct Editing: View {

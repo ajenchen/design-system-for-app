@@ -59,8 +59,8 @@ struct UnreadRoom: ViewModifier {
     }
 }
 
-/// Behind a row with its room: reads how far from the edge of its cell it begins. That is not the same on every screen, and 0
-/// beside the camera of an iPhone that lies on its side: `testRoomAndLineWhateverMarginIOSGives`.
+/// Behind a row with its room: reads how far from the edge of its cell it begins. That is not the same on every screen, and
+/// nothing beside the camera of an iPhone Duo: `testRoomAndLineWhateverMarginIOSGives`.
 private struct MarginReader: UIViewRepresentable {
     /// What the row was laid out with.
     let margin: CGFloat

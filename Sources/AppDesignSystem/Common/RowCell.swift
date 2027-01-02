@@ -72,7 +72,8 @@ struct RowCellReader: View {
 
 final class RowCellView: UIView {
     fileprivate var last = RowCell()
-    fileprivate var line: CGFloat = 0
+    /// How high a line of the name is.
+    var line: CGFloat = 0
     fileprivate var say: (@MainActor (RowCell) -> Void)?
     private weak var cell: UICollectionViewCell?
     private var choosing: NSKeyValueObservation?
@@ -160,7 +161,7 @@ final class RowCellView: UIView {
     /// are not the same on both sides of an iPhone Duo, a cell keeps as much free at its end as at its start, and the arrow
     /// stands before that. A row that begins further in, such as a reply, has more free at its start, and that is no room for
     /// its words. Nor is the room of something larger: an arrow and its distance are about as wide as a line is high.
-    private func roomOfArrow(in content: UIView) -> CGFloat {
+    func roomOfArrow(in content: UIView) -> CGFloat {
         let box = convert(bounds, to: content)
         let margins = content.layoutMargins
         let (left, right) = (box.minX - margins.left, content.bounds.width - margins.right - box.maxX)
