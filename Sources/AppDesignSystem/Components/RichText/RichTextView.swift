@@ -423,12 +423,14 @@ final class RichTextModel: NSObject {
         view.arrangeLists(next: look(ofMarkerBehind: shown, in: new) ?? [:])
         if isOther { start = (new, view.stored) }
         if !isFirst {
+            // iOS asks how the next words look only when the cursor moves, and it can be where it goes already:
+            // https://developer.apple.com/documentation/uikit/uitextview/typingattributes
+            view.selectedRange = NSRange(location: 0, length: 0)
             view.selectedRange = NSRange(location: min(cursor, view.endOfWords), length: 0)
             // What was done to another text is not taken back in this one.
             view.undoManager?.removeAllActions()
         }
-        // Nothing in a last line without words says how the next one looks, and iOS asks again only when the cursor moves.
-        // It may be there already: https://developer.apple.com/documentation/uikit/uitextview/typingattributes
+        // Nothing in a last line without words says how the next one looks.
         let end = view.endOfWords, last = (view.text as NSString).paragraphRange(for: NSRange(location: end, length: 0))
         if view.selectedRange.location == end, last.location == end {
             view.typingAttributes = AttributedString.look(

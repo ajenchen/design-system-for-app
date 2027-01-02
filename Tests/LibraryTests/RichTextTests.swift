@@ -86,6 +86,8 @@ final class RichTextTests: XCTestCase {
         ("another text and return", [.type("帽子手套"), .other(4), .type("\n"), .sees("3. 一\n")]),
         ("larger", [.type("手\n- "), .size, .type("套"), .sees("手\n- 套")]),
         ("larger with nothing else", [.type("- "), .size, .type("套"), .sees("- 套")]),
+        ("larger behind an item", [.type("- 手"), .size, .type("套"), .sees("- 手套")]),
+        ("larger behind words", [.type("手"), .size, .type("套"), .sees("手套")]),
         // Letters that are no character yet.
         ("composed", [.type("- "), .mark("ㄋ"), .mark("ㄋˇ"), .choose("你"), .type("好"), .sees("- 你好"), .mark("ㄋ"), .unmark]),
         ("not composed", [.type("手"), .mark("ㄋ"), .mark("ㄋˇ"), .delete, .delete, .sees("手")]),
