@@ -42,7 +42,7 @@ undos.run("歸還") {
 
 - 寫在 `.searchable` 後面，搜尋時標題列才會留著，[avoidHidingContent](https://developer.apple.com/documentation/swiftui/searchpresentationtoolbarbehavior/avoidhidingcontent)：「In iOS, this will avoid hiding content in the toolbar as it adapts to a search presentation」；測試：testWhileSearching。
 - 別的按鈕都寫在它的括號裡，不另外寫 `.toolbar`，每一顆都要寫位置：標題列後面的用 `.topBarTrailing`，面板的 ✓ 用 `.confirmationAction`，左邊和下面的照原來的；沒有別的按鈕就不寫括號。這樣還原才會在它們前面。沒有寫位置，或另外寫 `.toolbar`，iOS 會把還原排到最後面，跟它們擠在同一塊玻璃裡；測試：testBesideOtherButtons。
-- 寫在做完以後人看著的那一頁。動作做完會回到上一頁，就寫在上一頁，兩頁共用同一個值；面板關掉才看得到的，等面板關了再加。
+- 寫在做完以後人看著的那一頁。動作做完會回到上一頁，就寫在上一頁，兩頁共用同一個值；面板關掉才看得到的，等面板關了再 `run`。
 - 做一件加一件，按一次還原最後一件，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「Let people undo multiple times. Avoid placing unnecessary limits on the number of times people can undo or redo」；測試：testOneAfterTheOther。
 - `run` 馬上做，重做時再做一次，所以要記的舊值（`before`）寫在大括號裡；選了哪幾個先在外面用 `let` 存好，重做時才是原來那幾個（測試：testDoingAgainMarksTheSameRows）。什麼都沒變就 `return nil`，不算一件；測試：testDoingAgainChangesNothingElse。
 - 收回和重做都只動那一件：後來又加的、排的、改的都留著，不把整份換回舊的（`items = before`）。`$items.remove` 收回時只放回移除的那幾個，`$items.set` 只改回還在、也沒有再改過的那幾筆，跟 [registerUndo](https://developer.apple.com/documentation/foundation/undomanager/registerundo(withtarget:handler:)) 的例子一樣：「register an undo operation that adds an element back into a mutable array」；測試：testOnlyWhatWasTakenOutComesBack、testDoingAgainChangesNothingElse、testWhatWasChangedAgainStays。
