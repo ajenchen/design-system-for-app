@@ -254,7 +254,7 @@ const ours = 'node_modules/@qijenchen/app-design-system'
 /** The library in a product. */
 function install(folder) {
   mkdirSync(join(folder, ours), { recursive: true })
-  for (const part of ['Sources', 'packaging/template', 'packaging/ios-workflow.md', 'packaging/package.json']) symlinkSync(join(here, part), join(folder, ours, part.replace('packaging/', '')))
+  for (const part of ['Sources', 'packaging/template', 'packaging/skills', 'packaging/package.json']) symlinkSync(join(here, part), join(folder, ours, part.replace('packaging/', '')))
   mkdirSync(join(folder, 'build'), { recursive: true })
   writeFileSync(join(folder, 'build/apple-names.json'), names)
 }

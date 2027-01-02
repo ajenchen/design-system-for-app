@@ -1,5 +1,5 @@
 // The plan of an iOS app, plan.md in its folder: which functions it has, where iOS does the same as each of its screens,
-// and what it shares with the web. ios-workflow.md says how to write it.
+// and what it shares with the web. ios-app/plan-format.md says how to write it.
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { poses } from './definitions.mjs'

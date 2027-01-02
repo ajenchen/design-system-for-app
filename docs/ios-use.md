@@ -27,7 +27,7 @@ struct EquipmentList: View {
 
 app 自己有同名的型別時（例如 `Tag`、`Photo`、`Comment`），元件庫的寫成 `AppDesignSystem.Tag`。
 
-每個元件的規格在套件裡，從 `llms.txt` 開始看。
+步驟和元件的規格從套件的 `llms.txt` 開始看。
 
 ## 開一個新產品
 
@@ -48,7 +48,7 @@ app 自己有同名的型別時（例如 `Tag`、`Photo`、`Comment`），元件
 - 有還沒 commit 的修改、名稱已經有人用、設計系統太舊時，它不寫，會說怎麼解決。
 - repo 自己有檢查把 `apps/` 裡都當成網頁的，要略過有 `app-design-system.json` 的資料夾。
 
-從網頁做成 app 的順序寫在套件的 `ios-workflow.md`：列功能、讓使用者確認一次，替每個畫面找 iOS 做同一件事的地方、量好，最後才做。
+從網頁做成 app 的順序寫在套件的 `skills/ios-app/SKILL.md`：列功能、讓使用者確認一次，替每個畫面找 iOS 做同一件事的地方、量好，最後才做。
 
 ## 錄影和檢查
 
@@ -75,7 +75,7 @@ npm run ios:storybook
 npm run ios:check -- --release
 ```
 
-錄影不放進 git，一個流程錄三種裝置大約 2 MB。指令還能怎麼用，和程式就在 Mac 上時怎麼錄，寫在 `ios-workflow.md` 的「指令」。
+錄影不放進 git，一個流程錄三種裝置大約 2 MB。指令還能怎麼用、程式就在 Mac 上時怎麼錄，見 `ios-app/SKILL.md` 的「指令」。
 
 `ios:check` 是 app 的 `build`，所以 `npm run verify:consumer` 會跑到它。推到 GitHub 以外的地方時，推送前的檢查會擋；推到 GitHub 時由 CI 擋。
 
@@ -107,7 +107,7 @@ xcodebuild -importPlatform <那個 .dmg>
 - 寫計畫和程式，用 `npm run ios:check` 檢查。
 - 看還沒錄影的流程：每個畫面做什麼、用哪些元件，每個元件都有圖。
 
-做不到的是看自己的 app 長什麼樣子、確定 Xcode 建置得過，和上傳。也過不了 `npm run ios:check -- --release`。能公開的 app 可以借 GitHub 的 Mac，見 `ios-workflow.md`。
+做不到的是看自己的 app 長什麼樣子、確定 Xcode 建置得過，和上傳。也過不了 `npm run ios:check -- --release`。能公開的 app 可以借 GitHub 的 Mac，見 `ios-app/SKILL.md`。
 
 ## 封閉網路
 

@@ -152,7 +152,7 @@ const linesThat = (is, kinds) => (all) => all.filter(({ file }) => !isManaged(fi
 const long = 20
 
 /** The specifications, and the documents of the library. Those of the web come from the design system. */
-const isDocument = (file) => /\.spec\.md$/.test(file) || /^(?:governance\/overlay|packaging\/ios-workflow|docs\/ios-[\w-]+|packaging\/template\/governance\/overlay)\.md$/.test(file)
+const isDocument = (file) => /\.spec\.md$/.test(file) || /^(?:governance\/overlay|packaging\/skills\/[\w-]+\/[\w-]+|docs\/ios-[\w-]+|packaging\/template\/governance\/overlay)\.md$/.test(file)
 /** A UI test says the number again on purpose: it has to notice when the library changes it. */
 const isOwnSwift = (file) => /^(?:Sources|Catalog)\/.*\.swift$/.test(file) && !file.includes('UITests/')
 const isTestOrRun = (file) => /^(?:Catalog\/\w+UITests|Tests)\/.*\.swift$|^\.github\/workflows\//.test(file) && !isManaged(file)
@@ -180,7 +180,7 @@ function saidIn(text) {
 }
 
 /** Who makes a product does not get the documents of the library, and the other way round, so neither can point to the other.
- * docs/ios-use.md is the README of the package, beside ios-workflow.md. */
+ * docs/ios-use.md is the README of the package, with skills/ios-app/SKILL.md. */
 const isForUs = (file) => ['governance/overlay.md', 'docs/ios-component.md', 'docs/ios-release.md'].includes(file)
 const isForProducts = (file) => file.startsWith('packaging/')
 

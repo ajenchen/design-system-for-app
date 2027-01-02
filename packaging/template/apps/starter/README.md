@@ -8,7 +8,7 @@ iPhone、iPad、iPhone Duo 用的 app，最低 iOS 26，用 `@qijenchen/app-desi
 
 ## 改畫面
 
-順序在 `node_modules/@qijenchen/app-design-system/ios-workflow.md`，規則在根目錄的 `governance/overlay.md`。元件和規格從 `node_modules/@qijenchen/app-design-system/llms.txt` 找。
+順序在 `node_modules/@qijenchen/app-design-system/skills/ios-app/SKILL.md`，規則在根目錄的 `governance/overlay.md`。元件和規格從 `node_modules/@qijenchen/app-design-system/llms.txt` 找。
 
 | 東西 | 在哪裡 |
 |---|---|
@@ -16,7 +16,7 @@ iPhone、iPad、iPhone Duo 用的 app，最低 iOS 26，用 `@qijenchen/app-desi
 | 每個流程都用的 | `Starter/` |
 | 走一遍流程的測試，錄影用的也是它 | `StarterUITests/` |
 
-有兩個檔要自己寫，也放在這個資料夾，格式在 `ios-workflow.md`：
+有兩個檔要自己寫，也放在這個資料夾，格式在 `ios-app/SKILL.md`：
 
 - `plan.md`：有哪些功能，每個畫面照 iOS 的哪裡。開始做之前先寫。
 - `custom.json`：使用者要求跟 iOS 不同的地方。他要求了才寫。
@@ -25,7 +25,7 @@ iPhone、iPad、iPhone Duo 用的 app，最低 iOS 26，用 `@qijenchen/app-desi
 
 ## 錄影，看流程和 Dev Mode
 
-錄影要在有 Xcode 27 的 Mac 上，那台 Mac 不需要網路。程式放在別的電腦，或沒有 Mac，照 `ios-workflow.md` 的「指令」。程式就在 Mac 上，從 repo 的根目錄執行：
+錄影要在有 Xcode 27 的 Mac 上，那台 Mac 不需要網路。程式放在別的電腦，或沒有 Mac，照 `ios-app/SKILL.md` 的「指令」。程式就在 Mac 上，從 repo 的根目錄執行：
 
 ```text
 npm run ios:record       # 每一種裝置走一遍流程，錄下每個畫面。加 -- --changed 只錄改過的

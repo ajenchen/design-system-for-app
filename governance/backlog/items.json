@@ -101,8 +101,8 @@
       "title": "套件附一個技能：把網頁產品做成 iOS app",
       "status": "done",
       "doneRef": "ae663ef8",
-      "evidence": ["使用者 2027-01-01 問「有需要哪一部分變成技能嗎」；步驟在 packaging/ios-workflow.md，規則在 packaging/template/governance/overlay.md", "使用者 2027-01-01 問：「是否要列出不客製化無法滿足的功能需求以及列出如何最符合 iOS 或是世界級設計（若找不到 iOS 依據的話，則是以世界級的設計用 iOS 的設計語言推導？）地滿足功能需求的建議讓執行這個流程的人可以決策？合理的話，看你建議安排在流程的哪一段？」"],
-      "notes": "沒有技能檔：設計系統的 governance:check 只收它自己清單裡的技能（GOV-SKILL-004、GOV-EXTENSION-001），子資料夾也不收。所以觸發的那一句寫在 packaging/template/governance/overlay.md，每次都載入；步驟只在 packaging/ios-workflow.md。要放技能檔，得先改 ajenchen/design-system，那要使用者同意。 2027-01-01 補上「iOS 沒有的」：packaging/ios-workflow.md 第 2 步，跟功能表一起給使用者確認一次；scripts/ios/plan-of-app.mjs 擋下「以後做：iOS 沒有」就帶過的。"
+      "evidence": ["使用者 2027-01-01 問「有需要哪一部分變成技能嗎」；步驟在 packaging/skills/ios-app/SKILL.md，規則在 packaging/template/governance/overlay.md", "使用者 2027-01-01 問：「是否要列出不客製化無法滿足的功能需求以及列出如何最符合 iOS 或是世界級設計（若找不到 iOS 依據的話，則是以世界級的設計用 iOS 的設計語言推導？）地滿足功能需求的建議讓執行這個流程的人可以決策？合理的話，看你建議安排在流程的哪一段？」"],
+      "notes": "沒有技能檔：設計系統的 governance:check 只收它自己清單裡的技能（GOV-SKILL-004、GOV-EXTENSION-001），子資料夾也不收。所以觸發的那一句寫在 packaging/template/governance/overlay.md，每次都載入；步驟只在 packaging/skills/ios-app/SKILL.md（2027-01-02 從 packaging/ 的一份文件搬來，見 TASK-19）。要放技能檔，得先改 ajenchen/design-system，那要使用者同意。 2027-01-01 補上「iOS 沒有的」：packaging/skills/ios-app/SKILL.md 第 2 步，跟功能表一起給使用者確認一次；scripts/ios/plan-of-app.mjs 擋下「以後做：iOS 沒有」就帶過的。"
     },
     {
       "id": "TASK-14",
@@ -154,7 +154,7 @@
       "evidence": [
         "使用者 2027-01-01，看過兩件排在哪一版：「圖一那個我覺得170要收，另一件記為暫緩的待辦即可」"
       ],
-      "notes": "圖一是「別的套件也能帶自己的技能」，使用者要設計系統 0.1.0-beta.170 就收；範圍由設計系統那邊先問使用者。發佈以後：packaging/ios-workflow.md 變成套件帶的技能，拿掉 packaging/template/governance/overlay.md 裡代替它的那一句。設計系統的 ui-flow、prototype、delivery-handoff 自己會先認是網頁還是 app 以後（2027-01-02 已告訴設計系統那邊），overlay.md 問是哪一種的那一段也拿掉，只留一份。之前用步驟文件，一樣做得到。"
+      "notes": "圖一是「別的套件也能帶自己的技能」，使用者要設計系統 0.1.0-beta.170 就收；範圍由設計系統那邊先問使用者。2027-01-02 步驟已經照定稿的樣子放在 packaging/skills/ios-app/SKILL.md，打包時帶著；產品還不會自動載入。0.1.0-beta.170 發佈以後：產品範本升上去，加上登記名單和 skills:refresh，拿掉 packaging/template/governance/overlay.md 裡代替它的那一句。設計系統的 ui-flow、prototype、delivery-handoff 自己會先認是網頁還是 app 以後（2027-01-02 已告訴設計系統那邊），overlay.md 問是哪一種的那一段也拿掉，只留一份。之前用步驟文件，一樣做得到。"
     },
     {
       "id": "TASK-20",

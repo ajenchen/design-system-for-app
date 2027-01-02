@@ -80,7 +80,7 @@ function inside(command, { cwd = repo, fails = false, more = {}, alone = false }
 const npm = (...rest) => inside(['npm', ...rest])
 
 /** What a person has read: the documents, and later what the commands said. */
-const told = ['docs/ios-use.md', 'packaging/ios-workflow.md'].map((path) => readFileSync(path, 'utf8'))
+const told = ['docs/ios-use.md', 'packaging/skills/ios-app/SKILL.md'].map((path) => readFileSync(path, 'utf8'))
 /** The lines to type in the part of docs/ios-use.md with this title, with what is there in place of the examples. */
 function documented(title, values) {
   const [part] = told[0].split(/^#+ /m).filter((one) => one.startsWith(`${title}\n`))
@@ -168,6 +168,15 @@ try {
   writeFileSync(join(bare, 'package.json'), '{ "private": true }')
   inside(['npm', 'install', '--offline', '--no-audit', '--no-fund', '--cache', join(work, 'empty-cache'), candidate], { cwd: bare, alone: true })
   assert.deepEqual(outside(['npm', 'ls', '--all', '--parseable'], { cwd: bare }).trim().split('\n').slice(1), [join(bare, 'node_modules', name)])
+  // The steps are a skill that other packages can find: a folder with its name, and two fields that say when it is for whom.
+  const installed = (path) => readFileSync(join(bare, 'node_modules', name, path), 'utf8')
+  const skill = installed('skills/ios-app/SKILL.md')
+  const [, called, says] = /^---\nname: (.+)\ndescription: ((?:(?!: | #).)+)\n---\n\n# /.exec(skill) ?? []
+  assert.equal(called, 'ios-app', 'skills/ios-app/SKILL.md 的開頭要正好是 name 和 description，name 跟資料夾同名')
+  assert.ok(says.startsWith('iOS app（') && says.length <= 1024 && /流程圖、原型、交付/.test(says), `description 先寫平台，也說到流程圖、原型、交付，最多 1024 字：${says}`)
+  const beside = [...skill.matchAll(/\]\((?!https?:)([^)]+)\)/g)].map(([, path]) => path)
+  assert.deepEqual(beside.filter((path) => path.includes('/') || !installed(`skills/ios-app/${path}`)), [], '技能只指到自己資料夾裡的檔案，才能單獨裝')
+  assert.ok(installed('llms.txt').split('\n## ')[0].includes('](skills/ios-app/SKILL.md)'), 'llms.txt 開頭沒有指到步驟，只裝元件的人找不到')
 
   console.log('== A product of the design system with a web app and rules of its own')
   run('qijenchen-ds-init', `@qijenchen/design-system@${designSystem}`, repo)
@@ -202,6 +211,9 @@ try {
   commit('Another iOS app')
   assert.deepEqual(changedSince(one).filter((path) => !path.startsWith(`${counter}/`)), ['.gitignore', 'package-lock.json'], '第二個 app 改了別的東西')
   verified()
+  const pointed = ['governance/overlay.md', `${phone}/README.md`].map((path) => inRepo(path).match(new RegExp(`node_modules/${name}/[\\w./-]+`, 'g')))
+  assert.ok(pointed.every((paths) => paths?.some((path) => path.endsWith('/skills/ios-app/SKILL.md'))), `規則和 README 沒有指到步驟：${pointed.join(' ')}`)
+  assert.deepEqual(pointed.flat().filter((path) => !existsSync(join(repo, path))), [], '規則指到打不開的檔案')
   assert.match(inside(['npm', 'exec', '--', 'app-design-system', 'add', 'phone'], { fails: true }), /also the name of apps\/web-shop\/app/)
 
   console.log('== Everything that needs no Mac, before anything is recorded')

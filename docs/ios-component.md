@@ -14,7 +14,7 @@
    - iOS 另外畫的畫面（快速查看、分享面板）還在載入時是空的：用 `"waitFor"` 寫上面一定會有的標籤或識別碼，看到了才拍。
    - 回答一個常見的需求時，在 `apps/template/src/ios/pages/needs/needs.md` 加一列。
 4. 推送。CI 先查編譯和不用錄影的，再只重錄改到的畫面、跑 Apple 無障礙稽核，最後用瀏覽器點過每個元件。`node scripts/ios/plan-recordings.mjs plan` 列出會錄哪些。
-5. 沒參與做的人看過才算完成：`packaging/ios-workflow.md` 的第 7 步，`node scripts/ios/reading.mjs --ask`。
+5. 沒參與做的人看過才算完成：`packaging/skills/ios-app/SKILL.md` 的第 7 步，`node scripts/ios/reading.mjs --ask`。
 
 | 拍什麼 | 在哪裡 | 哪些範例 |
 |---|---|---|
@@ -22,7 +22,7 @@
 | 深色 | 只有 iPhone | 每一個 |
 | 捲動、打字、搜尋、橫放、大一級的字、從右到左 | iPhone；iPad 拍橫放、窄視窗 | 一種排法一個 |
 
-示範產品也一樣：畫面在 `Catalog/Catalog/Products/<產品>/`，步驟在旁邊的 `<流程>.flow.json`（怎麼寫見 `packaging/ios-workflow.md` 的第 6 步），在 `Catalog/CatalogUITests/` 走一遍，畫面的名稱要一致。每一件事照 iOS 的哪裡做，寫在同一個資料夾的 `<產品>.spec.md`，用「在 iOS 哪裡做同一件事」那張表，第四欄直接寫從那裡拿了什麼。
+示範產品也一樣：畫面在 `Catalog/Catalog/Products/<產品>/`，步驟在旁邊的 `<流程>.flow.json`（怎麼寫見 `ios-app/SKILL.md` 的第 6 步），在 `Catalog/CatalogUITests/` 走一遍，畫面的名稱要一致。每一件事照 iOS 的哪裡做，寫在同一個資料夾的 `<產品>.spec.md`，用「在 iOS 哪裡做同一件事」那張表，第四欄直接寫從那裡拿了什麼。
 
 ## 每個元件都一樣的名稱
 
@@ -124,7 +124,7 @@
 
 | 技能 | 在這裡怎麼做 |
 |---|---|
-| `ui-flow`、`delivery-handoff` | 照 `packaging/ios-workflow.md` 的第 6 步；缺畫面就補測試，不補圖。它就是交接物 |
+| `ui-flow`、`delivery-handoff` | 照 `ios-app/SKILL.md` 的第 6 步；缺畫面就補測試，不補圖。它就是交接物 |
 | `prototype` | 每個候選做法是同一個產品的另一個起點（`Catalog/Catalog/App/Products.swift` 裡的 `<產品>/<做法>`）和自己的一份 `.flow.json`，在 Storybook 並排比較 |
 | `visual-audit`、`product-ui-audit` | 上面第 5 步 |
 | `ux-audit` | 用 UI 測試實際操作；錄影時已經跑 Apple 的無障礙稽核，結果在每張圖旁邊的 `.json` |

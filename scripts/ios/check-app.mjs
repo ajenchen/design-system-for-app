@@ -35,7 +35,7 @@ if (answer) {
 }
 
 const library = specs ? dirname(specs) : join(root, 'node_modules/@qijenchen/app-design-system/Sources/AppDesignSystem')
-const workflow = 'node_modules/@qijenchen/app-design-system/ios-workflow.md'
+const workflow = 'node_modules/@qijenchen/app-design-system/skills/ios-app/SKILL.md'
 /** In the library itself the products of its catalog are checked. Its examples show what a product may not do. */
 const isLibrary = Boolean(specs)
 const swiftIn = (folder) => readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.swift'))
@@ -60,7 +60,7 @@ const looksOfApple = JSON.parse(readFileSync(new URL('./look.json', import.meta.
 const specifications = [
   ...readdirSync(library, { recursive: true }).filter((file) => file.endsWith('.spec.md')).map((file) => join(library, file)),
   // In the package it stands beside `Sources`.
-  ...['../../ios-workflow.md', '../../packaging/ios-workflow.md'].map((file) => join(library, file)).filter((file) => existsSync(file)),
+  ...['../../skills/ios-app/SKILL.md', '../../packaging/skills/ios-app/SKILL.md'].map((file) => join(library, file)).filter((file) => existsSync(file)),
 ].map((file) => readFileSync(file, 'utf8'))
 
 /** `canHaveReason`: a page of Apple above the line is enough. */
@@ -174,7 +174,7 @@ const linesOf = (faults) => faults.map(({ file, index, fault }) => `${file}:${in
 print('程式，少了依據。照元件的規格寫就不用依據；Apple 也這樣做的，在那一行上面加 `// https://developer.apple.com/…`，寫說明它的那一頁；使用者親口要求的寫進 custom.json；整塊都是自己做的，檔名寫進計畫的「自己做的話」', linesOf(left.filter(({ canHaveReason }) => canHaveReason)))
 print('程式。改用 iOS 或元件庫的；使用者親口要求的才寫進 custom.json', linesOf(left.filter(({ canHaveReason }) => !canHaveReason)))
 print('拿網頁當理由', reasons)
-print('用網頁做的畫面，移到 app 的資料夾外。app 的流程圖由錄到的畫面產生，照 ios-workflow.md 的第 6 步', webPages)
+print('用網頁做的畫面，移到 app 的資料夾外。app 的流程圖由錄到的畫面產生，照 ios-app/SKILL.md 的第 6 步', webPages)
 print('到 Mac 上建置不起來。元件庫的寫法在那個元件的規格', [...notFound, ...calls])
 if (!names && !isLibrary) console.log('連不到 Apple 的目錄，所以沒有比對 iOS 的名稱。寫錯的，到 Mac 建置時才知道。')
 print('Xcode 專案', onPhone)

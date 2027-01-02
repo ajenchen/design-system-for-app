@@ -1,6 +1,13 @@
+---
+name: ios-app
+description: iOS app（iPhone、iPad）：從零開始做，或把網頁產品做成 iOS app 的步驟。列功能給使用者確認，照 iOS 做同一件事的畫面排，用 SwiftUI 元件做，再錄影和檢查。改 iOS app 的畫面，或要 iOS app 的流程圖、原型、交付時也用。
+---
+
 # 做 iOS app 的步驟
 
-前四步寫在 `apps/<app>/plan.md`，格式在最後；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`。
+只做 iOS app。要網頁，用網頁設計系統的技能，沒裝就說缺什麼；兩種都要，各照各的做；看不出來而且兩種都裝了，才問一次。
+
+前四步寫在 `apps/<app>/plan.md`，格式在 [plan-format.md](plan-format.md)；寫齊了才寫畫面。規則在 `governance/overlay.md`。`apps/<app>` 可以是 `apps/<產品>/app`。
 
 [App Review](https://developer.apple.com/app-store/review/guidelines/) 每一個 app 都要過這兩條；有抽獎、小孩、健康、付錢或錄音的，先讀那一條：
 
@@ -20,7 +27,7 @@
 | `以後做：為什麼` | 有用，但第一版不需要 |
 | `留在網頁：為什麼` | 很少做、要大螢幕、要鍵盤，或只有管理的人用 |
 
-讀 `llms.txt`，每個功能查一次：iOS 和元件庫有現成的元件嗎？有就用。沒有，或少了什麼，寫進「iOS 沒有的」那張表，不能只寫「以後做」就帶過。「照誰做」只有兩種：
+讀 `node_modules/@qijenchen/app-design-system/llms.txt`，每個功能查一次：iOS 和元件庫有現成的元件嗎？有就用。沒有，或少了什麼，寫進「iOS 沒有的」那張表，不能只寫「以後做」就帶過。「照誰做」只有兩種：
 
 - Apple 自己的 app 有，只是沒有給別的 app 用，例如「行事曆」一週的時間表：照那個畫面。一部分一樣，就照那一部分，其餘照下一條。
 - Apple 也沒有：找三個以上做得最好的產品，只拿它們共同的走法；樣子用 iOS 的元件、字級、顏色、距離和手勢排出來。
@@ -121,49 +128,3 @@
 1. 在產品的 repo 做好 app。網頁的程式不送去。
 2. `npm run ios:record`：第一次說怎麼準備。送出前列出會公開的字、圖和註解，使用者看過、答應才送，AI 不能替他回答。
 3. 它等錄完、帶回來、刪分支。中斷了再執行一次。
-
-## plan.md
-
-每一格都要寫，沒有就寫 `—`。
-
-```markdown
-# 社區活動中心
-
-## 功能
-
-確認：2027-01-04「可以，就照這兩張表」（保留 3、合併 1、留在網頁 1、自己做 1）
-
-| 功能 | 給誰、為了什麼 | 多常用 | 資料、權限、用字 | 網頁在哪裡 | 別家怎麼走 | 在 iOS |
-|---|---|---|---|---|---|---|
-| 找工作坊 | 會員，看有哪些場次 | 每週 | 公開；叫「工作坊」，不叫「課程」 | `apps/web/src/workshops/` | — | 保留 |
-| 報名 | 會員，留一個位置 | 每週 | 會員才能報名，額滿不能 | `apps/web/src/register/` | 先看內容再報名，之後在同一頁取消 | 保留 |
-| 看教室哪一段時間空著 | 會員，想借來練習 | 每週 | 公開；只看得到有沒有人用 | `apps/web/src/rooms/` | — | 保留 |
-| 取消報名 | 會員，不能來的時候 | 每月 | 只能取消自己的 | `apps/web/src/register/` | — | 合併到「報名」 |
-| 匯出名單 | 櫃台，活動前一天 | 每月 | 管理員 | `apps/web/src/admin/` | — | 留在網頁：要接到櫃台的電腦列印 |
-
-## iOS 沒有的
-
-| 功能 | 少了什麼 | 照誰做 | 自己做的話 | 不自己做的話 | 決定 | 量過的 |
-|---|---|---|---|---|---|---|
-| 看教室哪一段時間空著 | iOS 給 app 的月曆只到日期，沒有一天的時間表 | 「行事曆」的「日」：[頁名](https://support.apple.com/…) | `ScrollView` 裡照時間排，旁白和最大字級自己顧：`GardenClub/Rooms/HoursView.swift` | `List` 列出空的時段，看不出前後隔多久 | 自己做：一眼要看出空多久 | 整天、有時間、重疊的；大一級的字、深色。iPhone、iPad 在模擬器；iPhone Duo 還沒量：沒有圖 |
-
-## 畫面
-
-| 畫面 | 功能 | iOS 裡做同一件事的地方 | 從那裡拿的 |
-|---|---|---|---|
-| `workshop-registration/list` | 找工作坊 | 「行事曆」的清單：[頁名](https://support.apple.com/…) | 一列的排法：`ItemRow`；兩欄：`NavigationSplitView` |
-
-## 跟網頁共用
-
-| 什麼 | 正本在哪裡 |
-|---|---|
-| 主色 | 沒有：網頁用設計系統的藍色 |
-| 分類和狀態的顏色 | `apps/garden-club/GardenClub/workshops.json` |
-| 用字 | `apps/garden-club/GardenClub/workshops.json` |
-| 資料和權限 | `packages/api/workshops.ts` |
-| 驗證規則 | `apps/garden-club/GardenClub/rules.json` |
-```
-
-- 「畫面」的第一欄是 `<流程>/<flow.json 的 nodes>`，每個畫面一列；最後一欄每一樣都寫用哪個元件做。
-- 每個功能都有現成的，「iOS 沒有的」只寫一行「沒有：每個功能都有現成的元件」。「決定」是「自己做」「用 iOS 有的」「以後做」或「留在網頁」，後面都寫為什麼。
-- 沒有網頁的 app，「跟網頁共用」每一樣寫「沒有：沒有網頁」。

@@ -3,7 +3,7 @@
 // a number or a name. Whether something is right for a person takes a person or an agent: of 24 faults that nobody had
 // thought of before the scripts found 7. One reader with five questions found all 24, and stopped none of 14 harmless changes.
 //
-// The questions have one home, the last step of ios-workflow.md. What is read is a component, a product, or a part of the
+// The questions have one home, the last step of ios-app/SKILL.md. What is read is a component, a product, or a part of the
 // app. read.json has who read it last, at which commit, and how many places have to change. A reading holds until the code,
 // the words, the specification or iOS change, for another iOS draws other pictures; a comment changes nothing.
 //
@@ -29,7 +29,7 @@ import { picturesSince, sinceIn, writeSince } from './since.mjs'
 import { withoutComments } from './swift-names.mjs'
 
 const file = specs ? join(root, 'scripts/ios/read.json') : join(root, app, 'read.json')
-const workflow = join(root, specs ? 'packaging/ios-workflow.md' : 'node_modules/@qijenchen/app-design-system/ios-workflow.md')
+const workflow = join(root, specs ? 'packaging/skills/ios-app/SKILL.md' : 'node_modules/@qijenchen/app-design-system/skills/ios-app/SKILL.md')
 const iOS = readFileSync(new URL('./ios-version', import.meta.url), 'utf8').trim()
 const command = specs ? 'node scripts/ios/reading.mjs' : 'npm run ios:check --'
 const others = '其他'

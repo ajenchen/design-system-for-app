@@ -26,7 +26,7 @@ const namesAColour = new RegExp([
 const andMore = /\band\b|、|名[稱字][和與及]|[和與及]顏?色的?名/i
 /**
  * The same text, where the design system stands as spaces if all that comes from it is the name of a colour: a product has to write
- * those names (ios-workflow.md, 4), and a name is no reason for how something looks.
+ * those names (ios-app/SKILL.md, 4), and a name is no reason for how something looks.
  */
 export const withoutNamesOfColours = (text) => text.split(/(?<=[。；！？，])|(?<=[.;!?,])(?=\s)/).map((part) => {
   const says = part.replace(/\s*\n[\s/]*/g, ' ')

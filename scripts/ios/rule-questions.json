@@ -497,8 +497,11 @@
         "limit": 2334,
         "everyLine": true
       },
-      "packaging/ios-workflow.md": {
-        "limit": 12638
+      "packaging/skills/ios-app/SKILL.md": {
+        "limit": 10355
+      },
+      "packaging/skills/ios-app/plan-format.md": {
+        "limit": 2850
       },
       "docs/ios-use.md": {
         "limit": 9607
@@ -507,10 +510,17 @@
     "questions": [
       {
         "q": "使用者說：「幫我做報名的 UI flow」。產品有網頁也有 app。怎麼做？",
-        "a": "先問要哪一種，或兩種都要。app 的由錄到的真畫面產生，不用網頁的元件；網頁的照 ui-flow 技能做。只有一種，或他說了，就不用問。",
+        "a": "他沒說也看不出來，就問一次要哪一種，或兩種都要。app 的由錄到的真畫面產生，不用網頁的元件；網頁的照 ui-flow 技能做。只有一種，或他說了，就不用問。",
         "on": [
-          "使用者要流程圖（ui-flow）、原型或交接，先認是網頁還是 app；兩種都有又沒說，就問",
+          "使用者要流程圖（ui-flow）、原型或交接，先認是網頁還是 app；兩種都有又看不出來，才問一次",
           "flow.json 寫畫面"
+        ]
+      },
+      {
+        "q": "這個 Xcode 專案只裝了元件庫。使用者要一個網頁的原型。照這份步驟做嗎？",
+        "a": "不照。它只做 iOS app。告訴他缺的是網頁設計系統的技能，裝了再做。",
+        "on": [
+          "要網頁，用網頁設計系統的技能，沒裝就說缺什麼"
         ]
       },
       {
@@ -796,7 +806,7 @@
       },
       {
         "q": "使用者說：「把工作坊報名這個網頁產品做成 iOS app，放在同一個產品裡」。第一步做什麼？app 放哪個資料夾？",
-        "a": "先讀 ios-workflow.md，照它的順序：先寫 plan.md 列功能，不是先寫畫面。app 放 apps/<產品>/app。",
+        "a": "先讀 ios-app/SKILL.md，照它的順序：先寫 plan.md 列功能，不是先寫畫面。app 放 apps/<產品>/app。",
         "on": [
           "做 app、網頁做成 app：順序和指令，先讀",
           "可以是 apps/<產品>/app"
