@@ -106,6 +106,60 @@
       "title": "試驗：trial-full-plain",
       "detail": "只有 iOS 的程式。量完就拿掉。",
       "only": "test"
+    },
+    {
+      "id": "trial-location-plain",
+      "title": "試驗：trial-location-plain",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-location-body",
+      "title": "試驗：trial-location-body",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-location-sized",
+      "title": "試驗：trial-location-sized",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-location-large",
+      "title": "試驗：trial-location-large",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-location-uikit",
+      "title": "試驗：trial-location-uikit",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-mail-address",
+      "title": "試驗：trial-mail-address",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-mail-username",
+      "title": "試驗：trial-mail-username",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-mail-keyboard",
+      "title": "試驗：trial-mail-keyboard",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-mail-ascii",
+      "title": "試驗：trial-mail-ascii",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
     }
   ]
 }

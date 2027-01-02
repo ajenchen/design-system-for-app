@@ -10,7 +10,14 @@ enum TipExamples: ExampleSet {
         case "without": InlineTip(hasTip: false)
         case "popover": PopoverTip()
         case "title-bar": TitleBarTip()
-        default: if id.hasPrefix("trial-") { TipTrial(way: id) } else { MissingExample(id: id) }
+        default:
+            if id.hasPrefix("trial-location") || id.hasPrefix("trial-mail") {
+                AskTrial(way: id)
+            } else if id.hasPrefix("trial-") {
+                TipTrial(way: id)
+            } else {
+                MissingExample(id: id)
+            }
         }
     }
 }
