@@ -7,7 +7,7 @@ struct CompactDates: View {
 
     var body: some View {
         Form {
-            Section("手機設定的字級") {
+            Section("現在的字級") {
                 if isOurs {
                     Ours.datePicker("取件日", $pickup)
                 } else {

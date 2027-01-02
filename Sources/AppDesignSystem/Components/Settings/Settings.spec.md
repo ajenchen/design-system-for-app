@@ -35,7 +35,7 @@ Form {
     Section {
         Toggle("歸還前提醒", isOn: $reminds)
         Button("前往「設定」") { openURL(notificationSettings) }      // UIApplication.openNotificationSettingsURLString
-    } header: { Text("通知") } footer: { Text("聲音和顯示方式在iOS的「設定」裡改。") }
+    } header: { Text("通知") } footer: { Text("聲音和顯示方式在系統的「設定」裡改。") }
 }
 ```
 

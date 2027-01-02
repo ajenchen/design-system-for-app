@@ -34,7 +34,7 @@ private struct ToggleSettings: View {
                 Toggle("寄送月報", isOn: $mail)
                     .disabled(true)
             } footer: {
-                Text("先在個人資料填寫電子郵件，才能開啟月報。")
+                Text("先在「帳號」填寫電子郵件，才能開啟月報。")
             }
         }
     }

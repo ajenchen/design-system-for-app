@@ -176,7 +176,7 @@ private struct SidebarList: View {
                     LabeledContent {
                         Text(items(in: .mine).count, format: .number)
                     } label: {
-                        Label("我借的", systemImage: "clock")
+                        Label("我的借用", systemImage: "clock")
                     }
                 }
                 NavigationLink(value: Group.saved) { Label("喜好項目", systemImage: "star") }
@@ -211,7 +211,7 @@ private struct SidebarList: View {
     private var title: String {
         switch group ?? .all {
         case .all: "全部器材"
-        case .mine: "我借的"
+        case .mine: "我的借用"
         case .saved: "喜好項目"
         case .place(let id): SampleData.places.first { $0.id == id }?.name ?? ""
         }
