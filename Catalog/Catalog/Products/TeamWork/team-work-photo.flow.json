@@ -1,0 +1,88 @@
+{
+  "title": "補一張照片",
+  "product": "團隊工作",
+  "order": 7,
+  "devices": ["ipad", "duo", "duo-folded"],
+  "start": "detail",
+  "nodes": {
+    "detail": {
+      "title": "一件工作",
+      "detail": "照片在欄位和子任務下面，不用問就看得到狀況。"
+    },
+    "photos": {
+      "title": "照片",
+      "detail": "上面加入照片，下面是附上的，點開看大圖。角落的叉叉移除，移錯了可以還原。",
+      "from": "detail",
+      "action": "往下捲到照片"
+    },
+    "sources": {
+      "title": "從哪裡加入",
+      "detail": "檔案、圖庫和相機三種來源。",
+      "from": "photos",
+      "action": "點加入照片",
+      "trigger": {
+        "name": "加入照片"
+      }
+    },
+    "library": {
+      "title": "照片圖庫",
+      "detail": "系統自己的選照片畫面，app只拿得到選到的那幾張。",
+      "from": "sources",
+      "action": "點選擇照片",
+      "trigger": {
+        "name": "選擇照片"
+      }
+    },
+    "chosen": {
+      "title": "選了一張",
+      "detail": "可以一次選好幾張，一件工作最多五張。",
+      "from": "library",
+      "action": "點一張照片",
+      "trigger": {
+        "name": "照片"
+      }
+    },
+    "uploading": {
+      "title": "正在上傳",
+      "detail": "新的照片馬上出現，中間一圈是上傳了多少，也可以取消。",
+      "from": "chosen",
+      "action": "點加入",
+      "trigger": {
+        "name": "加入"
+      }
+    },
+    "failed": {
+      "title": "無法上傳",
+      "detail": "照片留在原位，下面寫著原因；中間的箭頭是再試一次。",
+      "from": "uploading",
+      "action": "沒有網際網路連線"
+    },
+    "added": {
+      "title": "上傳完成",
+      "detail": "跟其他照片排在一起。",
+      "from": "failed",
+      "action": "點照片上的箭頭，不用重選",
+      "trigger": {
+        "name": "新的照片，再試一次"
+      }
+    }
+  },
+  "journeys": [
+    {
+      "id": "photo",
+      "title": "補一張照片",
+      "goal": "網路不好時也知道照片有沒有傳上去。",
+      "path": [
+        "detail",
+        "photos",
+        "sources",
+        "library",
+        "chosen",
+        "uploading",
+        "failed",
+        "added"
+      ]
+    }
+  ],
+  "links": []
+}
