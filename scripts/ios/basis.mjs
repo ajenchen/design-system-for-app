@@ -579,7 +579,7 @@ function selftest() {
     ['a width of the web', [spec, '## 參考\n\nmaxWidth: 360'], 3, '不能回來的：寬度'],
     ...[
       ['Text("可借").frame(height: 60)', '高度'], ['Text("可借").font(.system(size: 13))', '大小寫死了'], ['HStack(alignment: .top) { Text("提醒") }', '自己對齊'], ['Card()\n    .background(Color(.systemGray6))', '底色'],
-      ['Notice().listRowBackground(Color.yellow)', '底色'], ['List {}.listStyle(.plain)', '清單的樣子'], ['Text("可借").foregroundStyle(.black)', '顏色寫死了'], ['Image(systemName: "chevron.right")', '從右到左'],
+      ['Notice().listRowBackground(Color.yellow)', '底色'], ['List {}.listStyle(.plain)', '清單的樣子'], ['Text("可借").foregroundStyle(.black)', '顏色寫死了'], ['Image(systemName: "chevron.right")', '從右到左'], ['Image(systemName: "arrowshape.turn.up.left")', '從右到左'],
       ['// It looks better.\nBadge().controlSize(.small)', '控制項'], ['if UIDevice.current.userInterfaceIdiom == .pad {}', '照裝置'], ['VStack(spacing: 12) {}', '距離要有名字'],
       ['struct Page: View { var body: some View { Form { NumberFieldRow("名額", value: $seats) } } }', '數字鍵盤沒有收起來的鍵'],
       [page('List {}.safeAreaBar(edge: .bottom) { field }'), '卡片會太靠邊'], [page('Form {}.safeAreaBar(edge: .bottom) { field }'), '卡片會太靠邊'], [page('List {}.toolbar { ToolbarItem(placement: .bottomBar) { plus } }'), '底部單獨一顆'],
