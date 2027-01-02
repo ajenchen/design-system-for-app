@@ -33,7 +33,7 @@ iOS 自己給每個符號一個名字，測試：testNamesOfSymbols。
 | 喜好項目 | `star` | 移除喜好項目 | `star.slash` |
 | 通知 | `bell` | 關閉通知 | `bell.slash` |
 | 回覆 | `arrowshape.turn.up.backward` | 連結 | `link` |
-| 列表、項目符號列表 | `list.bullet` | 標示為已讀 | `envelope.open` |
+| 列表 | `list.bullet` | 標示為已讀 | `envelope.open` |
 
 ### 其他的
 
@@ -46,18 +46,21 @@ Apple 沒有指定的，從 SF Symbols 挑一個，挑了就一直用它（[Icon
 | 回報問題 | `exclamationmark.bubble` | 傳送 | `arrow.up` |
 | 拍照 | `camera` | 加入行事曆、預約 | `calendar.badge.plus` |
 | 加人、指派 | `person.badge.plus` | 播放 | `play.fill` |
-| 暫停 | `pause.fill` | 很多人 | `person.2` |
-| 候補 | `person.badge.clock` | 時間、紀錄 | `clock` |
-| 地點 | `mappin.and.ellipse` | 設定 | `gearshape` |
-| 照片 | `photo` | 照片圖庫 | `photo.on.rectangle` |
-| 電子郵件 | `envelope` | 訊息 | `message` |
-| 留言 | `text.bubble` | 有新的通知 | `bell.badge` |
-| 重要 | `exclamationmark` | 評分 | `star.fill` |
-| 還沒開始 | `circle.dashed` | 沒有可以選的 | `tray` |
-| 離線 | `wifi.slash` | 沒有權限 | `lock` |
-| 無法載入 | `exclamationmark.triangle` | 找不到 | `questionmark.square.dashed` |
-| 知道一下 | `info.circle` | 成功 | `checkmark.circle` |
-| 注意 | `exclamationmark.triangle` | 錯誤 | `exclamationmark.circle` |
+| 暫停 | `pause.fill` | 項目符號列表 | `list.bullet` |
+| 很多人 | `person.2` | 候補 | `person.badge.clock` |
+| 時間、紀錄 | `clock` | 地點 | `mappin.and.ellipse` |
+| 設定 | `gearshape` | 照片 | `photo` |
+| 照片圖庫 | `photo.on.rectangle` | 電子郵件 | `envelope` |
+| 訊息 | `message` | 留言 | `text.bubble` |
+| 有新的通知 | `bell.badge` | 重要 | `exclamationmark` |
+| 評分 | `star.fill` | 還沒開始 | `circle.dashed` |
+| 沒有可以選的 | `tray` | 離線 | `wifi.slash` |
+| 沒有權限 | `lock` | 無法載入 | `exclamationmark.triangle` |
+| 找不到 | `questionmark.square.dashed` | 知道一下 | `info.circle` |
+| 成功 | `checkmark.circle` | 注意 | `exclamationmark.triangle` |
+| 錯誤 | `exclamationmark.circle` | | |
+
+「項目符號列表」的名稱要自己寫：不寫，旁白讀的是上一張表的「列表」，測試：testNamesOfSymbols。
 
 ## 規則
 

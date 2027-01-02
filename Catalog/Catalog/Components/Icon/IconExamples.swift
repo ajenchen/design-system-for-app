@@ -35,8 +35,7 @@ enum IconExamples: ExampleSet {
         ]),
         SymbolGroup("iOS的旁白唸的就是這個意思", [
             ("喜好項目", "star"), ("移除喜好項目", "star.slash"), ("通知", "bell"), ("關閉通知", "bell.slash"),
-            ("回覆", "arrowshape.turn.up.backward"), ("連結", "link"), ("列表、項目符號列表", "list.bullet"),
-            ("標示為已讀", "envelope.open"),
+            ("回覆", "arrowshape.turn.up.backward"), ("連結", "link"), ("列表", "list.bullet"), ("標示為已讀", "envelope.open"),
         ]),
     ]
 
@@ -46,7 +45,7 @@ enum IconExamples: ExampleSet {
             ("重新整理、再試一次", "arrow.clockwise"),
             ("回報問題", "exclamationmark.bubble"), ("傳送", "arrow.up"), ("拍照", "camera"),
             ("加入行事曆、預約", "calendar.badge.plus"), ("加人、指派", "person.badge.plus"), ("播放", "play.fill"),
-            ("暫停", "pause.fill"),
+            ("暫停", "pause.fill"), ("項目符號列表", "list.bullet"),
         ]),
     ]
 
