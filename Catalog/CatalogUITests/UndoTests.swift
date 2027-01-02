@@ -238,8 +238,10 @@ final class UndoTests: XCTestCase {
     }
 
     private func takeBackByShaking(_ name: String) {
-        // One more than before: the page behind a sheet has the same row, and a test sees that one too.
-        let rows = app.staticTexts.matching(identifier: name), row = rows.element(boundBy: rows.count)
+        // The page behind a sheet has the same row, and a test sees that one too, but nobody can tap it.
+        let rows = app.staticTexts.matching(identifier: name)
+        func isThere() -> Bool { rows.allElementsBoundByIndex.contains(where: \.isHittable) }
+        XCTAssertTrue(becomesTrue { !isThere() }, "The row is gone")
         shake()
         let question = app.alerts.firstMatch
         guard question.waitForExistence(timeout: 5) else { return XCTFail("iOS asks after a shake") }
@@ -247,14 +249,15 @@ final class UndoTests: XCTestCase {
         XCTAssertEqual(question.label, "還原移除", "It names what the button names")
         question.buttons["還原"].firstMatch.tap()
         let introduction = app.buttons["OK"].firstMatch
-        if !row.waitForExistence(timeout: 5), introduction.exists {
+        var isBack = becomesTrue(every: 0.25) { isThere() }
+        if !isBack, introduction.exists {
             // Once on each phone iOS first shows what three fingers can do, and has taken nothing back yet.
             introduction.tap()
-            let isBack = row.waitForExistence(timeout: 5)
+            isBack = becomesTrue(every: 0.25) { isThere() }
             print("UNDO the introduction of iOS is closed, back: \(isBack)")
             guard isBack else { return takeBackByShaking(name) }
         }
-        XCTAssertTrue(row.exists, "A shake takes it back")
+        XCTAssertTrue(isBack, "A shake takes it back")
     }
 
     /// What the menu of the simulator does for a shake.

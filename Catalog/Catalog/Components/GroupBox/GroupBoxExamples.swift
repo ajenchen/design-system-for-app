@@ -28,6 +28,7 @@ private struct NextWorkshop: View {
                         HStack { buttons }
                         VStack(alignment: .leading) { buttons }
                     }
+                    .buttonStyle(.bordered)
                     .touchTarget()
                 }
                 // A box puts what is narrower than it in the middle, away from its title.
@@ -39,7 +40,7 @@ private struct NextWorkshop: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        Button("加入行事曆", systemImage: "calendar.badge.plus") {}
+        Button("加入行事曆") {}
         Button("請假") {}
     }
 }
