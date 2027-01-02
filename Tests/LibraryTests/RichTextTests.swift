@@ -67,13 +67,25 @@ final class RichTextTests: XCTestCase {
         ("pasted into words", [.type("看看"), .put("3. 規則\n要簽名"), .select(1, 1), .paste, .sees("看3. 規則\n要簽名看")]),
         ("pasted at the start", [.put("3. 規則\n要簽名"), .paste, .sees("3. 規則\n要簽名")]),
         ("pasted into an item", [.type("3. 手套\n"), .put("3. 手套\n4. 鞋子"), .paste, .sees("3. 手套\n4. 手套\n5. 鞋子")]),
+        // Words without formats: a line with no marker is an item too, as in iOS.
+        ("lines pasted into an item", [.type("- 手套\n"), .put("鞋子\n1. 雨衣"), .paste, .sees("- 手套\n- 鞋子\n1. 雨衣")]),
+        ("line pasted into an item", [.type("- 手套\n"), .put("- 鞋子"), .paste, .sees("- 手套\n- 鞋子")]),
+        ("items pasted into their list", [
+            .type("- 手套\n鞋子\n"), .select(0, 5), .copy, .select(6, 6), .paste, .sees("- 手套\n- 鞋子\n- 手套\n- 鞋子"),
+        ]),
         ("pasted below a list", [.type("3. 手套\n\n"), .put("3. 手套\n4. 鞋子"), .paste, .sees("3. 手套\n4. 手套\n5. 鞋子")]),
         // A step that is taken back in parts: the app gets only its end.
         ("list pasted", [.put("- 一\n- 二"), .paste, .sees("- 一\n- 二")]),
         ("typed over several lines", [
-            .type("器材\n1. 手套\n雨衣\n\n- 帽子"), .select(1, 11), .type("a"), .sees("器a子"), .type("b"),
+            .type("器材\n1. 手套\n雨衣\n\n- 帽子"), .select(1, 10), .type("a"), .sees("器a子"), .type("b"),
         ]),
-        ("line joined and parted", [.type("- 圍巾\n"), .delete, .type("\n- "), .sees("- 圍巾\n- - ")]),
+        // The space behind the words of an item is not kept.
+        ("line joined and parted", [.type("- 圍巾\n"), .delete, .type("\n- "), .sees("- 圍巾\n- -")]),
+        // The app gives another text, or the text gets larger, while somebody writes where its empty last item comes.
+        ("another text", [.type("帽子手套"), .other(4), .type("手"), .sees("3. 一\n4. 手")]),
+        ("another text and return", [.type("帽子手套"), .other(4), .type("\n"), .sees("3. 一\n")]),
+        ("larger", [.type("手\n- "), .size, .type("套"), .sees("手\n- 套")]),
+        ("larger with nothing else", [.type("- "), .size, .type("套"), .sees("- 套")]),
         // Letters that are no character yet.
         ("composed", [.type("- "), .mark("ㄋ"), .mark("ㄋˇ"), .choose("你"), .type("好"), .sees("- 你好"), .mark("ㄋ"), .unmark]),
         ("not composed", [.type("手"), .mark("ㄋ"), .mark("ㄋˇ"), .delete, .delete, .sees("手")]),
@@ -103,6 +115,28 @@ final class RichTextTests: XCTestCase {
             }
             XCTFail("seed \(seed), \(run.acts): \(run.problem ?? "") | \(run.trace.joined(separator: " | "))")
         }
+    }
+
+    /// iOS alone: a letter that comes while others are composed it notes twice, and stops the app when both are taken back.
+    /// With the keyboard of iOS that is looked at on a screen. Once this fails, the orders can type while they compose.
+    func testLetterTypedWhileComposingStopsIOS() throws {
+        let page = UIViewController(), shown = try Shown(page: page), view = UITextView(frame: page.view.bounds)
+        defer { shown.close() }
+        view.inputView = UIView()
+        page.view.addSubview(view)
+        XCTAssertTrue(view.becomeFirstResponder(), "Nobody can write")
+        let acts: [() -> Void] = [
+            { view.setMarkedText("ㄋ", selectedRange: NSRange(location: 1, length: 0)) }, { view.insertText("a") },
+            { view.undoManager?.undo() }, { view.undoManager?.undo() },
+        ]
+        let reasons = acts.map { act in
+            let reason = exceptionIn(act).map { $0.reason ?? $0.name.rawValue }
+            // iOS closes a step at the end of the event.
+            XCTAssertTrue(reason != nil || Shown.waits { view.undoManager?.groupingLevel == 0 })
+            return reason
+        }
+        XCTAssertEqual(reasons.prefix(3), [nil, nil, nil])
+        XCTAssertTrue(reasons[3]?.contains("Out of bounds") == true, reasons[3] ?? "iOS goes on: \(view.text.debugDescription)")
     }
 
     private struct Run {
@@ -309,7 +343,7 @@ private final class Editor {
         if isComposing { view.unmarkText() }
         (forgotten, hasUnderline, hasCopied) = (nil, false, false)
         (page.size, page.text) = (.large, text)
-        for turn in 0..<50 where turn == 0 || view.stored != text { wait() }
+        for turn in 0..<50 where turn == 0 || view.stored != text || !hasSize { wait() }
         view.selectedRange = NSRange(location: view.endOfWords, length: 0)
         view.undoManager?.removeAllActions()
         settle()
@@ -342,6 +376,7 @@ private final class Editor {
         if !hasUnderline, view.stored.runs.contains(where: { $0.uiKit.underlineStyle != nil }) {
             return "The app gets a line that nobody has chosen: \(view.stored), \(there)"
         }
+        if !hasSize { return "Not everything is as large as the page says: \(there)" }
         guard !isComposing else { return nil }
         if NSMaxRange(view.selectedRange) > end { return "The cursor is behind the words: \(there)" }
         if !spaces.isEmpty, spaces != [NSRange(location: all.length - 1, length: 1)] {
@@ -357,6 +392,18 @@ private final class Editor {
             place = NSMaxRange(line)
         }
         return nil
+    }
+
+    /// Whether everything is as large as the page says, also what is typed next.
+    private var hasSize: Bool {
+        let category = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(page.size))
+        let size = UIFont.preferredFont(forTextStyle: .body, compatibleWith: category).pointSize
+        var has = (view.typingAttributes[.font] as? UIFont)?.pointSize == size
+        let all = view.textStorage
+        all.enumerateAttribute(.font, in: NSRange(location: 0, length: all.length)) { font, _, _ in
+            has = has && (font as? UIFont)?.pointSize == size
+        }
+        return has
     }
 
     /// Whether iOS draws a marker in the last line, and behind it the cursor at most.
@@ -400,9 +447,14 @@ private final class Editor {
         let chosen = view.selectedRange, all = view.textStorage
         switch act {
         case .type(let words):
+            // See `testLetterTypedWhileComposingStopsIOS`.
+            if isComposing { view.unmarkText() }
             for letter in words {
+                let before = written(String(letter))
                 type(String(letter))
                 settle()
+                // A marker that begins a list is words first, and comes back as words.
+                if letter == " ", let before, view.textStorage.length < before.length { onTheWay.append(before.stored) }
                 onTheWay.append(view.stored)
             }
         case .mark(let letters): mark(letters)
@@ -411,11 +463,12 @@ private final class Editor {
             view.setMarkedText(words, selectedRange: NSRange(location: words.utf16.count, length: 0))
             view.unmarkText()
         case .correct(let words, let next):
-            let end = view.endOfWords, last = NSRange(location: end - 1, length: 1)
-            guard !isComposing, end > 0, chosen == NSRange(location: end, length: 0),
-                  !self.words(in: last).allSatisfy(\.isWhitespace),
+            let end = view.endOfWords
+            guard !isComposing, end > 0, chosen == NSRange(location: end, length: 0) else { return }
+            let last = (view.text as NSString).rangeOfComposedCharacterSequence(at: end - 1)
+            guard !self.words(in: last).allSatisfy(\.isWhitespace),
                   let from = view.position(from: view.beginningOfDocument, offset: last.location),
-                  let to = view.position(from: from, offset: 1), let place = view.textRange(from: from, to: to),
+                  let to = view.position(from: from, offset: last.length), let place = view.textRange(from: from, to: to),
                   mayChange(last, words)
             else { return }
             view.replace(place, withText: words)
@@ -426,18 +479,20 @@ private final class Editor {
         case .select(let from, let to):
             if isComposing { view.unmarkText() }
             let end = view.endOfWords, ends = [min(from, end), min(to, end)].sorted()
-            let place = NSRange(location: ends[0], length: ends[1] - ends[0])
-            view.selectedRange = place.length == 0 && place.location == view.endOfWords
-                ? place : (view.text as NSString).rangeOfComposedCharacterSequences(for: place)
+            let place = NSRange(location: ends[0], length: ends[1] - ends[0]), words = view.text as NSString
+            // No character is taken apart. Without length iOS answers with the one behind the place.
+            let whole = place.location < words.length ? words.rangeOfComposedCharacterSequences(for: place) : place
+            view.selectedRange = NSRange(location: whole.location, length: place.length > 0 ? whole.length : 0)
         case .cut, .copy:
             guard chosen.length > 0 else { return }
             hasCopied = true
             if case .cut = act { view.cut(nil) } else { view.copy(nil) }
         case .paste:
             guard hasCopied else { return }
-            let before = view.text
+            let before = view.text, hasWords = UIPasteboard.general.numberOfItems > 0 && !UIPasteboard.general.hasImages
             view.paste(nil)
-            for _ in 0..<40 where view.text == before { wait() }
+            // The first time iOS takes a while. Of a picture nothing comes.
+            for _ in 0..<(hasWords ? 400 : 40) where view.text == before { wait() }
         case .put, .putStyled, .putPicture, .putNothing:
             hasCopied = true
             act.copy()
@@ -471,7 +526,7 @@ private final class Editor {
         case .size:
             forgotten = .after
             page.size = page.size == .large ? .accessibility1 : .large
-            for _ in 0..<6 { wait() }
+            for _ in 0..<100 where !hasSize { wait() }
         case .back: if view.undoManager?.canUndo == true { view.undoManager?.undo() }
         case .again: if view.undoManager?.canRedo == true { view.undoManager?.redo() }
         case .sees, .marker: break
@@ -491,6 +546,14 @@ private final class Editor {
     private func type(_ letter: String) {
         guard mayChange(view.selectedRange, letter) else { return }
         view.insertText(letter)
+    }
+
+    /// The text with this letter at the cursor, and nothing else.
+    private func written(_ letter: String) -> NSAttributedString? {
+        guard view.selectedRange.length == 0 else { return nil }
+        let all = NSMutableAttributedString(attributedString: view.textStorage)
+        all.insert(NSAttributedString(string: letter, attributes: view.typingAttributes), at: view.selectedRange.location)
+        return all
     }
 
     private func mark(_ letters: String) {
