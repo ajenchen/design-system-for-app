@@ -184,6 +184,22 @@ final class RowSelectionTests: XCTestCase {
         XCTAssertEqual(rows.chosen, [], "The last chosen row stays chosen")
     }
 
+    /// Whoever takes back all chosen rows in one movement, with a trackpad or a keyboard, is not iOS.
+    func testAllRowsAreTakenBackAtOnce() {
+        var rows = list(beside: true, tapped: 1)
+        rows.editMode = .active
+        rows.selected = [1, 2]
+        rows.selected = []
+        XCTAssertEqual(rows.chosen, [], "The rows are chosen again")
+        XCTAssertEqual(rows.open, 1, "The page closes")
+        rows.editMode = .inactive
+        // The first time it is iOS, and the second time it is not.
+        rows.selected = [2, 3]
+        rows.selected = []
+        rows.selected = []
+        XCTAssertEqual(rows.chosen, [], "The rows are chosen again")
+    }
+
     /// A chosen row that a search hides is no longer chosen, and the page that it hides stays.
     func testRowsThatGoAreNotChosen() {
         var rows = list(beside: true, tapped: 1)
