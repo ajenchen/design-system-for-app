@@ -38,12 +38,12 @@ private struct GroundOfCell: ViewModifier {
 /// nothing.
 struct RowCellReader: View {
     @Binding var cell: RowCell
-    @Environment(\.isInList) private var isInList
+    @ListAround private var list
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
-        if isInList {
+        if list.isList {
             let line = UIFont.TextStyle.body.font(at: dynamicTypeSize).lineHeight
             Reader(cell: $cell, line: line, prominence: prominence)
                 .accessibilityHidden(true)
@@ -106,7 +106,7 @@ final class RowCellView: UIView {
         lookAtGround(of: cell)
         var now = last
         if cell.configurationState.isEditing {
-            now.hasGrip = hasGrip(cell)
+            now.hasGrip = cell.marks.contains { if case .reorder = $0.accessoryType { true } else { false } }
         } else {
             let room = isBesideControl(in: cell.contentView) ? 0 : roomOfArrow(in: cell.contentView)
             if abs(room - last.roomOfArrow) > 0.1 { now.roomOfArrow = room }
@@ -128,8 +128,9 @@ final class RowCellView: UIView {
     }
 
     /// iOS paints the cell after this view has its place, and does not say when: at once for a row that somebody taps,
-    /// later for one that is open from the start, and grey for as long as a menu is open, also one that changes
-    /// something. So this looks for half a second after the layout, and at a row that is chosen as long as it is.
+    /// later for one that is open from the start, and grey for as long as a menu is open or somebody writes in the field
+    /// above. Of several chosen rows only the last one hears that. So this looks for half a second after the layout, and at a
+    /// row that is chosen as long as it is: `testAllWordsOfChosenRowsCanBeRead`.
     private func lookAtGround(of cell: UICollectionViewCell) {
         looking?.cancel()
         looking = Task { [weak self, weak cell] in
@@ -154,12 +155,14 @@ final class RowCellView: UIView {
         return zip(colors[0], colors[1]).allSatisfy { abs($0 - $1) < 0.01 }
     }
 
-    /// A cell keeps as much free at its end as at its start, and the arrow stands before that. A row that begins
-    /// further in, such as a reply, has more free at its start, and that is no room for its words. Nor is the room of
-    /// something larger: an arrow and its distance are about as wide as a line is high.
+    /// The arrow is in the content and not among the marks of the cell, so this looks for its room. Beyond its margins, which
+    /// are not the same on both sides of an iPhone Duo, a cell keeps as much free at its end as at its start, and the arrow
+    /// stands before that. A row that begins further in, such as a reply, has more free at its start, and that is no room for
+    /// its words. Nor is the room of something larger: an arrow and its distance are about as wide as a line is high.
     private func roomOfArrow(in content: UIView) -> CGFloat {
         let box = convert(bounds, to: content)
-        let (left, right) = (box.minX, content.bounds.width - box.maxX)
+        let margins = content.layoutMargins
+        let (left, right) = (box.minX - margins.left, content.bounds.width - margins.right - box.maxX)
         let isMirrored = effectiveUserInterfaceLayoutDirection == .rightToLeft
         let room = max(0, isMirrored ? left - right : right - left)
         return room < line * 1.5 ? room : 0
@@ -168,13 +171,5 @@ final class RowCellView: UIView {
     /// The switch or the stepper that iOS puts beside this row stands in the middle and needs its room for every line.
     private func isBesideControl(in view: UIView) -> Bool {
         view.subviews.contains { $0 is UIControl || isBesideControl(in: $0) }
-    }
-
-    /// Something small beside the content, in the half where the row ends.
-    private func hasGrip(_ cell: UICollectionViewCell) -> Bool {
-        let isMirrored = effectiveUserInterfaceLayoutDirection == .rightToLeft
-        return RowAccessoryView.accessories(of: cell).contains {
-            ($0.center.x > cell.bounds.midX) != isMirrored
-        }
     }
 }

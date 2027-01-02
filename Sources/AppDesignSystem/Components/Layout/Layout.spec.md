@@ -78,6 +78,8 @@
 | 讀的：補充、值、勾號、箭頭 | 正中間 | 名字線 |
 | 碰的：按鈕、開關、選取圓圈、減號、把手 | 正中間 | 圖線 |
 
+選取圓圈、減號、把手是 iOS 畫的，iOS 只放在整列的正中間，不給改（[UICellAccessory](https://developer.apple.com/documentation/uikit/uicellaccessory-swift.struct)「You can’t customize the placement of system accessories.」），所以靠上的列由元件自己搬。有哪幾樣，iOS 有說（[accessories](https://developer.apple.com/documentation/uikit/uicollectionviewlistcell/accessories-8nui4)「An array of the accessories that decorate the cell.」），在哪裡沒有說，所以得翻那一格裡面有什麼。Apple 說那裡面隨時會變（[subviews](https://developer.apple.com/documentation/uikit/uiview/subviews)「any subviews of the view are generally considered private and subject to change at any time. Therefore, you should not attempt to retrieve or modify subviews for these types of system-supplied views.」），所以翻得越少越好：iOS 說編輯中、而且這一格有東西的時候才搬，只搬疊在內容前面的；底色在內容後面（[contentView](https://developer.apple.com/documentation/uikit/uicollectionviewcell/contentview)「The cell object places the content in this view in front of any background views.」），不碰。哪天找不到，它們就留在整列的正中間，其他都不變。
+
 誰決定（使用者：一列的排法）：
 
 | 哪一種列 | 誰決定 |
