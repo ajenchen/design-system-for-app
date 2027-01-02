@@ -272,19 +272,32 @@ function resultsIn(log, prints, suffix) {
   return results
 }
 
+/**
+ * The pages that were recorded while one of their tests came to no end: its Mac was stopped before. The picture alone does not
+ * say so, and the next run would take the page as done.
+ */
+const unfinished = (logs, prints) => Object.keys(prints).filter((name) => {
+  const shown = logs.filter((log) => log.includes(`\nrecorded ${name} in `))
+  const hasEnded = (test) => shown.some((log) => ['passed', 'failed', 'skipped'].some((end) => log.includes(`.${test}]' ${end}`)))
+  return shown.length > 0 && !Object.keys(prints[name].tests).every(hasEnded)
+})
+
 /** The same of all Macs of the run that made the newest recordings. */
 function resultsOfRun(newest, now) {
   rmSync(logsFolder, { recursive: true, force: true })
   const all = { seconds: {}, failed: [] }
+  const logs = []
   for (const log of logsOf(newest)) {
     const device = log.name.slice('logs-'.length, log.name.lastIndexOf('-'))
     const folder = join(logsFolder, log.name)
     download(log, folder)
     if (!existsSync(join(folder, 'test.log'))) continue
-    const { seconds, failed } = resultsIn(read(join(folder, 'test.log')), Object.fromEntries(Object.entries(now).filter(([, print]) => print.device === device)), devices[device].suffix)
+    logs.push(read(join(folder, 'test.log')))
+    const { seconds, failed } = resultsIn(logs.at(-1), Object.fromEntries(Object.entries(now).filter(([, print]) => print.device === device)), devices[device].suffix)
     Object.assign(all.seconds, seconds)
     all.failed.push(...failed)
   }
+  all.failed.push(...unfinished(logs, now))
   return all
 }
 
@@ -488,8 +501,13 @@ Test Case '-[CatalogUITests.ListTests testNothing]' skipped (0.1 seconds).`
   assert.deepEqual(partsWith(['iphone', 'a', 'of a test'], ['duo', 'e']).map(({ names }) => names.join()), ['a,of a test', 'e'], 'Few recordings stay on few Macs, and no part is empty')
   assert.deepEqual(partsWith(), [], 'There is nothing to record')
   assert.equal(minutesFor([{ seconds: 6000 }]), Infinity, 'Nobody waits for a part that is too long')
+  const shown = (...ends) => ['\nrecorded tag-hues in 2.0 s', ...ends.map((end) => `Test Case '-[CatalogUITests.TagTests ${end}`)].join('\n')
+  const waiting = { 'tag-hues': { tests: { 'TagTests testHues': 'a', 'TagTests testWide': 'b' } }, 'tag-long': { tests: { 'TagTests testLong': 'c' } } }
+  const passed = "testHues]' passed"
+  assert.deepEqual([["testWide]' skipped"], ["testWide]' started"], []].map((ends) => unfinished([shown(passed, ...ends)], waiting)), [[], ['tag-hues'], ['tag-hues']],
+    'A page is done when each of its tests has come to an end')
   provesMerge(print)
-  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過、沒過或比的另一頁改了，它的那一頁就再錄，直到過了')
+  console.log('自我檢查：註解和別種語言的字不算，共用的檔案只算用到它的，一個範例的程式只算那個範例，錄一種狀態的步驟只算錄它的，換一版 iOS 全部都算；每台 Mac 分到的時間照上次實際花的；測試改過、沒過或比的另一頁改了，它的那一頁就再錄，直到過了；圖錄到了、測試沒跑完的也是')
 }
 
 /** Three runs: what was recorded before anybody wrote since when, a page that changed in one picture, and one that is not recorded again. */
