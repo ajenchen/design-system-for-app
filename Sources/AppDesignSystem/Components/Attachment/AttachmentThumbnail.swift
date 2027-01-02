@@ -15,7 +15,7 @@ public struct AttachmentThumbnail<Content: View>: View {
 
     /// - Parameters:
     ///   - name: What VoiceOver says: what the photo shows, or else the name of the file.
-    ///   - open: Shows the photo, usually with `quickLookPreview`.
+    ///   - open: Shows the photo, usually with `quickLookPreview`, also while it uploads.
     ///   - remove: Takes the photo away again. While it uploads, the same button stops the upload.
     ///   - content: The picture, `scaledToFill`. One that does not know its proportions yet needs `aspectRatio`.
     public init(
@@ -57,8 +57,8 @@ public struct AttachmentThumbnail<Content: View>: View {
 
     private var photoWithButtons: some View {
         Group {
-            // Nobody can look at something that has not arrived.
-            if let open, status.failure == nil {
+            // It is on this phone, however far it is on its way. One that can be sent again does that with a tap.
+            if let open, retry == nil {
                 // "A button style that doesn’t style or decorate its content": the photo keeps its colours.
                 Button(action: open) { photo }.buttonStyle(.plain)
             } else {
@@ -127,9 +127,13 @@ public struct AttachmentThumbnail<Content: View>: View {
             .tint(colour)
     }
 
+    private var retry: (@MainActor () async -> Void)? {
+        if case .failed(_, _, let retry) = status { retry } else { nil }
+    }
+
     @ViewBuilder
     private var sendAgain: some View {
-        if case .failed(_, _, let retry?) = status {
+        if let retry {
             SendAgainButton(name: name, send: retry, fillsItsPlace: true)
                 .buttonStyle(.borderless)
                 .background {

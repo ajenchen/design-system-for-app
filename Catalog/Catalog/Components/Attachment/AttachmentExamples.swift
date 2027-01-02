@@ -105,16 +105,18 @@ private struct AttachedFiles: View {
                 AttachmentRow("老師的提醒.m4a", size: 1_300_000, date: ago(days: 14), open: {})
                 AttachmentRow("上課照片.zip", size: 64_000_000, date: ago(days: 14), open: {})
             }
-            Section("我附上的") {
-                ForEach(own, id: \.self) { name in
-                    AttachmentRow(
-                        name, size: name.hasSuffix("png") ? 720_000 : 3_000, date: ago(minutes: 7),
-                        thumbnail: name.hasSuffix("png") ? Image(uiImage: sketch) : nil, open: {}
-                    )
-                    // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
-                    .swipeActions { Button("移除", role: .destructive) { remove([name]) } }
+            if !own.isEmpty {
+                Section("我附上的") {
+                    ForEach(own, id: \.self) { name in
+                        AttachmentRow(
+                            name, size: name.hasSuffix("png") ? 720_000 : 3_000, date: ago(minutes: 7),
+                            thumbnail: name.hasSuffix("png") ? Image(uiImage: sketch) : nil, open: {}
+                        )
+                        // Calendar takes a file away from an event with this word. That of `onDelete` is 刪除.
+                        .swipeActions { Button("移除", role: .destructive) { remove([name]) } }
+                    }
+                    .onDelete { remove($0.map { own[$0] }) }
                 }
-                .onDelete { remove($0.map { own[$0] }) }
             }
         }
         .undoButton($undos) { EditListButton() }
@@ -147,25 +149,27 @@ private struct AttachedPhotos: View {
             } footer: {
                 if photos.count >= 5 { Text("選取最多5張照片。") }
             }
-            Section {
-                AttachmentGrid {
-                    ForEach(photos) { photo in
-                        let drawn = WorkshopPhoto.all.first { $0.id == photo.id }
-                        AttachmentThumbnail(
-                            photo.name, status: photo.status,
-                            open: { preview = photo.url ?? drawn.map { PhotoFile($0).id } },
-                            remove: { photos.removeAll { $0.id == photo.id } }
-                        ) {
-                            if let drawn {
-                                drawn.picture
-                            } else {
-                                Photo(nil, url: photo.url, aspectRatio: photo.proportions, isRounded: false)
+            if !photos.isEmpty {
+                Section {
+                    AttachmentGrid {
+                        ForEach(photos) { photo in
+                            let drawn = WorkshopPhoto.all.first { $0.id == photo.id }
+                            AttachmentThumbnail(
+                                photo.name, status: photo.status,
+                                open: { preview = photo.url ?? drawn.map { PhotoFile($0).id } },
+                                remove: { photos.removeAll { $0.id == photo.id } }
+                            ) {
+                                if let drawn {
+                                    drawn.picture
+                                } else {
+                                    Photo(nil, url: photo.url, aspectRatio: photo.proportions, isRounded: false)
+                                }
                             }
                         }
                     }
                 }
+                .listSectionSpacing(.photos)
             }
-            .listSectionSpacing(.photos)
             Section("只能看的照片") {
                 AttachmentGrid {
                     ForEach(WorkshopPhoto.all.suffix(2)) { photo in
@@ -200,11 +204,14 @@ private struct UploadingAttachments: View {
 
     var body: some View {
         List {
-            Section("檔案") {
-                ForEach(files) { file in
-                    AttachmentRow(file.id, size: file.size, status: status(of: file), stop: { remove(file) })
-                        // As in `AttachedFiles`. What has failed has no × in its row.
-                        .swipeActions { Button("移除", role: .destructive) { remove(file) } }
+            if !files.isEmpty {
+                Section("檔案") {
+                    ForEach(files) { file in
+                        AttachmentRow(file.id, size: file.size, status: status(of: file), stop: { remove(file) })
+                            // The word as in `AttachedFiles`. What has failed has no × in its row. Nobody is asked, and
+                            // nothing takes it back: it was not sent yet, so it is still on the phone.
+                            .swipeActions { Button("移除", role: .destructive) { remove(file) } }
+                    }
                 }
             }
             if !photos.isEmpty {
