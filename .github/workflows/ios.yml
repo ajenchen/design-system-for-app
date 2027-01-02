@@ -29,7 +29,7 @@ jobs:
       && (github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/'))
       || github.event_name == 'push' && (github.ref_name == 'main' || contains(github.event.head_commit.message, 'Record all')) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     permissions:
       contents: read
       actions: read
@@ -43,11 +43,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 100
-
-      - if: github.event_name == 'push' && github.ref_name != 'main'
-        run: bash scripts/ios/wait-until-proven.sh
-        env:
-          GH_TOKEN: ${{ github.token }}
 
       - id: commit
         run: |
