@@ -1,0 +1,28 @@
+{
+  "component": "ChangeHistory",
+  "group": "顯示",
+  "summary": "誰在什麼時候改了什麼，最新的在上面，一天一段。",
+  "examples": [
+    {
+      "id": "days",
+      "title": "一天一段",
+      "detail": "一筆寫誰做了什麼，下面是幾點。"
+    },
+    {
+      "id": "fields",
+      "title": "一次改好幾個",
+      "detail": "一個欄位一句：從什麼改為什麼。整段的文字只說改過了。"
+    },
+    {
+      "id": "members",
+      "title": "加入和移除",
+      "detail": "人和標籤只寫多了誰、少了誰；沒有值寫「未設定」。"
+    },
+    {
+      "id": "longest",
+      "title": "最長的字",
+      "detail": "名字和句子都往下折，一個字也不截；時間在最下面。",
+      "proof": true
+    }
+  ]
+}

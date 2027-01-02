@@ -1,0 +1,47 @@
+{
+  "component": "Icon",
+  "group": "基礎",
+  "summary": "同一件事在整個 app 都用同一個符號。全部是 Apple 的 SF Symbols，這裡是對照表。",
+  "examples": [
+    {
+      "id": "actions",
+      "title": "常用的動作",
+      "detail": "Apple 定好的。元件和產品都照這幾頁。"
+    },
+    {
+      "id": "more-actions",
+      "title": "iOS 這樣叫的",
+      "detail": "Apple 定好的另外五個，和 iOS 自己就這樣叫的。"
+    },
+    {
+      "id": "others",
+      "title": "其他的動作",
+      "detail": "Apple 沒有指定，從 SF Symbols 挑一個，挑了就一直用它。"
+    },
+    {
+      "id": "things",
+      "title": "東西和人",
+      "detail": "Apple 也沒有指定。一種東西一個符號，在清單、詳情和按鈕上都是同一個。"
+    },
+    {
+      "id": "situations",
+      "title": "情況和狀態",
+      "detail": "狀態用外框加狀態色，旁邊一定還有字。"
+    },
+    {
+      "id": "with-text",
+      "title": "跟文字放在一起",
+      "detail": "大小和粗細自己跟著文字。平常用外框，自己一列的狀態也是。灰色的字前面、有顏色的狀態符號，和開啟的開關用實心。"
+    },
+    {
+      "id": "colour",
+      "title": "顏色",
+      "detail": "由 iOS 給：清單裡是主色，工具列上跟文字同色，寫在文字裡的也是。只有狀態自己給顏色。"
+    },
+    {
+      "id": "mirrored",
+      "title": "從右到左的語言",
+      "detail": "左邊是中文和英文，右邊是阿拉伯文和希伯來文。有方向的會自己翻，時鐘和勾勾不翻。"
+    }
+  ]
+}

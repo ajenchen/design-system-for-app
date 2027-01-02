@@ -1,0 +1,56 @@
+{
+  "component": "Photo",
+  "group": "顯示",
+  "summary": "一張圖片，載入、沒有照片和失敗時都佔同樣大小的位置。",
+  "examples": [
+    {
+      "id": "states",
+      "title": "四種狀態",
+      "detail": "外框一直一樣大，圖片來了下面的字也不會跳。沒載到、放得下字時，可以在原位再試一次；位置比較大，才有三角形。"
+    },
+    {
+      "id": "states-ios",
+      "title": "比對用，不是 iOS 的 app",
+      "detail": "我們自己的測試頁，只有 iOS。上面是 AsyncImage：左邊沒有網址，右邊沒載到。下面是 ContentUnavailableView，跟「四種狀態」一樣大。",
+      "proof": true
+    },
+    {
+      "id": "ratios",
+      "title": "長寬比",
+      "detail": "iPhone 的相機拍的三種。寫圖片本來的比例，才裁得最少。"
+    },
+    {
+      "id": "whole",
+      "title": "看整張",
+      "detail": "證件和海報裁掉會少了資訊。跟「照片」打開一張照片一樣：照自己的比例、直角，後面沒有底。"
+    },
+    {
+      "id": "edges",
+      "title": "鋪滿頁首",
+      "detail": "碰到螢幕邊的圖片不加圓角。",
+      "fullScreen": true
+    },
+    {
+      "id": "row",
+      "title": "標題旁邊",
+      "detail": "一列裡的圖片是正方形，圓角小一點。"
+    },
+    {
+      "id": "grid",
+      "title": "一格一張",
+      "detail": "靠圖片認的東西，名稱寫在圖片上，跟「照片」的「相簿」一樣。寬的畫面多排幾格；字很大時格子變大，iPhone 上一排一格。",
+      "fullScreen": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
+      "id": "late",
+      "title": "後來才連上網路",
+      "detail": "沒有網路時打開，連上以後去別的頁再回來、或捲走再捲回來，照片會再載入一次。旁邊是只有 iOS 的 AsyncImage。",
+      "only": "test",
+      "fullScreen": true
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "pairs": [
+    {
+      "state": "還原在分享前面，自己一塊玻璃",
+      "ours": {
+        "example": "undo-detail",
+        "in": [
+          "NavigationBar"
+        ]
+      },
+      "ios": {
+        "picture": "https://cdsassets.apple.com/live/7WUAS350/images/ios/locale/zh-tw/ios-27-iphone-17-pro-notes-attachment.png",
+        "from": "https://support.apple.com/zh-tw/118442",
+        "sha": "606fa5b99ade3beea69cdd259e986df7b5a553ab62d7c7d419bd671a62e4fa65",
+        "pixels": 586,
+        "region": [
+          18.5,
+          74,
+          402,
+          54
+        ],
+        "ground": "#ffffff",
+        "parts": [
+          {
+            "name": "返回",
+            "kind": "底",
+            "at": [
+              14.4,
+              2.1,
+              46,
+              45.3
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "返回的符號",
+            "kind": "符號",
+            "at": [
+              30.2,
+              15.2,
+              11.7,
+              19.2
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "還原",
+            "kind": "底",
+            "at": [
+              228.5,
+              2.1,
+              46,
+              45.3
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "還原的符號",
+            "kind": "符號",
+            "at": [
+              240.8,
+              14.5,
+              21.3,
+              20.6
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "分享和更多",
+            "kind": "底",
+            "at": [
+              284.7,
+              2.1,
+              102.9,
+              45.3
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "分享的符號",
+            "kind": "符號",
+            "at": [
+              299.1,
+              12.4,
+              19.2,
+              24
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "更多的符號",
+            "kind": "符號",
+            "at": [
+              353.3,
+              22.6,
+              20.1,
+              4.6
+            ],
+            "colour": "#000000"
+          }
+        ]
+      },
+      "same": {
+        "Button(器材)": "返回",
+        "Button(器材) 的符號": "返回的符號",
+        "Button(還原歸還)": "還原",
+        "Button(還原歸還) 的符號": "還原的符號",
+        "Button(分享⋯)": "分享和更多"
+      },
+      "because": {
+        "實測：undo-beside-width": [
+          "Button(分享⋯)｜寬"
+        ]
+      }
+    },
+    {
+      "state": "在面板裡，還原在「借用」前面",
+      "ours": {
+        "example": "undo-sheet",
+        "in": [
+          "NavigationBar"
+        ]
+      },
+      "ios": {
+        "picture": "https://cdsassets.apple.com/live/7WUAS350/images/ios/locale/zh-tw/ios-27-iphone-17-pro-notes-attachment.png",
+        "from": "https://support.apple.com/zh-tw/118442",
+        "sha": "606fa5b99ade3beea69cdd259e986df7b5a553ab62d7c7d419bd671a62e4fa65",
+        "pixels": 586,
+        "region": [
+          18.5,
+          74,
+          402,
+          54
+        ],
+        "ground": "#ffffff",
+        "parts": [
+          {
+            "name": "返回",
+            "kind": "底",
+            "at": [
+              14.4,
+              2.1,
+              46,
+              45.3
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "返回的符號",
+            "kind": "符號",
+            "at": [
+              30.2,
+              15.2,
+              11.7,
+              19.2
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "還原",
+            "kind": "底",
+            "at": [
+              228.5,
+              2.1,
+              46,
+              45.3
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "還原的符號",
+            "kind": "符號",
+            "at": [
+              240.8,
+              14.5,
+              21.3,
+              20.6
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "分享和更多",
+            "kind": "底",
+            "at": [
+              284.7,
+              2.1,
+              102.9,
+              45.3
+            ],
+            "colour": "#ffffff"
+          },
+          {
+            "name": "分享的符號",
+            "kind": "符號",
+            "at": [
+              299.1,
+              12.4,
+              19.2,
+              24
+            ],
+            "colour": "#000000"
+          },
+          {
+            "name": "更多的符號",
+            "kind": "符號",
+            "at": [
+              353.3,
+              22.6,
+              20.1,
+              4.6
+            ],
+            "colour": "#000000"
+          }
+        ]
+      },
+      "same": {
+        "Button(取消)": "返回",
+        "Button(還原移除)": "還原",
+        "Button(還原移除) 的符號": "還原的符號",
+        "Button(借用)": "分享和更多"
+      },
+      "because": {
+        "實測：undo-sheet-beside-width": [
+          "Button(借用)｜寬"
+        ],
+        "使用者：主色": [
+          "Button(借用)｜顏色"
+        ]
+      }
+    },
+    {
+      "state": "只有還原",
+      "ours": {
+        "example": "undo-list",
+        "in": [
+          "NavigationBar"
+        ]
+      },
+      "ios": {
+        "example": "system-screens",
+        "screen": "reminders-root",
+        "in": [
+          "NavigationBar"
+        ]
+      },
+      "same": {
+        "Button(還原移除)": "Button(搜尋)"
+      }
+    }
+  ],
+  "beside": {
+    "https://cdsassets.apple.com/live/7WUAS350/images/ios/locale/zh-tw/ios-27-iphone-17-pro-notes-attachment.png": {
+      "這一塊玻璃上有兩顆，我們的只有一顆，所以只比玻璃離還原多遠": [
+        "分享的符號",
+        "更多的符號"
+      ]
+    },
+    "undo-detail/standard NavigationBar": {
+      "iOS 的 `.navigationTitle` 和 `.navigationSubtitle`": [
+        "Text(投影機)",
+        "Text(今天歸還)"
+      ],
+      "`ShareLink` 的符號，由 iOS 畫": [
+        "Button(分享⋯) 的符號"
+      ]
+    },
+    "undo-list/standard NavigationBar": {
+      "iOS 的 `.navigationTitle`": [
+        "Text(喜好項目)"
+      ],
+      "還原的符號，在「還原在分享前面，自己一塊玻璃」比": [
+        "Button(還原移除) 的符號"
+      ]
+    },
+    "system-screens/reminders-root NavigationBar": {
+      "搜尋的符號，我們的是還原": [
+        "Button(搜尋) 的符號"
+      ],
+      "別的事，我們的清單沒有": [
+        "Button(新增列表)",
+        "Button(編輯)"
+      ]
+    },
+    "undo-sheet/standard NavigationBar": {
+      "iOS 的 `.navigationTitle`": [
+        "Text(借用清單)"
+      ],
+      "取消和確認的符號，由 iOS 畫": [
+        "Button(取消) 的符號",
+        "Button(借用) 的符號"
+      ]
+    }
+  }
+}

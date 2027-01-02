@@ -1,0 +1,12 @@
+{
+  "component": "Gauge",
+  "group": "顯示",
+  "summary": "一個數字在範圍裡的哪裡，用 iOS 的 Gauge。",
+  "examples": [
+    {
+      "id": "goal",
+      "title": "目標和上限",
+      "detail": "寫出名稱、目前的數字和兩端。快到上限時換成警告色，並且寫出還剩多少。"
+    }
+  ]
+}

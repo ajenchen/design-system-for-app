@@ -1,0 +1,20 @@
+{
+  "measures": [
+    {
+      "id": "alert-confirm-middle",
+      "pair": "確認對話框在按下去的那一列的中間",
+      "what": "middle-x",
+      "ios": {
+        "example": "system-screens",
+        "screen": "contacts-delete",
+        "from": "under: Popover",
+        "to": "Popover"
+      },
+      "ours": {
+        "example": "alert-confirm",
+        "from": "under: Popover",
+        "to": "Popover"
+      }
+    }
+  ]
+}

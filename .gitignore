@@ -17,8 +17,6 @@ npm-debug.log*
 
 # macOS
 .DS_Store
-Icon
-Icon?
 
 # Editor
 .vscode/
@@ -46,6 +44,10 @@ tmp/
 .parcel-cache/
 coverage/
 
-# Netlify CLI per-user state(`netlify link` / `setup:netlify` 產生,含 site id /
-# auth — 必 per-user 不可共享)
-.netlify/
+# Xcode and Swift package builds
+.build/
+.swiftpm/
+xcuserdata/
+# Made for Storybook: the recorded screens and the stories that show them
+.storybook/ui-flow/
+apps/template/src/ios/generated/

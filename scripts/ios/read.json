@@ -1,0 +1,530 @@
+{
+  "Alert": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "1bd4da808a"
+  },
+  "App": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "2af2b2fcf5"
+  },
+  "Attachment": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "4d891f62a3"
+  },
+  "Avatar": {
+    "reader": "W",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "c827691aa8"
+  },
+  "Badge": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "68b56bdf8b"
+  },
+  "Button": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "4dc31c0ba1"
+  },
+  "ChangeHistory": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "ebdc58b72c"
+  },
+  "Chart": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "0bdb1efd4e"
+  },
+  "Color": {
+    "reader": "U",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "f79f629299"
+  },
+  "Colors": {
+    "reader": "L",
+    "date": "2027-01-01",
+    "commit": "c6f0a606",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "089847443b"
+  },
+  "Comment": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "40a01b3819"
+  },
+  "Common": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "2a6ba5118e"
+  },
+  "ContentState": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "1b4cd7c38c"
+  },
+  "DatePicker": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "be5fc22cf6"
+  },
+  "DisclosureGroup": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "9e4ae4ffab"
+  },
+  "EquipmentLoan": {
+    "reader": "Y",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "6a96c8a510"
+  },
+  "FilterBar": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "c54d1527ef"
+  },
+  "FilterEditor": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "7f336c5fa1"
+  },
+  "Gallery": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "a2b71c536b"
+  },
+  "Gauge": {
+    "reader": "L",
+    "date": "2027-01-01",
+    "commit": "c6f0a606",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "910fd5bf6c"
+  },
+  "GroupBox": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "a3411df0cb"
+  },
+  "Icon": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "e748fc7b6b"
+  },
+  "IOSFaults": {
+    "reader": "Y",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "1838a63be7"
+  },
+  "IOSLayout": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "2de051fea6"
+  },
+  "ItemHeader": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "13390356c0"
+  },
+  "ItemRow": {
+    "reader": "Y",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "6b4e4d3567"
+  },
+  "LabeledContent": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "eba25b83c4"
+  },
+  "Layout": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "613d6bbada"
+  },
+  "List": {
+    "reader": "Y",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "a082e4a83b"
+  },
+  "LoadMoreRow": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "afe52162",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "c027fd39c5"
+  },
+  "Menu": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "7c39c36285"
+  },
+  "Motion": {
+    "reader": "U",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "245793e83e"
+  },
+  "NavigationBar": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "7f54b20767"
+  },
+  "Notice": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "9c42e9293a"
+  },
+  "PeoplePicker": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "7d1ca271",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "39698cf972"
+  },
+  "PermissionRequest": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "ed5a1eb2dd"
+  },
+  "Photo": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "9541da4447"
+  },
+  "PhotosPicker": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "03a74accbd"
+  },
+  "Picker": {
+    "reader": "W",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "faabebffd3"
+  },
+  "Progress": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "444f4cf316"
+  },
+  "Rating": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "6e8a376750"
+  },
+  "RelativeDatePicker": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "f9ad404615"
+  },
+  "Resources": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "1bcdbc7e27"
+  },
+  "RichText": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "a80f03b7c7"
+  },
+  "Search": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "8eaccb5267"
+  },
+  "SegmentedControl": {
+    "reader": "O",
+    "date": "2027-01-01",
+    "commit": "f2d07b85",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "72c14a9d87"
+  },
+  "SelectionList": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "8073d04887"
+  },
+  "Settings": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "067f631d54"
+  },
+  "ShareLink": {
+    "reader": "V",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "f0c78e794d"
+  },
+  "Sheet": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "8594393352"
+  },
+  "SignIn": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "36bd208d21"
+  },
+  "Slider": {
+    "reader": "V",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "73ec360add"
+  },
+  "Stepper": {
+    "reader": "V",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "895bc88b4c"
+  },
+  "TabBar": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "a252f000e4"
+  },
+  "Table": {
+    "reader": "Y",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "cfd4ae2554"
+  },
+  "Tag": {
+    "reader": "W",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "8144ef53b0"
+  },
+  "TextEditor": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "afe5f1116a"
+  },
+  "TextField": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "4dd71620af"
+  },
+  "Tip": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "6cd4ba7a97"
+  },
+  "Toggle": {
+    "reader": "R",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "cff7c26f94"
+  },
+  "Typography": {
+    "reader": "Q",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "8246a62f24"
+  },
+  "Undo": {
+    "reader": "Y",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "065615bc6e"
+  },
+  "Welcome": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "0e10cef0d7"
+  },
+  "Writing": {
+    "reader": "T",
+    "date": "2027-01-02",
+    "commit": "35e2c1a",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "57b78d6f54"
+  },
+  "其他": {
+    "reader": "P",
+    "date": "2027-01-01",
+    "commit": "8b197455",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "a4748c1b09"
+  },
+  "規則": {
+    "reader": "X",
+    "date": "2027-01-02",
+    "commit": "2755faf",
+    "iOS": "27.3",
+    "wrong": 0,
+    "sign": "5808643423"
+  }
+}

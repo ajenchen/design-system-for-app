@@ -1,0 +1,38 @@
+{
+  "measures": [
+    {
+      "id": "gallery-photo-width",
+      "pair": "一張照片的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "photos-library",
+        "from": "Image(照片, 2012年8月08日, 晚上9:55)"
+      },
+      "ours": {
+        "example": "gallery-grid",
+        "from": "Photo(湖邊的帳篷，天剛亮)"
+      },
+      "except": {
+        "ipad": "「照片」在 iPad 上一排5張，寬162.8；比它寬的 iPhone Duo 卻是7張，所以不是照寬度算的",
+        "duo": "「照片」從旁邊的按鈕下面過去，我們照 Apple 的規範停在按鈕前面，所以窄12"
+      }
+    },
+    {
+      "id": "gallery-photo-gap",
+      "pair": "一張照片到下一張",
+      "what": "gap-x",
+      "ios": {
+        "example": "system-screens",
+        "screen": "photos-library",
+        "from": "Image(照片, 2012年8月08日, 晚上9:29)",
+        "to": "Image(照片, 2012年8月08日, 晚上9:55)"
+      },
+      "ours": {
+        "example": "gallery-grid",
+        "from": "Photo(山上的星空，望遠鏡對著月亮)",
+        "to": "Photo(湖邊的帳篷，天剛亮)"
+      }
+    }
+  ]
+}

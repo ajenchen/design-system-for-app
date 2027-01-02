@@ -1,0 +1,12 @@
+{
+  "component": "DisclosureGroup",
+  "group": "清單",
+  "summary": "一個裝著另一個的東西，在原地一層一層打開。",
+  "examples": [
+    {
+      "id": "places",
+      "title": "地點和器材",
+      "detail": "點一下地點，裡面的器材在原地打開。右邊的數字讓人不用打開就知道有幾件。"
+    }
+  ]
+}

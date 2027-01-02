@@ -1,0 +1,217 @@
+import SpecRecorderTesting
+import XCTest
+
+/// What Apple's apps show where something did not load: on a whole page, in a part of a page that shows the rest, and
+/// in the place of a picture. Either no server answers, or the phone has no connection at all. `ContentStateRow`,
+/// `LoadMoreRow` and `Photo` are compared with it. Only `ios-now.yml` can cut the network: scripts/ios/network.sh.
+///
+///     Record now: system-screens-unreachable-shortcuts,system-screens-unreachable-news
+///     Record now: system-screens-offline-shortcuts,system-screens-offline-news
+@MainActor
+final class OfflineScreenTests: XCTestCase {
+    private enum Loss: String {
+        case unreachable = "off", offline = "none"
+    }
+
+    override func tearDown() async throws { try? network("on") }
+
+    func testShortcuts() throws {
+        try walk("shortcuts", "shortcuts") { shortcuts, loss in
+            let gallery = ["捷徑資料庫", "捷徑中心", "Gallery"]
+            shortcuts.tap(gallery)
+            shortcuts.pause(20)
+            shortcuts.shoot("gallery")
+            try network("on")
+            shortcuts.open()
+            shortcuts.tap(gallery)
+            shortcuts.pause(10)
+            shortcuts.shoot("gallery-loaded")
+            try network(loss.rawValue)
+            shoot("gallery-below", of: shortcuts, times: 2)
+            shortcuts.tap(["顯示全部", "查看全部", "檢視全部", "See All"], isNeeded: false)
+            shortcuts.pause(15)
+            shortcuts.shoot("category")
+        }
+    }
+
+    /// In Taiwan News only shows a spinner, so it is told that it is somewhere else.
+    func testNews() throws {
+        try walk("news", "news") { news, loss in
+            @MainActor func open() {
+                news.app.terminate()
+                news.app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+                news.app.launch()
+                news.pause(6)
+                for _ in 0..<3 {
+                    guard news.tap("Continue", "Get Started", "Not Now", "Maybe Later", isNeeded: false) else { break }
+                }
+                news.pause(20)
+            }
+            open()
+            news.shoot("start")
+            for tab in 1...4 where news.tapTab(tab) {
+                news.pause(10)
+                news.shoot("tab-\(tab)")
+            }
+            try network("on")
+            open()
+            news.shoot("start-loaded")
+            try network(loss.rawValue)
+            shoot("start-below", of: news, times: 3)
+            for _ in 0..<25 { news.app.window.swipeUp(velocity: .fast) }
+            news.pause(15)
+            news.shoot("start-end")
+            for tab in 1...4 where news.tapTab(tab) {
+                news.pause(12)
+                news.shoot("tab-\(tab)-after", isQuestion: tab == 4)
+            }
+            // Does the page come by itself once there is a network?
+            SystemApp.answerQuestions(in: news.app)
+            news.tap("OK", isNeeded: false)
+            news.tapTab(2)
+            news.pause(5)
+            try network("on")
+            news.pause(30)
+            news.shoot("tab-2-on-again")
+        }
+    }
+
+    /// The photos of a place come within two seconds, so the network goes at once, at three places. The first one, with
+    /// the network, is for the questions that Maps asks.
+    func testMaps() throws {
+        try walk("maps", "Maps") { maps, loss in
+            @MainActor func search(_ place: String) {
+                maps.write("\(place)\n", in: "搜尋地圖", "搜尋", "Search Maps", "MapsSearchTextField")
+            }
+            maps.pause(10)
+            maps.shoot("start")
+            search("Apple Park")
+            maps.pause(20)
+            maps.shoot("search")
+            try network("on")
+            maps.pause(30)
+            maps.shoot("search-on-again")
+            maps.open()
+            search("Ferry Building")
+            maps.pause(15)
+            SystemApp.answerQuestions(in: maps.app)
+            maps.tap("稍後再說", "Not Now", isNeeded: false)
+            for (page, place, delay) in [
+                ("1", "Golden Gate Bridge", 0), ("2", "Griffith Observatory", 0.4), ("3", "Space Needle", 0.8),
+            ] {
+                try network("on")
+                maps.open()
+                search(place)
+                maps.pause(delay)
+                try network(loss.rawValue)
+                maps.shootAtOnce("place-\(page)", count: 2)
+                maps.pause(20)
+                maps.shoot("place-\(page)-later")
+                shoot("place-\(page)-below", of: maps, times: 2)
+            }
+            try network("on")
+            maps.pause(15)
+            maps.shoot("on-again")
+            maps.open()
+            try network(loss.rawValue)
+            if maps.tap("瀏覽指南", "探索指南", "指南", "城市指南", isNeeded: false) {
+                maps.pause(20)
+                maps.shoot("guides")
+            }
+        }
+    }
+
+    /// Ours, not Apple's. 離線 stays below the title while there is no network, and the page loads by itself as soon as
+    /// there is one again. A network that was there all the time was not what was missing.
+    func testLoadsWhenNetworkIsBack() throws {
+        _ = try SystemApp("offline-own", "com.apple.none")
+        let recorder = try ScreenRecorder("contentstate-kept-measured", scene: "ContentState/kept")
+        let app = recorder.app
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '離線'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+        XCTAssertFalse(line.waitForNonExistence(timeout: 8), "The network was there")
+        try network(Loss.offline.rawValue)
+        XCTAssertFalse(line.waitForNonExistence(timeout: 8), "There is none")
+        try network("on")
+        XCTAssertTrue(line.waitForNonExistence(timeout: 60), "It is back")
+
+        // So does a page with nothing on it.
+        try recorder.restart(scene: "ContentState/offline")
+        let nothing = app.staticTexts["沒有網際網路連線"].firstMatch
+        XCTAssertTrue(nothing.waitForExistence(timeout: 10))
+        try network(Loss.offline.rawValue)
+        pause(5)
+        try network("on")
+        XCTAssertTrue(nothing.waitForNonExistence(timeout: 60), "The page is back")
+
+        // So does a photo that failed without a network.
+        try recorder.restart(scene: "Photo/late")
+        let photo = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND value == %@", "東館的工具牆", "無法載入照片")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 10))
+        app.buttons["連上網路"].firstMatch.tap()
+        XCTAssertFalse(photo.waitForNonExistence(timeout: 5), "The network was there")
+        try network(Loss.offline.rawValue)
+        pause(5)
+        try network("on")
+        XCTAssertTrue(photo.waitForNonExistence(timeout: 60), "The photo is back")
+        XCTAssertTrue(app.descendants(matching: .any)["東館的工具牆"].firstMatch.exists, "It is shown")
+        print("recorded system-screens-offline-own")
+    }
+
+    /// The network comes back while somebody reads another page. The list below it has loaded when they are back.
+    func testLoadsAfterAnotherPage() throws {
+        _ = try SystemApp("offline-own", "com.apple.none")
+        let app = try ScreenRecorder("contentstate-kept-page", scene: "ContentState/kept").app
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '離線'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+        try network(Loss.offline.rawValue)
+        pause(5)
+        app.row("三腳架").tap()
+        XCTAssertTrue(app.buttons["借用"].firstMatch.waitForExistence(timeout: 10), "The page")
+        try network("on")
+        pause(5)
+        app.back.tap()
+        XCTAssertTrue(app.buttons["借用"].firstMatch.waitForNonExistence(timeout: 10), "The list is on top")
+        XCTAssertTrue(line.waitForNonExistence(timeout: 20), "It has loaded")
+    }
+
+    // MARK: The network
+
+    /// The network is gone before the app opens, so nothing is left from an earlier visit.
+    private func walk(_ name: String, _ bundle: String, _ steps: @MainActor (SystemApp, Loss) throws -> Void) throws {
+        var isAsked = false
+        // The checks read the names of the pictures here.
+        for (loss, what) in [(Loss.unreachable, "unreachable"), (.offline, "offline")] {
+            do { _ = try SystemApp("\(what)-\(name)", "com.apple." + bundle) } catch is XCTSkip { continue }
+            isAsked = true
+            try network(loss.rawValue)
+            try steps(SystemApp.start("\(what)-\(name)", bundle, self), loss)
+            try network("on")
+            print("recorded system-screens-\(what)-\(name)")
+        }
+        try XCTSkipUnless(isAsked, "Only when somebody asks for it")
+    }
+
+    /// Asks the Mac, and waits until it has done so.
+    private func network(_ word: String) throws {
+        let recordings = try XCTUnwrap(ProcessInfo.processInfo.environment["RECORDING_DIR"])
+        let build = URL(filePath: recordings).deletingLastPathComponent()
+        let state = build.appending(path: "network-is")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: state.path), "Nobody can cut the network here")
+        try Data(word.utf8).write(to: build.appending(path: "network"), options: .atomic)
+        for _ in 0..<300 {
+            if (try? String(contentsOf: state, encoding: .utf8)) == word { return print("NETWORK \(word)") }
+            pause(0.3)
+        }
+        XCTFail("The network is not \(word)")
+    }
+
+    private func shoot(_ page: String, of system: SystemApp, times: Int) {
+        for number in 1...times {
+            system.app.window.swipeUp()
+            system.pause(8)
+            system.shoot("\(page)-\(number)")
+        }
+    }
+}

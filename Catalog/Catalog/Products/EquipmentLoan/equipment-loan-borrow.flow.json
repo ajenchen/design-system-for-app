@@ -1,0 +1,176 @@
+{
+  "title": "借用一件器材",
+  "product": "器材借用",
+  "start": "list",
+  "settingsOf": "detail",
+  "devices": [
+    "ipad",
+    "duo",
+    "duo-folded"
+  ],
+  "nodes": {
+    "list": {
+      "title": "器材清單",
+      "detail": "列出所有器材和目前狀態；借走的那一件，名稱下面寫哪天要還。",
+      "wide": {
+        "detail": "第一件已經在旁邊打開，跟「聯絡人」一樣。借走的那一件，名稱下面寫哪天要還。"
+      }
+    },
+    "detail": {
+      "title": "器材詳情",
+      "detail": "看取件地點、開放時間和最長天數，再決定要不要借。「借用」在圖的旁邊，跟 App Store 的「取得」一樣。",
+      "from": "list",
+      "action": "點一件器材",
+      "trigger": {
+        "name": "天文望遠鏡"
+      }
+    },
+    "form": {
+      "title": "填借用資料",
+      "detail": "選取件日和天數，歸還日自動算好。",
+      "from": "detail",
+      "action": "點「借用」",
+      "trigger": {
+        "name": "借用"
+      }
+    },
+    "purpose": {
+      "title": "寫上用途",
+      "detail": "可以不寫。寫了會留在這次借用的資料裡。",
+      "from": "form",
+      "action": "輸入用途",
+      "trigger": {
+        "name": "用途"
+      }
+    },
+    "leaving": {
+      "title": "還沒送出就按取消",
+      "detail": "填過東西才問，沒填過就直接關掉。往下拉也一樣。",
+      "from": "purpose",
+      "action": "按取消",
+      "trigger": {
+        "name": "取消"
+      }
+    },
+    "borrowed": {
+      "title": "借用完成",
+      "detail": "回到詳情，狀態變成借出中，多了一組資料：哪天取件、哪天歸還、借去做什麼。按鈕換成「歸還」，按錯了可以還原。取件日在今天以後，就是預約中和「取消預約」。",
+      "from": "purpose",
+      "action": "確認",
+      "trigger": {
+        "name": "確認借用"
+      }
+    },
+    "available": {
+      "title": "只看可借用的",
+      "detail": "點一下就生效，開著的填滿主色。",
+      "from": "list",
+      "action": "點「可借用」",
+      "trigger": {
+        "name": "可借用"
+      }
+    },
+    "places": {
+      "title": "選取件地點",
+      "detail": "選項不多，用系統的選單就好，不用再開一頁。",
+      "from": "available",
+      "action": "點「取件地點」",
+      "trigger": {
+        "name": "取件地點"
+      }
+    },
+    "filtered": {
+      "title": "過濾後的清單",
+      "detail": "只剩在圖書室而且現在能借的；按鈕上的字換成選到的地點。",
+      "from": "places",
+      "action": "選「圖書室」",
+      "trigger": {
+        "name": "圖書室"
+      }
+    },
+    "search": {
+      "title": "搜尋器材",
+      "detail": "打字就篩出名稱相符的器材。",
+      "from": "list",
+      "action": "搜尋「燈」",
+      "trigger": {
+        "name": "搜尋器材"
+      }
+    },
+    "no-results": {
+      "title": "找不到",
+      "detail": "沒有相符的器材時，用 iOS 內建的空狀態。",
+      "from": "search",
+      "action": "改搜「帳篷」",
+      "trigger": {
+        "name": "搜尋器材"
+      }
+    },
+    "sort": {
+      "title": "更多",
+      "detail": "排序在「更多」裡，跟「檔案」一樣：目前的排序打勾，下面寫著方向；再點一次同一個，順序就反過來。",
+      "from": "list",
+      "action": "點「更多」",
+      "trigger": {
+        "name": "更多"
+      }
+    }
+  },
+  "journeys": [
+    {
+      "id": "borrow",
+      "title": "借用一件器材",
+      "goal": "從清單找到器材，選好日期、寫上用途並確認。",
+      "path": [
+        "list",
+        "detail",
+        "form",
+        "purpose",
+        "borrowed"
+      ]
+    },
+    {
+      "id": "leave",
+      "title": "中途離開",
+      "goal": "不小心按了取消或把面板往下拉，也不會丟掉填好的內容。",
+      "path": [
+        "list",
+        "detail",
+        "form",
+        "purpose",
+        "leaving"
+      ]
+    },
+    {
+      "id": "filter",
+      "title": "只看借得到的",
+      "goal": "只看圖書室現在能借的器材。",
+      "path": [
+        "list",
+        "available",
+        "places",
+        "filtered"
+      ]
+    },
+    {
+      "id": "search",
+      "title": "搜尋器材",
+      "goal": "用名稱找器材，找不到時知道原因。",
+      "path": [
+        "list",
+        "search",
+        "no-results"
+      ]
+    },
+    {
+      "id": "sort",
+      "title": "換排序",
+      "goal": "用名稱或狀態排列。",
+      "path": [
+        "list",
+        "sort"
+      ]
+    }
+  ],
+  "links": []
+}

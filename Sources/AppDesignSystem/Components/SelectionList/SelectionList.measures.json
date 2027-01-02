@@ -1,0 +1,113 @@
+{
+  "measures": [
+    {
+      "id": "checkmark-to-edge",
+      "pair": "勾號到螢幕邊",
+      "what": "inset-right",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "Application", "to": "tint: Cell(一般)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "Application", "to": "tint: Cell(一般)" }
+    },
+    {
+      "id": "checkmark-width",
+      "pair": "勾號的寬度",
+      "what": "width",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "tint: Cell(一般)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "tint: Cell(一般)" }
+    },
+    {
+      "id": "checkmark-width-accessibility2",
+      "pair": "勾號的寬度，縮小前一級",
+      "what": "width",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "tint: Cell(輔助二)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "tint: Cell(輔助二)" }
+    },
+    {
+      "id": "checkmark-width-accessibility3",
+      "pair": "勾號的寬度，開始縮小",
+      "what": "width",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "tint: Cell(輔助三)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "tint: Cell(輔助三)" }
+    },
+    {
+      "id": "checkmark-width-accessibility5",
+      "pair": "勾號的寬度，最大字級",
+      "what": "width",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "tint: Cell(輔助五)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "tint: Cell(輔助五)" }
+    },
+    {
+      "id": "checkmark-to-edge-accessibility1",
+      "pair": "勾號到螢幕邊，第一個輔助使用字級",
+      "what": "inset-right",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "Application", "to": "tint: Cell(輔助一)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "Application", "to": "tint: Cell(輔助一)" }
+    },
+    {
+      "id": "checkmark-to-edge-accessibility3",
+      "pair": "勾號到螢幕邊，開始縮小",
+      "what": "inset-right",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "Application", "to": "tint: Cell(輔助三)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "Application", "to": "tint: Cell(輔助三)" }
+    },
+    {
+      "id": "checkmark-to-edge-accessibility5",
+      "pair": "勾號到螢幕邊，最大字級",
+      "what": "inset-right",
+      "ios": { "example": "selectionlist-checkmarks-ios", "from": "Application", "to": "tint: Cell(輔助五)" },
+      "ours": { "example": "selectionlist-checkmarks", "from": "Application", "to": "tint: Cell(輔助五)" }
+    },
+    {
+      "id": "selectionlist-row-to-name", "pair": "列的左邊，到圓圈後面的名稱", "what": "inset-left",
+      "ios": {
+        "example": "system-screens", "screen": "calendar-calendars",
+        "from": "Cell(已排程的提醒事項)", "to": "Text(已排程的提醒事項)"
+      },
+      "ours": { "example": "selectionlist-several", "from": "Cell(東館櫃台…)", "to": "Text(東館櫃台)" }
+    },
+    {
+      "id": "selectionlist-chosen-ground", "pair": "選到的那一列的底", "what": "ground",
+      "ios": { "example": "system-screens", "screen": "calendar-calendars", "from": "Cell(已排程的提醒事項)" },
+      "ours": { "example": "selectionlist-several", "from": "Cell(圖書室…)" }
+    },
+    {
+      "id": "selectionlist-circle-width", "pair": "還沒選的圓圈的寬度。選到的那一列，iOS 有時是灰的，有時整列是主色", "what": "width",
+      "ios": { "example": "selectionlist-unavailable-ios", "from": "first ink: Cell(不收)" },
+      "ours": { "example": "selectionlist-several", "from": "first ink: Cell(東館櫃台…)" },
+      "at": ["standard", "dark", "largest"]
+    },
+    {
+      "id": "selectionlist-row-to-circle", "pair": "列的左邊，到圓圈", "what": "inset-left",
+      "ios": { "example": "selectionlist-unavailable-ios", "from": "Cell(不收)", "to": "first ink: Cell(不收)" },
+      "ours": { "example": "selectionlist-several", "from": "Cell(東館櫃台…)", "to": "first ink: Cell(東館櫃台…)" },
+      "at": ["standard", "dark", "largest"]
+    },
+    {
+      "id": "selectionlist-opens-at-first",
+      "pair": "標題列到第一個選項",
+      "what": "gap-y",
+      "ios": { "example": "selectionlist-far-ios", "from": "NavigationBar", "to": "Button(第1場)" },
+      "ours": { "example": "selectionlist-far", "from": "NavigationBar", "to": "Button(第1場)" }
+    },
+    {
+      "id": "selectionlist-title-middle",
+      "pair": "返回鈕的中間到標題的中間",
+      "what": "middle-y",
+      "ios": { "example": "selectionlist-far-ios", "from": "Button(預約)", "to": "Text(場次)" },
+      "ours": { "example": "selectionlist-far", "from": "Button(預約)", "to": "Text(場次)" }
+    },
+    {
+      "id": "selectionlist-symbol-grey",
+      "pair": "沒選到的圖示的灰，和「提醒事項」用 systemGray 的雲",
+      "what": "colour",
+      "ios": { "example": "system-screens", "screen": "reminders-root", "from": "Image(多雲時陰)" },
+      "ours": { "example": "selectionlist-levels", "from": "Cell(星空觀察) > Image(folder)" }
+    },
+    {
+      "id": "selectionlist-level-left",
+      "pair": "第一層，列的左邊到第一樣東西",
+      "what": "inset-left",
+      "ios": { "example": "system-screens", "screen": "calendar-calendars", "from": "Cell(顯示已完成的提醒事項)", "to": "Text(顯示已完成的提醒事項)" },
+      "ours": { "example": "selectionlist-levels", "from": "Cell(表單)", "to": "Cell(表單) > Image(folder)" }
+    }
+  ]
+}

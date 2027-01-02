@@ -1,0 +1,52 @@
+{
+  "component": "Sheet",
+  "group": "導覽",
+  "summary": "離開目前的畫面一下，做完一件小事再回來。",
+  "examples": [
+    {
+      "id": "form",
+      "title": "填一張表",
+      "detail": "左上取消、右上確認，標題寫正在做的事。高度由 iOS 決定。",
+      "waitFor": "借用三腳架",
+      "fullScreen": true,
+      "devices": ["ipad", "duo", "duo-folded"]
+    },
+    {
+      "id": "next-page",
+      "title": "下一頁",
+      "detail": "還要再選東西，就推到面板裡的下一頁。這裡多選了一個人，在這一頁往下拉就會問，選好的人不會不見；沒改過就直接關掉。",
+      "fullScreen": true,
+      "tap": "一起借的人",
+      "press": "林以澄",
+      "pull": "一起借的人",
+      "waitFor": "捨棄所作更動",
+      "devices": ["ipad", "duo", "duo-folded"]
+    },
+    {
+      "id": "popover",
+      "title": "按鈕旁邊的一張卡片",
+      "detail": "寬的畫面上，只看一下的東西放在按鈕旁邊，跟內容一樣高。窄的或矮的畫面上，iOS 自己把它變成面板或整頁，才有關閉。",
+      "fullScreen": true,
+      "tap": "開放時間",
+      "waitFor": "週一到週五",
+      "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "popover-ios",
+      "title": "只用 iOS，卡片沒有寫大小",
+      "detail": "同一張卡片，沒有寫大小。在 iPad 上縮到什麼都讀不到。",
+      "fullScreen": true,
+      "tap": "開放時間",
+      "proof": true,
+      "devices": ["ipad", "duo"]
+    },
+    {
+      "id": "pulled-ios",
+      "title": "只用 iOS，往下拉",
+      "detail": "表單填了用途，加上 iOS 27 的 `dismissalConfirmationDialog`。往下拉之後沒有問，面板就關掉了，只剩後面的清單。",
+      "fullScreen": true,
+      "pull": "借用三腳架",
+      "proof": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "沒有結果" : {
+      "comment" : "VoiceOver says it when a search finds nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Results"
+          }
+        }
+      }
+    },
+    "沒有網際網路連線" : {
+      "comment" : "The title of a screen that cannot load because the device is offline.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Internet Connection"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

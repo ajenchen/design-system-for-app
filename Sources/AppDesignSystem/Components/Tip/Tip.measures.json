@@ -1,0 +1,12 @@
+{
+  "measures": [
+    {
+      "id": "tip-ground",
+      "pair": "清單裡的提示和旁邊的卡片，底色",
+      "what": "ground",
+      "ios": { "example": "tip-inline", "from": "Cell(投影機)" },
+      "ours": { "example": "tip-inline", "from": "Cell(到期前收到提醒)" },
+      "at": ["standard", "dark", "largest"]
+    }
+  ]
+}

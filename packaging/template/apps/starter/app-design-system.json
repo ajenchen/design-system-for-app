@@ -1,0 +1,5 @@
+{
+  "app": ".",
+  "storyTitle": "Apps/starter/{product}/{flow}",
+  "componentTitle": "Apps/starter/元件/{group}/{component}"
+}

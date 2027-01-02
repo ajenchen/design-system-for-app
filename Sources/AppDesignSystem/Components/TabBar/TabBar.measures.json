@@ -1,0 +1,32 @@
+{
+  "measures": [
+    {
+      "id": "search-tab-field-width",
+      "pair": "分頁裡、頁面最上面的搜尋欄位的寬",
+      "what": "width",
+      "ios": {
+        "example": "system-screens",
+        "screen": "files-root",
+        "from": "SearchField(搜尋)"
+      },
+      "ours": {
+        "example": "tabbar-search",
+        "from": "SearchField(器材、課程、場地)"
+      }
+    },
+    {
+      "id": "search-tab-field-height",
+      "pair": "分頁裡、頁面最上面的搜尋欄位的高",
+      "what": "height",
+      "ios": {
+        "example": "system-screens",
+        "screen": "files-root",
+        "from": "SearchField(搜尋)"
+      },
+      "ours": {
+        "example": "tabbar-search",
+        "from": "SearchField(器材、課程、場地)"
+      }
+    }
+  ]
+}
