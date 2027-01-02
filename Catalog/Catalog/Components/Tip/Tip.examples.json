@@ -17,6 +17,78 @@
       "devices": [
         "ipad"
       ]
+    },
+    {
+      "id": "trial-bar",
+      "title": "試驗：只有圖示的按鈕，直接掛",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-words",
+      "title": "試驗：只有字的按鈕",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-arrow",
+      "title": "試驗：寫明箭頭在上緣",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-arrow-below",
+      "title": "試驗：寫明箭頭在下緣",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-image",
+      "title": "試驗：按鈕裡只放圖",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-image-arrow",
+      "title": "試驗：按鈕裡只放圖，寫明箭頭在上緣",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-inside",
+      "title": "試驗：掛在裡面的圖上，寫明箭頭在上緣",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-bar-both",
+      "title": "試驗：有圖示也有字的按鈕",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-above-inset",
+      "title": "試驗：有箭頭的提示，在清單上面",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-above-bar",
+      "title": "試驗：有箭頭的提示，在清單上面的一條",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-above-row",
+      "title": "試驗：有箭頭的提示，清單第一列，沒有卡片",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
+    },
+    {
+      "id": "trial-hint-row",
+      "title": "試驗：沒有箭頭的提示，清單第一列，沒有卡片",
+      "detail": "只有 iOS 的程式。量完就拿掉。",
+      "only": "test"
     }
   ]
 }

@@ -162,3 +162,10 @@ final class RowAccessoryView: UIView {
         return cell.subviews.dropFirst(content).filter { (4...80).contains($0.bounds.width) && $0.bounds.height > 8 }
     }
 }
+
+extension UICollectionViewCell {
+    /// What iOS has put beside the content for as long as the list is edited.
+    var marks: [UICellAccessory] {
+        configurationState.isEditing ? (self as? UICollectionViewListCell)?.accessories ?? [] : []
+    }
+}

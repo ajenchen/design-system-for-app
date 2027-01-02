@@ -8,13 +8,14 @@ enum TipExamples: ExampleSet {
         switch id {
         case "inline": InlineTip()
         case "popover": PopoverTip()
+        case let trial where trial.hasPrefix("trial-"): TipTrial(way: trial)
         default: MissingExample(id: id)
         }
     }
 }
 
 /// An app does this once, in the `init` of its `App`, with `.daily`. Here every example shows its own tip at once.
-private enum TipStore {
+enum TipStore {
     static let isReady: Bool = (try? Tips.configure([.displayFrequency(.immediate)])) != nil
 }
 
@@ -28,7 +29,7 @@ private struct ReminderTip: Tip {
     var actions: [Action] { Action(id: "turn-on", title: "開啟提醒") }
 }
 
-private struct FilterTip: Tip {
+struct FilterTip: Tip {
     let id = UUID().uuidString
 
     var title: Text { Text("只看附近的器材") }
