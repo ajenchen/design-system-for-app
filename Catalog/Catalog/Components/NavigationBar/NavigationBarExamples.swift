@@ -167,7 +167,8 @@ private struct SplitScreen: View {
     }
 }
 
-private struct EquipmentFacts: View {
+/// The page of one thing. Search has it beside its list too.
+struct EquipmentFacts: View {
     let item: Equipment
 
     var body: some View {

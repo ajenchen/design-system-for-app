@@ -30,6 +30,18 @@
       "fullScreen": true
     },
     {
+      "id": "scopes-beside",
+      "title": "並排時縮小範圍",
+      "detail": "iPad 是 iOS 的範圍。打開的 iPhone Duo 上，iOS 把它排得比清單寬，所以換成固定在清單上面的一排。",
+      "waitFor": "全部",
+      "fullScreen": true,
+      "iphone": false,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
+    },
+    {
       "id": "tokens",
       "title": "條件加文字",
       "detail": "選過的條件變成欄位裡的一塊，可以整塊刪掉，再接著打字。",

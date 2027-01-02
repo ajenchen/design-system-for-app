@@ -167,20 +167,22 @@ private struct AccessoryAtSizes: View {
 private struct AudioGuide: View {
     @State private var isPlaying = true
 
+    private var name: String { isPlaying ? "暫停" : "播放" }
+    private var symbol: String { isPlaying ? "pause.fill" : "play.fill" }
+
     var body: some View {
         HStack {
             Text("語音導覽：認識月球")
                 .lineLimit(1)
                 .accessibilityShowsLargeContentViewer()
             Spacer()
-            Button(isPlaying ? "暫停" : "播放", systemImage: isPlaying ? "pause.fill" : "play.fill") {
-                isPlaying.toggle()
-            }
-            .labelStyle(.iconOnly)
-            .touchTarget()
+            Button(name, systemImage: symbol) { isPlaying.toggle() }
+                .labelStyle(.iconOnly)
+                .touchTarget()
+                .accessibilityShowsLargeContentViewer { Label(name, systemImage: symbol) }
         }
         // iOS does not make the accessory higher, so larger words would be cut off. From the next size on, iOS shows
-        // them large while somebody holds them.
+        // the words and the button large while somebody holds them.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal)
     }

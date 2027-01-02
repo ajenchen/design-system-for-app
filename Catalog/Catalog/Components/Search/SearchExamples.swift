@@ -8,6 +8,7 @@ enum SearchExamples: ExampleSet {
         case "place": SearchPlace()
         case "start": SearchStart()
         case "scopes": SearchScopes()
+        case "scopes-beside": SearchScopesBeside()
         case "tokens": SearchTokens()
         case "no-results": SearchPlace(query: "帳篷")
         case "beside": SearchBesideButton(keepsSearch: true)
@@ -87,32 +88,78 @@ private struct SearchStart: View {
     }
 }
 
-private struct SearchScopes: View {
-    private enum Scope: String, CaseIterable, Identifiable {
-        case all = "全部"
-        case available = "可借用"
+/// How much of the equipment a search looks at.
+private enum SearchScope: String, CaseIterable, Identifiable {
+    case all = "全部"
+    case available = "可借用"
 
-        var id: String { rawValue }
+    var id: String { rawValue }
+
+    @MainActor static var choices: some View { ForEach(allCases) { Text($0.rawValue).tag($0) } }
+
+    func found(_ query: String) -> [Equipment] {
+        SampleData.equipment.filter { $0.matches(query) && (self == .all || $0.status == .available) }
     }
+}
 
+private struct SearchScopes: View {
     @State private var query = "機"
-    @State private var scope = Scope.all
+    @State private var scope = SearchScope.all
     @State private var isSearching = false
 
     var body: some View {
         NavigationStack {
-            Results(items: found, query: query)
+            Results(items: scope.found(query), query: query)
                 .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
-                .searchScopes($scope, activation: .onSearchPresentation) {
-                    ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
-                }
+                .searchScopes($scope, activation: .onSearchPresentation) { SearchScope.choices }
                 // iOS takes the scopes away with the search, and nothing would say why things are missing.
                 .onChange(of: isSearching) { if !isSearching { scope = .all } }
         }
     }
+}
 
-    private var found: [Equipment] {
-        SampleData.equipment.filter { $0.matches(query) && (scope == .all || $0.status == .available) }
+/// The same beside a page.
+private struct SearchScopesBeside: View {
+    @State private var query = "機"
+    @State private var scope = SearchScope.all
+    @State private var isSearching = false
+    @State private var opened: Equipment.ID?
+    @Environment(\.horizontalSizeClass) private var width
+
+    // On an open iPhone Duo iOS makes the scopes wider than the list and cuts them off, so there they are segments above
+    // it: iosfaults-search-scopes.
+    private var isWidePhone: Bool { width == .regular && UIDevice.current.userInterfaceIdiom == .phone }
+
+    var body: some View {
+        let found = scope.found(query)
+        NavigationSplitView {
+            List(found, selection: $opened) { item in
+                NavigationLink(value: item.id) { EquipmentRow(item: item) }
+            }
+            .contentState(found.isEmpty ? .noSearchResults(query) : .ready)
+            .navigationTitle("器材")
+            .saysHowManyFound(found.map(\.id), isSearching: found.count < SampleData.equipment.count)
+            .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
+            .searchScopes($scope, activation: .onSearchPresentation) { if !isWidePhone { SearchScope.choices } }
+            .segmentedBar(isPresented: isSearching && isWidePhone) {
+                Picker("範圍", selection: $scope) { SearchScope.choices }
+            }
+            .onChange(of: isSearching) { if !isSearching { scope = .all } }
+        } detail: {
+            if let item = SampleData.equipment.first(where: { $0.id == opened }) {
+                EquipmentFacts(item: item)
+            } else {
+                NoSelection("未選取器材")
+            }
+        }
+        .onChange(of: width, initial: true) {
+            if width == .regular, opened == nil { opened = found.first?.id }
+        }
+        .task {
+            // A field that is not on the screen yet cannot be opened.
+            try? await Task.sleep(for: .milliseconds(100))
+            isSearching = true
+        }
     }
 }
 
