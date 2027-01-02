@@ -11,7 +11,6 @@ public struct DatePickerRow: View {
     @Binding private var selection: Date
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.horizontalSizeClass) private var width
 
     /// - Parameter range: Which dates can be chosen, such as `today...`.
     public init(
@@ -40,12 +39,15 @@ public struct DatePickerRow: View {
 
     public var body: some View {
         Group {
-            if fits {
+            if isUsual {
                 picker
             } else {
-                VStack(alignment: .leading) {
-                    Text(title)
-                    picker.datePickerStyle(.graphical)
+                ViewThatFits(in: .horizontal) {
+                    picker.frame(idealWidth: longest, maxWidth: .infinity)
+                    VStack(alignment: .leading) {
+                        Text(title)
+                        picker.datePickerStyle(.graphical)
+                    }
                 }
             }
         }
@@ -57,9 +59,11 @@ public struct DatePickerRow: View {
     }
 
     /// From the third accessibility size the longest date, such as 「2027年12月28日」, is wider than its place on an iPhone.
-    private var fits: Bool {
-        dynamicTypeSize <= .accessibility2 || width == .regular || !components.contains(.date)
-    }
+    private var isUsual: Bool { dynamicTypeSize <= .accessibility2 || !components.contains(.date) }
+
+    /// How wide that date is at the largest size. A sheet on an iPad has room for it, although its `horizontalSizeClass` is
+    /// that of an iPhone: `sheet-form-ipad`.
+    private var longest: CGFloat { 432 }
 }
 
 extension DatePicker {
