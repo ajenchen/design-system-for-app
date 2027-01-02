@@ -246,36 +246,59 @@ private struct MiddleList: View {
     @State private var visibility = NavigationSplitViewVisibility.doubleColumn
     @Environment(\.horizontalSizeClass) private var width
 
+    /// Trial. 0: as until now. 1: folded, it is as in the beginning. 2: without the binding.
+    static let way: Int = {
+        let way = UserDefaults.standard.integer(forKey: "Middle.way")
+        UserDefaults.standard.set((way + 1) % 3, forKey: "Middle.way")
+        return way
+    }()
+
     var body: some View {
-        NavigationSplitView(columnVisibility: $visibility, preferredCompactColumn: $column) {
-            List(selection: $group) {
-                NavigationLink(value: Group.all) { Label(Group.all.name, systemImage: "shippingbox") }
-                Section("狀態") {
-                    ForEach(LoanStatus.allCases) { status in
-                        NavigationLink(value: Group.status(status)) { Text(status.rawValue) }
-                    }
-                }
-            }
-            .navigationTitle("器材借用")
-        } content: {
-            List(items, selection: $open) { item in
-                NavigationLink(value: item.id) { EquipmentRow(item: item) }
-            }
-            .navigationTitle((group ?? .all).name)
-            // As in Contacts on iPad: wide-contacts-root.
-            .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
-        } detail: {
-            if let item = items.first(where: { $0.id == open }) {
-                EquipmentDetail(item: item) { _, _ in }
+        SwiftUI.Group {
+            if Self.way == 2 {
+                NavigationSplitView(preferredCompactColumn: $column) { groups } content: { list } detail: { page }
             } else {
-                NoSelection("未選取器材")
+                NavigationSplitView(columnVisibility: $visibility, preferredCompactColumn: $column) { groups } content: { list } detail: { page }
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
         .onChange(of: width, initial: true) {
             if width == .regular, open == nil { open = items.first?.id }
+            if width == .compact, Self.way == 1 { visibility = .doubleColumn }
         }
         .onChange(of: group) { visibility = .doubleColumn }
+        .onChange(of: "\(visibility)", initial: true) {
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                scene.windows.first?.accessibilityIdentifier = "way \(Self.way), \(visibility)"
+            }
+        }
+    }
+
+    private var groups: some View {
+        List(selection: $group) {
+            NavigationLink(value: Group.all) { Label(Group.all.name, systemImage: "shippingbox") }
+            Section("狀態") {
+                ForEach(LoanStatus.allCases) { status in
+                    NavigationLink(value: Group.status(status)) { Text(status.rawValue) }
+                }
+            }
+        }
+        .navigationTitle("器材借用")
+    }
+
+    private var list: some View {
+        List(items, selection: $open) { item in
+            NavigationLink(value: item.id) { EquipmentRow(item: item) }
+        }
+        .navigationTitle((group ?? .all).name)
+        .navigationBarTitleDisplayMode(width == .regular && UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
+    }
+
+    @ViewBuilder private var page: some View {
+        if let item = items.first(where: { $0.id == open }) {
+            EquipmentDetail(item: item) { _, _ in }
+        } else {
+            NoSelection("未選取器材")
+        }
     }
 
     private var items: [Equipment] {
