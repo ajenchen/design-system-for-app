@@ -132,6 +132,13 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     }
 
     private func offer() {
+        // Not before iOS has finished: “Since the undo manager is in the process of performing undo, it records these
+        // operations as redo operations”, in a group that it has begun and ends itself:
+        // https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/UndoManager.html
+        guard undoManager?.isUndoing != true, undoManager?.isRedoing != true else {
+            Task { offer() }
+            return
+        }
         page.undos = undos
         undoManager?.removeAllActions(withTarget: page)
         guard page.isShown else { return }
