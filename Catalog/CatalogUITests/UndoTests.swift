@@ -44,7 +44,7 @@ final class UndoTests: XCTestCase {
 
     /// As in Pages a long press opens a menu that does it again. Where nothing is left to take back, a tap does too.
     func testDoingAgainWithTheButton() throws {
-        try open("list")
+        try open("list", devices: ["ipad", "duo-folded"])
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
         let (first, last) = (app.staticTexts["投影機"].firstMatch, app.staticTexts["露營燈"].firstMatch)
         delete("露營燈")
@@ -86,7 +86,7 @@ final class UndoTests: XCTestCase {
     /// As in Notes it comes before 分享, on glass of its own. When nothing is left to take back it stays, so that 分享 does
     /// not move under the finger: on a folded iPhone Duo the buttons stand below each other.
     func testBesideOtherButtons() throws {
-        try open("detail", devices: ["duo-folded"])
+        try open("detail", devices: ["ipad", "duo-folded"])
         let undo = app.buttons["還原歸還"].firstMatch
         let share = app.button(beginningWith: "分享")
         XCTAssertTrue(undo.waitForExistence(timeout: 10), "The button")
