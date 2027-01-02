@@ -19,6 +19,9 @@
 //   捲不到底  somebody swiped up until nothing moved, and the last row is still behind what is fixed at the bottom
 //   透出藍底  a tag or picture on a row that iOS fills with the accent colour lets that colour through, so nobody can read it:
 //             only in dark mode, where our grounds are not opaque
+//   底跑掉    the ground of a chosen row stands higher or lower than the row, so it covers another one and the words of its own row,
+//             which are white, stand beside it: an iPad that was turned
+//   點了沒用  a tap in a flow led to the same page again, so the picture has the name of a page that nobody saw
 //   看不出底  a filter above a list has the colour of what is around it, as in the white first column of an open iPhone Duo
 //   底不一樣  in a list without cards a title has another ground than the rows, as on the first page of a sheet on iPad
 //   讀兩次    VoiceOver reads a text of a row more often than it is written there: spoken.mjs
@@ -165,6 +168,47 @@ function letsThrough({ things, ours }, at) {
   })
 }
 
+/**
+ * How far the ground of a chosen row goes past the row, or ends within it, at the upper and the lower edge. It is looked at on
+ * both sides, where the round corners are over and no words begin. Rows that are chosen one below the other have one ground.
+ */
+function leftBehind({ things, edges, screen }, at) {
+  const rows = things.filter((one) => one.type === 'Cell' && one.width > 90 && one.height > 20)
+  const isLike = (colour, other) => colour && other && apart(colour, other) <= 8
+  return rows.filter((row) => row.isSelected && !things.some(({ overlay }) => overlay?.width > 0 && overlay !== row.overlay)).flatMap((row) => {
+    // A search field or a button at the bottom lies over the list, and a sidebar, which has a name, over the list of the page.
+    const isOver = (one) => (one.type === 'List' ? one !== row.list && !row.scrollers?.includes(one) && (one.label || !row.list?.label) : leaves.has(one.type) && !one.cell)
+    const isUnder = (one, x, y) => isOver(one) && Math.abs(x - one.x - one.width / 2) < one.width / 2 + 2 && Math.abs(y - middle(one)) < one.height / 2 + 6
+    const isSeen = (x, y) => holds(screen, { x, y, width: 0, height: 0 }, 0) && !things.some((one) => isUnder(one, x, y))
+    const columns = [row.x + 28, row.right - 28]
+    // The ground is what both sides have and a row that is not chosen has not.
+    const usual = rows.find((one) => one.list === row.list && !one.isSelected && holds(screen, one))
+    const sides = columns.map((x) => steps(row.y + 1, row.bottom - 1).filter((y) => isSeen(x, y)).map((y) => at(x, y)).filter(Boolean))
+    const isOnBoth = (colour) => sides.every((side) => side.length === 0 || side.some((one) => isLike(one, colour)))
+    const ground = mostOften(sides.flat(), (colour) => isOnBoth(colour) && (usual ? !isLike(colour, at(columns[0], usual.y + 6)) : isTint(colour)))
+    if (!ground) return []
+    const places = [row.list, edges.find(({ of }) => of && of === row.list)].filter(Boolean)
+    const off = (edge, inward) => {
+      const isJoined = rows.some((one) => one.isSelected && one !== row && one.list === row.list && Math.abs((inward > 0 ? one.bottom : one.y) - edge) < 1.5)
+      const seen = columns.filter((x) => isSeen(x, edge))
+      if (isJoined || seen.length === 0 || places.some(({ y, bottom }) => edge < y + 6 || edge > bottom - 6)) return 0
+      const isGround = (by) => seen.map((x) => isLike(at(x, edge + inward * by), ground))
+      const past = steps(1, row.height).find((by) => !isGround(-by).every(Boolean)) ?? row.height
+      return past > 1 ? past : steps(0.5, row.height).find((by) => isGround(by).some(Boolean)) ?? row.height
+    }
+    const by = Math.max(off(row.y, 1), off(row.bottom, -1))
+    return by > 2 ? [{ kind: '底跑掉', a: row, b: { type: '它的底', label: '' }, by }] : []
+  })
+}
+const steps = (from, to) => Array.from({ length: Math.max(0, Math.ceil((to - from) * 2)) }, (_, index) => from + index / 2)
+/** The colour that fits and that a quarter of them has. */
+function mostOften(colours, fits) {
+  const counts = new Map()
+  for (const colour of colours) counts.set(String(colour), (counts.get(String(colour)) ?? 0) + 1)
+  return [...counts].sort(([, a], [, b]) => b - a).filter(([, count]) => count > colours.length / 4)
+    .map(([colour]) => colour.split(',').map(Number)).find(fits)
+}
+
 /** Which filters have no ground that somebody can see. One that is on is filled, so it is never among them. */
 const withoutGround = ({ things, ours }, at) => ours.filter(({ type }) => type === 'FilterBar').flatMap((bar) =>
   things.filter((one) => ['Button', 'Toggle'].includes(one.type) && holds(bar, one)).flatMap((one) => {
@@ -205,7 +249,7 @@ function lookAt(folder, example, state, { room, isShown }) {
     const picture = new Picture(file, page.screen.width)
     const at = (x, y) => picture.point(x, y)
     // On a page that only proves something the filter can be below the column beside it.
-    return [...letsThrough(page, at), ...stripes(page, at), ...(isShown ? withoutGround(page, at) : [])].map((one) => named(example, { state, ...one }))
+    return [...letsThrough(page, at), ...leftBehind(page, at), ...stripes(page, at), ...(isShown ? withoutGround(page, at) : [])].map((one) => named(example, { state, ...one }))
   }
   // It has the places of the light one. Only the colours are others.
   if (state === 'dark') return grounds()
@@ -222,6 +266,23 @@ function lookAt(folder, example, state, { room, isShown }) {
   const cards = cardsOf(new Picture(join(folder, example, `${state}.png`), page.screen.width), page.cells, page.screen)
   return [...found, ...[...onEdge(page, room, example), ...offGaps(example, page, cards), ...offSides(example, page, cards)].map((one) => named(example, { state, ...one }))]
 }
+/** The steps of a flow after which the screen says nothing new: the tap went nowhere, and a test that does not look goes on. */
+function withoutAnswer(folder, example) {
+  const open = (name) => { const file = join(folder, example, `${name}.json`); return existsSync(file) ? readJson(file) : {} }
+  // What leads on by itself has the status bar for its place.
+  return (open('recording').edges ?? []).filter(({ frame: [x, y, , height] }) => x || y || height !== 24).flatMap(({ from, to }) => {
+    const [before, after] = [open(from).system, open(to).system]
+    return before && after && saysNothingNew(before, after) ? [{ kind: '點了沒用', example, state: to, a: from, b: to, by: 0, types: to }] : []
+  })
+}
+/** A keyboard that goes away is an answer as well. A page that another process draws, such as the photo library, says nothing at all. */
+function saysNothingNew(before, after) {
+  const says = (one) => [[one.type, one.label, one.value, one.isSelected, one.isEnabled].join(), ...(one.children ?? []).flatMap(says)].filter((words) => !/捲軸/.test(words))
+  const [then, now] = [new Set(says(before)), says(after)]
+  const hasKeyboard = (all) => all.some((words) => words.startsWith('Keyboard'))
+  return now.some((words) => /^(?:Button|Text|Image)/.test(words)) && now.every((one) => then.has(one)) && hasKeyboard([...then]) === hasKeyboard(now)
+}
+
 /** A page that shows what iOS does wrong, and one that shows what it does alone. A test can show that page beside ours. */
 const isFaultOfIOS = (page) => /^iosfaults-(?!.*-ours$)/.test(page)
 const isIOSAlone = (page) => isFaultOfIOS(page) || /-ios(?:-|$)/.test(page)
@@ -272,6 +333,8 @@ function selftest() {
   provesTitledTwice()
   provesSqueezed()
   provesLetsThrough()
+  provesLeftBehind()
+  provesWithoutAnswer()
   provesWithoutGround()
   provesStripes()
   provesUnderClock()
@@ -335,6 +398,30 @@ function provesLetsThrough() {
   const tag = { type: 'Tag', x: 616, y: 244, width: 42, height: 24, right: 658, bottom: 268, facts: { tokens: [{ property: 'background', color: red }] } }
   const hits = (inside, cell = row) => letsThrough({ things: [cell], ours: [tag] }, (x) => (x < tag.x ? blue : inside)).length
   assert.deepEqual([hits([65, 99, 202]), hits([67, 21, 30]), hits([65, 99, 202], { ...row, isSelected: undefined })], [1, 0, 0])
+}
+
+/**
+ * The open row of an iPad that was turned, whose ground stood 33 too high, and one that is right: on a page with a button over the
+ * corner of the list, beside one that is chosen as well, and below a sidebar.
+ */
+function provesLeftBehind() {
+  const [list, screen] = [{ type: 'List', x: 280, y: 0, width: 340, height: 820, right: 620, bottom: 820 }, { x: 0, y: 0, right: 1180, bottom: 820, width: 1180, height: 820 }]
+  const row = (y, isSelected) => ({ type: 'Cell', isSelected, list, scrollers: [list], x: 296, y, width: 308, height: 108, right: 604, bottom: y + 108 })
+  const hits = (ground, more = [], chosen = [row(400, true)]) => leftBehind({ things: [list, row(140), ...chosen, ...more], edges: [], screen }, (x, y) =>
+    (chosen.some((one) => y > one.y + ground[0] && y < one.bottom + ground[1]) ? [0, 101, 234] : [255, 255, 255])).map(({ by }) => by)
+  assert.deepEqual([hits([0, 0]), hits([-33, -33]), hits([33, -33]), hits([0, -20])], [[], [33.5], [33.5], [20.5]])
+  const button = { type: 'Button', x: 570, y: 392, width: 36, height: 36, right: 606, bottom: 428 }
+  const sidebar = { type: 'List', x: 0, y: 0, width: 640, height: 820, right: 640, bottom: 820 }
+  assert.deepEqual([hits([-33, -33], [button]), hits([-33, -33], [sidebar]), hits([0, 0], [], [row(400, true), row(508, true)])], [[33.5], [], []])
+}
+
+/** The page that did not come although somebody tapped, one that came, a checkmark that took the keyboard away, and the photo library. */
+function provesWithoutAnswer() {
+  const page = (...children) => ({ type: 'Application', frame: [0, 0, 402, 874], children: children.map(([type, label, value]) => ({ type, label, value, frame: [0, 100, 402, 52] })) })
+  const [row, bar] = [['Button', '負責人'], ['Other', '垂直捲軸, 3頁', '47%']]
+  const hits = (before, after) => saysNothingNew(page(...before), page(...after))
+  const others = [hits([row], [['Text', '張哲宇']]), hits([row, ['Keyboard']], [row]), hits([row, ['Other']], [['Other']])]
+  assert.deepEqual([hits([row, bar], [row, [...bar.slice(0, 2), '90%']]), ...others], [true, false, false, false])
 }
 
 /** A filter as it was in the first column of an open iPhone Duo, in the light and in dark mode, and as iOS has it elsewhere. */
@@ -405,6 +492,7 @@ else if (isMainThread) {
     worker.on('error', failed)
     give()
   })))
+  found.push(...shows.flatMap(({ name }) => withoutAnswer(folder, name)))
   for (const { name: example, graph } of shows.filter(isOurs)) {
     const pages = pagesOf(example).map((state) => [state, readJson(join(folder, example, `${state}.json`))])
       .filter(([, json]) => json.screen && json.system).map(([state, json]) => ({ state, page: read(json) }))

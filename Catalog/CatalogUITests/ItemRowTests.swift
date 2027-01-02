@@ -130,6 +130,13 @@ final class ItemRowTests: XCTestCase {
         XCTAssertTrue(bar.waitForExistence(timeout: 5), "A tap went elsewhere: \(app.debugDescription)")
         try recorder.shoot("chosen")
         try checkWords(rows, in: recorder)
+        // Whoever writes takes the focus from the rows. iOS makes all of them grey and says so only to the last one.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            app.searchFields.firstMatch.tap()
+            pause(1)
+            try recorder.shoot("chosen-search")
+            try checkWords(rows, in: recorder)
+        }
         // In a table a tag and a symbol stand in a cell without a row of ours. In dark mode a tint lets the blue through.
         for look in [ScreenRecorder.Look.standard, .dark] {
             try recorder.restart(look, scene: "Table/selection")

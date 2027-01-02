@@ -60,7 +60,7 @@ function unusedInSwift(all) {
   const times = Map.groupBy(declarations, ({ name }) => name)
   return declarations.filter(({ file, before, kind, name }) => name !== '_' && used.get(name) <= times.get(name).length && !/\boverride\b|@main|@objc/.test(before)
     && !calledByApple.has(name) && !isDelegate.test(name) && !(/^public /.test(before.trimStart()) && told.has(name))
-    && !(/Tests\//.test(file) && (/^test/.test(name) || /Tests$/.test(name))) && !(kind === 'case' && /^[A-Z]/.test(name)))
+    && !(file.includes('UITests/') && (/^test/.test(name) || /Tests$/.test(name))) && !(kind === 'case' && /^[A-Z]/.test(name)))
     .map(({ file, line, kind, name }) => `${file}:${line}｜${kind} ${name}`)
 }
 
