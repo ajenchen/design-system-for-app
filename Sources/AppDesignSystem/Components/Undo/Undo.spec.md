@@ -67,6 +67,7 @@ undos.run("歸還") {
 | 範例 | 這裡的人在做什麼 | iOS 裡做同一件事的地方 | 從那裡拿的 | 也找過 |
 |---|---|---|---|---|
 | `detail`、`sheet` | 收回剛才在這一頁改的 | [備忘錄的還原](https://support.apple.com/zh-tw/118442) | 什麼時候放 | Pages、Numbers、Keynote（按鈕一直在，沒有東西可以還原時是灰的） |
+| `redo` | 收回以後又改變主意，再做一次 | [Pages 的「重做」](https://support.apple.com/zh-tw/guide/pages-iphone/tana7e101d4c/ios) | 按住「還原」打開選單 | 備忘錄（使用手冊只寫了還原） |
 | `list`、`searching` | 拿回剛才移除的一件東西 | [「提醒事項」刪除一個項目以後](https://support.apple.com/zh-tw/guide/iphone/iph51b488c05/ios)：「若要立即還原動作，用三指點一下或晃動 iPhone。」手冊沒有寫按鈕，畫面上看不出來可以還原，所以按鈕照「備忘錄」的放 | 搖一搖、三指、⌘Z | [「郵件」](https://support.apple.com/zh-tw/guide/iphone/iphb02be90ba/ios)（過後才去「垃圾桶」找）、「訊息」的「最近刪除」（也是過後才去找）、備忘錄（收回改過的字） |
 
 ## 從 iOS 拿的

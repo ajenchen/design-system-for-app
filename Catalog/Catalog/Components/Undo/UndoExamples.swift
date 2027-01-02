@@ -7,6 +7,7 @@ enum UndoExamples: ExampleSet {
     static func example(_ id: String) -> some View {
         switch id {
         case "list": Favorites()
+        case "redo": Favorites()
         case "detail": BorrowedItem()
         case "searching": Searching(keepsBar: true)
         case "searching-ios": Searching(keepsBar: false)
