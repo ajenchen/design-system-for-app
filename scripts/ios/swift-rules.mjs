@@ -124,7 +124,8 @@ function missing(text, outside) {
     for (const { index, end: name } of places(/(?<![\w.])(?:Button|Menu|NavigationLink)(?=\s*[({])/g)) {
       const { parts, end } = partsOfCall(inner, name)
       const isInBar = bars.some(([from, to]) => from < index && index < to)
-      if (isInBar && /\bsystemImage:/.test(parts[0]?.text) && modifiersBehind(inner, end).some((one) => one.name === 'popoverTip')) found.push([index, '標題列上這樣寫，提示不會出現：寫成 label: { Label { Text(名稱) } icon: { Image(systemName:).popoverTip(…) } }'])
+      const isMadeByIOS = /\bsystemImage:|(?<![\w.])Label\s*[({]/.test(parts.map((part) => part.text).join('\n'))
+      if (isInBar && isMadeByIOS && (/\.popoverTip\(/.test(inner.slice(index, end)) || modifiersBehind(inner, end).some((one) => one.name === 'popoverTip'))) found.push([index, '標題列上這樣寫，提示不會出現：圖示寫成 label: { Image(systemName:) }，名稱寫在 .accessibilityLabel'])
       const shown = (parts.find(({ label }) => label === 'label') ?? (/^\((?:action|value|destination):/.test(parts[0]?.text) ? parts[1] : undefined))?.text ?? ''
       const views = [...shown.matchAll(/(?<![\w.])[A-Z]\w*(?=\s*[({])/g)].map(([one]) => one)
       const isNameless = parts[0]?.text.startsWith('(""') || (views.includes('Image') && views.every((one) => onlyPicture.test(one)) && !/\b(?:title|label|content)\b/.test(shown))

@@ -21,7 +21,7 @@
     {
       "id": "title-bar",
       "title": "指著標題列的按鈕",
-      "detail": "提示掛在圖示上，才會出現；名稱照樣寫。",
+      "detail": "只有圖示的按鈕，圖示寫成 `Image`，提示才會出現。",
       "waitFor": "只看附近的器材",
       "devices": [
         "ipad",

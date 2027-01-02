@@ -12,20 +12,24 @@ private struct FilterTip: Tip {
 /// Only what iOS has: a tip on a button in the title bar.
 @MainActor
 final class TipTests: XCTestCase {
-    /// iOS 27.3 shows none on a `Button(_:systemImage:)`, and says nothing. Once the last line fails iOS has mended it:
-    /// then neither Tip.spec.md nor swift-rules.mjs has to ask for the symbol any more.
-    func testTipInTheTitleBarComesOnlyOnTheSymbol() throws {
+    /// iOS 27.3 shows none where it makes the button itself, from a symbol and a name, and says nothing. Once one of the
+    /// last two lines fails iOS has mended it: then neither Tip.spec.md nor swift-rules.mjs has to ask for the `Image`.
+    func testTipInTheTitleBarComesOnlyOnAnImage() throws {
         try Tips.configure([.displayFrequency(.immediate)])
         let isOnButton = try hasTip(within: 10) {
             Button("選取件地點", systemImage: "mappin.and.ellipse") {}.popoverTip($0)
         }
-        let isOnSymbol = try hasTip(within: 30) { tip in
+        let isInLabel = try hasTip(within: 10) { tip in
             Button {} label: {
                 Label { Text("選取件地點") } icon: { Image(systemName: "mappin.and.ellipse").popoverTip(tip) }
             }
         }
-        XCTAssertTrue(isOnSymbol, "No tip comes at all: this proves nothing")
-        XCTAssertFalse(isOnButton, "iOS shows a tip on the button too")
+        let isOnImage = try hasTip(within: 30) {
+            Button {} label: { Image(systemName: "mappin.and.ellipse") }.accessibilityLabel("選取件地點").popoverTip($0)
+        }
+        XCTAssertTrue(isOnImage, "No tip comes at all: this proves nothing")
+        XCTAssertFalse(isOnButton, "iOS shows a tip on a button with a symbol and a name")
+        XCTAssertFalse(isInLabel, "iOS shows a tip on the symbol of a label")
     }
 
     /// Whether one comes on this control in the title bar.

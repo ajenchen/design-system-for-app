@@ -90,12 +90,10 @@ private struct TitleBarTip: View {
         List { AvailableEquipment() }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    // On the symbol: on a `Button(_:systemImage:)` iOS 27.3 shows no tip here. With its name as well: “Check
-                    // that each toolbar and tab bar item that isn’t text-only has both an icon and a title”,
-                    // https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo
-                    Button { tip.invalidate(reason: .actionPerformed) } label: {
-                        Label { Text("選取件地點") } icon: { Image(systemName: "mappin.and.ellipse").popoverTip(tip) }
-                    }
+                    // No `Label`, and no `systemImage:`: iOS 27.3 makes a button of its own from those, and no tip comes.
+                    Button { tip.invalidate(reason: .actionPerformed) } label: { Image(systemName: "mappin.and.ellipse") }
+                        .accessibilityLabel("選取件地點")
+                        .popoverTip(tip)
                 }
             }
     }
