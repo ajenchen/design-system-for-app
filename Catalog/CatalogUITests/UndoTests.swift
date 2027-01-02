@@ -77,6 +77,56 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(state.waitForExistence(timeout: 5), "The page says what was taken back")
     }
 
+    /// Trial: what ⌘Z and a shake take back on a page that is covered, in iOS alone and in ours.
+    func testTrialBehind() throws {
+        try open("behind-ios", devices: ["ipad"])
+        continueAfterFailure = true
+        for way in ["ios", "ours"] {
+            for writes in [true, false] {
+                for cover in ["打開面板", "打開全螢幕"] { try takeBackBehind(cover, way, writes: writes) }
+            }
+        }
+    }
+
+    private func takeBackBehind(_ cover: String, _ way: String, writes: Bool) throws {
+        try recorder.restart(scene: "Undo/behind-\(way)")
+        let field = app.textFields.firstMatch
+        let count = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '收回'")).firstMatch
+        guard field.waitForExistence(timeout: 10) else { return XCTFail("No page") }
+        if writes {
+            field.tap()
+            field.typeText("abc")
+            pause(1)
+        }
+        let state = { "\(field.value as? String ?? "-")/\(count.label)" }
+        var words = ["at first \(state())"]
+        for act in ["⌘Z", "shake"] {
+            app.buttons[cover].firstMatch.tap()
+            let close = app.buttons["關閉規則"].firstMatch
+            guard close.waitForExistence(timeout: 10) else { return XCTFail("\(cover): not open") }
+            pause(1)
+            if act == "⌘Z" {
+                app.typeKey("z", modifierFlags: .command)
+            } else {
+                shake()
+                let alert = app.alerts.firstMatch
+                let asks = alert.waitForExistence(timeout: 3)
+                words.append(asks ? "a shake asks \(alert.label)" : "a shake asks nothing")
+                if asks { alert.buttons["還原"].firstMatch.tap() }
+            }
+            pause(1)
+            if app.buttons["OK"].firstMatch.exists { app.buttons["OK"].firstMatch.tap() }
+            close.tap()
+            _ = close.waitForNonExistence(timeout: 10)
+            pause(1)
+            words.append("after \(act) behind it \(state())")
+        }
+        app.typeKey("z", modifierFlags: .command)
+        pause(1)
+        words.append("after ⌘Z on the page itself \(state())")
+        print("WAYS behind \(way), \(cover), \(writes ? "writing" : "not writing"): " + words.joined(separator: " | "))
+    }
+
     /// iOS takes the title bar away during a search, unless the page asks for it.
     func testWhileSearching() throws {
         try open("searching")

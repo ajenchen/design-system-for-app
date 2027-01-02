@@ -11,6 +11,8 @@ enum UndoExamples: ExampleSet {
         case "searching": Searching(keepsBar: true)
         case "searching-ios": Searching(keepsBar: false)
         case "sheet": LoanSheet()
+        case "behind-ios": BehindTrial(way: .ios)
+        case "behind-ours": BehindTrial(way: .ours)
         default: MissingExample(id: id)
         }
     }
@@ -173,6 +175,67 @@ private struct LoanSheet: View {
             }
             .specSurface()
             .onAppear { undos = [Undo("移除") { items = Self.all }] }
+        }
+    }
+}
+
+/// Trial: something can be taken back, and then something else covers the page.
+private struct BehindTrial: View {
+    enum Way { case ios, ours }
+
+    private final class Target {}
+
+    let way: Way
+    @State private var target = Target()
+    @State private var name = ""
+    @State private var taken = 0
+    @State private var undos: [Undo] = []
+    @State private var hasSheet = false
+    @State private var hasFullScreen = false
+    @Environment(\.undoManager) private var undoManager
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("名稱", text: $name)
+                Text("收回 \(taken) 次")
+                Button("打開面板") { hasSheet = true }
+                Button("打開全螢幕") { hasFullScreen = true }
+            }
+            .navigationTitle("器材")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: "器材") } }
+            .modifier(Ours(undos: way == .ours ? $undos : nil))
+        }
+        .sheet(isPresented: $hasSheet) { rules }
+        .fullScreenCover(isPresented: $hasFullScreen) { rules }
+        .onChange(of: undoManager == nil, initial: true) { register() }
+    }
+
+    private var rules: some View {
+        VStack {
+            Text("借用規則")
+            Button("關閉規則") {
+                hasSheet = false
+                hasFullScreen = false
+            }
+        }
+    }
+
+    private func register() {
+        guard let undoManager else { return }
+        switch way {
+        case .ours: undos = [Undo("移除") { taken += 1 }]
+        case .ios:
+            undoManager.registerUndo(withTarget: target) { _ in taken += 1 }
+            undoManager.setActionName("移除")
+        }
+    }
+
+    private struct Ours: ViewModifier {
+        let undos: Binding<[Undo]>?
+
+        func body(content: Content) -> some View {
+            if let undos { content.undoButton(undos) } else { content }
         }
     }
 }
