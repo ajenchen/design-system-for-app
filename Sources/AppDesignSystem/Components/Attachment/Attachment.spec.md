@@ -56,7 +56,7 @@ func remove(_ ids: [File.ID]) { undos.run("移除") { $files.remove(ids) } }
 | 規則 | 依據 |
 |---|---|
 | 沒傳成就寫原因和怎麼辦，不只變紅：「超過50 MB，請換小一點的檔案」。這時再試一次也沒用，所以不給 `retry` | [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)「When an error message is necessary, display it as close to the problem as possible, avoid blame, and be clear about what someone can do to fix it.」；[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)「Convey information with more than color alone.」 |
-| 移除：照片按角落的叉叉，檔案見「移除一個檔案」。還沒送出的直接拿掉，原來的還在手機裡；已經存檔的，這一頁有 `.undoButton` 就直接做，沒有就先問，見 Alert 規格的「選哪一種」 | 還沒送出的：表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`photo-messages-field`），檔案是 Safari 的「下載項目」的叉叉（`downloads-list`）；測試：testOneTapSendsAgain、testFileIsTakenAwayWithTheWordOfCalendar |
+| 移除：照片按角落的叉叉，檔案見「移除一個檔案」。還沒送出的直接拿掉：從圖庫和檔案選的，原來的還在手機裡，剛拍的會不見；已經存檔的，這一頁有 `.undoButton` 就直接做，沒有就先問，見 Alert 規格的「選哪一種」 | 還沒送出的：表單裡是[TestFlight 的「Send Feedback」](https://apps.apple.com/tw/app/id899247664)，留言裡是「訊息」輸入欄裡的照片（`photo-messages-field`），檔案是 Safari 的「下載項目」的叉叉（`downloads-list`）；測試：testOneTapSendsAgain、testFileIsTakenAwayWithTheWordOfCalendar |
 | 點照片就打開來看，還在上傳的、再試也沒用的也一樣：照片就在這支手機裡。只有能再傳的，點照片是再傳一次 | 從 iOS 推導：「照片」把沒傳成的也放在相簿裡，跟別的照片一樣（[「無法上傳」相簿](https://support.apple.com/zh-tw/101984)）；測試：testOneTapSendsAgain |
 
 ## 在 iOS 哪裡做同一件事

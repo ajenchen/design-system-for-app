@@ -213,7 +213,7 @@ private struct UploadingAttachments: View {
                     ForEach(files) { file in
                         AttachmentRow(file.id, size: file.size, status: status(of: file), stop: { remove(file) })
                             // The word as in `AttachedFiles`. What has failed has no × in its row. Nobody is asked, and
-                            // nothing takes it back: it was not sent yet, so it is still on the phone.
+                            // nothing takes it back: it was not sent yet, and what was chosen from the files is still on the phone.
                             .swipeActions { Button("移除", role: .destructive) { remove(file) } }
                     }
                 }

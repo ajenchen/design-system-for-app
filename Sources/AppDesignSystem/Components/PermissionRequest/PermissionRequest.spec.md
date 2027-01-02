@@ -31,7 +31,7 @@ Toggle("歸還前提醒", isOn: $reminds)
 | 要決定的事 | 規則 | 依據 |
 |---|---|---|
 | 什麼時候問 | 按下需要它的功能時：開啟「歸還前提醒」才問通知，按「拍照」才問相機 | Privacy：「wait to request permission until people actually use an app feature that requires access」 |
-| 問過的 | iOS 只問一次。先看 `notificationSettings()`，相機是 `AVCaptureDevice.authorizationStatus(for: .video)`：是 `.notDetermined` 才打開說明的面板，允許過的直接做，拒絕過的照「被拒絕之後」 | Asking permission to use notifications：「Subsequent authorization requests don’t prompt the person.」 |
+| 問過的 | iOS 只問一次。先看 `notificationSettings()`，相機是 `AVCaptureDevice.authorizationStatus(for: .video)`：是 `.notDetermined` 才問，要先說明的這時才打開面板；允許過的直接做，拒絕過的照「被拒絕之後」 | Asking permission to use notifications：「Subsequent authorization requests don’t prompt the person.」 |
 | 第一次打開 app 時 | 不問，除非沒有它整個 app 都不能用 | Privacy：「Avoid requesting permission at launch unless the data or resource is required for your app to function」 |
 | 要不要先說明 | 一看就懂的（按了「拍照」）不說明；會想知道為什麼的（通知）先給一張面板 | Privacy：「If it’s essential to provide additional details, you can display a custom screen or window before the system alert appears」 |
 | 說明的按鈕 | 只有一顆「繼續」，不寫「允許」，沒有關閉 | Privacy：「Include only one button and make it clear that it opens the system alert」 |
