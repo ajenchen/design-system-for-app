@@ -82,6 +82,16 @@ jobs:
 
       - name: Record
         run: |
+          # The walk through the albums of Photos asks for Increase Contrast, which only the Mac can turn on and off.
+          while sleep 0.3; do
+            [ -f build/contrast-next ] || continue
+            for one in $(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}'); do
+              xcrun simctl ui "$one" increase_contrast "$(cat build/contrast-next)" || true
+              echo "$(date +%T) $one: $(xcrun simctl ui "$one" increase_contrast)"
+            done
+            rm -f build/contrast-next
+          done > build/contrast.log 2>&1 < /dev/null &
+          trap "kill $!" EXIT
           for device in $DEVICES; do
             # A recording has its device at the end of its name (sheet-form-ipad); a component (Sheet) has none.
             # Not [A-Z]: in the language of the Mac that also means small letters.
