@@ -5,9 +5,13 @@ import SwiftUI
 ///
 ///     .toolbar {
 ///         MoreMenu {
-///             Button("複製", systemImage: "plus.square.on.square") { … }
-///             Button("搬移⋯", systemImage: "folder") { … }
-///             Button("刪除", systemImage: "trash", role: .destructive) { … }
+///             Section {
+///                 Button("複製", systemImage: "plus.square.on.square") { … }
+///                 Button("搬移⋯", systemImage: "folder") { … }
+///             }
+///             Section {
+///                 Button("刪除", systemImage: "trash", role: .destructive) { … }
+///             }
 ///         }
 ///     }
 ///
