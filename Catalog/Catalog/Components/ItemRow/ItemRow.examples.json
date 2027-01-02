@@ -73,7 +73,11 @@
       "id": "message",
       "title": "跟「訊息」同一列",
       "detail": "字跟「訊息」的那一列一樣，用來比對名字的粗細。那一位沒有照片，所以是縮寫。",
-      "proof": true
+      "proof": true,
+      "devices": [
+        "ipad",
+        "duo"
+      ]
     }
   ]
 }

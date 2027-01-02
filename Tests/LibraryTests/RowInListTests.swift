@@ -126,6 +126,7 @@ final class RowInListTests: XCTestCase {
                 }
             }
             for (number, line) in linesOfIOS(in: list).enumerated() { found["line \(number)"] = line.origin }
+            print("WAYS \(isLink ? "a link" : "no link"): blue \(hears), \(found.sorted { $0.key < $1.key })")
             places.append(found)
             heard.append(hears)
         }

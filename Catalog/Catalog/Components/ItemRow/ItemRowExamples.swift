@@ -114,6 +114,8 @@ private struct MessageBesideIOS: View {
                     Avatar(.name("John Appleseed"))
                 }
             }
+            ItemRow("林以澄", subtitle: "沒有連結的一列", value: "2001/1/1", isUnread: true) { Avatar(.name("林以澄")) }
+            ItemRow("許家禾", subtitle: "沒有連結，看過了", value: "2001/1/1", isUnread: false) { Avatar(.name("許家禾")) }
         }
         // As the list it is compared with: `messages-list`.
         .listStyle(.plain)
