@@ -130,6 +130,9 @@ public struct RowSelection<ID: Hashable> {
         return isChoosing
     }
 
+    /// The list is back, so from now on only people take a row back.
+    mutating func hasLeftEmptyPage() { keepsChosen = false }
+
     mutating func stopChoosing() {
         chosen = []
         // Where the list is alone, its page is no longer on the screen.
@@ -173,6 +176,7 @@ struct EmptyPage {
     let hasNothingOpen: Bool
     /// `leaveEmptyPage`, as it is at that moment.
     let leave: @MainActor () -> Bool
+    let hasLeft: @MainActor () -> Void
 }
 
 extension EnvironmentValues {
@@ -192,7 +196,7 @@ private struct KeepsRows<ID: Hashable, Group: Hashable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .environment(\.emptyPage, EmptyPage(hasNothingOpen: rows.hasNothingOpen) { rows.leaveEmptyPage() })
+            .environment(\.emptyPage, EmptyPage(hasNothingOpen: rows.hasNothingOpen) { rows.leaveEmptyPage() } hasLeft: { rows.hasLeftEmptyPage() })
             .onChange(of: width, initial: true) { rows.has(room: width == .regular, for: ids) }
             .onChange(of: rows.open) { rows.follow() }
             .onChange(of: rows.column) { RowLog.say("column \(rows.column)") }
