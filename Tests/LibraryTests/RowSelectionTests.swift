@@ -175,10 +175,13 @@ final class RowSelectionTests: XCTestCase {
         var rows = list(beside: true, tapped: 2)
         rows.selected = [2, 3]
         XCTAssertTrue(rows.isChoosing)
-        // iOS does that when edit mode begins.
+        // iOS can do that when edit mode begins.
         rows.selected = []
         XCTAssertEqual(rows.chosen, [2, 3])
         XCTAssertEqual(rows.open, 2, "Another page is open")
+        rows.show([1, 3])
+        rows.selected = []
+        XCTAssertEqual(rows.chosen, [], "The last chosen row stays chosen")
     }
 
     /// A chosen row that a search hides is no longer chosen, and the page that it hides stays.

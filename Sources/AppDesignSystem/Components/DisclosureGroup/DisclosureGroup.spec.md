@@ -25,7 +25,7 @@ List(places) { place in
 
 - 標題說得出裡面是什麼，不寫「更多」「其他」（[Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls)「Make sure your labels indicate what is disclosed or hidden」）。
 - 先收著；常用的放在外面，一直看得到（[Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls)「Use a disclosure control to hide details until they’re relevant」）。
-- 下次打開同一頁時維持原樣，用 `@AppStorage`（[Launching](https://developer.apple.com/design/human-interface-guidelines/launching)「Restore the previous state when your app restarts」）。
+- 下次打開同一頁時維持原樣：一組的用 `@AppStorage`；好幾組的是 `Set`，它放不進去，由 app 自己存（[Launching](https://developer.apple.com/design/human-interface-guidelines/launching)「Restore the previous state when your app restarts」）。
 
 ## 不是 iOS 給的
 

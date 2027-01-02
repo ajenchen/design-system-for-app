@@ -33,8 +33,8 @@ public struct RowSelection<ID: Hashable> {
     private var isWide = false
     /// There was room for a page beside the list when the list was still empty.
     private var waits = false
-    /// The next time that what is chosen is empty, iOS has emptied it, and nobody else. It does so when edit mode begins, and when
-    /// somebody has folded the phone while they choose and goes back from the page: it takes the mark off the row that was open.
+    /// The next time that what is chosen is empty, iOS has emptied it, and nobody else. Somebody has folded the phone while they
+    /// choose, and the page lies on the list: as they go back, iOS takes the mark off the row that was open.
     private var keepsChosen = false
     /// How often iOS has emptied the selection by itself. Each time the list has to mark the open row again.
     fileprivate var emptied = 0
@@ -50,7 +50,8 @@ public struct RowSelection<ID: Hashable> {
     var selected: Set<ID> {
         get { isChoosing ? chosen : Set([open].compactMap(\.self)) }
         set {
-            let isEmptiedByIOS = newValue.isEmpty && keepsChosen
+            // One tap takes back one row. So when several go at once, that was iOS.
+            let isEmptiedByIOS = newValue.isEmpty && (keepsChosen || chosen.count > 1)
             keepsChosen = false
             if isChoosing, isEmptiedByIOS {
                 emptied += 1
@@ -58,7 +59,7 @@ public struct RowSelection<ID: Hashable> {
                 chosen = newValue
             } else if newValue.count > 1 {
                 // With a keyboard or a trackpad people choose several rows without edit mode.
-                (chosen, editMode, keepsChosen) = (newValue, .active, true)
+                (chosen, editMode) = (newValue, .active)
             } else if newValue.isEmpty, isWide {
                 // iOS does that when choosing is over. Nobody has closed the page beside the list.
                 emptied += 1
