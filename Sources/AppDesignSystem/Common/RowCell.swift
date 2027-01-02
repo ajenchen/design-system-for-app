@@ -140,7 +140,7 @@ final class RowCellView: UIView {
                 var now = last
                 (now.isFilled, now.isDimmed) = (isFilled(cell), cell.tintAdjustmentMode == .dimmed)
                 tell(now)
-                guard cell.isSelected || look < 6 else { return }
+                guard cell.tintAdjustmentMode == .dimmed || look < 6 else { return }
             }
         }
     }
