@@ -1,16 +1,17 @@
-// The names that a specification can give as a proof: the measures, the UI tests, and the screens
+// The names that a specification can give as a proof: the measures, the UI tests and the fast tests, and the screens
 // recorded of Apple's own apps.
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { devices } from '../../apps/template/src/ios/graph.ts'
 import { recordings as pages } from './definitions.mjs'
 import { readMeasures } from './measures.mjs'
-import { definitions } from './project.mjs'
+import { definitions, root } from './project.mjs'
 import { filled, quoted, testsOf } from './swift-names.mjs'
 
-const folder = join(dirname(definitions), `${basename(definitions)}UITests`)
-const tests = readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.swift'))
-  .map((file) => ({ name: basename(file, '.swift'), code: readFileSync(join(folder, file), 'utf8') }))
+/** The fast ones are of the library and run on an iPhone. An app that only uses these tools has none. */
+const folders = [join(dirname(definitions), `${basename(definitions)}UITests`), join(root, 'Tests/LibraryTests')].filter(existsSync)
+const tests = folders.flatMap((folder) => readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.swift'))
+  .map((file) => ({ name: basename(file, '.swift'), code: readFileSync(join(folder, file), 'utf8') })))
 
 /** `testName`, or `File.testName`. */
 export function hasTest(name) {

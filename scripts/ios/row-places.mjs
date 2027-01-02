@@ -30,7 +30,7 @@ function drawnIn(node, cell, found = []) {
   const label = (node.label ?? '').replaceAll('\n', ' ')
   // A button that is only a symbol: the tree says how large it is for a finger, and people see less.
   const isTarget = node.type === 'Button' && Math.abs(box.height - 44) < 1.5 && box.width < 47
-  const add = (kind) => found.push({ kind, box, label, isTarget })
+  const add = (kind, more) => found.push({ kind, box, label, isTarget, ...more })
   const goOn = () => children.forEach((child) => drawnIn(child, cell, found))
   if (size(box) <= 0 || (node.type === 'Text' && !label.trim())) return found
   if (node.type === 'Image') {
@@ -39,7 +39,7 @@ function drawnIn(node, cell, found = []) {
     const [inner, ...more] = children
     const room = inner ? [toBox(inner.frame).x - box.x, box.right - toBox(inner.frame).right] : []
     const isTag = more.length === 0 && inner?.type === 'Text' && saysTheSame(inner, node) && room.every((one) => one > 1 && one < 10)
-    if (children.length === 0 || isTag) add(isTag ? 'tag' : 'text')
+    if (children.length === 0 || isTag) add(isTag ? 'tag' : 'text', isTag && { hasSymbol: inner.label !== node.label })
     else goOn()
   } else if (node.type === 'Toggle' && !children.some((child) => flat(child).some(({ type }) => ['Text', 'Toggle'].includes(type)))) {
     add('toggle')
@@ -323,6 +323,19 @@ const outside = ({ contents }) => [...new Set(contents.flatMap(({ box: row, part
   return by > seen ? [`${called({ kind: one.is ?? one.kind, label: one.label })}超出這一列 ${Math.round(by * 10) / 10}`] : []
 })))]
 
+/**
+ * A tag says how something is, and nothing else in the row does, so it goes on in the next line and does not end in 「…」. The tree has
+ * all of its words also then, but a Chinese character is as wide as its font is large, a little less in a large one, and a symbol with
+ * its space at least half as wide.
+ */
+const tag = { side: 4, above: 2, line: 20.3 }
+function cut({ atEnd, below, largeLine = tag.line }) {
+  const character = largeLine > 30 ? largeLine * 0.79 : 16.9
+  return [...atEnd, ...below].filter(({ kind, label, box, hasSymbol }) => kind === 'tag' && /^\p{Script=Han}+$/u.test(label)
+    && Math.max(1, Math.round((box.height - 2 * tag.above) / largeLine)) * (box.width - 2 * tag.side + 2) < (label.length + (hasSymbol ? 0.6 : 0)) * character)
+    .map((one) => `${called(one)}沒有寫完`)
+}
+
 /** Words that touch the switch or the checkmark behind them. iOS leaves 8 there. */
 const behindWords = { toggle: '開關', checkmark: '勾號' }
 const touching = ({ contents: [{ parts }] }) => parts.filter(({ kind }) => kind in behindWords).flatMap((mark) => parts
@@ -353,7 +366,7 @@ function faultsIn(rows) {
     }
     return middle.length > 0 ? [`${top.length === 0 ? '靠上，但是這一組沒有一列需要' : '這一組在正中間'}：${middle.join('、')}`] : []
   })
-  return rows.flatMap((row, index) => [...faults[index], ...offStart(row), ...outside(row), ...touching(row)].map((fault) => ({ row, fault })))
+  return rows.flatMap((row, index) => [...faults[index], ...offStart(row), ...outside(row), ...cut(row), ...touching(row)].map((fault) => ({ row, fault })))
 }
 
 /** What is wrong with the rows of a recorded screen: the name of the row and what. Pages with nothing of ours, such as the one for photos, have none. */
@@ -443,6 +456,16 @@ const right = {
     { id: 'c', frame: [16, 193, 370, 81.3], placement: 'centered', parts: [{ kind: 'content', frame: [56, 193, 330, 81.3] }] },
     { id: 'd', outer: 'c', frame: [56, 193, 330, 81.3], placement: 'fromTop', reason: 'row', parts: [{ kind: 'name', frame: [117, 193, 261.7, 40.7] }] },
   ] }),
+  'a tag that goes on in the next line': screen([
+    cell(100, 98, [text('集塵機', 36, 115, 50.7, 20.3), node('Text', 36, 137.3, 330, 44.7, { label: '東館二樓木工教室和陶藝教室一起用的大型器材', children: [text('東館二樓木工教室和陶藝教室一起用的大型器材', 40, 139.3, 322, 40.7)] })]),
+  ], { rows: [{ frame: [36, 115, 330, 67], placement: 'fromTop', reason: 'row', parts: [
+    { kind: 'name', frame: [36, 115, 50.7, 20.3] }, { kind: 'tag', frame: [36, 137.3, 330, 44.7] },
+  ] }] }),
+  'a tag at the largest size': screen([
+    cell(100, 160, [text('集塵機', 36, 115, 150.3, 63.3), node('Text', 36, 180.3, 158.3, 67.3, { label: '可借用', children: [text('可借用', 40, 182.3, 150.3, 63.3)] })]),
+  ], { id: 'largest', rows: [{ frame: [36, 115, 330, 132.6], placement: 'stacked', reason: 'size', parts: [
+    { kind: 'name', frame: [36, 115, 150.3, 63.3] }, { kind: 'tag', frame: [36, 180.3, 158.3, 67.3] },
+  ] }] }),
   // A number, and below it a line of two texts.
   'three lines': screen([
     cell(100, 98.7, [image('', 36, 115, 45, 45), text('驗證碼沒有收到', 97, 115, 118, 20.3), text('MEM-128', 97, 139.3, 66.3, 18), text('2人', 97, 159.7, 25, 18), text('後天', 130, 159.7, 30, 18)]),
@@ -519,6 +542,8 @@ function breakGroups(problems) {
     ['a line before its row', 'outside of a list', ({ rows }) => { rows[0].parts[2].frame[0] = 30 }, 600, '「note」超出這一列 6', '「text」沒有對齊名字的開頭，太前面 46'],
     ['a line that begins behind the name', 'a line below', ({ system }) => { system.children.at(-1).frame[0] = 123 }, 156.3, '分隔線沒有對齊名字的開頭，太後面 20'],
     ['a time right beside a switch', 'something to touch', ({ system }) => { system.children[0].children[0].children[0].children[0].frame[2] = 266 }, 100, '「歸還提醒」貼著開關，只離 1，iOS 是 8'],
+    ['a tag that ends in …', 'a tag that goes on in the next line', ({ system }) => { system.children[0].children[0].children[0].children[1].frame[3] = 24.3 }, 100, '「東館二樓木工教室和陶藝教」沒有寫完'],
+    ['a large tag that ends in …', 'a tag at the largest size', ({ system }) => { all(system).filter(({ label }) => label === '可借用').forEach(({ frame }) => { frame[2] -= 30 }) }, 100, '「可借用」沒有寫完'],
     ['a row that says the other thing', 'from the top', (one) => { one.rows = [{ frame: [36, 229, 308, 43], placement: 'centered', parts: [] }] }, 214.3, '寫成置中'],
   ]
   for (const [what, name, change, y, ...wanted] of cases) {

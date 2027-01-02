@@ -50,7 +50,7 @@
 
 | 東西 | iOS 的來源 | 值 |
 |---|---|---|
-| 圖、標題、那一句話和按鈕的位置 | 「提醒事項」問通知之前的那一頁；實測：permission-title-height、permission-title-top、permission-title-sentence、permission-title-middle、permission-button-width、permission-button-below、permission-button-width-duo | 圖在上面；`title` 粗體從面板的 48% 開始，矮的面板（打開的 iPhone Duo）從 46.5%，一行高 34；灰色的 `title2` 在它下面 4；兩個都離中線 0，左右至少留 72，「提醒事項」的那一句在三種面板上各折幾行都對得上；按鈕寬 326，寬的面板（iPad、打開的 iPhone Duo）是 360，離面板的下緣 38 |
+| 圖、標題、那一句話和按鈕的位置 | 「提醒事項」問通知之前的那一頁；實測：permission-title-height、permission-title-top、permission-title-sentence、permission-title-middle、permission-button-width、permission-button-below、permission-button-width-duo | 圖在上面；`title` 粗體從面板的 48% 開始，矮的面板（打開的 iPhone Duo）從 46.5%，一行高 34；灰色的 `title2` 在它下面 4；兩個都離中線 0；按鈕寬 326，寬的面板（iPad、打開的 iPhone Duo）是 360，離面板的下緣 38 |
 | 最大字級的按鈕 | 同一頁，換到 iOS 27.3 以前量的；27.3 的最大字級，三種裝置各試了幾次，這一頁都沒有出現；實測：permission-sentence-button | 圖一樣占面板的 44%，按鈕跟在那一句話後面 16，一起捲動。一打開可能還看不到按鈕，iOS 也一樣，往上捲就看得到 |
 
 ## 不是 iOS 給的
@@ -58,6 +58,7 @@
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
 | 問之前的說明畫面 | 只有一顆「繼續」，不能往下拉關掉 | 有：面板可以往下拉關掉 | 看完一定要到系統的對話框，由人在那裡決定 | Apple 規範：[Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy)「don’t provide a way for people to leave the screen or window without viewing the system alert」；測試：testExplanationStays |
+| 標題和那一句的左右 | 至少留 72 | 有：看得出最多留 74.8（「提醒事項」的那一句，最長的一行 252.3，面板 402），看不出最少：短的字 iOS 會讓每一行一樣長 | 同一句話在三種面板上折成一樣多行 | 從 iOS 推導：`permission-notifications`；測試：testSentenceHasItsRoom；位置：跟「提醒事項」一樣，在圖的下面、對中間（`permission-notifications`） |
 | iPad 的面板多大 | 系統給每個 `.sheet` 的大小，寬580，標題從 46.5% 開始 | 有：「提醒事項」把自己的這一頁設成 624×840，標題從 48% 開始 | 跟同一個 app 別的面板一樣大；字放大到放不下，就往上捲 | Apple 規範：[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)「Each style uses a default size for the sheet, centering its content on top of a dimmed background view and providing a consistent experience.」；畫面：`permission-notifications`；位置：由系統放在螢幕中間 |
 
 ## 參考

@@ -330,6 +330,7 @@ enum WelcomeMetrics {
     static let titleToSentence: CGFloat = 4
     /// The same in every sheet. The sentence of Reminders has three lines in one of 402 and two in those of 624 and 653,
     /// as with 72. Its width, 252 and 378, is not the room that it has: iOS makes the lines of a short text equally long.
+    /// So iOS says only that it is not more than 74.8: PermissionRequest.spec.md, 不是 iOS 給的.
     static let sentenceEdge: CGFloat = 72
     /// At the largest sizes of text, where the button follows the sentence: `permission-sentence-button`.
     static let sentenceToButton: CGFloat = 16

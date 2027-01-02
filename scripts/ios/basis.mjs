@@ -91,7 +91,7 @@ function doubt(text, pages) {
   const proofs = [...text.matchAll(/(實測|測試|(?<!的)畫面)：\s*`?([\w.-]+`?(?:、`?[\w.-]+`?)*)/g)]
     .flatMap(([, kind, list]) => list.replaceAll('`', '').split('、').map((name) => ({ kind, name })))
   const unknown = proofs.find(({ kind, name }) => !{ 實測: hasMeasure, 測試: hasTest, 畫面: hasScreen }[kind](name))
-  if (unknown) return `沒有 ${unknown.name} 這個${{ 實測: '量法', 測試: ' UI 測試', 畫面: ' Apple 的畫面' }[unknown.kind]}`
+  if (unknown) return `沒有 ${unknown.name} 這個${{ 實測: '量法', 測試: '測試', 畫面: ' Apple 的畫面' }[unknown.kind]}`
   const own = /使用者：([^；。，|（]+)/.exec(text)?.[1].trim()
   if (own && !allowedByUser.some((one) => own.startsWith(one))) return `使用者沒有說過「${own}」可以客製化`
   if (own || proofs.length > 0) return
@@ -494,8 +494,8 @@ function selftest() {
     ['another page', table('| 名稱 | [一行](https://example.com/apple.com/) |'), 9, '沒有依據'],
     ['a measure', table('| 名稱 | 離邊 16，實測：example-nothing |'), 9, '沒有 example-nothing 這個量法'],
     ['one of two measures', table(`| 名稱 | 離邊 16，實測：${known.measure}、example-nothing |`), 9, '沒有 example-nothing 這個量法'],
-    ['a test', table('| 名稱 | 點了打開，測試：testNothing |'), 9, '沒有 testNothing 這個 UI 測試'],
-    ['a wrong name under a link', table('| 名稱 | 測試：testNothing |', `照 ${link}：`), 9, '沒有 testNothing 這個 UI 測試'],
+    ['a test', table('| 名稱 | 點了打開，測試：testNothing |'), 9, '沒有 testNothing 這個測試'],
+    ['a wrong name under a link', table('| 名稱 | 測試：testNothing |', `照 ${link}：`), 9, '沒有 testNothing 這個測試'],
     ['a screen', table('| 名稱 | 看 `calendar-nothing` |'), 9, '沒有依據'],
     ['a screen of ours', table(`| 名稱 | 看 \`${known.example}\` |`), 9, '沒有依據'],
     ['seen on another device', table(`| 名稱 | iPad 上只有一行（\`${known.walk}\`） |`), 9, `說的是 iPad，${known.walk} 不是在那裡拿的`],
