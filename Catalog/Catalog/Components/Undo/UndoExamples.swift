@@ -43,7 +43,7 @@ private struct Favorites: View {
                 }
             }
             Tab("借用中", systemImage: "shippingbox") {}
-            Tab("我的", systemImage: "person") {}
+            Tab("我的", systemImage: "person.crop.circle") {}
         }
         .onAppear { remove(["projector"]) }
     }

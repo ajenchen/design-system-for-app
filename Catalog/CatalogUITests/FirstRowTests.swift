@@ -117,6 +117,41 @@ final class FirstRowTests: XCTestCase {
         XCTAssertFalse(deleted.exists, "What was deleted for good is back")
     }
 
+    /// The same report is marked and then deleted, in the list and on its own page. Nothing is left to take back.
+    func testNothingIsLeftOfWhatWasMarkedAndDeleted() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["ipad"], iphone: false)
+        let recorder = try ScreenRecorder("list-reports-marked-and-deleted", scene: "List/reports"), app = recorder.app
+        for onItsPage in [false, true] {
+            try recorder.restart()
+            let row = app.row("大門關不緊"), undo = app.buttons["還原標示"].firstMatch
+            func choose(_ button: String) {
+                app.buttons["編輯"].firstMatch.tap()
+                row.tap()
+                XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
+                app.buttons[button].firstMatch.tap()
+            }
+            XCTAssertTrue(row.waitForExistence(timeout: 20), app.debugDescription)
+            choose("標示為已處理")
+            XCTAssertTrue(undo.waitForExistence(timeout: 5), app.debugDescription)
+            if onItsPage {
+                row.tap()
+                let delete = app.buttons["刪除通報"].firstMatch
+                XCTAssertTrue(delete.waitForExistence(timeout: 5), app.debugDescription)
+                delete.tap()
+                XCTAssertTrue(app.staticTexts["要刪除這筆通報嗎？"].waitForExistence(timeout: 5), app.debugDescription)
+                app.buttons.matching(NSPredicate(format: "label == '刪除通報'")).onTop.tap()
+            } else {
+                choose("刪除")
+                XCTAssertTrue(app.staticTexts["要刪除1件通報嗎？"].waitForExistence(timeout: 5), app.debugDescription)
+                app.buttons.matching(NSPredicate(format: "label == '刪除'")).onTop.tap()
+            }
+            XCTAssertTrue(row.waitForNonExistence(timeout: 5), app.debugDescription)
+            let grey = app.buttons["還原"].firstMatch
+            XCTAssertTrue(grey.waitForExistence(timeout: 5), "On its page: \(onItsPage). \(app.debugDescription)")
+            XCTAssertFalse(grey.isEnabled, "On its page: \(onItsPage). There is nothing to take back")
+        }
+    }
+
     private func fold(_ recorder: ScreenRecorder, around page: XCUIElement) throws {
         let app = recorder.app
         // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.

@@ -9,8 +9,9 @@ import SwiftUI
 ///         .undoButton($undos)
 ///
 ///     undos.run("移除") { $items.remove([item.id]) }
+///     undos.run("標示") { $items.set(\.status, to: .done, of: chosen) }
 ///
-/// What is more than a removal from a list does it, and returns what takes it back:
+/// Anything else is done in the braces, which return what takes it back:
 ///
 ///     undos.run("歸還") {
 ///         let before = loan
@@ -21,14 +22,12 @@ public struct Undos {
     struct Step {
         let id = UUID()
         let name: String
-        let action: @MainActor () -> (@MainActor () -> Void)?
-        var takeBack: @MainActor () -> Void
+        let action: @MainActor () -> TakingBack?
+        var back: TakingBack
     }
 
-    private(set) var done: [Step] = []
-    private(set) var undone: [Step] = []
-
-    var isEmpty: Bool { done.isEmpty && undone.isEmpty }
+    private var done: [Step] = []
+    private var undone: [Step] = []
 
     public init() {}
 
@@ -49,38 +48,95 @@ public struct Undos {
     @MainActor
     @_disfavoredOverload
     public mutating func run(_ name: String, action: @escaping @MainActor () -> (@MainActor () -> Void)?) {
-        guard let takeBack = action() else { return }
-        done.append(Step(name: name, action: action, takeBack: takeBack))
+        run(name) { action().map { TakingBack(act: $0) } }
+    }
+
+    /// For what a list does itself: `$items.remove(…)`, `$items.set(…)`.
+    @MainActor
+    public mutating func run(_ name: LocalizedStringResource, action: @escaping @MainActor () -> TakingBack?) {
+        run(String(localized: name), action: action)
+    }
+
+    @MainActor
+    @_disfavoredOverload
+    public mutating func run(_ name: String, action: @escaping @MainActor () -> TakingBack?) {
+        guard let back = action() else { return }
+        done.append(Step(name: name, action: action, back: back))
         // As in UndoManager: "as soon as a new undo operation is registered, any existing redo stack is cleared",
         // https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/UndoManager.html
         undone = []
     }
 
+    /// What is taken back next. Something that is gone for good in the meantime has nothing left to take back.
+    @MainActor var next: Step? { done.last { $0.back.isPossible() } }
+    @MainActor var nextAgain: Step? { undone.last { $0.back.isPossibleAgain() } }
+
     @MainActor
     mutating func takeBackLast() {
-        guard let step = done.popLast() else { return }
-        step.takeBack()
+        guard let index = done.lastIndex(where: { $0.back.isPossible() }) else { return }
+        let step = done[index]
+        done.removeSubrange(index...)
+        step.back.act()
         undone.append(step)
     }
 
     @MainActor
     mutating func doAgain() {
-        guard var step = undone.popLast(), let takeBack = step.action() else { return }
-        step.takeBack = takeBack
+        guard let index = undone.lastIndex(where: { $0.back.isPossibleAgain() }) else { return }
+        var step = undone[index]
+        undone.removeSubrange(index...)
+        guard let back = step.action() else { return }
+        step.back = back
         done.append(step)
     }
 }
 
+/// What takes back a change of a list, and whether what was changed is still there.
+public struct TakingBack {
+    let act: @MainActor () -> Void
+    var isPossible: @MainActor () -> Bool = { true }
+    var isPossibleAgain: @MainActor () -> Bool = { true }
+}
+
+@MainActor
 public extension Binding {
-    /// Takes something out of a list, for `Undos.run`.
-    ///
-    /// - Returns: What puts it back and changes nothing else, or `nil` where none of it is in the list.
-    @MainActor
-    func remove<Item: Identifiable>(_ ids: some Collection<Item.ID>) -> (@MainActor () -> Void)? where Value == [Item] {
+    /// Takes something out of a list, for `Undos.run`. Taken back, it comes back and nothing else changes.
+    func remove<Item: Identifiable>(_ ids: some Collection<Item.ID>) -> TakingBack? where Value == [Item] {
         let before = wrappedValue, gone = Set(before.map(\.id)).intersection(ids)
         guard !gone.isEmpty else { return nil }
         withAnimation { wrappedValue.removeAll { gone.contains($0.id) } }
-        return { withAnimation { wrappedValue.putBack(gone, from: before) } }
+        return TakingBack {
+            withAnimation { wrappedValue.putBack(gone, from: before) }
+        } isPossible: {
+            !gone.isSubset(of: wrappedValue.map(\.id))
+        } isPossibleAgain: {
+            wrappedValue.contains { gone.contains($0.id) }
+        }
+    }
+
+    /// Changes the same of several things in a list, for `Undos.run`. Taken back, each one that is still there and was not
+    /// changed again is as it was.
+    func set<Item: Identifiable, Part: Equatable>(
+        _ part: WritableKeyPath<Item, Part>, to new: Part, of ids: some Collection<Item.ID>
+    ) -> TakingBack? where Value == [Item] {
+        let changed = wrappedValue.filter { ids.contains($0.id) && $0[keyPath: part] != new }
+        let before = Dictionary(changed.map { ($0.id, $0[keyPath: part]) }) { first, _ in first }
+        guard !before.isEmpty else { return nil }
+        func change(where now: (Part) -> Bool, to value: (Part) -> Part) {
+            var items = wrappedValue
+            for index in items.indices where now(items[index][keyPath: part]) {
+                if let old = before[items[index].id] { items[index][keyPath: part] = value(old) }
+            }
+            withAnimation { wrappedValue = items }
+        }
+        change { _ in true } to: { _ in new }
+        return TakingBack {
+            change { $0 == new } to: { $0 }
+        } isPossible: {
+            wrappedValue.contains { before[$0.id] != nil && $0[keyPath: part] == new }
+        } isPossibleAgain: {
+            wrappedValue.contains { before[$0.id] != nil && $0[keyPath: part] != new }
+        }
     }
 }
 

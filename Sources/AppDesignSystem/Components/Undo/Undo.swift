@@ -26,22 +26,23 @@ public extension View {
 
 private struct UndoButton: ToolbarContent {
     @Binding var undos: Undos
+    let next: Undos.Step?
     let stays: Bool
 
     var body: some ToolbarContent {
-        if stays || !undos.done.isEmpty {
+        if stays || next != nil {
             ToolbarItem(placement: .topBarTrailing) {
                 // Not `undoManager.undo()`: two pages side by side share the one of their window, and the button of one
                 // would take back what was done on the other.
                 Button(name, systemImage: "arrow.uturn.backward") { undos.takeBackLast() }
-                    .disabled(undos.done.isEmpty)
+                    .disabled(next == nil)
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
     }
 
     private var name: String {
-        undos.done.last.map { word("還原\($0.name)", in: "Undo") } ?? word("還原", in: "Undo")
+        next.map { word("還原\($0.name)", in: "Undo") } ?? word("還原", in: "Undo")
     }
 }
 
@@ -53,17 +54,26 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     }
 
     @Binding var undos: Undos
-    @ToolbarContentBuilder let bar: (UndoButton) -> Bar
+    /// Asked in the body of the page, which is drawn again when something that it shows is gone.
+    let next: Undos.Step?
+    let nextAgain: Undos.Step?
+    let bar: (UndoButton) -> Bar
     /// Something could be taken back since somebody came to this page.
     @State private var hadUndo = false
     @State private var page = Page()
     @Environment(\.undoManager) private var undoManager
 
+    init(undos: Binding<Undos>, @ToolbarContentBuilder bar: @escaping (UndoButton) -> Bar) {
+        _undos = undos
+        (next, nextAgain) = (undos.wrappedValue.next, undos.wrappedValue.nextAgain)
+        self.bar = bar
+    }
+
     func body(content: Content) -> some View {
         content
-            .toolbar { bar(UndoButton(undos: $undos, stays: hadUndo)) }
+            .toolbar { bar(UndoButton(undos: $undos, next: next, stays: hadUndo)) }
             .searchPresentationToolbarBehavior(.avoidHidingContent)
-            .background { ShakeListener(hasUndo: !undos.isEmpty).accessibilityHidden(true) }
+            .background { ShakeListener(hasUndo: next != nil || nextAgain != nil).accessibilityHidden(true) }
             .onAppear {
                 page.isShown = true
                 offer()
@@ -73,7 +83,7 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
                 hadUndo = false
                 offer()
             }
-            .onChange(of: [undos.done.last?.id, undos.undone.last?.id]) { offer() }
+            .onChange(of: [next?.id, nextAgain?.id]) { offer() }
             .onChange(of: undoManager) { before, _ in
                 before?.removeAllActions(withTarget: page)
                 offer()
@@ -83,13 +93,11 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     private func offer() {
         undoManager?.removeAllActions(withTarget: page)
         guard page.isShown else { return }
-        if !undos.done.isEmpty { hadUndo = true }
-        if let step = undos.done.last {
-            undoManager?.offerUndo(step.name, of: page) { undos.takeBackLast() }
+        if let next {
+            hadUndo = true
+            undoManager?.offerUndo(next.name, of: page) { undos.takeBackLast() }
         }
-        if let step = undos.undone.last {
-            undoManager?.offerRedo(step.name, of: page) { undos.doAgain() }
-        }
+        if let nextAgain { undoManager?.offerRedo(nextAgain.name, of: page) { undos.doAgain() } }
     }
 }
 

@@ -27,8 +27,9 @@ List { … }
         ToolbarItem(placement: .topBarTrailing) { ShareLink(item: link) }
     }
 
-// 從清單移除
+// 從清單移除，或把幾筆改成一樣的
 undos.run("移除") { $items.remove([item.id]) }
+undos.run("標示") { $items.set(\.status, to: .done, of: chosen) }
 
 // 別的事：做完以後，用 return 交出怎麼收回
 undos.run("歸還") {
@@ -43,7 +44,8 @@ undos.run("歸還") {
 - 寫在做完以後人看著的那一頁。動作做完會回到上一頁，就寫在上一頁，兩頁共用同一個值；面板關掉才看得到的，等面板關了再加。
 - 做一件加一件，按一次還原最後一件，[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)：「Let people undo multiple times. Avoid placing unnecessary limits on the number of times people can undo or redo」；測試：testOneAfterTheOther。
 - `run` 馬上做，重做時再做一次，所以要記的舊值（`before`）寫在大括號裡。什麼都沒變就 `return nil`，不算一件；測試：testDoingAgainChangesNothingElse。
-- 收回和重做都只動那一件：後來又加的、排的、改的都留著，不把整份換回舊的（`items = before`）。`$items.remove` 收回時只放回移除的那幾個，跟 [registerUndo](https://developer.apple.com/documentation/foundation/undomanager/registerundo(withtarget:handler:)) 的例子一樣：「register an undo operation that adds an element back into a mutable array」；測試：testOnlyWhatWasTakenOutComesBack、testDoingAgainChangesNothingElse。
+- 收回和重做都只動那一件：後來又加的、排的、改的都留著，不把整份換回舊的（`items = before`）。`$items.remove` 收回時只放回移除的那幾個，`$items.set` 只改回還在、也沒有再改過的那幾筆，跟 [registerUndo](https://developer.apple.com/documentation/foundation/undomanager/registerundo(withtarget:handler:)) 的例子一樣：「register an undo operation that adds an element back into a mutable array」；測試：testOnlyWhatWasTakenOutComesBack、testDoingAgainChangesNothingElse、testWhatWasChangedAgainStays。
+- 那一步動過的東西後來都刪掉了，就沒有東西可以收回，也不能重做：按鈕換成再前面的一步，前面也沒有就變灰。自己寫 `return` 的那一種不知道東西還在不在，東西沒了就把 `undos` 換成新的 `Undos()`；測試：testNothingIsTakenBackThatIsGone、testNothingIsLeftOfWhatWasMarkedAndDeleted。
 - 放回原來上面那一個的後面；上面的都不在了，就放在原來那些的最前面。從 iOS 推導：[UndoManager](https://developer.apple.com/documentation/foundation/undomanager)「revert to the state of the last undo operation」；測試：testSortedRowsStayWhenOthersComeBack。
 - 收回以後可以重做，不用另外寫：三指往右滑（[使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph1a9cae52c/ios)：「重做最後的編輯：用三根手指向右滑動」）、⇧⌘Z、搖一搖。收回以後又做了別的事，就不能再重做，跟 iOS 一樣，[Undo Manager](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/UndoArchitecture/Articles/UndoManager.html)：「as soon as a new undo operation is registered, any existing redo stack is cleared」；測試：testIOSTakesBackAndDoesAgain、testTakingBackWithoutTheButton。
 - 放在那一頁的 `@State`，頁面關掉就一起沒有了，跟「備忘錄」一樣（[使用手冊](https://support.apple.com/118442)，最上面引的那一段）。

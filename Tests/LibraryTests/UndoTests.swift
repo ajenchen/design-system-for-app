@@ -20,6 +20,10 @@ final class UndoTests: XCTestCase {
         init(_ names: String) { things = UndoTests.list(names) }
 
         func remove(_ id: String) { undos.run("移除\(id)") { Bindable(self).things.remove([id]) } }
+
+        func mark(_ names: String) {
+            undos.run("標示") { Bindable(self).things.set(\.note, to: "好了", of: names.map { String($0) }) }
+        }
     }
 
     private struct Page: View {
@@ -74,10 +78,49 @@ final class UndoTests: XCTestCase {
         XCTAssertEqual(model.things[1].note, "寫過的")
 
         model.remove("無")
-        XCTAssertEqual(model.undos.undone.count, 1, "Nothing was removed, so what was taken back can still be done again")
+        XCTAssertEqual(model.undos.nextAgain?.name, "移除乙", "Nothing was removed, so the other one can still be done again")
+        model.remove("甲")
+        XCTAssertNil(model.undos.nextAgain, "Something else was done")
+    }
+
+    /// Somebody marks things and then deletes them for good. What is left of a step is taken back, and a step of which
+    /// nothing is left is passed over, in both directions.
+    func testNothingIsTakenBackThatIsGone() {
+        let model = Model("甲乙丙丁")
+        func note(_ id: String) -> String? { model.things.first { $0.id == id }?.note }
+        model.remove("丁")
+        model.mark("乙丙")
         model.things.removeAll { $0.id == "乙" }
+        XCTAssertEqual(model.undos.next?.name, "標示", "丙 is still marked")
+        model.undos.takeBackLast()
+        XCTAssertEqual(note("丙"), "")
+        XCTAssertEqual(model.names, "甲丙", "What is gone for good came back")
         model.undos.doAgain()
-        XCTAssertTrue(model.undos.isEmpty, "It is gone for good, so there is nothing to do again and nothing to take back")
+        XCTAssertEqual(note("丙"), "好了")
+
+        model.things.removeAll { $0.id == "丙" }
+        XCTAssertEqual(model.undos.next?.name, "移除丁", "Nothing that was marked is left")
+        model.undos.takeBackLast()
+        XCTAssertEqual(model.names, "甲丁")
+        XCTAssertNil(model.undos.next)
+
+        model.things.removeAll { $0.id == "丁" }
+        XCTAssertNil(model.undos.nextAgain, "It is gone, so it cannot be removed again")
+        model.undos.doAgain()
+        XCTAssertEqual(model.names, "甲")
+    }
+
+    /// What was changed again after a step is no longer about that step.
+    func testWhatWasChangedAgainStays() {
+        let model = Model("甲乙")
+        model.mark("甲乙")
+        model.things[0].note = "後來寫的"
+        model.undos.takeBackLast()
+        XCTAssertEqual(model.things.map(\.note), ["後來寫的", ""])
+        model.mark("甲")
+        model.mark("甲")
+        model.undos.takeBackLast()
+        XCTAssertEqual(model.things[0].note, "後來寫的", "The second time nothing changed, so it is no step")
     }
 
     /// ⌘Z, a shake and three fingers ask the undo manager of the window. It knows what the button would take back, and
@@ -96,6 +139,8 @@ final class UndoTests: XCTestCase {
             ("iOS takes it back once more", { iOS.undo() }, "甲丙丁", "移除乙", "移除丙"),
             ("something else is removed", { model.remove("丁") }, "甲丙", "移除丁", ""),
             ("iOS has nothing to do again", { iOS.redo() }, "甲丙", "移除丁", ""),
+            ("another one is marked", { model.mark("丙") }, "甲丙", "標示", ""),
+            ("it is deleted for good", { model.things.removeLast() }, "甲", "移除丁", ""),
         ]
         for step in steps {
             step.act()
