@@ -132,6 +132,15 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     }
 
     private func offer() {
+        if let undoManager, undoManager.isUndoing || undoManager.isRedoing || undoManager.groupingLevel > 0 {
+            UndoWay.tell("offer INSIDE, undoing \(undoManager.isUndoing), redoing \(undoManager.isRedoing), level \(undoManager.groupingLevel)")
+            UndoWay.tellWhere(Thread.callStackSymbols)
+            if UndoWay.way == .afterwards, undoManager.isUndoing || undoManager.isRedoing {
+                Task { offer() }
+                return
+            }
+        }
+        UndoWay.tell("offer: take back \(next?.name ?? "-"), again \(nextAgain?.name ?? "-")")
         page.undos = undos
         undoManager?.removeAllActions(withTarget: page)
         guard page.isShown else { return }
@@ -141,9 +150,35 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
     }
 }
 
+/// Temporary, for `UndoTrial`.
+@MainActor
+enum UndoWay {
+    enum Way: String, CaseIterable { case asItIs, afterwards, actionLater, groupOfIOS, answers }
+
+    static var way = Way.asItIs
+    static var tells = false
+
+    static func tell(_ what: String) { if tells { print("UNDOTRIAL \(way.rawValue) \(what)") } }
+
+    static func tellWhere(_ stack: [String]) {
+        for line in stack.prefix(45) { tell("  at " + line.prefix(220)) }
+    }
+
+    static func run(_ action: @escaping @MainActor () -> Void) {
+        tell("its action runs")
+        if way == .actionLater { Task { action() } } else { action() }
+        tell("its action has run")
+    }
+}
+
 private extension UndoManager {
     func offerUndo(_ name: String, of page: AnyObject, action: @escaping @MainActor () -> Void) {
-        register(name) { registerUndo(withTarget: page) { _ in action() } }
+        register(name) {
+            registerUndo(withTarget: page) { page in
+                UndoWay.run(action)
+                if UndoWay.way == .answers { self.registerUndo(withTarget: page) { _ in } }
+            }
+        }
     }
 
     /// iOS does something again only after it has taken it back itself, and here the button may have done that. What is
@@ -153,7 +188,12 @@ private extension UndoManager {
         // Inside a group that somebody else has begun and not ended, `undo()` would end the app.
         guard groupingLevel < 2 else { return }
         register(name) {
-            registerUndo(withTarget: page) { page in self.registerUndo(withTarget: page) { _ in action() } }
+            registerUndo(withTarget: page) { page in
+                self.registerUndo(withTarget: page) { page in
+                    UndoWay.run(action)
+                    if UndoWay.way == .answers { self.registerUndo(withTarget: page) { _ in } }
+                }
+            }
         }
         undo()
     }
@@ -161,6 +201,12 @@ private extension UndoManager {
     /// In a group of its own: iOS takes back at once whatever was registered at the same moment, on two pages side by side too.
     private func register(_ name: String, _ registration: () -> Void) {
         if groupingLevel == 1 { endUndoGrouping() }
+        if UndoWay.way == .groupOfIOS {
+            registration()
+            setActionName(name)
+            if groupingLevel == 1 { endUndoGrouping() }
+            return
+        }
         let before = groupsByEvent
         groupsByEvent = false
         beginUndoGrouping()
