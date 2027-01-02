@@ -51,13 +51,13 @@ Section { TipView(reminderTip).tipBackground(Color.clear).listRowInsets(EdgeInse
 Button("選取件地點", systemImage: "mappin.and.ellipse") { … filterTip.invalidate(reason: .actionPerformed) }
     .popoverTip(filterTip)
 
-// 標題列上只有圖示的按鈕
-Button { … } label: { Image(systemName: "mappin.and.ellipse") }
-    .accessibilityLabel("選取件地點")
-    .popoverTip(filterTip)
+// 標題列的按鈕：掛在圖示上
+Button { … } label: {
+    Label { Text("選取件地點") } icon: { Image(systemName: "mappin.and.ellipse").popoverTip(filterTip) }
+}
 ```
 
-- 標題列上只有圖示的按鈕，圖示寫成 `Image`。寫成 `Button(_:systemImage:)`，iOS 27.3 不顯示提示，也不報錯。測試：testTipPointsAtTitleBarButton。
+- 標題列的按鈕，提示掛在圖示上。掛在 `Button(_:systemImage:)` 上，iOS 27.3 不顯示提示，也不報錯。名稱照樣寫，收進「更多」時才有字（[Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「Check that each toolbar and tab bar item that isn’t text-only has both an icon and a title.」）。測試：testTipPointsAtTitleBarButton。
 - 一定要有條件（`rules`）：借過東西的人才需要知道提醒，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「Define rules to help ensure your tips reach the intended audience」。
 - 人做了那件事，就用 `invalidate(reason: .actionPerformed)` 收掉，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「people who’ve already used a feature won’t appreciate viewing a tip that describes it」。
 - 有好幾則時設定多久出現一次，`.displayFrequency(.daily)`，[Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)：「for example, once every 24 hours」。
