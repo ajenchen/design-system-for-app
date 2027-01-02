@@ -67,6 +67,11 @@ struct Picture {
         return luminance(ground) < 0.18
     }
 
+    /// Whether something there has a colour, and not only black, white and grey.
+    func isColored(in frame: CGRect) -> Bool {
+        colors(in: frame).contains { color, pixels in pixels > 2 && Int(color.max() ?? 0) - Int(color.min() ?? 0) > 80 }
+    }
+
     /// How many pixels have each colour.
     private func colors(in frame: CGRect) -> [[UInt8]: Int] {
         let columns = max(0, Int(frame.minX * scale))..<min(width, Int(frame.maxX * scale))

@@ -29,21 +29,14 @@ final class FirstRowTests: XCTestCase {
         try skipUnlessWanted("list-middle", in: "List", devices: ["ipad", "duo"], iphone: false)
         let app = try ScreenRecorder("list-middle-group", scene: "List/middle").app
         expectFirstRow(in: app)
-        // The tag of a row in the list says the same. A row with nothing but its name is a button without a text in it.
-        let group = app.collectionViews["側邊欄"].cells.containing(NSPredicate(format: "label == %@", "借出中")).firstMatch
-        if !group.exists || !group.isHittable {
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "側邊欄")).firstMatch.tap()
-        }
-        XCTAssertTrue(group.waitForExistence(timeout: 10), app.debugDescription)
-        // The column slides over the list.
-        pause(1)
-        group.tap()
+        choose(group: "借出中", in: app)
         XCTAssertTrue(app.staticTexts["未選取器材"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(hoursOfFirst(in: app).exists, "What was open is still there")
     }
 
     /// When choosing is over iOS empties the selection. Nobody has closed the page beside the list: it stays, and its row
-    /// is marked again. Where the list is alone, it stays too.
+    /// is marked again. Where the list is alone, it stays too. Another group ends the choosing, because nobody sees any more
+    /// what they chose. And what opened by itself is unread until somebody taps it.
     func testOpenRowStaysWhenChoosingIsOver() throws {
         try skipUnlessWanted("list-reports", in: "List", devices: ["ipad", "duo"])
         let recorder = try ScreenRecorder("list-reports-chosen", scene: "List/reports"), app = recorder.app
@@ -51,6 +44,7 @@ final class FirstRowTests: XCTestCase {
         let page = app.staticTexts["水滴在小說那一排的書架上，先用水桶接著。"].firstMatch
         let edit = app.buttons["編輯"].firstMatch
         XCTAssertTrue((device == "iphone" ? edit : page).waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(isUnread("冷氣在滴水", in: app), "It opened by itself, and nobody has read it")
         edit.tap()
         app.row("大門關不緊").tap()
         XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
@@ -65,7 +59,20 @@ final class FirstRowTests: XCTestCase {
         let isMarked = NSPredicate(format: "isSelected == true")
         let marked = XCTNSPredicateExpectation(predicate: isMarked, object: app.row("冷氣在滴水"))
         XCTAssertEqual(XCTWaiter().wait(for: [marked], timeout: 10), .completed, "The row of the open page is not marked")
-        guard device == "duo" else { return }
+        if device == "duo" { try fold(recorder, around: page) }
+        app.row("樓梯的燈一直閃").tap()
+        XCTAssertTrue(becomesTrue { !isUnread("樓梯的燈一直閃", in: app) }, "Somebody has opened it")
+        XCTAssertEqual(isUnread("冷氣在滴水", in: app), device == "ipad", "Only on the iPad nobody has tapped it")
+        edit.tap()
+        app.row("水管漏水").tap()
+        XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
+        choose(group: "處理中", in: app)
+        XCTAssertTrue(app.navigationBars["處理中"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["標示為已處理"].exists, "Somebody can change what they no longer see")
+    }
+
+    private func fold(_ recorder: ScreenRecorder, around page: XCUIElement) throws {
+        let app = recorder.app
         // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
         let row = app.row("冷氣在滴水")
         try recorder.turnHinge(to: 0)
@@ -75,6 +82,22 @@ final class FirstRowTests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
         for angle in [180.0, 0, 180] { try recorder.turnHinge(to: angle) }
         XCTAssertTrue(page.exists, "The page that was chosen is gone")
+    }
+
+    private func isUnread(_ name: String, in app: XCUIApplication) -> Bool {
+        app.row(name).descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '未讀'")).firstMatch.exists
+    }
+
+    /// In the first of three columns, which slides over the list.
+    private func choose(group name: String, in app: XCUIApplication) {
+        // The tag of a row in the list says the same. A row with nothing but its name is a button without a text in it.
+        let group = app.collectionViews["側邊欄"].cells.containing(NSPredicate(format: "label == %@", name)).firstMatch
+        if !group.exists || !group.isHittable {
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "側邊欄")).firstMatch.tap()
+        }
+        XCTAssertTrue(group.waitForExistence(timeout: 10), app.debugDescription)
+        pause(1)
+        group.tap()
     }
 
     /// When people can fetch the first one. Only its own page says so.

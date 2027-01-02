@@ -152,3 +152,29 @@ struct SwipeAtLargestText: View {
         }
     }
 }
+
+/// Which of several chosen rows hears that iOS has made its ground blue. A list does that in a column beside others.
+struct ChosenRows: View {
+    private struct Row: View {
+        let name: String
+        @Environment(\.backgroundProminence) private var prominence
+
+        var body: some View { LabeledContent(name, value: prominence == .increased ? "底色深" : "底色淺") }
+    }
+
+    @State private var chosen: Set<Equipment.ID> = []
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: .constant(.doubleColumn)) {
+            List { Text("全部") }
+        } content: {
+            List(selection: $chosen) {
+                ForEach(SampleData.equipment.prefix(4)) { Row(name: $0.name) }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("器材")
+        } detail: {
+            Text("已選取\(chosen.count)件")
+        }
+    }
+}

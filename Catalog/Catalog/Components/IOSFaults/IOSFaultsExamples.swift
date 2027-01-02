@@ -34,6 +34,7 @@ enum IOSFaultsExamples: ExampleSet {
         case "swipe-question": SwipeThatAsks(asksOnRow: true)
         case "swipe-question-list": SwipeThatAsks(asksOnRow: false)
         case "writing-in-title": WritingInTitle()
+        case "chosen-rows": ChosenRows()
         default: screens(id)
         }
     }
