@@ -865,9 +865,19 @@ final class TextBehaviourTests: XCTestCase {
     ) -> String {
         let editor = app.textViews["借用須知"]
         XCTAssertTrue(app.staticTexts[before].waitForExistence(timeout: 5), app.debugDescription)
-        // The first drag after a start sometimes ends without a drop, and the same words are selected again.
-        for _ in 0..<3 where kept(in: app) == before {
+        // The first drag after a start sometimes ends without a drop, and the same words are selected again. With a drop iOS
+        // forgets every step: without one the words that were typed last still go and come back.
+        for attempt in 1...3 where kept(in: app) == before {
             editor.startWriting()
+            if attempt > 1 {
+                print("drag \(attempt) of \(before.debugDescription)")
+                app.typeKey("z", modifierFlags: .command)
+                pause(0.5)
+                XCTAssertNotEqual(kept(in: app), before, "iOS dropped the words, and the app did not get them")
+                app.typeKey("z", modifierFlags: [.command, .shift])
+                pause(0.5)
+                XCTAssertEqual(kept(in: app), before)
+            }
             select()
             pause(1)
             from.press(forDuration: 1.2, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 1)
