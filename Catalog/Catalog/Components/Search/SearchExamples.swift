@@ -125,8 +125,6 @@ private struct SearchScopesBeside: View {
     @State private var isSearching = false
     @FocusState private var isTyping: Bool
     @State private var opened: Equipment.ID?
-    /// What opened by itself beside the list, until somebody taps a row.
-    @State private var unasked: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
 
@@ -173,12 +171,7 @@ private struct SearchScopesBeside: View {
     }
 
     private func openFirst() {
-        if width == .regular, opened == nil {
-            unasked = scope.found(query).first?.id
-            opened = unasked
-        } else if width == .compact, opened == unasked {
-            opened = nil
-        }
+        if width == .regular, opened == nil { opened = scope.found(query).first?.id }
     }
 
     /// The open row, as people choose it.
@@ -187,7 +180,6 @@ private struct SearchScopesBeside: View {
             // Next to the list the keyboard would cover what was just opened.
             if new != opened { isTyping = false }
             opened = new
-            unasked = nil
         }
     }
 }

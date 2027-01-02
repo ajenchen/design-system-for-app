@@ -15,8 +15,6 @@ struct EquipmentDetail: View {
     /// Whether the person waits for it, where somebody else has it. Without it, what is lent out is their own loan.
     var isQueued: Binding<Bool>?
     let update: (LoanStatus, Loan?) -> Void
-    /// As soon as somebody does something with it. A list beside the page may have opened it by itself.
-    var begin: () -> Void = {}
 
     @State private var showsForm = false
     @State private var asksToCancel = false
@@ -70,16 +68,11 @@ struct EquipmentDetail: View {
         } else if item.status == .onLoan {
             Button("歸還", action: giveBack)
         } else {
-            Button("借用") {
-                begin()
-                showsForm = true
-            }
-            .disabled(item.status == .repair)
+            Button("借用") { showsForm = true }.disabled(item.status == .repair)
         }
     }
 
     private func giveBack() {
-        begin()
         undos.run("歸還") {
             let before = loan
             update(.available, nil)
@@ -90,10 +83,7 @@ struct EquipmentDetail: View {
     /// It asks, because somebody else can take the days as soon as they are free. And it is not filled: Alert.spec.md,
     /// ItemHeader.spec.md.
     private var cancelButton: some View {
-        Button("取消預約", role: .destructive) {
-            begin()
-            asksToCancel = true
-        }
+        Button("取消預約", role: .destructive) { asksToCancel = true }
         .buttonStyle(.bordered)
         .confirmationDialog("要取消這筆預約嗎？", isPresented: $asksToCancel, titleVisibility: .visible) {
             Button("取消預約", role: .destructive) { update(.available, nil) }
@@ -103,13 +93,10 @@ struct EquipmentDetail: View {
 
 extension EquipmentDetail {
     /// - Parameter list: Where its row stands, so that what is done on the page shows there too.
-    init(
-        item: Equipment, in list: Binding<[Equipment]>, isQueued: Binding<Bool>? = nil,
-        begin: @escaping () -> Void = {}
-    ) {
+    init(item: Equipment, in list: Binding<[Equipment]>, isQueued: Binding<Bool>? = nil) {
         // A page that was pushed still has the thing as it was when somebody tapped its row.
         let now = list.wrappedValue.first { $0.id == item.id } ?? item
-        self.init(item: now, isQueued: isQueued, update: { status, loan in
+        self.init(item: now, isQueued: isQueued) { status, loan in
             guard let index = list.wrappedValue.firstIndex(where: { $0.id == item.id }) else { return }
             var new = list.wrappedValue[index]
             new.status = status
@@ -117,7 +104,7 @@ extension EquipmentDetail {
             new.dueDate = loan?.dueDate
             new.purpose = loan?.purpose ?? ""
             list.wrappedValue[index] = new
-        }, begin: begin)
+        }
     }
 }
 
@@ -126,31 +113,20 @@ struct EquipmentBesideList<Rows: View>: View {
     @ViewBuilder let list: ([Equipment], Binding<Equipment.ID?>) -> Rows
     @State private var equipment = SampleData.equipment
     @State private var open: Equipment.ID?
-    /// What opened by itself beside the list, until somebody taps a row or begins something on its page.
-    @State private var unasked: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         NavigationSplitView {
-            list(equipment, Binding { open } set: { open = $0; unasked = nil })
-                .navigationTitle("器材")
+            list(equipment, $open).navigationTitle("器材")
         } detail: {
             if let item = equipment.first(where: { $0.id == open }) {
-                EquipmentDetail(item: item, in: $equipment, begin: { unasked = nil }).id(open)
+                EquipmentDetail(item: item, in: $equipment).id(open)
             } else {
                 NoSelection("未選取器材")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list: what
-        // nobody has asked for closes there.
-        .onChange(of: width, initial: true) {
-            if width == .regular, open == nil {
-                unasked = equipment.first?.id
-                open = unasked
-            } else if width == .compact, open == unasked {
-                open = nil
-            }
-        }
+        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
+        .onChange(of: width, initial: true) { if width == .regular, open == nil { open = equipment.first?.id } }
     }
 }
 

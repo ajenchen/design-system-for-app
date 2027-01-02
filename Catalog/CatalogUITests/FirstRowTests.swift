@@ -22,14 +22,7 @@ final class FirstRowTests: XCTestCase {
         expectList(in: recorder.app)
         try recorder.turnHinge(to: 180)
         expectFirstRow(in: recorder.app)
-        // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
-        let row = recorder.app.row("三腳架"), page = hoursOfFirst(in: recorder.app)
-        try recorder.turnHinge(to: 0)
-        XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable && !page.exists }, "The page that opened by itself lies on the list")
-        row.tap()
-        XCTAssertTrue(page.waitForExistence(timeout: 10), recorder.app.debugDescription)
-        for angle in [180.0, 0] { try recorder.turnHinge(to: angle) }
-        XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page that was chosen")
+        try fold(recorder, from: "三腳架", around: hoursOfFirst(in: recorder.app))
     }
 
     /// As in Contacts, where another list has been chosen: `wide-contacts-list-chosen`.
@@ -245,6 +238,20 @@ final class FirstRowTests: XCTestCase {
         }
     }
 
+    /// Whoever chooses rows on the large display goes on with them when they fold the phone. No page lies on the list.
+    func testChoosingGoesOnOnAFoldedPhone() throws {
+        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("list-reports-choosing", scene: "List/reports"), app = recorder.app
+        let edit = app.buttons["編輯"].firstMatch, bar = app.navigationBars["已選取1件"].firstMatch, row = app.row("大門關不緊")
+        XCTAssertTrue(edit.waitForExistence(timeout: 20), app.debugDescription)
+        edit.tap()
+        row.tap()
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
+        try recorder.turnHinge(to: 0)
+        XCTAssertTrue(becomesTrue(every: 0.5) { row.isHittable }, "A page lies on the list: \(app.debugDescription)")
+        XCTAssertTrue(bar.exists, "What was chosen is no longer: \(app.debugDescription)")
+    }
+
     /// Whoever taps a row on the large display stays on its page when they fold the phone.
     func testChosenPageStaysOnAFoldedPhone() throws {
         try skipUnlessWanted("list-middle", in: "List", devices: ["duo"], iphone: false)
@@ -261,7 +268,7 @@ final class FirstRowTests: XCTestCase {
         try fold(recorder, from: "三腳架", around: page)
     }
 
-    /// Nobody has tapped the row of this page, but whoever asks to delete it has begun something there.
+    /// Whoever asks to delete what is open has the question after that too.
     func testQuestionStaysOnAFoldedPhone() throws {
         try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("list-reports-asked", scene: "List/reports"), app = recorder.app
@@ -291,14 +298,15 @@ final class FirstRowTests: XCTestCase {
         }
     }
 
-    /// The page of this row has opened by itself.
+    /// What is open stays, as in Contacts and Settings, also when it has opened by itself, as the page of this row. Behind it is
+    /// the list.
     private func fold(_ recorder: ScreenRecorder, from name: String, around page: XCUIElement) throws {
         let app = recorder.app
-        // Nobody has chosen that page, so whoever folds the phone has the list. A page that they chose stays.
         let row = app.row(name)
         try recorder.turnHinge(to: 0)
-        let isThere = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: row)
-        XCTAssertEqual(XCTWaiter().wait(for: [isThere], timeout: 10), .completed, "The page that opened by itself lies on the list")
+        XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page: \(app.debugDescription)")
+        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(becomesTrue(every: 0.5) { row.exists && row.isHittable }, "Behind the page is no list: \(app.debugDescription)")
         row.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
         for angle in [180.0, 0] { try recorder.turnHinge(to: angle) }

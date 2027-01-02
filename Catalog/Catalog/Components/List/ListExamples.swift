@@ -266,7 +266,7 @@ private struct MiddleList: View {
             }
             .navigationTitle("器材借用")
         } content: {
-            List(items, selection: row) { item in
+            List(items, selection: $open) { item in
                 NavigationLink(value: item.id) { EquipmentRow(item: item) }
             }
             .contentState(items.isEmpty ? .empty("這裡沒有器材", systemImage: "shippingbox") : .ready)
@@ -276,7 +276,7 @@ private struct MiddleList: View {
         } detail: {
             // Not `items`: what is given back leaves its group, and its page stays.
             if let item = equipment.first(where: { $0.id == open }) {
-                EquipmentDetail(item: item, in: $equipment, begin: { column = .detail }).id(open)
+                EquipmentDetail(item: item, in: $equipment).id(open)
             } else {
                 NoSelection("未選取器材")
             }
@@ -285,24 +285,14 @@ private struct MiddleList: View {
         .onChange(of: width, initial: true) {
             // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
             if width == .compact { visibility = .doubleColumn }
-            if width == .regular, open == nil {
-                open = items.first?.id
-            } else if width == .compact, column != .detail {
-                // Nobody has chosen what opened by itself, and iOS tells nobody about a tap on a row that is open.
-                open = nil
-            }
+            if width == .regular, open == nil { open = items.first?.id }
         }
-        .onChange(of: open) { if open == nil, column == .detail { column = .content } }
+        // Whoever folds an iPhone Duo stays on the page that is open.
+        .onChange(of: open) {
+            if open != nil { column = .detail } else if column == .detail { column = .content }
+        }
         .onChange(of: group) { visibility = .doubleColumn }
         .onChange(of: group) { if !items.contains(where: { $0.id == open }) { open = nil } }
-    }
-
-    /// Whoever folds an iPhone Duo stays on the page that they chose. What opened by itself leaves them the list.
-    private var row: Binding<Equipment.ID?> {
-        Binding { open } set: { id in
-            open = id
-            if id != nil { column = .detail }
-        }
     }
 
     private var items: [Equipment] {

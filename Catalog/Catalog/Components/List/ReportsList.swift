@@ -35,8 +35,6 @@ struct ReportsList: View {
     @State private var reports = Report.all
     @State private var group: Group? = .all
     @State private var open: Report.ID?
-    /// What opened by itself beside the list, until somebody taps a row.
-    @State private var unasked: Report.ID?
     @State private var order = Order.reported
     @State private var isAscending = true
     @State private var query = ""
@@ -73,29 +71,25 @@ struct ReportsList: View {
                         reports.removeAll { $0.id == report.id }
                         open = nil
                     }
-                } begin: {
-                    unasked = nil
-                    column = .detail
                 }
                 .id(open)
             } else {
                 NoSelection("未選取通報")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list: nothing
-        // is open there, because iOS shows the page of an open row that somebody taps without giving that row to `rows`.
+        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
         .onChange(of: width, initial: true) {
             // iOS 27.3 hides the list of an iPhone Duo that is held upright, and leaves it so when the phone was folded meanwhile.
             if width == .compact { visibility = .doubleColumn }
             if width == .regular, open == nil {
-                unasked = shown.first?.id
-                open = unasked
-            } else if width == .compact, open == unasked {
+                open = shown.first?.id
+            } else if width == .compact, isEditing {
                 open = nil
             }
         }
+        // Whoever folds an iPhone Duo stays on the page that is open, or with the rows that they are choosing.
         .onChange(of: open) {
-            if open == nil, column == .detail { column = .content }
+            if open != nil { column = .detail } else if column == .detail { column = .content }
         }
         .onChange(of: group) {
             visibility = .doubleColumn
@@ -122,7 +116,10 @@ struct ReportsList: View {
         // Nobody can change what they no longer see. While they choose, a row can go because of the field above the list on
         // iPad, of the page beside it and of the undo button.
         .onChange(of: shown.map(\.id)) { if isEditing { chosen.formIntersection(shown.map(\.id)) } }
-        .onChange(of: editMode) { if !isEditing { chosen = [] } }
+        .onChange(of: editMode) {
+            if !isEditing { chosen = [] }
+            if width == .regular { column = isEditing || open == nil ? .content : .detail }
+        }
         .undoButton($undos) {
             EditListButton()
             if isEditing {
@@ -170,11 +167,8 @@ struct ReportsList: View {
                 emptied += 1
             } else {
                 open = ids.first
-                unasked = nil
                 // What opened by itself beside the list nobody has asked for, so it stays unread.
                 if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
-                // Whoever folds an iPhone Duo stays on the page that they chose. What opened by itself leaves them the list.
-                if open != nil { column = .detail }
             }
         }
     }
@@ -218,8 +212,6 @@ struct ReportsList: View {
 private struct ReportPage: View {
     let report: Report
     let delete: () -> Void
-    /// Somebody does something here, so the page stays when they fold the phone.
-    let begin: () -> Void
 
     @State private var asks = false
 
@@ -236,10 +228,7 @@ private struct ReportPage: View {
                 )
             }
             Section {
-                Button(role: .destructive) {
-                    begin()
-                    asks = true
-                } label: {
+                Button(role: .destructive) { asks = true } label: {
                     // As wide as the row, so that the question stands above the row and not at the words.
                     Text("刪除通報").frame(maxWidth: .infinity, alignment: .leading)
                 }
