@@ -124,9 +124,9 @@ private struct UndoOfPage<Bar: ToolbarContent>: ViewModifier {
             }
     }
 
-    /// Whether the things of a step are still there. Only in an action: while a page is drawn, `$items` in a step has the
-    /// list as it was before the step, so that a removal would look as if nothing was gone. `testBindingWhileAPageIsDrawn`
-    /// shows that iOS does this.
+    /// Whether the things of a step are still there. Only in an action: while a page is drawn, `$items` in the braces of a
+    /// step has the list as it was when the step was made, so that a removal would look as if nothing was gone. Only a
+    /// binding that the page itself keeps is up to date then. `testBindingWhileAPageIsDrawn` shows that iOS does this.
     private func ask() {
         (next, nextAgain) = (undos.next.map(Undos.Told.init), undos.nextAgain.map(Undos.Told.init))
     }

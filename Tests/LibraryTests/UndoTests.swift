@@ -236,21 +236,22 @@ final class UndoTests: XCTestCase {
 
     private struct Reading: View {
         let model: Model
-        /// Made before something was removed, as the one in a step is.
-        let things: Binding<[Thing]>
+        /// As a step has it in its braces: a binding that was made before something was removed. One that the page itself
+        /// keeps, iOS brings up to date each time it draws the page.
+        let things: @MainActor () -> [Thing]
         let tell: (_ inAction: Bool, [Thing]) -> Void
 
         var body: some View {
-            let _ = tell(false, things.wrappedValue)
-            Text(model.names).onChange(of: model.names) { tell(true, things.wrappedValue) }
+            let _ = tell(false, things())
+            Text(model.names).onChange(of: model.names) { tell(true, things()) }
         }
     }
 
     /// Only iOS, nothing of ours: why the button asks in an action whether the things of a step are still there.
     func testBindingWhileAPageIsDrawn() throws {
-        let model = Model("甲乙")
+        let model = Model("甲乙"), made = Bindable(model).things
         var drawn: [String] = [], inAction: [String] = []
-        let shown = try Shown(Reading(model: model, things: Bindable(model).things) { isAction, things in
+        let shown = try Shown(Reading(model: model, things: { made.wrappedValue }) { isAction, things in
             if isAction { inAction.append(things.map(\.id).joined()) } else { drawn.append(things.map(\.id).joined()) }
         })
         defer { shown.close() }
