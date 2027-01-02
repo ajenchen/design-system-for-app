@@ -45,6 +45,9 @@ const traits = {
   says: /public (?:func|init)\b[^{]*:\s*(?:@\w+ )*(?:some |any )?(?:String|StringProtocol|LocalizedStringKey|LocalizedStringResource|Text|AttributedString)\b/,
   // It asks on what ground it stands. In an open row that is the colour of the app.
   colours: /\bTintUnderlay\b|\bbackgroundProminence\b/,
+  // A list in which people choose rows, and one whose rows stand from the top, with the circles beside the picture.
+  chooses: /\bEditListButton\b/,
+  fromTop: /\.rows\(\.fromTop\)/,
   // It places things beside each other. In a row of iOS, iOS does.
   places: /\b(?:HStack|ZStack|Grid|RowStack|UIViewRepresentable|Path)\b|: (?:\w+, )*Layout\b|\.(?:offset|position)\(|\.overlay\(alignment/,
 }
@@ -98,6 +101,12 @@ const states = {
   },
   landscape: { title: 'iPhone 橫放', of: ['spans', 'pins'], on: 'iphone', take: 'landscape', isIn: (one) => one.device === 'iphone' && isWide(one) },
   'landscape-ipad': { title: 'iPad 橫放', of: ['spans', 'pins'], on: 'ipad', take: 'landscape', isIn: (one) => one.device === 'ipad' && isWide(one) },
+  // iOS makes the ground of an open row anew when the iPad is turned. In a row from the top it was taken for a circle and
+  // stood above the row: look.mjs.
+  'open-turned': {
+    title: '開著的列，iPad 轉成橫的', all: ['chooses', 'fromTop'], on: 'ipad', take: 'landscape',
+    isIn: (one) => one.device === 'ipad' && isWide(one) && one.all.some(({ type, isSelected }) => type === 'Cell' && isSelected),
+  },
   'narrow-ipad': { title: 'iPad 的窄視窗', of: ['spans', 'pins'], on: 'ipad', take: 'narrow', isIn: ({ device, screen }) => device === 'ipad' && screen[2] < 600 },
   long: { title: '最長的字', of: ['says'], isIn: (one, names) => isStandard(one) && hasLongWords(one, names) },
   largest: { title: '最大字級', isIn: ({ id }) => id.startsWith('largest') },

@@ -127,7 +127,8 @@ public final class ScreenRecorder {
     /// The picture is taken once the screen stands still. A page of iOS that another process draws, such as Quick Look or
     /// the photo library, is empty and still while it loads: let `act` also wait for something that this page shows.
     public func step(from: String, to: String, on element: XCUIElement, _ act: (XCUIElement) -> Void = { $0.tap() }) throws {
-        if !element.waitForExistence(timeout: 2) { try scrollBack(to: from) }
+        // Not where the picture shows it, so nobody could tap it there: see below.
+        if !element.waitForExistence(timeout: 2) || !element.isHittable { try scrollBack(to: from) }
         guard element.waitForExistence(timeout: 10) else {
             throw Problem(description: "\(name): \(from) has no control that leads to \(to). On screen:\n\(app.debugDescription)")
         }
@@ -138,7 +139,9 @@ public final class ScreenRecorder {
         try shoot(to)
     }
 
-    // The audit after a picture tries other text sizes, and a long list can stand somewhere else when it is over.
+    // The audit after a picture tries other text sizes, and a long list can stand somewhere else when it is over: on an open
+    // iPhone Duo 260 higher. `tap()` brings back what is off the screen by itself, and there that tap went nowhere, twice of
+    // two times. So the list goes back first. look.mjs says when a step led to the same page again.
 
     /// Where a control stands in the picture of a screen, because the flow draws its line there.
     private func place(of element: XCUIElement, in id: String) -> CGRect {

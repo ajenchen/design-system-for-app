@@ -17,7 +17,7 @@ public struct BesideUnreadLabelStyle: LabelStyle {
 private struct BesideUnreadLabel: View {
     let configuration: LabelStyleConfiguration
 
-    @Environment(\.listEnvironment) private var list
+    @ListAround private var list
 
     var body: some View {
         Label(configuration).padding(.leading, UnreadDot.inset(in: list))

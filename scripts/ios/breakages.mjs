@@ -54,6 +54,8 @@ export const breakages = [
   ['look', '一張卡片的字擠成一條', 'build/recordings/itemrow-lines/standard.json', frame(({ type }) => type === 'Text', (at) => { at[2] = 4 })],
   ['look', '一張卡片低了 8', 'build/recordings/button-levels/standard.json', frame(({ frame: [, y, , height] }) => y >= 430 && height < 200, (at) => { at[1] += 8 })],
   ['look', '同一列在下一步高了 40', 'build/recordings/equipment-loan-borrow/borrowed.json', frame(({ type, frame: [, y] }) => type === 'Cell' && y > 130, (at) => { at[3] += 40 })],
+  ['look', '打開的那一列低了 33，底沒有跟著', 'build/recordings/equipment-loan-borrow-ipad/landscape.json', frame(({ frame: [x, y] }) => x < 320 && y > 180, (at) => { at[1] += 33 })],
+  ['look', '點了一列，留在同一頁', 'build/recordings/equipment-loan-borrow/detail.json', 'build/recordings/equipment-loan-borrow/list.json'],
   ['look', '深色的開關不在一條線', 'build/recordings/settings-overview/dark.json', frame(({ type, value, frame: [, y, width] }) => type === 'Toggle' && value && width < 80 && y > 500, (at) => { at[0] -= 43 })],
   ['check-app', '產品裡自己的字級', loan, inProduct('Text("可借").font(.system(size: 13))')],
   ['basis', '產品沒有人要求的底色', loan, inProduct('Text("可借").listRowBackground(Color.yellow)')],
