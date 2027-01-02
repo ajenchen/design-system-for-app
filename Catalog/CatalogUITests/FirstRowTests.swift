@@ -298,8 +298,13 @@ final class FirstRowTests: XCTestCase {
 
     /// Whoever opens a page on the large display and deletes it there has the list on the small one, and no empty page.
     func testDeletedPageLeavesTheListOnAFoldedPhone() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        try skipUnlessWanted("empty-page", in: "none", devices: ["duo"], iphone: false)
+        for _ in 1...3 { try deletedPageLeavesTheListOnAFoldedPhone() }
+    }
+
+    private func deletedPageLeavesTheListOnAFoldedPhone() throws {
         let recorder = try ScreenRecorder("list-reports-deleted", scene: "List/reports"), app = recorder.app
+        defer { try? recorder.turnHinge(to: 180) }
         let opened = app.row("大門關不緊"), row = app.row("水管漏水")
         XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
         opened.tap()
@@ -312,8 +317,13 @@ final class FirstRowTests: XCTestCase {
 
     /// Whoever folds the phone while they choose, and deletes the page there, has the list with what they chose. One tap takes it back.
     func testPageDeletedWhileChoosingLeavesWhatIsChosen() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        try skipUnlessWanted("empty-page", in: "none", devices: ["duo"], iphone: false)
+        for _ in 1...3 { try pageDeletedWhileChoosingLeavesWhatIsChosen() }
+    }
+
+    private func pageDeletedWhileChoosingLeavesWhatIsChosen() throws {
         let recorder = try ScreenRecorder("list-reports-deleted-choosing", scene: "List/reports"), app = recorder.app
+        defer { try? recorder.turnHinge(to: 180) }
         let opened = app.row("大門關不緊"), row = app.row("水管漏水"), bar = app.navigationBars["已選取1件"].firstMatch
         XCTAssertTrue(opened.waitForExistence(timeout: 20), app.debugDescription)
         opened.tap()
