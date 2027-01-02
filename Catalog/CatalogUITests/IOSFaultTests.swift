@@ -38,28 +38,35 @@ final class IOSFaultTests: XCTestCase {
     }
 
     /// Can people write a name of three lines in the title of a section? When Apple has repaired it, the expected
-    /// failure does not come and this test fails: then in `ItemHeader` a name that can be changed needs no row.
+    /// failure does not come and this test fails: then in `ItemHeader` a name that can be changed needs no row. On the
+    /// same page with the name in such a row the same hand has to write all of it every time.
     func testWritingInTitle() throws {
         let name = "iosfaults-writing-in-title"
         try skipUnlessWanted(name, in: "IOSFaults")
-        let recorder = try ScreenRecorder("\(name)-walk", scene: "IOSFaults/writing-in-title")
         let words = "週三傍晚借的投影機少了一條電源線，麻煩先不要借給別人，等找到了再通知大家一起來拿。"
         let types = [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]
-        let field = recorder.app.descendants(matching: .any)
-            .matching(NSPredicate(format: "elementType IN %@", types)).firstMatch
-        var isWritten = true
-        // It was so 20 times of 20. In case iOS does it only most of the time, one good time proves nothing.
-        for time in 0..<3 where isWritten {
-            if time > 0 { try recorder.restart() }
-            XCTAssertTrue(field.waitForExistence(timeout: 20), recorder.app.debugDescription)
-            field.write(words)
-            pause(1)
-            isWritten = (field.value as? String)?.contains(words) == true
+        for page in ["", "-ours"] {
+            let recorder = try ScreenRecorder("\(name)\(page)-walk", scene: "IOSFaults/writing-in-title\(page)")
+            let field = recorder.app.descendants(matching: .any)
+                .matching(NSPredicate(format: "elementType IN %@", types)).firstMatch
+            var isWritten = true
+            // It was so 20 times of 20. In case iOS does it only most of the time, one good time proves nothing.
+            for time in 0..<3 where isWritten {
+                if time > 0 { try recorder.restart() }
+                XCTAssertTrue(field.waitForExistence(timeout: 20), recorder.app.debugDescription)
+                field.write(words)
+                pause(1)
+                isWritten = (field.value as? String)?.contains(words) == true
+            }
+            try recorder.shoot("written")
+            let isComplete = { XCTAssertTrue(isWritten, "What was written after the keyboard went away is lost") }
+            if page.isEmpty {
+                XCTExpectFailure("iOS puts the keyboard away", failingBlock: isComplete)
+            } else {
+                isComplete()
+            }
+            try recorder.finish()
         }
-        try recorder.shoot("written")
-        let isComplete = { XCTAssertTrue(isWritten, "What was written after the keyboard went away is lost") }
-        XCTExpectFailure("iOS puts the keyboard away", failingBlock: isComplete)
-        try recorder.finish()
     }
 
     /// Do the number keys go when somebody scrolls, as Apple says of a form? When Apple has repaired it, the expected

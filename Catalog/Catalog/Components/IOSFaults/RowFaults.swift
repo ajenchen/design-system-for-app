@@ -126,29 +126,53 @@ struct SwipeThatAsks: View {
 
 /// The name of a page that people change right where it stands, above the first card.
 struct WritingInTitle: View {
+    @Environment(\.isOurs) private var isOurs
     @State private var name = "屋頂菜園換土"
 
     var body: some View {
         List {
-            Section {} header: {
-                TextField("標題", text: $name, axis: .vertical)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.primary)
-                    .listRowInsets([.horizontal, .bottom], 0)
+            if isOurs {
+                Ours.writtenName($name)
+            } else {
+                Section {} header: {
+                    TextField("標題", text: $name, axis: .vertical)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(Color.primary)
+                        .listRowInsets([.horizontal, .bottom], 0)
+                }
             }
             Section { LabeledContent("集合地點", value: "東館屋頂") }
         }
     }
 }
 
+/// Swipe the first row to the left. Ours leaves the swipe as it is, and a long press on the row has the same actions.
 struct SwipeAtLargestText: View {
+    @Environment(\.isOurs) private var isOurs
+
     var body: some View {
         List {
-            Text("三腳架").swipeActions { Button("刪除", systemImage: "trash", role: .destructive) {} }
-            Text("露營燈").swipeActions {
-                Button("刪除", systemImage: "trash", role: .destructive) {}
-                Button("提醒", systemImage: "bell") {}
+            if isOurs {
+                Text("三腳架").contextMenu { deleteButton }.swipeActions { deleteButton }
+                Text("露營燈")
+                    .contextMenu {
+                        reminderButton
+                        Section { deleteButton }
+                    }
+                    .swipeActions {
+                        deleteButton
+                        reminderButton
+                    }
+            } else {
+                Text("三腳架").swipeActions { deleteButton }
+                Text("露營燈").swipeActions {
+                    deleteButton
+                    reminderButton
+                }
             }
         }
     }
+
+    private var deleteButton: some View { Button("刪除", systemImage: "trash", role: .destructive) {} }
+    private var reminderButton: some View { Button("提醒", systemImage: "bell") {} }
 }
