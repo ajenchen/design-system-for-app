@@ -17,7 +17,7 @@
 | 橫向捲動的一排 | `ScrollView(.horizontal)` 加 `.pageMargins(for: .scrollContent)`：從邊距開始，捲動時滑到螢幕邊；iPhone Duo 的時間和按鈕在旁邊那一欄時，停在那一欄前面，見下面「不是 iOS 給的」 |
 | 圖片、地圖鋪滿整頁 | `.ignoresSafeArea()`，上面的字和按鈕仍然留在安全範圍 |
 
-左右不寫 `.padding(.horizontal, 16)`，也不用 `.scenePadding()`：它們一律是 16，`List` 和大標題看畫面，有 16，有 20。iPhone Duo 摺起來或打開橫拿時，時間和工具列直排在旁邊，靠它們的那一邊是 0，這是對的（實測：page-margin-left、page-margin-right、sidebar-margin-left、sidebar-margin-right）。
+左右不寫 `.padding(.horizontal, 16)`，也不用 `.scenePadding()`：它們一律是 16，`List` 和大標題看畫面，有 16，有 20。iPhone Duo 摺起來或打開橫拿時，時間和工具列直排在旁邊，靠它們的那一邊離螢幕 84，讓開那一欄，這是對的（實測：page-margin-left、page-margin-right、sidebar-margin-left、sidebar-margin-right）。
 
 `.columnMargins()` 補的是 iOS 的一個錯，iOS 修好就拿掉：靠側欄或另一塊內容的那一邊太近，差多少見「不是 iOS 給的」（測試：testABarDoesNotMoveTheCards）。`.safeAreaInset` 沒有這個錯，但是內容捲到按鈕底下時不會變淡，所以不用它代替。
 
@@ -33,7 +33,7 @@
 | 大標題 | 0，它跟著清單一起捲 | `List` |
 | 沒有標題 | 35，下面有留言欄時也是；iPhone Duo 上頁面有工具列時，按鈕排在旁邊那一欄，卡片從最上面開始，0 | `List`（`layout-bottom-ios`、`layout-bottom-library`） |
 | 標題下面 iOS 的搜尋欄 | 小標題 45，iPhone Duo 10；大標題 10 | iOS：搜尋欄下面留 10，清單照上面那幾列再留 35 或 0（`ioslayout-search-under-title-inline`） |
-| 固定的一排：`.segmentedBar`、`.filterBar` | 35，大標題、小標題都一樣（使用者：固定的一排離卡片的距離） | 我們（`BarMetrics`）：那一排下面留 10，跟 iOS 的搜尋欄一樣，往下捲時才不貼著邊；清單再留 25（實測：segmentedcontrol-to-list、segmentedcontrol-to-list-inline、filterbar-to-list、filterbar-to-list-inline、segmentedcontrol-to-edge、filterbar-to-edge） |
+| 固定的一排：`.segmentedBar`、`.filterBar` | 35，大標題、小標題都一樣（使用者：固定的一排離卡片的距離） | 我們（`BarMetrics`）：那一排下面留 10，跟 iOS 的搜尋欄一樣，往下捲時才不貼著邊，剩下的清單留（實測：segmentedcontrol-to-list、segmentedcontrol-to-list-inline、filterbar-to-list、filterbar-to-list-inline、segmentedcontrol-to-edge、filterbar-to-edge） |
 | 固定的一排，下面不是卡片：組標題、ItemHeader（名字可以改的也一樣）、寬螢幕第一欄的列 | 10 | 我們：只有那一排下面的 10，清單不再留。自己分得出來，不用寫；第一組換了也跟著換（實測：segmentedcontrol-to-title、filterbar-to-list；測試：testAboveCards、testSegmentsAboveATitle、testFiltersBelowALargeTitle）。「設定」和「聯絡人」的搜尋欄到第一列也是 10（`signin-settings`、`wide-contacts-root`） |
 | 組標題、說明 | iOS 自己排，貼著自己的卡片 | `Section` 的 `header`、`footer` |
 
@@ -44,7 +44,7 @@
 
 `List`、`Form` 的列高、組距、分隔線不改。自己排的內容，`VStack`、`HStack`、`Grid` 不寫 `spacing`，iOS 會看是哪兩樣東西決定隔多遠（[spacing](https://developer.apple.com/documentation/swiftui/vstack/init(alignment:spacing:content:))「choose a default distance for each pair of subviews」）。
 
-只有下面三對，iOS 的列有自己的距離（[`UIListContentConfiguration.cell()`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct)），而 `HStack`、`VStack` 給的不一樣。每一對一個名字，只能用在這兩樣東西之間，不能借給別的。它們不跟著字放大，iOS 的列在最大字級也還是一樣。
+只有下面三對，iOS 的列有自己的距離（[`UIListContentConfiguration.cell()`](https://developer.apple.com/documentation/uikit/uilistcontentconfiguration-swift.struct)），而 `HStack`、`VStack` 給的不一樣。每一對一個名字，只能用在這兩樣東西之間，不能借給別的。它們不跟著字放大，iOS 的列在最大字級也還是一樣（`layout-gaps`）。
 
 | 誰到誰 | 距離 | 從哪裡來 | 程式裡 |
 |---|---|---|---|

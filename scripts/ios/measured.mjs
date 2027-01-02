@@ -7,13 +7,16 @@
 //   node scripts/ios/measured.mjs --selftest                                           rows that are right, and broken ones
 //
 // It fails when ours differs, when a thing is not where the measure says, when what should be from iOS is ours, and when a
-// specification says another number or a name that does not exist, or speaks of a device on which nothing was looked at.
+// specification says another number, also outside its tables, or a name that does not exist, or speaks of a device on which
+// nothing was looked at.
 // What nobody recorded yet fails only with --complete, before a release and on main, when GitHub keeps it: `isKept`.
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { inOneLine, needsProof, numbersIn, readNotNative } from '../../apps/template/src/ios/not-native.ts'
+import { devices } from '../../apps/template/src/ios/graph.ts'
+import { bottom, flat, toRect } from './boxes.mjs'
 import { components, isKept, needsAll, recordings } from './definitions.mjs'
 import { measureAll, readMeasures } from './measures.mjs'
 import { readJson, root, specifications } from './project.mjs'
@@ -72,6 +75,51 @@ function check(all, measures) {
   return { problems, unchecked, elsewhere, unquoted }
 }
 
+/** What a recorded screen shows of distances: from a bar, a search field or a card to the next card, how high a bar is,
+ * and on a page of ours the numbers that it writes because iOS answers them. Nothing when nobody recorded it. */
+function distancesOn(name) {
+  const files = Object.values(devices).flatMap(({ suffix }) => [`system-screens${suffix}/${name}`, `${name}${suffix}/standard`, `${name}${suffix}/largest`])
+    .map((file) => join(recorded, `${file}.json`)).filter((file) => existsSync(file))
+  return files.length === 0 ? undefined : files.flatMap((file) => {
+    const all = flat(readJson(file).system)
+    const places = (...types) => all.filter(({ type, frame }) => types.includes(type) && frame[3] > 0).map(({ frame }) => toRect(frame))
+    const next = places('NavigationBar', 'SearchField', 'Cell').map((one) => Math.min(...places('Cell').map(({ y }) => y - bottom(one)).filter((gap) => gap > -0.5)))
+    const written = file.includes('system-screens') ? [] : all.flatMap(({ label }) => (/^\d+$/.test(label ?? '') ? [Number(label)] : []))
+    return [...next, ...places('NavigationBar').map(({ height }) => height), ...written]
+  })
+}
+
+/** The distances and sizes that a specification writes outside its two tables: numbers without a unit, where a clause ends.
+ * Each has to be measured by what is named with it, else beside it, else stand in the tables or measures of the same file. */
+function unfounded(written, all, measures, distances) {
+  const lengths = ({ results }) => results.flatMap(({ ios, ours }) => [ios, ours].map((one) => Math.abs(parseFloat(one))))
+  const measured = new Map(measures.map((one) => [one.id, one.results.length > 0 ? lengths(one) : undefined]))
+  const pages = new Set(recordings.map(({ page }) => page))
+  const inFile = (name) => [
+    ...all.filter((one) => one.name === name).flatMap(({ decisions, taken }) => numbersIn(JSON.stringify([decisions, taken]))),
+    ...measures.filter(({ component }) => component === name).flatMap(({ id }) => measured.get(id) ?? [undefined]),
+  ]
+  const namedIn = (text) => [
+    ...[...text.matchAll(/[a-z][a-z0-9]*(?:-[a-z0-9]+)+/g)].flatMap(([one]) => (measured.has(one) ? measured.get(one) : pages.has(one) || hasScreen(one) ? distances(one) : []) ?? [undefined]),
+    ...written.filter(({ name }) => text.includes(`${name} 規格`) || text.includes(`見 ${name}`)).flatMap(({ name }) => inFile(name)),
+  ]
+  return written.flatMap(({ name, text }) => {
+    let [section, above, isCode] = ['', '', false]
+    return text.split('\n').flatMap((line, index) => {
+      if (line.startsWith('```')) isCode = !isCode
+      if (line.startsWith('## ')) section = line.slice(3)
+      if (!line.startsWith('|') && line) above = line
+      if (isCode || ['不是 iOS 給的', '從 iOS 拿的'].includes(section) || line.includes('模擬器量不到')) return []
+      const plain = line.replace(/\]\([^)]*\)/g, ']').replace(/「[^」]*」|iOS [\d.]+(?: ?[到、] ?[\d.]+)*/g, '').replace(/`[^`]*[^`a-z0-9-][^`]*`/g, '')
+      return [...plain.matchAll(/(?<![\w.,/:-]|第 ?)(\d+(?:\.\d+)?)(?= ?(?:[，、；：。（）|×]|$|到\d))(?: ?（([^）]*)）)?/g)].flatMap(([, number, own = '']) => {
+        const known = [namedIn(own), namedIn(above === line ? line : `${above} ${line}`), inFile(name)].find((one) => one.length > 0) ?? []
+        // What is not recorded yet says nothing.
+        return known.some((one) => one === undefined || Math.abs(one - number) <= 0.5) ? [] : [{ name, text: `${name}.spec.md:${index + 1}：${number} 沒有出處，${line.slice(0, 40)}…` }]
+      })
+    })
+  })
+}
+
 /** How far a button is from the right and the bottom of the screen, where XCUITest gives the app on its side. */
 function toTheEdgesOfAnOpenDuo() {
   const source = mkdtempSync(join(tmpdir(), 'measured-'))
@@ -112,6 +160,14 @@ function selftest() {
   ]
   for (const [expected, ours, basis] of cases) assert.equal(row(ours, basis), expected, `${ours}｜${basis}`)
   assert.deepEqual(toTheEdgesOfAnOpenDuo(), [106, 22], '打開的 iPhone Duo，到螢幕右邊和下面的距離')
+  const wrongOutside = (line, results = [{ ios: '35', ours: '35' }]) =>
+    unfounded([{ name: 'Example', text: `## 怎麼排\n\n${line}` }], [], [{ id, component: 'Example', results }], () => [18]).length
+  for (const [line, number] of [[`卡片離上一張卡片 35，最大字級也是（實測：${id}）`, 35], [`離多遠（實測：${id}）：\n\n| 小標題 | 35；捲動時不變 |`, 35], ['「關於本機」18（`settings-about`）', 18]]) {
+    assert.equal(wrongOutside(line), 0, line)
+    assert.equal(wrongOutside(line.replace(number, number + 7)), 1, `${line}，寫成 ${number + 7}`)
+  }
+  assert.equal(wrongOutside('第5張圖，40個，iOS 26.0 到 27.0，4.5:1，`spacing: 8`'), 0, '不是距離的數字')
+  assert.equal(wrongOutside('卡片離上一張卡片 42', []), 0, '還沒有錄影，不知道對不對')
   console.log(`自我檢查：${cases.filter(([expected]) => !expected).length} 種對的沒事，沒有驗證、在別的裝置上驗證和不對的都找到`)
 }
 
@@ -124,6 +180,7 @@ const measures = measureAll(readMeasures(), recorded)
 const written = specifications()
 const all = readNotNative(written, components)
 const { problems, unchecked, elsewhere, unquoted } = check(all, measures)
+problems.push(...unfounded(written, all, measures, distancesOn))
 
 console.log(inOneLine(all.filter(({ name }) => isWanted(name)), Object.fromEntries(measures.map((one) => [one.id, one]))))
 const print = (title, lines) => lines.length > 0 && console.log([`\n${title}：${lines.length} 項`, ...lines.map((line) => `  ${line}`)].join('\n'))
@@ -141,12 +198,12 @@ const withoutSentence = unquoted.filter(({ name }) => isWanted(name)).map(({ tex
 print('沒有引用 Apple 那一句的', withoutSentence)
 // VoiceOver reads only what was typed when a field has no name, and reads twice a name that is given twice. A page
 // without anything of ours shows what iOS does, and iOS takes no name for a field in an alert.
-const flat = (node) => node.type === 'Alert' ? [] : [node, ...(node.children ?? []).flatMap(flat)]
+const outsideAlerts = (node) => node.type === 'Alert' ? [] : [node, ...(node.children ?? []).flatMap(outsideAlerts)]
 const isNamedOnce = (label) => label && new Set(label.split('、')).size === label.split('、').length
 const nameless = [...new Set(recordings.filter(({ component }) => isWanted(component)).flatMap(({ name, graph }) =>
   Object.keys(graph.nodes).map((id) => join(recorded, name, `${id}.json`)).filter((file) => existsSync(file))
     .map((file) => readJson(file)).filter(({ own }) => own.length > 0)
-    .flatMap(({ system }) => flat(system))
+    .flatMap(({ system }) => outsideAlerts(system))
     .filter(({ type, label, value }) => ['TextField', 'SecureField'].includes(type) && value && !isNamedOnce(label))
     .map(({ value }) => `${name}｜${value.replaceAll('\n', ' ').slice(0, 20)}`)))]
 print('填了字卻沒有名稱、或名稱讀兩次的欄位', nameless)
