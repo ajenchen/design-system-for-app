@@ -139,6 +139,113 @@ final class RichTextTests: XCTestCase {
         XCTAssertTrue(reasons[3]?.contains("Out of bounds") == true, reasons[3] ?? "iOS goes on: \(view.text.debugDescription)")
     }
 
+    private func say(_ words: String) {
+        for line in words.split(separator: "\n") { FileHandle.standardOutput.write(Data("\nRICHTEXT \(line)\n".utf8)) }
+    }
+
+    /// Trial, not for the work branch: which order notices that a correction is gone.
+    func testACorrectionIsTakenOut() throws {
+        defer { RichTextTrial.without = 0 }
+        for without in 0...3 {
+            close()
+            RichTextTrial.without = without
+            for (name, acts) in Self.orders {
+                let problem = try run(0, acts).problem
+                if let problem { say("WITHOUT \(without) RED \(name): \(problem.prefix(200).replacing("\n", with: "/"))") }
+            }
+            say("WITHOUT \(without) has run \(Self.orders.count) orders")
+        }
+    }
+
+    /// Trial, not for the work branch: the same acts, composed in the same way, in a text view of iOS with nothing of ours.
+    func testComposedInIOSAlone() throws {
+        let seeds: [(Int, Int, [Act])] = [
+            (15, 0, [.mark("ㄋ"), .type("\n")]), (19, 4, [.mark("ㄋㄧ"), .type("a")]),
+            (39, 4, [.select(1, 2), .bold, .mark("ㄋ"), .type("- ")]),
+            (49, 4, [
+                .copy, .delete, .put("貼"), .correct("好", " "), .paste, .select(0, 1), .mark("ㄋ"), .delete, .select(2, 2), .mark("ㄋ"),
+                .mark("ㄋㄧ"), .delete, .unmark,
+            ]),
+            (53, 3, [
+                .type("\n"), .mark("ㄋ"), .choose("你好"), .select(4, 15), .select(17, 17), .type("手"), .mark("ㄋ"), .unmark,
+            ]),
+            (54, 4, [.type("👍🏽"), .mark("ㄋ"), .type("👍🏽")]), (55, 0, [.mark("ㄋ"), .type("手")]),
+            (60, 0, [.mark("ㄋ"), .type("\n")]), (106, 1, [.mark("ㄋㄧ"), .type("手套 ")]), (115, 0, [.mark("ㄋ"), .type("\n")]),
+            (120, 4, [.select(0, 0), .mark("ㄋ"), .type("1. ")]),
+            // The same with the letters chosen or left first. This is how the orders compose.
+            (-15, 0, [.mark("ㄋ"), .unmark, .type("\n")]), (-19, 4, [.mark("ㄋㄧ"), .unmark, .type("a")]),
+            (-54, 4, [.type("👍🏽"), .mark("ㄋ"), .unmark, .type("👍🏽")]), (-120, 4, [.select(0, 0), .mark("ㄋ"), .unmark, .type("1. ")]),
+        ]
+        for (seed, text, acts) in seeds {
+            let (trace, reason) = try Self.alone(Self.texts[text], acts)
+            say("ALONE \(seed) \(reason.map { "STOPS: \($0)" } ?? "goes on") | \(trace.joined(separator: " | ").replacing("\n", with: "/"))")
+        }
+    }
+
+    private static func alone(_ text: AttributedString, _ acts: [Act]) throws -> ([String], String?) {
+        let page = UIViewController(), shown = try Shown(page: page), view = UITextView(frame: page.view.bounds)
+        defer { shown.close() }
+        view.allowsEditingTextAttributes = true
+        view.inputView = UIView()
+        page.view.addSubview(view)
+        view.attributedText = text.shown(at: UITraitCollection(preferredContentSizeCategory: .large))
+        XCTAssertTrue(view.becomeFirstResponder(), "Nobody can write")
+        view.selectedRange = NSRange(location: view.textStorage.length, length: 0)
+        view.undoManager?.removeAllActions()
+        var trace: [String] = [], reason: String?
+        func perform(_ name: String, _ act: () -> Void) {
+            guard reason == nil else { return }
+            reason = exceptionIn(act).map { $0.reason ?? $0.name.rawValue }
+            if reason == nil { _ = Shown.waits { view.undoManager?.groupingLevel == 0 } }
+            trace.append("\(name): \(view.text.debugDescription) \(view.selectedRange)")
+        }
+        for act in acts {
+            switch act {
+            case .type(let words): for letter in words { perform("type \(letter)") { view.insertText(String(letter)) } }
+            default: perform("\(act)") { does(act, in: view) }
+            }
+        }
+        var steps = 0
+        while reason == nil, view.undoManager?.canUndo == true, steps < 40 {
+            perform("back") { view.undoManager?.undo() }
+            steps += 1
+        }
+        while reason == nil, view.undoManager?.canRedo == true, steps < 80 {
+            perform("again") { view.undoManager?.redo() }
+            steps += 1
+        }
+        return (trace, reason)
+    }
+
+    private static func does(_ act: Act, in view: UITextView) {
+        switch act {
+        case .mark(let letters): view.setMarkedText(letters, selectedRange: NSRange(location: letters.utf16.count, length: 0))
+        case .choose(let words):
+            view.setMarkedText(words, selectedRange: NSRange(location: words.utf16.count, length: 0))
+            view.unmarkText()
+        case .unmark: view.unmarkText()
+        case .delete:
+            guard let place = view.markedTextRange, let letters = view.text(in: place) else { return view.deleteBackward() }
+            view.setMarkedText(String(letters.dropLast()), selectedRange: NSRange(location: letters.utf16.count - 1, length: 0))
+        case .correct(let words, let next):
+            guard let from = view.position(from: view.endOfDocument, offset: -1),
+                  let place = view.textRange(from: from, to: view.endOfDocument)
+            else { return }
+            view.replace(place, withText: words)
+            view.insertText(next)
+        case .select(let from, let to):
+            let end = view.textStorage.length, start = min(from, end)
+            view.selectedRange = NSRange(location: start, length: max(0, min(to, end) - start))
+        case .put: act.copy()
+        case .copy: view.copy(nil)
+        case .paste:
+            view.paste(nil)
+            Shown.wait(0.5)
+        case .bold: view.toggleBoldface(nil)
+        default: XCTFail("Nobody does that here: \(act)")
+        }
+    }
+
     private struct Run {
         var acts: [Act] = [], trace: [String] = []
         var problem: String?

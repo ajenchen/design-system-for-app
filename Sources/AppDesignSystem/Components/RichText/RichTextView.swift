@@ -427,7 +427,7 @@ final class RichTextModel: NSObject {
         // Nothing in a last line without words says how the next one looks, and iOS asks again only when the cursor moves.
         // It may be there already: https://developer.apple.com/documentation/uikit/uitextview/typingattributes
         let end = view.endOfWords, last = (view.text as NSString).paragraphRange(for: NSRange(location: end, length: 0))
-        if view.selectedRange.location == end, last.location == end {
+        if RichTextTrial.without != 1 || view.textStorage.length == 0, view.selectedRange.location == end, last.location == end {
             view.typingAttributes = AttributedString.look(
                 .preferredFont(forTextStyle: .body, compatibleWith: size), .line(of: view.list(of: last))
             )
@@ -482,7 +482,7 @@ final class RichTextModel: NSObject {
         item.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: item.length))
         let place = max(line.location, cursor.location - taken)
         // A typed marker comes back before it goes. What is pasted goes at once, as in iOS.
-        replace(line, with: item, cursor: place, look: look, isNext: pasted != nil)
+        replace(line, with: item, cursor: place, look: look, isNext: pasted != nil && RichTextTrial.without != 2)
         guard pasted != nil else { return }
         // iOS still sets the cursor after a paste, and in front of the line when that is another one by then.
         let all = view.text
@@ -898,7 +898,7 @@ extension RichTextModel: UITextPasteDelegate {
         combineItemAttributedStrings itemStrings: [NSAttributedString], for textRange: UITextRange
     ) -> NSAttributedString {
         // What is moved within the text has its own lists.
-        let typed = dragged == nil ? self.view?.typingAttributes.list : nil
+        let typed = dragged == nil && RichTextTrial.without != 3 ? self.view?.typingAttributes.list : nil
         let items = itemStrings.map { $0.withWrittenMarkers(in: typed) }
         let new = items.reduce(into: AttributedString()) { $0 += $1.stored }
         guard let view else { return new.shown(at: size) }
@@ -974,4 +974,10 @@ extension RichTextModel: UITextDropDelegate {
         }
         textViewDidChange(view)
     }
+}
+
+/// Trial, not for the work branch: which of the three corrections is taken out.
+@MainActor
+enum RichTextTrial {
+    static var without = 0
 }
