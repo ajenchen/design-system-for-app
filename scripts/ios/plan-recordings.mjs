@@ -181,6 +181,13 @@ function sources(changes = new Map()) {
       .map((entry) => join(entry.parentPath, entry.name)).sort(),
     join(root, 'Catalog/Catalog.xcodeproj/project.pbxproj'),
   ].map(code).concat(language)
+  const counts = new Map()
+  /** The photos are long, and most pages show the same beside them, so the same is counted once. */
+  const withResources = (texts, look) => {
+    const key = JSON.stringify([texts, look])
+    if (!counts.has(key)) counts.set(key, hash([...texts, ...resources, ...look]))
+    return counts.get(key)
+  }
   /** `own` is what belongs to it, `all` also what it uses, and `also` what it shows of a product and of the whole app. */
   const fingerprint = (own, starts, { isOwn = () => false, look = [] } = {}) => {
     const found = used(starts, false)
@@ -192,7 +199,7 @@ function sources(changes = new Map()) {
     return {
       own: hash([...own, ...found.filter(isOwn).map(({ text }) => text)]),
       all: hash([...own, ...shared, ...textsOf(found)]),
-      also: hash([...textsOf(shown), ...resources, ...look]),
+      also: withResources(textsOf(shown), look),
     }
   }
 
