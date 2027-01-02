@@ -61,6 +61,16 @@ final class PageTests: XCTestCase {
         }
     }
 
+    /// On an iPhone held sideways iOS writes a large title small, and nothing comes back with it. So a list gets no
+    /// more room below its last row than below a small one.
+    func testLargeTitleIsSmallOnAPhoneHeldSideways() throws {
+        try Shown.turn(sideways: true)
+        defer { XCTAssertNoThrow(try Shown.turn(sideways: false)) }
+        let large = try insets(second: .large, third: .large), small = try insets(second: .inline, third: .inline)
+        XCTAssertEqual(large.top, small.top, accuracy: 1, "iOS has a large title here, so the list needs its room")
+        XCTAssertEqual(large.bottom, small.bottom, accuracy: 1, "What we leave below a large title that is small")
+    }
+
     /// What is free above and below a list that is 30 too long for the third page.
     private func insets(
         second: NavigationBarItem.TitleDisplayMode, third: NavigationBarItem.TitleDisplayMode

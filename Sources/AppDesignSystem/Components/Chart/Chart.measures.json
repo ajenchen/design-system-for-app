@@ -12,7 +12,7 @@
       },
       "ours": {
         "example": "chart-chosen",
-        "from": "Text(2027年3月6日…)",
+        "from": "Text(2027年3月7日…)",
         "to": "Chart(借出的器材)"
       }
     },
@@ -41,7 +41,7 @@
       },
       "ours": {
         "example": "chart-chosen",
-        "from": "Text(2027年3月6日…)"
+        "from": "Text(2027年3月7日…)"
       }
     },
     {
@@ -55,7 +55,7 @@
       },
       "ours": {
         "example": "chart-chosen",
-        "from": "Text(2027年3月6日…)"
+        "from": "Text(2027年3月7日…)"
       }
     },
     {

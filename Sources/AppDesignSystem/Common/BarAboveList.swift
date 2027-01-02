@@ -30,6 +30,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     @State private var barHeight: CGFloat = 0
     @State private var bottom: CGFloat = 0
     @State private var titleGoesAway = false
+    @State private var isBesideBars = false
     /// A little more than half of what a large title has more than a small one: that is 52.
     @ScaledMetric(relativeTo: .largeTitle) private var halfTitle: CGFloat = 29
 
@@ -56,6 +57,7 @@ private struct BarAboveList<Bar: View>: ViewModifier {
             } action: { length = $1.after(length) }
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
             .modifier(CardMargins())
+            .onBesideBarsChange { isBesideBars = $0 }
             .safeAreaBar(edge: .top) {
                 if isPresented {
                     bar.padding(.bottom, BarMetrics.toEdge)
@@ -68,12 +70,34 @@ private struct BarAboveList<Bar: View>: ViewModifier {
     /// let go, iOS brings the large title back unless more than half of it is gone, and the list comes back with it. It
     /// does not count the bar, so the list ends too early by the height of the bar: `iosfaults-list-comes-back`.
     private var missing: CGFloat {
-        guard isPresented, titleGoesAway else { return 0 }
+        guard isPresented, titleGoesAway, !isBesideBars else { return 0 }
         let tooLong = length.content + length.top + bottom - length.screen.height
         // What iOS keeps free below the last card may stay out of sight.
         let hidden = tooLong - (top.hasCards ? 20 : 0)
         let needed = halfTitle + barHeight
         return hidden > 0.5 && tooLong < needed ? needed - tooLong : 0
+    }
+}
+
+private extension View {
+    /// Whether the clock and the buttons of an iPhone Duo stand in a column beside this page. There iOS writes a large
+    /// title small too, and the list stays at its last row: `testLastRowCanBeSeen`. The first column of an open one is
+    /// not beside them, and its title is large.
+    @ViewBuilder func onBesideBarsChange(_ action: @escaping (Bool) -> Void) -> some View {
+        if #available(iOS 27.1, *) { modifier(BesideBars(action: action)) } else { self }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct BesideBars: ViewModifier {
+    let action: (Bool) -> Void
+    @Environment(\.toolbarVerticalEdge) private var bars
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: Bool.self) { [bars] page in
+            let taken = page.safeAreaInsets
+            return bars == .leading && taken.leading > 0 || bars == .trailing && taken.trailing > 0
+        } action: { action($0) }
     }
 }
 
@@ -111,12 +135,14 @@ private struct ListTop: Equatable {
 
 /// Whether iOS may bring a list back with its title: a large one opens again together with the list. An iPhone Duo, open
 /// or folded, takes the whole bar away while people scroll down, also with a small title, and brings it back alone. The
-/// list stays at its last row, between 10 and 78 too long: `plain`, `bar`, `filtersSmall` in `testLastRowCanBeSeen`. So a
-/// small title needs nothing from us there either.
+/// list stays at its last row, too long by 30, 54 and 64: `filtersSmall` in `testLastRowCanBeSeen`. So a small title
+/// needs nothing from us there either. Where the page is low, as on an iPhone held sideways, iOS writes a large one
+/// small: `testLargeTitleIsSmallOnAPhoneHeldSideways`.
 @MainActor private func titleGoesAway(above view: UIView) -> Bool? {
     guard view.window != nil, let screen = view.controllerAround else { return nil }
     guard let pages = screen.navigationController else { return false }
-    guard pages.navigationBar.prefersLargeTitles else { return false }
+    let isLow = screen.traitCollection.verticalSizeClass == .compact
+    guard pages.navigationBar.prefersLargeTitles, !isLow else { return false }
     switch screen.navigationItem.largeTitleDisplayMode {
     case .always: return true
     case .never: return false
@@ -128,18 +154,22 @@ private struct ListTop: Equatable {
 }
 
 /// In front of a list, so the list is beside it or beside one of the views around it, on the same screen, and has the
-/// middle of this view in it. Two lists can stand side by side.
+/// middle of this view in it. Two lists can stand side by side, and one in front of another: a thread in front of its
+/// page, `replyThread`. So the nearest one behind this view comes first.
 @MainActor func nearestList(to view: UIView) -> UICollectionView? {
     let middle = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
     func search(in place: UIView) -> UICollectionView? {
         if let list = place as? UICollectionView, list.bounds.contains(view.convert(middle, to: list)) { return list }
         return place.subviews.lazy.compactMap { search(in: $0) }.first
     }
-    var place = view.superview
-    while let current = place {
-        if let list = search(in: current) { return list }
-        if current.next is UIViewController { return nil }
-        place = current.superview
+    var inner = view
+    while let place = inner.superview {
+        if let list = place as? UICollectionView, list.bounds.contains(view.convert(middle, to: list)) { return list }
+        let parts = place.subviews, own = parts.firstIndex(of: inner) ?? parts.endIndex
+        let order = Array(parts[..<own].reversed()) + Array(parts[own...])
+        if let list = order.lazy.compactMap({ search(in: $0) }).first { return list }
+        if place.next is UIViewController { return nil }
+        inner = place
     }
     return nil
 }

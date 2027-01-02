@@ -61,6 +61,21 @@
       }
     },
     {
+      "id": "row-picture-middle-one-line",
+      "pair": "一行字的列，列的中間到圖的中間",
+      "what": "middle-y",
+      "ios": {
+        "example": "layout-rows-ios",
+        "from": "Cell(三腳架)",
+        "to": "Cell(三腳架) > Image"
+      },
+      "ours": {
+        "example": "layout-rows-library",
+        "from": "Cell(三腳架)",
+        "to": "Cell(三腳架) > Avatar(camera.aperture)"
+      }
+    },
+    {
       "id": "row-text-to-switch",
       "pair": "長的名稱在開關前面有多寬",
       "what": "width",

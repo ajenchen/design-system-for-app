@@ -14,6 +14,7 @@ List {
     ForEach(threads) { thread in
         CommentThread(thread.comments) { comment in
             Comment(comment.text, by: comment.author, at: comment.date, status: status(of: comment)) {
+                Button("回覆", systemImage: "arrowshape.turn.up.left") { answered = thread.id }
                 Button("編輯", systemImage: "pencil") { edited = comment.id }
                 Button("拷貝", systemImage: "document.on.document") { … }
                 Divider()
@@ -23,13 +24,15 @@ List {
         }
     }
 }
-.replyThread(item: $answered) { thread in
-    CommentThread(thread.comments) { Comment($0.text, by: $0.author, at: $0.date) }
+.columnMargins()
+.replyThread(item: $answered) { id in
+    CommentThread(comments(of: id)) { Comment($0.text, by: $0.author, at: $0.date) }
 }
 .safeAreaPadding(.bottom)
 .scrollDismissesKeyboard(.interactively)
 .safeAreaBar(edge: .bottom) {
-    CommentComposer(text: $draft, isReply: answered != nil) { send() } buttons: { AddPhotosMenu(…) }
+    // drafts 是 [Thread.ID?: String]：新留言一份，每一串回覆各一份
+    CommentComposer(text: $drafts[answered, default: ""], isReply: answered != nil) { send() } buttons: { AddPhotosMenu(…) }
         .disabled(edited != nil)
 }
 ```
@@ -37,7 +40,7 @@ List {
 | 狀態 | 畫面 |
 |---|---|
 | `.posted` | 名字後面是時間，每一種狀態都是。照片放在 `attachments:`，在字的上面 |
-| `.sending` | 留言下面寫「傳送中」 |
+| `.sending` | 留言下面寫「傳送中」。還沒有選單，「⋯」的位置先空著，送到時時間不會往旁邊跳（測試：testTimeStaysWhenTheCommentArrives） |
 | `.edited(earlier:)` | 留言下面寫「已編輯」。給了之前的版本，它就是藍色的按鈕：點了，之前的版本出現在上面，按鈕變成「隱藏編輯」；沒給就是灰色的字 |
 | `.failed(retry:)` | 留言下面寫紅色的「尚未送達」，「⋯」換成紅色驚嘆號，裡面多了「再試一次」。驚嘆號跟那幾個字是同一種紅（`errorText`），跟[「訊息」](https://support.apple.com/zh-tw/118433)一樣 |
 | `.editing(_:earlier:send:cancel:)` | 字放進輸入欄，前面是叉叉，後面是勾勾。按叉叉就回到原來的字，改過也不問（testChangingACommentOpensTheKeyboard）。之前就改過的，下面還是有「已編輯」 |
@@ -83,7 +86,7 @@ List {
 | 每一則後面的「⋯」 | [Pages 的「註解」](https://support.apple.com/zh-tw/guide/pages-iphone/tancde3b34f/ios)，每一則註解和回覆的旁邊都有，頁面上的圖是灰色的三個點；模擬器量不到：模擬器裡沒有 Pages | 跟時間一樣灰（`secondaryLabel`）；放在哪裡見 Layout 規格的「一列的排法」 |
 | 打字時，輸入列的位置 | 「訊息」；實測：composer-typing-side、composer-typing-start、composer-above-keyboard | 見 Layout 規格的「浮在底部的東西離邊多遠」 |
 | 沒在打字時，輸入列的位置 | 「訊息」；實測：composer-rest-side、composer-rest-bottom、composer-sideways-bottom | 見 Layout 規格的「浮在底部的東西離邊多遠」。有分頁的 app，這一頁收起分頁列，見 TabBar 規格 |
-| 最新的一則到輸入列 | 「訊息」（`conversation-sent`）：「已送達」離輸入列16.7 | 清單加 `.safeAreaPadding(.bottom)`，捲到最新的一則時，距離由 iOS 留；沒加會貼在輸入列上。加 `.scrollDismissesKeyboard(.interactively)`，往下捲就把鍵盤推下去：[interactively](https://developer.apple.com/documentation/swiftui/scrolldismisseskeyboardmode/interactively)「People can dismiss the keyboard by scrolling it off the display」 |
+| 最新的一則到輸入列 | 「訊息」（`conversation-sent`）：「已送達」離輸入列16.7 | 清單加 `.safeAreaPadding(.bottom)`，捲到最新的一則時，距離由 iOS 留；沒加會貼在輸入列上（測試：testNewestReplyStandsAboveTheField）。加 `.scrollDismissesKeyboard(.interactively)`，往下捲就把鍵盤推下去：[interactively](https://developer.apple.com/documentation/swiftui/scrolldismisseskeyboardmode/interactively)「People can dismiss the keyboard by scrolling it off the display」 |
 | 輸入列的高和圓角 | 「訊息」；實測：composer-height、composer-corner | 寫一行字時高 40，圓角 20 |
 | 輸入列長到多高 | 「訊息」（`conversation-lines-30`）；測試：testFieldForACommentGrows | 到標題下面為止，由 `safeAreaBar` 排，再多就在裡面捲 |
 | 輸入列的字 | 「訊息」；實測：composer-text-start、composer-three-lines | `body`，[行距](https://developer.apple.com/documentation/swiftui/font/leading)用 `.tight`，一行20；離左邊17.33，寫三行時輸入列高80 |
@@ -101,15 +104,16 @@ List {
 | 有幾則回覆 | 不寫，回覆全部接在下面 | 有：[「訊息」的群組對話](https://support.apple.com/zh-tw/guide/iphone/iph6c75e9c87/ios)在被回覆的那一則下面寫藍色的「7則回覆」，點了才看到那一串 | 留言少，不用點開就看得到 | 從 iOS 推導：「訊息」點開以後的[那一串](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios)，全部接在下面，沒有寫幾則；模擬器量不到：模擬器的「訊息」沒有群組對話；位置：不放東西 |
 | 好幾張照片 | 一樣大的正方形並排，圓角20 | 有：「訊息」疊在一起或排成一疊，要滑才看得到下一張 | 一次看得到全部，才知道要點哪一張 | 從 iOS 推導：[`GridItem(.adaptive)`](https://developer.apple.com/documentation/swiftui/griditem/size-swift.enum/adaptive(minimum:maximum:))，見 Attachment 規格的「照片並排（留言裡）」；實測：comment-photos-corner；位置：跟「訊息」一樣，在字的上面（`photo-messages-sent`） |
 | 送到了 | 不寫 | 有：「訊息」在最後一則下面寫「已送達」 | 出現在串裡就是送到了，沒送到才寫 | Apple 規範：[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback)「because people typically expect their action or task to succeed, they only need to know when it doesn’t」；畫面：`conversation-sent`；測試：testSentCommentStaysAboveTheField；位置：不放東西 |
-| 回覆的頁面 | 那一串還是清單的列，不是泡泡；頭像之間沒有線，跟「訊息」一樣。整串放得下就從最上面開始；放不下時，最新的一則停在輸入列上面，正在回覆的那一則在它上面，放得下就一起看得到；鍵盤出來、輸入列長高也一樣 | 沒有給別的 app 用；`List` 一直從最上面開始，最新的幾則在輸入列和鍵盤後面 | 跟原來的留言同一個樣子；寫的時候看得到在回什麼 | 從 iOS 推導：「訊息」的內文回覆，和最新的一則停在輸入列上面（`conversation-sent`）；測試：testAnsweringOpensTheKeyboard、testNewestReplyStandsAboveTheField；模擬器量不到：模擬器的「訊息」選單沒有「回覆」（`conversation-menu`）；位置：跟「訊息」一樣，輸入列在最下面，關閉鈕在右上角（[內文回覆](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios)） |
+| 回覆的頁面 | 那一串還是清單的列，不是泡泡，左右跟頁面的卡片對齊；頭像之間沒有線，跟「訊息」一樣。整串放得下就從最上面開始；放不下時，最新的一則停在輸入列上面，正在回覆的那一則在它上面，放得下就一起看得到；鍵盤出來、輸入列長高也一樣 | 沒有給別的 app 用；`List` 一直從最上面開始，最新的幾則在輸入列和鍵盤後面 | 跟原來的留言同一個樣子；寫的時候看得到在回什麼 | 從 iOS 推導：「訊息」的內文回覆，和最新的一則停在輸入列上面（`conversation-sent`）；測試：testAnsweringOpensTheKeyboard、testNewestReplyStandsAboveTheField、testThreadStandsWhereTheCardsOfItsPageDo；模擬器量不到：模擬器的「訊息」選單沒有「回覆」（`conversation-menu`）；位置：跟「訊息」一樣，輸入列在最下面，關閉鈕在右上角（[內文回覆](https://support.apple.com/zh-tw/guide/iphone/iph82fb73ba3/ios)） |
 | 正在編輯的留言 | 名字和時間留在原來的地方，變淡；輸入欄在下面，跟兩顆按鈕一起佔整列的寬：叉叉離卡片23.5，勾勾20。範例的字只有一行，勾勾離「已編輯」8.3 | 有：「訊息」，沒有寫是誰的；沒有卡片，叉叉離螢幕11.4，勾勾11.9；圖裡的字有好幾行，勾勾在輸入欄的正中間，離「已編輯」39.9 | 知道改的是誰、什麼時候的那一則 | 從 iOS 推導：「訊息」[編輯的圖](https://support.apple.com/zh-tw/guide/iphone/iphe67195653/ios)；測試：testChangingACommentOpensTheKeyboard、testCheckmarkIsNotCoveredAtTheLargestText、testChangedCommentIsNotCoveredWhenThePhoneTurns；模擬器量不到：模擬器的「訊息」選單沒有「編輯」（`conversation-menu`）；位置：跟「訊息」一樣，叉叉在最前面、勾勾在最後面，照片在輸入欄的上面，「已編輯」在下面（[編輯的圖](https://support.apple.com/zh-tw/guide/iphone/iphe67195653/ios)） |
 | 沒送達時的「⋯」 | 換成驚嘆號，點了有「再試一次」，下面是原來選單裡的那幾項。範例的字只有一行，驚嘆號比字高24.3，離下面的「尚未送達」31 | 有：「訊息」的驚嘆號，點了只有「再試一次」；跟泡泡的正中間差0，離「尚未送達」16.4 | 名字後面一直只有一顆，每一則後面的間距才都一樣 | 從 iOS 推導：「訊息」[沒有送達](https://support.apple.com/zh-tw/118433)的圖，字的旁邊只有一顆；測試：testMarkAsksToTryAgain；位置：跟「訊息」不一樣，我們在「⋯」的地方，字的旁邊沒有放按鈕的地方 |
 | 編輯時，其他的留言和輸入列 | 整則變淡，剩一半（跟 `.secondary` 對 `.primary` 一樣），照片也是；正在編輯的那一則，輸入欄和兩顆按鈕以外的也是。輸入列留在原來的地方，不能用；寫到一半的字還在裡面 | 有：「訊息」，沒有寫多淡 | 知道現在改的是哪一則 | 從 iOS 推導：「訊息」[編輯的圖](https://support.apple.com/zh-tw/guide/iphone/iphe67195653/ios)裡，加號剩57%，輸入欄的字、「已送達」剩46%到63%（跟 `conversation-sent` 比）；測試：testNewCommentWaitsWhileAnotherIsChanged；模擬器量不到：模擬器的「訊息」選單沒有「編輯」（`conversation-menu`）；位置：不放東西 |
 | 最大的五種字級 | 頭像和一串的線都不畫 | 沒有 | 字才有整個寬度 | 從 iOS 推導：「訊息」的對話列表也不畫頭像，每一列從同一個地方開始（`people-messages-largest`）；測試：testLargestText、testLargestTextHasTheWholeWidth；位置：跟「訊息」的對話列表一樣，時間在名字下面，每一行從同一個地方開始（`people-messages-largest`） |
 | 輸入列 | 寫字的地方、附件和傳送鈕放在同一塊玻璃裡 | 有：「訊息」，但是沒有給別的 app 用 | 樣子和位置都照「訊息」，見上一節。底部工具列代替不了：`TextField` 放在兩顆按鈕中間會不見 | 從 iOS 推導：「訊息」的輸入列，玻璃是 [`.glassEffect(.regular.interactive())`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views)；實測：composer-height、composer-corner、composer-send-side |
 | 輸入列裡的照片 | 高155，寬照自己的比例，直的也是，一排才整齊；離輸入列的邊6.67，圓角12。放不下就往旁邊捲；跟文字之間一條線，粗0.33，字離照片19.3。照片和字一起往上捲，正在寫的那一行一直看得到 | 有：「訊息」自己排的，沒有給 app 用的零件；線粗1，字離照片19.6 | 跟「訊息」一樣；線是系統的 `Divider`，粗細由它決定 | 從 iOS 推導：「訊息」輸入欄裡的照片（`photo-messages-field`）；實測：attachment-photo-height、attachment-photo-edge；測試：testLineBelowPhotosIsNotCoveredWhenThePhoneTurns |
-| 剛送的那一則一直看得到 | 送出時頁面捲到那一則（`.onChange` 裡 `scrollTo(id, anchor: .bottom)`），之後由元件留在輸入列上面：送到了、沒送到、再試一次都一樣。有人自己捲走，就留在那個人要看的地方 | 有：「訊息」，沒有給 app 用的。「傳送中」不見時那一列變矮，iPhone Duo 就把頁面的標題放回清單上面，把剛送的那一則推到輸入列後面 | 送出的人要看得到送了什麼、送到了沒有 | 從 iOS 推導：「訊息」剛送的那一則停在輸入列上面（`conversation-sent`）；測試：testSentCommentStaysAboveTheField；位置：跟「訊息」一樣，最新的一則在輸入列上面（`conversation-sent`） |
+| 剛送的那一則一直看得到 | 送出時頁面捲到那一則，回覆也是（`.onChange` 裡 `scrollTo(id, anchor: .bottom)`），之後由元件留在輸入列上面：送到了、沒送到、再試一次都一樣。有人自己捲走，就留在那個人要看的地方 | 有：「訊息」，沒有給 app 用的。「傳送中」不見時那一列變矮，iPhone Duo 就把頁面的標題放回清單上面，把剛送的那一則推到輸入列後面 | 送出的人要看得到送了什麼、送到了沒有 | 從 iOS 推導：「訊息」剛送的那一則停在輸入列上面（`conversation-sent`）；測試：testSentCommentStaysAboveTheField；位置：跟「訊息」一樣，最新的一則在輸入列上面（`conversation-sent`） |
 | 一串的線穿過列和列中間 | 線從一則的頭像畫到下一則的頭像，中間不斷 | 沒有：SwiftUI 不說列的內容離列的邊多遠 | 做法靠 `List` 的列是 `UICollectionViewCell`，Apple 沒有寫明；哪天不是了，線只畫到字的上下緣，兩則中間會斷開，別的不變 | 從 iOS 推導：[「訊息」的群組對話](https://support.apple.com/zh-tw/guide/iphone/iph6c75e9c87/ios)的圖，線不斷；模擬器量不到：模擬器的「訊息」沒有群組對話；位置：跟「訊息」一樣，在頭像的正中間（[圖](https://support.apple.com/zh-tw/guide/iphone/iph6c75e9c87/ios)） |
+| 寫到一半的字 | 新留言一份，每一串回覆各一份。沒送出就關掉回覆，字留在那一串，下次回覆同一串還在 | 有：「訊息」，沒有寫回覆寫到一半時，字放在哪裡 | 共用一份的話，寫給那一串的字會變成新留言送給大家 | 從 iOS 推導：「訊息」[編輯的圖](https://support.apple.com/zh-tw/guide/iphone/iphe67195653/ios)，編輯和寫新訊息是分開的兩個輸入欄；模擬器量不到：模擬器的「訊息」選單沒有「回覆」（`conversation-menu`）；測試：testNewCommentAndReplyKeepTheirWords；位置：不放東西 |
 | 開始回覆或編輯 | 鍵盤自動打開 | 沒有給別的 app 用 | 下一步就是寫字 | 從 iOS 推導：「訊息」點「回覆」或「編輯」就直接打字；測試：testAnsweringOpensTheKeyboard、testChangingACommentOpensTheKeyboard；位置：不放東西 |
 
 ## 看過，沒有拿的

@@ -10,7 +10,7 @@ final class BelowCardsTests: XCTestCase {
         continueAfterFailure = true
         try skipUnlessWanted("ioslayout-below-cards", in: "IOSLayout", devices: ["ipad", "duo", "duo-folded"])
         let app = try ScreenRecorder("ioslayout-below-cards-walk", scene: "IOSLayout/below-cards").app
-        var seen: Set<String> = []
+        var seen: Set<String> = [], insets: [String: [Int]] = [:]
         while true {
             let next = app.buttons["next"].firstMatch
             guard next.waitForExistence(timeout: 10) else { return XCTFail("No button: \(app.debugDescription)") }
@@ -18,6 +18,8 @@ final class BelowCardsTests: XCTestCase {
             let before = next.value as? String ?? "?"
             let name = before.components(separatedBy: " | ")[0]
             guard seen.insert(name).inserted else { break }
+            // "top, bottom, high, at, of"
+            insets[name] = Array(before.split { !"-0123456789".contains($0) }.compactMap { Int($0) }.suffix(5))
             for _ in 0..<2 {
                 app.flickUp()
             }
@@ -36,5 +38,13 @@ final class BelowCardsTests: XCTestCase {
             next.tap()
         }
         XCTAssertEqual(seen.count, 12, "Not every page was looked at")
+        // Beside the buttons of an iPhone Duo a large title is as high as a small one, and the list gets no more room.
+        for tooLong in [30, 64] {
+            let large = try XCTUnwrap(insets["filters-\(tooLong)"])
+            let small = try XCTUnwrap(insets["filtersSmall-\(tooLong)"])
+            XCTAssertEqual([large.count, small.count], [5, 5], "\(tooLong): \(large), \(small)")
+            guard large.first == small.first else { continue }
+            XCTAssertEqual(large.dropFirst().first, small.dropFirst().first, "\(tooLong) too long: room for a large title that is small")
+        }
     }
 }

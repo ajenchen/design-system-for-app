@@ -10,15 +10,30 @@ final class Shown {
     convenience init(_ page: some View) throws { try self.init(page: UIHostingController(rootView: page)) }
 
     init(page: UIViewController) throws {
-        var scene: UIWindowScene?
-        for _ in 0..<1000 where scene?.activationState != .foregroundActive {
-            Self.wait(0.01)
-            scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        }
-        window = UIWindow(windowScene: try XCTUnwrap(scene))
+        window = UIWindow(windowScene: try Self.scene())
         window.rootViewController = page
         window.makeKeyAndVisible()
         Self.wait(0.5)
+    }
+
+    private static func scene() throws -> UIWindowScene {
+        var scene: UIWindowScene?
+        for _ in 0..<1000 where scene?.activationState != .foregroundActive {
+            wait(0.01)
+            scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        }
+        return try XCTUnwrap(scene)
+    }
+
+    /// Turns the phone. Turn it back before the next test.
+    static func turn(sideways: Bool) throws {
+        let scene = try Self.scene()
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: sideways ? .landscapeRight : .portrait)) { error in
+            XCTFail("The phone does not turn: \(error)")
+        }
+        let hasTurned = waits { scene.effectiveGeometry.interfaceOrientation.isLandscape == sideways }
+        XCTAssertTrue(hasTurned, "The phone has not turned")
+        wait(0.5)
     }
 
     /// Before the next test shows something.

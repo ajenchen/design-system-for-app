@@ -32,12 +32,33 @@ final class SheetPagesTests: XCTestCase {
         XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "The sheet is still there")
     }
 
-    /// Without anything filled in the sheet goes, from the second page as well.
+    /// Without a change the sheet goes, from the second page as well. Who was there from the beginning is no change, nor
+    /// is somebody who was taken away and chosen again.
     func testLaterPageWithoutChangesCloses() throws {
         try openSecondPage("sheet-next-page-unchanged")
         choose("許家禾")
+        choose("許家禾")
         app.pullDown(bar)
         XCTAssertFalse(bar.exists, "The sheet stays although nothing would be lost")
+    }
+
+    /// Somebody searches on the second page while the sheet is pulled down. iOS shows the search on a page of its own,
+    /// and the question comes in front of that.
+    func testSearchingPageAsks() throws {
+        try openSecondPage("sheet-next-page-searched")
+        choose("林以澄")
+        let place = bar.frame
+        app.searchFields.firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        let screen = app.window.coordinate(withNormalizedOffset: .zero)
+        let start = screen.withOffset(CGVector(dx: place.midX, dy: place.midY))
+        let end = screen.withOffset(CGVector(dx: place.midX, dy: app.window.frame.height * 0.95))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        let discard = app.buttons["捨棄所作更動"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5), "Nothing asks while somebody searches")
+        XCTAssertTrue(discard.isHittable, "The question is not in front")
+        discard.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForNonExistence(timeout: 5), "The sheet is still there")
     }
 
     private func openSecondPage(_ name: String) throws {
