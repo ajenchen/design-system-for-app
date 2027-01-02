@@ -102,6 +102,15 @@ final class ItemRowTests: XCTestCase {
             try recorder.shoot("after-\(index + 1)")
             try checkWords([(name, ["圖書室", "處理中"])], in: recorder)
         }
+        // The same order once more turns the list round, as in every list that is sorted in 更多. Then it says so too.
+        let first = app.row(name), last = app.row("還書箱卡住了")
+        app.buttons["更多"].firstMatch.tap()
+        app.button(beginningWith: "通報時間").tap()
+        XCTAssertTrue(
+            becomesTrue { last.exists && (!first.exists || last.frame.minY < first.frame.minY) }, app.debugDescription
+        )
+        app.buttons["更多"].firstMatch.tap()
+        XCTAssertTrue(app.button(beginningWith: "通報時間, 降冪排序").waitForExistence(timeout: 5), app.debugDescription)
     }
 
     /// The same for every one of several chosen rows. SwiftUI says to none of them that it stands on blue:

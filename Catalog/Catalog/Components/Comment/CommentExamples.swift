@@ -45,7 +45,7 @@ private struct MyComment: View {
     var body: some View {
         if !isDeleted {
             Comment(text, by: he, at: date, status: status) {
-                Button("回覆", systemImage: "arrowshape.turn.up.left") {}
+                Button("回覆", systemImage: "arrowshape.turn.up.backward") {}
                 Button("編輯", systemImage: "pencil") {}
                 Button("拷貝", systemImage: "document.on.document") {}
                 Divider()
@@ -66,7 +66,7 @@ private struct MyComment: View {
 
 private struct OtherActions: View {
     var body: some View {
-        Button("回覆", systemImage: "arrowshape.turn.up.left") {}
+        Button("回覆", systemImage: "arrowshape.turn.up.backward") {}
         Button("拷貝", systemImage: "document.on.document") {}
     }
 }
@@ -373,7 +373,7 @@ private struct Answering: View {
                         if said.author == he {
                             Button("編輯", systemImage: "pencil") { edit(said) }
                         } else {
-                            Button("回覆", systemImage: "arrowshape.turn.up.left") { answered = said.id }
+                            Button("回覆", systemImage: "arrowshape.turn.up.backward") { answered = said.id }
                         }
                     }
                     .disabled(edited != nil && edited != said.id)

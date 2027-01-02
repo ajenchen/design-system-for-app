@@ -35,7 +35,7 @@ enum IconExamples: ExampleSet {
         ]),
         SymbolGroup("iOS的旁白唸的就是這個意思", [
             ("喜好項目", "star"), ("移除喜好項目", "star.slash"), ("通知", "bell"), ("關閉通知", "bell.slash"),
-            ("回覆", "arrowshape.turn.up.left"), ("連結", "link"), ("項目符號列表", "list.bullet"),
+            ("回覆", "arrowshape.turn.up.backward"), ("連結", "link"), ("項目符號列表", "list.bullet"),
             ("標示為已讀", "envelope.open"),
         ]),
     ]
@@ -193,6 +193,7 @@ private struct MirroredSymbols: View {
             Section("會跟著語言的方向翻") {
                 row("下一個", "chevron.forward")
                 row("還原", "arrow.uturn.backward")
+                row("回覆", "arrowshape.turn.up.backward")
                 row("項目符號列表", "list.bullet")
                 row("往前", "arrow.forward")
             }
