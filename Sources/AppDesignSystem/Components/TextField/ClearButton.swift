@@ -97,7 +97,8 @@ enum ButtonTrace {
                 view = one.superview
             }
             let picture = (button as? UIButton)?.imageView
-            return views.joined(separator: " < ") + " image \(picture?.image != nil) a\(picture?.alpha ?? -1) h\(picture?.isHidden ?? true)"
+            let drawn = "contents \(picture?.layer.contents != nil) \(picture?.frame ?? .null) tint \(button.tintColor.map { "\($0.cgColor.components ?? [])" } ?? "-")"
+            return views.joined(separator: " < ") + " image \(picture?.image?.size ?? .zero) a\(picture?.alpha ?? -1) h\(picture?.isHidden ?? true) \(drawn)"
         }
         return "mode \(field.clearButtonMode.rawValue) editing \(field.isEditing) \(field.frame.integral) \(all)"
     }

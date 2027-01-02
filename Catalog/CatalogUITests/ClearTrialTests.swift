@@ -4,36 +4,49 @@ import XCTest
 /// Trial, not for the work branch.
 @MainActor
 final class ClearTrialTests: XCTestCase {
-    func testClearButtonInASheet() throws {
-        try skipUnlessWanted("clear-trial", in: "none", devices: ["ipad"])
+    func testClearButtonAsRecorded() throws {
         continueAfterFailure = true
-        let recorder = try ScreenRecorder("clear-trial", scene: "equipment-loan"), app = recorder.app
+        let recorder = try ScreenRecorder.flow("equipment-loan-borrow", product: "equipment-loan"), app = recorder.app
         let purpose = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "選填")).firstMatch
-        for round in 0..<5 {
-            if round > 0 { try recorder.restart() }
-            app.row("天文望遠鏡").tap()
-            app.buttons["借用"].firstMatch.tap()
-            XCTAssertTrue(purpose.waitForExistence(timeout: 10), app.debugDescription)
-            switch round {
-            case 0, 3: try recorder.shoot("form-\(round)")
-            case 1: pause(0.2)
-            default: pause(3)
-            }
-            if round == 4 {
-                purpose.startWriting()
-                pause(2)
-                purpose.typeText("看月全食")
-            } else {
-                purpose.write("看月全食")
-            }
-            pause(2)
-            try recorder.shoot("round-\(round)")
+        func more(_ round: String) throws {
             print("TRIAL clear \(round) trace: \(app.windows.allElementsBoundByIndex.map(\.identifier))")
+            pause(3)
+            try recorder.shoot("\(round)-later")
             purpose.write("燈")
-            pause(2)
-            try recorder.shoot("round-\(round)-more")
+            try recorder.shoot("\(round)-more")
             print("TRIAL clear \(round) more trace: \(app.windows.allElementsBoundByIndex.map(\.identifier))")
         }
+        // As testBorrow does it.
+        try recorder.shoot("list")
+        try recorder.step(from: "list", to: "sort", on: app.buttons["更多"].firstMatch)
+        try recorder.restart()
+        try recorder.step(from: "list", to: "detail", on: app.row("天文望遠鏡"))
+        try recorder.step(from: "detail", to: "form", on: app.buttons["借用"].firstMatch)
+        try recorder.step(from: "form", to: "purpose", on: purpose) { $0.write("看月全食") }
+        try more("a")
+        // Without the other looks before it.
+        try recorder.restart()
+        try recorder.step(from: "list", to: "b-detail", on: app.row("天文望遠鏡"))
+        try recorder.step(from: "detail", to: "b-form", on: app.buttons["借用"].firstMatch)
+        try recorder.step(from: "form", to: "b-purpose", on: purpose) { $0.write("看月全食") }
+        try more("b")
+        // Without a picture of the form.
+        try recorder.restart()
+        app.row("天文望遠鏡").tap()
+        app.buttons["借用"].firstMatch.tap()
+        XCTAssertTrue(purpose.waitForExistence(timeout: 10), app.debugDescription)
+        purpose.write("看月全食")
+        try recorder.shoot("c-purpose")
+        try more("c")
+        // With it.
+        try recorder.restart()
+        app.row("天文望遠鏡").tap()
+        app.buttons["借用"].firstMatch.tap()
+        XCTAssertTrue(purpose.waitForExistence(timeout: 10), app.debugDescription)
+        try recorder.shoot("d-form")
+        purpose.write("看月全食")
+        try recorder.shoot("d-purpose")
+        try more("d")
         try recorder.finish()
     }
 }
