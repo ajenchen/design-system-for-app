@@ -461,7 +461,7 @@ final class AppDriver {
     /// from one page to the next.
     private var asked = Date()
     /// Somebody folded or turned the device in this run.
-    var isTurned = false
+    var isTurned = true
     /// How many screens in a row the app crashed on.
     private var crashes = 0
 

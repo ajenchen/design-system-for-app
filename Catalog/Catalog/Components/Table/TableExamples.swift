@@ -139,22 +139,11 @@ private struct ChosenLoans: View {
 
     private var table: some View {
         Table(loans, selection: $chosen) {
-            TableColumn("器材") { loan in
-                if isNarrow {
-                    LoanRow(loan: loan)
-                } else {
-                    Label {
-                        Text(loan.name)
-                    } icon: {
-                        Avatar(.symbol(loan.item.symbol, hue: loan.item.hue), shape: .thing, size: .inline)
-                    }
-                }
-            }
-            TableColumn("借用人", value: \.person)
-            TableColumn("歸還日") { Text($0.due) }
-            TableColumn("狀態") { Tag($0.status, hue: $0.hue) }
+            TableColumn("器材") { loan in Text(loan.name) }
+            TableColumn("借用人") { loan in Text(loan.person) }
+            TableColumn("歸還日") { loan in Text(loan.due) }
+            TableColumn("狀態") { loan in Text(loan.status) }
         }
-        .environment(\.horizontalSizeClass, isNarrow ? .compact : width)
     }
 }
 

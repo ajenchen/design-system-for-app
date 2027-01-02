@@ -13,6 +13,8 @@ struct EquipmentLoanApp: View {
 
     @State private var items = SampleData.equipment
     @State private var selection: Equipment.ID?
+    /// What opened by itself beside the list, until somebody taps a row or begins something on its page.
+    @State private var unasked: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
     @State private var query = ""
     @FocusState private var isTyping: Bool
@@ -27,7 +29,7 @@ struct EquipmentLoanApp: View {
         } detail: {
             NavigationStack {
                 if let item = items.first(where: { $0.id == selection }) {
-                    EquipmentDetail(item: item, in: $items).id(selection)
+                    EquipmentDetail(item: item, in: $items, begin: { unasked = nil }).id(selection)
                 } else {
                     NoSelection("未選取器材")
                 }
@@ -39,9 +41,14 @@ struct EquipmentLoanApp: View {
         .onChange(of: found.isEmpty) { openFirst() }
     }
 
-    /// Where the pages come one after the other, people start with the list.
+    /// Where the pages come one after the other, people start with the list: what nobody has asked for closes there.
     private func openFirst() {
-        if width == .regular, selection == nil { selection = found.first?.id }
+        if width == .regular, selection == nil {
+            unasked = found.first?.id
+            selection = unasked
+        } else if width == .compact, selection == unasked {
+            selection = nil
+        }
     }
 
     /// The open row, as people choose it.
@@ -50,6 +57,7 @@ struct EquipmentLoanApp: View {
             // Next to the list the keyboard would cover what was just tapped, also when that is open already.
             isTyping = false
             selection = new
+            unasked = nil
         }
     }
 

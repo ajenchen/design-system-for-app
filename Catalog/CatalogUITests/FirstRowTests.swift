@@ -238,6 +238,19 @@ final class FirstRowTests: XCTestCase {
         }
     }
 
+    /// TRIAL
+    func testTrialTable() throws {
+        try skipUnlessWanted("small-trial", in: "none", devices: ["ipad", "duo"], iphone: false)
+        let recorder = try ScreenRecorder("small-trial-table", scene: "Table/selection"), app = recorder.app
+        XCTAssertTrue(app.staticTexts["投影機"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        pause(2)
+        try recorder.shoot("open")
+        for name in ["器材", "投影機", "借用人", "葉沐恩", "歸還日", "前天", "狀態", "逾期"] {
+            let one = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name))
+            print("TRIAL table \(name) \(one.allElementsBoundByIndex.map { "\($0.elementType.rawValue) \($0.frame)" })")
+        }
+    }
+
     /// Whoever chooses rows goes on with them when they fold the phone, also the second time. No page lies on the list, and what was
     /// open beside it still is when they open the phone.
     func testChoosingGoesOnOnAFoldedPhone() throws {
@@ -277,7 +290,7 @@ final class FirstRowTests: XCTestCase {
         finish("Folded again")
 
         // Begun on the small display, where nothing is open.
-        app.navigationBars.buttons.firstMatch.tap()
+        app.back.tap()
         XCTAssertTrue(page.waitForNonExistence(timeout: 5), app.debugDescription)
         choose()
         try recorder.turnHinge(to: 180)
@@ -338,7 +351,7 @@ final class FirstRowTests: XCTestCase {
         let row = app.row(name)
         try recorder.turnHinge(to: 0)
         XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page: \(app.debugDescription)")
-        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        app.back.tap()
         XCTAssertTrue(becomesTrue(every: 0.5) { row.exists && row.isHittable }, "Behind the page is no list: \(app.debugDescription)")
         row.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
