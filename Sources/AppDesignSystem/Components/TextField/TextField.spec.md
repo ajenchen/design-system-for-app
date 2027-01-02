@@ -62,7 +62,7 @@ List {
 - 文字寫在它原來的地方：點一下就從那裡開始寫，字和位置都不變。從 iOS 推導：「提醒事項」的標題和附註就在清單裡寫（`reminders-writing`）。測試：testTapInATextWritesThere
 - 邊寫邊存。[File management](https://developer.apple.com/design/human-interface-guidelines/file-management)：「avoid making people take an explicit action to save their work」
 - 正在寫時，標題列才有「完成」，只收起鍵盤。[「備忘錄」](https://support.apple.com/guide/iphone/create-and-format-notes-iph1ac0b3a2/ios)：「To save the note, tap」，那裡的圖就是這顆 ✓。
-- 名稱只有一段：放不下就換行，按換行鍵就結束。從 iOS 推導：「提醒事項」的標題也這樣（`reminders-writing`）。測試：testReturnEndsAName
+- 名稱只有一段：放不下就換行，按換行鍵就結束，選起來的字也留著。從 iOS 推導：「提醒事項」的標題也這樣（`reminders-writing`）；只有一行的 `TextField` 按換行鍵也不會少字。測試：testReturnEndsAName
 - 不能改的人看到的是 `Text` 和 `RichText`，不是停用的輸入框。Text views：「If you need to display a small amount of text, it’s simpler to use a label」
 
 ## 填錯時
@@ -87,7 +87,7 @@ List {
 
 | 項目 | 我們的 | iOS | 為什麼 | 依據 |
 |---|---|---|---|---|
-| 名稱按換行鍵就結束 | 換行拿掉，鍵盤收起來；貼上的換行變成空格 | 有：`axis: .vertical` 的換行鍵會多一行 | 名稱不分段 | 從 iOS 推導：「提醒事項」的標題放不下會換行，按換行鍵就是下一則，`reminders-writing` 的四則就是這樣一則接一則打的；測試：testReturnEndsAName；位置：不放東西 |
+| 名稱按換行鍵就結束 | 換行拿掉，選起來的字留著，鍵盤收起來；貼上的換行變成空格 | 有：`axis: .vertical` 的換行鍵會多一行 | 名稱不分段 | 從 iOS 推導：「提醒事項」的標題放不下會換行，按換行鍵就是下一則，`reminders-writing` 的四則就是這樣一則接一則打的；測試：testReturnEndsAName；位置：不放東西 |
 | 最大的字級，數字的名稱 | `NumberFieldRow` 自己把名稱放在上面、數字放在下面 | 有：表單裡的 `LabeledContent` 也這樣排（`textfield-ios`），但是放進 `Stepper` 的名稱裡就還是一排 | 一排放不下，「120張」的「1」會被切掉，讀成「20張」 | 從 iOS 推導：`LabeledContent` 在表單裡最大字級的排法，`textfield-ios`；測試：testWholeNumberIsSeenAtTheLargestText；位置：跟那裡一樣，在名稱的正下方、從左邊開始（`textfield-ios`），隔 `RowMetrics.titleToNote` |
 | 單位 | 寫在數字後面，是數字格式的一部分：一起顯示、一起讀；沒有數字時不顯示 | 沒有：`.percent` 和 `.currency` 才有 | 要看得出是人還是元 | 從 iOS 推導：`TextField(value:format:)` 的 `.percent` 就是這樣寫；測試：testUnitStandsBehindTheNumber；位置：跟 `.percent` 一樣，在數字後面（`textfield-ios`）。數字和單位是同一串字，隔多遠由 `TextField` 排。空格寫在單位裡：中文的不用，跟「行事曆」的「30分鐘前」一樣（`values-calendar-choose-alert-cell`）；英文的寫一個，`" GB"`，跟「設定」的容量一樣（`settings-about`） |
 | 超過或不到範圍 | 「最多30人。」馬上說，「至少要1人。」離開才說；打好的數字不會自己變 | 沒有 | 還沒打完的 12 一開始是 1 | Apple 規範：[Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)「provide feedback as soon as you detect a problem」；測試：testOwnUnitStandsBehindTheNumber |

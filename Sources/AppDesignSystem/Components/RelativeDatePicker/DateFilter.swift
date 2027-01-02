@@ -35,7 +35,8 @@ public enum DateFilter: Hashable, Codable, Sendable {
     public func limits(today: Date = .now, calendar: Calendar = .current) -> (first: Date?, last: Date?) {
         func day(_ date: Date, plus number: Int = 0, _ unit: Unit = .day) -> Date {
             let start = calendar.startOfDay(for: date)
-            return calendar.date(byAdding: unit.component, value: number, to: start) ?? start
+            // Where the clocks change at midnight one day begins at 1:00. The days that are counted from it do not.
+            return calendar.startOfDay(for: calendar.date(byAdding: unit.component, value: number, to: start) ?? start)
         }
         return switch self {
         case .today: (day(today), day(today))
