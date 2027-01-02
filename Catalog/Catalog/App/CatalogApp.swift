@@ -25,7 +25,9 @@ struct CatalogScene: View {
     }
 
     var body: some View {
-        if let product = Products.view(name) {
+        if name.hasPrefix("trial/") {
+            TrialScene(name: name)
+        } else if let product = Products.view(name) {
             product
         } else if let (component, example) = Catalog.find(name) {
             if example.fullScreen == true {

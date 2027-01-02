@@ -144,6 +144,7 @@ struct ReportsList: View {
     private var rows: Binding<Set<Report.ID>> {
         _ = emptied
         return Binding { isEditing ? chosen : Set([open].compactMap(\.self)) } set: { ids in
+            TrialLog.say("SET \(ids.sorted()), open \(String(describing: open)), \(width == .regular ? "regular" : "compact"), \(column)")
             if isEditing {
                 chosen = ids
             } else if ids.isEmpty, width == .regular {
