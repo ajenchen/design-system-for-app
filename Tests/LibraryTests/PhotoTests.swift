@@ -62,7 +62,7 @@ final class PhotoTests: XCTestCase {
     }
 }
 
-private extension View {
+extension View {
     /// Since iOS 27 `AsyncImage` has a session of its own, "with a default URLSessionConfiguration", and only the shared one
     /// asks a class that is registered: https://developer.apple.com/documentation/swiftui/asyncimage
     @ViewBuilder
@@ -72,7 +72,7 @@ private extension View {
 }
 
 /// Fails once, and has the picture from then on.
-private final class Server: URLProtocol {
+final class Server: URLProtocol {
     private struct State {
         var asked = 0
         var failure = URLError.Code.cancelled

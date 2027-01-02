@@ -55,6 +55,8 @@ final class RowInListTests: XCTestCase {
                 let list = try XCTUnwrap(shown.all(UICollectionView.self).first, name)
                 let content = try XCTUnwrap(list.visibleCells.first, name).contentView
                 let edge = content.convert(content.bounds, to: nil).minX
+                print("WAYS start \(name): row \((places.frames["row"]?.minX ?? -1) - edge), margins \(content.layoutMargins), edge \(edge), "
+                    + "pictures \(places.frames.filter { $0.key != "row" }.values.map { $0.minX - edge }), lines \(linesOfIOS(in: list).map { $0.minX - edge })")
                 starts.insert(try XCTUnwrap(places.frames["row"], name).minX - edge)
                 for isUnread in [true, false] {
                     let place = try XCTUnwrap(places.frames["\(isUnread)"], name)
@@ -129,6 +131,7 @@ final class RowInListTests: XCTestCase {
                 }
             }
             for (number, line) in linesOfIOS(in: list).enumerated() { found["line \(number)"] = line.origin }
+            print("WAYS \(isLink ? "a link" : "no link"): blue \(hears), \(found.sorted { $0.key < $1.key })")
             places.append(found)
             heard.append(hears)
         }
