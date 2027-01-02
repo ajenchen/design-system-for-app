@@ -824,6 +824,75 @@ final class TextBehaviourTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: format)).firstMatch
     }
 
+    /// Trial, not for the work branch: what the keyboard of iOS tells a text while somebody composes letters, chooses a
+    /// character and takes it back, in the text view of iOS alone and in ours. A text view that was only told to do it
+    /// stopped the app when it was taken back twice, also the one of iOS alone.
+    func testTrialComposing() throws {
+        try skipUnlessWanted("richtext-trial-composing", in: "none")
+        continueAfterFailure = true
+        let recorder = try ScreenRecorder("richtext-trial-composing", scene: "RichText/empty"), app = recorder.app
+        try "composing".write(toFile: "/tmp/richtext-way", atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(atPath: "/tmp/richtext-way") }
+        // Once a key of a keyboard comes that is plugged in, the one of iOS has Latin letters. So only fingers write.
+        let tap = { (key: String) in
+            let key = app.keys[key].firstMatch
+            guard key.waitForExistence(timeout: 3) else { return print("TRIAL no key \(key)\n\(app.keyboards.firstMatch.debugDescription)") }
+            key.tap()
+        }
+        let choose = {
+            self.pause(1)
+            let word = app.descendants(matching: .any).matching(NSPredicate(format: "label == '你'")).firstMatch
+            guard !word.exists else { return word.tap() }
+            print("TRIAL no candidate\n\(app.keyboards.firstMatch.debugDescription)")
+        }
+        let delete = { tap("delete") }, enter = { app.keyboards.buttons["Return"].firstMatch.tap() }
+        let composed: [(String, () -> Void)] = [("ㄋ", { tap("ㄋ") }), ("ㄧ", { tap("ㄧ") }), ("ˇ", { tap("三聲、") })]
+        let ways: [(String, [(String, () -> Void)])] = [
+            ("chosen", composed + [("choose", choose)]),
+            ("two characters", composed + [("choose", choose)] + composed + [("choose again", choose)]),
+            ("taken back while composing", composed),
+            ("deleted while composing", composed + [("delete", delete), ("delete", delete), ("delete", delete)]),
+            ("Return while composing", composed + [("Return", enter)]),
+            ("chosen and deleted", composed + [("choose", choose), ("delete", delete)]),
+        ]
+        // The second line of each, when there is one.
+        let places: [(String, String, CGVector)] = [
+            ("ios", "RichText/lists-swiftui", CGVector(dx: 60, dy: 41)), ("ours", "RichText/empty", CGVector(dx: 60, dy: 11)),
+            ("ours, an item", "RichText/editing", CGVector(dx: 100, dy: 55)),
+        ]
+        for (who, scene, place) in places {
+            for (way, acts) in ways {
+                try? FileManager.default.removeItem(atPath: "/tmp/richtext-trial.log")
+                try recorder.restart(scene: scene)
+                let text = app.textViews[who == "ios" ? "text" : "借用須知"]
+                XCTAssertTrue(text.waitForExistence(timeout: 20), app.debugDescription)
+                self.place(place, in: text).tap()
+                print("TRIAL === \(who), \(way): keyboard \(app.keyboards.firstMatch.waitForExistence(timeout: 10))")
+                pause(1)
+                var steps: [(String, () -> Void)] = [("start", {})]
+                steps += acts
+                for number in 1...4 { steps.append(("back \(number)", { app.typeKey("z", modifierFlags: .command) })) }
+                for number in 1...4 { steps.append(("again \(number)", { app.typeKey("z", modifierFlags: [.command, .shift]) })) }
+                for (name, act) in steps where app.state == .runningForeground {
+                    act()
+                    pause(0.5)
+                    let isThere = app.state == .runningForeground
+                    sayTrial(
+                        "\(name): \(isThere ? (text.value as? String ?? "").debugDescription : "the app is gone")",
+                        of: "/tmp/richtext-trial.log"
+                    )
+                }
+                XCTAssertEqual(app.state, .runningForeground, "\(who) stops: \(way)")
+            }
+        }
+    }
+
+    private func sayTrial(_ what: String, of file: String = "/tmp/drag-trial.log") {
+        for line in ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n") { print("TRIAL   \(line)") }
+        try? FileManager.default.removeItem(atPath: file)
+        print("TRIAL \(what)")
+    }
+
     /// Lines that somebody drags to another place in the text go there with their markers, the app gets them, and one step
     /// takes them back. iOS tells nobody, and forgets all steps.
     func testDraggedLinesAreTakenBack() throws {

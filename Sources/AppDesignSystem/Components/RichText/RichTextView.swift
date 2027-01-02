@@ -261,6 +261,32 @@ final class TextView: UITextView {
 
     // MARK: Undo
 
+    func trial(_ what: String) { RichTextTrial.say(what, in: self) }
+
+    override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
+        trial("marks \(markedText.debugDescription) \(selectedRange)")
+        super.setMarkedText(markedText, selectedRange: selectedRange)
+        trial("has marked")
+    }
+
+    override func unmarkText() {
+        trial("unmarks")
+        super.unmarkText()
+        trial("has unmarked")
+    }
+
+    override func insertText(_ text: String) {
+        trial("inserts \(text.debugDescription)")
+        super.insertText(text)
+        trial("has inserted")
+    }
+
+    override func replace(_ range: UITextRange, withText text: String) {
+        trial("replaces \(text.debugDescription)")
+        super.replace(range, withText: text)
+        trial("has replaced")
+    }
+
     /// iOS takes back what it has done in the text itself, and stops the app when the text is not as it was after that. So
     /// what we do takes the whole text along, and what iOS does not take back exactly we do ourselves.
     ///
@@ -332,6 +358,8 @@ final class TextView: UITextView {
     // iOS tells its delegate about typed text only, and not when Delete takes the last marker away.
 
     override func deleteBackward() {
+        trial("deletes")
+        defer { trial("has deleted") }
         // At the start of the text iOS ends the list, and does not note that.
         if selectedRange == NSRange(location: 0, length: 0), typingAttributes.list != nil {
             (delegate as? RichTextModel)?.setList(nil, in: self)
@@ -402,6 +430,7 @@ final class RichTextModel: NSObject {
     func use(_ view: TextView) {
         self.view = view
         text = nil
+        RichTextTrial.watch(view)
         isRewritten = false
         dragged = nil
     }
@@ -739,6 +768,7 @@ extension RichTextModel: UITextViewDelegate {
     /// What touches one line is left to iOS. Of several lines it does not give back which list each of them was in: there
     /// Return, Delete and Cut are ours, and what is typed or pasted takes the text along as it was.
     func textView(_ textView: UITextView, shouldChangeTextIn words: NSRange, replacementText typed: String) -> Bool {
+        view?.trial("asks \(words) \(typed.debugDescription)")
         guard let view, view.markedTextRange == nil, !isStep, !isPaste, !isRewritten else { return true }
         if typed == "\n", view.typingAttributes.list != nil {
             // Return ends the list in an item without words, and begins the next item everywhere else.
@@ -811,6 +841,7 @@ extension RichTextModel: UITextViewDelegate {
         guard new != text else { return }
         text = new
         store(new)
+        view?.trial("stores \(String(new.characters).debugDescription)")
     }
 
     func textViewWritingToolsWillBegin(_ textView: UITextView) {
