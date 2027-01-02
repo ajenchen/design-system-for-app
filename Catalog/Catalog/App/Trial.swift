@@ -37,7 +37,11 @@ struct TrialSplit: View {
                 .navigationTitle("試驗")
                 .navigationBarTitleDisplayMode(.inline)
         } detail: {
-            Text("未選取工作")
+            if parts.contains("detail"), let id = parts.contains("set") ? several.first : one {
+                NavigationStack { WorkDetail(id: id, isFirst: true) }
+            } else {
+                Text("未選取工作")
+            }
         }
         .workStore(store)
     }
@@ -61,7 +65,10 @@ struct TrialSplit: View {
         }
     }
 
-    @ViewBuilder private var rows: some View {
+    /// Without `.rows(…)` nothing of ours stands from the top, and nothing of ours touches the cells.
+    private var rows: some View { choice.rows(parts.contains("ours") ? .fromTop : .centered) }
+
+    @ViewBuilder private var choice: some View {
         if parts.contains("set") {
             List(selection: $several) { content }
         } else {
@@ -80,9 +87,35 @@ struct TrialSplit: View {
                         Text(item.status.rawValue).font(.subheadline)
                         Text(item.id).font(.subheadline)
                     }
+                    // As our rows have it: what stands before the words does not count for the line.
+                    .padding(.leading, 40)
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + 40 }
                 }
             }
         }
+    }
+}
+
+/// Trial: rows from the top that are open, chosen, moved and deleted, one after the other.
+struct TrialEdit: View {
+    @State private var items = WorkStore().items.filter { $0.project == WorkData.projects[0] && $0.kind != .sub }
+    @State private var chosen: Set<WorkItem.ID> = ["MEM-128"]
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: $chosen) {
+                ForEach(items) { WorkRow(item: $0) }
+                    .onMove { items.move(fromOffsets: $0, toOffset: $1) }
+                    .onDelete { items.remove(atOffsets: $0) }
+            }
+            .rows(.fromTop)
+            .navigationTitle("試驗")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { EditButton() }
+        } detail: {
+            Text("未選取工作")
+        }
+        .workStore(WorkStore())
     }
 }
 
@@ -137,6 +170,7 @@ enum TrialProbe {
             .map { URL(fileURLWithPath: $0).deletingLastPathComponent() }
     }()
     private static var last = ""
+    private static var (all, allBefore) = ("", "")
     private static let start = Date()
     private static var scenes: [UIWindowScene] {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -154,8 +188,13 @@ enum TrialProbe {
                 for scene in scenes { change(scene, command) }
             }
             var lines: [String] = []
+            all = ""
             if command.hasPrefix("hit") { lines = scenes.flatMap { hit(in: $0, command) } }
             for window in scenes.flatMap(\.windows) { look(in: window, way: command, lines: &lines) }
+            if all != allBefore {
+                allBefore = all
+                TrialLog.say("ROWS\n" + all)
+            }
             let now = lines.joined(separator: "\n")
             if now != last || !command.isEmpty {
                 last = now
@@ -211,6 +250,10 @@ enum TrialProbe {
 
     private static func look(in view: UIView, way: String, lines: inout [String]) {
         if let list = view as? UICollectionView {
+            for cell in list.visibleCells.sorted(by: { $0.frame.minY < $1.frame.minY }).prefix(5) where list.bounds.width < 500 {
+                let lines = cell.subviews.filter { $0.frame.height < 2 && $0.frame.width > 100 }.map { place($0.frame) }
+                all += " row \(place(cell.frame)) content \(place(cell.contentView.frame)) lines \(lines.joined(separator: " "))\n"
+            }
             for cell in list.visibleCells where cell.isSelected && cell.bounds.height > 60 {
                 repair(cell, in: list, way: way)
                 let (width, height) = (number(list.bounds.width), number(list.bounds.height))

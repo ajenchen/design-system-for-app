@@ -1,3 +1,4 @@
+import AppDesignSystem
 import SwiftUI
 
 /// The products made with the library. The name is what the UI tests ask for. A second name can start the same product
@@ -28,14 +29,7 @@ enum Products {
         case "team-work/item-missing": item("MEM-404")
         // Nobody has said or changed anything yet.
         case "team-work/item-new": item("MEM-127")
-        case "trial/app": AnyView(WorkApp(selection: "MEM-128").task { await TrialProbe.watch() })
-        case "trial/app-low": AnyView(WorkApp(selection: "MEM-121").task { await TrialProbe.watch() })
-        case "trial/read-only":
-            AnyView(WorkApp(store: WorkStore(canEdit: false), selection: "MEM-128").task { await TrialProbe.watch() })
-        case let name where name.hasPrefix("trial/split"):
-            AnyView(TrialSplit(Set(name.split(separator: "-").dropFirst().map(String.init))).task { await TrialProbe.watch() })
-        case let name where name.hasPrefix("trial/bar-"):
-            AnyView(TrialBar(bar: String(name.dropFirst(10))).task { await TrialProbe.watch() })
+        case let name where name.hasPrefix("trial/"): trial(name)
         default: nil
         }
     }
@@ -43,5 +37,22 @@ enum Products {
     /// An item that people come to with a link, and that is not there.
     private static func item(_ id: WorkItem.ID, problem: WorkDetail.Problem? = nil) -> AnyView {
         AnyView(NavigationStack { WorkDetail(id: id, problem: problem) }.workStore(WorkStore()))
+    }
+
+    /// `trial/old/…` is the same page with the library as it was.
+    private static func trial(_ whole: String) -> AnyView? {
+        TrialLog.isOld = whole.hasPrefix("trial/old/")
+        let name = whole.replacingOccurrences(of: "trial/old/", with: "trial/")
+        let page: AnyView? = switch name {
+        case "trial/app": AnyView(WorkApp(selection: "MEM-128"))
+        case "trial/app-low": AnyView(WorkApp(selection: "MEM-121"))
+        case "trial/read-only": AnyView(WorkApp(store: WorkStore(canEdit: false), selection: "MEM-128"))
+        case "trial/edit": AnyView(TrialEdit())
+        case let name where name.hasPrefix("trial/split"):
+            AnyView(TrialSplit(Set(name.split(separator: "-").dropFirst().map(String.init))))
+        case let name where name.hasPrefix("trial/bar-"): AnyView(TrialBar(bar: String(name.dropFirst(10))))
+        default: nil
+        }
+        return page.map { page in AnyView(page.task { await TrialProbe.watch() }) }
     }
 }

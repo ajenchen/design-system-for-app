@@ -89,8 +89,10 @@ final class RowAccessoryView: UIView {
         let all = Self.all.object(forKey: cell)?.allObjects ?? []
         guard Self.first(of: all) === self else { return stop() }
         for other in all where other !== self { other.stop() }
-        place()
+        if TrialLog.isOld { place() }
+        // A list that nobody has edited has nothing beside its rows.
         guard cell.configurationState.isEditing || !observations.isEmpty else { return }
+        if !TrialLog.isOld { place() }
         ticks = 60
         guard clock == nil else { return }
         let clock = CADisplayLink(target: self, selector: #selector(tick))
@@ -116,6 +118,12 @@ final class RowAccessoryView: UIView {
             let id = ObjectIdentifier(view)
             let isNew = observations[id] == nil
             if abs(view.center.y - head) > 0.1 {
+                TrialLog.say(
+                    "MOVES \(type(of: view)) number \(cell.subviews.firstIndex(of: view) ?? -1), content is number "
+                        + "\(cell.subviews.firstIndex(of: cell.contentView) ?? -1), size \(view.bounds.size), middle "
+                        + "\(view.center.y) to \(head), editing \(cell.configurationState.isEditing), new \(isNew), "
+                        + "selected \(cell.isSelected), cell \(TrialLog.place(cell.frame))"
+                )
                 // A new one is on its way in from the side. It does not come down from the middle as well.
                 if isNew { UIView.performWithoutAnimation { view.center.y = head } } else { view.center.y = head }
             }
@@ -154,8 +162,16 @@ final class RowAccessoryView: UIView {
         views.max { ($0.bounds.width, $0.number) < ($1.bounds.width, $1.number) }
     }
 
-    /// What stands beside the content: small, and neither the content nor a background nor a line.
+    /// What stands beside the content: small, and neither the content nor a line nor the ground, which iOS puts behind the
+    /// content. A new ground is small at first, and one that was taken for a circle stood too high.
     static func accessories(of cell: UICollectionViewCell) -> [UIView] {
+        if cell.configurationState.isEditing { TrialLog.say(TrialLog.order(in: cell), of: "EDITED \(TrialLog.name(cell))") }
+        guard !TrialLog.isOld else { return oldAccessories(of: cell) }
+        let content = cell.subviews.firstIndex(of: cell.contentView).map { $0 + 1 } ?? 0
+        return cell.subviews.dropFirst(content).filter { (4...80).contains($0.bounds.width) && $0.bounds.height > 8 }
+    }
+
+    private static func oldAccessories(of cell: UICollectionViewCell) -> [UIView] {
         cell.subviews.filter {
             $0 !== cell.contentView && $0 !== cell.backgroundView && $0 !== cell.selectedBackgroundView
                 && (4...80).contains($0.bounds.width) && $0.bounds.height > 8
