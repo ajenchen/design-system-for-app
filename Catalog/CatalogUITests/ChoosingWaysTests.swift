@@ -114,4 +114,81 @@ final class ChoosingWaysTests: XCTestCase {
         fold(180)
         app.terminate()
     }
+
+    /// A question is open on the page beside the list, and somebody folds the phone: ours and a page of iOS alone.
+    func testQuestionWhileFolding() throws {
+        try skipUnlessWanted("question-fold", in: "none", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("question-fold", scene: "List/reports"), app = recorder.app
+        let delete = app.buttons["刪除通報"].firstMatch, question = app.staticTexts["要刪除這筆通報嗎？"].firstMatch
+        for way in ["pure", "7"] {
+            app.terminate()
+            app.launchEnvironment["WAY"] = way
+            try recorder.restart()
+            func say(_ moment: String) {
+                pause(1.5)
+                print("TRIAL question \(way) \(moment): question \(question.exists && question.isHittable), button \(delete.exists && delete.isHittable),"
+                    + " asks \(app.staticTexts["正在問"].exists), asks not \(app.staticTexts["沒有在問"].exists)")
+                try? recorder.shoot("\(way)-\(moment)")
+            }
+            XCTAssertTrue(delete.waitForExistence(timeout: 20), app.debugDescription)
+            delete.tap()
+            say("1-asked")
+            try recorder.turnHinge(to: 0)
+            say("2-folded")
+            if delete.exists, delete.isHittable { delete.tap() }
+            say("3-asked-again")
+            try recorder.turnHinge(to: 180)
+            say("4-opened")
+        }
+    }
+
+    /// The same in Contacts.
+    func testQuestionInContacts() throws {
+        try skipUnlessWanted("question-apple", in: "none", devices: ["duo"], iphone: false)
+        continueAfterFailure = true
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        XCTExpectFailure("The apps of iOS may look different", options: options)
+        let folder = URL(filePath: try XCTUnwrap(ProcessInfo.processInfo.environment["RECORDING_DIR"])).appending(path: "question-apple")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let hinge = folder.deletingLastPathComponent().deletingLastPathComponent().appending(path: "hinge-next")
+        func fold(_ degrees: Double) {
+            try? Data("\(Int(degrees))".utf8).write(to: hinge, options: .atomic)
+            for _ in 0..<240 where FileManager.default.fileExists(atPath: hinge.path) { pause(0.25) }
+            pause(4)
+        }
+        fold(180)
+        let app = XCUIApplication(bundleIdentifier: "com.apple.MobileAddressBook")
+        app.launchArguments = ["-AppleLanguages", "(zh-Hant-TW)", "-AppleLocale", "zh_TW"]
+        func keep(_ step: String) {
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "contacts-\(step).png"))
+            print("TRIAL contacts \(step): question \(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '確定要刪除'")).count)")
+        }
+        app.launch()
+        pause(5)
+        for _ in 0..<3 {
+            let next = app.buttons.matching(NSPredicate(format: "label IN {'繼續', '以後再說', '稍後再說', '好', '以後', '不允許'}")).firstMatch
+            guard next.waitForExistence(timeout: 1) else { break }
+            next.tap()
+            pause(2)
+        }
+        keep("1-open")
+        app.buttons["編輯"].firstMatch.tap()
+        pause(2)
+        let delete = app.descendants(matching: .any).matching(NSPredicate(format: "label == '刪除聯絡人'")).firstMatch
+        for _ in 0..<8 where !(delete.exists && delete.isHittable) {
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.8))
+                .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.2)))
+            pause(0.5)
+        }
+        keep("2-editing")
+        delete.tap()
+        pause(2)
+        keep("3-asked")
+        fold(0)
+        keep("4-folded")
+        fold(180)
+        keep("5-open-again")
+        app.terminate()
+    }
 }

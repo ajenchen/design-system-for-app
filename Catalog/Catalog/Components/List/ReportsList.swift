@@ -66,8 +66,12 @@ struct ReportsList: View {
     }
 
     var body: some View {
-        split.overlay(alignment: .bottom) {
-            Text(log.isEmpty ? "-" : log).font(.system(size: 4)).allowsHitTesting(false).accessibilityIdentifier("trial-log")
+        if way == "pure" {
+            PureSplit()
+        } else {
+            split.overlay(alignment: .bottom) {
+                Text(log.isEmpty ? "-" : log).font(.system(size: 4)).allowsHitTesting(false).accessibilityIdentifier("trial-log")
+            }
         }
     }
 
@@ -425,4 +429,33 @@ private struct Report: Identifiable {
             words: "一本大開本的書橫著卡在裡面，已經拿出來了。", status: .done, due: day(-3), people: ["方雅雲"]
         ),
     ]
+}
+
+/// TRIAL: iOS alone.
+private struct PureSplit: View {
+    @State private var open: Int? = 1
+    @State private var column = NavigationSplitViewColumn.detail
+    var body: some View {
+        NavigationSplitView(preferredCompactColumn: $column) {
+            List(1..<5, selection: $open) { NavigationLink("第\($0)筆", value: $0) }
+        } detail: {
+            if let open { PurePage(number: open) } else { Text("未選取") }
+        }
+    }
+}
+
+private struct PurePage: View {
+    let number: Int
+    @State private var asks = false
+    var body: some View {
+        List {
+            Text("開著的是\(number)")
+            Button("刪除通報", role: .destructive) { asks = true }
+                .confirmationDialog("要刪除這筆通報嗎？", isPresented: $asks, titleVisibility: .visible) {
+                    Button("刪除", role: .destructive) {}
+                }
+            Text(asks ? "正在問" : "沒有在問")
+        }
+        .navigationTitle("通報")
+    }
 }
