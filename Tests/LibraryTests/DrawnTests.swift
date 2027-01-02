@@ -1,4 +1,5 @@
 @testable import AppDesignSystem
+import Charts
 import SwiftUI
 import XCTest
 
@@ -26,6 +27,39 @@ final class DrawnTests: XCTestCase {
         XCTAssertEqual(try arrow(left, .rightToLeft), try arrow(left, .leftToRight), "Then the other name is not needed")
         XCTAssertEqual(try arrow(backward, .leftToRight), try arrow(left, .leftToRight), "It is another arrow")
         XCTAssertNotEqual(try arrow(backward, .rightToLeft), try arrow(backward, .leftToRight))
+    }
+
+    /// iOS gives the colours and the shapes to the names that are in a chart, in their order. One that is alone there gets
+    /// those of the first, unless the chart knows all the names.
+    func testLineKeepsItsColourAndShape() throws {
+        let all = ["圖書室", "木工坊", "攝影棚"], last = ["攝影棚"]
+        let own = try lastPoint(of: all) { $0 }
+        XCTAssertNotEqual(try lastPoint(of: last) { $0 }, own, "iOS keeps both, so the names are not needed")
+        let coloured = try lastPoint(of: last) { $0.chartForegroundStyleScale(domain: all) }
+        XCTAssertNotEqual(coloured, own, "iOS keeps the shape, so its names are not needed")
+        let both = try lastPoint(of: last) {
+            $0.chartForegroundStyleScale(domain: all).chartSymbolScale(domain: all)
+        }
+        XCTAssertEqual(both, own)
+    }
+
+    /// The point of 攝影棚 at the third of three places.
+    private func lastPoint<Scaled: View>(of places: [String], scales: (AnyView) -> Scaled) throws -> Data? {
+        let chart = Chart(places, id: \.self) { place in
+            PointMark(x: .value("順序", place == "攝影棚" ? 3 : place == "木工坊" ? 2 : 1), y: .value("人次", 1))
+                .foregroundStyle(by: .value("地點", place))
+                .symbol(by: .value("地點", place))
+                .symbolSize(900)
+        }
+        .chartXScale(domain: 0...4)
+        .chartYScale(domain: 0...2)
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .chartLegend(.hidden)
+        .frame(width: 400, height: 100)
+        let picture = try XCTUnwrap(ImageRenderer(content: scales(AnyView(chart))).cgImage)
+        let point = try XCTUnwrap(picture.cropping(to: CGRect(x: 250, y: 0, width: 100, height: 100)))
+        return UIImage(cgImage: point).pngData()
     }
 
     /// A `ProgressView` alone begins every line of its words at the left, and the circle above them stands in the middle.
