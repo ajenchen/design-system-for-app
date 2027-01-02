@@ -61,10 +61,6 @@ final class FirstRowTests: XCTestCase {
         let edit = app.buttons["編輯"].firstMatch
         XCTAssertTrue((device == "iphone" ? edit : page).waitForExistence(timeout: 20), app.debugDescription)
         XCTAssertTrue(isUnread("冷氣在滴水", in: app), "It opened by itself, and nobody has read it")
-        if device == "ipad" {
-            app.row("冷氣在滴水").tap()
-            XCTAssertTrue(becomesTrue { !isUnread("冷氣在滴水", in: app) }, "Somebody has tapped it, though it was open already")
-        }
         edit.tap()
         app.row("大門關不緊").tap()
         XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
@@ -79,10 +75,12 @@ final class FirstRowTests: XCTestCase {
         let isMarked = NSPredicate(format: "isSelected == true")
         let marked = XCTNSPredicateExpectation(predicate: isMarked, object: app.row("冷氣在滴水"))
         XCTAssertEqual(XCTWaiter().wait(for: [marked], timeout: 10), .completed, "The row of the open page is not marked")
-        if device == "duo" { try fold(recorder, around: page) }
+        XCTAssertTrue(isUnread("冷氣在滴水", in: app), "Nobody has tapped it yet, only chosen another row")
+        if device == "duo" { try fold(recorder, around: page) } else { app.row("冷氣在滴水").tap() }
+        XCTAssertTrue(becomesTrue { !isUnread("冷氣在滴水", in: app) }, "Somebody has tapped it, though it was open already")
         app.row("樓梯的燈一直閃").tap()
         XCTAssertTrue(becomesTrue { !isUnread("樓梯的燈一直閃", in: app) }, "Somebody has opened it")
-        XCTAssertEqual(isUnread("冷氣在滴水", in: app), device == "ipad", "Only on the iPad nobody has tapped it")
+        XCTAssertTrue(isUnread("投影機開不了", in: app), "Nobody has opened that one")
         edit.tap()
         app.row("水管漏水").tap()
         XCTAssertTrue(app.navigationBars["已選取1件"].waitForExistence(timeout: 5), app.debugDescription)
@@ -100,7 +98,9 @@ final class FirstRowTests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [isThere], timeout: 10), .completed, "The page that opened by itself lies on the list")
         row.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
-        for angle in [180.0, 0, 180] { try recorder.turnHinge(to: angle) }
+        for angle in [180.0, 0] { try recorder.turnHinge(to: angle) }
+        XCTAssertTrue(becomesTrue(every: 0.5) { page.exists && page.isHittable }, "The list lies on the page that was chosen")
+        try recorder.turnHinge(to: 180)
         XCTAssertTrue(page.exists, "The page that was chosen is gone")
     }
 

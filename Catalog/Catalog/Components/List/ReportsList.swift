@@ -25,6 +25,8 @@ struct ReportsList: View {
     @State private var reports = Report.all
     @State private var group: Group? = .all
     @State private var open: Report.ID?
+    /// What opened by itself beside the list, until somebody taps a row.
+    @State private var unasked: Report.ID?
     @State private var order = Order.reported
     @State private var query = ""
     @State private var editMode = EditMode.inactive
@@ -65,9 +67,15 @@ struct ReportsList: View {
                 NoSelection("未選取通報")
             }
         }
-        // Beside the list its first row is open. Where the pages come one after the other, people start with the list.
+        // Beside the list its first row is open. Where the pages come one after the other, people start with the list: nothing
+        // is open there, because iOS shows the page of an open row that somebody taps without giving that row to `rows`.
         .onChange(of: width, initial: true) {
-            if width == .regular, open == nil { open = shown.first?.id }
+            if width == .regular, open == nil {
+                unasked = shown.first?.id
+                open = unasked
+            } else if width == .compact, open == unasked {
+                open = nil
+            }
         }
         .onChange(of: open) {
             if open == nil, column == .detail { column = .content }
@@ -142,6 +150,7 @@ struct ReportsList: View {
                 emptied += 1
             } else {
                 open = ids.first
+                unasked = nil
                 // What opened by itself beside the list nobody has asked for, so it stays unread.
                 if let index = reports.firstIndex(where: { $0.id == open }) { reports[index].isUnread = false }
                 // Whoever folds an iPhone Duo stays on the page that they chose. What opened by itself leaves them the list.
