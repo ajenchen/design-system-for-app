@@ -20,7 +20,8 @@ private struct Loan: Identifiable {
     let dueDate: Date
 
     var name: String { item.name }
-    var isLate: Bool { dueDate < SampleData.today }
+    /// What is due today is not late yet.
+    var isLate: Bool { dueDate < Calendar.current.startOfDay(for: SampleData.today) }
     var status: String { isLate ? "逾期" : "借出中" }
     var hue: Hue { isLate ? .red : .blue }
     var due: String { dueDate.dayText(.numeric, today: SampleData.today) }
