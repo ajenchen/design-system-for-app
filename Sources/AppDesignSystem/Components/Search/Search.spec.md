@@ -43,12 +43,17 @@ List(found) { … }
 
 ```swift
 @Environment(\.horizontalSizeClass) private var width      // 在放 NavigationSplitView 的那一頁讀
-private var isWidePhone: Bool { width == .regular && UIDevice.current.userInterfaceIdiom == .phone }
 
 List(found) { … }
     .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
-    .searchScopes($scope, activation: .onSearchPresentation) { if !isWidePhone { scopes } }
-    .segmentedBar(isPresented: isSearching && isWidePhone) { Picker("範圍", selection: $scope) { scopes } }
+    .searchScopes($scope, activation: .onSearchPresentation) {
+        if width != .regular || UIDevice.current.userInterfaceIdiom != .phone {
+            ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
+        }
+    }
+    .segmentedBar(isPresented: isSearching && width == .regular && UIDevice.current.userInterfaceIdiom == .phone) {
+        Picker("範圍", selection: $scope) { ForEach(Scope.allCases) { Text($0.rawValue).tag($0) } }
+    }
 ```
 
 - 提示寫找什麼：「搜尋器材」，不只寫「搜尋」。Search fields：「Use placeholder text to help people know what they can search for」。

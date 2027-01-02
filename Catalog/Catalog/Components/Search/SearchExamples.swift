@@ -89,13 +89,11 @@ private struct SearchStart: View {
 }
 
 /// How much of the equipment a search looks at.
-private enum SearchScope: String, CaseIterable, Identifiable {
+private enum Scope: String, CaseIterable, Identifiable {
     case all = "全部"
     case available = "可借用"
 
     var id: String { rawValue }
-
-    @MainActor static var choices: some View { ForEach(allCases) { Text($0.rawValue).tag($0) } }
 
     func found(_ query: String) -> [Equipment] {
         SampleData.equipment.filter { $0.matches(query) && (self == .all || $0.status == .available) }
@@ -104,14 +102,16 @@ private enum SearchScope: String, CaseIterable, Identifiable {
 
 private struct SearchScopes: View {
     @State private var query = "機"
-    @State private var scope = SearchScope.all
+    @State private var scope = Scope.all
     @State private var isSearching = false
 
     var body: some View {
         NavigationStack {
             Results(items: scope.found(query), query: query)
                 .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
-                .searchScopes($scope, activation: .onSearchPresentation) { SearchScope.choices }
+                .searchScopes($scope, activation: .onSearchPresentation) {
+                    ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
+                }
                 // iOS takes the scopes away with the search, and nothing would say why things are missing.
                 .onChange(of: isSearching) { if !isSearching { scope = .all } }
         }
@@ -121,14 +121,10 @@ private struct SearchScopes: View {
 /// The same beside a page.
 private struct SearchScopesBeside: View {
     @State private var query = "機"
-    @State private var scope = SearchScope.all
+    @State private var scope = Scope.all
     @State private var isSearching = false
     @State private var opened: Equipment.ID?
     @Environment(\.horizontalSizeClass) private var width
-
-    // On an open iPhone Duo iOS makes the scopes wider than the list and cuts them off, so there they are segments above
-    // it: iosfaults-search-scopes.
-    private var isWidePhone: Bool { width == .regular && UIDevice.current.userInterfaceIdiom == .phone }
 
     var body: some View {
         let found = scope.found(query)
@@ -140,9 +136,15 @@ private struct SearchScopesBeside: View {
             .navigationTitle("器材")
             .saysHowManyFound(found.map(\.id), isSearching: found.count < SampleData.equipment.count)
             .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
-            .searchScopes($scope, activation: .onSearchPresentation) { if !isWidePhone { SearchScope.choices } }
-            .segmentedBar(isPresented: isSearching && isWidePhone) {
-                Picker("範圍", selection: $scope) { SearchScope.choices }
+            .searchScopes($scope, activation: .onSearchPresentation) {
+                // iOS makes them wider than the list on an open iPhone Duo and cuts them off: iosfaults-search-scopes
+                if width != .regular || UIDevice.current.userInterfaceIdiom != .phone {
+                    ForEach(Scope.allCases) { Text($0.rawValue).tag($0) }
+                }
+            }
+            // There they are segments above the list: iosfaults-search-scopes
+            .segmentedBar(isPresented: isSearching && width == .regular && UIDevice.current.userInterfaceIdiom == .phone) {
+                Picker("範圍", selection: $scope) { ForEach(Scope.allCases) { Text($0.rawValue).tag($0) } }
             }
             .onChange(of: isSearching) { if !isSearching { scope = .all } }
         } detail: {
