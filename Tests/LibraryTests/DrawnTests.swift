@@ -23,6 +23,53 @@ final class DrawnTests: XCTestCase {
         XCTAssertEqual((centred.lowerBound + centred.upperBound) / 2, 80, accuracy: 3, "\(centred)")
     }
 
+    /// The worst there can be is a name on a white photo that goes up to where the photo is not darker by itself.
+    func testNameOnAPhotoCanBeReadWithIncreasedContrast() throws {
+        XCTAssertLessThan(try leastContrastOfName(.normal), 4.5, "It is as clear by itself, so this proves nothing")
+        XCTAssertGreaterThanOrEqual(try leastContrastOfName(.high), 4.5)
+    }
+
+    /// What white has at least against the ground behind the lines of a long name.
+    private func leastContrastOfName(_ contrast: UIAccessibilityContrast) throws -> Double {
+        let name = NameOnPhoto(name: String(repeating: "地下室的儲藏間", count: 7))
+        // On black it is seen where the words are, and on white what is behind them.
+        let words = try brightness(of: Color.black.overlay { name }, contrast)
+        let ground = try brightness(of: Color.white.overlay { name }, contrast)
+        let lines = words.indices.filter { (words[$0].max() ?? 0) > 0.7 }
+        XCTAssertLessThan(try XCTUnwrap(lines.first), 90, "All words are below the middle, so this proves little")
+        // Left of the words.
+        let lightest = try XCTUnwrap(lines.map { ground[$0][7] }.max())
+        let light = lightest <= 0.04045 ? lightest / 12.92 : pow((lightest + 0.055) / 1.055, 2.4)
+        return 1.05 / (light + 0.05)
+    }
+
+    /// The rows of a picture of 180 by 180, and how bright each point of them is, from 0 to 1.
+    private func brightness(of view: some View, _ contrast: UIAccessibilityContrast) throws -> [[Double]] {
+        let side = 180
+        let inCorner = view.frame(width: CGFloat(side), height: CGFloat(side))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .ignoresSafeArea()
+        let page = UIHostingController(rootView: inCorner)
+        page.traitOverrides.accessibilityContrast = contrast
+        let shown = try Shown(page: page)
+        defer { shown.close() }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        let picture = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            page.view.drawHierarchy(in: page.view.bounds, afterScreenUpdates: true)
+        }
+        var points = [UInt8](repeating: 0, count: side * side * 4)
+        let context = CGContext(
+            data: &points, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+            space: try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )
+        try XCTUnwrap(context).draw(try XCTUnwrap(picture.cgImage), in: CGRect(x: 0, y: 0, width: side, height: side))
+        // Nothing here has a colour, so one of the three says it all.
+        return (0..<side).map { y in (0..<side).map { x in Double(points[(y * side + x) * 4]) / 255 } }
+    }
+
     /// From where to where the lowest line goes in a place 160 wide.
     private func lastLine(of view: some View) throws -> ClosedRange<CGFloat> {
         let renderer = ImageRenderer(content: view.frame(width: 160, height: 300).background(.white))

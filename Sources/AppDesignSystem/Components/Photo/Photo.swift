@@ -205,13 +205,18 @@ private struct NoPictureSymbol: View {
 
 /// White on a photo that gets darker below its middle, at the lower left, in as many lines as it needs, like the name
 /// of an album in Photos: https://support.apple.com/zh-tw/guide/iphone/iph4f36c4148/ios, `photos-collections-standard`.
-private struct NameOnPhoto: View {
+struct NameOnPhoto: View {
     /// Measured: `photo-name-left`, `photo-name-bottom`.
     private static let inset = EdgeInsets(top: 0, leading: 14, bottom: 11, trailing: 14)
     /// How dark the lower edge is there.
     private static let shade = 0.5
+    /// With Increase Contrast the name has an even layer of its own. From 0.535 on, white has 4.5 to 1 even on a white
+    /// photo, and that is what Apple asks for at this size: Photo.spec.md.
+    private static let layer = 0.54
 
     let name: String
+
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         LinearGradient(colors: [.clear, .black.opacity(Self.shade)], startPoint: .center, endPoint: .bottom)
@@ -221,6 +226,13 @@ private struct NameOnPhoto: View {
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
                     .padding(Self.inset)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        if contrast == .increased {
+                            // As far above the name as below it.
+                            Color.black.opacity(Self.layer).padding(.top, -Self.inset.bottom)
+                        }
+                    }
             }
             .accessibilityIgnoresInvertColors()
             .allowsHitTesting(false)
