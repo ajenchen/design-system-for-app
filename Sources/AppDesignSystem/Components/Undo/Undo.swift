@@ -48,15 +48,18 @@ private struct UndoButton: ToolbarContent {
 
     private var label: some View { Label(name, systemImage: "arrow.uturn.backward") }
 
-    /// iOS has the words, which it also asks with after a shake.
     private var again: some View {
-        let name = UndoManager().redoMenuTitle(forUndoActionName: nextAgain?.name ?? "")
-        return Button(name, systemImage: "arrow.uturn.forward") { undos.doAgain() }.disabled(nextAgain == nil)
+        Button(nameOfAgain, systemImage: "arrow.uturn.forward") { undos.doAgain() }.disabled(nextAgain == nil)
     }
 
+    /// What a tap is about. Where nothing is left to take back that is what can be done again, as iOS asks after a shake.
     private var name: String {
-        next.map { word("還原\($0.name)", in: "Undo") } ?? word("還原", in: "Undo")
+        if let next { return word("還原\(next.name)", in: "Undo") }
+        return nextAgain == nil ? word("還原", in: "Undo") : nameOfAgain
     }
+
+    /// In the words of iOS.
+    private var nameOfAgain: String { UndoManager().redoMenuTitle(forUndoActionName: nextAgain?.name ?? "") }
 }
 
 /// The button, and iOS: it knows at any time what the button would take back and what can be done again, and nothing else
