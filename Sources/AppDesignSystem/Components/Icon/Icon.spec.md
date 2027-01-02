@@ -20,6 +20,9 @@
 | 選取 | `checkmark.circle` | 更多 | `ellipsis` |
 | 搬移、檔案夾 | `folder` | 列印 | `printer` |
 | 分享、輸出 | `square.and.arrow.up` | 日期 | `calendar` |
+| 帳號 | `person.crop.circle` | | |
+
+帳號放在本來就是圓形的地方（標題列的按鈕、`Avatar`），用沒有圓圈的 `person`，跟「健康」右上角的「個人檔案」一樣（模擬器的畫面：`health-steps-card`）。
 
 ### iOS 的旁白讀的就是這個意思
 
@@ -29,9 +32,8 @@ iOS 自己給每個符號一個名字，測試：testNamesOfSymbols。
 |---|---|---|---|
 | 喜好項目 | `star` | 移除喜好項目 | `star.slash` |
 | 通知 | `bell` | 關閉通知 | `bell.slash` |
-| 回覆 | `arrowshape.turn.up.left` | 帳號 | `person.crop.circle` |
-| 連結 | `link` | 項目符號列表 | `list.bullet` |
-| 標示為已讀 | `envelope.open` | | |
+| 回覆 | `arrowshape.turn.up.left` | 連結 | `link` |
+| 項目符號列表 | `list.bullet` | 標示為已讀 | `envelope.open` |
 
 ### 其他的
 
@@ -44,19 +46,18 @@ Apple 沒有指定的，從 SF Symbols 挑一個，挑了就一直用它（[Icon
 | 回報問題 | `exclamationmark.bubble` | 傳送 | `arrow.up` |
 | 拍照 | `camera` | 加入行事曆、預約 | `calendar.badge.plus` |
 | 加人、指派 | `person.badge.plus` | 播放 | `play.fill` |
-| 暫停 | `pause.fill` | 一個人 | `person` |
-| 很多人 | `person.2` | 候補 | `person.badge.clock` |
-| 時間、紀錄 | `clock` | 地點 | `mappin.and.ellipse` |
-| 設定 | `gearshape` | 照片 | `photo` |
-| 照片圖庫 | `photo.on.rectangle` | 電子郵件 | `envelope` |
-| 訊息 | `message` | 留言 | `text.bubble` |
-| 有新的通知 | `bell.badge` | 重要 | `exclamationmark` |
-| 評分 | `star.fill` | 還沒開始 | `circle.dashed` |
-| 沒有可以選的 | `tray` | 離線 | `wifi.slash` |
-| 沒有權限 | `lock` | 無法載入 | `exclamationmark.triangle` |
-| 找不到 | `questionmark.square.dashed` | 知道一下 | `info.circle` |
-| 成功 | `checkmark.circle` | 注意 | `exclamationmark.triangle` |
-| 錯誤 | `exclamationmark.circle` | | |
+| 暫停 | `pause.fill` | 很多人 | `person.2` |
+| 候補 | `person.badge.clock` | 時間、紀錄 | `clock` |
+| 地點 | `mappin.and.ellipse` | 設定 | `gearshape` |
+| 照片 | `photo` | 照片圖庫 | `photo.on.rectangle` |
+| 電子郵件 | `envelope` | 訊息 | `message` |
+| 留言 | `text.bubble` | 有新的通知 | `bell.badge` |
+| 重要 | `exclamationmark` | 評分 | `star.fill` |
+| 還沒開始 | `circle.dashed` | 沒有可以選的 | `tray` |
+| 離線 | `wifi.slash` | 沒有權限 | `lock` |
+| 無法載入 | `exclamationmark.triangle` | 找不到 | `questionmark.square.dashed` |
+| 知道一下 | `info.circle` | 成功 | `checkmark.circle` |
+| 注意 | `exclamationmark.triangle` | 錯誤 | `exclamationmark.circle` |
 
 ## 規則
 
@@ -67,7 +68,7 @@ Apple 沒有指定的，從 SF Symbols 挑一個，挑了就一直用它（[Icon
 | 顏色 | 不設，由 iOS 給。只有狀態用 `ColorToken` 的狀態色 | 使用者：狀態色 |
 | 有方向的 | 用 `forward`、`backward` 的名字，從右到左的語言會自己翻 | [Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)「When you use SF Symbols to supply interface icons for your app, you get variants for the RTL context」 |
 | SF Symbols 裡沒有的 | 先找意思一樣的；真的沒有，才從最像的那一個改成自訂符號，畫 `Ultralight-S`、`Regular-S`、`Black-S` 三種，其他粗細由系統算。別套圖示（例如網頁用的 Lucide）只當畫的參考：不整套換，也不當圖片放，那樣不會跟著旁邊的字。2027-01-02 的原話：「確認這是最佳實務且按照iOS 定義可以照你建議」 | SF Symbols：「If you need a symbol that SF Symbols doesn’t provide, you can create your own. To create a custom symbol, first export the template for a symbol that’s similar to the design you want」；[Creating custom SF Symbols](https://developer.apple.com/documentation/technologyoverviews/creating-custom-sf-symbols)「SF Symbols can dynamically generate the full range of weights and scales you don’t specify」 |
-| 要不要文字 | 每個人都認得的才只放圖示：關閉、搜尋、喜好項目、分享、更多 | [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Consider using text when a short label communicates more clearly than an icon」 |
+| 要不要文字 | 頁面的內容裡，每個人都認得的才只放圖示，例如喜好項目、分享、更多。標題列和工具列見 NavigationBar 規格的「動作放哪裡」 | [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)「Consider using text when a short label communicates more clearly than an icon」 |
 
 固定的點數只有一種情況才寫：iOS 自己也不跟字級變大，例如留言輸入列的圓鈕和傳送鈕（實測：composer-button-symbol），見 Comment 規格的「旁邊的圓鈕」。
 
@@ -75,10 +76,13 @@ Apple 沒有指定的，從 SF Symbols 挑一個，挑了就一直用它（[Icon
 
 ```swift
 Label("東館櫃台", systemImage: "mappin.and.ellipse")            // 跟文字一起
-Button("分享", systemImage: "square.and.arrow.up") { … }        // 只顯示圖示時，名稱給旁白
+Button("過濾條件", systemImage: "line.3.horizontal.decrease") { … }   // 只顯示圖示時，名稱給旁白
 Toggle("喜好項目", systemImage: isSaved ? "star.fill" : "star", isOn: $isSaved)
 ContentUnavailableView("離線", systemImage: "wifi.slash")          // 單獨的大圖示
+Label("借閱證", image: "custom.library.card")                   // 自訂符號
 ```
+
+自訂符號放進 app 的 asset catalog，寫 `image:`，不寫 `systemImage:`（[Configuring and displaying symbol images](https://developer.apple.com/documentation/uikit/configuring-and-displaying-symbol-images-in-your-ui)「you use Image(systemName:) to load a system symbol image and Image(_:) to load your custom symbol」）。`Label`、`Button`、`Tab` 和 `ItemRow` 開頭的圖都放得了。這些只收系統的名字，放不了：`Avatar(.symbol(…))`、`Tag`、`ContentState`、`WelcomePoint`、有 `isWorking` 的 `Button`。有從右到左的語言時，兩個方向都要看過（[Creating custom SF Symbols](https://developer.apple.com/documentation/technologyoverviews/creating-custom-sf-symbols)「consider the directionality and overall look of both localized variants」）。
 
 ## 不是 iOS 給的
 
