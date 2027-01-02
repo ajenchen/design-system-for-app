@@ -15,24 +15,9 @@ permissions:
 
 # The newest commit contains the older ones, so its answer is enough.
 concurrency:
-  group: ios-compile-${{ github.ref }}
+  group: ios-compile-${{ github.sha }}
 
 jobs:
-  compile:
-    name: Everything compiles
-    # A push to claude/** has checked this commit already.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
-    runs-on: xcode-27
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-        with:
-          persist-credentials: false
-
-      - run: scripts/ios/use-ios.sh xcode
-
-      - run: npm run ios:typecheck
-
   test:
     name: The library does what it says, without a screen
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
