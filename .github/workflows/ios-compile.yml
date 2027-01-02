@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: taking back, of: '-only-testing:LibraryTests/UndoTests -only-testing:LibraryTests/UndoTrial' }
+          - { part: taking back, of: '-only-testing:LibraryTests/UndoTests -only-testing:LibraryTests/UndoTrial -only-testing:LibraryTests/TipTrial' }
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || !startsWith(github.head_ref, 'claude/') }}
     runs-on: xcode-27
     timeout-minutes: 20
