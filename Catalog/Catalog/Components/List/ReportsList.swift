@@ -116,7 +116,6 @@ struct ReportsList: View {
             if !isEditing {
                 chosen = []
                 // The page that was open beside the list is not on the screen here, and a tap on its row would open nothing.
-                if width == .compact { open = nil }
             }
             if width == .regular { column = isEditing || open == nil ? .content : .detail }
         }

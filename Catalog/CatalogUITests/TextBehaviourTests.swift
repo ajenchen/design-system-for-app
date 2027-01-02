@@ -135,6 +135,24 @@ final class TextBehaviourTests: XCTestCase {
         try recorder.shoot("underlined")
     }
 
+    /// Trial: the same panel on a text view of iOS alone.
+    func testTrialPanelOfIOSAlone() throws {
+        try skipUnlessWanted("small-trial", in: "none")
+        let recorder = try ScreenRecorder("small-trial-panel", scene: "RichText/lists-swiftui"), app = recorder.app
+        let system = app.textViews["text"], panel = app.navigationBars["格式"]
+        XCTAssertTrue(system.waitForExistence(timeout: 20))
+        XCTAssertTrue(system.startWriting(), app.debugDescription)
+        place(CGVector(dx: 30, dy: 16), in: system).doubleTap()
+        openInMenu("格式", of: app)
+        let more = first("label BEGINSWITH '更多' OR label BEGINSWITH '顯示更多'", in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 5), app.debugDescription)
+        more.tap()
+        XCTAssertTrue(panel.waitForExistence(timeout: 5), app.debugDescription)
+        pause(2)
+        try recorder.shoot("open")
+        print("TRIAL panel \(panel.frame) close \(panel.buttons.firstMatch.frame) screen \(recorder.screen)")
+    }
+
     /// The panel of iOS, behind 「更多」 of the formats, has the lists.
     func testPanelOfIOSStartsAList() throws {
         let recorder = try show("RichText/empty", as: "panel"), app = recorder.app

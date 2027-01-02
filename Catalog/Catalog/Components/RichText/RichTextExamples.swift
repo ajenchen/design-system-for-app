@@ -230,6 +230,12 @@ private struct TextOfSystem: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.isEditable = isEditable
+        view.allowsEditingTextAttributes = isEditable
+        if isEditable {
+            view.textFormattingConfiguration = .init(groups: [
+                .group([.component(.fontAttributes, .automatic)]), .group([.component(.listStyles, .automatic)])
+            ])
+        }
         view.isScrollEnabled = false
         view.backgroundColor = .clear
         view.accessibilityIdentifier = "text"

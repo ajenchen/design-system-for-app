@@ -240,8 +240,19 @@ final class FirstRowTests: XCTestCase {
 
     /// Whoever chooses rows goes on with them when they fold the phone, also the second time. No page lies on the list, and what was
     /// open beside it still is when they open the phone.
+    func testTrialTable() throws {
+        try skipUnlessWanted("small-trial", in: "none", devices: ["duo"], iphone: false)
+        let recorder = try ScreenRecorder("small-trial-table", scene: "Table/selection"), app = recorder.app
+        XCTAssertTrue(app.staticTexts["投影機"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        pause(2)
+        try recorder.shoot("open")
+        for name in ["器材", "投影機", "借用人", "葉沐恩", "歸還日", "前天", "狀態", "逾期"] {
+            print("TRIAL table \(name) \(app.staticTexts[name].firstMatch.frame)")
+        }
+    }
+
     func testChoosingGoesOnOnAFoldedPhone() throws {
-        try skipUnlessWanted("list-reports", in: "List", devices: ["duo"], iphone: false)
+        try skipUnlessWanted("small-trial", in: "none", devices: ["duo"], iphone: false)
         let recorder = try ScreenRecorder("list-reports-choosing", scene: "List/reports"), app = recorder.app
         let edit = app.buttons["編輯"].firstMatch, done = app.buttons["完成"].firstMatch
         let bar = app.navigationBars["已選取1件"].firstMatch
