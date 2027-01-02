@@ -123,6 +123,7 @@ private struct SearchScopesBeside: View {
     @State private var query = "機"
     @State private var scope = Scope.all
     @State private var isSearching = false
+    @FocusState private var isTyping: Bool
     @State private var opened: Equipment.ID?
     /// What opened by itself beside the list, until somebody taps a row.
     @State private var unasked: Equipment.ID?
@@ -139,6 +140,7 @@ private struct SearchScopesBeside: View {
             .navigationTitle("器材")
             .saysHowManyFound(found.map(\.id), isSearching: found.count < SampleData.equipment.count)
             .searchable(text: $query, isPresented: $isSearching, prompt: "搜尋器材")
+            .searchFocused($isTyping)
             .searchScopes($scope, activation: .onSearchPresentation) {
                 // iOS makes them wider than the list on an open iPhone Duo and cuts them off: iosfaults-search-scopes
                 if width != .regular || height != .regular || UIDevice.current.userInterfaceIdiom != .phone {
@@ -181,8 +183,10 @@ private struct SearchScopesBeside: View {
 
     /// The open row, as people choose it.
     private var row: Binding<Equipment.ID?> {
-        Binding { opened } set: {
-            opened = $0
+        Binding { opened } set: { new in
+            // Next to the list the keyboard would cover what was just opened.
+            if new != opened { isTyping = false }
+            opened = new
             unasked = nil
         }
     }

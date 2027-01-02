@@ -74,6 +74,7 @@ struct ReportsList: View {
                         open = nil
                     }
                 }
+                .id(open)
             } else {
                 NoSelection("未選取通報")
             }

@@ -62,13 +62,14 @@
 
 ```swift
 @State private var selection: Item.ID?
-@State private var unasked: Item.ID?                      // 自己打開的那一筆。有人點了一列，或在那一頁開始做事，就是 nil
+@State private var unasked: Item.ID?                      // 自己打開的那一筆
 @Environment(\.horizontalSizeClass) private var width
 
 List(items, selection: Binding { selection } set: { selection = $0; unasked = nil }) { … }
+ItemPage(item, begin: { unasked = nil })                  // 在那一頁開始做事就叫它
 
 .onChange(of: width, initial: true) { openFirst() }
-.onChange(of: items.isEmpty) { openFirst() }              // 分好幾組的清單不寫這一行：換了一組，不自己打開
+.onChange(of: items.isEmpty) { openFirst() }              // 分好幾組的，只在資料第一次到時叫：換了一組，不自己打開
 
 private func openFirst() {
     if width == .regular, selection == nil {

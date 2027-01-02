@@ -13,6 +13,7 @@ enum SelectionListExamples: ExampleSet {
         case "levels": SelectFolder()
         case "near-end": SelectRoom()
         case "pushed": ReportToSave()
+        case "arrives": SelectWhatArrives()
         case "far-ios": ChosenFarBelow(isNative: true)
         case "far": ChosenFarBelow(isNative: false)
         case "loading": SelectFromServer { try await Task.sleep(for: .seconds(3600)) }
@@ -198,6 +199,21 @@ private struct ReportToSave: View {
                 isWriting = true
             }
         }
+    }
+}
+
+/// The list cannot be searched, which nobody knows before it is here.
+private struct SelectWhatArrives: View {
+    @State private var selection: Place.ID?
+
+    var body: some View {
+        SelectionList(
+            from: .load {
+                try await Task.sleep(for: .seconds(8))
+                return .sections([SelectionSection(SampleData.places)])
+            },
+            selection: $selection, none: "無"
+        ) { ItemRow($0.name) }
     }
 }
 

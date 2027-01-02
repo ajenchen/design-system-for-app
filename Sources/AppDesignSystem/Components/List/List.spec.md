@@ -34,7 +34,7 @@ List {
 | 重新整理 | `.refreshable`，不另外放按鈕 | [`refreshable`](https://developer.apple.com/documentation/swiftui/view/refreshable(action:))「the list enables a standard pull-to-refresh gesture」 |
 | 滑動動作 | 刪除放右邊的最外面，寫法見 Menu 規格的「刪除」；切換的放左邊；同一個動作長按和看得到的地方也有，見 Menu 規格的「長按和滑動的動作」 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:))「toggle a message as unread on a swipe from the leading edge, and actions to delete or flag messages on a trailing edge swipe」 |
 | 選好幾列 | `List(selection:)` 加 `.toolbar { EditListButton() }`。選到的列的底色由 iOS 給，不指定 | [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)「people must enter an edit mode before they can select table items」 |
-| 選好的列不見了 | 不再算選好的：`.onChange(of: items.map(\.id)) { chosen.formIntersection(items.map(\.id)) }`。搜尋、旁邊那一頁的刪除、還原和重做都會拿走列。不拿掉的話，標題會多算，底部的動作會改到看不到的東西 | `Set` 是 app 自己的，[`List`](https://developer.apple.com/documentation/swiftui/list)只從裡面讀哪幾列選好了；測試：testRowsThatGoAreNotChosen、testWhatIsRemovedAgainIsNotChosen |
+| 選好的列不見了 | 不再算選好的：`.onChange(of: items.map(\.id)) { chosen.formIntersection(items.map(\.id)) }`。搜尋、旁邊那一頁的刪除、還原和重做都會拿走列。不拿掉的話，標題會多算，底部的動作會改到看不到的東西 | `Set` 是 app 自己的，列不見了要自己拿掉：[`List`](https://developer.apple.com/documentation/swiftui/list)「To make members of a list selectable, provide a binding to a selection variable」；測試：testRowsThatGoAreNotChosen、testWhatIsRemovedAgainIsNotChosen |
 | 旁邊開著一筆，又能選好幾筆 | 兩種用同一個 `List(selection:)`，綁一個 `Set`，寫法在下面。選完時 iOS 會把它清空：照著清空，開著的那一筆會關掉；不理它，那一列就不再標出來 | [`List`](https://developer.apple.com/documentation/swiftui/list)「creates a list that supports multiple selections」；留在開著的那一筆，測試：testOpenRowStaysWhenChoosingIsOver |
 | 有的列不能選 | `.selectionDisabled(…)`，用 `Section` 的說明寫為什麼。iOS 不在那一列畫圓圈，也不留空位，照它的；選東西的 `SelectionList` 才留著圓圈 | 只有 iOS 的列，測試：testRowsThatIOSDoesNotChoose |
 | 「編輯」和 ✓ | `EditListButton`：iOS 的 `EditButton`，按鈕排在旁邊的 iPhone Duo 上，兩個都留在上面 | [Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)「keep both states in horizontal bars by setting the item’s axis behavior」 |
@@ -53,7 +53,7 @@ List {
 private var rows: Binding<Set<Item.ID>> {
     _ = emptied
     return Binding { editMode.isEditing ? chosen : Set([opened].compactMap(\.self)) } set: { ids in
-        if editMode.isEditing { chosen = ids } else if ids.isEmpty, width == .regular { emptied += 1 } else { opened = ids.first }
+        if editMode.isEditing { chosen = ids } else if ids.isEmpty, width == .regular { emptied += 1 } else { opened = ids.first; unasked = nil }
     }
 }
 ```

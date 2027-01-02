@@ -80,8 +80,15 @@ private struct FilteredEquipment: View {
 private struct SeveralPlaces: View {
     @State private var chosen: Set<Place> = []
 
+    private var found: [Equipment] { SampleData.equipment.filter { chosen.isEmpty || chosen.contains($0.place) } }
+
     var body: some View {
-        List(SampleData.equipment.filter { chosen.isEmpty || chosen.contains($0.place) }) { EquipmentRow(item: $0) }
+        List(found) { EquipmentRow(item: $0) }
+            .contentState(
+                found.isEmpty ? .empty("沒有符合的器材", systemImage: "line.3.horizontal.decrease") : .ready
+            ) {
+                Button("移除過濾條件") { chosen = [] }
+            }
             .filterBar {
                 FilterMenu("地點", value: chosen.isEmpty ? nil : "\(chosen.count)個地點") {
                     ForEach(SampleData.places) { place in

@@ -554,7 +554,11 @@ final class RichTextModel: NSObject {
 
     private func ask(for link: LinkDraft) {
         goesOn = view?.isFirstResponder == true
-        draft = link
+        // A page shows one sheet at a time, and the panel of the formats is one, whoever opened it.
+        guard let panel = view?.controllerAround?.presentedViewController as? UITextFormattingViewController
+        else { return draft = link }
+        if view?.panel != nil { view?.replaceKeyboard(with: nil) }
+        panel.dismiss(animated: true) { [weak self] in self?.draft = link }
     }
 
     /// The app may have given another text while the menu or the sheet was open. Then the words are somewhere else, or

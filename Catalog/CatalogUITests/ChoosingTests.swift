@@ -259,6 +259,15 @@ final class ChoosingTests: XCTestCase {
         XCTAssertTrue(becomesTrue { none.isSelected && !place.isSelected })
     }
 
+    /// The field goes when the list that comes cannot be searched, and what somebody typed meanwhile goes with it.
+    func testNothingStaysAChoiceWhenTheSearchGoes() throws {
+        let app = try start("arrives", of: "SelectionList")
+        search("木", in: app)
+        XCTAssertTrue(row("攝影棚", in: app).waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(app.searchFields.firstMatch.exists, app.debugDescription)
+        XCTAssertTrue(row("無", in: app).exists, app.debugDescription)
+    }
+
     func testFilterMenuSaysWhatIsChosen() throws {
         let app = try start("menu", of: "FilterBar")
         let menu = app.buttons["地點"].firstMatch, long = app.switches["一週以上"].firstMatch
@@ -290,6 +299,20 @@ final class ChoosingTests: XCTestCase {
         }
         app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
         XCTAssertTrue(menu.staticTexts["2個地點"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// Nothing is kept at that desk. The page says so, and offers the way back.
+    func testFilterThatFindsNothingSaysSo() throws {
+        let app = try start("several", of: "FilterBar")
+        let menu = app.buttons["地點"].firstMatch, desk = app.buttons["西館櫃台"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        XCTAssertTrue(desk.waitForExistence(timeout: 5), app.debugDescription)
+        desk.tap()
+        app.window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        XCTAssertTrue(app.staticTexts["沒有符合的器材"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["移除過濾條件"].firstMatch.tap()
+        XCTAssertTrue(app.row(beginningWith: "投影機").waitForExistence(timeout: 5), app.debugDescription)
     }
 
     func testFiltersStayWhileTheListScrolls() throws {
@@ -436,6 +459,47 @@ final class ChoosingTests: XCTestCase {
         XCTAssertFalse(becomesTrue { button.isSelected }, "Still nothing")
         try recorder.shoot("off-closed")
         try recorder.finish()
+    }
+
+    /// The days of a filter are counted from the same day as the ones on the page: the projector comes back in two.
+    func testFilterCountsFromTheDayOfThePage() throws {
+        let app = try start("button", of: "FilterEditor")
+        let button = app.navigationBars["器材"].buttons["過濾條件"].firstMatch, page = app.navigationBars["過濾"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), app.debugDescription)
+        button.tap()
+        let rule = app.row("顯示：「可借用」")
+        XCTAssertTrue(rule.waitForExistence(timeout: 5), app.debugDescription)
+        delete(rule, in: app)
+        XCTAssertTrue(rule.waitForNonExistence(timeout: 5), app.debugDescription)
+        app.buttons["加入過濾條件"].firstMatch.tap()
+        app.buttons["歸還日"].firstMatch.tap()
+        let bar = app.navigationBars["歸還日"], days = app.buttons["相對範圍"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), app.debugDescription)
+        app.cells.buttons.matching(NSPredicate(format: "label BEGINSWITH '歸還日'")).firstMatch.tap()
+        XCTAssertTrue(days.waitForExistence(timeout: 5), app.debugDescription)
+        days.tap()
+        XCTAssertTrue(app.button(beginningWith: "範圍").waitForExistence(timeout: 5), app.debugDescription)
+        bar.buttons.firstMatch.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5), app.debugDescription)
+        page.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.row(beginningWith: "投影機").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.row(beginningWith: "三腳架").exists, "Nobody has it")
+    }
+
+    /// The page of the new rule comes with the first tap. The second one adds no other.
+    func testTwoTapsAddOneRule() throws {
+        let app = try start("typing", of: "FilterEditor")
+        let add = app.buttons["加入規則"].firstMatch, bar = app.navigationBars["過濾"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), app.debugDescription)
+        let rules = app.images.matching(NSPredicate(format: "identifier == %@", "minus.circle.fill"))
+        add.doubleTap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "No page opens")
+        app.navigationBars.firstMatch.buttons.firstMatch.tap()
+        XCTAssertTrue(add.waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["編輯"].firstMatch.tap()
+        XCTAssertTrue(rules.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(rules.count, 2, app.debugDescription)
     }
 
     /// A swipe, a long press and the minus of 編輯 all delete, and a test uses each of them. A long swipe deletes at once.

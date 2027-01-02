@@ -493,7 +493,7 @@ final class UndoTests: XCTestCase {
             weak var kept: Kept?
             let model = Model("")
             model.path = ["頁"]
-            let shown = try Shown(Opening(model: model) { Closing(way: way) { kept = $0 } })
+            let shown = try Shown(OpeningAgain(model: model) { Closing(way: way) { kept = $0 } })
             XCTAssertTrue(Shown.waits { kept != nil }, "The page does not open")
             XCTAssertTrue(
                 Shown.waits { shown.window.undoManager?.canUndo == (way == .ours) }, "iOS does not know what was done: \(way)"
@@ -504,7 +504,7 @@ final class UndoTests: XCTestCase {
         }
     }
 
-    private struct Opening<Opened: View>: View {
+    private struct OpeningAgain<Opened: View>: View {
         @Bindable var model: Model
         @ViewBuilder let opened: Opened
 

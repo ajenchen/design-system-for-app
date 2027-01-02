@@ -183,7 +183,7 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
 
     public var body: some View {
         // Whether what was loaded can be searched is known when it is here.
-        if (loaded ?? source.kind).canSearch {
+        if canSearch {
             list
                 .searchable(text: $query, prompt: prompt.map { Text($0) })
                 // The title bar says why no more can be chosen:
@@ -215,7 +215,10 @@ public struct SelectionList<Item: Identifiable, Row: View>: View {
 
     // MARK: What to show
 
-    private var text: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var canSearch: Bool { (loaded ?? source.kind).canSearch }
+
+    /// What was typed before the list was here counts only where the field stays.
+    private var text: String { canSearch ? query.trimmingCharacters(in: .whitespacesAndNewlines) : "" }
 
     private var showsFirst: Bool { first != nil && text.isEmpty }
 

@@ -480,6 +480,25 @@ final class TextBehaviourTests: XCTestCase {
     /// 「加入連結」 is in the menu of the selected text. A sheet asks for the address, and the text has the keyboard
     /// again afterwards. When nobody writes any more, a finger that stays on the same word brings a menu with
     /// 「編輯連結」.
+    /// The panel makes room: a page shows one sheet at a time.
+    func testLinkIsAddedWhileThePanelIsOpen() throws {
+        let recorder = try show("RichText/writing", as: "add-link-over-panel"), app = recorder.app
+        let panel = app.navigationBars["格式"], sheet = app.navigationBars["加入連結"]
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        app.toolbars.buttons["格式"].tap()
+        XCTAssertTrue(panel.waitForExistence(timeout: 5), app.debugDescription)
+        place(CGVector(dx: 30, dy: 10), in: app.textViews["借用須知"]).doubleTap()
+        openInMenu("加入連結", of: app, before: { try? recorder.shoot("menu") })
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(panel.exists)
+        try recorder.shoot("asks")
+        app.typeText("example.com/tools")
+        sheet.buttons["完成"].tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.toolbars.buttons["格式"].waitForExistence(timeout: 5), "The keyboard does not come back")
+        try recorder.finish()
+    }
+
     func testLinkIsAddedFromTheMenu() throws {
         let recorder = try show("RichText/writing", as: "add-link"), app = recorder.app
         let sheet = app.navigationBars["加入連結"], address = app.textFields["連結至"], name = app.textFields["名稱"]
